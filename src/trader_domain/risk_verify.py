@@ -1,8 +1,16 @@
-"""Independent, fail-closed approval checks (P4 R9 and amendments 8/9).
+"""Independent, fail-closed approval checks (P4 R9 and amendments 8/9; multi-venue MV14b).
 
 This module reads raw account snapshots and the recorded statistics. It does not call the
 engine's sizing, exposure, cap, liquidation, CVaR or fence implementations. Fractions are used
 for all comparisons; the only shared executable utility is canonical serialization.
+
+With an AGGREGATE scope (``risk_evaluate.AggregateContext``) an approval must also hold in the
+AGGREGATE layer, checked here again from the raw facts: every connected venue read, the
+AGGREGATE slot and every connected venue's slot restored and no stop that covers the venue, the
+C26 pause of the other venues (a withdraw permission not known to be OFF), his switch, the one-bet rule, the manual lock and the FAST budget, then the P4 portfolio caps
+over every venue's rows on ``E_agg`` (the fresh venues' equity; a stale venue's positions and
+working entries at no less than ``|N| x s``, rule MV-0). The caps of one instrument or one
+margin pool stay the venue's alone.
 """
 
 from __future__ import annotations
@@ -12,7 +20,7 @@ from decimal import Context, Decimal
 from fractions import Fraction
 from hashlib import sha256
 from math import ceil, floor, gcd
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, QuantityUnit, SessionGroup
@@ -58,7 +66,8 @@ from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venues import MarginModel, venue_of
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Collection, Mapping, Sequence
+    from enum import Enum
 
     from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy
     from trader_domain.risk_inputs import MarketFacts
@@ -72,6 +81,70 @@ _RATIO = Fraction(1, 1_000_000_000_000)
 _STABLE = frozenset({"USDT", "USDC", "USD1", "U"})
 _ROOT_CONTEXT = Context(prec=50)
 _SHA256_LENGTH = 64
+
+
+class _HoldingView(Protocol):
+    """One of his manual positions or orders: its instrument and its coin."""
+
+    @property
+    def key(self) -> InstrumentKey: ...
+    @property
+    def coin(self) -> str: ...
+
+
+class _FastUseView(Protocol):
+    """What the fast path holds on one venue: its fast trades and its fast loss of the day."""
+
+    @property
+    def venue(self) -> VenueId: ...
+    @property
+    def trades(self) -> int: ...
+    @property
+    def day_loss_usd(self) -> Decimal: ...
+
+
+class _FastView(Protocol):
+    """The FAST budget across venues: its trade limit, its daily loss cap and each venue's use."""
+
+    @property
+    def max_trades(self) -> int: ...
+    @property
+    def daily_loss_fraction(self) -> Decimal: ...
+    @property
+    def day_start_equity_usd(self) -> Decimal: ...
+    @property
+    def uses(self) -> tuple[_FastUseView, ...]: ...
+
+
+class _AggregatePolicyView(Protocol):
+    """The values of the aggregate keys: the one-bet rule, the manual lock and his switches."""
+
+    @property
+    def one_venue_per_underlying(self) -> bool: ...
+    @property
+    def lock_scope(self) -> Enum: ...
+    @property
+    def trading_enabled(self) -> Mapping[VenueId, bool]: ...
+
+
+class _AggregateView(Protocol):
+    """What this module reads of an AGGREGATE scope (``risk_evaluate.AggregateContext``): raw
+    facts only, through their fields; none of the engine's rules is called."""
+
+    @property
+    def policy(self) -> _AggregatePolicyView: ...
+    @property
+    def venues(self) -> tuple[VenueId, ...]: ...
+    @property
+    def states(self) -> tuple[RiskState, ...]: ...
+    @property
+    def manual(self) -> tuple[_HoldingView, ...]: ...
+    @property
+    def fast(self) -> _FastView | None: ...
+    @property
+    def pause_cleared(self) -> tuple[VenueId, ...]: ...
+    @property
+    def content_hash(self) -> str: ...
 
 
 def _require(condition: object) -> None:
@@ -180,8 +253,10 @@ class _RawGates:
         inputs: RiskInputs,
         limits: RiskLimitSet,
         policy: EvaluationPolicy,
+        aggregate: _AggregateView | None = None,
     ) -> None:
         self.intent, self.inputs, self.limits, self.policy = intent, inputs, limits, policy
+        self.aggregate = aggregate
         self.gates = _known(policy.gate_policy)
         self.venue = venue_of(intent.venue)
 
@@ -233,9 +308,15 @@ class _RawGates:
             and global_facts.audit_ok is True
             and global_facts.malformed_ai_response is False
         )
+        # Rule C26: a withdraw permission anywhere pauses every venue; with an AGGREGATE scope
+        # his one tap clears the pause of the other venues, never of the venue itself (and
+        # ``_aggregate`` also pauses on another venue's permission that is not known OFF).
+        cleared = () if self.aggregate is None else self.aggregate.pause_cleared
         _require(
             not any(
-                row.withdrawal_permission_detected is True for row in self.inputs.venue_operating
+                row.withdrawal_permission_detected is True
+                and (row.venue_id is self.venue or row.venue_id not in cleared)
+                for row in self.inputs.venue_operating
             )
         )
         facts = _known(self.inputs.operating_of(self.venue))
@@ -510,6 +591,43 @@ class _RawGates:
         if origin.canary_other_venues is CanaryOtherVenues.PAUSE:
             _require(all(not row.active or row.evidence_venue is self.venue for row in canaries))
 
+    def _aggregate(self) -> None:
+        """The raw gates of the AGGREGATE layer that need no coin: the scope names this venue and
+        reads every connected venue's account (an unread one holds what is unknown), its states
+        are of this book, the AGGREGATE slot and every connected venue's slot are present and
+        restored (a HUMAN-only stop is kept on the slot of the venue it engaged on), no stop of
+        any slot covers this venue (an AGGREGATE-scoped stop covers every venue, a VENUE stop
+        only its own: AMENDMENT 7), no other venue's withdraw permission is unknown or ON unless
+        he cleared that venue (rule C26), and his switch of this venue is ON."""
+        context = self.aggregate
+        if context is None:
+            return
+        venue = self.venue
+        _require(venue in context.venues)
+        _require({account.venue_id for account in self.inputs.accounts} == set(context.venues))
+        _require(all(state.book is self.intent.book for state in context.states))
+        slots = {state.scope.venue: state for state in context.states}
+        _require(len(slots) == len(context.states))
+        for key in (None, *context.venues):
+            held = slots.get(key)
+            _require(held is not None and held.status is not StateStatus.UNRESTORED)
+        others = set(context.venues) | {row.venue_id for row in self.inputs.venue_operating}
+        for other in others - set(context.pause_cleared) - {venue}:
+            facts = self.inputs.operating_of(other)
+            _require(
+                facts is not None
+                and self._fresh(facts.as_of_utc_ns, self.gates.operating_max_age_ns)
+                and facts.withdrawal_permission_detected is False
+            )
+        _require(
+            not any(
+                trip.scope.venue is None or trip.scope.venue is venue
+                for state in context.states
+                for trip in state.trips
+            )
+        )
+        _require(context.policy.trading_enabled[venue] is True)
+
     def run(self) -> None:
         if (
             self.policy.paper_fee_selection is not None
@@ -521,6 +639,7 @@ class _RawGates:
         self._quality()
         self._instrument()
         self._guard()
+        self._aggregate()
 
 
 @dataclass(frozen=True, slots=True)
@@ -552,12 +671,29 @@ class _RawRow:
     carried: bool
     position: bool = False
     delta_reference: Decimal | None = None
+    unverified: bool = False
+    """A stale venue's own row (rule MV-0): its stop cannot be verified, so its risk is at
+    least its notional times the stress move."""
+
+
+@dataclass(frozen=True, slots=True)
+class _Candidate:
+    """The candidate's terms in the caps (``_Check._candidate``)."""
+
+    n: Fraction
+    delta: Fraction
+    stress: Fraction
+    total_stress: Fraction
+    margin: Fraction
+    coin: str
+    cluster: str
+    sectors: tuple[str, ...]
 
 
 class _Check:
     minimum_query: bool = False
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - the six operands, the answer and the AGGREGATE scope
         self,
         intent: TradeIntent,
         inputs: RiskInputs,
@@ -566,8 +702,10 @@ class _Check:
         derived: DerivedInputs,
         policy: EvaluationPolicy,
         answer: GateAnswer,
+        *,
+        aggregate: _AggregateView | None = None,
     ) -> None:
-        self._configure(intent, inputs, limits, state, derived, policy, answer)
+        self._configure(intent, inputs, limits, state, derived, policy, answer, aggregate=aggregate)
         approval = _known(answer.approval)
         self.approval = approval
         self.management = False
@@ -577,7 +715,7 @@ class _Check:
         self.price = _f(approval.entry_price)
         self.stop = _f(approval.stop.trigger_price)
 
-    def _configure(
+    def _configure(  # noqa: PLR0913 - the six operands, the answer and the AGGREGATE scope
         self,
         intent: TradeIntent,
         inputs: RiskInputs,
@@ -586,10 +724,15 @@ class _Check:
         derived: DerivedInputs,
         policy: EvaluationPolicy,
         answer: GateAnswer,
+        *,
+        aggregate: _AggregateView | None,
     ) -> None:
         self.intent, self.inputs, self.limits = intent, inputs, limits
         self.state, self.derived, self.policy = state, derived, policy
         self.answer = answer
+        self.aggregate = aggregate
+        self.aggregate_equity: Fraction | None = None
+        self.aggregate_margin = _ZERO
         self.specs = {item.key: item for item in inputs.instruments}
         self.markets = {item.key: item for item in inputs.markets}
         self.fees = {item.key: item for item in inputs.fees}
@@ -634,6 +777,16 @@ class _Check:
             )
         _require(self.base > 0 and self.venue in state.scope.venues)
         self._statistics()
+
+    def _policy_hash(self) -> str:
+        """The policy hash a verdict names: the policy's own, or with an AGGREGATE scope the
+        hash of it and the scope's content hash together (a verdict judged without the scope,
+        or on other AGGREGATE facts, names another)."""
+        if self.aggregate is None:
+            return self.policy.policy_hash
+        return canonical_sha256(
+            {"policy_hash": self.policy.policy_hash, "aggregate": self.aggregate.content_hash}
+        )
 
     def _statistics(self) -> None:
         derived, model = self.derived, self.derived.cvar_model
@@ -787,6 +940,8 @@ class _Check:
             reference = _f(_known(row.delta_reference)) if carried else price
             delta = sign * n * self._usd(spec.margin_asset, Fraction(1)) / reference
         stress = n * (min(move, Fraction(1, lever)) if isolated else move) + fee * n
+        if row.unverified:
+            risk = max(risk, _up(n) * move)
         sectors = (
             (spec.underlying_type.value,)
             if spec.family is ContractFamily.TRADIFI_PERPETUAL
@@ -843,13 +998,19 @@ class _Check:
             collateral[pool.asset] = collateral.get(pool.asset, _ZERO) + self._usd(pool.asset, coin)
         return collateral
 
-    def _rows(self) -> tuple[list[_Row], dict[str, Fraction]]:
+    def _rows(
+        self, venues: Collection[VenueId] | None = None, stale: Collection[VenueId] = ()
+    ) -> tuple[list[_Row], dict[str, Fraction]]:
+        """The rows of ``venues`` (default: the venues of the decision's scope); the positions
+        and working entries of a ``stale`` venue are unverified (``_RawRow.unverified``)."""
+        scope = self.state.scope.venues if venues is None else venues
         skip_entries, skip_reservations = self._duplicates()
         rows: list[_Row] = []
         collateral: dict[str, Fraction] = {}
         for account in self.inputs.accounts:
-            if account.venue_id not in self.state.scope.venues:
+            if account.venue_id not in scope:
                 continue
+            unverified = account.venue_id in stale
             for position in account.positions:
                 spec = self.specs[position.key]
                 margin = (
@@ -874,6 +1035,7 @@ class _Check:
                             carried=spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE,
                             position=True,
                             delta_reference=position.entry_price,
+                            unverified=unverified,
                         )
                     )
                 )
@@ -891,6 +1053,7 @@ class _Check:
                         margin=None,
                         isolated=False,
                         carried=False,
+                        unverified=unverified,
                     )
                 )
                 for entry in account.working_entries
@@ -912,7 +1075,7 @@ class _Check:
             )
             for item in self.inputs.reservations
             if item.reservation_id not in skip_reservations
-            and self.specs[item.key].venue_id in self.state.scope.venues
+            and self.specs[item.key].venue_id in scope
         )
         return rows, collateral
 
@@ -1259,89 +1422,193 @@ class _Check:
         )
         return _up(max(tail, Fraction(root) * multiplier) + addon)
 
-    def _ordinary(
-        self, rows: Sequence[_Row], collateral: Mapping[str, Fraction], loss: Fraction
-    ) -> None:
+    def _candidate(self) -> _Candidate:
+        """The candidate's own terms in every cap: notional, delta, stress, margin and its coin,
+        cluster and sectors."""
         n = self._size(self.spec, self.q, self.price)
         delta = self.side * n
         if self.spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
             reference = _f(_known(self.held).entry_price) if self.management else self.price
             delta *= self._usd(self.spec.margin_asset, Fraction(1)) / reference
-        same = [r for r in rows if r.key == self.spec.key]
-        coin = [r for r in rows if r.coin == self._coin(self.spec)]
-        cluster = self._cluster(self._coin(self.spec))
+        coin = self._coin(self.spec)
+        move = _f(self.policy.book_terms.stress_moves[(coin, self.direction)])
+        stress = n * min(move, Fraction(1, self.leverage)) + self.fee * n
+        total_stress = stress if self.management else n * min(move, Fraction(1)) + self.fee * n
+        margin = n / self.leverage
+        if self.management:
+            held = _known(self.held)
+            margin = self._usd(held.margin_asset, _f(held.isolated_wallet))
         sectors = (
             (self.spec.underlying_type.value,)
             if self.spec.family is ContractFamily.TRADIFI_PERPETUAL
             else tuple(sorted(set(self.spec.underlying_sub_types or ()) - {"Crypto"}))
         )
-        limit = self.limits
-        _require(
-            sum((r.notional for r in same), _ZERO) + n
-            <= _f(limit.max_position_notional_fraction) * self.base
+        return _Candidate(
+            n, delta, stress, total_stress, margin, coin, self._cluster(coin), sectors
         )
+
+    def _portfolio(
+        self, rows: Sequence[_Row], unit: _Candidate, loss: Fraction, equity: Fraction
+    ) -> None:
+        """The P4 portfolio caps on ``equity`` over ``rows`` with the candidate: the underlying,
+        family, gross, net, open-risk, cluster, sector, total-stress, margin and count caps and
+        the portfolio CVaR. The VENUE layer judges them on ``E_v``, the AGGREGATE layer on
+        ``E_agg`` over every venue's rows."""
+        limit = self.limits
+        coin = [r for r in rows if r.coin == unit.coin]
         _require(
-            sum((r.notional for r in coin), _ZERO) + n
-            <= _f(limit.max_underlying_notional_fraction) * self.equity
+            sum((r.notional for r in coin), _ZERO) + unit.n
+            <= _f(limit.max_underlying_notional_fraction) * equity
         )
         family = next(item for item in limit.families if item.family is self.spec.family)
         _require(
             sum((r.risk for r in rows if r.family is self.spec.family), _ZERO) + loss
-            <= _f(family.max_risk_fraction) * self.equity
+            <= _f(family.max_risk_fraction) * equity
         )
         _require(
-            sum((r.notional for r in rows), _ZERO) + n
-            <= _f(limit.max_gross_exposure_fraction) * self.equity
+            sum((r.notional for r in rows), _ZERO) + unit.n
+            <= _f(limit.max_gross_exposure_fraction) * equity
         )
         _require(
-            abs(sum((r.delta for r in rows), _ZERO) + delta)
-            <= _f(limit.max_net_exposure_fraction) * self.equity
+            abs(sum((r.delta for r in rows), _ZERO) + unit.delta)
+            <= _f(limit.max_net_exposure_fraction) * equity
         )
         _require(
-            sum((r.risk for r in rows), _ZERO) + loss
-            <= _f(limit.max_open_risk_fraction) * self.equity
+            sum((r.risk for r in rows), _ZERO) + loss <= _f(limit.max_open_risk_fraction) * equity
         )
         _require(
-            sum((r.risk for r in rows if r.cluster == cluster), _ZERO) + loss
-            <= _f(limit.max_cluster_risk_fraction) * self.equity
+            sum((r.risk for r in rows if r.cluster == unit.cluster), _ZERO) + loss
+            <= _f(limit.max_cluster_risk_fraction) * equity
         )
-        for sector in sectors:
+        for sector in unit.sectors:
             _require(
                 sum((r.risk for r in rows if sector in r.sectors), _ZERO) + loss
-                <= _f(limit.max_sector_risk_fraction) * self.equity
+                <= _f(limit.max_sector_risk_fraction) * equity
             )
-        move = _f(self.policy.book_terms.stress_moves[(self._coin(self.spec), self.direction)])
-        stress = n * min(move, Fraction(1, self.leverage)) + self.fee * n
         _require(
-            sum((r.stress for r in same), _ZERO) + stress
-            <= _f(limit.max_position_stress_fraction) * self.equity
+            sum((r.stress for r in rows), _ZERO) + unit.total_stress
+            <= _f(limit.max_stress_loss_fraction) * equity
         )
-        total_stress = stress if self.management else n * min(move, Fraction(1)) + self.fee * n
         _require(
-            sum((r.stress for r in rows), _ZERO) + total_stress
-            <= _f(limit.max_stress_loss_fraction) * self.equity
-        )
-        margin = n / self.leverage
-        if self.management:
-            held = _known(self.held)
-            margin = self._usd(held.margin_asset, _f(held.isolated_wallet))
-        _require(
-            sum((r.margin for r in rows), _ZERO) + margin
-            <= _f(limit.max_margin_fraction) * self.equity
+            sum((r.margin for r in rows), _ZERO) + unit.margin
+            <= _f(limit.max_margin_fraction) * equity
         )
         _require(len({r.key for r in rows} | {self.spec.key}) <= limit.max_open_positions)
         exposure: dict[str, Fraction] = {}
         for row in rows:
             exposure[row.coin] = exposure.get(row.coin, _ZERO) + row.delta
-        exposure[self._coin(self.spec)] = exposure.get(self._coin(self.spec), _ZERO) + delta
-        _require(self._cvar(exposure) <= _f(limit.max_portfolio_cvar_fraction) * self.equity)
-        own_collateral = collateral.get(self._coin(self.spec), _ZERO)
-        if not self.management and own_collateral * delta > 0:
+        exposure[unit.coin] = exposure.get(unit.coin, _ZERO) + unit.delta
+        _require(self._cvar(exposure) <= _f(limit.max_portfolio_cvar_fraction) * equity)
+
+    def _ordinary(
+        self, rows: Sequence[_Row], collateral: Mapping[str, Fraction], loss: Fraction
+    ) -> None:
+        unit = self._candidate()
+        same = [r for r in rows if r.key == self.spec.key]
+        limit = self.limits
+        _require(
+            sum((r.notional for r in same), _ZERO) + unit.n
+            <= _f(limit.max_position_notional_fraction) * self.base
+        )
+        self._portfolio(rows, unit, loss, self.equity)
+        _require(
+            sum((r.stress for r in same), _ZERO) + unit.stress
+            <= _f(limit.max_position_stress_fraction) * self.equity
+        )
+        own_collateral = collateral.get(unit.coin, _ZERO)
+        if not self.management and own_collateral * unit.delta > 0:
             _require(
-                abs(own_collateral + delta) <= _f(limit.max_coin_collateral_fraction) * self.equity
+                abs(own_collateral + unit.delta)
+                <= _f(limit.max_coin_collateral_fraction) * self.equity
             )
         if not self.management:
             self._pool()
+
+    def _venue_fresh(self, account: AccountState) -> bool:
+        """Rule MV-0: a venue is fresh when its account is reconciled and no older than the
+        account age (never from the future) and, on a LIVE book, its activation facts are known,
+        not UNKNOWN, and no older than the operating age."""
+        if not (
+            account.reconciled
+            and self._fresh(account.as_of_utc_ns, self.policy.book_terms.max_account_age_ns)
+        ):
+            return False
+        if self.inputs.book is not RiskBook.LIVE:
+            return True
+        facts = self.inputs.activation_of(account.venue_id)
+        age = _known(self.policy.gate_policy).operating_max_age_ns
+        return (
+            facts is not None
+            and facts.state is not VenueStateName.UNKNOWN
+            and self._fresh(facts.as_of_utc_ns, age)
+        )
+
+    def _aggregate_rules(self, unit: _Candidate) -> None:
+        """The coin rules of the AGGREGATE layer: the one-bet rule (no position, working entry or
+        reservation of the coin on ANOTHER venue, whatever its side), the manual lock (no manual
+        trade of his on the coin, or on the instrument with the SYMBOL scope, unless this intent
+        is his own) and the FAST budget across venues (a fast entry needs a known budget with
+        trade and loss room left)."""
+        context = _known(self.aggregate)
+        policy = context.policy
+        if policy.one_venue_per_underlying:
+            held = {row.key for account in self.inputs.accounts for row in account.positions}
+            held.update(
+                row.key for account in self.inputs.accounts for row in account.working_entries
+            )
+            held.update(row.key for row in self.inputs.reservations)
+            _require(
+                not any(
+                    self.specs[key].venue_id is not self.venue
+                    and self._coin(self.specs[key]) == unit.coin
+                    for key in held
+                )
+            )
+        if self.intent.origin is not IntentOrigin.MANUAL:
+            symbol = policy.lock_scope.value == "SYMBOL"
+            _require(
+                not any(
+                    item.key == self.spec.key if symbol else item.coin == unit.coin
+                    for item in context.manual
+                )
+            )
+        if self.policy.fast:
+            fast = _known(context.fast)
+            _require(sum(use.trades for use in fast.uses) < fast.max_trades)
+            _require(
+                sum((_f(use.day_loss_usd) for use in fast.uses), _ZERO)
+                < _f(fast.daily_loss_fraction) * _f(fast.day_start_equity_usd)
+            )
+
+    def _aggregate_book(self, loss: Fraction) -> None:
+        """The AGGREGATE layer of an approval: its coin rules, then the portfolio caps over every
+        venue's rows on ``E_agg``, the summed equity of the fresh venues (rule MV-0: a stale
+        venue adds none, while its own rows count, unverified). The candidate's venue is fresh.
+        A protection move leaves its held position out, as on the venue."""
+        if self.aggregate is None:
+            return
+        unit = self._candidate()
+        self._aggregate_rules(unit)
+        fresh: set[VenueId] = set()
+        equity = _ZERO
+        for account in self.inputs.accounts:
+            if self._venue_fresh(account):
+                fresh.add(account.venue_id)
+                equity += sum(
+                    (
+                        _down(self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance))))
+                        for p in account.pools
+                    ),
+                    _ZERO,
+                )
+        _require(self.venue in fresh and equity > 0)
+        venues = {account.venue_id for account in self.inputs.accounts}
+        rows, _ = self._rows(venues, venues - fresh)
+        if self.management:
+            rows = [row for row in rows if not (row.position and row.key == self.spec.key)]
+        self._portfolio(rows, unit, loss, equity)
+        self.aggregate_equity = equity
+        self.aggregate_margin = sum((row.margin for row in rows), _ZERO)
 
     def _pool(self) -> None:
         account = next(a for a in self.inputs.accounts if a.venue_id is self.venue)
@@ -1507,7 +1774,7 @@ class _Check:
             and approval.limit_set_hash == self.limits.content_hash
         )
         _require(verdict.derived_hash == self.derived.derived_hash and not self.policy.gate_codes)
-        _require(verdict.policy_hash == self.policy.policy_hash)
+        _require(verdict.policy_hash == self._policy_hash())
         _require(
             approval.quantity == verdict.approved_quantity
             and approval.target_leverage == verdict.effective_leverage
@@ -1606,6 +1873,7 @@ class _Check:
         )
         rows, collateral = self._rows()
         self._ordinary(rows, collateral, loss)
+        self._aggregate_book(loss)
         table = self._table()
         held_q, combined = _ZERO, self.price
         if intent.action is IntentAction.ADD:
@@ -1679,6 +1947,12 @@ class _Check:
             except (ValueError, StopIteration):
                 continue
             if margin_used + n / lever > _f(self.limits.max_margin_fraction) * self.equity:
+                continue
+            whole = self.aggregate_equity
+            if (
+                whole is not None
+                and self.aggregate_margin + n / lever > _f(self.limits.max_margin_fraction) * whole
+            ):
                 continue
             if (
                 held_stress + n * min(move, Fraction(1, lever)) + self.fee * n
@@ -2082,7 +2356,7 @@ class _Check:
 class _ProtectionCheck(_Check):
     """Check a full held position after a widening, with no synthetic entry order."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - the six operands, the answer and the AGGREGATE scope
         self,
         intent: TradeIntent,
         inputs: RiskInputs,
@@ -2091,8 +2365,10 @@ class _ProtectionCheck(_Check):
         derived: DerivedInputs,
         policy: EvaluationPolicy,
         answer: GateAnswer,
+        *,
+        aggregate: _AggregateView | None = None,
     ) -> None:
-        self._configure(intent, inputs, limits, state, derived, policy, answer)
+        self._configure(intent, inputs, limits, state, derived, policy, answer, aggregate=aggregate)
         self.protection = _known(answer.protection_approval)
         self.management = True
         self.q = _f(self.protection.held_quantity)
@@ -2150,7 +2426,7 @@ class _ProtectionCheck(_Check):
         )
         _require(protection.limit_set_hash == verdict.limit_set_hash == self.limits.content_hash)
         _require(
-            verdict.policy_hash == self.policy.policy_hash
+            verdict.policy_hash == self._policy_hash()
             and verdict.derived_hash == self.derived.derived_hash
             and not self.policy.gate_codes
         )
@@ -2254,6 +2530,7 @@ class _ProtectionCheck(_Check):
         rows, collateral = self._rows()
         remaining = [row for row in rows if not (row.position and row.key == self.spec.key)]
         self._ordinary(remaining, collateral, loss)
+        self._aggregate_book(loss)
         family = next(item for item in self.limits.families if item.family is self.spec.family)
         _require(self.leverage <= min(self.limits.max_leverage, family.max_leverage))
         _require(
@@ -2270,7 +2547,7 @@ class _MinimumCheck(_Check):
     minimum_query = True
 
 
-def verify_approval(
+def verify_approval(  # noqa: PLR0913 - the six operands, the answer and the AGGREGATE scope
     intent: TradeIntent,
     inputs: RiskInputs,
     limits: RiskLimitSet,
@@ -2278,29 +2555,37 @@ def verify_approval(
     derived: DerivedInputs,
     policy: EvaluationPolicy,
     answer: GateAnswer,
+    *,
+    aggregate: _AggregateView | None = None,
 ) -> bool:
     """Recompute every approval constraint independently; unknown facts and faults refuse.
 
     Call this with the internal executable candidate before removing its approval for a dry
     run. Public dry-run/rejected/reducing answers are not executable candidates to verify.
+    With ``aggregate`` (the decision's AGGREGATE scope) the approval must also hold in the
+    AGGREGATE layer (module docstring).
     """
     try:
         if answer.verdict.effect is not IntentEffect.RISK_INCREASING:
             return False
         inputs = inputs.canonical_snapshot()
-        _RawGates(intent, inputs, limits, policy).run()
+        _RawGates(intent, inputs, limits, policy, aggregate).run()
         report = _known(answer.verdict.gates)
         _require(report.open and not report.codes)
         if answer.protection_approval is not None:
-            _ProtectionCheck(intent, inputs, limits, state, derived, policy, answer).run()
+            _ProtectionCheck(
+                intent, inputs, limits, state, derived, policy, answer, aggregate=aggregate
+            ).run()
         else:
-            _Check(intent, inputs, limits, state, derived, policy, answer).run()
+            _Check(
+                intent, inputs, limits, state, derived, policy, answer, aggregate=aggregate
+            ).run()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
         return False
     return True
 
 
-def verify_minimum_approval(
+def verify_minimum_approval(  # noqa: PLR0913 - the six operands, the answer and the scope
     intent: TradeIntent,
     inputs: RiskInputs,
     limits: RiskLimitSet,
@@ -2308,11 +2593,14 @@ def verify_minimum_approval(
     derived: DerivedInputs,
     policy: EvaluationPolicy,
     answer: GateAnswer,
+    *,
+    aggregate: _AggregateView | None = None,
 ) -> bool:
     """Independently check an internal minimum-query candidate; not commit authority.
 
     The caller must strip the candidate before returning a feasibility preview.
     Ordinary executable verification deliberately retains original-request budgets.
+    With ``aggregate`` the candidate must also hold in the AGGREGATE layer.
     """
     try:
         if intent.action not in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
@@ -2320,10 +2608,12 @@ def verify_minimum_approval(
         if answer.verdict.effect is not IntentEffect.RISK_INCREASING:
             return False
         inputs = inputs.canonical_snapshot()
-        _RawGates(intent, inputs, limits, policy).run()
+        _RawGates(intent, inputs, limits, policy, aggregate).run()
         report = _known(answer.verdict.gates)
         _require(report.open and not report.codes and answer.protection_approval is None)
-        _MinimumCheck(intent, inputs, limits, state, derived, policy, answer).run()
+        _MinimumCheck(
+            intent, inputs, limits, state, derived, policy, answer, aggregate=aggregate
+        ).run()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
         return False
     return True

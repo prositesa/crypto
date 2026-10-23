@@ -16,8 +16,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "33 files",
-  "reachable": true
+  "detail": "not checked by the hook",
+  "reachable": false
  },
  "skipped": [
   {
@@ -33379,21 +33379,6 @@
    "bytes": 31101,
    "path": "wip/claude/project-status-remaining-dd262f/tests/unit/config/test_loader_fail_closed.py",
    "reason": "possible secret (private key)"
-  },
-  {
-   "bytes": 5867,
-   "path": "wip/claude/project-status-remaining-dd262f/tests/unit/transport/test_hmac_key.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 5136,
-   "path": "wip/claude/project-status-remaining-dd262f/tests/unit/transport/test_request_signer.py",
-   "reason": "possible secret (secret assignment)"
-  },
-  {
-   "bytes": 5515,
-   "path": "wip/claude/project-status-remaining-dd262f/tests/unit/transport/test_scrub_venue_headers.py",
-   "reason": "possible secret (secret assignment)"
   }
  ],
  "wip_refs": [
@@ -33408,7 +33393,7 @@
   },
   {
    "branch": "claude/project-status-remaining-dd262f",
-   "commit": "f422b1d3cc39bed949994564c4a55deb64f488c0",
+   "commit": "5465356784baac01b958d794f3946b78d6011734",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   }

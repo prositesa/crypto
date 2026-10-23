@@ -1083,8 +1083,9 @@ class _Check:
     def _table(self) -> BracketTable:
         rank = {
             BracketSource.SIGNED_READ: 0,
-            BracketSource.CONTRACT_INFO_PUSH: 1,
-            BracketSource.SYNTHETIC_PAPER: 2,
+            BracketSource.VENUE_PUBLIC_READ: 1,
+            BracketSource.CONTRACT_INFO_PUSH: 2,
+            BracketSource.SYNTHETIC_PAPER: 3,
         }
         candidates = [
             t

@@ -20,6 +20,7 @@ the signing form ``/api/v3/<name>`` is judged as a trading path; the private fra
 with white space (``json.dumps``) and as Python data, and the challenge fields as identifiers.
 """
 
+import dataclasses
 from pathlib import Path
 from typing import Final
 
@@ -33,8 +34,13 @@ from tests.architecture.rules.scope import (
     KRAKEN_READ_GROUPS,
     KRAKEN_READS,
     LATER_PHASE_CLASSES,
+    PHASE_2_GRANTS,
+    PHASE_3_GRANTS,
+    PHASE_4_GRANTS,
     VENUE_READ_GROUPS,
     VENUE_READS,
+    Grant,
+    apply_grants,
     kraken_path_denied,
     scan_scope_law,
 )
@@ -43,8 +49,13 @@ from tests.architecture.rules.scope_kr import (
     KR_PACKAGES,
     KR_PLAN,
     PINNED_KR_RESTRICTED,
+    PINNED_KR_STREAM,
+    pinned_kraken_stream_grants,
 )
-from tests.architecture.rules.sources import rules_of, scan_text
+from tests.architecture.rules.scope_mv import MV_GRANTS
+from tests.architecture.rules.scope_sb import SB_GRANTS
+from tests.architecture.rules.sources import rules_of, scan_files, scan_text
+from tests.conftest import PROJECT_ROOT
 
 DATA: Final = Path(__file__).resolve().parent / "data"
 
@@ -473,8 +484,80 @@ def test_the_classes_of_later_kraken_tasks_are_reserved(name: str) -> None:
     assert rules_of(scan_text(scan_scope_law, f"class {name}: ...\n")) == {"SCOPE-LATER"}
 
 
-def test_the_kraken_table_names_the_package_and_its_plan_and_grants_nothing() -> None:
+SCRUB_FILE: Final = "src/trader/adapters/base/transport/scrub.py"
+KR4_STREAM_ROWS: Final = (
+    (SCRUB_FILE, "SCOPE-STREAM", "literal 'original_challenge'"),
+    (SCRUB_FILE, "SCOPE-STREAM", "literal 'signed_challenge'"),
+)
+"""Task KR4: the two challenge fields that the transport scrubber names to redact them."""
+
+
+def test_the_kraken_table_names_the_package_its_plan_and_the_kr4_rows_only() -> None:
     assert {"trader.adapters.kraken"} == KR_PACKAGES
     assert KR_PLAN == ".cache/kr-design/PLAN.md"
-    assert KR_GRANTS == ()
-    assert PINNED_KR_RESTRICTED == ()
+    assert [(grant.path, grant.rule, grant.detail) for grant in KR_GRANTS] == list(KR4_STREAM_ROWS)
+    assert PINNED_KR_RESTRICTED == KR4_STREAM_ROWS
+    assert PINNED_KR_STREAM == KR4_STREAM_ROWS
+    for grant in KR_GRANTS:
+        assert "task KR4" in grant.document
+        assert "KR AMENDMENT 2026-10-23" in grant.document
+        assert grant.reason.startswith("redaction only")
+
+
+def test_the_scrubber_rows_are_real_findings_of_the_stream_rule() -> None:
+    """The two challenge fields, as the scrubber holds them, are SCOPE-STREAM findings with the
+    exact text the rows name (so the rows are needed, and a stale row would fail the gate)."""
+    source = 'FIELDS = ("api_key", "original_challenge", "signed_challenge")\n'
+    findings = scan_text(scan_scope_law, source, SCRUB_FILE)
+    assert sorted((f.path, f.rule, f.detail) for f in findings) == list(KR4_STREAM_ROWS)
+    assert apply_grants(findings, pinned_kraken_stream_grants()) == []
+
+
+def test_only_the_pinned_rows_of_the_kraken_table_itself_are_exempt() -> None:
+    """KR AMENDMENT 2026-10-23: the raw tripwire honours a row only when it IS a row of KR_GRANTS
+    (identity, not equality), names SCOPE-STREAM and is pinned."""
+    assert pinned_kraken_stream_grants() == KR_GRANTS
+    assert all(a is b for a, b in zip(pinned_kraken_stream_grants(), KR_GRANTS, strict=True))
+    copy = dataclasses.replace(KR_GRANTS[0])
+    assert copy == KR_GRANTS[0]
+    assert copy is not KR_GRANTS[0]
+    assert pinned_kraken_stream_grants(table=(copy,)) == ()  # an equal copy exempts nothing
+    unpinned = Grant(SCRUB_FILE, "SCOPE-STREAM", "literal 'open_positions'", KR_PLAN, "x")
+    grants = (*KR_GRANTS, unpinned)
+    assert pinned_kraken_stream_grants(grants) == KR_GRANTS  # a row that is not pinned
+    url_row = Grant(SCRUB_FILE, "SCOPE-URL", "literal 'original_challenge'", KR_PLAN, "x")
+    pin = (*PINNED_KR_STREAM, (SCRUB_FILE, "SCOPE-URL", "literal 'original_challenge'"))
+    assert pinned_kraken_stream_grants((url_row,), pin) == ()  # another rule
+    other_file = dataclasses.replace(KR_GRANTS[0], path="src/trader/adapters/kraken/x.py")
+    assert pinned_kraken_stream_grants((other_file,)) == ()  # pinned for scrub.py only
+    findings = scan_text(scan_scope_law, 'F = "original_challenge"\n', SCRUB_FILE)
+    assert findings
+    assert apply_grants(findings, pinned_kraken_stream_grants(table=(copy,))) == findings
+    elsewhere = scan_text(scan_scope_law, 'F = "original_challenge"\n', KRAKEN_FILE)
+    assert elsewhere
+    assert apply_grants(elsewhere, pinned_kraken_stream_grants()) == elsewhere
+
+
+def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
+    """Review of KR4: a grant matches by (path, rule, detail), so a pinned row would hide EVERY
+    use of its literal in its file. Each row owns exactly one finding: a second use of a challenge
+    field in scrub.py (building a private frame, say) is a new finding that fails the raw
+    tripwire. Every later KR row (KR7, KR16, KR19) is held to the same count."""
+    exempt = pinned_kraken_stream_grants()
+    files = sorted({PROJECT_ROOT / grant.path for grant in exempt})
+    findings = scan_files(scan_scope_law, files)
+    for grant in exempt:
+        assert sum(grant.matches(finding) for finding in findings) == 1, grant.detail
+
+
+def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
+    """Review of KR4: the raw SCOPE-STREAM tripwire exempts only the pinned Kraken rows. This
+    standing test makes the SCOPE-STREAM rows of EVERY grant table exactly those rows (by
+    identity), so a SCOPE-STREAM row in any other table fails here, and a tripwire widened to
+    every table would still exempt nothing more."""
+    every_table = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS
+    every_table += KR_GRANTS
+    stream_rows = [grant for grant in every_table if grant.rule == "SCOPE-STREAM"]
+    exempt = pinned_kraken_stream_grants()
+    assert len(stream_rows) == len(exempt) == len(PINNED_KR_STREAM)
+    assert all(row is grant for row, grant in zip(stream_rows, exempt, strict=True))

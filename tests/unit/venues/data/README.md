@@ -16,12 +16,14 @@ every row, values unedited, each file under 100 KB.
 tasks MV7 and MV8 will: Bybit admits `LinearPerpetual` + `USDT` + `Trading` and takes its
 underlying from `symbolType` (`bybit_underlying`), its ST tag from `tags`; OKX admits `settleCcy`
 USDT + `ctType` linear + `state` live + `ruleType` normal and takes its underlying from
-`instCategory` (`okx_underlying`); the coin field is Binance `baseAsset`, Bybit `baseCoin` and OKX
-`ctValCcy`. No Binance mark of the same moment was captured: the tests that need one use a
-synthetic Binance mark and say so.
+`instCategory` (`okx_underlying`); both classifiers also read the coin field against the pinned
+gold RWA row (`GOLD_RWA_COINS`, FV hand-off H-FV8); the coin field is Binance `baseAsset`, Bybit
+`baseCoin` and OKX `ctValCcy`. No Binance mark of the same moment was captured: the tests that need
+one use a synthetic Binance mark and say so.
 
 What they prove (tests/unit/venues/test_coin_map.py): the multiplier grammar on every real row
 (Binance `1000SHIB`, Bybit `SHIB1000`, `1000000MOG`, `10000SATS`; `1INCH`, `API3` and `HK1810`
 untouched); without price reads no cross-venue entry is MATCHED; the plan's K8 cases (SHIB on three
 venues, MNT and OKB listed off Binance) and the [A] conflicts (OKX `QNT` 37.12 against Bybit
-206.62, OKX `BB` 8.675 against Bybit 0.008624).
+206.62, OKX `BB` 8.675 against Bybit 0.008624); Bybit `XAUTUSDT` and `PAXGUSDT` (an EMPTY
+`symbolType`) never land in CRYPTO_PERPETUAL (H-FV8).

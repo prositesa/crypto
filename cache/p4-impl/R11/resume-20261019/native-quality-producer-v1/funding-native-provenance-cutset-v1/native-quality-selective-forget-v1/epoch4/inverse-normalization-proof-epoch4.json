@@ -1,0 +1,619 @@
+{
+ "files": {
+  "src/trader/marketdata/publisher.py": {
+   "preimage_sha256": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+   "epoch4_sha256": "a9f8c7f0874367bf6f7fe6909140db8a4757716e9fef2f72397e185b04239054",
+   "epoch4_bytes": 45486,
+   "declared": {
+    "changed_functions": [
+     "VerdictPublisher.__init__",
+     "VerdictPublisher.forget"
+    ],
+    "new_top_level": [
+     "_offer_native_forget",
+     "_forget_descriptors_held",
+     "_FORGET_INV_OPERATIONS",
+     "_FORGET_OPERATION_DICT",
+     "_FORGET_PUBLISHER_DICT"
+    ],
+    "changed_top_level_values": [],
+    "new_class_members": [],
+    "changed_class_fields": [],
+    "added_imports": [
+     [
+      "trader_domain.market_source",
+      "_NativeQualityOperations",
+      null
+     ]
+    ],
+    "removed_imports": []
+   },
+   "observed": {
+    "module_docstring_equal": true,
+    "original_functions": 46,
+    "original_functions_exact": 44,
+    "changed_functions": [
+     "VerdictPublisher.__init__",
+     "VerdictPublisher.forget"
+    ],
+    "removed_functions": [],
+    "new_class_members": [],
+    "new_top_level": [
+     "_offer_native_forget",
+     "_forget_descriptors_held",
+     "_FORGET_INV_OPERATIONS",
+     "_FORGET_OPERATION_DICT",
+     "_FORGET_PUBLISHER_DICT"
+    ],
+    "removed_top_level": [],
+    "changed_top_level_values": [],
+    "unnamed_top_level_statements_equal": true,
+    "original_top_level_order_preserved": true,
+    "changed_class_fields": [],
+    "added_imports": [
+     [
+      "trader_domain.market_source",
+      "_NativeQualityOperations",
+      null
+     ]
+    ],
+    "removed_imports": [],
+    "signatures": {
+     "VerdictPublisher.__init__": {
+      "before": {
+       "positional": [
+        "self",
+        "parts"
+       ],
+       "keyword_only": [],
+       "defaults": 0,
+       "kw_defaults": 0,
+       "vararg": false,
+       "kwarg": false
+      },
+      "after": {
+       "positional": [
+        "self",
+        "parts"
+       ],
+       "keyword_only": [],
+       "defaults": 0,
+       "kw_defaults": 0,
+       "vararg": false,
+       "kwarg": false
+      }
+     },
+     "VerdictPublisher.forget": {
+      "before": {
+       "positional": [
+        "self",
+        "symbols"
+       ],
+       "keyword_only": [],
+       "defaults": 0,
+       "kw_defaults": 0,
+       "vararg": false,
+       "kwarg": false
+      },
+      "after": {
+       "positional": [
+        "self",
+        "symbols"
+       ],
+       "keyword_only": [],
+       "defaults": 0,
+       "kw_defaults": 0,
+       "vararg": false,
+       "kwarg": false
+      }
+     }
+    }
+   },
+   "checks": {
+    "module_docstring_equal": true,
+    "no_removed_functions": true,
+    "no_removed_top_level": true,
+    "unnamed_top_level_statements_equal": true,
+    "original_top_level_order_preserved": true,
+    "changed_functions_declared": true,
+    "new_top_level_declared": true,
+    "changed_top_level_values_declared": true,
+    "new_class_members_declared": true,
+    "changed_class_fields_declared": true,
+    "imports_declared": true,
+    "no_crlf": true,
+    "final_newline": true,
+    "non_ascii_bytes_equal_preimage": true
+   },
+   "preimage_checks": {
+    "preimage_is_expected": true,
+    "worktree_HEAD_blob_equal": true,
+    "worktree_file_equal": true,
+    "main_checkout_HEAD_blob_equal": true,
+    "main_checkout_file_equal": true
+   }
+  },
+  "src/trader/admin/ctl/market_source.py": {
+   "preimage_sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+   "epoch4_sha256": "aeba53347e72d6ed907a8ea6ce79cfc2ad2dbcda86300fc8a9d95a68941a4a78",
+   "epoch4_bytes": 136593,
+   "declared": {
+    "changed_functions": [
+     "BinanceMarketSource._source_begin",
+     "BinanceMarketSource._source_abort"
+    ],
+    "new_top_level": [
+     "_NQ_FORGET",
+     "_NQ_FORGET_PUBLISH",
+     "_NQ_PUBLISHER_DICT",
+     "_NQ_FORGET_CANDIDATE",
+     "_NQ_FORGET_EXPANDED",
+     "_nq_symbol_tuple",
+     "_nq_forget_scope",
+     "_nq_forget_owned",
+     "_nq_forget_header",
+     "_nq_forget_candidate",
+     "_nq_forget_abort_action",
+     "_nq_forget_lease",
+     "_nq_forget_attempt",
+     "_nq_forget_publish",
+     "_make_forget_checked_lease"
+    ],
+    "changed_top_level_values": [
+     "_NQ_METHODS",
+     "_NQ_LEASE"
+    ],
+    "new_class_members": [
+     "BinanceMarketSource._complete_native_forget"
+    ],
+    "changed_class_fields": [],
+    "added_imports": [],
+    "removed_imports": []
+   },
+   "observed": {
+    "module_docstring_equal": true,
+    "original_functions": 111,
+    "original_functions_exact": 109,
+    "changed_functions": [
+     "BinanceMarketSource._source_abort",
+     "BinanceMarketSource._source_begin"
+    ],
+    "removed_functions": [],
+    "new_class_members": [
+     "BinanceMarketSource._complete_native_forget"
+    ],
+    "new_top_level": [
+     "_NQ_FORGET",
+     "_NQ_FORGET_PUBLISH",
+     "_NQ_PUBLISHER_DICT",
+     "_NQ_FORGET_CANDIDATE",
+     "_NQ_FORGET_EXPANDED",
+     "_nq_symbol_tuple",
+     "_nq_forget_scope",
+     "_nq_forget_owned",
+     "_nq_forget_header",
+     "_nq_forget_candidate",
+     "_nq_forget_abort_action",
+     "_nq_forget_lease",
+     "_nq_forget_attempt",
+     "_nq_forget_publish",
+     "_make_forget_checked_lease"
+    ],
+    "removed_top_level": [],
+    "changed_top_level_values": [
+     "_NQ_LEASE",
+     "_NQ_METHODS"
+    ],
+    "unnamed_top_level_statements_equal": true,
+    "original_top_level_order_preserved": true,
+    "changed_class_fields": [],
+    "added_imports": [],
+    "removed_imports": [],
+    "signatures": {
+     "BinanceMarketSource._source_abort": {
+      "before": {
+       "positional": [
+        "self",
+        "invocation"
+       ],
+       "keyword_only": [],
+       "defaults": 0,
+       "kw_defaults": 0,
+       "vararg": false,
+       "kwarg": false
+      },
+      "after": {
+       "positional": [
+        "self",
+        "invocation"
+       ],
+       "keyword_only": [],
+       "defaults": 0,
+       "kw_defaults": 0,
+       "vararg": false,
+       "kwarg": false
+      }
+     },
+     "BinanceMarketSource._source_begin": {
+      "before": {
+       "positional": [
+        "self",
+        "invocation",
+        "control"
+       ],
+       "keyword_only": [],
+       "defaults": 0,
+       "kw_defaults": 0,
+       "vararg": false,
+       "kwarg": false
+      },
+      "after": {
+       "positional": [
+        "self",
+        "invocation",
+        "control"
+       ],
+       "keyword_only": [],
+       "defaults": 0,
+       "kw_defaults": 0,
+       "vararg": false,
+       "kwarg": false
+      }
+     }
+    }
+   },
+   "checks": {
+    "module_docstring_equal": true,
+    "no_removed_functions": true,
+    "no_removed_top_level": true,
+    "unnamed_top_level_statements_equal": true,
+    "original_top_level_order_preserved": true,
+    "changed_functions_declared": true,
+    "new_top_level_declared": true,
+    "changed_top_level_values_declared": true,
+    "new_class_members_declared": true,
+    "changed_class_fields_declared": true,
+    "imports_declared": true,
+    "no_crlf": true,
+    "final_newline": true,
+    "non_ascii_bytes_equal_preimage": true
+   },
+   "preimage_checks": {
+    "preimage_is_expected": true,
+    "worktree_HEAD_blob_equal": true,
+    "worktree_file_equal": true,
+    "main_checkout_HEAD_blob_equal": true,
+    "main_checkout_file_equal": true
+   }
+  },
+  "src/trader/risk/market_source.py": {
+   "preimage_sha256": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+   "epoch4_sha256": "94eecf274acdb8d8970a1f9344457bd403340580c65fc574d4aa67fa3968f991",
+   "epoch4_bytes": 31403,
+   "declared": {
+    "changed_functions": [
+     "OwnedMarketController._close"
+    ],
+    "new_top_level": [
+     "_PendingNativeForget",
+     "_closed_native",
+     "_forgotten_history"
+    ],
+    "changed_top_level_values": [],
+    "new_class_members": [
+     "OwnedMarketController._publish_native_forget"
+    ],
+    "changed_class_fields": [
+     "_NativeQualityState"
+    ],
+    "added_imports": [],
+    "removed_imports": []
+   },
+   "observed": {
+    "module_docstring_equal": true,
+    "original_functions": 23,
+    "original_functions_exact": 22,
+    "changed_functions": [
+     "OwnedMarketController._close"
+    ],
+    "removed_functions": [],
+    "new_class_members": [
+     "OwnedMarketController._publish_native_forget"
+    ],
+    "new_top_level": [
+     "_PendingNativeForget",
+     "_closed_native",
+     "_forgotten_history"
+    ],
+    "removed_top_level": [],
+    "changed_top_level_values": [],
+    "unnamed_top_level_statements_equal": true,
+    "original_top_level_order_preserved": true,
+    "changed_class_fields": [
+     "_NativeQualityState"
+    ],
+    "added_imports": [],
+    "removed_imports": [],
+    "signatures": {
+     "OwnedMarketController._close": {
+      "before": {
+       "positional": [
+        "self",
+        "owner",
+        "family",
+        "key",
+        "kind"
+       ],
+       "keyword_only": [
+        "native_history_block"
+       ],
+       "defaults": 0,
+       "kw_defaults": 1,
+       "vararg": false,
+       "kwarg": false
+      },
+      "after": {
+       "positional": [
+        "self",
+        "owner",
+        "family",
+        "key",
+        "kind"
+       ],
+       "keyword_only": [
+        "native_history_block",
+        "native_forget",
+        "native_forget_abort"
+       ],
+       "defaults": 0,
+       "kw_defaults": 3,
+       "vararg": false,
+       "kwarg": false
+      }
+     }
+    }
+   },
+   "checks": {
+    "module_docstring_equal": true,
+    "no_removed_functions": true,
+    "no_removed_top_level": true,
+    "unnamed_top_level_statements_equal": true,
+    "original_top_level_order_preserved": true,
+    "changed_functions_declared": true,
+    "new_top_level_declared": true,
+    "changed_top_level_values_declared": true,
+    "new_class_members_declared": true,
+    "changed_class_fields_declared": true,
+    "imports_declared": true,
+    "no_crlf": true,
+    "final_newline": true,
+    "non_ascii_bytes_equal_preimage": true
+   },
+   "preimage_checks": {
+    "preimage_is_expected": true,
+    "worktree_HEAD_blob_equal": true,
+    "worktree_file_equal": true,
+    "main_checkout_HEAD_blob_equal": true,
+    "main_checkout_file_equal": true
+   }
+  }
+ },
+ "byte_inverse": {
+  "src/trader/marketdata/publisher.py": {
+   "restored_sha256": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+   "preimage_sha256": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+   "byte_exact": true
+  },
+  "src/trader/admin/ctl/market_source.py": {
+   "restored_sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+   "preimage_sha256": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+   "byte_exact": true
+  },
+  "src/trader/risk/market_source.py": {
+   "restored_sha256": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+   "preimage_sha256": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef",
+   "byte_exact": true
+  },
+  "hunks": [
+   {
+    "hunk": "PUB-1 import of the existing metadata type alias",
+    "path": "src/trader/marketdata/publisher.py",
+    "old_sha256": "4cfd8ec210f93d37f2d49d902ffd9402ce4e4eabaf648d7b7e7642f87d71e24c",
+    "new_sha256": "085d855ac3a60da76f9dd54978d3166b0279c0d33b575bda2a28f68957e2e53e",
+    "old_lines": 2,
+    "new_lines": 3
+   },
+   {
+    "hunk": "PUB-2 VerdictPublisher.__init__: private candidate slot",
+    "path": "src/trader/marketdata/publisher.py",
+    "old_sha256": "2d8fc6e12f20000f8fe3a79e86f4336804692880d73713397888e9b7ae0a1ef2",
+    "new_sha256": "5f9946d449ac69b04b850c459c2ec700b3693a4c8891f5fe634e3761affe8843",
+    "old_lines": 1,
+    "new_lines": 2
+   },
+   {
+    "hunk": "PUB-3 VerdictPublisher.forget: reader held before any callback",
+    "path": "src/trader/marketdata/publisher.py",
+    "old_sha256": "2dcd9de37c12dafbb057c34b9332e912afd6e7bdb5bfbabf35d25cfefc943507",
+    "new_sha256": "4c315b023716b52e81f4eed7187b768a30681cb4bdb45a8e73ec9e7199c1e74a",
+    "old_lines": 1,
+    "new_lines": 3
+   },
+   {
+    "hunk": "PUB-4 VerdictPublisher.forget: offer after all original local work",
+    "path": "src/trader/marketdata/publisher.py",
+    "old_sha256": "f895a1a6fbf54b57119025a53abe37efcc12168112abc74a954265d9e671bd30",
+    "new_sha256": "c4221d1e470cbecde57d8afe72c5de3a394999799595b9de9ea56e0fffbdca0b",
+    "old_lines": 1,
+    "new_lines": 3
+   },
+   {
+    "hunk": "PUB-5 new module tail: offer helper and held C descriptors",
+    "path": "src/trader/marketdata/publisher.py",
+    "old_sha256": "92acef62434131005247232325abe286a6c59d1a77fe058534673d4fb9298e7f",
+    "new_sha256": "278147e53c55795ef775e4b75f35b02a16c43d940ac6b5db6d2af316a3df3cf0",
+    "old_lines": 1,
+    "new_lines": 57
+   },
+   {
+    "hunk": "ADM-1 BinanceMarketSource._source_begin: name the closing original forget",
+    "path": "src/trader/admin/ctl/market_source.py",
+    "old_sha256": "3fa23cdee0325889e5726bf2938c84d8d369684c27e0052abe36bcb71da84561",
+    "new_sha256": "5da66168ad14b22974fed1c8d6be22fa599e6427d93bae614eb7382ff6b9cfe9",
+    "old_lines": 3,
+    "new_lines": 6
+   },
+   {
+    "hunk": "ADM-2 BinanceMarketSource._source_abort: only the same forget clears its pending record",
+    "path": "src/trader/admin/ctl/market_source.py",
+    "old_sha256": "fd822ffb7f5234aa64d9133bec34fcba8703064da0c66dc78fec29b2f56e364e",
+    "new_sha256": "0cfcc8e97c604efd33fb281a4f147b3ad9d19b718a2a8e4652bb17631af8cce4",
+    "old_lines": 2,
+    "new_lines": 11
+   },
+   {
+    "hunk": "ADM-3 new BinanceMarketSource._complete_native_forget",
+    "path": "src/trader/admin/ctl/market_source.py",
+    "old_sha256": "d33c09a026e353a742915b06f30bf730fa7f463f1d4781229edb0ecb3ab5cb91",
+    "new_sha256": "9fc2861b6b63c82d7e246c830491c9b00da9ae24e062c772917e667aac62d328",
+    "old_lines": 1,
+    "new_lines": 22
+   },
+   {
+    "hunk": "ADM-4 new held forget metadata after _NQ_ENTRY",
+    "path": "src/trader/admin/ctl/market_source.py",
+    "old_sha256": "f148ef9a1b7120e37e340d936af3a41a733185d5dea4f65690877dd2707eed58",
+    "new_sha256": "131de404d061974860b8b942495ce9d7ca5935a7ecd623a660eb0bf1f3912e0f",
+    "old_lines": 1,
+    "new_lines": 8
+   },
+   {
+    "hunk": "ADM-5 _NQ_METHODS: the new original completion",
+    "path": "src/trader/admin/ctl/market_source.py",
+    "old_sha256": "c751e5deeed5b3ef164d44d77e4874984761274e259a9284f9be5002f1f35c1b",
+    "new_sha256": "f660f01bb623ade6831153481cbfc811fe6204973f7b3a834a72f4c96edca398",
+    "old_lines": 2,
+    "new_lines": 3
+   },
+   {
+    "hunk": "ADM-6 _NQ_METHODS: the original publisher forget",
+    "path": "src/trader/admin/ctl/market_source.py",
+    "old_sha256": "1dc0ca19cbfac9262c23d2fd9b0a0f5bd793731fac1ef6244b44a2fc9518cabf",
+    "new_sha256": "ce952e582a0b6bfe477d395f08946bca83915c364a658aa322a4bb2d166405fc",
+    "old_lines": 2,
+    "new_lines": 3
+   },
+   {
+    "hunk": "ADM-7 new forget lease functions and the bound lease rebinding",
+    "path": "src/trader/admin/ctl/market_source.py",
+    "old_sha256": "9067ab3d65543bf12d84a7ba55a50383a7a6b09b91b64146558a145d18f57e60",
+    "new_sha256": "c02d05baf1c03c284d111fae2a4dde1c8797373f60c19e30f1054e99384e4ce1",
+    "old_lines": 3,
+    "new_lines": 280
+   },
+   {
+    "hunk": "RSK-1 private pending record and the optional state field",
+    "path": "src/trader/risk/market_source.py",
+    "old_sha256": "0f68c4622d7c087ff88ee84940db2fd21de0e9089d9c5dbdd8c9e2aefb63ff41",
+    "new_sha256": "c34938edab32fc501ad255457bc4cbc9e2b1740ba87497e533a9a0502eccb53c",
+    "old_lines": 4,
+    "new_lines": 13
+   },
+   {
+    "hunk": "RSK-2 new module helpers before OwnedMarketController",
+    "path": "src/trader/risk/market_source.py",
+    "old_sha256": "2f867dc5f4d4c74f3e7d92167299b1830847c58bfb726f4d5dd4edffc5fd1554",
+    "new_sha256": "e205344212bca81d1ec6fe443f7b60a3adbfad59ecd7c5d46b5903436dc01eb9",
+    "old_lines": 3,
+    "new_lines": 53
+   },
+   {
+    "hunk": "RSK-3 OwnedMarketController._close: two keyword-only native controls",
+    "path": "src/trader/risk/market_source.py",
+    "old_sha256": "c827d3cfa72d0da327e661e49e8dd888b1ca388646e4a979c677ff55f7606f0c",
+    "new_sha256": "6c175fb9c42adff8efdb5b1504e0d43f541254f47366e042182e57fbe091f4b3",
+    "old_lines": 2,
+    "new_lines": 4
+   },
+   {
+    "hunk": "RSK-4 OwnedMarketController._close: delegated native closure",
+    "path": "src/trader/risk/market_source.py",
+    "old_sha256": "04cb4232731ed2de95272acae647533b2a786ca834ccb204875a4b78fb71bebf",
+    "new_sha256": "04b5efe5d2b186a8aa0df15333c9839ac786a8dd9c46aa10922eb9e69f5b7667",
+    "old_lines": 1,
+    "new_lines": 1
+   },
+   {
+    "hunk": "RSK-5 new OwnedMarketController._publish_native_forget",
+    "path": "src/trader/risk/market_source.py",
+    "old_sha256": "f837f11eda4157019bdea0bdbd11db434a3f8b7066956231a329cca5b0b048ef",
+    "new_sha256": "40507aea68c800e486f4ffe0981992672c5c0e52ee6f43f69ee045e2d5ffb06c",
+    "old_lines": 1,
+    "new_lines": 60
+   }
+  ],
+  "hunk_count": 17
+ },
+ "epoch3_cross_check": {
+  "src/trader/marketdata/publisher.py": {
+   "module_docstring_equal": false,
+   "changed_functions": [
+    "VerdictPublisher.__init__",
+    "VerdictPublisher.forget"
+   ],
+   "new_top_level": [
+    "_FORGET_INV_OPERATIONS",
+    "_FORGET_OPERATION_DICT",
+    "_FORGET_PUBLISHER_DICT"
+   ],
+   "changed_top_level_values": [],
+   "added_imports": [
+    [
+     "trader_domain.market_source",
+     "MarketSourcePublishStatus",
+     null
+    ]
+   ],
+   "non_ascii_bytes": 8,
+   "preimage_non_ascii_bytes": 4
+  },
+  "src/trader/admin/ctl/market_source.py": {
+   "module_docstring_equal": true,
+   "changed_functions": [
+    "BinanceMarketSource._source_abort",
+    "BinanceMarketSource._source_begin",
+    "_nq_lease"
+   ],
+   "new_top_level": [
+    "_NQ_FORGET",
+    "_NQ_FORGET_PUBLISH",
+    "_NQ_PUBLISHER_DICT",
+    "_nq_forget_lease",
+    "_make_forget_checked_lease"
+   ],
+   "changed_top_level_values": [
+    "_NQ_LEASE",
+    "_NQ_METHODS"
+   ],
+   "added_imports": [],
+   "non_ascii_bytes": 0,
+   "preimage_non_ascii_bytes": 0
+  },
+  "src/trader/risk/market_source.py": {
+   "module_docstring_equal": true,
+   "changed_functions": [
+    "OwnedMarketController._close"
+   ],
+   "new_top_level": [],
+   "changed_top_level_values": [],
+   "added_imports": [],
+   "non_ascii_bytes": 0,
+   "preimage_non_ascii_bytes": 0
+  }
+ },
+ "new_test_absent_at_worktree_HEAD": true,
+ "new_test_absent_at_main_checkout_HEAD": true,
+ "new_test_sha256": "826b7e5ef60100e44da1e050943576f51867d34bb7f87e1da50f60b19d1b23e1",
+ "failures": [],
+ "verdict": "INVERSE_EXACT_DECLARED_ONLY"
+}

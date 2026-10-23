@@ -1,0 +1,73 @@
+{
+ "command": [
+  "docker",
+  "run",
+  "--rm",
+  "--pull=never",
+  "--network",
+  "none",
+  "--user",
+  "1000:1000",
+  "--read-only",
+  "--tmpfs",
+  "/tmp:rw,mode=1777,size=67108864",
+  "--env",
+  "HOME=/tmp",
+  "--mount",
+  "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\tree,target=/source,readonly",
+  "--mount",
+  "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\tools,target=/tools,readonly",
+  "--entrypoint",
+  "/opt/venv/bin/python",
+  "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "-I",
+  "/tools/probe_crypto_closure.py",
+  "inner"
+ ],
+ "exit": 0,
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "probe": {
+  "added_outside_stdlib_cryptography_and_trader_safebox": {
+   "cryptography": [],
+   "cryptography.exceptions": [
+    "_cffi_backend",
+    "_openssl"
+   ],
+   "cryptography.hazmat.primitives.ciphers.aead": [
+    "_cffi_backend",
+    "_openssl"
+   ],
+   "cryptography.hazmat.primitives.hashes": [
+    "_cffi_backend",
+    "_openssl"
+   ],
+   "cryptography.hazmat.primitives.kdf.hkdf": [
+    "_cffi_backend",
+    "_openssl"
+   ],
+   "trader_safebox._duration": [],
+   "trader_safebox.vault.entry_payload": [
+    "_cffi_backend",
+    "_openssl"
+   ],
+   "trader_safebox.vault.envelope": [
+    "_cffi_backend",
+    "_openssl"
+   ],
+   "trader_safebox.vault.fileformat": [],
+   "trader_safebox.vault.filevault": [
+    "_cffi_backend",
+    "_openssl"
+   ],
+   "trader_safebox.vault.subkeys": [
+    "_cffi_backend",
+    "_openssl"
+   ],
+   "trader_safebox.vault.vaultkey": []
+  },
+  "cryptography": "50.0.2",
+  "note": "fresh python -I per set; /source/src (the candidate tree) first on sys.path",
+  "python": "3.14.8"
+ },
+ "stderr_tail": ""
+}

@@ -1,0 +1,12 @@
+src\trader\admin\vault\console.py:78: error: Statement is unreachable  [unreachable]
+src\trader\admin\vault\console.py:79: error: Name "msvcrt" is not defined  [name-defined]
+src\trader\marketdata\publisher.py:396: error: Item "None" of "Any | None" has no attribute "__get__"  [union-attr]
+src\trader\marketdata\publisher.py:398: error: Item "None" of "Any | None" has no attribute "__get__"  [union-attr]
+src\trader\marketdata\publisher.py:403: error: Item "None" of "Any | None" has no attribute "__get__"  [union-attr]
+src\trader\risk\market_source.py:574: error: Left operand of "or" is always false  [redundant-expr]
+src\trader\admin\ctl\market_source.py:582: error: Redundant cast to "Callable[[object, _ProducerInvocation, _ProducerCompletion | None, object], tuple[Callable[[], bool], Callable[[], bool], Callable[[], None], Callable[[], None], Callable[[], None], Callable[[], None], dict[str, Any], lock] | None]"  [redundant-cast]
+src\trader\admin\ctl\market_source.py:1168: error: Too few arguments  [call-arg]
+src\trader\admin\ctl\market_source.py:1352: error: Too few arguments  [call-arg]
+src\trader\admin\ctl\market_source.py:2775: error: Too few arguments  [call-arg]
+tests\unit\ctl\test_native_quality_selective_forget.py:144: error: Module "trader.risk.market_source" does not explicitly export attribute "_copy_native_history"  [attr-defined]
+Found 11 errors in 5 files (checked 4 source files)

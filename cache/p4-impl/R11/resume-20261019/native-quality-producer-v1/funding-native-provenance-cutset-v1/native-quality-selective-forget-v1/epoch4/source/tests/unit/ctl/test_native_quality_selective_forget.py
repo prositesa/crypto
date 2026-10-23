@@ -17,7 +17,7 @@ from tests.unit.ctl import test_stage_a_wiring as prior
 from trader.marketdata.publisher import VerdictPublisher
 from trader_domain.market_models import Listing
 from trader_domain.market_source import MarketSourcePublishStatus
-from trader_domain.quality_publication import NativeQualityUnavailableError
+from trader_domain.quality_publication import NativeQualityUnavailableError, _copy_native_history
 
 
 def _native(world: Any) -> Any:
@@ -164,7 +164,7 @@ def test_other_root_winner_during_history_copy_stales_control_without_retry(
     world = _world()
     _remove_original_snapshot(world)
     winner = _native(world).last_winner
-    original = controller._copy_native_history
+    original = _copy_native_history
     copied: list[object] = []
 
     def copy(value: object) -> Any:

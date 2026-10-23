@@ -196,6 +196,128 @@ def state(path: str, pinned: str | None = None) -> dict[str, object]:
     return entry
 
 
+SHA_DURATION_PYPROJECT = "8c13bb0e612533ceccfc0bb9df58be91dec32dc5ae301157c910b943af0dca0d"
+# What the paths in this map have to do with the run of the candidate: if none of these changed
+# between the runs' tree and the PR head, the runs still describe the PR head.
+RUN_RELEVANT = ("src/trader_safebox/", "tests/safebox/", "tests/__init__.py", "tests/invariants/",
+                "scripts/linux_gate.py", "scripts/linux-runner.Dockerfile", "pyproject.toml",
+                "deps/", "requirements.lock", "requirements-dev.lock",
+                "tests/architecture/rules/")
+# The user's answer to Q-SI3-1 (readme-answers 2026-10-23, commit 7561752d4): 1 = the program keeps
+# its own vault until SI9; no TMP-SB-L6 shim, no ignore_imports, test_boundary.py untouched.
+UNDER_A3_DEFAULT = {
+    "src/trader/admin/vault": "L6 builds the PROGRAM-SIDE vault here (CORE), not a shim; it lives "
+                              "until SI9 migrates its data (decisions.md A3)",
+    "tests/unit/vault": "stays with the program-side vault until SI9 (the box vault has its own "
+                        "tests in tests/safebox/vault)",
+    "tests/unit/ctl": "L6 seam rename for the program-side vault (CORE)",
+}
+UNDER_A3 = {
+    "src/trader/admin/ctl/entry.py": "L6 lazy factory for the program-side vault (CORE); busy now",
+    "tests/architecture/rules/scope.py": "L6 LINUX_PORT_GRANTS row for the program-side "
+                                         "fileformat.py (CORE); busy (Lane B)",
+    "tests/architecture/test_tripwires.py": "L6 ALL_GRANTS; the duration CLK swap only if the "
+                                            "root approves C1",
+    "tests/architecture/rules/contracts.py": "NO AR-SB-02 change (no TMP-SB-L6)",
+    "tests/architecture/test_import_contracts.py": "untouched (no ignore_imports anywhere)",
+    "pyproject.toml": "AR-SB rows untouched; AR-B-01-VAULT gains the AEAD/KDF modules (L6); the "
+                      "TID251 line for _duration.py only after C1",
+    "src/trader_safebox/data/MANIFEST.toml": "38 rows for the box vault (blocker B1)",
+    "tests/safebox/frozen/test_boundary.py": "stays untouched by the user's answer; blocker B2 "
+                                             "shows its runtime-closure node refuses any "
+                                             "cryptography submodule import in the box",
+}
+
+
+def adoption_blockers(tree_pins: dict[str, str]) -> list[dict[str, object]]:
+    """What the tracked tree will refuse when the candidate lands, as observed in this task."""
+    statics = json.loads((CANDIDATE / "evidence/statics/linux-run-0002/receipt.json").read_bytes())
+    scan = statics["hygiene_scope_informational"]
+    boundary = json.loads((CANDIDATE / "evidence/linux-gate-boundary/leg-B/summary.json")
+                          .read_bytes())
+    probe = json.loads((CANDIDATE / "evidence/probe-crypto-closure.json").read_bytes())["probe"]
+    plain = json.loads((CANDIDATE / "evidence/linux-gate-plain/leg-B/summary.json").read_bytes())
+    report = plain["steps"]["pytest-B"]["report"]
+    by_file: dict[str, int] = {}
+    for failure in report["failures"]:
+        by_file[failure["id"].split("::")[0]] = by_file.get(failure["id"].split("::")[0], 0) + 1
+    new_rows = [
+        {"path": p, "kind": "FILE", "sha256": h} for p, h in sorted(tree_pins.items())
+        if p.startswith(("src/trader_safebox/", "tests/safebox/")) and blob(HEAD, p) is None
+    ]
+    return [
+        {
+            "id": "B1-MANIFEST",
+            "class": "SAFE_BOX (rows in the same task; si PLAN law 5, 4.9)",
+            "file": "src/trader_safebox/data/MANIFEST.toml",
+            "observed": "tests/safebox/frozen/test_boundary.py::"
+                        "test_the_manifest_lists_exactly_the_safe_box_files FAILS on the overlay: "
+                        f"{len(new_rows)} files missing (evidence/linux-gate-boundary/leg-B)",
+            "needed": "one [[file]] row per new safe-box file, kind FILE; the exact proposed rows "
+                      "are below (sha256 of the candidate bytes; recompute if any byte changes)",
+            "proposed_rows_not_applied": new_rows,
+        },
+        {
+            "id": "B2-TW2-RUNTIME-CLOSURE (NEW, not in decisions.md)",
+            "class": "LOCKED: an existing AST node of the INVARIANT tests/safebox/frozen/"
+                     "test_boundary.py (:148-157 compares top-level module names with "
+                     "THIRD_PARTY = {cryptography, websockets} at :53); only the lead at the root "
+                     "shell after a new user decision, or a plan-level reading of TW2 (si PLAN "
+                     ":965) by the lead",
+            "observed": "test_importing_every_safe_box_module_loads_no_trader_and_no_other_package"
+                        " FAILS on the overlay: " + json.dumps(
+                            [f["lines"][0] for f in boundary["steps"]["pytest-B"]["report"]
+                             ["failures"] if "loads_no_trader" in f["id"]]),
+            "cause": "cryptography " + str(probe["cryptography"]) + " loads the top-level modules "
+                     "_cffi_backend (distribution cffi, already in LOCKED_DISTRIBUTIONS and "
+                     "deps/locks/safebox.lock) and _openssl as soon as any submodule is imported, "
+                     "even cryptography.exceptions; the bare package adds nothing "
+                     "(evidence/probe-crypto-closure.json). Vault modules that import cryptography: "
+                     + ", ".join(sorted(k for k, v in probe[
+                         "added_outside_stdlib_cryptography_and_trader_safebox"].items()
+                         if k.startswith("trader_safebox") and v)),
+            "consequence": "no safe-box module may import a cryptography submodule while this "
+                           "node stands: SI3 (AEAD/HKDF) and SI4 (signers) cannot be adopted as "
+                           "designed. The AST allow-list test (:108-118) PASSES on the overlay "
+                           "(12 passed of 14).",
+        },
+        {
+            "id": "B3-SCOPE-AND-CLOCK-SCANNERS",
+            "class": "SAFE_BOX grant rows (tests/architecture/rules/scope_sb.py SB_GRANTS, empty "
+                     "today) and the CLK policy of decisions.md section 4 (root decision)",
+            "observed": [f"{f['scanner']} {f['finding']['rule']} {f['path']}:{f['finding']['line']}"
+                         f" {f['finding']['detail']}" for f in scan["findings"]],
+            "source": "evidence/statics/linux-run-0002 (the PR branch's scanners run over the "
+                      "candidate src; informational, not one of the three statics)",
+            "needed": "per row a reviewed grant (SCOPE-CRED for the three cryptography importers; "
+                      "SCOPE-LATER for vault.py 'class Vault') or a design change; CLK-1 stays "
+                      "until the root decides conflict (c)",
+        },
+        {
+            "id": "B4-GATE-VAULT-TMPFS",
+            "class": "gate infrastructure (scripts/linux_gate.py, lead) or a reviewed fixture "
+                     "change in three SAFE_BOX test files",
+            "observed": f"plain gate legs: {report['outcomes']} per leg; errors by file {by_file}; "
+                        "every one at fixture setup: assert base.stat().st_uid == os.getuid() on "
+                        "/vault-test, which only the parts' own harness mounted "
+                        "(evidence/linux-gate-plain)",
+            "needed": "the gate legs (and gate b, arm64) mount the private tmpfs "
+                      "/vault-test:rw,noexec,mode=0700,uid=1000,gid=1000,size=16777216, or the "
+                      "file-I/O tests take a private 0700 directory another way; with the mount "
+                      "the union is 1429 passed per leg (evidence/linux-gate-vault-tmpfs)",
+        },
+        {
+            "id": "B5-PYPROJECT-TID251",
+            "class": "CORE TEST_WEAKENING (decisions.md 4.3: two reviewers) after the root approves "
+                     "C1",
+            "observed": "the candidate's statics are clean only with the duration's two TID251 "
+                        "lines; the PR branch pyproject is f528ec22 (not the 83454d8b preimage)",
+            "needed": "re-apply the two lines onto the then-current pyproject; never copy the "
+                      "candidate pyproject over it",
+        },
+    ]
+
+
 def preimages() -> list[dict[str, object]]:
     """Every tracked-file pin of the closed parts that the SI3 adoption will meet again."""
     rows: list[dict[str, object]] = []
@@ -237,29 +359,32 @@ def preimages() -> list[dict[str, object]]:
         {v["origin"]: v["origin_sha256"] for v in reuse["production"].values()},
         "the legacy tracked files the box's errors/secret/scrub/secret_scan were derived from")
     index = json.loads((VK / "index-codec-v1/packet.json").read_bytes())
-    external = {}
-    for item in index["external_pins"].items() if isinstance(index["external_pins"], dict) else []:
-        external[item[0]] = item[1]
-    if isinstance(index["external_pins"], list):
-        for item in index["external_pins"]:
-            if isinstance(item, dict) and str(item.get("path", "")).startswith(("src/", "tests/")):
-                external[item["path"]] = item["sha256"]
-    add("EXTERNAL_PIN", "index-codec", "index-codec-v1/packet.json external_pins",
-        {k: v for k, v in external.items() if k.startswith(("src/", "tests/"))},
+    external: dict[str, str] = {}
+    for key, value in index["external_pins"].items():
+        digest = value.get("sha256") if isinstance(value, dict) else value
+        if key.startswith(("src/", "tests/")) and isinstance(digest, str):
+            external[key] = digest
+    add("EXTERNAL_PIN", "index-codec", "index-codec-v1/packet.json external_pins", external,
         "tracked files the index codec's review relied on (wire schema, canonical JSON, frozen "
         "boundary)")
-    for name in sorted({p for p in Path(VK).glob("*/packet.json")} | {
-            VK / "authenticated-payload-v1/nonce-callback-v2/packet.json"}):
-        packet = json.loads(name.read_bytes())
-        for key in ("source_pins", "candidate_pins", "current_candidate_pins", "source21_pins",
-                    "source22_pins"):
-            pins = packet.get(key)
-            if isinstance(pins, dict) and "pyproject.toml" in pins:
-                add("STATICS_CONFIG", name.parent.name, f"{name.relative_to(VK).as_posix()} {key}",
-                    {"pyproject.toml": pins["pyproject.toml"]},
-                    "the pyproject every part's statics ran with (main's); the candidate's "
-                    "statics used it plus the duration's two TID251 lines")
-                break
+    # The statics configuration of every part: one row, the parts listed.
+    record = json.loads((CANDIDATE / "evidence" / "part-pins.json").read_bytes())
+    configs: dict[str, list[str]] = {}
+    for part in record["parts"]:
+        for tree_rel, info in part["trees"].items():
+            digest = info["tree_sha256"].get("pyproject.toml")
+            if digest is not None:
+                configs.setdefault(digest, []).append(f"{part['part']} ({tree_rel})")
+    for digest, parts in sorted(configs.items()):
+        add("STATICS_CONFIG", "; ".join(parts),
+            "candidate/evidence/part-pins.json trees[*].tree_sha256['pyproject.toml']",
+            {"pyproject.toml": digest},
+            "the pyproject the parts' statics ran with; the candidate's statics used main's "
+            "83454d8b plus the duration's two TID251 lines (8c13bb0e)")
+    for row in rows:
+        if row["kind"] == "CANDIDATE_POSTIMAGE_NOT_MERGED" or (
+                row["kind"] == "STATICS_CONFIG" and row["pinned"] == SHA_DURATION_PYPROJECT):
+            row["status"] = "PROPOSED_POSTIMAGE_NOT_APPLIED"
     return rows
 
 
@@ -317,13 +442,23 @@ def main() -> int:
             if path == "pyproject.toml" else "DIFFERS")
         candidate_paths[path] = row
     pre = preimages()
-    stale = [r for r in pre if r["status"] != "CURRENT"]
+    stale = [r for r in pre if r["status"] not in ("CURRENT", "PROPOSED_POSTIMAGE_NOT_APPLIED")]
+    blockers = adoption_blockers(tree_pins)
+    for row in tracked:
+        row["under_Q_SI3_1_answer_1"] = UNDER_A3.get(row["path"], UNDER_A3_DEFAULT.get(
+            row["path"].rsplit("/", 1)[0], "unchanged by the answer"))
+    run_commit = json.loads((CANDIDATE / "evidence/scratch-tree.json").read_bytes())["commit"]
+    moved = git("diff", "--name-only", run_commit, HEAD).split()
     record = {
         "task": "SB-SI3-CONS step 3: rebase map",
         "builder_sha256": sha(Path(__file__).read_bytes()),
         "trees": {
             "main": MAIN, "pr_branch": BRANCH, "pr_head": HEAD, "pr_remote": REMOTE,
             "main_is_ancestor_of_pr": MAIN_IS_ANCESTOR,
+            "runs_tree_commit": run_commit,
+            "paths_changed_runs_tree_to_pr_head": moved,
+            "candidate_relevant_paths_changed_since_runs_tree": sorted(
+                p for p in moved if p.startswith(RUN_RELEVANT)),
             "worktree": str(WORKTREE),
             "worktree_uncommitted": sorted(
                 line[3:] for line in git("status", "--short", "--untracked-files=no").splitlines()),
@@ -336,6 +471,7 @@ def main() -> int:
             {k: r[k] for k in ("kind", "part", "path", "pinned", "main", "pr", "status",
                                "recorded_in", "meaning")} for r in stale],
         "preimages": pre,
+        "adoption_blockers_observed": blockers,
         "candidate_paths": candidate_paths,
         "whole_tree_snapshot": whole_tree_snapshot(),
         "summary": {
@@ -352,6 +488,7 @@ def main() -> int:
                                        if r["relation"].startswith("NEW")),
             "candidate_identical_paths": sorted(p for p, r in candidate_paths.items()
                                                 if r["relation"].startswith("IDENTICAL")),
+            "adoption_blockers": [b["id"] for b in blockers],
         },
     }
     OUT.write_bytes((json.dumps(record, indent=1) + "\n").encode())

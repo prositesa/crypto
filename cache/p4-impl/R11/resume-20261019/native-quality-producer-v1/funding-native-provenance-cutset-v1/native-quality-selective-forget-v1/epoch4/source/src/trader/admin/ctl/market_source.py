@@ -2686,6 +2686,21 @@ def _nq_forget_scope(invocation: object) -> bool:
     return type(callsite) is str and callsite == "VerdictPublisher.forget"
 
 
+def _nq_forget_owned(
+    source: "BinanceMarketSource",
+    publisher: object,
+    own: dict[str, Any],
+    fields: dict[str, Any],
+    raw: dict[str, Any],
+) -> bool:
+    return bool(
+        raw["_sink"] is source
+        and raw["_owner"] is publisher
+        and fields["owner"] is publisher
+        and fields["operations"] is own.get("_source_operations")
+    )
+
+
 def _nq_forget_header(fields: dict[str, Any]) -> bool:
     key, callsite = fields["key"], fields["callsite"]
     return bool(
@@ -2792,10 +2807,7 @@ def _nq_forget_lease(
     candidate = own.get("_native_forget_candidate")
     if (
         raw is None
-        or raw["_sink"] is not source
-        or raw["_owner"] is not publisher
-        or fields["owner"] is not publisher
-        or operations is not own.get("_source_operations")
+        or not _nq_forget_owned(source, publisher, own, fields, raw)
         or not _nq_forget_header(fields)
         or not _nq_forget_candidate(candidate, invocation, forget_original, completed, updates)
     ):

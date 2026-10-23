@@ -982,11 +982,7 @@ def _offer_native_forget(
         kind, _run, _validate, lease_of = reader()
     except NativeQualityUnavailableError:
         return
-    if (
-        vars(_ProducerInvocation).get("operations") is not _FORGET_INV_OPERATIONS
-        or vars(_SourceOperations).get("__dict__") is not _FORGET_OPERATION_DICT
-        or vars(VerdictPublisher).get("__dict__") is not _FORGET_PUBLISHER_DICT
-    ):
+    if not _forget_descriptors_held():
         return
     operations = _FORGET_INV_OPERATIONS.__get__(invocation, _ProducerInvocation)
     if type(operations) is not _SourceOperations:
@@ -1009,6 +1005,15 @@ def _offer_native_forget(
             and own.get("_native_forget_candidate") is candidate
         ):
             own["_native_forget_candidate"] = None
+
+
+def _forget_descriptors_held() -> bool:
+    """The held C descriptors are still the defining classes' own; no donated getter runs."""
+    return bool(
+        vars(_ProducerInvocation).get("operations") is _FORGET_INV_OPERATIONS
+        and vars(_SourceOperations).get("__dict__") is _FORGET_OPERATION_DICT
+        and vars(VerdictPublisher).get("__dict__") is _FORGET_PUBLISHER_DICT
+    )
 
 
 # Native C descriptors held after the defining classes, before any owner or callback exists.

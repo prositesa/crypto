@@ -1,0 +1,686 @@
+{
+ "task": "SB-SI3-CONS",
+ "title": "One consolidated SI3 cache candidate plus a rebase map against the current trees",
+ "author": "Claude 85437152 (workflow engineer subagent), laptop win-naji, 2026-10-23",
+ "status": "DONE_PENDING_INDEPENDENT_REVIEW_NOT_ADOPTED",
+ "inputs": {
+  "round2.json": "4454d4890ef9f3774d774d96c61501290e516f20f4240f4f2cc1af422e8b34c9",
+  "decisions.md": "c04e4b01875be629f1498ad7b4cc866c16fe9f8ab0c9cf88f24f0601c523e533",
+  "user_answer_Q-SI3-1": "1 = program-side vault until SI9, no lock opened (readme-answers 2026-10-23, commit 7561752d4)"
+ },
+ "step1_part_pins": {
+  "record": "evidence/part-pins.json",
+  "sha256": "84a0fc9b37df69bf11fd135ac7ce9a8a40793c3dd59441a7f4733d81e20b4e38",
+  "verdict": "EVERY_PART_PIN_MATCHES",
+  "parts": 13,
+  "closure_documents": 42,
+  "links_equal": 43,
+  "links": 43,
+  "source_pins_equal": 436,
+  "source_pins": 436,
+  "evidence_pins_equal": 8481,
+  "evidence_pins_different": 0,
+  "evidence_pins_missing": 0,
+  "tracked_preimage_pins_left_to_rebase_map": 8,
+  "per_part": [
+   {
+    "part": "secret-masker",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 2,
+    "links_equal": "1/1",
+    "source_pin_sets": 3,
+    "source_pins_equal": 30,
+    "source_pins_total": 30,
+    "evidence_equal": 20,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "keyintake",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 5,
+    "links_equal": "5/5",
+    "source_pin_sets": 4,
+    "source_pins_equal": 72,
+    "source_pins_total": 72,
+    "evidence_equal": 333,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "vault-contract",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 2,
+    "links_equal": "1/1",
+    "source_pin_sets": 1,
+    "source_pins_equal": 24,
+    "source_pins_total": 24,
+    "evidence_equal": 196,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 5,
+    "problems": 0
+   },
+   {
+    "part": "file-header",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 2,
+    "links_equal": "1/1",
+    "source_pin_sets": 1,
+    "source_pins_equal": 26,
+    "source_pins_total": 26,
+    "evidence_equal": 288,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "subkeys",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 2,
+    "links_equal": "1/1",
+    "source_pin_sets": 1,
+    "source_pins_equal": 28,
+    "source_pins_total": 28,
+    "evidence_equal": 434,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "envelope (authenticated-payload, nonce-callback-v2)",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 2,
+    "links_equal": "2/2",
+    "source_pin_sets": 1,
+    "source_pins_equal": 30,
+    "source_pins_total": 30,
+    "evidence_equal": 403,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "entry-payload",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 2,
+    "links_equal": "3/3",
+    "source_pin_sets": 1,
+    "source_pins_equal": 32,
+    "source_pins_total": 32,
+    "evidence_equal": 853,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "index-codec",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 3,
+    "links_equal": "3/3",
+    "source_pin_sets": 2,
+    "source_pins_equal": 36,
+    "source_pins_total": 36,
+    "evidence_equal": 601,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 3,
+    "problems": 0
+   },
+   {
+    "part": "composition (incl. memory.py)",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 2,
+    "links_equal": "3/3",
+    "source_pin_sets": 1,
+    "source_pins_equal": 36,
+    "source_pins_total": 36,
+    "evidence_equal": 875,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "authenticated-reader",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 2,
+    "links_equal": "1/1",
+    "source_pin_sets": 1,
+    "source_pins_equal": 20,
+    "source_pins_total": 20,
+    "evidence_equal": 533,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "atomic-writer",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 6,
+    "links_equal": "7/7",
+    "source_pin_sets": 2,
+    "source_pins_equal": 42,
+    "source_pins_total": 42,
+    "evidence_equal": 219,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "held-auth-reader",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 6,
+    "links_equal": "9/9",
+    "source_pin_sets": 4,
+    "source_pins_equal": 48,
+    "source_pins_total": 48,
+    "evidence_equal": 538,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   },
+   {
+    "part": "native-duration (_duration.py)",
+    "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+    "closure_docs": 6,
+    "links_equal": "6/6",
+    "source_pin_sets": 2,
+    "source_pins_equal": 12,
+    "source_pins_total": 12,
+    "evidence_equal": 3188,
+    "evidence_different": 0,
+    "evidence_missing_in_cache": 0,
+    "tracked_preimages": 0,
+    "problems": 0
+   }
+  ]
+ },
+ "step2_merged_tree": {
+  "tree": "tree/",
+  "tree_pins": "tree-pins.json",
+  "tree_pins_sha256": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2",
+  "provenance_sha256": "8e531ec0e7a5669d61cf1a9dd2ab1aeeaeeaeac1cb9991cd5c36f12b237e3e1d",
+  "files": 42,
+  "from_part": {
+   "held-auth-reader": 21,
+   "composition": 18,
+   "native-duration": 3
+  },
+  "every_file_is_the_newest_closed_version": true,
+  "every_file_byte_equal_to_a_verified_closure_pin": true,
+  "not_merged": {
+   "tests/architecture/rules/clock.py": "duration CLK policy proposal on a tracked file",
+   "tests/architecture/test_tripwires.py": "duration CLK policy proposal on a tracked file",
+   "tests/unit/boundary/test_clock_rule.py": "duration CLK policy proposal on a tracked file"
+  }
+ },
+ "statics3": {
+  "targets": [
+   "src/trader_safebox",
+   "tests/safebox"
+  ],
+  "files": 40,
+  "config": "tree/pyproject.toml (main 83454d8b + the duration's two TID251 lines)",
+  "windows_run_0001": [
+   0,
+   0,
+   0
+  ],
+  "linux_run_0001": {
+   "exits": [
+    1,
+    0,
+    0
+   ],
+   "kept_RED_harness_artifact": "ruff EXE002 x40: the Windows bind mount shows every file 0755; the gate snapshot writes 0644, so the runner now normalises modes the same way"
+  },
+  "linux_run_0002": [
+   0,
+   0,
+   0
+  ],
+  "findings_in_green_runs": 0
+ },
+ "union_run_linux_x64": {
+  "selection": [
+   "tests/safebox/vault",
+   "tests/safebox/test_duration.py"
+  ],
+  "tree": "scratch git archive of the PR branch 8bf76011 + the candidate at its tracked paths (pyproject.toml not overlaid); candidate-relevant paths unchanged up to the PR head of the rebase map",
+  "ini": "tests/safebox/pytest.ini (strict markers/config, importlib, warnings=error)",
+  "vault_tmpfs_leg_A": {
+   "verdict": "GREEN",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "pytest_exit": 0,
+   "pytest_seconds": 4.9,
+   "outcomes": {
+    "passed": 1429
+   },
+   "skips": {},
+   "deselected": 0,
+   "failures": 0,
+   "summary_sha256": "55dcb9df8c2c63b044d6cf7a113bbcafb4d008aa9924dc6271f700bf9245762f",
+   "log_sha256": "3c9c1d14115fd23d4b5229a4ba59d305db5dcd5d2c6ed3447279c055c3b05099"
+  },
+  "vault_tmpfs_leg_B": {
+   "verdict": "GREEN",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "pytest_exit": 0,
+   "pytest_seconds": 5.4,
+   "outcomes": {
+    "passed": 1429
+   },
+   "skips": {},
+   "deselected": 0,
+   "failures": 0,
+   "summary_sha256": "8f5fbf9130e1a339bfc9e17af061d8dcc44199b8512becff0fc1d250c92b5d92",
+   "log_sha256": "4dc2075e374b206dad0d9a9b90e540a6fc74a1ced5efe2bad9f875bbd485e24a"
+  },
+  "harness_delta_from_plain_gate_leg": "--tmpfs /vault-test:rw,noexec,mode=0700,uid=1000,gid=1000,size=16777216 (the parts' own harness mount); nothing else",
+  "plain_gate_leg_A": {
+   "verdict": "RED",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "pytest_exit": 1,
+   "pytest_seconds": 8.3,
+   "outcomes": {
+    "error": 137,
+    "passed": 1292
+   },
+   "skips": {},
+   "deselected": 0,
+   "failures": 137,
+   "summary_sha256": "2de319455282ec764801bb4fd3fb70975c8e0fdcafd729b3f2360e15b6c28183",
+   "log_sha256": "56c4f5cd212de0ff53be0f6b03e0efaebf65b7b4f497259d308dee670fc12c94"
+  },
+  "plain_gate_leg_B": {
+   "verdict": "RED",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "pytest_exit": 1,
+   "pytest_seconds": 8.6,
+   "outcomes": {
+    "error": 137,
+    "passed": 1292
+   },
+   "skips": {},
+   "deselected": 0,
+   "failures": 137,
+   "summary_sha256": "ca1286ccdd1a0d8d51d87bec76397f4350a131f7f7fba8cb480467342fcd8c5e",
+   "log_sha256": "ec4bd3c2364eafd9db39d540be6aa5786bd36eaa51b8d1b96d95c7b365a7580d"
+  },
+  "collected_per_module_leg_B": {
+   "test_duration.py": 16,
+   "test_atomic_file_replace.py": 53,
+   "test_authenticated_payload.py": 73,
+   "test_composition.py": 133,
+   "test_entry_payload.py": 82,
+   "test_file_header.py": 125,
+   "test_file_vault_read.py": 70,
+   "test_held_index_auth.py": 28,
+   "test_index_codec.py": 171,
+   "test_key_intake.py": 43,
+   "test_masker_floor.py": 37,
+   "test_names.py": 42,
+   "test_portable_contract.py": 10,
+   "test_scrub.py": 12,
+   "test_secret.py": 21,
+   "test_secret_scan.py": 55,
+   "test_subkeys.py": 39,
+   "test_vault_contract.py": 34,
+   "test_vault_key.py": 385
+  },
+  "collected_total": 1429,
+  "union_equals_sum_of_part_suites": true,
+  "part_suites": [
+   {
+    "part": "secret-masker",
+    "claimed": 125,
+    "union_modules": [
+     "test_masker_floor.py",
+     "test_scrub.py",
+     "test_secret.py",
+     "test_secret_scan.py"
+    ],
+    "collected_in_union": 125,
+    "equal": true
+   },
+   {
+    "part": "keyintake (553 = key385 + Secret/Masker125 + intake43)",
+    "claimed": 428,
+    "union_modules": [
+     "test_vault_key.py",
+     "test_key_intake.py"
+    ],
+    "collected_in_union": 428,
+    "equal": true
+   },
+   {
+    "part": "vault-contract",
+    "claimed": 86,
+    "union_modules": [
+     "test_vault_contract.py",
+     "test_names.py",
+     "test_portable_contract.py"
+    ],
+    "collected_in_union": 86,
+    "equal": true
+   },
+   {
+    "part": "file-header",
+    "claimed": 125,
+    "union_modules": [
+     "test_file_header.py"
+    ],
+    "collected_in_union": 125,
+    "equal": true
+   },
+   {
+    "part": "subkeys (39 new)",
+    "claimed": 39,
+    "union_modules": [
+     "test_subkeys.py"
+    ],
+    "collected_in_union": 39,
+    "equal": true
+   },
+   {
+    "part": "envelope / authenticated-payload",
+    "claimed": 73,
+    "union_modules": [
+     "test_authenticated_payload.py"
+    ],
+    "collected_in_union": 73,
+    "equal": true
+   },
+   {
+    "part": "entry-payload",
+    "claimed": 82,
+    "union_modules": [
+     "test_entry_payload.py"
+    ],
+    "collected_in_union": 82,
+    "equal": true
+   },
+   {
+    "part": "index-codec",
+    "claimed": 171,
+    "union_modules": [
+     "test_index_codec.py"
+    ],
+    "collected_in_union": 171,
+    "equal": true
+   },
+   {
+    "part": "composition",
+    "claimed": 133,
+    "union_modules": [
+     "test_composition.py"
+    ],
+    "collected_in_union": 133,
+    "equal": true
+   },
+   {
+    "part": "authenticated-reader",
+    "claimed": 70,
+    "union_modules": [
+     "test_file_vault_read.py"
+    ],
+    "collected_in_union": 70,
+    "equal": true
+   },
+   {
+    "part": "atomic-writer",
+    "claimed": 53,
+    "union_modules": [
+     "test_atomic_file_replace.py"
+    ],
+    "collected_in_union": 53,
+    "equal": true
+   },
+   {
+    "part": "held-auth-reader (28 new; with reader70 = 98)",
+    "claimed": 28,
+    "union_modules": [
+     "test_held_index_auth.py"
+    ],
+    "collected_in_union": 28,
+    "equal": true
+   },
+   {
+    "part": "native-duration (test_duration.py part of the 47; the other 31 test the tracked CLK proposal, not merged)",
+    "claimed": 16,
+    "union_modules": [
+     "../test_duration.py"
+    ],
+    "collected_in_union": 16,
+    "equal": true
+   }
+  ]
+ },
+ "windows_supplementary": {
+  "summary": [
+   "30 failed, 1246 passed, 7 errors in 3.73s"
+  ],
+  "junit": {
+   "error": 5,
+   "passed": 1246,
+   "failure": 30
+  },
+  "causes": {
+   "AssertionError: Regex pattern did not match. Expected regex: '\\\\[Errno 9\\\\]' Actual message: '[WinError 6] The handle is": 30,
+   "collection failure": 3,
+   "failed on setup with \"ValueError: the environment variable is longer than 32767 characters\"": 2
+  },
+  "meaning": "Windows-only limits (no fcntl/O_NOFOLLOW, handle semantics for the FIFO intake, the 32767-character environment limit on two NUL-id cases); the product is Linux only and every case passed on Linux"
+ },
+ "informational": {
+  "frozen_boundary_on_overlay": {
+   "outcomes": {
+    "failed": 2,
+    "passed": 12
+   },
+   "failed": [
+    "test_the_manifest_lists_exactly_the_safe_box_files (38 rows missing, B1)",
+    "test_importing_every_safe_box_module_loads_no_trader_and_no_other_package (_cffi_backend, _openssl, B2)"
+   ]
+  },
+  "crypto_closure_probe": "evidence/probe-crypto-closure.json",
+  "head_scanners_over_candidate_src": "evidence/statics/linux-run-0002 (B3)"
+ },
+ "rebase_map": {
+  "path": "C:/Users/NSDAA/CRYPTO/.cache/si-impl/SI3/rebase-map.json",
+  "sha256": "56079f7bb3bbcc4f38b1fc14b46b2e609f449e513cfd25d8a6f99e3fb97ba56e",
+  "trees": {
+   "main": "7561752d4322c08190e3b73bcdcf07be5882051c",
+   "pr_head": "31925f6e93fb02f062b9d3756dcaad64d6d3876d",
+   "runs_tree_commit": "8bf76011f2c1b7db40823d05a9f03cbe294cbe5e"
+  },
+  "summary": {
+   "tracked_files": 41,
+   "tracked_main_differs_from_pr": [
+    "pyproject.toml",
+    "scripts/linux_gate.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/rules/scope_kr.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_tripwires.py"
+   ],
+   "tracked_uncommitted_in_worktree": [
+    "src/trader/admin/ctl/entry.py"
+   ],
+   "preimage_rows": 35,
+   "stale_preimage_rows": 6,
+   "stale_by_status": {
+    "STALE_ON_BOTH": 1,
+    "STALE_ON_PR_ONLY": 5
+   },
+   "candidate_new_paths": 38,
+   "candidate_identical_paths": [
+    "src/trader_safebox/__init__.py",
+    "tests/__init__.py",
+    "tests/safebox/__init__.py"
+   ],
+   "adoption_blockers": [
+    "B1-MANIFEST",
+    "B2-TW2-RUNTIME-CLOSURE (NEW, not in decisions.md)",
+    "B3-SCOPE-AND-CLOCK-SCANNERS",
+    "B4-GATE-VAULT-TMPFS",
+    "B5-PYPROJECT-TID251"
+   ]
+  },
+  "stale_preimages": [
+   "pyproject.toml: pinned 83454d8b, main 83454d8b, PR f528ec22 -> STALE_ON_PR_ONLY (CANDIDATE_DIFF_PREIMAGE, native-duration)",
+   "tests/architecture/test_tripwires.py: pinned 32e66d6d, main 32e66d6d, PR c273e5db -> STALE_ON_PR_ONLY (CANDIDATE_DIFF_PREIMAGE, native-duration)",
+   "tests/architecture/rules/contracts.py: pinned c618a4a5, main c618a4a5, PR 54e0b0b1 -> STALE_ON_PR_ONLY (STATIC_SCANNER_INPUT, atomic-writer + held-auth-reader)",
+   "tests/architecture/rules/scope.py: pinned 0b271d39, main 55a36c95, PR a8ad7f61 -> STALE_ON_BOTH (STATIC_SCANNER_INPUT, atomic-writer + held-auth-reader)",
+   "src/trader_safebox/wire.py: pinned 0ffb8a93, main 0ffb8a93, PR df1dc009 -> STALE_ON_PR_ONLY (EXTERNAL_PIN, index-codec)",
+   "pyproject.toml: pinned 83454d8b, main 83454d8b, PR f528ec22 -> STALE_ON_PR_ONLY (STATICS_CONFIG, secret-masker (source); keyintake (sourc)"
+  ]
+ },
+ "deviations": [
+  "The plain linux_gate pytest legs cannot run the 137 file-I/O cases (no /vault-test tmpfs); the authoritative union run is the same gate leg plus that one mount, as every closed file-I/O part ran (run_gate_leg_vault_tmpfs.py wraps create_args only).",
+  "pyproject.toml of the tree is the statics configuration only (not overlaid in the whole-tree runs; a tracked file to be re-patched, B5).",
+  "Linux statics run-0001 RED is a harness artifact (file modes), kept; run-0002 GREEN.",
+  "No ARM64 run of the merged tree (gate b belongs to adoption; the duration ARM RED stays CLOSED RED, no retry).",
+  "The duration part's 31 tracked-file CLK tests are not in the union: their preimage test_tripwires.py is stale on the PR branch (rebase map)."
+ ],
+ "open_items": [
+  "Independent review of this candidate (acceptance: it closes the task).",
+  "B2 is NEW and needs the lead: the INVARIANT runtime-closure node of test_boundary.py (:148-157) refuses _cffi_backend/_openssl, which any cryptography submodule import loads; the user's Q-SI3-1 answer keeps test_boundary.py untouched, so the box vault cannot be adopted as designed until the lead/user settle it (LOCKED).",
+  "B1 MANIFEST rows, B3 SB_GRANTS/CLK, B4 gate /vault-test mount, B5 TID251 lines: all adoption-time work, after slot #34 (P4-V) and the SAFE_BOX two-vendor review."
+ ],
+ "nothing_adopted": "no tracked file, MANIFEST row, grant, git write, sync, router, account, model or mail action",
+ "manifest": {
+  "evidence/linux-gate-boundary/leg-B/console.txt": "438f3d3f4cd3b7d1abcbf80803e6fa9dfe9a841ed630834b0d9c0bd642330947",
+  "evidence/linux-gate-boundary/leg-B/pytest-B.log": "28e8580abc2e4a1aa11b5fc12ab0111c9331bac8cf0728dc80bc6cbf3695f099",
+  "evidence/linux-gate-boundary/leg-B/summary.json": "e5fd94a6fb94478b35bb4df3f094e5be3880e5db50c1a25b6141558a717a39a2",
+  "evidence/linux-gate-collect/leg-B/console.txt": "3fcffef39dce7a634496f05d531d5ca62449d6e01ddb31658deb898ec53bb691",
+  "evidence/linux-gate-collect/leg-B/pytest-B.log": "aa14015ce322889e5877aad231888eadb4aa3ec31d042eea7b5c70f619c1be64",
+  "evidence/linux-gate-collect/leg-B/summary.json": "2b0bf50b9936862fdf80f1579824808cef9cccd12ed37ea80643461bdc120451",
+  "evidence/linux-gate-plain/leg-A/console.txt": "aac1855397d469df777352c7a6d7d3f2efa425b4cf4c1eaa733163f2e2cca491",
+  "evidence/linux-gate-plain/leg-A/pytest-A.log": "56c4f5cd212de0ff53be0f6b03e0efaebf65b7b4f497259d308dee670fc12c94",
+  "evidence/linux-gate-plain/leg-A/summary.json": "2de319455282ec764801bb4fd3fb70975c8e0fdcafd729b3f2360e15b6c28183",
+  "evidence/linux-gate-plain/leg-B/console.txt": "f348fd5a4db85489330b20686df84301922dea825b556d9ccac96e20dea8cc41",
+  "evidence/linux-gate-plain/leg-B/pytest-B.log": "ec4bd3c2364eafd9db39d540be6aa5786bd36eaa51b8d1b96d95c7b365a7580d",
+  "evidence/linux-gate-plain/leg-B/summary.json": "ca1286ccdd1a0d8d51d87bec76397f4350a131f7f7fba8cb480467342fcd8c5e",
+  "evidence/linux-gate-vault-tmpfs/leg-A/console.txt": "a9dd470219a097ca11bb11d2536940c2a4ca0cb206f69b474a5427341dea987b",
+  "evidence/linux-gate-vault-tmpfs/leg-A/pytest-A.log": "3c9c1d14115fd23d4b5229a4ba59d305db5dcd5d2c6ed3447279c055c3b05099",
+  "evidence/linux-gate-vault-tmpfs/leg-A/summary.json": "55dcb9df8c2c63b044d6cf7a113bbcafb4d008aa9924dc6271f700bf9245762f",
+  "evidence/linux-gate-vault-tmpfs/leg-B/console.txt": "761049ceffd50f247f45ca4387f4b724c47684eba75c54c8efcca6b5ae4c67b2",
+  "evidence/linux-gate-vault-tmpfs/leg-B/pytest-B.log": "4dc2075e374b206dad0d9a9b90e540a6fc74a1ced5efe2bad9f875bbd485e24a",
+  "evidence/linux-gate-vault-tmpfs/leg-B/summary.json": "8f5fbf9130e1a339bfc9e17af061d8dcc44199b8512becff0fc1d250c92b5d92",
+  "evidence/part-pins.json": "84a0fc9b37df69bf11fd135ac7ce9a8a40793c3dd59441a7f4733d81e20b4e38",
+  "evidence/probe-crypto-closure.json": "26d874f246aadce681578f802e898945345fff1d1202408865b73c958a608750",
+  "evidence/scratch-tree.json": "da8f62aa6e288e2534df5931e5c3467b43ad8ed61ab0b1fed337ee4f06682c21",
+  "evidence/statics/linux-run-0001/receipt.json": "0cccc38bc0cd559a65b5ee9ac086b81eae13f02f9b6c7a8c9d57639f7a456f4a",
+  "evidence/statics/linux-run-0001/run_inner.py": "56463d17198b7b82e1952017412518e796e91d1907b206c01e5543c990f88270",
+  "evidence/statics/linux-run-0001/scanner-pins.json": "4f4a943fd540b67005fcc728ecbf080c615c6dd1f65454851aea2a46db6344b5",
+  "evidence/statics/linux-run-0001/scanners/tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+  "evidence/statics/linux-run-0001/scanners/tests/architecture/__init__.py": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+  "evidence/statics/linux-run-0001/scanners/tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+  "evidence/statics/linux-run-0001/scanners/tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+  "evidence/statics/linux-run-0001/scanners/tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+  "evidence/statics/linux-run-0001/scanners/tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+  "evidence/statics/linux-run-0001/scanners/tests/architecture/rules/scope.py": "a8ad7f61601db25efa1d4c98eeef64f96fe091839524c3c8c738c2b09b98c4cd",
+  "evidence/statics/linux-run-0001/scanners/tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+  "evidence/statics/linux-run-0001/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidence/statics/linux-run-0001/stdout.txt": "983398879dc4dcbe169bb2d4dbfc14e6beb6213b2665ce9a1262058e83c32643",
+  "evidence/statics/linux-run-0001/tree-pins.json": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2",
+  "evidence/statics/linux-run-0002/receipt.json": "5daaec18d7825f0c3464a638f0d548e7d8294ceb6a1056ce2a20e7bc309d48f9",
+  "evidence/statics/linux-run-0002/run_inner.py": "c364dd84083d921506fac72cc0a980212466507e697a97aa851657e655656daa",
+  "evidence/statics/linux-run-0002/scanner-pins.json": "4f4a943fd540b67005fcc728ecbf080c615c6dd1f65454851aea2a46db6344b5",
+  "evidence/statics/linux-run-0002/scanners/tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+  "evidence/statics/linux-run-0002/scanners/tests/architecture/__init__.py": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+  "evidence/statics/linux-run-0002/scanners/tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+  "evidence/statics/linux-run-0002/scanners/tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+  "evidence/statics/linux-run-0002/scanners/tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+  "evidence/statics/linux-run-0002/scanners/tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+  "evidence/statics/linux-run-0002/scanners/tests/architecture/rules/scope.py": "a8ad7f61601db25efa1d4c98eeef64f96fe091839524c3c8c738c2b09b98c4cd",
+  "evidence/statics/linux-run-0002/scanners/tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+  "evidence/statics/linux-run-0002/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidence/statics/linux-run-0002/stdout.txt": "9a24a05b8ec92997b71c26202d18c84d42ea9e4ffc4732d234d323628fe431d3",
+  "evidence/statics/linux-run-0002/tree-pins.json": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2",
+  "evidence/statics/windows-run-0001/receipt.json": "0149ee22e731f9812b8eada0f0d78ab0f7f102ea4af5cf264565ad8fb8b8d4ba",
+  "evidence/statics/windows-run-0001/tool0.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidence/statics/windows-run-0001/tool0.stdout.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+  "evidence/statics/windows-run-0001/tool1.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidence/statics/windows-run-0001/tool1.stdout.txt": "c2c291c2784d259db2e2f9b9eddbbfd8440a7c0f94580f9dccf2d07df82d791c",
+  "evidence/statics/windows-run-0001/tool2.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidence/statics/windows-run-0001/tool2.stdout.txt": "ee3a12df8b76d14e26acc8e630f53f2fa25ac3235e6bdd46c6ec61ea827f83ad",
+  "evidence/statics/windows-run-0001/tree-pins.json": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2",
+  "evidence/windows-pytest/run-0001/junit.xml": "5c003289e9eb0c41564f8ecee37b4b3c741bec10a2518eb62390f6a78bef0fd3",
+  "evidence/windows-pytest/run-0001/receipt.json": "3db6555c8fd4d9173870bf1d20d212f83f95bf1658163e43cabe10cfd24351ab",
+  "evidence/windows-pytest/run-0001/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidence/windows-pytest/run-0001/stdout.txt": "dbac2d20b5c969dd7c4d58c269954a12c6b35a21f13b191e9a27f93a36297874",
+  "provenance.json": "8e531ec0e7a5669d61cf1a9dd2ab1aeeaeeaeac1cb9991cd5c36f12b237e3e1d",
+  "tools/build_rebase_map.py": "0edfb3babe43e37797af9463d4bd92024daa2389e7b789a8eba3e50f80b113a2",
+  "tools/build_tree.py": "355727cb5dbf612e6b0b02aa8994d9161f2e19d5007a92ed2533dd4c7bb35a40",
+  "tools/make_scratch_tree.py": "bd06de802ac2c56cbea7f2e456bc01248edc4de57aec186109b25860569c0820",
+  "tools/probe_crypto_closure.py": "45e1fcb8a3a4bbd5bfdbc231d05f9f4755ead65bc602c4a392c3539b77c93af4",
+  "tools/run_gate_leg_vault_tmpfs.py": "571446aaba2db048e4cb91d9cc622765a216399207e1c062f7af09efb9e7eb67",
+  "tools/run_statics.py": "05e86ec21f51744e80d6c0c722878793400bf90e59d9a1b5c4b5c2f32aef7ea0",
+  "tools/run_windows_pytest.py": "5acff6aa49a9d6eeaa29cd8a96f0c1fe246f9c79cea5d049b479414f19b7e75a",
+  "tools/verify_part_pins.py": "b1cc6fe05e98a5f7536cb43798ee466eac487f598206720da4f6e832c369deb2",
+  "tools/write_results.py": "6e3372fe2d0465172c145c5c2a9bd0556aaf2ce415de9bc4e2e2a16b90c91234",
+  "tree/pyproject.toml": "8c13bb0e612533ceccfc0bb9df58be91dec32dc5ae301157c910b943af0dca0d",
+  "tree/src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+  "tree/src/trader_safebox/_duration.py": "44b848be6a4e517e7df5d58e7cebf8256d575af86285313f8eb63da9c7a1a092",
+  "tree/src/trader_safebox/vault/__init__.py": "2a645a4bbb14be9efdc7029bc673712395a90f327d2f337ad60cf3fca0cf81f9",
+  "tree/src/trader_safebox/vault/composition.py": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+  "tree/src/trader_safebox/vault/entry_payload.py": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+  "tree/src/trader_safebox/vault/envelope.py": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+  "tree/src/trader_safebox/vault/errors.py": "b7f36e8d516d179ec3d2e9e04be57cbf04649102acf3170946c0653b7f1c75b7",
+  "tree/src/trader_safebox/vault/fileformat.py": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+  "tree/src/trader_safebox/vault/filevault.py": "333ecd0ca6f3ae08f86a02894ff002abfffd3a09d6131bb686f6ab1aad9f0396",
+  "tree/src/trader_safebox/vault/index_codec.py": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+  "tree/src/trader_safebox/vault/memory.py": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+  "tree/src/trader_safebox/vault/scrub.py": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+  "tree/src/trader_safebox/vault/secret.py": "9aee3139289811eb273410699ef8c050e6f1d3d1f40e8e61ab3d8d6787cc870b",
+  "tree/src/trader_safebox/vault/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+  "tree/src/trader_safebox/vault/subkeys.py": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+  "tree/src/trader_safebox/vault/vault.py": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+  "tree/src/trader_safebox/vault/vaultkey.py": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+  "tree/tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+  "tree/tests/safebox/__init__.py": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad",
+  "tree/tests/safebox/test_duration.py": "0787173860e7a9be061fed67a01439a7f5efa15468ff97553f6fa453e3233e25",
+  "tree/tests/safebox/vault/__init__.py": "cf06e29e0bb128300bc33c8fe6373fac18efbd77b38523dc4202c416503169eb",
+  "tree/tests/safebox/vault/conftest.py": "0a643c46bf4587c8521f7e3a7d4b08ba0722efd4249b3069a7b663cd53457ef7",
+  "tree/tests/safebox/vault/support.py": "6e28e5fcb8791e5bccbc3a2cd9f8bd9a30a7818c9f45d3b714177b9e586e36f7",
+  "tree/tests/safebox/vault/test_atomic_file_replace.py": "ddadc7db2e8c1fb412204946e1d7dc11c9d301c17047cb8924760fa798e6ad88",
+  "tree/tests/safebox/vault/test_authenticated_payload.py": "5ac2a83db4028a1438f4e8b336229e935f4ad8760f5aef61eb55258c8946d6e1",
+  "tree/tests/safebox/vault/test_composition.py": "5f0c4d5479b1d7813cffb829db2ae25d3a983cf71307ed63afb6e1099b4419f8",
+  "tree/tests/safebox/vault/test_entry_payload.py": "811df09ab8b7509a66078f9afda081b593eef85d185a1f376e0a1d6793b0a74e",
+  "tree/tests/safebox/vault/test_file_header.py": "5253b9275741396659fdba73bb33fb02460af289be01df8a8b0698ac3c234f9f",
+  "tree/tests/safebox/vault/test_file_vault_read.py": "4cecca266135c118dfa614163cca2b6c08ed6d081f905d5916e8d1b1a4f5e2de",
+  "tree/tests/safebox/vault/test_held_index_auth.py": "713e401e45b9b6d432335b26f48413c2a562f76c644c9512b0599cafb437a28d",
+  "tree/tests/safebox/vault/test_index_codec.py": "34a1dd2faf0edc9404484b5f4a5b00041af59b3caaef2393bfc9c117243929c1",
+  "tree/tests/safebox/vault/test_key_intake.py": "bbc36b62721857b13c78b00c06972550c9d19e5e3a7a072fb8c8c6e20a012456",
+  "tree/tests/safebox/vault/test_masker_floor.py": "a818031cdfa3e53769b5dee358e161fabfe976b36c9fc41cf04b4fcaecce07be",
+  "tree/tests/safebox/vault/test_names.py": "672a3114cdadf9adccce275120d38c20edc29562788c405411d821044ba81668",
+  "tree/tests/safebox/vault/test_portable_contract.py": "26c8ff6da13246f7e951d1688315500048d60796eb05c5ada989bdcefe0f1381",
+  "tree/tests/safebox/vault/test_scrub.py": "cef83b0cd6db7c64a5a2795e36a4dcfa836252a8ed38a9cfcc6edd74ffe03da2",
+  "tree/tests/safebox/vault/test_secret.py": "1e99a80f5d881e93d90aae94370a7f07518ffe1b2899d77187eb216296987226",
+  "tree/tests/safebox/vault/test_secret_scan.py": "291572d0b0da4969177f47e9034c7e0d6545c6e845ef8baf371a0a956d1ae82a",
+  "tree/tests/safebox/vault/test_subkeys.py": "5d34e4869206284fdf044dac67e01ba6b8a8856f56f22c5bc2ec9f02aa85ac1a",
+  "tree/tests/safebox/vault/test_vault_contract.py": "c477c0b00c655e69f08a8ba4da45b1e67177a2607f600a58dc0e2c92c2c4a715",
+  "tree/tests/safebox/vault/test_vault_key.py": "2d06ff983ab216a932af499fce04c7f68b1eb23cd4af2c8bf2175f7674a8aa5b",
+  "tree-pins.json": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2"
+ }
+}

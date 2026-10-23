@@ -48,7 +48,13 @@ The rules:
   there (answer Q1), so ``bybit_underlying`` and ``okx_underlying`` give a crypto row the
   underlying ``COIN`` and everything else ``UNKNOWN`` (family UNKNOWN, never matched). Bybit
   innovation-zone coins are crypto; ST-tagged ("special treatment") symbols are refused for entries
-  (answer Q2: ``bybit_special_treatment``, ``CoinEntry.tradable``).
+  (answer Q2: ``bybit_special_treatment``, ``CoinEntry.tradable``). A name never decides alone,
+  but a pinned base-coin row may refuse one: tokenized gold and other real-world-asset tokens
+  (``GOLD_RWA_COINS``: ``XAUT``, ``PAXG``) are TradFi, not crypto, whatever the venue's crypto
+  type says (FV plan .cache/fv-design/PLAN.md C-FV22 and hand-off H-FV8, the user's Q-FV-30
+  default of 2026-10-23; LIVE 2026-10-15: Bybit ``XAUTUSDT`` and ``PAXGUSDT`` carry an EMPTY
+  ``symbolType``), so both classifiers give them ``UNKNOWN`` (task FV6 later gives them
+  TRADIFI_PERPETUAL, switched OFF). Binance names its own underlying and keeps it.
 * Translation: ``CoinMap.price_to_reference`` moves a price to the reference instrument's units
   (exact: the multipliers are powers of ten), ``CoinMap.qty_to_coin`` a quantity to coins (the
   contract record's own unit rule, then the multiplier). Both refuse an instrument that is not
@@ -82,6 +88,7 @@ from trader_domain.venues import InstrumentKey, VenueId, coin_key, venue_of
 
 __all__ = [
     "ALIAS_BARS",
+    "GOLD_RWA_COINS",
     "MAX_PRICE_DEV",
     "MINUTE_MS",
     "MULTIPLIER_POWERS",
@@ -101,6 +108,7 @@ __all__ = [
     "build_coin_map",
     "bybit_special_treatment",
     "bybit_underlying",
+    "gold_rwa_coin",
     "near_power_of_ten",
     "okx_underlying",
     "parse_coin",
@@ -125,11 +133,11 @@ REFERENCE_QUOTE: Final = "USDT"
 _MS_PER_S: Final = 1000
 _MIN_CONFIRM_READS: Final = 2
 """A confirmation compares at least two reads a gap apart ("2 reads at least 60 s apart")."""
-_MIN_RETURNS: Final = 3
 MAX_PRICE_DEV: Final = Decimal("0.5")
 """The widest price deviation a policy may set (technical bound, no document id): up to 0.9 the
 three powers that ``near_power_of_ten`` tries are the only candidates, and half the price is
 already no confirmation at all."""
+_MIN_RETURNS: Final = 3
 """Below three returns a correlation says nothing; the alias check never uses fewer."""
 
 _EXACT: Final = Context(prec=4 * DECIMAL_MAX_DIGITS + 20, rounding=ROUND_HALF_EVEN)
@@ -309,20 +317,43 @@ _OKX_CRYPTO_CATEGORIES: Final = frozenset({"1"})
 """OKX ``instCategory`` of a crypto row: 1 (LIVE 2026-10-15: 286 of the 485 admitted SWAP rows;
 3 and 4 are the rest)."""
 _SPECIAL_TREATMENT_TAG: Final = "ST"
+GOLD_RWA_COINS: Final[frozenset[str]] = frozenset({"XAUT", "PAXG"})
+"""The pinned base-coin row of tokenized gold and other real-world-asset tokens (FV plan C-FV22,
+hand-off H-FV8; the user's Q-FV-30 default of 2026-10-23: gold RWA is TradFi, not crypto, and OFF).
+A later gold or RWA token is added here as a row; nothing removes one without his decision."""
 
 
-def bybit_underlying(symbol_type: str) -> UnderlyingKind:
-    """``COIN`` for a Bybit crypto ``symbolType`` ("" or ``innovation``); everything else, a stock,
-    ETF, commodity, forex or unknown type, is ``UNKNOWN`` (answer Q1: crypto only on Bybit)."""
+def gold_rwa_coin(coin_text: str) -> bool:
+    """True when a venue's coin field names a coin of ``GOLD_RWA_COINS``, as written or after the
+    multiplier grammar (``1000XAUT`` would be XAUT too)."""
+    value: object = coin_text
+    if not isinstance(value, str):
+        return False
+    name = parse_coin(value)
+    return value in GOLD_RWA_COINS or (name is not None and name.coin in GOLD_RWA_COINS)
+
+
+def bybit_underlying(symbol_type: str, base_coin: str) -> UnderlyingKind:
+    """``COIN`` for a Bybit crypto ``symbolType`` ("" or ``innovation``) whose ``baseCoin`` is not
+    a gold or RWA token (``gold_rwa_coin``); everything else, a stock, ETF, commodity, forex or
+    unknown type, tokenized gold (``XAUTUSDT`` and ``PAXGUSDT`` have an EMPTY ``symbolType``) or a
+    coin field that is not text, is ``UNKNOWN`` (answer Q1: crypto only on Bybit; H-FV8)."""
     value: object = symbol_type
+    coin: object = base_coin
+    if not isinstance(coin, str) or gold_rwa_coin(coin):
+        return UnderlyingKind.UNKNOWN
     if isinstance(value, str) and value in _BYBIT_CRYPTO_SYMBOL_TYPES:
         return UnderlyingKind.COIN
     return UnderlyingKind.UNKNOWN
 
 
-def okx_underlying(inst_category: str) -> UnderlyingKind:
-    """``COIN`` for OKX ``instCategory`` 1; any other category (or none) is ``UNKNOWN``."""
+def okx_underlying(inst_category: str, coin_text: str) -> UnderlyingKind:
+    """``COIN`` for OKX ``instCategory`` 1 whose ``ctValCcy`` is not a gold or RWA token
+    (``gold_rwa_coin``, C-FV22); any other category (or none), or such a token, is ``UNKNOWN``."""
     value: object = inst_category
+    coin: object = coin_text
+    if not isinstance(coin, str) or gold_rwa_coin(coin):
+        return UnderlyingKind.UNKNOWN
     if isinstance(value, str) and value in _OKX_CRYPTO_CATEGORIES:
         return UnderlyingKind.COIN
     return UnderlyingKind.UNKNOWN

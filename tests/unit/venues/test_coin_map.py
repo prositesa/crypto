@@ -62,6 +62,7 @@ from trader_domain.coin_map import (
     build_coin_map,
     bybit_special_treatment,
     bybit_underlying,
+    gold_rwa_coin,
     near_power_of_ten,
     okx_underlying,
     parse_coin,
@@ -160,9 +161,10 @@ LIVE_REASONS_WITHOUT_READS: Final[Counter[tuple[VenueId, MatchReason]]] = Counte
         (VenueId.BINANCE, MatchReason.NO_REFERENCE): 122,
         (VenueId.BINANCE, MatchReason.AWAITING_CONFIRMATION): 12,
         (VenueId.BYBIT, MatchReason.REFERENCE): 8,
-        (VenueId.BYBIT, MatchReason.AWAITING_CONFIRMATION): 467,
+        # XAUTUSDT and PAXGUSDT are NOT_CLASSIFIED by the gold RWA row (H-FV8), not awaiting
+        (VenueId.BYBIT, MatchReason.AWAITING_CONFIRMATION): 465,
         (VenueId.BYBIT, MatchReason.ALIAS_UNCHECKED): 46,
-        (VenueId.BYBIT, MatchReason.NOT_CLASSIFIED): 277,
+        (VenueId.BYBIT, MatchReason.NOT_CLASSIFIED): 279,
         (VenueId.OKX, MatchReason.REFERENCE): 4,
         (VenueId.OKX, MatchReason.AWAITING_CONFIRMATION): 263,
         (VenueId.OKX, MatchReason.ALIAS_UNCHECKED): 19,
@@ -228,24 +230,50 @@ def test_every_live_coin_field_parses_and_exactly_these_carry_a_multiplier() -> 
 
 
 def test_bybit_and_okx_rows_are_crypto_only_for_their_crypto_types() -> None:
-    assert bybit_underlying("") is UnderlyingKind.COIN
-    assert bybit_underlying("innovation") is UnderlyingKind.COIN
+    assert bybit_underlying("", "BTC") is UnderlyingKind.COIN
+    assert bybit_underlying("innovation", "PUMPFUN") is UnderlyingKind.COIN
     for other in ("stock", "ETF", "commodity", "forex", "Innovation", "newtype"):
-        assert bybit_underlying(other) is UnderlyingKind.UNKNOWN
-    assert okx_underlying("1") is UnderlyingKind.COIN
+        assert bybit_underlying(other, "BTC") is UnderlyingKind.UNKNOWN
+    assert okx_underlying("1", "BTC") is UnderlyingKind.COIN
     for other in ("3", "4", "", "01", "2"):
-        assert okx_underlying(other) is UnderlyingKind.UNKNOWN
-    assert bybit_underlying(None) is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
-    assert okx_underlying(1) is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
+        assert okx_underlying(other, "BTC") is UnderlyingKind.UNKNOWN
+    assert bybit_underlying(None, "BTC") is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
+    assert okx_underlying(1, "BTC") is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
+    assert bybit_underlying("", None) is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
+    assert okx_underlying("1", 7) is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
     assert bybit_special_treatment(["ST"]) is True
     assert bybit_special_treatment([]) is False
     assert bybit_special_treatment(["st", "STX"]) is False
 
 
+def test_h_fv8_gold_rwa_tokens_never_land_in_crypto_perpetual() -> None:
+    """FV hand-off H-FV8 (Q-FV-30 default: gold RWA is TradFi, not crypto): Bybit lists XAUTUSDT
+    and PAXGUSDT with an EMPTY symbolType, which alone reads as crypto. The pinned base-coin row
+    makes them UNKNOWN on the crypto path, on Bybit and OKX alike, and only them."""
+    assert frozenset({"XAUT", "PAXG"}) == coin_map.GOLD_RWA_COINS
+    for coin in ("XAUT", "PAXG", "1000XAUT", "PAXG1000"):
+        assert gold_rwa_coin(coin), coin
+        assert bybit_underlying("", coin) is UnderlyingKind.UNKNOWN, coin
+        assert bybit_underlying("innovation", coin) is UnderlyingKind.UNKNOWN, coin
+        assert okx_underlying("1", coin) is UnderlyingKind.UNKNOWN, coin
+    for other in ("XAU", "XAUTT", "PAXGX", "GOLD", "BTC", "xaut", ""):
+        assert not gold_rwa_coin(other), other
+    assert not gold_rwa_coin(None)  # type: ignore[arg-type]
+    for row in ("XAUTUSDT", "PAXGUSDT"):
+        live = live_listing(BYBIT, row)
+        assert live.family is ContractFamily.UNKNOWN, row
+        cmap = build([live_listing(USD_M, row), live])
+        assert state(cmap, BYBIT, row) == (MatchState.UNMAPPED, MatchReason.NOT_CLASSIFIED)
+    # Binance names its own underlying (COIN, sub-type RWA) and keeps it: "Binance TradFi stays
+    # as decided" (readme-answers 2026-10-23, Q-FV-3/30)
+    assert live_listing(USD_M, "XAUTUSDT").family is ContractFamily.CRYPTO_PERPETUAL
+
+
 def test_the_live_admitted_rows_split_as_the_captures_say() -> None:
     bybit, okx = bybit_listings(), okx_listings()
     assert len(bybit) == 798
-    assert Counter(item.family for item in bybit)[ContractFamily.CRYPTO_PERPETUAL] == 521
+    # 393 main-zone plus 128 innovation rows, less XAUTUSDT and PAXGUSDT (the gold RWA row, H-FV8)
+    assert Counter(item.family for item in bybit)[ContractFamily.CRYPTO_PERPETUAL] == 519
     assert sum(item.special_treatment for item in bybit) == 52
     assert len(okx) == 485
     assert Counter(item.family for item in okx)[ContractFamily.CRYPTO_PERPETUAL] == 286
@@ -309,6 +337,31 @@ def test_the_binance_same_venue_rows_match_by_the_exchanges_own_field() -> None:
     assert state(cmap, USD_M, "1000PEPEUSDC") == (
         MatchState.MATCHED,
         MatchReason.SAME_VENUE_FIELD,
+    )
+
+
+def test_a_same_venue_row_through_another_multiplier_needs_price() -> None:
+    """The venue's own word matches only the reference's coin field AS WRITTEN: a row of the same
+    venue that names the coin through another multiplier is MATCHED only when price confirms it,
+    and a price that ignores the multiplier is a conflict (module docstring: "every match through
+    a different multiplier")."""
+    rows = [
+        listing(USD_M, "AAAUSDT", "AAA"),
+        listing(USD_M, "1000AAAUSDC", "1000AAA", quote="USDC"),
+    ]
+    assert state(build(rows), USD_M, "1000AAAUSDC") == (
+        MatchState.UNMAPPED,
+        MatchReason.AWAITING_CONFIRMATION,
+    )
+    agree = {key(USD_M, "AAAUSDT"): "0.002", key(USD_M, "1000AAAUSDC"): "2.0"}
+    assert state(build(rows, two_reads(agree)), USD_M, "1000AAAUSDC") == (
+        MatchState.MATCHED,
+        MatchReason.PRICE_CONFIRMED,
+    )
+    unscaled = {key(USD_M, "AAAUSDT"): "0.002", key(USD_M, "1000AAAUSDC"): "0.002"}
+    assert state(build(rows, two_reads(unscaled)), USD_M, "1000AAAUSDC") == (
+        MatchState.CONFLICT,
+        MatchReason.PRICE_DISAGREES,
     )
 
 
@@ -518,7 +571,7 @@ def test_an_uncorrelated_coin_at_a_near_price_is_cleared() -> None:
     assert state(cmap, BYBIT, "PUMPFUNUSDT") == (MatchState.MATCHED, MatchReason.REFERENCE)
 
 
-@pytest.mark.parametrize("case", ["no series", "short", "flat", "one bar short"])
+@pytest.mark.parametrize("case", ["no series", "short", "flat", "flat binance", "one bar short"])
 def test_an_alias_check_that_cannot_be_made_is_a_suspect(case: str) -> None:
     alias_closes = shadow(PUMP_WALK, 11, "0.99941")
     bars = {
@@ -528,6 +581,10 @@ def test_an_alias_check_that_cannot_be_made_is_a_suspect(case: str) -> None:
             series(PUMPFUN, alias_closes[1:], SERIES_START_MS + MINUTE_MS),
         ],
         "flat": [series(PUMP, PUMP_WALK), series(PUMPFUN, (Decimal("0.0045873"),) * ALIAS_BARS)],
+        "flat binance": [
+            series(PUMP, (Decimal("0.00459"),) * ALIAS_BARS),
+            series(PUMPFUN, PUMP_WALK),
+        ],
         "one bar short": [
             series(PUMP, PUMP_WALK[: ALIAS_BARS - 1]),
             series(PUMPFUN, alias_closes),
@@ -554,12 +611,40 @@ def test_a_missing_price_leaves_the_alias_check_undone() -> None:
     assert (entry.reason, entry.alias_of) == (MatchReason.ALIAS_UNCHECKED, "PUMP")
 
 
+def test_an_undone_alias_check_names_the_first_binance_coin_in_coin_order() -> None:
+    """``alias_of`` of an undone check is the FIRST Binance coin (in coin order) it could not be
+    made against: a missing Binance price, or a near price without a usable series."""
+    rows = [
+        listing(USD_M, "AAAUSDT", "AAA"),
+        listing(USD_M, "BBBUSDT", "BBB"),
+        listing(OKX, "ZZZ-USDT-SWAP", "ZZZ"),
+    ]
+    zzz = key(OKX, "ZZZ-USDT-SWAP")
+    no_binance_price = build(rows, two_reads({zzz: "1"})).entry(zzz)
+    assert no_binance_price is not None
+    assert (no_binance_price.reason, no_binance_price.alias_of) == (
+        MatchReason.ALIAS_UNCHECKED,
+        "AAA",
+    )
+    near_both = {key(USD_M, "AAAUSDT"): "1", key(USD_M, "BBBUSDT"): "10", zzz: "1"}
+    assert [c.other_coin for c in alias_candidates(rows, two_reads(near_both), POLICY)] == [
+        "AAA",
+        "BBB",
+    ]
+    no_series = build(rows, two_reads(near_both)).entry(zzz)
+    assert no_series is not None
+    assert (no_series.reason, no_series.alias_of) == (MatchReason.ALIAS_UNCHECKED, "AAA")
+
+
 def test_the_alias_check_uses_the_latest_read() -> None:
     marks = pump_marks()
     far = dict(marks)
     far[PUMPFUN] = Decimal("9.5")
     bars = [series(PUMP, PUMP_WALK), series(PUMPFUN, shadow(PUMP_WALK, 11, "0.99941"))]
     cmap = build(pump_rows(), [read(READ_1_MS, marks), read(READ_2_MS, far)], bars)
+    assert state(cmap, BYBIT, "PUMPFUNUSDT") == (MatchState.MATCHED, MatchReason.REFERENCE)
+    # the reads come in any order: the latest is the one of the latest moment
+    cmap = build(pump_rows(), [read(READ_2_MS, far), read(READ_1_MS, marks)], bars)
     assert state(cmap, BYBIT, "PUMPFUNUSDT") == (MatchState.MATCHED, MatchReason.REFERENCE)
     cmap = build(pump_rows(), [read(READ_1_MS, far), read(READ_2_MS, marks)], bars)
     assert state(cmap, BYBIT, "PUMPFUNUSDT") == (
@@ -621,6 +706,21 @@ def test_only_a_trading_usdt_perpetual_can_be_the_reference(change: dict[str, ob
         listing(BYBIT, "AAAUSDT", "AAA"),
     ]
     assert build(rows).references["AAA"] == key(BYBIT, "AAAUSDT")
+
+
+def test_a_venue_symbol_that_is_no_reference_symbol_is_never_the_reference() -> None:
+    """A reference symbol is what RiskIntent accepts (no dash): a venue row whose own symbol is not
+    one never becomes a coin's reference, so ``reference_symbol`` never names text the risk intent
+    refuses later; the next segment's row is the reference instead."""
+    dashed = listing(BYBIT, "AAA-USDT", "AAA")
+    lone = build([dashed])
+    assert "AAA" not in lone.references
+    assert state(lone, BYBIT, "AAA-USDT") == (MatchState.UNMAPPED, MatchReason.NO_REFERENCE)
+    okx = listing(OKX, "AAA-USDT-SWAP", "AAA")
+    beside = build([dashed, okx], two_reads({dashed.key: "3.5", okx.key: "3.5"}))
+    assert beside.references["AAA"] == okx.key
+    assert beside.reference_symbol("AAA") == "AAAUSDT"
+    assert state(beside, BYBIT, "AAA-USDT") == (MatchState.MATCHED, MatchReason.PRICE_CONFIRMED)
 
 
 def test_two_reference_candidates_on_one_segment_are_a_conflict() -> None:
@@ -872,6 +972,9 @@ def test_the_return_correlation_of_a_shadow_and_of_a_stranger() -> None:
     assert returns_correlated(PUMP_WALK, shadowed, Decimal("0.95")) is True
     assert returns_correlated(PUMP_WALK, walk(99, "0.0045873"), Decimal("0.95")) is False
     assert returns_correlated(PUMP_WALK[:3], shadowed[:3], Decimal("0.95")) is None
+    flat = (Decimal("0.00459"),) * ALIAS_BARS
+    assert returns_correlated(flat, PUMP_WALK, Decimal("0.95")) is None
+    assert returns_correlated(PUMP_WALK, flat, Decimal("0.95")) is None
     with pytest.raises(ValueError, match="same length"):
         returns_correlated(PUMP_WALK, shadowed[1:], Decimal("0.95"))
 
@@ -951,6 +1054,15 @@ def test_the_builder_refuses_inputs_that_cannot_be_right() -> None:
         build([row], [read(READ_1_MS, {}), read(READ_1_MS, {})])
     with pytest.raises(ValueError, match="later than"):
         build_coin_map([row], [read(AS_OF_MS + 1, {})], (), POLICY, AS_OF_MS)
+    with pytest.raises(ValueError, match="later than"):  # whatever order the reads come in
+        build_coin_map([row], [read(AS_OF_MS + 1, {}), read(1, {})], (), POLICY, AS_OF_MS)
+    for moment in (True, -1, 1.0):
+        with pytest.raises(ValueError, match="milliseconds"):
+            MarkRead(moment, {})  # type: ignore[arg-type]
+        with pytest.raises(ValueError, match="milliseconds"):
+            build_coin_map([row], [], (), POLICY, moment)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="milliseconds"):
+        MinuteCloses(row.key, start_ms=True, closes=())
     late = MinuteCloses(row.key, AS_OF_MS - MINUTE_MS + MINUTE_MS, (Decimal(1),))
     with pytest.raises(ValueError, match="not closed"):
         build([row], [], [late])
@@ -971,6 +1083,30 @@ def test_the_builder_refuses_inputs_that_cannot_be_right() -> None:
             trading=1,  # type: ignore[arg-type]
             special_treatment=False,
         )
+
+
+@pytest.mark.parametrize(
+    ("mark", "inside"),
+    [
+        ("1." + "1" * 39, True),
+        ("1E+30", True),
+        ("1E-30", True),
+        ("1." + "1" * 40, False),
+        ("1E+31", False),
+        ("1E-31", False),
+        ("0.0000000000000000000000000000001", False),
+    ],
+)
+def test_a_number_outside_the_exact_range_is_refused(mark: str, inside: bool) -> None:
+    """``_EXACT`` keeps every price comparison exact only for numbers of at most
+    DECIMAL_MAX_DIGITS digits and an exponent of at most DECIMAL_MAX_EXPONENT: one beyond is
+    refused at the door, and the bounds themselves are inside."""
+    marks = {key(BYBIT, "AAAUSDT"): Decimal(mark)}
+    if inside:
+        assert MarkRead(1, marks).marks == marks
+        return
+    with pytest.raises(ValueError, match="supported range"):
+        MarkRead(1, marks)
 
 
 @pytest.mark.parametrize(

@@ -133,6 +133,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~14:30 local, Claude 85437152: user decisions recorded on main (f88cb85f): Claude and
+  Codex balance the work without asking him (AGENTS.md section 3); Claude took over the SAFE BOX
+  (SI3/SI7) and decision-quality (B/LE) claims (board rows updated on main and the branch).
+  RUNNING now, in parallel: R11 mutations (mutroot-a/-b); MV14/R12 (wf_06a21247-e3c); lane B
+  MV5->MV6, KR0, P5-P1, P5-P2 (wf_2c186454-679); lane C P10 OPE-6/7/15, P12-P4/P6/P3
+  (wf_adde8d09-bd7); take-over SI + DQ: targeted map from Codex's NEXT lines, then their next two
+  tasks each (wf_9660af13-d7b); lane D: verification of every UNVERIFIED fact in the MV, KR, brain,
+  P10, P12, P17, Linux, SI and FV plans from official sources, append-only "VERIFICATION 2026-10-23
+  (lane D)" sections, files in .cache/verify-20261023/ (wf_1ac4dd8a-e62). The limit on more
+  parallel code work is the three Docker slots (SLOT_COUNT 3); lanes B-D queue for them.
+
 - 2026-10-23 ~14:00 local, Claude 85437152 (user: "parallel with other phases too"): lane C RUNNING
   (wf_adde8d09-bd7), new files / .cache only: P10 Lane E L0 parts of OP6 (triggers, armings,
   evaluator; no intent_of_plan, no ParamSpec), OP7 (scan features, BTC state, surges, regime v1,

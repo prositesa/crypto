@@ -1,13 +1,24 @@
-"""Independent Fraction inequalities over R9 outputs (Phase 4 property file two)."""
+"""Independent Fraction inequalities over R9 outputs (Phase 4 property file two).
+
+Multi-venue task MV14c appends the properties of the AGGREGATE layer across venues
+(.cache/mv-design/PLAN.md task MV14; P4 AMENDMENTS 5 and 7): MVP-1 (no AGGREGATE or VENUE cap is
+ever exceeded by splitting a book across venues), MVP-2 (split invariance) and MVP-4 (an unknown
+venue only shrinks an approval, and an estimated equity never flattens or trips the total-loss
+stop). Their books are built by construction on one to three venues (``strategies.mv_draws``: E_v
+of 10 to 1,000,000 USD, a multiplier coin, stale venues) and judged against the Fraction oracle
+of ``strategies.oracle_rows`` (P4 R7 rows from the raw facts); no engine helper supplies an
+expected value. The RK-T06 variant on three venues is in test_engine_evaluate.py.
+"""
 
 import hashlib
 import math
 from dataclasses import replace
 from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, Decimal
 from fractions import Fraction
+from typing import Final
 
 import pytest
-from hypothesis import example, given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from tests.safebox import samples
@@ -28,6 +39,11 @@ from tests.unit.risk.strategies import (
     FenceDraw,
     HeldDraw,
     LiveGuardDraw,
+    MvCase,
+    MvDraw,
+    MvRow,
+    MvVenue,
+    MvWorld,
     PaperGuardDraw,
     PendingDraw,
     ReservationDraw,
@@ -35,6 +51,18 @@ from tests.unit.risk.strategies import (
     ceiling_view,
     fence_draws,
     live_guard_facts,
+    mv_draws,
+    mv_equities,
+    mv_examples,
+    mv_policy,
+    mv_scaled,
+    mv_world_of,
+    oracle_equity,
+    oracle_excess,
+    oracle_fresh,
+    oracle_room,
+    oracle_rows,
+    oracle_unit,
     paper_guard_account,
 )
 from tests.unit.risk.support import PER_TRADE_KEY, TRADE_ID, ULID_B, make_limits
@@ -51,6 +79,7 @@ from trader_domain.guard_wire import (
     decode,
     encode,
 )
+from trader_domain.risk_book import ExposureKind, RiskScope, ScopeKind
 from trader_domain.risk_ceilings import (
     PaperAccount,
     PaperPool,
@@ -78,7 +107,17 @@ from trader_domain.risk_intent import IntentAction, LiveStage, OrderKind, RiskBo
 from trader_domain.risk_limits import LIMIT_FAMILIES, LimitSetStatus, RiskLimitSet, family_key
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_sizing import kelly_cap, kelly_start, kelly_terms
-from trader_domain.risk_state import KellyBucket, Rational, RiskState, WorkingLimits
+from trader_domain.risk_state import (
+    KellyBucket,
+    KillCommand,
+    Rational,
+    RiskObservation,
+    RiskPolicy,
+    RiskState,
+    TripKind,
+    WorkingLimits,
+    evaluate_trips,
+)
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venues import VenueId
 from trader_safebox import wire
@@ -1651,3 +1690,399 @@ def test_p9_each_fence_term_binds_an_approval_at_its_edge(
         term = "G9g"
     larger = _fence_terms(case, quantity=q + step, leverage=leverage, entry=p, stop=s)
     assert [name for name, inside in larger.items() if not inside] == [term]
+
+
+# --- multi-venue task MV14c: MVP-1, MVP-2 and MVP-4 (the AGGREGATE layer across venues) -------
+
+_MV_APPROVED: Final = frozenset({VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED})
+_MV_BINANCE: Final = VenueId.BINANCE
+_MV_BYBIT: Final = VenueId.BYBIT
+_MV_OKX: Final = VenueId.OKX
+_MV_LONG: Final = PositionDirection.LONG
+_MV_PERCENT: Final = 100
+
+
+def _mv_quantity(answer: GateAnswer) -> Fraction | None:
+    """The approved quantity of ``answer``, None for a refusal (which carries no approval)."""
+    if answer.verdict.decision not in _MV_APPROVED:
+        assert answer.approval is None
+        assert answer.verdict.approved_quantity is None
+        return None
+    return Fraction(answer.verdict.approved_quantity or 0)
+
+
+def _mv_stale(world: MvWorld) -> frozenset[VenueId]:
+    """The stale venues of ``world`` by rule MV-0, from the raw account stamps."""
+    return frozenset(world.venues) - oracle_fresh(world.inputs)
+
+
+def _mv_assert_inside(answer: GateAnswer, case: MvCase, world: MvWorld) -> None:
+    """MVP-1's oracle on one approval: the candidate at its approved quantity, price, declared
+    stop and leverage, with every bet of the book (a stale venue's own at no less than N x s),
+    exceeds no AGGREGATE cap on E_agg (the fresh venues' equity), and with its own venue's bets
+    no cap of the venue that pays on its E_v."""
+    approval = answer.approval
+    assert approval is not None
+    assert approval.entry_price is not None
+    assert approval.provenance is not None
+    leverage = answer.verdict.effective_leverage
+    assert leverage is not None
+    inputs, limits = case[1], case[2]
+    unit = oracle_unit(
+        inputs,
+        approval.key,
+        side=_MV_LONG,
+        entry=Fraction(approval.entry_price),
+        stop=Fraction(approval.provenance.declared_stop),
+        leverage=leverage,
+    ).times(Fraction(approval.quantity))
+    rows = oracle_rows(inputs, stale=_mv_stale(world))
+    whole = oracle_equity(inputs, oracle_fresh(inputs))
+    assert oracle_excess(rows, unit, equity=whole, limits=limits) == ()
+    venue = approval.key.venue
+    own = [row for row in rows if row.venue is venue]
+    equity = oracle_equity(inputs, {venue})
+    assert oracle_excess(own, unit, equity=equity, limits=limits, venue=True) == ()
+
+
+def _mv_venue_full(answer: GateAnswer, case: MvCase) -> bool:
+    """True when one more quantity step at the approval's price, stop and leverage would exceed
+    a cap of the venue that pays on its own E_v (a tie of both layers names the VENUE layer)."""
+    approval = answer.approval
+    assert approval is not None
+    assert approval.entry_price is not None
+    assert approval.provenance is not None
+    leverage = answer.verdict.effective_leverage
+    assert leverage is not None
+    inputs, limits = case[1], case[2]
+    more = Fraction(approval.quantity) + Fraction(approval.quantity_step)
+    unit = oracle_unit(
+        inputs,
+        approval.key,
+        side=_MV_LONG,
+        entry=Fraction(approval.entry_price),
+        stop=Fraction(approval.provenance.declared_stop),
+        leverage=leverage,
+    ).times(more)
+    venue = approval.key.venue
+    own = [row for row in oracle_rows(inputs) if row.venue is venue]
+    equity = oracle_equity(inputs, {venue})
+    return bool(oracle_excess(own, unit, equity=equity, limits=limits, venue=True))
+
+
+def _mv_bounds(case: MvCase, world: MvWorld) -> tuple[Fraction, Fraction, Fraction, Fraction]:
+    """(low, high, least, minimum): the quantity the AGGREGATE caps leave the candidate with its
+    margin taken at leverage 1 and at the highest leverage the limits allow (the margin cap is
+    the only one that depends on it), the least quantity the AGGREGATE net cap needs, and the
+    venue's minimum order (its minimum quantity and minimum notional, in whole steps)."""
+    intent, inputs, limits = case[0], case[1], case[2]
+    spec = inputs.instrument(intent.instrument_key)
+    assert spec is not None
+    assert intent.entry_price is not None
+    assert intent.protection is not None
+    assert intent.protection.stop is not None
+    entry = Fraction(intent.entry_price)
+    stop = Fraction(intent.protection.stop.trigger_price)
+    step = Fraction(spec.step)
+    rows = oracle_rows(inputs, stale=_mv_stale(world))
+    whole = oracle_equity(inputs, oracle_fresh(inputs))
+    top = min(limits.max_leverage, limits.family_limits(spec.family).max_leverage)
+    rooms = [
+        oracle_room(
+            rows,
+            oracle_unit(inputs, spec.key, side=_MV_LONG, entry=entry, stop=stop, leverage=lever),
+            equity=whole,
+            limits=limits,
+            step=step,
+        )
+        for lever in (1, top)
+    ]
+    minimum = max(
+        Fraction(spec.min_qty),
+        math.ceil(Fraction(spec.min_notional or 0) / entry / step) * step,
+    )
+    return rooms[0][0], rooms[1][0], rooms[0][1], minimum
+
+
+_MV_TEN_K: Final = MvVenue(_MV_BINANCE, D(10_000))
+# A Bybit long whose stop risk (10 % of 2,175 USD) leaves the AGGREGATE open-risk cap on 15,000
+# USD room for half the candidate's 15 USD of risk: the AGGREGATE layer clips it to 7.5 BTC.
+_MVP_CLIPPED: Final = MvDraw(
+    venues=(_MV_TEN_K, MvVenue(_MV_BYBIT, D(5_000))),
+    rows=(MvRow(_MV_BYBIT, ExposureKind.POSITION, "ETH", _MV_LONG, 2_175, 1_000, 2),),
+    coin="BTC",
+    request_bp=1_500,
+)
+# The same bet as a reservation of the book on Bybit that Phase 5 has dispatched (so the guard
+# fence of Binance no longer counts it): it holds the AGGREGATE room as the position does.
+_MVP_DISPATCHED: Final = MvDraw(
+    venues=(_MV_TEN_K, MvVenue(_MV_BYBIT, D(5_000))),
+    rows=(
+        MvRow(
+            _MV_BYBIT,
+            ExposureKind.RESERVATION,
+            "ETH",
+            _MV_LONG,
+            2_175,
+            1_000,
+            2,
+            dispatched=True,
+        ),
+    ),
+    coin="BTC",
+    request_bp=1_500,
+)
+# The same bet as a resting entry on OKX read a minute ago: OKX adds no equity and the entry
+# risks N x s, beyond the cap on Binance's 10,000 USD: no room is left.
+_MVP_STALE: Final = MvDraw(
+    venues=(_MV_TEN_K, MvVenue(_MV_OKX, D(5_000), "old")),
+    rows=(MvRow(_MV_OKX, ExposureKind.WORKING_ENTRY, "ETH", _MV_LONG, 2_175, 1_000, 1),),
+    coin="BTC",
+    request_bp=1_500,
+)
+# BTC split across the three venues: a resting Bybit long and an OKX short of BTC (their risk 100
+# and 147 USD) leave the AGGREGATE BTC cluster cap (1 % of 25,000 USD) room for a fifth of the
+# candidate's 15 USD: the AGGREGATE layer clips it to 3 BTC.
+_MVP_SPLIT: Final = MvDraw(
+    venues=(_MV_TEN_K, MvVenue(_MV_BYBIT, D(5_000)), MvVenue(_MV_OKX, D(10_000))),
+    rows=(
+        MvRow(_MV_BYBIT, ExposureKind.WORKING_ENTRY, "BTC", _MV_LONG, 1_000, 1_000, 1),
+        MvRow(_MV_OKX, ExposureKind.POSITION, "BTC", PositionDirection.SHORT, 1_470, 1_000, 5),
+    ),
+    coin="BTC",
+    request_bp=1_500,
+)
+# The multiplier coin: 1000PEPEUSDT on Binance beside a PEPE-USDT-SWAP short on OKX whose risk
+# (140 USD) leaves the PEPE cluster cap on 15,000 USD room for 10 of the candidate's 15 steps.
+_MVP_PEPE: Final = MvDraw(
+    venues=(_MV_TEN_K, MvVenue(_MV_OKX, D(5_000))),
+    rows=(MvRow(_MV_OKX, ExposureKind.POSITION, "PEPE", PositionDirection.SHORT, 1_400, 1_000, 1),),
+    coin="PEPE",
+    request_bp=1_500,
+)
+
+
+@settings(max_examples=mv_examples(4))
+@given(draw=mv_draws())
+@example(draw=_MVP_CLIPPED)
+@example(draw=_MVP_DISPATCHED)
+@example(draw=_MVP_STALE)
+@example(draw=_MVP_SPLIT)
+@example(draw=_MVP_PEPE)
+def test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting(draw: MvDraw) -> None:
+    """MVP-1 with his one-bet key OFF (so a coin can be split across venues): every approval of a
+    candidate on Binance lies inside every AGGREGATE cap on E_agg (the fresh venues' equity; a
+    stale venue's own positions and entries at no less than N x s) and inside every cap of the
+    venue that pays on its own E_v. decide is the minimum of both layers: a VENUE refusal stays a
+    refusal; where the AGGREGATE caps leave the venue's quantity q_v room, the answer is q_v;
+    otherwise it lies between min(q_v, the room with the candidate's margin at leverage 1) and
+    min(q_v, the room at the highest leverage), names the AGGREGATE layer when it clips (the
+    margin cap aside), and is a refusal where not even the venue's minimum order fits."""
+    world = mv_world_of(draw)
+    case = world.entry(_MV_BINANCE, draw.coin, draw.request_bp)
+    scope = world.scope(mv_policy(one_venue_per_underlying=False))
+    venue, both = evaluate(*case), evaluate(*case, aggregate=scope)
+    alone, joint = _mv_quantity(venue), _mv_quantity(both)
+    assert RiskCode.CALC_FAILURE not in both.verdict.reason_codes
+    if joint is not None:
+        _mv_assert_inside(both, case, world)
+    if alone is None:
+        assert joint is None
+        return
+    low, high, least, minimum = _mv_bounds(case, world)
+    lowest, highest = min(alone, low), min(alone, high)
+    if lowest >= max(minimum, least):
+        assert joint is not None
+        assert lowest <= joint <= highest
+        if joint == alone:
+            assert both.verdict.binding_constraint is venue.verdict.binding_constraint
+        elif low == high:
+            # the AGGREGATE layer clips, or ties with a cap of the venue (VENUE wins a tie)
+            layer = both.verdict.binding_scope
+            assert layer is ScopeKind.AGGREGATE or _mv_venue_full(both, case)
+    elif highest < max(minimum, least):
+        assert joint is None
+
+
+def _mv_other(venue: VenueId) -> VenueId:
+    return _MV_OKX if venue is _MV_BYBIT else _MV_BYBIT
+
+
+def _mv_split(draw: MvDraw, cut_permille: int, pick: int) -> MvDraw:
+    """The same book split otherwise across Bybit and OKX (all fresh): their equities summed and
+    split again ``cut_permille`` thousandths of the way (a whole dollar on each side; a missing
+    one of them takes part of the other's), and the ``pick``-th (cyclically) of their BTC or ETH
+    bets of an even size whose twin slot on the other venue is free, if any, halved onto that
+    slot. Binance and the union of the bets, coin by coin, are unchanged."""
+    others = [item for item in draw.venues if item.venue is not _MV_BINANCE]
+    total = sum((item.equity for item in others), D(0))
+    cut = D(min(max(1, int(total) * cut_permille // 1000), int(total) - 1))
+    venues = (draw.venues[0], MvVenue(_MV_BYBIT, cut), MvVenue(_MV_OKX, total - cut))
+    rows = list(draw.rows)
+    taken = {(row.venue, row.kind, row.coin) for row in rows}
+    movable = [
+        index
+        for index, row in enumerate(rows)
+        if row.venue is not _MV_BINANCE
+        and not mv_scaled(_MV_BYBIT, row.coin)
+        and row.cents % 2 == 0
+        and (_mv_other(row.venue), row.kind, row.coin) not in taken
+    ]
+    if movable:
+        row = rows[movable[pick % len(movable)]]
+        index = movable[pick % len(movable)]
+        half = replace(row, cents=row.cents // 2)
+        rows[index] = half
+        rows.append(replace(half, venue=_mv_other(row.venue)))
+    return replace(draw, venues=venues, rows=tuple(rows))
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    draw=mv_draws(flaws=("fresh",), min_others=1),
+    cut_permille=st.integers(min_value=1, max_value=999),
+    pick=st.integers(min_value=0, max_value=3),
+)
+@example(draw=_MVP_SPLIT, cut_permille=300, pick=0)
+@example(draw=_MVP_SPLIT, cut_permille=900, pick=1)
+@example(draw=_MVP_CLIPPED, cut_permille=500, pick=0)
+def test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split(
+    draw: MvDraw, cut_permille: int, pick: int
+) -> None:
+    """MVP-2: with every venue fresh, splitting the other venues' equity and bets otherwise
+    between Bybit and OKX (the same E_agg, the same bets coin by coin) leaves the decision
+    unchanged: its size, binding cap and layer, codes, leverage and every LimitUse row of both
+    layers, but the AGGREGATE count of instruments, which a halved bet raises by its new
+    instrument alone (inside the count cap: at most four bets and the candidate). The AGGREGATE
+    family-risk row is the family share of the summed equity (the Fraction oracle)."""
+    split = _mv_split(draw, cut_permille, pick)
+    verdicts = []
+    for book in (draw, split):
+        world = mv_world_of(book)
+        scope = world.scope(mv_policy(one_venue_per_underlying=False))
+        case = world.entry(_MV_BINANCE, book.coin, book.request_bp)
+        verdicts.append(evaluate(*case, aggregate=scope).verdict)
+    fields = (
+        "decision",
+        "reason_codes",
+        "approved_quantity",
+        "binding_constraint",
+        "binding_scope",
+        "effective_leverage",
+    )
+    first, second = verdicts
+    assert {name: getattr(first, name) for name in fields} == {
+        name: getattr(second, name) for name in fields
+    }
+    added = len({(row.venue, row.coin) for row in split.rows}) - len(
+        {(row.venue, row.coin) for row in draw.rows}
+    )
+    assert len(first.utilization) == len(second.utilization)
+    for use, other in zip(first.utilization, second.utilization, strict=True):
+        counted = use.binding_scope is ScopeKind.AGGREGATE
+        if counted and use.code is RiskCode.LIMIT_OPEN_POSITIONS:
+            assert Fraction(other.used) - Fraction(use.used) == added
+            assert other.limit == use.limit
+        else:
+            assert other == use
+    total = sum((Fraction(item.equity) for item in draw.venues), Fraction(0))
+    family = make_limits().family_limits(ContractFamily.CRYPTO_PERPETUAL)
+    for use in first.utilization:
+        if use.binding_scope is ScopeKind.AGGREGATE and use.code is RiskCode.LIMIT_FAMILY:
+            assert Fraction(use.limit) == Fraction(family.max_risk_fraction) * total
+
+
+@settings(max_examples=mv_examples(4))
+@given(draw=mv_draws(min_others=1))
+@example(draw=_MVP_STALE)
+@example(draw=replace(_MVP_CLIPPED, venues=(_MV_TEN_K, MvVenue(_MV_BYBIT, D(5_000), "future"))))
+@example(
+    draw=replace(
+        _MVP_SPLIT, venues=(*_MVP_SPLIT.venues[:2], MvVenue(_MV_OKX, D(10_000), "unreconciled"))
+    )
+)
+def test_mvp4_an_unknown_venue_only_shrinks_an_approval(draw: MvDraw) -> None:
+    """MVP-4, unknown shrinks (rule MV-0): the same book with its stale venues read now again
+    approves at least as much; a refusal on the known book stays a refusal; and every AGGREGATE
+    cap of an approval is a share of the FRESH venues' equity alone (a stale venue's equity is
+    never counted)."""
+    policy = mv_policy(one_venue_per_underlying=False)
+    answers = []
+    for book in (draw.all_fresh(), draw):
+        world = mv_world_of(book)
+        case = world.entry(_MV_BINANCE, book.coin, book.request_bp)
+        answers.append((evaluate(*case, aggregate=world.scope(policy)), case))
+    (known, _), (unknown, case) = answers
+    seen, guessed = _mv_quantity(known), _mv_quantity(unknown)
+    if seen is None:
+        assert guessed is None
+    elif guessed is not None:
+        assert guessed <= seen
+    fresh = oracle_equity(case[1], oracle_fresh(case[1]))
+    family = case[2].family_limits(ContractFamily.CRYPTO_PERPETUAL)
+    for use in unknown.verdict.utilization:
+        if use.binding_scope is ScopeKind.AGGREGATE and use.code is RiskCode.LIMIT_FAMILY:
+            assert Fraction(use.limit) == Fraction(family.max_risk_fraction) * fresh
+
+
+@given(
+    venue=st.sampled_from((None, _MV_BINANCE, _MV_BYBIT, _MV_OKX)),
+    equity=mv_equities(),
+    loss_pct=st.integers(min_value=0, max_value=_MV_PERCENT),
+    conditions=st.lists(
+        st.sampled_from((TripKind.TOTAL_LOSS, TripKind.DRAWDOWN, TripKind.DAILY_LOSS)),
+        unique=True,
+    ),
+)
+@example(venue=None, equity=D(1_000), loss_pct=40, conditions=[])
+@example(venue=_MV_BYBIT, equity=D(1_000), loss_pct=15, conditions=[])
+@example(venue=_MV_OKX, equity=D(10), loss_pct=0, conditions=[TripKind.TOTAL_LOSS])
+@example(venue=_MV_BINANCE, equity=D(10), loss_pct=0, conditions=[TripKind.DRAWDOWN])
+def test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop(
+    venue: VenueId | None, equity: Decimal, loss_pct: int, conditions: list[TripKind]
+) -> None:
+    """MVP-4, never trips (plan 4.4: the estimated equity of a stale venue may set entry latches,
+    but never FLATTEN or a total-loss trip): a slot of a venue or of AGGREGATE marked at an
+    ESTIMATED equity 0 to 100 % below its start, whatever conditions its caller reports, engages
+    no flattening trip, no FLATTEN command and no total-loss stop, while a venue's daily latch
+    may still engage. The control: the same mark KNOWN engages the total-loss stop at or below
+    1 - total_loss_fraction of the reference (AGGREGATE) and the flattening drawdown at or beyond
+    the working drawdown (a venue), and so does a caller's condition."""
+    scope = RiskScope.aggregate() if venue is None else RiskScope.of_venue(venue)
+    start = RiskState.start(
+        book=RiskBook.PAPER, scope=scope, equity=equity, durable=False, now_ns=NOW_UTC_NS
+    )
+    marked = equity * (_MV_PERCENT - loss_pct) / _MV_PERCENT
+    policy = RiskPolicy()
+
+    def observed(*, estimated: bool) -> tuple[RiskState, tuple[KillCommand, ...]]:
+        moved = evaluate_trips(
+            start,
+            RiskObservation(
+                now_ns=NOW_UTC_NS,
+                equity=marked,
+                estimated=estimated,
+                active_conditions=tuple(conditions),
+            ),
+            policy,
+        )
+        return moved.state, tuple(command.kind for command in moved.commands)
+
+    estimate, commands = observed(estimated=True)
+    assert not any(trip.flatten for trip in estimate.trips)
+    assert TripKind.TOTAL_LOSS not in {trip.kind for trip in estimate.trips}
+    assert KillCommand.FLATTEN not in commands
+    loss = Fraction(loss_pct, _MV_PERCENT)
+    if venue is not None and loss >= Fraction(start.working.daily_loss):
+        assert estimate.day.latched
+    known, known_commands = observed(estimated=False)
+    flattening = {trip.kind for trip in known.trips if trip.flatten}
+    if TripKind.TOTAL_LOSS in conditions or (
+        venue is None and 1 - loss <= 1 - Fraction(policy.total_loss_fraction)
+    ):
+        assert TripKind.TOTAL_LOSS in flattening
+    if venue is not None and (
+        TripKind.DRAWDOWN in conditions or loss >= Fraction(start.working.drawdown)
+    ):
+        assert TripKind.DRAWDOWN in flattening
+    assert (KillCommand.FLATTEN in known_commands) == bool(flattening)

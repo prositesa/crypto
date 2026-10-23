@@ -138,6 +138,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~20:10 local, Claude 85437152: take-over lanes (wf_9660af13-d7b) DONE for this round.
+  DECISION QUALITY: committed 9c5822621 brain_calibration_eval (Linux 123) and brain_paired_eval
+  (Linux 148) with tests; debts: (a) caller-attested registration -> sealed pre-registration store
+  LE10/LE13 (reports flagged REGISTRATION_UNQUALIFIED), (b) a whole removed case is undetected -> B7
+  CALL_ATTEMPT journal or case manifest (CASE_SET_UNQUALIFIED), (c) paired DM HAC lag counts pooled
+  rows (anti-conservative with several symbols; pinned), (d) forward rule from the end of the horizon
+  window. Next DQ: DQ-NQ-FORGET-REVIEW, DQ-B7-CALLATTEMPT-DESIGN, DQ-FINITE6-MATCHER (startable);
+  LE1-STATS and B8-OPEN-SCHEDULE wait. Evidence .cache/claude-85437152/mut-paired*, takeover/.
+  SAFE BOX: SB-L2 (ROADMAP rows, cache) and SB-SI3-DEC done: .cache/si-impl/SI3/decisions.md (632
+  lines): conflict (a) TMP-SB-L6 shim vs the LOCKED INVARIANT ignore_imports assertion -> default A3
+  (no lock opened; a program-side vault until SI9) unless the user picks option 2 (open his lock
+  once); (b) TW2 closure: ctypes for prctl / pydantic -> options in section 3; (c) _duration.py clock
+  rule -> recommend approving C1 with conditions (section 4.3). Q-SI3-1 ASKED to the user (section
+  7; default 1). Before SI9 a router reading of suid_dumpable is needed. SI3 adoption still waits for
+  slot #34 (after P4-V). Next SI: SB-ARM (measure the scope case on x64 first), SB-SI2, SB-SI1,
+  SB-SI3-CONS, SB-SI3-OWNER, SB-SI7-CACHE, SB-SI11.
+
 - 2026-10-23 ~18:55 local, Claude 85437152: lane B COMMITTED on PR #4 as f803a9ad7 (MV5 stream/transport
   seam incl. the lead patch, MV6 L0 WS book sync, KR0 Kraken vocabulary + coin_map KC31 row; Linux leg B
   5,541 passed, only ledger IMP-3). Left out on purpose: KR0's SAFE_BOX hunks (wire.py Venue.KRAKEN,

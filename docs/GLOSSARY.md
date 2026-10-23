@@ -1034,6 +1034,20 @@ Phase 4 plan amendments 8 and 9 (2026-10-18) append `NTC.GUARD_UNAVAILABLE`, `NT
 | `RISK.CEILING_HEADROOM` | R/C | the guard's discounted headroom, including gap margin and fees, after the engine's undispatched reservations |
 | `RISK.LIMIT_COIN_COLLATERAL` | R/C | the separate per-coin allowance `risk.limits.max_coin_collateral_fraction` for collateral plus a same-sign candidate on that underlying; hedges and unrelated underlyings are exempt |
 
+Ceiling-guard race codes (Phase 4 plan amendment 8; `trader_domain.guard_wire.GuardCode`). Their classification is `RefusalKind.RACE`; they never count as a categorical guard disagreement.
+
+| Code | Kind | Meaning |
+|---|---|---|
+| `GUARD.HEADROOM_GAP` | RACE | the remaining gap allowance cannot cover the entry's isolated margin and closing fees together with pending entries |
+| `GUARD.CANCEL_TERMINAL` | RACE | the cancellation target is already terminal |
+| `GUARD.FEE_ABOVE_CEILING` | RACE | the observed fee exceeds the safe box's published fee ceiling |
+
+| State name | Meaning |
+|---|---|
+| `GUARD_DISAGREE` | The venue trip for a counted categorical safe-box refusal of an engine-approved write; race refusals do not engage it. Repeated counted disagreements also engage `ENGINE_FAULT` (`trader_domain.risk_state.record_guard_refusal`) |
+| Trip source `GUARD` | A LIVE safe-box latch mirrored from `GuardFacts`; core cannot resume it. Its release follows subsequent guard facts and any required human resume evidence, rather than an engine or human core resume call |
+| `HUMAN_SAFEBOX` | The resume actor for human-only engine trips, requiring matching safe-box `HumanResume` evidence and the other resume checks; it grants no authority to clear a `GUARD`-source trip |
+
 `tool_status` (closed enum for every tool result; domain outcomes are normal results, `isError` is reserved for argument and infrastructure faults, TC-03): `OK`, `REJECTED_BY_RISK`, `MODE_BLOCKED`, `NOT_ALLOWED`, `INVALID_ARGUMENT`, `NOT_FOUND`, `STALE_DATA`, `EXCHANGE_DEGRADED`, `SYMBOL_FROZEN`, `UNKNOWN_OUTCOME`, `RATE_LIMITED`, `INTERNAL_FAULT`.
 
 `outcome_class` (state-changing calls only; first seven from BX §7.2, eighth defined here): `ACCEPTED`, `REJECTED`, `RETRYABLE_FAILURE`, `RATE_LIMITED`, `AUTH_OR_CLOCK`, `STATE_CONFLICT`, `INDETERMINATE`, `NOT_SENT` (no exchange call was made because of a local rejection).

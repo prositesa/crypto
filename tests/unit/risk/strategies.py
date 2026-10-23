@@ -1495,12 +1495,15 @@ def mv_policy(**changes: object) -> AggregatePolicy:
 
 
 def mv_examples(share: int) -> int:
-    """The active Hypothesis profile's example count over ``share``, at least 20: a property whose
-    every example judges two or three decisions of a book across venues runs that share of the
-    profile (dev 100, ci and gate 500, thorough 10000; tests/conftest.py), so it still scales
-    with it."""
+    """Share routine profile examples, keeping the explicit thorough profile's full count.
+
+    Each multi-venue example judges several decisions, so dev, ci and gate use their configured
+    share (at least 20). The AR-P-04 exit profile requires all 10000 examples for each property.
+    """
     profile = settings.default
     assert profile is not None
+    if settings.get_current_profile_name() == "thorough":
+        return int(profile.max_examples)
     return max(20, int(profile.max_examples) // share)
 
 

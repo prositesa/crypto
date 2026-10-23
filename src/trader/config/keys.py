@@ -124,7 +124,13 @@ PHASE_1_EXIT_NAMES: Final = (
     "single_writer_test",
 )
 COMMON_EXIT_NAMES: Final = ("regression_green", "docs_updated", "user_approval")
-PHASE_EXIT_NAMES: Final = MappingProxyType({1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES)})
+PHASE_4_EXIT_NAMES: Final = ("invariants_green", "property_cases")
+PHASE_EXIT_NAMES: Final = MappingProxyType(
+    {
+        1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+    }
+)
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A
 # REQUIRED value compared with a recorded result; never a result and never a default.
 REQUIRED_EXIT_RESULT: Final = True

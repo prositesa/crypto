@@ -138,6 +138,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: R12 bounded refresh repair source frozen,
+  independent exact-diff review CLOSED. Four actual-native Windows probes PASS: genuine clock
+  winner then2fresh reads APPROVED; conflict each time exactly3reads REJECTED; missing row
+  exactly1read REJECTED; former SIMULATION failure APPROVED. Three numeric fixture assertions
+  passed separately and are reused. Ruff/format/mypy2testfiles+1wiringfile PASS. Heavy test-only
+  signing import removed by reading SAME public fixture bytes; strict cold probe is unchanged.
+  New8selected Linux cases (5former failures+3new controls) are NEXT on immutable commit.
+  Preserve291old Linux passes, original RED, native publication/clock/root fences and shared
+  deadline/budget. This repairs a genuine readiness omission; retries never publish a consumed
+  completion. Permanent conflicts remain refusal. Production3public input gaps and full R11
+  acceptance still OPEN. Evidence r12-check/retry-controls-windows.{txt,xml}, original RED logs.
+
 - 2026-10-24, Codex 01a16a93 / win-naji ROOT CLAIM: risk_wiring.py only for R12 native
   risk-listing readiness repair. Two read-only reviewers confirm returned parsed filters can
   survive a STALE consumed publication while OwnedInstruments correctly answers None. Keep
@@ -6320,6 +6332,9 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93 / mv14c_review, branch codex/kr1-risk-recovery | Source336f8432f, independent20/20 secondmutants and1091file identity complete. DraftPR7 dependsPR4; full gate PID46756/exec69186 RUNNING. Do not repeat/restart it. |
+| MV8 OKX public REST/codec, final review repair | win-naji; Codex01a16a93 ROOT, branch codex/mv8-public-read | Sourcec41430baf after explicitcandleprefix fix;139distinctcases union,36affectedLinuxPASS. DraftPR6 dependsPR4; full gate PID21556/exec31832 RUNNING. Old source gate deliberately stopped, rawINFRA preserved. |
+| KR5 Kraken book sync | win-naji; Codex01a16a93 ROOT, branch codex/kr5-book-sync | Sourcebf377c03f,174Windows+174LinuxPASS/3mutants/source review closed. DraftPR5 dependsPR4. Fullgate/ARM/missing46960rawcapture replay OPEN; no task completion claim. |
 | Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex successor 01a16039-a535-7ca0-9f5f-3036fa31388a to interrupted 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE SAME. All8 formalplan B13/B14/B15. CACHE dispatch87/root7a67c7aa+B2grounding75/roota317525b+precall63x4/root87e6bae2 accepted boundedly; actual adapters/READY/account/deliveredbytes/journal pending. v6FAILED/15s/noinstall/causeUNKNOWN; no retry/deploy/tuning/account/model. |
 | Decision-quality uplift (existing B2/B3/B6/B8/LE owners) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
 | Linux SAFE BOX foundation (existing SI3/SI7) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |

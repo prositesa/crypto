@@ -1585,6 +1585,52 @@ def test_r12_check_computes_a_preview_on_one_native_public_graph(
         assert snapshots == sorted(snapshots)
 
 
+@pytest.mark.parametrize(
+    ("conflicts", "missing", "approved"), [(1, False, True), (3, False, False), (0, True, False)]
+)
+def test_r12_catalog_read_recovery_requires_a_fresh_native_publication(
+    tmp_path: Path, conflicts: int, missing: bool, approved: bool
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+    code, _stdout, stderr = run_risk_check(
+        wiring, ["check", "--intent", str(path), "--wait-s", "10"]
+    )
+    assert stderr == ""
+    assert wiring.http is not None
+    reads = wiring.http.catalog_reads - 2
+    if approved:
+        assert code == EXIT_OK, (code, _stdout, stderr, wiring.results)
+        assert reads == 2
+        assert wiring.catalog_interleavings == [True]
+    else:
+        assert code == EXIT_CHECK_FAILED
+        if missing:
+            assert reads == 1
+            assert wiring.catalog_interleavings == []
+        else:
+            assert 1 <= reads <= 3
+            assert wiring.catalog_interleavings == [True] * reads
+    result = wiring.results[0]
+    if not approved:
+        assert RiskCode.INSTRUMENT_UNMAPPED in result.verdict.reason_codes
+    assert result.verdict.dry_run
+    assert result.verdict.reservation_id is None
+    assert wiring.runtime is not None
+    repository = wiring.runtime.clock_bundle.repository
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    assert snapshot.ledger.items == ()
+    assert repository._capture_root().records == ()
+
+
 def test_r12_check_production_projection_keeps_missing_public_observations_unknown(
     tmp_path: Path,
 ) -> None:
@@ -1708,4 +1754,4 @@ def test_r12_intent_fixtures_use_the_real_strict_intent_schema(filename: str) ->
 
     intent = parse_intent_json((DATA / filename).read_text(encoding="utf-8"))
     assert intent.book is RiskBook.PAPER
-    assert intent.entry_price == "1000"
+    assert intent.entry_price == Decimal(1000)

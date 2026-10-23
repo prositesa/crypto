@@ -138,6 +138,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji / agent mv14c_review: CLAIM KR1 on
+  codex/kr1-risk-recovery, isolated review worktree inside the canonical project's cache.
+  Recover and REVIEW saved .cache/claude-85437152/kr1/{base,tree} partial changes; root's
+  partial-work-inventory.json identifies12 paths, not an acceptance. Scope: config
+  {consistency,keys,registry,settings}.py; domain {risk_codes,risk_evaluate,risk_inputs,
+  risk_limits,risk_money,settlement,venue_liquidation}.py; architecture/test_venue_static.py,
+  unit/domain/test_venues.py, unit/risk/test_risk_math_golden.py; NEW focused KR1 regression
+  tests only as needed. Reconcile the newer public-bracket enum/rank; no old whole-file
+  overwrite. Read the full KR1 amendments before coding and report any additional path first.
+  No other active writer owns these files in THIS worktree. Preserve every original partial,
+  record checks/pins and incomplete Linux/ARM acceptance. No main merge or router action.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;
   do not move or discard them. Additional claimed review branches from0d3f753f:

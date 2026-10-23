@@ -41,6 +41,9 @@ _MV7_REASON = (
     "a production origin of the Bybit public read adapter (DOC v5/guide, v5/ws/connect): unsigned "
     "public GETs and public topics only; the transport allows no other origin"
 )
+_OKX_SETTINGS = "src/trader/adapters/okx/settings.py"
+_MV8 = f"{MV_PLAN} task MV8 (settings.py: the ONLY OKX public adapter URL grants)"
+_MV8_REASON = "unsigned public REST reads and the existing public/business stream routes, port443"
 
 MV_GRANTS: tuple[Grant, ...] = (
     # task MV3: the pinned pages of VENUE_LINKS, his API-management page and the venue's help page
@@ -91,6 +94,8 @@ MV_GRANTS: tuple[Grant, ...] = (
     Grant(_BYBIT_SETTINGS, "SCOPE-URL", "literal 'https://api.bybit.com'", _MV7, _MV7_REASON),
     Grant(_BYBIT_SETTINGS, "SCOPE-URL", "literal 'https://api.bytick.com'", _MV7, _MV7_REASON),
     Grant(_BYBIT_SETTINGS, "SCOPE-URL", "literal 'wss://stream.bybit.com'", _MV7, _MV7_REASON),
+    Grant(_OKX_SETTINGS, "SCOPE-URL", "literal 'https://openapi.okx.com'", _MV8, _MV8_REASON),
+    Grant(_OKX_SETTINGS, "SCOPE-URL", "literal 'wss://ws.okx.com:443'", _MV8, _MV8_REASON),
 )
 """The scope findings the multi-venue tasks own, one exact row each. Empty after task MV0; task MV3
 added the six SCOPE-URL rows of the pinned API-management and help pages, task MV7 the three

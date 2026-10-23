@@ -138,6 +138,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, KR1 final review / gate RUNNING (Codex 01a16a93 / agent mv14c_review):
+  independent source review closed the six SET-1 findings at immutable source
+  336f8432f63bfbf1e94616de4fec399db051876a (scanner SHA256
+  392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38).
+  A SECOND actual mutation campaign by the independent handoff_audit agent on a fresh Git
+  archive passed its named baseline (220 cases) and killed all 20 intended mutations, with
+  exact source restores and verified imported-file pins; no import/collection failure credit.
+  This is separate from the implementer's original 20/20 campaign, not a relabelled rerun.
+  Independent report: .cache/continuation-20261024/kr1-independent/campaign-336f8432f63b/result.json.
+  Root released three Docker slots: the unmodified authoritative KR1 gate is RUNNING on
+  .cache/continuation-20261024/kr1/gate-336f8432f/source (archive SHA256
+  daf4a7b9f0c3743efbb65b0d74b2dc73e247e04892fd666bca11ee61886e6f21; 1180 tracked pins).
+  Gate PID46756, launcher PID37648, exec session69186; raw logs are source/.cache/linux-gate/
+  KR1/run-0001 and source/.cache/kr1-gate-console.log; launcher.json records status and pins.
+  No full-gate result or acceptance is claimed yet. Financial collector adoption (KR6/KR9),
+  guard basis-ceiling publication (KR15) and aggregate conversion (KR12) remain explicit debts.
+  NEXT: open the root-authorized draft PR into main, dependent on PR4; monitor this same gate,
+  preserve every raw outcome and update the draft/board. Do not launch another broad run.
+
 - 2026-10-24, KR1 independent-review repair (Codex 01a16a93 / agent mv14c_review): the
   reviewer found six further SET-1 typed-flow misses before a gate started: Try/TryStar/Match,
   sum keyword start, tuple/list assignment, class/nested helpers, NamedExpr and annotated

@@ -137,6 +137,9 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+- 2026-10-23 ~20:25 local, Claude 85437152: Q-SI3-1 ANSWERED by the user = 1 (program-side vault until SI9, no lock
+  opened; readme-answers). SI3/L6 work follows option A3 of .cache/si-impl/SI3/decisions.md.
+
 
 - 2026-10-23 ~20:10 local, Claude 85437152: take-over lanes (wf_9660af13-d7b) DONE for this round.
   DECISION QUALITY: committed 9c5822621 brain_calibration_eval (Linux 123) and brain_paired_eval

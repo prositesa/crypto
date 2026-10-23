@@ -26,7 +26,14 @@ from tests.architecture.rules.scope import (
     scan_scope_law,
     unused_grants,
 )
-from tests.architecture.rules.scope_kr import KR_GRANTS, KR_PACKAGES, KR_PLAN, PINNED_KR_RESTRICTED
+from tests.architecture.rules.scope_kr import (
+    KR_GRANTS,
+    KR_PACKAGES,
+    KR_PLAN,
+    PINNED_KR_RESTRICTED,
+    PINNED_KR_STREAM,
+    pinned_kraken_stream_grants,
+)
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
 from tests.architecture.rules.scope_sb import PINNED_SB_RESTRICTED, SB_GRANTS, SB_PACKAGES, SB_PLAN
 from tests.architecture.rules.sources import (
@@ -179,12 +186,16 @@ def test_phase_2_grants_name_a_file_that_exists_and_a_document() -> None:
 def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it() -> None:
     """SCOPE-STREAM (Phase 3): no listenKey, user-data stream, private path or HTTP write verb.
 
-    Checked on the raw findings, before any grant is applied: the rule has no grant at all, and
-    the standing test below keeps it that way. The probe sentences of the Phase 2 preflight report
-    that say "listenKey" are prose (whitespace) and docstrings; they are not findings.
+    Checked on the raw findings, before any ordinary grant is applied, so that no row of
+    ALL_GRANTS can hide one. The probe sentences of the Phase 2 preflight report that say
+    "listenKey" are prose (whitespace) and docstrings; they are not findings. The one exception
+    is the pinned, identity-checked Kraken table (KR AMENDMENT 2026-10-23,
+    tests/architecture/rules/scope_kr.py): a finding that a row of ``KR_GRANTS`` names exactly AND
+    that ``PINNED_KR_STREAM`` pins (task KR4: the two challenge fields the scrubber redacts).
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
-    assert _render([finding for finding in findings if finding.rule == "SCOPE-STREAM"]) == []
+    stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
+    assert _render(apply_grants(stream, pinned_kraken_stream_grants())) == []
 
 
 def test_phase_3_grants_name_a_file_that_exists_and_a_document() -> None:
@@ -398,7 +409,7 @@ def test_the_safe_box_package_is_new_exists_and_names_the_plan() -> None:
 
 
 def test_the_kraken_grants_name_a_file_that_exists_and_the_plan() -> None:
-    """Vacuously true while KR_GRANTS is empty; binds every row that a later KR task appends."""
+    """Binds every row a KR task appends (task KR4: the two rows of the scrubber)."""
     for grant in KR_GRANTS:
         assert (PROJECT_ROOT / grant.path).is_file(), grant.path
         assert ".cache/kr-design" in grant.document, grant
@@ -407,11 +418,26 @@ def test_the_kraken_grants_name_a_file_that_exists_and_the_plan() -> None:
 
 def test_the_kraken_build_adds_exactly_its_pinned_restricted_grants() -> None:
     """The restricted rows KR_GRANTS adds (by identity against every earlier table) are exactly
-    PINNED_KR_RESTRICTED, in order: none after KR0, so nothing that trades is granted."""
+    PINNED_KR_RESTRICTED, in order: none after KR0; after KR4 the two SCOPE-STREAM rows of the
+    scrubber, so nothing that trades is granted."""
     earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS
     added = new_restricted_grants(earlier, KR_GRANTS)
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_KR_RESTRICTED)
-    assert KR_GRANTS == () == PINNED_KR_RESTRICTED  # task KR0: no grant and no key
+    assert {grant.rule for grant in added} <= {"SCOPE-STREAM"}  # task KR4: redaction rows only
+
+
+def test_the_kraken_stream_exceptions_are_exactly_the_pinned_rows_of_the_kraken_table() -> None:
+    """KR AMENDMENT 2026-10-23: the raw SCOPE-STREAM tripwire exempts only rows of KR_GRANTS
+    themselves (by identity) that PINNED_KR_STREAM pins, in order; every SCOPE-STREAM row of
+    KR_GRANTS is pinned (none is a plain grant the raw tripwire would ignore), and each pinned row
+    is also a pinned restricted row."""
+    exempt = pinned_kraken_stream_grants()
+    assert [(grant.path, grant.rule, grant.detail) for grant in exempt] == list(PINNED_KR_STREAM)
+    assert all(any(grant is owned for owned in KR_GRANTS) for grant in exempt)
+    stream_rows = [grant for grant in KR_GRANTS if grant.rule == "SCOPE-STREAM"]
+    assert len(stream_rows) == len(exempt)
+    assert all(row is grant for row, grant in zip(stream_rows, exempt, strict=True))
+    assert set(PINNED_KR_STREAM) <= set(PINNED_KR_RESTRICTED)
 
 
 def test_the_kraken_package_is_new_exists_and_names_the_plan() -> None:

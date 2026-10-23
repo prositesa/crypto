@@ -677,3 +677,10 @@ recommended defaults; he may change any). The main ones:
   2026-10-23; A applies unless he chooses B.
 Every other question takes the default written in PLAN section 14.
 
+## 2026-10-23 — Q-FV-29 answered: A (everything built before GO LIVE)
+
+After the options were explained (A: every product of the four exchanges is built, OFF, before
+GO LIVE, which keeps his rule "everything is programmed before launch, afterwards only improvements";
+ESTIMATE +1 to 3 weeks to GO LIVE. B: futures first, the rest after), the user answered «أ».
+So GO LIVE waits until every FV product is built (switched OFF); it does not wait for the drills
+of OFF products or for options history. Futures stay the only product the bot trades by default.

@@ -1,0 +1,35 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+__________________ test_okx_td_mode_is_isolated_only[cross] ___________________
+
+mode = 'cross'
+
+    @pytest.mark.parametrize("mode", ["cross", "cash", "ISOLATED"])
+    def test_okx_td_mode_is_isolated_only(mode: str) -> None:
+        params = _sample(Venue.OKX, "OK-ORDER", tdMode=mode)
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:556: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'OK-O...'], ...}, ...] == [{'id': 'OK-O...'], ...}, ...]
+E             
+E             At index 0 diff: {'id': 'OK-ORDER', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/order', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'tdMode': {'type': 'enum', 'values': ['isolated', 'cross'], 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'ordType': {'type'...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\safebox\frozen\test_allowlist_pins_okx.py:46: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_okx_td_mode_is_isolated_only[cross]
+FAILED tests\safebox\frozen\test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 3.69s
+
+--- stderr ---

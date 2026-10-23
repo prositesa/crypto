@@ -1,0 +1,56 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+______ test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True] _______
+
+method = 'GET', path = '/api/history/v3/orders', allowed = True
+
+    @pytest.mark.parametrize(
+        ("method", "path", "allowed"),
+        [
+            ("GET", "/api/auth/v1/api-keys/v3/check", True),
+            ("GET", "/api/history/v3/account-log", True),
+            ("GET", "/api/history/v3/executions", True),
+            ("GET", "/api/history/v3/orders", True),
+            ("GET", "/api/history/v3/positions", True),
+            ("GET", "/derivatives/api/v3/accounts", True),
+            ("POST", "/derivatives/api/v3/orders/status", True),
+            ("POST", "/api/auth/v1/api-keys/v3/check", False),
+            ("GET", "/api/auth/v1/api-keys/v3/create", False),
+            ("POST", "/api/auth/v1/api-keys/v3/create", False),
+            ("DELETE", "/derivatives/api/v3/rfq-assignment/max-leverage", False),
+            ("GET", "/api/charts/v1/trade/PF_XBTUSD/1h", False),
+            ("GET", "/api/charts/v1", False),
+            ("POST", "/derivatives/api/v3/withdrawal", False),
+            ("GET", "/derivatives/api/v3/withdrawal", False),
+            ("PUT", "/derivatives/api/v3/self-trade-strategy", False),
+            ("DELETE", "/derivatives/api/v3/pnlpreferences", False),
+            ("POST", "/derivatives/api/v4/anything", False),
+        ],
+    )
+    def test_kraken_read_allowed_qr2_11(method: str, path: str, allowed: bool) -> None:
+>       assert read_allowed(Venue.KRAKEN, method, path) is allowed
+E       AssertionError: assert False is True
+E        +  where False = read_allowed(<Venue.KRAKEN: 'KRAKEN'>, 'GET', '/api/history/v3/orders')
+E        +    where <Venue.KRAKEN: 'KRAKEN'> = Venue.KRAKEN
+
+tests\safebox\test_request_builders.py:872: AssertionError
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: read_prefixes
+E           assert [{'host': 'fu...DERIVATIVES'}] == [{'host': 'fu...': 'HISTORY'}]
+E             
+E             Right contains one more item: {'host': 'futures.kraken.com', 'prefix': '/api/history/v3/', 'segments': ['KRAKEN_PF'], 'pool': 'HISTORY'}
+E             Use -v to get more diff
+
+tests\safebox\frozen\test_allowlist_pins_kraken.py:47: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_kraken_read_allowed_qr2_11[GET-/api/history/v3/orders-True]
+FAILED tests\safebox\frozen\test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 3.17s
+
+--- stderr ---

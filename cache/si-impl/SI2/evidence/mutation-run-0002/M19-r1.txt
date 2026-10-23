@@ -1,0 +1,53 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+____________ test_okx_conditional_stop_requires_mark_trigger[last] ____________
+
+price_type = 'last'
+
+    @pytest.mark.parametrize("price_type", ["last", "index", None])
+    def test_okx_conditional_stop_requires_mark_trigger(price_type: str | None) -> None:
+        params = _sample(Venue.OKX, "OK-ALGO", slTriggerPxType=price_type)
+>       _refused(Reason.PARAM_RULE, Venue.OKX, "OKX_SWAP", "OK-ALGO", params)
+
+tests\safebox\test_request_builders.py:592: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', row_id = 'OK-ALGO'
+params = {'instId': 'BTC-USDT-SWAP', 'tdMode': 'isolated', 'side': 'sell', 'ordType': 'conditional', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'OK-O...'], ...}, ...] == [{'id': 'OK-O...'], ...}, ...]
+E             
+E             At index 3 diff: {'id': 'OK-ALGO', 'kind': 'WRITE', 'method': 'POST', 'segments': ['OKX_SWAP'], 'path': '/api/v5/trade/order-algo', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'instId': {'type': 'pattern', 'pattern': '^[A-Z0-9]{1,20}-USDT-SWAP$', 'required': True}, 'tdMode': {'type': 'enum', 'values': ['isolated'], 'required': True}, 'side': {'type': 'enum', 'values': ['buy', 'sell'], 'required': True}, 'ordType': {'type': 'en...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\safebox\frozen\test_allowlist_pins_okx.py:46: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_okx_conditional_stop_requires_mark_trigger[last]
+FAILED tests\safebox\frozen\test_allowlist_pins_okx.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 2.86s
+
+--- stderr ---

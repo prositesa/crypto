@@ -1,0 +1,192 @@
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+_ test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/order] _
+
+venue = <Venue.BINANCE: 'BINANCE'>, segment = 'USD_M', path = '/fapi/v1/order'
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path"),
+        [
+            (Venue.BINANCE, "USD_M", "/fapi/v1/order"),
+            (Venue.BINANCE, "COIN_M", "/dapi/v1/order"),
+            (Venue.BINANCE, "USD_M", "/fapi/v1/leverage"),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/create"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/set-leverage"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/order"),
+            (Venue.KRAKEN, "KRAKEN_PF", "/derivatives/api/v3/sendorder"),
+        ],
+    )
+    def test_the_read_builder_sends_get_for_a_write_path(venue: Venue, segment: str, path: str) -> None:
+        request = build_read(venue, segment, path, {"symbol": "X"})
+>       assert (request.method, request.body, request.kind) == ("GET", b"", Kind.READ)
+E       AssertionError: assert ('POST', b'',...READ: 'READ'>) == ('GET', b'', ...READ: 'READ'>)
+E         
+E         At index 0 diff: 'POST' != 'GET'
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:937: AssertionError
+_ test_the_read_builder_sends_get_for_a_write_path[BINANCE-COIN_M-/dapi/v1/order] _
+
+venue = <Venue.BINANCE: 'BINANCE'>, segment = 'COIN_M', path = '/dapi/v1/order'
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path"),
+        [
+            (Venue.BINANCE, "USD_M", "/fapi/v1/order"),
+            (Venue.BINANCE, "COIN_M", "/dapi/v1/order"),
+            (Venue.BINANCE, "USD_M", "/fapi/v1/leverage"),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/create"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/set-leverage"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/order"),
+            (Venue.KRAKEN, "KRAKEN_PF", "/derivatives/api/v3/sendorder"),
+        ],
+    )
+    def test_the_read_builder_sends_get_for_a_write_path(venue: Venue, segment: str, path: str) -> None:
+        request = build_read(venue, segment, path, {"symbol": "X"})
+>       assert (request.method, request.body, request.kind) == ("GET", b"", Kind.READ)
+E       AssertionError: assert ('POST', b'',...READ: 'READ'>) == ('GET', b'', ...READ: 'READ'>)
+E         
+E         At index 0 diff: 'POST' != 'GET'
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:937: AssertionError
+_ test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/leverage] _
+
+venue = <Venue.BINANCE: 'BINANCE'>, segment = 'USD_M'
+path = '/fapi/v1/leverage'
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path"),
+        [
+            (Venue.BINANCE, "USD_M", "/fapi/v1/order"),
+            (Venue.BINANCE, "COIN_M", "/dapi/v1/order"),
+            (Venue.BINANCE, "USD_M", "/fapi/v1/leverage"),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/create"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/set-leverage"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/order"),
+            (Venue.KRAKEN, "KRAKEN_PF", "/derivatives/api/v3/sendorder"),
+        ],
+    )
+    def test_the_read_builder_sends_get_for_a_write_path(venue: Venue, segment: str, path: str) -> None:
+        request = build_read(venue, segment, path, {"symbol": "X"})
+>       assert (request.method, request.body, request.kind) == ("GET", b"", Kind.READ)
+E       AssertionError: assert ('POST', b'',...READ: 'READ'>) == ('GET', b'', ...READ: 'READ'>)
+E         
+E         At index 0 diff: 'POST' != 'GET'
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:937: AssertionError
+_ test_the_read_builder_sends_get_for_a_write_path[BYBIT-BYBIT_LINEAR-/v5/order/create] _
+
+venue = <Venue.BYBIT: 'BYBIT'>, segment = 'BYBIT_LINEAR'
+path = '/v5/order/create'
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path"),
+        [
+            (Venue.BINANCE, "USD_M", "/fapi/v1/order"),
+            (Venue.BINANCE, "COIN_M", "/dapi/v1/order"),
+            (Venue.BINANCE, "USD_M", "/fapi/v1/leverage"),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/create"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/set-leverage"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/order"),
+            (Venue.KRAKEN, "KRAKEN_PF", "/derivatives/api/v3/sendorder"),
+        ],
+    )
+    def test_the_read_builder_sends_get_for_a_write_path(venue: Venue, segment: str, path: str) -> None:
+        request = build_read(venue, segment, path, {"symbol": "X"})
+>       assert (request.method, request.body, request.kind) == ("GET", b"", Kind.READ)
+E       AssertionError: assert ('POST', b'',...READ: 'READ'>) == ('GET', b'', ...READ: 'READ'>)
+E         
+E         At index 0 diff: 'POST' != 'GET'
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:937: AssertionError
+_ test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/account/set-leverage] _
+
+venue = <Venue.OKX: 'OKX'>, segment = 'OKX_SWAP'
+path = '/api/v5/account/set-leverage'
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path"),
+        [
+            (Venue.BINANCE, "USD_M", "/fapi/v1/order"),
+            (Venue.BINANCE, "COIN_M", "/dapi/v1/order"),
+            (Venue.BINANCE, "USD_M", "/fapi/v1/leverage"),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/create"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/set-leverage"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/order"),
+            (Venue.KRAKEN, "KRAKEN_PF", "/derivatives/api/v3/sendorder"),
+        ],
+    )
+    def test_the_read_builder_sends_get_for_a_write_path(venue: Venue, segment: str, path: str) -> None:
+        request = build_read(venue, segment, path, {"symbol": "X"})
+>       assert (request.method, request.body, request.kind) == ("GET", b"", Kind.READ)
+E       AssertionError: assert ('POST', b'',...READ: 'READ'>) == ('GET', b'', ...READ: 'READ'>)
+E         
+E         At index 0 diff: 'POST' != 'GET'
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:937: AssertionError
+_ test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/trade/order] _
+
+venue = <Venue.OKX: 'OKX'>, segment = 'OKX_SWAP', path = '/api/v5/trade/order'
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path"),
+        [
+            (Venue.BINANCE, "USD_M", "/fapi/v1/order"),
+            (Venue.BINANCE, "COIN_M", "/dapi/v1/order"),
+            (Venue.BINANCE, "USD_M", "/fapi/v1/leverage"),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/create"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/set-leverage"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/order"),
+            (Venue.KRAKEN, "KRAKEN_PF", "/derivatives/api/v3/sendorder"),
+        ],
+    )
+    def test_the_read_builder_sends_get_for_a_write_path(venue: Venue, segment: str, path: str) -> None:
+        request = build_read(venue, segment, path, {"symbol": "X"})
+>       assert (request.method, request.body, request.kind) == ("GET", b"", Kind.READ)
+E       AssertionError: assert ('POST', b'',...READ: 'READ'>) == ('GET', b'', ...READ: 'READ'>)
+E         
+E         At index 0 diff: 'POST' != 'GET'
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:937: AssertionError
+_ test_the_read_builder_sends_get_for_a_write_path[KRAKEN-KRAKEN_PF-/derivatives/api/v3/sendorder] _
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, segment = 'KRAKEN_PF'
+path = '/derivatives/api/v3/sendorder'
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path"),
+        [
+            (Venue.BINANCE, "USD_M", "/fapi/v1/order"),
+            (Venue.BINANCE, "COIN_M", "/dapi/v1/order"),
+            (Venue.BINANCE, "USD_M", "/fapi/v1/leverage"),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/create"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/set-leverage"),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/order"),
+            (Venue.KRAKEN, "KRAKEN_PF", "/derivatives/api/v3/sendorder"),
+        ],
+    )
+    def test_the_read_builder_sends_get_for_a_write_path(venue: Venue, segment: str, path: str) -> None:
+        request = build_read(venue, segment, path, {"symbol": "X"})
+>       assert (request.method, request.body, request.kind) == ("GET", b"", Kind.READ)
+E       AssertionError: assert ('POST', b'',...READ: 'READ'>) == ('GET', b'', ...READ: 'READ'>)
+E         
+E         At index 0 diff: 'POST' != 'GET'
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:937: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/order]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-COIN_M-/dapi/v1/order]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BINANCE-USD_M-/fapi/v1/leverage]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[BYBIT-BYBIT_LINEAR-/v5/order/create]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/account/set-leverage]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[OKX-OKX_SWAP-/api/v5/trade/order]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_sends_get_for_a_write_path[KRAKEN-KRAKEN_PF-/derivatives/api/v3/sendorder]
+7 failed in 4.00s
+
+--- stderr ---

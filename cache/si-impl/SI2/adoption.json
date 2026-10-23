@@ -1,0 +1,247 @@
+{
+ "task": "SB-SI2 SI2 allow-list and canonical request builders (cache candidate)",
+ "status": "cache candidate; no tracked file, MANIFEST row or grant changed",
+ "plan": ".cache/si-design/PLAN.md SI2 (1796-1839), 4.6, 6.D, SI AMENDMENT FV; .cache/fv-design/PLAN.md 7.8 G1, 9.2; P5 PLAN 4.4, 4.5, AMENDMENT 5 section 3",
+ "base_commit": "bb5d6a6f77c23c3e493b993849dbc007fdd659aa",
+ "head_at_record": "1072c98080665f6ba6a8044c978ee24dd4feee14",
+ "base_note": "the evidence ran on base_commit bb5d6a6f7 (PR #4 branch); the branch then moved to 1072c9808 (merge of origin/main), whose diff to bb5d6a6f7 is docs/HANDOFF.md only, so the evidence holds for it; the previous partial evidence on 2d28a5767 is mutation-run-0002 (one round, 44/44 killed)",
+ "head_manifest_sha256": "b455825d6cf0d5bde7c5fd6cc85aa3f837a5325ee0206b9cfe7f9a1f21f33069",
+ "candidate_manifest_sha256": "850dee94af5b765f8a5a47eaceed14cc1cba34bf126898152bca04aebe4635f0",
+ "files": {
+  "src/trader_safebox/data/allowlist/__init__.py": "ffef89f9846f335962784554b5bef9a08034845f2a0f53c57966b114fa3859ac",
+  "src/trader_safebox/data/allowlist/binance.json": "3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b",
+  "src/trader_safebox/data/allowlist/bybit.json": "32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49",
+  "src/trader_safebox/data/allowlist/kraken.json": "e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511",
+  "src/trader_safebox/data/allowlist/okx.json": "01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d",
+  "src/trader_safebox/venues/__init__.py": "0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d",
+  "src/trader_safebox/venues/binance.py": "f99fdce73580431b09f79763e03dfd7a09242c746f1c0794481d3e403ad52ee5",
+  "src/trader_safebox/venues/bybit.py": "2646d5509dc9c381afcc187ce56ac9a9bc1834ecf1feff147a696e8e54478727",
+  "src/trader_safebox/venues/common.py": "619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd",
+  "src/trader_safebox/venues/kraken.py": "8a4527968917cca13088f54efcd5043b6ed72bf6296c7230b81b70ba56800cc4",
+  "src/trader_safebox/venues/okx.py": "70330a314e3cd19c4bc2803f12cda9fab2ee5a8132a031090e8b60308ac0c760",
+  "tests/safebox/allowlist_samples.py": "e48ebe277786a059c95b2345ee022dc6ac5bfd0aad8500317adbf67e06354671",
+  "tests/safebox/frozen/test_allowlist_pins_binance.py": "9353b25fc4a9d5c9c40a4b4b3eee52158200d009ade977c74ba09f74aa442085",
+  "tests/safebox/frozen/test_allowlist_pins_bybit.py": "5af3e47148c34c6e82a7f6bedb04ab2e64e9d290cd723bd1eb52e68345654423",
+  "tests/safebox/frozen/test_allowlist_pins_kraken.py": "ca7db5effe2c5699cee3dc216238530cac14271ff679cd59c5f2fadc7a981bd7",
+  "tests/safebox/frozen/test_allowlist_pins_okx.py": "8dd36efdaf3d1e55fa0bfa9fec0e9dd847234308e9fdba2290d752013a3bd0cd",
+  "tests/safebox/frozen/test_deny_pins.py": "d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f",
+  "tests/safebox/frozen/test_gate_properties.py": "f40c94ef8e65f81ddc1af6556e14350b3aed804c749f3d60c0bf0267a3c96a9b",
+  "tests/safebox/test_request_builders.py": "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+ },
+ "manifest_rows": "# SB-SI2 draft MANIFEST rows (cache candidate; adoption adds them to src/trader_safebox/data/MANIFEST.toml in sorted order).\n\n[[file]]\npath = \"src/trader_safebox/data/allowlist/__init__.py\"\nkind = \"FILE\"\nsha256 = \"ffef89f9846f335962784554b5bef9a08034845f2a0f53c57966b114fa3859ac\"\n\n[[file]]\npath = \"src/trader_safebox/data/allowlist/binance.json\"\nkind = \"FILE\"\nsha256 = \"3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b\"\n\n[[file]]\npath = \"src/trader_safebox/data/allowlist/bybit.json\"\nkind = \"FILE\"\nsha256 = \"32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49\"\n\n[[file]]\npath = \"src/trader_safebox/data/allowlist/kraken.json\"\nkind = \"FILE\"\nsha256 = \"e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511\"\n\n[[file]]\npath = \"src/trader_safebox/data/allowlist/okx.json\"\nkind = \"FILE\"\nsha256 = \"01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d\"\n\n[[file]]\npath = \"src/trader_safebox/venues/__init__.py\"\nkind = \"FILE\"\nsha256 = \"0159fe7fe559646c94c31423be61649e1cd9ef74c5f80a8d763edb1d36bdcc1d\"\n\n[[file]]\npath = \"src/trader_safebox/venues/binance.py\"\nkind = \"FILE\"\nsha256 = \"f99fdce73580431b09f79763e03dfd7a09242c746f1c0794481d3e403ad52ee5\"\n\n[[file]]\npath = \"src/trader_safebox/venues/bybit.py\"\nkind = \"FILE\"\nsha256 = \"2646d5509dc9c381afcc187ce56ac9a9bc1834ecf1feff147a696e8e54478727\"\n\n[[file]]\npath = \"src/trader_safebox/venues/common.py\"\nkind = \"FILE\"\nsha256 = \"619f9521da7c83da8b938966be4f5d541ebb6fca6b7506b03a5ebb3ecb923ebd\"\n\n[[file]]\npath = \"src/trader_safebox/venues/kraken.py\"\nkind = \"FILE\"\nsha256 = \"8a4527968917cca13088f54efcd5043b6ed72bf6296c7230b81b70ba56800cc4\"\n\n[[file]]\npath = \"src/trader_safebox/venues/okx.py\"\nkind = \"FILE\"\nsha256 = \"70330a314e3cd19c4bc2803f12cda9fab2ee5a8132a031090e8b60308ac0c760\"\n\n[[file]]\npath = \"tests/safebox/allowlist_samples.py\"\nkind = \"FILE\"\nsha256 = \"e48ebe277786a059c95b2345ee022dc6ac5bfd0aad8500317adbf67e06354671\"\n\n[[file]]\npath = \"tests/safebox/frozen/test_allowlist_pins_binance.py\"\nkind = \"PIN\"\nbound = \"src/trader_safebox/data/allowlist/binance.json\"\nsha256 = \"9353b25fc4a9d5c9c40a4b4b3eee52158200d009ade977c74ba09f74aa442085\"\n\n[[file]]\npath = \"tests/safebox/frozen/test_allowlist_pins_bybit.py\"\nkind = \"PIN\"\nbound = \"src/trader_safebox/data/allowlist/bybit.json\"\nsha256 = \"5af3e47148c34c6e82a7f6bedb04ab2e64e9d290cd723bd1eb52e68345654423\"\n\n[[file]]\npath = \"tests/safebox/frozen/test_allowlist_pins_kraken.py\"\nkind = \"PIN\"\nbound = \"src/trader_safebox/data/allowlist/kraken.json\"\nsha256 = \"ca7db5effe2c5699cee3dc216238530cac14271ff679cd59c5f2fadc7a981bd7\"\n\n[[file]]\npath = \"tests/safebox/frozen/test_allowlist_pins_okx.py\"\nkind = \"PIN\"\nbound = \"src/trader_safebox/data/allowlist/okx.json\"\nsha256 = \"8dd36efdaf3d1e55fa0bfa9fec0e9dd847234308e9fdba2290d752013a3bd0cd\"\n\n[[file]]\npath = \"tests/safebox/frozen/test_deny_pins.py\"\nkind = \"INVARIANT\"\nsha256 = \"d0bac3f9859fc45a36b541989e99c50d27055930467af81628aa03c2d3c6a07f\"\n\n[[file]]\npath = \"tests/safebox/frozen/test_gate_properties.py\"\nkind = \"INVARIANT\"\nsha256 = \"f40c94ef8e65f81ddc1af6556e14350b3aed804c749f3d60c0bf0267a3c96a9b\"\n\n[[file]]\npath = \"tests/safebox/test_request_builders.py\"\nkind = \"FILE\"\nsha256 = \"a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e\"\n",
+ "tracked_changes": {
+  "add": "every file under candidate/src and candidate/tests at the same path",
+  "edit": [
+   "src/trader_safebox/data/MANIFEST.toml: add the rows of manifest-rows.toml in sorted order (candidate/MANIFEST.toml is the whole file on the overlay base commit; regenerate on the adoption base with tools/make_overlay.py)"
+  ],
+  "optional": [
+   "tests/safebox/__init__.py docstring: name the new files (SAFE_BOX file, MANIFEST row)",
+   "docs/GLOSSARY.md: allow-list terms (busy file now)"
+  ],
+  "not_needed": [
+   "tests/architecture/rules/scope_sb.py: no SB_GRANTS row (every host, path, HTTP method and refused word lives in the JSON data, so the scope law finds nothing in src)",
+   "pyproject.toml: no contract change (AR-SB-01/02/03 cover the new subpackages)",
+   "tests/safebox/frozen/test_boundary.py: unchanged (INVARIANT)"
+  ]
+ },
+ "decisions_for_review": [
+  {
+   "id": "A-1 PIN per data file",
+   "plan": "SI2 Files: tests/safebox/frozen/test_allowlist_pins.py (PIN, bound to data/allowlist); 4.9 PIN files",
+   "conflict": "tests/safebox/frozen/test_boundary.py (INVARIANT, LOCKED) binds a PIN to ONE MANIFEST data file of kind FILE ('# FROZEN: pin <bound data path>', test_every_pin_is_bound_to_a_manifest_data_file); data/allowlist is a directory of four files",
+   "candidate": "four PIN files tests/safebox/frozen/test_allowlist_pins_{binance,bybit,okx,kraken}.py, each bound to its venue file; each pins the sha256 of the bytes and the whole meaning except the prose fields 'why' and 'weight_source'; generated by tools/make_pins.py (sbgk regenerates the same table)",
+   "needs": "reviewer agreement that four PIN files satisfy the plan's single PIN name"
+  },
+  {
+   "id": "A-2 OFF is G3, not G1",
+   "plan": "SI AMENDMENT FV: 'refused by name: every spot path or category' becomes 'every path of a product that is OFF, unlicensed or not built'; FV 7.8 G1 'refused while OFF (G3 also)'",
+   "conflict": "FV-L2: several products share one write path (Bybit category=linear, OKX SWAP/FUTURES, Kraken sendorder), so the path never identifies the product; risk-reducing requests of any product are never refused by a switch (FV4 mutation M4-3 'OFF also refuses a reduce-only close' must go RED); the switch record is SI7's (FV1 types) and does not exist yet",
+   "candidate": "G1 (SI2) refuses every request whose product segment is NOT BUILT (no row) or UNLICENSED (no row with licensed: true), by the product selectors of the data, for writes and for free GET reads alike; the OFF switch stays G3 (FV4), which classifies the family from sbox's own catalogue; rows carry segments, families and slot as the seam",
+   "needs": "reviewer agreement; FV4 owner wires G3"
+  },
+  {
+   "id": "A-3 product words are product selectors, not permanent DENY",
+   "plan": "4.6 refused by name: every /sapi path except the one GET; every spot path or category; every path containing ... convert ... asset ... sprd; every api.kraken.com path; Kraken rfqs/*",
+   "conflict": "the FV plan builds CONVERT (FV28: /sapi/v1/convert, /fapi/v1/convert, Bybit /v5/asset/exchange, OKX /api/v5/asset/convert, trade/easy-convert), EXCHANGE_SPREAD (FV20: OKX /api/v5/sprd), spot and margin (/api/v3, /sapi/v1/margin), stocks (/sapi/v1/equity), Kraken SPOT_API (api.kraken.com) and Kraken options RFQ (rfqs on the SUB slot); an INVARIANT pin of those words would make every FV licence release a LOCKED change",
+   "candidate": "the PERMANENT refused-by-name list (INVARIANT test_deny_pins.py) keeps money movement (withdraw, transfer, sub-account, lending, earn, loan, deposit), batch, cancel-all, mass-cancel, dead-man switches, dual side, multi-assets, added margin, listenKey DELETE, /order/test, key administration, his agreement acts (FV-L10), execution services (C-FV14), Portfolio Margin, /sapi/v1/asset and the Kraken 6.D list; the product words are product selectors whose segments are NOT BUILT today, so every such request is refused now and only a licensed row of that product (a SAFE_BOX release he approves) can lift it; an 'except' of a permanent entry may only be the one pinned read or a prefix a selector hands to a non-futures product (INVARIANT test)",
+   "needs": "reviewer agreement (this narrows 4.6's literal word list to what FV keeps permanent; nothing is reachable today that 4.6 refuses)"
+  },
+  {
+   "id": "A-4 stricter closed schemas than the plan text",
+   "items": [
+    "Binance selfTradePreventionMode: EXPIRE_TAKER, EXPIRE_MAKER, EXPIRE_BOTH (NONE, which turns STP off, is not admitted; the plan says 'present')",
+    "Binance priceMatch only with reduceOnly=true and no price (4.6: no priceMatch on risk-increasing orders); OPPONENT_10/20 left out (removed by Binance 2025-10-23)",
+    "OKX amend-order without attachAlgoOrds (so no newSl*): attachAlgoOrds is refused on placement by the closed schema, so there is nothing attached to amend",
+    "Bybit closeOnTrigger=true requires reduceOnly=true",
+    "leverage values are integers 1..50 on every venue (Bybit and OKX accept decimals)",
+    "Kraken editorder has no stopPrice (an edit of an stp or take_profit is refused; protection moves by gate.replace_stop)",
+    "Binance PUT order has no modifyId parameter (P5 4.4 'with modifyId' is the response field of the 2026-07-21 change)"
+   ],
+   "needs": "P5 E8 / MV17 / MV18 planning tables must be SUBSETS of these (6.B test)"
+  },
+  {
+   "id": "A-5 guard state stays SI6's",
+   "items": [
+    "KR-W1 mkt: the data requires a guard role and reduceOnly=true; 'while sbox holds no instruments table at all' is the guard's state (SI6)",
+    "KR-W1 RACE-PRONE admitted-set and step tests, processBefore timing (makerProtectionMillis + 100 ms): SI6",
+    "Bybit stopLoss 'at or tighter than the declared stop', every comparison with the envelope or S*_pos: G4/G14 (SI1/SI6)",
+    "an orderId (Kraken) or cancel id is OWN by sbox's journal: SI5/SI6"
+   ]
+  },
+  {
+   "id": "A-6 weights",
+   "items": [
+    "COIN-M twin reads without a DOC weight in the saved sources (openAlgoOrders, userTrades, forceOrders, income, balance, account, /dapi/v2/leverageBracket, commissionRate) carry weight null and are costed at the venue maximum 200 (4.5 G18 rule) until P5 E5 reads the DOC (U1)",
+    "COIN-M writes carry weight 1 (UNVERIFIED, conservative; USD-M placements are 0)",
+    "Kraken GET /api/auth/v1/api-keys/v3/check: cost not documented, costed at 25",
+    "Kraken account-log weight 1 is the count<=25 cost (the guard reads count=25)"
+   ]
+  },
+  {
+   "id": "A-7 Kraken constants",
+   "items": [
+    "kraken.json constants = 6.D's list plus POST_BODY_FORM 'FORM' (6.D signer: 'flag POST_BODY_FORM, U-KR-3'); F_V '0.0010' (f_v(KRAKEN), kraken.f_v())",
+    "all Kraken WRITE rows and RS-KR enabled=false until KR15; the exact READ row orders/status and the GET rows are enabled (signed reads are not writes)"
+   ]
+  },
+  {
+   "id": "A-8 where the candidate was authored",
+   "items": [
+    "authored at the PR #4 worktree path .claude/worktrees/project-status-remaining-dd262f/.cache/si-impl/SI2/ (the file tools of this session could not write the base checkout); the finished packet is copied byte for byte to the owned path C:/Users/NSDAA/CRYPTO/.cache/si-impl/SI2/ (same layout, MIRROR.json lists every file and its sha256); SB-SI1 reads kraken.json F_V from either copy",
+    "the tools name the PR #4 worktree explicitly (environment SI2_WORKTREE overrides), so the base copy never archives the base checkout's main as the overlay"
+   ]
+  }
+ ],
+ "seams": {
+  "SI1": "trader_safebox.venues.kraken.f_v() / constants() (CeilingView.f_v[KRAKEN] from kraken.json F_V 0.0010, one source per venue)",
+  "SI4": "CanonicalRequest {method, host, path, query, body, nonsecret_headers}: the signer adds key, timestamp or nonce and signature (Kraken postData = body form or query by POST_BODY_FORM)",
+  "SI5": "build(), build_read(), read_allowed(), AllowList.cost() and Row.pool for G13/G18; Minter.GUARD for sbox's own listenKey rows and backstop roles",
+  "SI6": "Row.valid_stop(params) / protect_forms (4.5 VALID_STOP), Row.families and segments, replace plans (RS-KR)",
+  "FV4": "AllowList.licensed_segments and built() for readiness BUILT; G3 owns the OFF switch",
+  "FV8/FV11/FV18-21/FV28": "new product rows ship licensed:false with their segment; the product selectors already map their requests to their segments"
+ },
+ "evidence": {
+  "overlay": "evidence/overlay.json: git archive of base_commit (the PR #4 branch HEAD) with the candidate laid over it and MANIFEST.toml regenerated",
+  "statics": {
+   "log": "statics.txt",
+   "sha256": "7483af02013a956bf1f60b3a47905e3ec3e0a7a3a5a48ae44e2c0c91c281d7d5",
+   "last_lines": [
+    "exit 0",
+    "== mypy --strict --platform linux src/trader_safebox tests/safebox/allowlist_samples.py tests/safebox/test_request_builders.py tests/safebox/frozen/test_deny_pins.py tests/safebox/frozen/test_gate_properties.py tests/safebox/frozen/test_allowlist_pins_binance.py tests/safebox/frozen/test_allowlist_pins_bybit.py tests/safebox/frozen/test_allowlist_pins_okx.py tests/safebox/frozen/test_allowlist_pins_kraken.py",
+    "Success: no issues found in 21 source files",
+    "exit 0"
+   ]
+  },
+  "windows": {
+   "log": "windows-arch-safebox.log",
+   "sha256": "05b6f1ec0153fb4c9e471b5ae4825681dd008b11fa384a3140eab05ddc3134d9",
+   "last_lines": [
+    "FAILED tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]",
+    "FAILED tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package",
+    "3 failed, 1485 passed in 363.93s (0:06:03)",
+    "exit 1"
+   ]
+  },
+  "windows_pristine_head": {
+   "log": "windows-pristine-head.log",
+   "sha256": "229800c5cdcfe5b3dba3821ea186bc14b7eaeef09058e455b723a521980dc4df",
+   "last_lines": [
+    "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes (pywin32) not in the lock closure of trader'",
+    "FAILED tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]",
+    "FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "2 failed, 124 passed in 56.44s"
+   ]
+  },
+  "windows_note": [
+   "3 failed, 1485 passed (tests/architecture tests/safebox on the overlay); none is caused by the candidate:",
+   "test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package runs `python -I`, which on this laptop imports the venv's editable install (the base checkout's src, without the candidate), not the overlay: ModuleNotFoundError trader_safebox.data.allowlist on Windows; it passes on Linux, where linux_gate installs the overlay itself (focused and broad runs)",
+   "test_process_boundaries (IMP-3 pywin32) and test_venue_static [market_render_observe.py-_REST_HOST] (fcntl on Windows) fail the same way on a pristine archive of the base commit without the candidate (windows-pristine-head.log)"
+  ],
+  "linux_focused": {
+   "log": "linux-focused-B.log",
+   "sha256": "aa1bf652801babccf301456b791d449eaf61fccd9aafb31aa3cf3568bcb2783c",
+   "verdict": "GREEN adhoc: pytest-B",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "started_utc": "2026-10-23T19:55:04.105985+00:00",
+   "pytest_B_exit": 0,
+   "seconds": 12.9,
+   "outcomes": {
+    "passed": 798
+   },
+   "failures": {}
+  },
+  "linux_broad": {
+   "log": "linux-broad-B.log",
+   "sha256": "3a15340bdd32ab5ccd2a7579f6aea74c34a1cc709d5241df1f1240584572dce8",
+   "verdict": "RED adhoc: pytest-B: 2 finding(s)",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "started_utc": "2026-10-23T19:56:19.832403+00:00",
+   "pytest_B_exit": 1,
+   "seconds": 430.4,
+   "outcomes": {
+    "failed": 1,
+    "passed": 1487
+   },
+   "failures": {
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries": "ledger IMP-3 (pywin32 on Linux), known and unrelated to SI2"
+   }
+  },
+  "mutations": {
+   "run": "mutation-run-0004",
+   "results_sha256": "5edbe8f1d16b72c6503d154416a0a02b438c63140ed32972ecf6d214d725f282",
+   "overlay_commit": "bb5d6a6f77c23c3e493b993849dbc007fdd659aa",
+   "mutations_sha256": "91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11",
+   "baseline": {
+    "returncode": 0,
+    "summary": "228 passed"
+   },
+   "killed_per_round": [
+    44,
+    44
+   ],
+   "total": 44,
+   "survivors": [],
+   "restored": [
+    {
+     "returncode": 0,
+     "summary": "228 passed"
+    },
+    {
+     "returncode": 0,
+     "summary": "228 passed"
+    }
+   ]
+  },
+  "regeneration": {
+   "log": "regenerate.txt",
+   "sha256": "666a19520dba004265ce35c407b086e07b08c5bd1eb3391e756dcb01ae1ddb63",
+   "last_lines": [
+    "SAME 8dd36efdaf3d1e55fa0bfa9fec0e9dd847234308e9fdba2290d752013a3bd0cd candidate/tests/safebox/frozen/test_allowlist_pins_okx.py",
+    "SAME ca7db5effe2c5699cee3dc216238530cac14271ff679cd59c5f2fadc7a981bd7 candidate/tests/safebox/frozen/test_allowlist_pins_kraken.py",
+    "SAME 91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11 mutations.json",
+    "compared 9, differing 0"
+   ]
+  }
+ },
+ "gate_after_adoption": [
+  "C:/Python314/python.exe -I scripts/linux_gate.py gate --label SI2 (GREEN, ledger-exact, test_boundary unchanged, MANIFEST exact)",
+  "the verifier reruns mutations.json twice (tools/run_mutations.py 2)"
+ ],
+ "reviews": "SAFE_BOX class (si-design 4.9): two reviewers from two vendors other than the author's (Claude) plus his approval; before GO LIVE the normal lead flow (5.1 law 5) - the open conflict recorded in the take-over map",
+ "adoption_needs": [
+  "slot: si-design PLAN 6 'SI2 after SI0, worktree-eligible'; SI0 is done (f5e474cf); the ROADMAP rows (lead action L-2, task SB-L2) should exist first",
+  "SAFE_BOX review of every new file (two reviewers of two vendors other than Claude plus his approval); Gemini needs repository access before it can be the second vendor; the two-vendor rule versus plan law 5 is still open",
+  "the reviewers' agreement on decisions A-1 (four PIN files), A-2 (OFF is G3), A-3 (product words are selectors, not permanent DENY) and A-4 (stricter schemas)",
+  "copy candidate/src and candidate/tests to the same tracked paths, regenerate src/trader_safebox/data/MANIFEST.toml on the adoption base with tools/make_overlay.py (rows of manifest-rows.toml), nothing else tracked changes",
+  "gate (a) linux_gate.py gate --label SI2 GREEN and ledger-exact; the new tests add passes only (no ledger, skip-ceiling or mypy-ledger change); then the verifier reruns mutations.json twice",
+  "the decisions of the user, if any, go to docs/spec/readme-answers.md in the adoption commit"
+ ],
+ "not_done_here": [
+  "no tracked file, MANIFEST row, grant, ROADMAP or HANDOFF edit (cache draft only)",
+  "no gate run (gate a runs after adoption, by the lead)",
+  "no ARM run (SI2 is gate a only)",
+  "the 6.B SUBSET test of core's planning tables belongs to P5 E8 and MV17"
+ ]
+}

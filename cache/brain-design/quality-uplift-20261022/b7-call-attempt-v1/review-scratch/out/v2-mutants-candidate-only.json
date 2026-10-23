@@ -1,0 +1,250 @@
+{
+ "scope": "independent test-strength reviewer mutants of the v2 candidate; Windows venv",
+ "work": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\b7-call-attempt-v1\\review-scratch\\work-head",
+ "tests": [
+  "tests/unit/brain/test_records.py"
+ ],
+ "survived": [
+  "TM01",
+  "TM02",
+  "TM03",
+  "TM04",
+  "TM05",
+  "TM06",
+  "TM07",
+  "TM08",
+  "TM09",
+  "TM10",
+  "TM11",
+  "TM12",
+  "TM13",
+  "TM14",
+  "TM15",
+  "TM16",
+  "TM17",
+  "TM18",
+  "TM19"
+ ],
+ "killed": [
+  "TM20",
+  "TM21",
+  "TM22",
+  "TM23",
+  "TM24"
+ ],
+ "anchor_missing": [],
+ "results": [
+  {
+   "id": "TM00",
+   "breaks": "unmutated candidate",
+   "exit": 0,
+   "summary": "195 passed in 8.79s",
+   "failed": [],
+   "verdict": "BASELINE"
+  },
+  {
+   "id": "TM01",
+   "breaks": "a refusal after a REFUSED_MAYBE_SENT attempt is accepted (a later PRE_HANDOFF refusal downgrades it to NOT SENT)",
+   "exit": 0,
+   "summary": "195 passed in 7.60s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM02",
+   "breaks": "an AI_CALL after a REFUSED_NOT_SENT attempt closes it as RESULT",
+   "exit": 0,
+   "summary": "195 passed in 6.78s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM03",
+   "breaks": "a BEGIN after a REFUSED_NOT_SENT attempt reopens the request id",
+   "exit": 0,
+   "summary": "195 passed in 7.61s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM04",
+   "breaks": "a BEGIN after a REFUSED_MAYBE_SENT attempt reopens the request id",
+   "exit": 0,
+   "summary": "195 passed in 6.94s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM05",
+   "breaks": "a refusal is matched to its BEGIN by the request frame hash only (card not compared)",
+   "exit": 0,
+   "summary": "195 passed in 7.57s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM06",
+   "breaks": "a PROBE binding may name a pack_ref alone (pack rule ignores pack_ref)",
+   "exit": 0,
+   "summary": "195 passed in 7.82s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM07",
+   "breaks": "handoff rule one-directional: an ADMISSION/PRE_HANDOFF refusal may store ATTEMPTED",
+   "exit": 0,
+   "summary": "195 passed in 8.38s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM08",
+   "breaks": "a PRE_HANDOFF refusal may hash a response frame",
+   "exit": 0,
+   "summary": "195 passed in 7.60s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM09",
+   "breaks": "an ADMISSION refusal may hash a response frame",
+   "exit": 0,
+   "summary": "195 passed in 8.67s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM10",
+   "breaks": "a role card tuple longer than (version, text) is taken",
+   "exit": 0,
+   "summary": "195 passed in 8.33s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM11",
+   "breaks": "AttemptStatus positions need not be ints",
+   "exit": 0,
+   "summary": "195 passed in 8.08s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM12",
+   "breaks": "AttemptStatus request id need not be a str",
+   "exit": 0,
+   "summary": "195 passed in 8.99s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM13",
+   "breaks": "AttemptStatus binding need not be an AttemptBinding",
+   "exit": 0,
+   "summary": "195 passed in 7.60s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM14",
+   "breaks": "the nested AttemptBinding overrides its config to lax (RM24/RV37)",
+   "exit": 0,
+   "summary": "195 passed in 8.35s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM15",
+   "breaks": "of_call checks the pack by pack_ref only (RM27)",
+   "exit": 0,
+   "summary": "195 passed in 7.70s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM16",
+   "breaks": "of_call checks the pack by content hash only (RM28)",
+   "exit": 0,
+   "summary": "195 passed in 8.51s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM17",
+   "breaks": "a refused BEGIN still overwrites the stored binding (RM31)",
+   "exit": 0,
+   "summary": "195 passed in 9.75s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM18",
+   "breaks": "an ADMISSION refusal after a REFUSED_MAYBE_SENT attempt resets it to REFUSED_BEFORE_BEGIN",
+   "exit": 0,
+   "summary": "195 passed in 8.14s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM19",
+   "breaks": "of_call ignores the 4-byte frame header (payload compared only)",
+   "exit": 0,
+   "summary": "195 passed in 8.30s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "TM20",
+   "breaks": "control: a refusal at EXCHANGE may hash a response frame",
+   "exit": 1,
+   "summary": "1 failed, 194 passed in 9.38s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "TM21",
+   "breaks": "control: a PROBE binding may name a role card (card rule one-directional)",
+   "exit": 1,
+   "summary": "1 failed, 194 passed in 9.76s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_binding_names_its_own_request_pack_and_card"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "TM22",
+   "breaks": "control: carried statuses keep no slot when the window has no record of them",
+   "exit": 1,
+   "summary": "2 failed, 193 passed in 8.26s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_call_that_spans_midnight_replays_with_the_statuses_carried_in",
+    "tests/unit/brain/test_records.py::test_carried_statuses_come_first_and_new_ids_follow_in_order"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "TM23",
+   "breaks": "control: a DUPLICATE refusal of a refused-before-begin id is a fault",
+   "exit": 1,
+   "summary": "2 failed, 193 passed in 9.18s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[duplicate-after-admission]",
+    "tests/unit/brain/test_records.py::test_a_call_that_spans_midnight_replays_with_the_statuses_carried_in"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "TM24",
+   "breaks": "a refusal of an attempt already closed as RESULT is accepted (RESULT then refusal)",
+   "exit": 1,
+   "summary": "1 failed, 194 passed in 8.26s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[refusal-after-result]"
+   ],
+   "verdict": "KILLED"
+  }
+ ]
+}

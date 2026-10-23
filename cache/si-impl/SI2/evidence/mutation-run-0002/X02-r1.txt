@@ -1,0 +1,49 @@
+.F......                                                                 [100%]
+================================== FAILURES ===================================
+___ test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000] ___
+
+client_id = 'xyzL0100000000000000000000000000'
+
+    @pytest.mark.parametrize(
+        "client_id",
+        [
+            "ent-L01" + "0" * 25,
+            "xyzL01" + "0" * 26,
+            "entX01" + "0" * 26,
+            "entL01" + "0" * 25,
+            "entL01" + "0" * 27,
+            "entL01" + "0" * 25 + "I",
+            "ENTL01" + "0" * 26,
+            "entl01" + "0" * 26,
+        ],
+    )
+    def test_the_client_id_is_the_own_grammar(client_id: str) -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", newClientOrderId=client_id)
+>       _refused(Reason.PARAM_VALUE, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+
+tests\safebox\test_request_builders.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_VALUE: 'PARAM_VALUE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_the_client_id_is_the_own_grammar[xyzL0100000000000000000000000000]
+1 failed, 7 passed in 2.70s
+
+--- stderr ---

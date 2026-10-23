@@ -1,0 +1,20 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________________ test_an_unlicensed_row_is_refused ______________________
+
+    def test_an_unlicensed_row_is_refused() -> None:
+        document = _document(Venue.OKX)
+        for row in document["rows"]:
+            if row["id"] == "OK-ORDER":
+                row["licensed"] = False
+        edited = _table(Venue.OKX, document)
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:1102: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_an_unlicensed_row_is_refused
+1 failed in 2.10s
+
+--- stderr ---

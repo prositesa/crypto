@@ -1,0 +1,40 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'BN-U...'], ...}, ...] == [{'id': 'BN-U...'], ...}, ...]
+E             
+E             At index 6 diff: {'id': 'BN-UM-MARGIN-TYPE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['USD_M'], 'path': '/fapi/v1/marginType', 'families': ['CRYPTO_PERPETUAL', 'QUARTERLY_DELIVERY', 'TRADIFI_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}(?:_[0-9]{6})?$', 'required': True}, 'marginType': {'type': 'enum', 'values': ['ISOLATED'], 'required': True}}, 'headers': {}, 'rules': [], 'protect_for...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\safebox\frozen\test_allowlist_pins_binance.py:46: AssertionError
+_______________________ test_every_row_is_pinned_by_id ________________________
+
+    def test_every_row_is_pinned_by_id() -> None:
+        rows = {row["id"]: row for row in _meaning(_document())["rows"]}
+        pinned = {row["id"]: row for row in PINNED["rows"]}
+        assert sorted(rows) == sorted(pinned)
+        for row_id, row in rows.items():
+>           assert row == pinned[row_id], row_id
+E           AssertionError: BN-UM-MARGIN-TYPE
+E           assert {'id': 'BN-UM...'USD_M'], ...} == {'id': 'BN-UM...'USD_M'], ...}
+E             
+E             Omitting 17 identical items, use -vv to show
+E             Differing items:
+E             {'params': {'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}(?:_[0-9]{6})?$', 'required': True}, 'marginType': {'type': 'enum', 'values': ['ISOLATED'], 'required': True}}} != {'params': {'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}(?:_[0-9]{6})?$', 'required': True}, 'marginType': {'type': 'enum', 'values': ['ISOLATED', 'CROSSED'], 'required': True}}}
+E             Use -v to get more diff
+
+tests\safebox\frozen\test_allowlist_pins_binance.py:54: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\frozen\test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+FAILED tests\safebox\frozen\test_allowlist_pins_binance.py::test_every_row_is_pinned_by_id
+2 failed in 1.18s
+
+--- stderr ---

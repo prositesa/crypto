@@ -1,0 +1,13 @@
+overlay tree-bb5d6a6f (commit bb5d6a6f7 + SI2 candidate); ruff 0.16.10 from the project venv; mypy from the project venv
+== ruff check --no-cache src/trader_safebox tests/safebox
+All checks passed!
+exit 0
+== ruff format --no-cache --check src/trader_safebox tests/safebox
+27 files already formatted
+exit 0
+== mypy --strict (win32) src/trader_safebox tests/safebox/allowlist_samples.py tests/safebox/test_request_builders.py tests/safebox/frozen/test_deny_pins.py tests/safebox/frozen/test_gate_properties.py tests/safebox/frozen/test_allowlist_pins_binance.py tests/safebox/frozen/test_allowlist_pins_bybit.py tests/safebox/frozen/test_allowlist_pins_okx.py tests/safebox/frozen/test_allowlist_pins_kraken.py
+Success: no issues found in 21 source files
+exit 0
+== mypy --strict --platform linux src/trader_safebox tests/safebox/allowlist_samples.py tests/safebox/test_request_builders.py tests/safebox/frozen/test_deny_pins.py tests/safebox/frozen/test_gate_properties.py tests/safebox/frozen/test_allowlist_pins_binance.py tests/safebox/frozen/test_allowlist_pins_bybit.py tests/safebox/frozen/test_allowlist_pins_okx.py tests/safebox/frozen/test_allowlist_pins_kraken.py
+Success: no issues found in 21 source files
+exit 0

@@ -1,0 +1,17 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo ______
+
+    def test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo() -> None:
+        request = build(Venue.OKX, "OKX_SWAP", "OK-CANCEL-ALGOS", SAMPLES[Venue.OKX]["OK-CANCEL-ALGOS"])
+>       assert json.loads(request.body) == [{"algoClOrdId": cid("stp"), "instId": "BTC-USDT-SWAP"}]
+E       AssertionError: assert {'algoClOrdId...TC-USDT-SWAP'} == [{'algoClOrdI...C-USDT-SWAP'}]
+E         
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:166: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_the_okx_cancel_algos_body_is_an_array_of_exactly_one_own_algo
+1 failed in 3.08s
+
+--- stderr ---

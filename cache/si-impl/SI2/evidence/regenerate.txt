@@ -1,0 +1,15 @@
+regeneration check: tools/make_data.py, make_pins.py, make_mutations.py run on a scratch copy; every generated file compared byte for byte with the candidate
+binance 59337 bytes 51 rows
+bybit 26309 bytes 8 rows
+okx 24412 bytes 8 rows
+kraken 26652 bytes 16 rows
+SAME 3cc3059f5d371ba0426775998040852736310d657ad3e7f1a22f395135d0db7b candidate/src/trader_safebox/data/allowlist/binance.json
+SAME 32894c681cc72a21b58c8448fbe4880bb053d1a3fdf8243d32375868db39ab49 candidate/src/trader_safebox/data/allowlist/bybit.json
+SAME 01e463789ff64bfa26cfd1dc0e80de867cabf8f068ee251e4381e882ab3c517d candidate/src/trader_safebox/data/allowlist/okx.json
+SAME e5b588ce063db64ee41f7f237e53f7e22cfe799cd5100d3982eb597830eda511 candidate/src/trader_safebox/data/allowlist/kraken.json
+SAME 9353b25fc4a9d5c9c40a4b4b3eee52158200d009ade977c74ba09f74aa442085 candidate/tests/safebox/frozen/test_allowlist_pins_binance.py
+SAME 5af3e47148c34c6e82a7f6bedb04ab2e64e9d290cd723bd1eb52e68345654423 candidate/tests/safebox/frozen/test_allowlist_pins_bybit.py
+SAME 8dd36efdaf3d1e55fa0bfa9fec0e9dd847234308e9fdba2290d752013a3bd0cd candidate/tests/safebox/frozen/test_allowlist_pins_okx.py
+SAME ca7db5effe2c5699cee3dc216238530cac14271ff679cd59c5f2fadc7a981bd7 candidate/tests/safebox/frozen/test_allowlist_pins_kraken.py
+SAME 91225c58b77518bd855b44486e6b295ed499adba0faa89251d8b1a3328292f11 mutations.json
+compared 9, differing 0

@@ -1,0 +1,29 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________________ test_the_binance_valid_stop_form _______________________
+
+    def test_the_binance_valid_stop_form() -> None:
+        row = table(Venue.BINANCE).rows["BN-UM-ALGO-NEW"]
+        assert row.valid_stop(samples.BINANCE_UM_STOP)
+        assert row.valid_stop(_with(samples.BINANCE_UM_STOP, priceProtect=None))
+        for change in (
+            {"workingType": "CONTRACT_PRICE"},
+            {"priceProtect": "TRUE"},
+            {"type": "TAKE_PROFIT_MARKET"},
+            {"activatePrice": "1"},
+            {"workingType": None},
+        ):
+>           assert not row.valid_stop(_with(samples.BINANCE_UM_STOP, **change)), change
+E           AssertionError: {'workingType': 'CONTRACT_PRICE'}
+E           assert not True
+E            +  where True = valid_stop({'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', ...})
+E            +    where valid_stop = Row(id='BN-UM-ALGO-NEW', kind=<Kind.WRITE: 'WRITE'>, method='POST', segments=('USD_M',), path='/fapi/v1/algoOrder', ho...RKET, MARK_PRICE, priceProtect false, no activatePrice or callbackRate; only STOP_MARKET can be a VALID_STOP (4.6)'),)).valid_stop
+E            +    and   {'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', ...} = _with(mappingproxy({'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', 'triggerPrice': '...': 'MARK_PRICE', 'priceProtect': 'FALSE', 'closePosition': 'true', 'clientAlgoId': 'stpL010123456789ABCDEFGHJKMNPQRS'}), **{'workingType': 'CONTRACT_PRICE'})
+E            +      where mappingproxy({'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', 'triggerPrice': '...': 'MARK_PRICE', 'priceProtect': 'FALSE', 'closePosition': 'true', 'clientAlgoId': 'stpL010123456789ABCDEFGHJKMNPQRS'}) = samples.BINANCE_UM_STOP
+
+tests\safebox\test_request_builders.py:1146: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_the_binance_valid_stop_form
+1 failed in 1.98s
+
+--- stderr ---

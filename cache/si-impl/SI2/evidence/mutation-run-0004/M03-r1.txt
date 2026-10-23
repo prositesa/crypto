@@ -1,0 +1,34 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_binance_market_is_refused_without_reduce_only ______________
+
+    def test_binance_market_is_refused_without_reduce_only() -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", type="MARKET", price=None, timeInForce=None)
+>       _refused(Reason.PARAM_RULE, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+
+tests\safebox\test_request_builders.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'MARKET', 'quantity': '0.010', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_binance_market_is_refused_without_reduce_only
+1 failed in 1.40s
+
+--- stderr ---

@@ -1,0 +1,259 @@
+FFFFFFFF                                                                 [100%]
+================================== FAILURES ===================================
+_ test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0] _
+
+venue = <Venue.BYBIT: 'BYBIT'>, segment = 'BYBIT_LINEAR'
+path = '/v5/order/realtime', params = {'category': 'spot'}
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path", "params"),
+        [
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/realtime", {"category": "spot"}),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/position/list", {"category": "option"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/orders-pending", {"instType": "SPOT"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/positions", {"instId": "BTC-USD-SWAP"}),
+            (
+                Venue.KRAKEN,
+                "KRAKEN_PF",
+                "/derivatives/api/v3/openorders",
+                {"symbol": "FF_XBTUSD_261225"},
+            ),
+        ],
+    )
+    def test_a_read_of_a_product_that_is_not_built_is_refused(
+        venue: Venue, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+>       _read_refused(Reason.NOT_BUILT, venue, segment, path, params)
+
+tests\safebox\test_request_builders.py:1039: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.NOT_BUILT: 'NOT_BUILT'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = '/v5/order/realtime'
+params = {'category': 'spot'}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_ test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/position/list-params1] _
+
+venue = <Venue.BYBIT: 'BYBIT'>, segment = 'BYBIT_LINEAR'
+path = '/v5/position/list', params = {'category': 'option'}
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path", "params"),
+        [
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/realtime", {"category": "spot"}),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/position/list", {"category": "option"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/orders-pending", {"instType": "SPOT"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/positions", {"instId": "BTC-USD-SWAP"}),
+            (
+                Venue.KRAKEN,
+                "KRAKEN_PF",
+                "/derivatives/api/v3/openorders",
+                {"symbol": "FF_XBTUSD_261225"},
+            ),
+        ],
+    )
+    def test_a_read_of_a_product_that_is_not_built_is_refused(
+        venue: Venue, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+>       _read_refused(Reason.NOT_BUILT, venue, segment, path, params)
+
+tests\safebox\test_request_builders.py:1039: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.NOT_BUILT: 'NOT_BUILT'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = '/v5/position/list'
+params = {'category': 'option'}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_ test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/trade/orders-pending-params2] _
+
+venue = <Venue.OKX: 'OKX'>, segment = 'OKX_SWAP'
+path = '/api/v5/trade/orders-pending', params = {'instType': 'SPOT'}
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path", "params"),
+        [
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/realtime", {"category": "spot"}),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/position/list", {"category": "option"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/orders-pending", {"instType": "SPOT"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/positions", {"instId": "BTC-USD-SWAP"}),
+            (
+                Venue.KRAKEN,
+                "KRAKEN_PF",
+                "/derivatives/api/v3/openorders",
+                {"symbol": "FF_XBTUSD_261225"},
+            ),
+        ],
+    )
+    def test_a_read_of_a_product_that_is_not_built_is_refused(
+        venue: Venue, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+>       _read_refused(Reason.NOT_BUILT, venue, segment, path, params)
+
+tests\safebox\test_request_builders.py:1039: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.NOT_BUILT: 'NOT_BUILT'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = '/api/v5/trade/orders-pending'
+params = {'instType': 'SPOT'}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_ test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/account/positions-params3] _
+
+venue = <Venue.OKX: 'OKX'>, segment = 'OKX_SWAP'
+path = '/api/v5/account/positions', params = {'instId': 'BTC-USD-SWAP'}
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path", "params"),
+        [
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/realtime", {"category": "spot"}),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/position/list", {"category": "option"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/orders-pending", {"instType": "SPOT"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/positions", {"instId": "BTC-USD-SWAP"}),
+            (
+                Venue.KRAKEN,
+                "KRAKEN_PF",
+                "/derivatives/api/v3/openorders",
+                {"symbol": "FF_XBTUSD_261225"},
+            ),
+        ],
+    )
+    def test_a_read_of_a_product_that_is_not_built_is_refused(
+        venue: Venue, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+>       _read_refused(Reason.NOT_BUILT, venue, segment, path, params)
+
+tests\safebox\test_request_builders.py:1039: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.NOT_BUILT: 'NOT_BUILT'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = '/api/v5/account/positions'
+params = {'instId': 'BTC-USD-SWAP'}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_ test_a_read_of_a_product_that_is_not_built_is_refused[KRAKEN-KRAKEN_PF-/derivatives/api/v3/openorders-params4] _
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, segment = 'KRAKEN_PF'
+path = '/derivatives/api/v3/openorders', params = {'symbol': 'FF_XBTUSD_261225'}
+
+    @pytest.mark.parametrize(
+        ("venue", "segment", "path", "params"),
+        [
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/order/realtime", {"category": "spot"}),
+            (Venue.BYBIT, "BYBIT_LINEAR", "/v5/position/list", {"category": "option"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/trade/orders-pending", {"instType": "SPOT"}),
+            (Venue.OKX, "OKX_SWAP", "/api/v5/account/positions", {"instId": "BTC-USD-SWAP"}),
+            (
+                Venue.KRAKEN,
+                "KRAKEN_PF",
+                "/derivatives/api/v3/openorders",
+                {"symbol": "FF_XBTUSD_261225"},
+            ),
+        ],
+    )
+    def test_a_read_of_a_product_that_is_not_built_is_refused(
+        venue: Venue, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+>       _read_refused(Reason.NOT_BUILT, venue, segment, path, params)
+
+tests\safebox\test_request_builders.py:1039: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.NOT_BUILT: 'NOT_BUILT'>, venue = <Venue.KRAKEN: 'KRAKEN'>
+segment = 'KRAKEN_PF', target = '/derivatives/api/v3/openorders'
+params = {'symbol': 'FF_XBTUSD_261225'}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_ test_a_read_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-/v5/order/realtime-params0] _
+
+venue = <Venue.BYBIT: 'BYBIT'>, product = 'BYBIT_SPOT', segment = 'BYBIT_LINEAR'
+path = '/v5/order/realtime', params = {'category': 'spot'}
+
+    @pytest.mark.parametrize(("venue", "product", "segment", "path", "params"), SPOT_READS)
+    def test_a_read_of_a_product_without_a_licensed_row_never_builds(
+        venue: Venue, product: str, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+        if product not in _licensed(_document(venue)):  # a licence release he approved lifts it
+>           with pytest.raises(venues.AllowlistRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\frozen\test_deny_pins.py:414: Failed
+_ test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-/api/v5/trade/orders-pending-params1] _
+
+venue = <Venue.OKX: 'OKX'>, product = 'OKX_SPOT', segment = 'OKX_SWAP'
+path = '/api/v5/trade/orders-pending', params = {'instType': 'SPOT'}
+
+    @pytest.mark.parametrize(("venue", "product", "segment", "path", "params"), SPOT_READS)
+    def test_a_read_of_a_product_without_a_licensed_row_never_builds(
+        venue: Venue, product: str, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+        if product not in _licensed(_document(venue)):  # a licence release he approved lifts it
+>           with pytest.raises(venues.AllowlistRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\frozen\test_deny_pins.py:414: Failed
+_ test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-/api/v5/account/positions-params2] _
+
+venue = <Venue.OKX: 'OKX'>, product = 'OKX_MARGIN', segment = 'OKX_SWAP'
+path = '/api/v5/account/positions', params = {'instType': 'MARGIN'}
+
+    @pytest.mark.parametrize(("venue", "product", "segment", "path", "params"), SPOT_READS)
+    def test_a_read_of_a_product_without_a_licensed_row_never_builds(
+        venue: Venue, product: str, segment: str, path: str, params: dict[str, str]
+    ) -> None:
+        if product not in _licensed(_document(venue)):  # a licence release he approved lifts it
+>           with pytest.raises(venues.AllowlistRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\frozen\test_deny_pins.py:414: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/order/realtime-params0]
+FAILED tests\safebox\test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[BYBIT-BYBIT_LINEAR-/v5/position/list-params1]
+FAILED tests\safebox\test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/trade/orders-pending-params2]
+FAILED tests\safebox\test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[OKX-OKX_SWAP-/api/v5/account/positions-params3]
+FAILED tests\safebox\test_request_builders.py::test_a_read_of_a_product_that_is_not_built_is_refused[KRAKEN-KRAKEN_PF-/derivatives/api/v3/openorders-params4]
+FAILED tests\safebox\frozen\test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[BYBIT-BYBIT_SPOT-BYBIT_LINEAR-/v5/order/realtime-params0]
+FAILED tests\safebox\frozen\test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_SPOT-OKX_SWAP-/api/v5/trade/orders-pending-params1]
+FAILED tests\safebox\frozen\test_deny_pins.py::test_a_read_of_a_product_without_a_licensed_row_never_builds[OKX-OKX_MARGIN-OKX_SWAP-/api/v5/account/positions-params2]
+8 failed in 3.30s
+
+--- stderr ---

@@ -1,0 +1,99 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+____ test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET] ____
+
+stop_type = 'STOP_MARKET'
+
+    @pytest.mark.parametrize("stop_type", ["STOP_MARKET", "STOP", "TRAILING_STOP_MARKET"])
+    def test_binance_price_protect_true_is_refused_on_stop_types(stop_type: str) -> None:
+        params = _with(_stop(stop_type), priceProtect="TRUE")
+>       _refused(Reason.PARAM_RULE, Venue.BINANCE, "USD_M", "BN-UM-ALGO-NEW", params)
+
+tests\safebox\test_request_builders.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ALGO-NEW'
+params = {'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP_MARKET', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+_______ test_binance_price_protect_true_is_refused_on_stop_types[STOP] ________
+
+stop_type = 'STOP'
+
+    @pytest.mark.parametrize("stop_type", ["STOP_MARKET", "STOP", "TRAILING_STOP_MARKET"])
+    def test_binance_price_protect_true_is_refused_on_stop_types(stop_type: str) -> None:
+        params = _with(_stop(stop_type), priceProtect="TRUE")
+>       _refused(Reason.PARAM_RULE, Venue.BINANCE, "USD_M", "BN-UM-ALGO-NEW", params)
+
+tests\safebox\test_request_builders.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ALGO-NEW'
+params = {'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'STOP', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+_ test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET] _
+
+stop_type = 'TRAILING_STOP_MARKET'
+
+    @pytest.mark.parametrize("stop_type", ["STOP_MARKET", "STOP", "TRAILING_STOP_MARKET"])
+    def test_binance_price_protect_true_is_refused_on_stop_types(stop_type: str) -> None:
+        params = _with(_stop(stop_type), priceProtect="TRUE")
+>       _refused(Reason.PARAM_RULE, Venue.BINANCE, "USD_M", "BN-UM-ALGO-NEW", params)
+
+tests\safebox\test_request_builders.py:303: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ALGO-NEW'
+params = {'algoType': 'CONDITIONAL', 'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'TRAILING_STOP_MARKET', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP_MARKET]
+FAILED tests\safebox\test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[STOP]
+FAILED tests\safebox\test_request_builders.py::test_binance_price_protect_true_is_refused_on_stop_types[TRAILING_STOP_MARKET]
+3 failed in 1.39s
+
+--- stderr ---

@@ -1,0 +1,37 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE] _
+
+row_id = 'BY-ORDER-CREATE'
+
+    @pytest.mark.parametrize("row_id", ["BY-ORDER-CREATE", "BY-ORDER-AMEND", "BY-TRADING-STOP"])
+    def test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price(row_id: str) -> None:
+        params = _sample(Venue.BYBIT, row_id, stopLoss="59000", slTriggerBy=None)
+>       _refused(Reason.PARAM_RULE, Venue.BYBIT, "BYBIT_LINEAR", row_id, params)
+
+tests\safebox\test_request_builders.py:478: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', row_id = 'BY-ORDER-CREATE'
+params = {'category': 'linear', 'symbol': 'BTCUSDT', 'side': 'Buy', 'orderType': 'Limit', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_bybit_any_stop_loss_requires_sl_trigger_by_mark_price[BY-ORDER-CREATE]
+1 failed in 2.07s
+
+--- stderr ---

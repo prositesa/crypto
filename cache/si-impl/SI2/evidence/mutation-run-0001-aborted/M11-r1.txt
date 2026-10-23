@@ -1,0 +1,1070 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                   [100%]
+================================== FAILURES ===================================
+___ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-NEW] ___
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-ORDER-NEW'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-ORDER-NEW', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,selfTradePreventionMode,side,symbol,type')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,selfTradePreventionMode,side,symbol,type').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,selfTradePreventionMode,side,symbol,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,selfTradePreventionMode,side,symbol,type') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-CANCEL] __
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-ORDER-CANCEL'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-ORDER-CANCEL', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-AMEND] __
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-ORDER-AMEND'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-ORDER-AMEND', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+___ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-NEW] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-ALGO-NEW'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-ALGO-NEW', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-CANCEL] __
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-ALGO-CANCEL'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-ALGO-CANCEL', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clientAlgoId')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clientAlgoId').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: clientAlgoId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clientAlgoId') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+___ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LEVERAGE] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-LEVERAGE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-LEVERAGE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: leverage,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: leverage,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: leverage,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: leverage,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-MARGIN-TYPE] __
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-MARGIN-TYPE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-MARGIN-TYPE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: marginType,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: marginType,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: marginType,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: marginType,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-NEW] _
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-LISTEN-KEY-NEW'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-LISTEN-KEY-NEW', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-NEW')
+E       assert <Reason.WRONG_MINTER: 'WRONG_MINTER'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.WRONG_MINTER: 'WRONG_MINTER'> = AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-NEW').reason
+E        +    where AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-NEW') = <ExceptionInfo AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-NEW') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-KEEP] _
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-UM-LISTEN-KEY-KEEP'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = 'BN-UM-LISTEN-KEY-KEEP', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-KEEP')
+E       assert <Reason.WRONG_MINTER: 'WRONG_MINTER'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.WRONG_MINTER: 'WRONG_MINTER'> = AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-KEEP').reason
+E        +    where AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-KEEP') = <ExceptionInfo AllowlistRefusedError('WRONG_MINTER: BN-UM-LISTEN-KEY-KEEP') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+___ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-NEW] ___
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-ORDER-NEW'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-ORDER-NEW', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,side,symbol,type')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,side,symbol,type').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,side,symbol,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: newClientOrderId,quantity,side,symbol,type') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-CANCEL] __
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-ORDER-CANCEL'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-ORDER-CANCEL', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: origClientOrderId,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-AMEND] __
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-ORDER-AMEND'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-ORDER-AMEND', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: origClientOrderId,price,quantity,side,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+___ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-NEW] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-ALGO-NEW'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-ALGO-NEW', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: algoType,clientAlgoId,side,symbol,type') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-CANCEL] __
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-ALGO-CANCEL'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-ALGO-CANCEL', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clientAlgoId')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clientAlgoId').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: clientAlgoId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clientAlgoId') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+___ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LEVERAGE] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-LEVERAGE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-LEVERAGE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: leverage,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: leverage,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: leverage,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: leverage,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-MARGIN-TYPE] __
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-MARGIN-TYPE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-MARGIN-TYPE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: marginType,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: marginType,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: marginType,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: marginType,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-NEW] _
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-LISTEN-KEY-NEW'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-LISTEN-KEY-NEW', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-NEW')
+E       assert <Reason.WRONG_MINTER: 'WRONG_MINTER'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.WRONG_MINTER: 'WRONG_MINTER'> = AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-NEW').reason
+E        +    where AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-NEW') = <ExceptionInfo AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-NEW') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_ test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-KEEP] _
+
+venue = <Venue.BINANCE: 'BINANCE'>, row_id = 'BN-CM-LISTEN-KEY-KEEP'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'COIN_M', target = 'BN-CM-LISTEN-KEY-KEEP', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-KEEP')
+E       assert <Reason.WRONG_MINTER: 'WRONG_MINTER'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.WRONG_MINTER: 'WRONG_MINTER'> = AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-KEEP').reason
+E        +    where AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-KEEP') = <ExceptionInfo AllowlistRefusedError('WRONG_MINTER: BN-CM-LISTEN-KEY-KEEP') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+____ test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CREATE] ____
+
+venue = <Venue.BYBIT: 'BYBIT'>, row_id = 'BY-ORDER-CREATE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = 'BY-ORDER-CREATE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,orderType,qty,side,smpType,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,orderType,qty,side,smpType,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,orderType,qty,side,smpType,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,orderType,qty,side,smpType,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+____ test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-AMEND] _____
+
+venue = <Venue.BYBIT: 'BYBIT'>, row_id = 'BY-ORDER-AMEND'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = 'BY-ORDER-AMEND', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+____ test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CANCEL] ____
+
+venue = <Venue.BYBIT: 'BYBIT'>, row_id = 'BY-ORDER-CANCEL'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = 'BY-ORDER-CANCEL', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,orderLinkId,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+____ test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-LEVERAGE] ____
+
+venue = <Venue.BYBIT: 'BYBIT'>, row_id = 'BY-SET-LEVERAGE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = 'BY-SET-LEVERAGE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: buyLeverage,category,sellLeverage,symbol')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: buyLeverage,category,sellLeverage,symbol').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: buyLeverage,category,sellLeverage,symbol') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: buyLeverage,category,sellLeverage,symbol') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+____ test_the_read_builder_never_builds_a_write_row[BYBIT-BY-TRADING-STOP] ____
+
+venue = <Venue.BYBIT: 'BYBIT'>, row_id = 'BY-TRADING-STOP'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = 'BY-TRADING-STOP', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,positionIdx,symbol,tpslMode')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,positionIdx,symbol,tpslMode').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: category,positionIdx,symbol,tpslMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,positionIdx,symbol,tpslMode') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+____ test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SWITCH-MODE] _____
+
+venue = <Venue.BYBIT: 'BYBIT'>, row_id = 'BY-SWITCH-MODE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = 'BY-SWITCH-MODE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: category,mode')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: category,mode').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: category,mode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: category,mode') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-MARGIN-MODE] ___
+
+venue = <Venue.BYBIT: 'BYBIT'>, row_id = 'BY-SET-MARGIN-MODE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.BYBIT: 'BYBIT'>
+segment = 'BYBIT_LINEAR', target = 'BY-SET-MARGIN-MODE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: setMarginMode')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: setMarginMode').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: setMarginMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: setMarginMode') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+________ test_the_read_builder_never_builds_a_write_row[OKX-OK-ORDER] _________
+
+venue = <Venue.OKX: 'OKX'>, row_id = 'OK-ORDER'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = 'OK-ORDER', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clOrdId,instId,ordType,side,stpMode,sz,tdMode')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clOrdId,instId,ordType,side,stpMode,sz,tdMode').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: clOrdId,instId,ordType,side,stpMode,sz,tdMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clOrdId,instId,ordType,side,stpMode,sz,tdMode') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+________ test_the_read_builder_never_builds_a_write_row[OKX-OK-AMEND] _________
+
+venue = <Venue.OKX: 'OKX'>, row_id = 'OK-AMEND'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = 'OK-AMEND', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clOrdId,instId')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clOrdId,instId').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: clOrdId,instId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clOrdId,instId') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+________ test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL] ________
+
+venue = <Venue.OKX: 'OKX'>, row_id = 'OK-CANCEL'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = 'OK-CANCEL', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: clOrdId,instId')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: clOrdId,instId').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: clOrdId,instId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: clOrdId,instId') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_________ test_the_read_builder_never_builds_a_write_row[OKX-OK-ALGO] _________
+
+venue = <Venue.OKX: 'OKX'>, row_id = 'OK-ALGO'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = 'OK-ALGO', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId,ordType,reduceOnly,side,tdMode')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId,ordType,reduceOnly,side,tdMode').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId,ordType,reduceOnly,side,tdMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId,ordType,reduceOnly,side,tdMode') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_____ test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL-ALGOS] _____
+
+venue = <Venue.OKX: 'OKX'>, row_id = 'OK-CANCEL-ALGOS'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = 'OK-CANCEL-ALGOS', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: algoClOrdId,instId') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+_____ test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-LEVERAGE] _____
+
+venue = <Venue.OKX: 'OKX'>, row_id = 'OK-SET-LEVERAGE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = 'OK-SET-LEVERAGE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: instId,lever,mgnMode')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: instId,lever,mgnMode').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: instId,lever,mgnMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: instId,lever,mgnMode') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-POSITION-MODE] ___
+
+venue = <Venue.OKX: 'OKX'>, row_id = 'OK-SET-POSITION-MODE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = 'OK-SET-POSITION-MODE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: posMode')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: posMode').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: posMode') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: posMode') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+__ test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-ISOLATED-MODE] ___
+
+venue = <Venue.OKX: 'OKX'>, row_id = 'OK-SET-ISOLATED-MODE'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = 'OK-SET-ISOLATED-MODE', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_MISSING: isoMode,type')
+E       assert <Reason.PARAM_MISSING: 'PARAM_MISSING'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.PARAM_MISSING: 'PARAM_MISSING'> = AllowlistRefusedError('PARAM_MISSING: isoMode,type').reason
+E        +    where AllowlistRefusedError('PARAM_MISSING: isoMode,type') = <ExceptionInfo AllowlistRefusedError('PARAM_MISSING: isoMode,type') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+________ test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W1] _________
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, row_id = 'KR-W1'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.KRAKEN: 'KRAKEN'>
+segment = 'KRAKEN_PF', target = 'KR-W1', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W1')
+E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W1').reason
+E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W1') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W1') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+________ test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W2] _________
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, row_id = 'KR-W2'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.KRAKEN: 'KRAKEN'>
+segment = 'KRAKEN_PF', target = 'KR-W2', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W2')
+E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W2').reason
+E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W2') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W2') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+________ test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W3] _________
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, row_id = 'KR-W3'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.KRAKEN: 'KRAKEN'>
+segment = 'KRAKEN_PF', target = 'KR-W3', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W3')
+E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W3').reason
+E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W3') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W3') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+________ test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W4] _________
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, row_id = 'KR-W4'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.KRAKEN: 'KRAKEN'>
+segment = 'KRAKEN_PF', target = 'KR-W4', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W4')
+E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W4').reason
+E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W4') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W4') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+________ test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W5] _________
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, row_id = 'KR-W5'
+
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+    def test_the_read_builder_never_builds_a_write_row(venue: Venue, row_id: str) -> None:
+        row = table(venue).rows[row_id]
+>       _read_refused(Reason.WRONG_KIND, venue, row.segments[0], row_id, {})
+
+tests\safebox\test_request_builders.py:905: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_KIND: 'WRONG_KIND'>, venue = <Venue.KRAKEN: 'KRAKEN'>
+segment = 'KRAKEN_PF', target = 'KR-W5', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build_read(venue, segment, target, params)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('NOT_ENABLED: KR-W5')
+E       assert <Reason.NOT_ENABLED: 'NOT_ENABLED'> is <Reason.WRONG_KIND: 'WRONG_KIND'>
+E        +  where <Reason.NOT_ENABLED: 'NOT_ENABLED'> = AllowlistRefusedError('NOT_ENABLED: KR-W5').reason
+E        +    where AllowlistRefusedError('NOT_ENABLED: KR-W5') = <ExceptionInfo AllowlistRefusedError('NOT_ENABLED: KR-W5') tblen=4>.value
+
+tests\safebox\test_request_builders.py:71: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-NEW]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-CANCEL]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ORDER-AMEND]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-NEW]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-ALGO-CANCEL]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LEVERAGE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-MARGIN-TYPE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-NEW]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-UM-LISTEN-KEY-KEEP]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-NEW]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-CANCEL]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ORDER-AMEND]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-NEW]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-ALGO-CANCEL]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LEVERAGE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-MARGIN-TYPE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-NEW]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BINANCE-BN-CM-LISTEN-KEY-KEEP]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CREATE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-AMEND]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-ORDER-CANCEL]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-LEVERAGE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-TRADING-STOP]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SWITCH-MODE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[BYBIT-BY-SET-MARGIN-MODE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ORDER]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-AMEND]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-ALGO]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-CANCEL-ALGOS]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-LEVERAGE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-POSITION-MODE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[OKX-OK-SET-ISOLATED-MODE]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W1]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W2]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W3]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W4]
+FAILED tests\safebox\test_request_builders.py::test_the_read_builder_never_builds_a_write_row[KRAKEN-KR-W5]
+38 failed in 26.49s
+
+--- stderr ---

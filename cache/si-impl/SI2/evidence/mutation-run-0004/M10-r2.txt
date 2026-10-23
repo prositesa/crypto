@@ -1,0 +1,392 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFF                                               [100%]
+================================== FAILURES ===================================
+_____________________ test_read_allowed_names_the_method ______________________
+
+    def test_read_allowed_names_the_method() -> None:
+        assert read_allowed(Venue.BINANCE, "GET", "/fapi/v1/order")
+>       assert not read_allowed(Venue.BINANCE, "POST", "/fapi/v1/order")
+E       AssertionError: assert not True
+E        +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/fapi/v1/order')
+E        +    where <Venue.BINANCE: 'BINANCE'> = Venue.BINANCE
+
+tests\safebox\test_request_builders.py:950: AssertionError
+____ test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v1/] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, prefix = '/fapi/v1/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/fapi/v1/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+____ test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v2/] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, prefix = '/fapi/v2/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/fapi/v2/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+____ test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v3/] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, prefix = '/fapi/v3/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/fapi/v3/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+____ test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v1/] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, prefix = '/dapi/v1/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/dapi/v1/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+____ test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v2/] ____
+
+venue = <Venue.BINANCE: 'BINANCE'>, prefix = '/dapi/v2/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BINANCE: 'BINANCE'>, 'POST', '/dapi/v2/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+____ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/0] ____
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/order/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/order/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/0] ___
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/position/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/position/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/0] __
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/execution/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/execution/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+___ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/0] ___
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/account/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/account/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+___ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/0] ____
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/market/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/market/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+____ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/1] ____
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/order/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/order/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/1] ___
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/position/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/position/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/1] __
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/execution/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/execution/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+___ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/1] ___
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/account/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/account/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+___ test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/1] ____
+
+venue = <Venue.BYBIT: 'BYBIT'>, prefix = '/v5/market/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.BYBIT: 'BYBIT'>, 'POST', '/v5/market/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/0] __
+
+venue = <Venue.OKX: 'OKX'>, prefix = '/api/v5/account/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/account/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+___ test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/0] ___
+
+venue = <Venue.OKX: 'OKX'>, prefix = '/api/v5/trade/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/trade/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/0] ___
+
+venue = <Venue.OKX: 'OKX'>, prefix = '/api/v5/public/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/public/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/0] ___
+
+venue = <Venue.OKX: 'OKX'>, prefix = '/api/v5/market/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/market/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/1] __
+
+venue = <Venue.OKX: 'OKX'>, prefix = '/api/v5/account/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/account/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+___ test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/1] ___
+
+venue = <Venue.OKX: 'OKX'>, prefix = '/api/v5/trade/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/trade/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/1] ___
+
+venue = <Venue.OKX: 'OKX'>, prefix = '/api/v5/public/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/public/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+__ test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/1] ___
+
+venue = <Venue.OKX: 'OKX'>, prefix = '/api/v5/market/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.OKX: 'OKX'>, 'POST', '/api/v5/market/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+_ test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/derivatives/api/v3/] _
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, prefix = '/derivatives/api/v3/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.KRAKEN: 'KRAKEN'>, 'POST', '/derivatives/api/v3/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+_ test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/api/history/v3/] _
+
+venue = <Venue.KRAKEN: 'KRAKEN'>, prefix = '/api/history/v3/'
+
+    @pytest.mark.parametrize(("venue", "prefix"), _prefixes())
+    def test_no_write_method_is_a_read_under_a_read_prefix(venue: Venue, prefix: str) -> None:
+        path = f"{prefix}someEndpoint"
+        assert read_allowed(venue, "GET", path) is True
+        for method in WRITE_METHODS:
+>           assert read_allowed(venue, method, path) is False
+E           AssertionError: assert True is False
+E            +  where True = read_allowed(<Venue.KRAKEN: 'KRAKEN'>, 'POST', '/api/history/v3/someEndpoint')
+
+tests\safebox\test_request_builders.py:918: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_read_allowed_names_the_method
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v1/]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v2/]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/fapi/v3/]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v1/]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BINANCE-/dapi/v2/]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/order/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/position/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/execution/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/account/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[BYBIT-/v5/market/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/0]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/account/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/trade/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/public/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[OKX-/api/v5/market/1]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/derivatives/api/v3/]
+FAILED tests\safebox\test_request_builders.py::test_no_write_method_is_a_read_under_a_read_prefix[KRAKEN-/api/history/v3/]
+26 failed in 4.19s
+
+--- stderr ---

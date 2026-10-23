@@ -1,0 +1,367 @@
+FFFFFFFFFFF                                                              [100%]
+================================== FAILURES ===================================
+___________ test_deny_wins_over_a_read_prefix[/fapi/v1/order/test] ____________
+
+path = '/fapi/v1/order/test'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/order/test",
+            "/fapi/v1/BATCHORDERS",
+            "/fapi/v1/batchOrders",
+            "/fapi/v1/allOpenOrders",
+            "/fapi/v1/countdownCancelAll",
+            "/fapi/v1/positionMargin",
+            "/fapi/v1/asset-Transfer",
+            "/fapi/v2/sub_account/x",
+        ],
+    )
+    def test_deny_wins_over_a_read_prefix(path: str) -> None:
+>       _read_refused(Reason.DENIED, Venue.BINANCE, "USD_M", path, {})
+
+tests\safebox\test_request_builders.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = '/fapi/v1/order/test', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+___________ test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS] ___________
+
+path = '/fapi/v1/BATCHORDERS'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/order/test",
+            "/fapi/v1/BATCHORDERS",
+            "/fapi/v1/batchOrders",
+            "/fapi/v1/allOpenOrders",
+            "/fapi/v1/countdownCancelAll",
+            "/fapi/v1/positionMargin",
+            "/fapi/v1/asset-Transfer",
+            "/fapi/v2/sub_account/x",
+        ],
+    )
+    def test_deny_wins_over_a_read_prefix(path: str) -> None:
+>       _read_refused(Reason.DENIED, Venue.BINANCE, "USD_M", path, {})
+
+tests\safebox\test_request_builders.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = '/fapi/v1/BATCHORDERS', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+___________ test_deny_wins_over_a_read_prefix[/fapi/v1/batchOrders] ___________
+
+path = '/fapi/v1/batchOrders'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/order/test",
+            "/fapi/v1/BATCHORDERS",
+            "/fapi/v1/batchOrders",
+            "/fapi/v1/allOpenOrders",
+            "/fapi/v1/countdownCancelAll",
+            "/fapi/v1/positionMargin",
+            "/fapi/v1/asset-Transfer",
+            "/fapi/v2/sub_account/x",
+        ],
+    )
+    def test_deny_wins_over_a_read_prefix(path: str) -> None:
+>       _read_refused(Reason.DENIED, Venue.BINANCE, "USD_M", path, {})
+
+tests\safebox\test_request_builders.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = '/fapi/v1/batchOrders', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+__________ test_deny_wins_over_a_read_prefix[/fapi/v1/allOpenOrders] __________
+
+path = '/fapi/v1/allOpenOrders'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/order/test",
+            "/fapi/v1/BATCHORDERS",
+            "/fapi/v1/batchOrders",
+            "/fapi/v1/allOpenOrders",
+            "/fapi/v1/countdownCancelAll",
+            "/fapi/v1/positionMargin",
+            "/fapi/v1/asset-Transfer",
+            "/fapi/v2/sub_account/x",
+        ],
+    )
+    def test_deny_wins_over_a_read_prefix(path: str) -> None:
+>       _read_refused(Reason.DENIED, Venue.BINANCE, "USD_M", path, {})
+
+tests\safebox\test_request_builders.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = '/fapi/v1/allOpenOrders', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_______ test_deny_wins_over_a_read_prefix[/fapi/v1/countdownCancelAll] ________
+
+path = '/fapi/v1/countdownCancelAll'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/order/test",
+            "/fapi/v1/BATCHORDERS",
+            "/fapi/v1/batchOrders",
+            "/fapi/v1/allOpenOrders",
+            "/fapi/v1/countdownCancelAll",
+            "/fapi/v1/positionMargin",
+            "/fapi/v1/asset-Transfer",
+            "/fapi/v2/sub_account/x",
+        ],
+    )
+    def test_deny_wins_over_a_read_prefix(path: str) -> None:
+>       _read_refused(Reason.DENIED, Venue.BINANCE, "USD_M", path, {})
+
+tests\safebox\test_request_builders.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = '/fapi/v1/countdownCancelAll', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_________ test_deny_wins_over_a_read_prefix[/fapi/v1/positionMargin] __________
+
+path = '/fapi/v1/positionMargin'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/order/test",
+            "/fapi/v1/BATCHORDERS",
+            "/fapi/v1/batchOrders",
+            "/fapi/v1/allOpenOrders",
+            "/fapi/v1/countdownCancelAll",
+            "/fapi/v1/positionMargin",
+            "/fapi/v1/asset-Transfer",
+            "/fapi/v2/sub_account/x",
+        ],
+    )
+    def test_deny_wins_over_a_read_prefix(path: str) -> None:
+>       _read_refused(Reason.DENIED, Venue.BINANCE, "USD_M", path, {})
+
+tests\safebox\test_request_builders.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = '/fapi/v1/positionMargin', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_________ test_deny_wins_over_a_read_prefix[/fapi/v1/asset-Transfer] __________
+
+path = '/fapi/v1/asset-Transfer'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/order/test",
+            "/fapi/v1/BATCHORDERS",
+            "/fapi/v1/batchOrders",
+            "/fapi/v1/allOpenOrders",
+            "/fapi/v1/countdownCancelAll",
+            "/fapi/v1/positionMargin",
+            "/fapi/v1/asset-Transfer",
+            "/fapi/v2/sub_account/x",
+        ],
+    )
+    def test_deny_wins_over_a_read_prefix(path: str) -> None:
+>       _read_refused(Reason.DENIED, Venue.BINANCE, "USD_M", path, {})
+
+tests\safebox\test_request_builders.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = '/fapi/v1/asset-Transfer', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+__________ test_deny_wins_over_a_read_prefix[/fapi/v2/sub_account/x] __________
+
+path = '/fapi/v2/sub_account/x'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/fapi/v1/order/test",
+            "/fapi/v1/BATCHORDERS",
+            "/fapi/v1/batchOrders",
+            "/fapi/v1/allOpenOrders",
+            "/fapi/v1/countdownCancelAll",
+            "/fapi/v1/positionMargin",
+            "/fapi/v1/asset-Transfer",
+            "/fapi/v2/sub_account/x",
+        ],
+    )
+    def test_deny_wins_over_a_read_prefix(path: str) -> None:
+>       _read_refused(Reason.DENIED, Venue.BINANCE, "USD_M", path, {})
+
+tests\safebox\test_request_builders.py:992: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', target = '/fapi/v2/sub_account/x', params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+______________________ test_deny_wins_over_a_read_prefix ______________________
+
+    def test_deny_wins_over_a_read_prefix() -> None:
+        """GET /fapi/v1/order/test lies under the signed-read prefix /fapi/v1/ and is still refused."""
+        assert any(item["prefix"] == "/fapi/v1/" for item in _document(Venue.BINANCE)["read_prefixes"])
+>       with pytest.raises(venues.AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\frozen\test_deny_pins.py:313: Failed
+_____ test_binance_position_side_other_than_both_is_refused_by_name[LONG] _____
+
+side = 'LONG'
+
+    @pytest.mark.parametrize("side", ["LONG", "SHORT"])
+    def test_binance_position_side_other_than_both_is_refused_by_name(side: str) -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", positionSide=side)
+>       _refused(Reason.DENIED, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+
+tests\safebox\test_request_builders.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build(venue, segment, row_id, params, **options)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_VALUE: positionSide')
+E       assert <Reason.PARAM_VALUE: 'PARAM_VALUE'> is <Reason.DENIED: 'DENIED'>
+E        +  where <Reason.PARAM_VALUE: 'PARAM_VALUE'> = AllowlistRefusedError('PARAM_VALUE: positionSide').reason
+E        +    where AllowlistRefusedError('PARAM_VALUE: positionSide') = <ExceptionInfo AllowlistRefusedError('PARAM_VALUE: positionSide') tblen=4>.value
+
+tests\safebox\test_request_builders.py:62: AssertionError
+____ test_binance_position_side_other_than_both_is_refused_by_name[SHORT] _____
+
+side = 'SHORT'
+
+    @pytest.mark.parametrize("side", ["LONG", "SHORT"])
+    def test_binance_position_side_other_than_both_is_refused_by_name(side: str) -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", positionSide=side)
+>       _refused(Reason.DENIED, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+
+tests\safebox\test_request_builders.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-ORDER-NEW'
+params = {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'LIMIT', 'timeInForce': 'GTC', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+        with pytest.raises(AllowlistRefusedError) as caught:
+            build(venue, segment, row_id, params, **options)
+>       assert caught.value.reason is reason, caught.value
+E       AssertionError: AllowlistRefusedError('PARAM_VALUE: positionSide')
+E       assert <Reason.PARAM_VALUE: 'PARAM_VALUE'> is <Reason.DENIED: 'DENIED'>
+E        +  where <Reason.PARAM_VALUE: 'PARAM_VALUE'> = AllowlistRefusedError('PARAM_VALUE: positionSide').reason
+E        +    where AllowlistRefusedError('PARAM_VALUE: positionSide') = <ExceptionInfo AllowlistRefusedError('PARAM_VALUE: positionSide') tblen=4>.value
+
+tests\safebox\test_request_builders.py:62: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/order/test]
+FAILED tests\safebox\test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/BATCHORDERS]
+FAILED tests\safebox\test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/batchOrders]
+FAILED tests\safebox\test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/allOpenOrders]
+FAILED tests\safebox\test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/countdownCancelAll]
+FAILED tests\safebox\test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/positionMargin]
+FAILED tests\safebox\test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v1/asset-Transfer]
+FAILED tests\safebox\test_request_builders.py::test_deny_wins_over_a_read_prefix[/fapi/v2/sub_account/x]
+FAILED tests\safebox\frozen\test_deny_pins.py::test_deny_wins_over_a_read_prefix
+FAILED tests\safebox\test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[LONG]
+FAILED tests\safebox\test_request_builders.py::test_binance_position_side_other_than_both_is_refused_by_name[SHORT]
+11 failed in 7.48s
+
+--- stderr ---

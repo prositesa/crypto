@@ -1,0 +1,6 @@
+pristine git archive of bb5d6a6f7 (no SI2 candidate), Windows, project venv:
+E   ModuleNotFoundError: No module named 'fcntl'
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes (pywin32) not in the lock closure of trader'
+FAILED tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+2 failed, 124 passed in 56.44s

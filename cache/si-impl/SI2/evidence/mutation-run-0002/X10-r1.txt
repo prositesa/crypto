@@ -1,0 +1,68 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_____________ test_okx_market_kinds_only_with_reduce_only[market] _____________
+
+order_type = 'market'
+
+    @pytest.mark.parametrize("order_type", ["market", "optimal_limit_ioc"])
+    def test_okx_market_kinds_only_with_reduce_only(order_type: str) -> None:
+        params = _sample(Venue.OKX, "OK-ORDER", ordType=order_type, px=None)
+>       _refused(Reason.PARAM_RULE, Venue.OKX, "OKX_SWAP", "OK-ORDER", params)
+
+tests\safebox\test_request_builders.py:580: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', row_id = 'OK-ORDER'
+params = {'instId': 'BTC-USDT-SWAP', 'tdMode': 'isolated', 'side': 'buy', 'ordType': 'market', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+_______ test_okx_market_kinds_only_with_reduce_only[optimal_limit_ioc] ________
+
+order_type = 'optimal_limit_ioc'
+
+    @pytest.mark.parametrize("order_type", ["market", "optimal_limit_ioc"])
+    def test_okx_market_kinds_only_with_reduce_only(order_type: str) -> None:
+        params = _sample(Venue.OKX, "OK-ORDER", ordType=order_type, px=None)
+>       _refused(Reason.PARAM_RULE, Venue.OKX, "OKX_SWAP", "OK-ORDER", params)
+
+tests\safebox\test_request_builders.py:580: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_RULE: 'PARAM_RULE'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', row_id = 'OK-ORDER'
+params = {'instId': 'BTC-USDT-SWAP', 'tdMode': 'isolated', 'side': 'buy', 'ordType': 'optimal_limit_ioc', ...}
+options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[market]
+FAILED tests\safebox\test_request_builders.py::test_okx_market_kinds_only_with_reduce_only[optimal_limit_ioc]
+2 failed in 1.51s
+
+--- stderr ---

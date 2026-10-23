@@ -1,0 +1,30 @@
+{
+ "pins": {
+  "src/trader_safebox/approve/fingerprints.py": "c7a1176a75c9e6d210ce19cea23d413793bbd671196c27526e31c1150df120bd",
+  "src/trader_safebox/mail/templates.py": "0cdc41b543519edded9704c5a1ab916ea2913d6cbb19ee5a752ec2863496f140",
+  "src/trader_safebox/mail/sanitize.py": "f0dbac101ceb8c942f63cf2633d64c31b470e647197ce6e7fe0a604d0d4011ad"
+ },
+ "results": [
+  {
+   "id": "P01-fingerprints-imports-socket",
+   "status": "SURVIVED",
+   "exit": 0,
+   "tail": "701 passed in 6.05s",
+   "first_failed": []
+  },
+  {
+   "id": "P02-sanitize-imports-time",
+   "status": "SURVIVED",
+   "exit": 0,
+   "tail": "701 passed in 7.17s",
+   "first_failed": []
+  },
+  {
+   "id": "P03-templates-reads-the-clock",
+   "status": "SURVIVED",
+   "exit": 0,
+   "tail": "701 passed in 7.98s",
+   "first_failed": []
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+FF...                                                                    [100%]
+================================== FAILURES ===================================
+___________________ test_the_spot_host_read_is_the_one_get ____________________
+
+    def test_the_spot_host_read_is_the_one_get() -> None:
+>       request = build_read(Venue.BINANCE, "USD_M", "/sapi/v1/account/apiRestrictions", {})
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\safebox\test_request_builders.py:1007: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader_safebox\venues\__init__.py:104: in build_read
+    return table(venue).build_read(segment, target, params, host=host)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_safebox\venues\common.py:1048: in build_read
+    return self._read_path(segment, target, given, host)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_safebox\venues\common.py:1089: in _read_path
+    chosen = self._pick_host(candidates, host, path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+candidates = [], host = None, what = '/sapi/v1/account/apiRestrictions'
+
+    @staticmethod
+    def _pick_host(candidates: Sequence[str], host: str | None, what: str) -> str:
+        if not candidates:
+>           raise AllowlistRefusedError(Reason.NOT_A_READ, what)
+E           trader_safebox.venues.common.AllowlistRefusedError: NOT_A_READ: /sapi/v1/account/apiRestrictions
+
+src\trader_safebox\venues\common.py:977: AllowlistRefusedError
+_____ test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE] _____
+
+venue = <Venue.BINANCE: 'BINANCE'>
+
+    @pytest.mark.parametrize("venue", list(Venue))
+    def test_the_permanent_refused_by_name_entries_are_in_the_data(venue: Venue) -> None:
+        entries = {
+            (item["match"], item["value"], tuple(sorted(item["methods"])))
+            for item in _document(venue)["deny"]
+        }
+        for token in COMMON_TOKENS:
+            assert ("token", token, ALL) in entries, token
+        for match, value, methods in PERMANENT[venue]:
+>           assert (match, value, tuple(sorted(methods))) in entries, (match, value)
+E           AssertionError: ('path', '/sapi/v1/account/apiRestrictions')
+E           assert ('path', '/sapi/v1/account/apiRestrictions', ('DELETE', 'PATCH', 'POST', 'PUT')) in {('host', 'papi.binance.com', ('*',)), ('param', 'positionSide', ('DELETE', 'PATCH', 'POST', 'PUT')), ('path', '/dapi/...er/test', ('*',)), ('path', '/dapi/v1/positionSide/dual', ('POST',)), ('path', '/fapi/v1/listenKey', ('DELETE',)), ...}
+
+tests\safebox\frozen\test_deny_pins.py:264: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_the_spot_host_read_is_the_one_get
+FAILED tests\safebox\frozen\test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[BINANCE]
+2 failed, 3 passed in 1.83s
+
+--- stderr ---

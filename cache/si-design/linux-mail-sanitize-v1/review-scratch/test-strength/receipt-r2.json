@@ -1,0 +1,34 @@
+{
+ "task": "SB-SI7-CACHE",
+ "role": "independent reviewer (test strength), round 2 (continuation after the usage limit)",
+ "date": "2026-10-23",
+ "packet_sha256": "4c93bfbb7e3e83a21b87807093a8e26a9ca552096fa601fbd8d1617a9568c53d",
+ "sources_pinned": {
+  "sanitize.py": "f0dbac10",
+  "templates.py": "0cdc41b5",
+  "fingerprints.py": "c7a1176a"
+ },
+ "python": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe (Windows, PYTHONPATH=tree/src); runner C:/Python314/python.exe -I",
+ "files": {
+  "proposed-tests-r2/test_review_ts2_approve.py": "7a0e3991273f02347c5e8c5b15ddd13372234017481df6b7abf0f2b38aea3c14",
+  "proposed-tests-r2/test_review_ts2_mail.py": "244505cc55698037077228fde82f65a15ad76bd38cf52e8c5d8d40982417d3f6",
+  "proposed-tests-r2/test_review_ts2_purity.py": "44736f1f2a834233bfc3a1e6aac82115300dd96527abcbb946e8b9d57f142709",
+  "results-r2/r2-packet-plus-round1-plus-round2-tests.json": "b0646b5ce537628a5c9a0ab55121052bc80c63a77e21b71f5ecb283a81faed87",
+  "results-r2/r2-packet-plus-round1-plus-round2-tests.log": "15a491dd95ca56cd0c07ac99c90222e974bd81dde9120ca3e54bc5080eefb542",
+  "results-r2/r2-packet-plus-round1-tests.json": "8d1b06daeee86b1eb1ca1e97c0df5ce74987200efbe79ba4430f14be16a43d61",
+  "results-r2/r2-packet-plus-round1-tests.log": "3c16d95bcfcae37b408c63dd802fbd1a6f902ded080fb8c070c2625f402ed022",
+  "results-r2/r2p-packet-plus-round1-plus-round2-tests.json": "b4a0a82aae5c493754562b4f63d25888f5760f0b1db5dd3482a2f356436434f3",
+  "results-r2/r2p-packet-plus-round1-tests.json": "5a35923eb8d07d7e67dacb2750dcd3218926f628269a4ef25a9277b22acd45f7",
+  "tools-r2/plancheck.py": "84165118d22d43c675a4a27fdb4bc62220232faa6aeb22bcadf9159765f0e554",
+  "tools-r2/review_mutants_r2.py": "7d8ab2a330fdfd732e62b8d47a3d7c9dd1d47b52f6c5c9a2c70ddb3656b68904",
+  "tools-r2/review_mutants_r2p.py": "c1b2812b1a9688c53e20545027fd9cf29e802aad59cb9564643580113177435f"
+ },
+ "summary": {
+  "round2_mutants_vs_packet_plus_round1_tests": "55 mutants: 1 killed (R06), 54 survived",
+  "round2_purity_mutants_vs_packet_plus_round1_tests": "3 mutants: 3 survived (P01-P03)",
+  "round2_mutants_vs_packet_plus_round1_plus_round2_tests": "55 mutants: 55 killed",
+  "round2_purity_mutants_vs_all_proposed_tests": "3 mutants: 3 killed",
+  "clean_sources_all_tests": "789 passed (605 packet + 96 round 1 + 85 round 2 + 3 purity)",
+  "review_tree_restored": "sanitize/templates/fingerprints sha256 equal to packet source after every run"
+ }
+}

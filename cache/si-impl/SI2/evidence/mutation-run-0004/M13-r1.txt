@@ -1,0 +1,57 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+____ test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema _____
+
+    def test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema() -> None:
+        request = build_read(Venue.KRAKEN, "KRAKEN_PF", "KR-R-ORDERS-STATUS", {"cliOrdId": cid()})
+        assert (request.method, request.path, request.kind) == (
+            "POST",
+            "/derivatives/api/v3/orders/status",
+            Kind.READ,
+        )
+        assert request.body == f"cliOrdId={cid()}".encode()
+>       _read_refused(
+            Reason.PARAM_UNKNOWN,
+            Venue.KRAKEN,
+            "KRAKEN_PF",
+            "KR-R-ORDERS-STATUS",
+            {"cliOrdId": cid(), "symbol": "PF_XBTUSD"},
+        )
+
+tests\safebox\test_request_builders.py:832: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_UNKNOWN: 'PARAM_UNKNOWN'>
+venue = <Venue.KRAKEN: 'KRAKEN'>, segment = 'KRAKEN_PF'
+target = 'KR-R-ORDERS-STATUS'
+params = {'cliOrdId': 'entL010123456789ABCDEFGHJKMNPQRS', 'symbol': 'PF_XBTUSD'}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'KR-W...'], ...}, ...] == [{'id': 'KR-W...'], ...}, ...]
+E             
+E             At index 5 diff: {'id': 'KR-R-ORDERS-STATUS', 'kind': 'READ', 'method': 'POST', 'segments': ['KRAKEN_PF'], 'path': '/derivatives/api/v3/orders/status', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'DERIVATIVES', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'cliOrdId': {'type': 'client_id', 'required': False}, 'orderId': {'type': 'pattern', 'pattern': '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', 'required': False}, 'symbol': {'type': 'pattern', 'pattern': '^...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\safebox\frozen\test_allowlist_pins_kraken.py:47: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_kraken_orders_status_is_the_exact_read_row_with_a_closed_schema
+FAILED tests\safebox\frozen\test_allowlist_pins_kraken.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 1.16s
+
+--- stderr ---

@@ -1,0 +1,64 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+____________________ test_an_unknown_parameter_is_refused _____________________
+
+    def test_an_unknown_parameter_is_refused() -> None:
+        params = _sample(Venue.BINANCE, "BN-UM-ORDER-NEW", recvWindow="5000")
+>       _refused(Reason.PARAM_UNKNOWN, Venue.BINANCE, "USD_M", "BN-UM-ORDER-NEW", params)
+
+tests\safebox\test_request_builders.py:1240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\safebox\test_request_builders.py:61: in _refused
+    build(venue, segment, row_id, params, **options)
+src\trader_safebox\venues\__init__.py:92: in build
+    return table(venue).build(segment, endpoint_id, params, host=host, minter=minter)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_safebox\venues\common.py:1011: in build
+    row.params.check(body)
+src\trader_safebox\venues\common.py:477: in check
+    wrong = sorted(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <dict_itemiterator object at 0x0000024926E66DE0>
+
+    wrong = sorted(
+>       name for name, value in params.items() if not self.specs[name].accepts(value)
+                                                      ^^^^^^^^^^^^^^^^
+    )
+E   KeyError: 'recvWindow'
+
+src\trader_safebox\venues\common.py:478: KeyError
+_______ test_okx_attached_algo_orders_are_refused_by_the_closed_schema ________
+
+    def test_okx_attached_algo_orders_are_refused_by_the_closed_schema() -> None:
+        params = _sample(Venue.OKX, "OK-ORDER", attachAlgoOrds="x")
+>       _refused(Reason.PARAM_UNKNOWN, Venue.OKX, "OKX_SWAP", "OK-ORDER", params)
+
+tests\safebox\test_request_builders.py:586: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\safebox\test_request_builders.py:61: in _refused
+    build(venue, segment, row_id, params, **options)
+src\trader_safebox\venues\__init__.py:92: in build
+    return table(venue).build(segment, endpoint_id, params, host=host, minter=minter)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_safebox\venues\common.py:1011: in build
+    row.params.check(body)
+src\trader_safebox\venues\common.py:477: in check
+    wrong = sorted(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <dict_itemiterator object at 0x0000024928197FB0>
+
+    wrong = sorted(
+>       name for name, value in params.items() if not self.specs[name].accepts(value)
+                                                      ^^^^^^^^^^^^^^^^
+    )
+E   KeyError: 'attachAlgoOrds'
+
+src\trader_safebox\venues\common.py:478: KeyError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_an_unknown_parameter_is_refused
+FAILED tests\safebox\test_request_builders.py::test_okx_attached_algo_orders_are_refused_by_the_closed_schema
+2 failed in 3.35s
+
+--- stderr ---

@@ -1,0 +1,480 @@
+{
+ "matcher_sha256": "bcbd669e0dce8a3e20888184378eb6f7fb5852a3b11402920858d9e6a981ba83",
+ "restored_sha256": "bcbd669e0dce8a3e20888184378eb6f7fb5852a3b11402920858d9e6a981ba83",
+ "mutants": 42,
+ "survivors": [
+  "P01_final_frame_ignores_function_name",
+  "P03_final_frame_ignores_line",
+  "P04_trace_statement_substring_only",
+  "P05_frame_regex_search_not_fullmatch",
+  "P06_helper_call_any_call",
+  "P07_grounding_import_may_be_absent",
+  "P08_selected_name_keeps_param_id",
+  "P09_valid_ignores_contract_text_fields",
+  "P10_class_prefixed_assert_without_space",
+  "P11_legacy_v3_assert_prefix_without_space",
+  "P12_totals_kill_count_constant",
+  "P13_totals_native_matches_all_rows",
+  "P14_totals_legacy_reproduces_all_rows",
+  "P15_totals_zero_matches_lists_every_zero",
+  "P16_unchanged_call_site_constant",
+  "P17_row_receipt_sha_is_proof_sha",
+  "P18_row_xml_message_sha_of_xml_text",
+  "P19_row_longrepr_sha_of_xml_message",
+  "P20_row_legacy_rule_hard_coded_v3",
+  "P21_phase_pin_proof_sha_is_receipt_sha",
+  "P22_phase_pin_when_constant",
+  "P23_plan_contract_ignores_path_and_sha",
+  "P24_plan_case_duplicates_allowed",
+  "P25_peer_row_duplicates_allowed",
+  "P26_collected_nodeids_not_checked",
+  "P27_collection_errors_not_checked",
+  "P28_junit_error_elements_ignored",
+  "P29_junit_skipped_elements_ignored",
+  "P30_junit_failure_count_unchecked",
+  "P31_junit_testcase_count_unchecked",
+  "P32_junit_missing_message_accepted",
+  "P33_receipt_exact_json_not_checked",
+  "P34_platform_any_python",
+  "P35_defines_class_alias_only",
+  "P36_defines_class_counts_loads_as_rebinds",
+  "P37_output_name_prefix_match",
+  "P38_main_exit_always_complete",
+  "P39_main_status_always_complete",
+  "P40_main_receipt_body_unsorted",
+  "P41_main_write_skipped",
+  "P42_main_catches_only_value_error"
+ ],
+ "results": {
+  "_baseline": {
+   "unit": [
+    0,
+    "112 passed in 8.58s"
+   ],
+   "receipt": [
+    0,
+    "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE"
+   ]
+  },
+  "P01_final_frame_ignores_function_name": {
+   "old": "if not frames or lines[frames[-1]] != f\"{contract.test_path}:{contract.line}: in {frame_name}\":",
+   "new": "if not frames or not lines[frames[-1]].startswith(f\"{contract.test_path}:{contract.line}: in \"):",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.43s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P02_final_frame_ignores_test_path": {
+   "old": "if not frames or lines[frames[-1]] != f\"{contract.test_path}:{contract.line}: in {frame_name}\":",
+   "new": "if not frames or not lines[frames[-1]].endswith(f\":{contract.line}: in {frame_name}\"):",
+   "unit_exit": 1,
+   "unit_killed": true,
+   "unit_tail": "111 passed, 1 error in 7.83s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P03_final_frame_ignores_line": {
+   "old": "if not frames or lines[frames[-1]] != f\"{contract.test_path}:{contract.line}: in {frame_name}\":",
+   "new": "if not frames or not (lines[frames[-1]].startswith(contract.test_path + \":\") and lines[frames[-1]].endswith(f\": in {frame_name}\")):",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.82s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P04_trace_statement_substring_only": {
+   "old": "if not rest or rest[0].strip() != contract.statement:",
+   "new": "if not rest or contract.statement not in rest[0]:",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 8.54s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P05_frame_regex_search_not_fullmatch": {
+   "old": "frames = [index for index, line in enumerate(lines) if _FRAME.fullmatch(line)]",
+   "new": "frames = [index for index, line in enumerate(lines) if _FRAME.search(line)]",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.95s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P06_helper_call_any_call": {
+   "old": "if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == _RAISES_HELPER",
+   "new": "if isinstance(n, ast.Call)",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 7.43s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P07_grounding_import_may_be_absent": {
+   "old": "if [ast_sha256(n) for n in imports] != [expected_import] or [",
+   "new": "if any(ast_sha256(n) != expected_import for n in imports) or [",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 8.73s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P08_selected_name_keeps_param_id": {
+   "old": "selected_name=selected.split(\"[\", 1)[0],",
+   "new": "selected_name=selected,",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.76s",
+   "receipt_exit": 1,
+   "receipt": "59c3d8eaea167effb7e8171e06e033ac8e169272286a531c6dcd0f5d1484ced5/INCOMPLETE",
+   "receipt_changed": true
+  },
+  "P09_valid_ignores_contract_text_fields": {
+   "old": "return all(type(item) is str for item in (*fields, *texts)) and type(contract.line) is int",
+   "new": "return all(type(item) is str for item in texts) and type(contract.line) is int",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.72s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P10_class_prefixed_assert_without_space": {
+   "old": "if xml_message.startswith(_CLASS_PREFIX + \"assert \"):",
+   "new": "if xml_message.startswith(_CLASS_PREFIX + \"assert\"):",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.74s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P11_legacy_v3_assert_prefix_without_space": {
+   "old": "return [] if xml_message.startswith(\"assert \") else [\"assert_message_prefix\"]",
+   "new": "return [] if xml_message.startswith(\"assert\") else [\"assert_message_prefix\"]",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 4.89s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P12_totals_kill_count_constant": {
+   "old": "\"official_credited_kill_count\": sum(\n            row[\"official_first_oracle_functional_kill\"] is True for row in rows\n        ),",
+   "new": "\"official_credited_kill_count\": len(OFFICIAL_CREDITED),",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.34s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P13_totals_native_matches_all_rows": {
+   "old": "\"artifact_only_native_matches\": sum(\n            row[\"artifact_only_classification\"] == ARTIFACT_MATCH for row in rows\n        ),",
+   "new": "\"artifact_only_native_matches\": len(rows),",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.22s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P14_totals_legacy_reproduces_all_rows": {
+   "old": "\"legacy_replay_reproduces_official\": sum(\n            row[\"legacy_replay_reproduces_official\"] is True for row in rows\n        ),",
+   "new": "\"legacy_replay_reproduces_official\": len(rows),",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.77s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P15_totals_zero_matches_lists_every_zero": {
+   "old": "row[\"case_id\"] for row in rows if row[\"artifact_only_match_on_official_zero\"] is True",
+   "new": "row[\"case_id\"] for row in rows if row[\"official_first_oracle_functional_kill\"] is False",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 9.33s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P16_unchanged_call_site_constant": {
+   "old": "\"original_artifacts_unchanged_after_pass\": reader.unchanged(),",
+   "new": "\"original_artifacts_unchanged_after_pass\": True,",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.88s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P17_row_receipt_sha_is_proof_sha": {
+   "old": "\"official_receipt_sha256\": files.receipt_sha256,",
+   "new": "\"official_receipt_sha256\": files.proof_sha256,",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.71s",
+   "receipt_exit": 0,
+   "receipt": "590f3bb9dfe0626fa7365ca0dd0b49ff6368d43cb2d2fcadebb17799cb62e063/COMPLETE",
+   "receipt_changed": true
+  },
+  "P18_row_xml_message_sha_of_xml_text": {
+   "old": "\"xml_message_sha256\": sha256_hex(files.xml_message.encode()),",
+   "new": "\"xml_message_sha256\": sha256_hex(files.xml_text.encode()),",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.42s",
+   "receipt_exit": 0,
+   "receipt": "8cb30faf57fe02e54c75eadb3732502db48dfd94358a4c320a2217ddf282424c/COMPLETE",
+   "receipt_changed": true
+  },
+  "P19_row_longrepr_sha_of_xml_message": {
+   "old": "\"longrepr_sha256\": sha256_hex(files.longrepr.encode()),",
+   "new": "\"longrepr_sha256\": sha256_hex(files.xml_message.encode()),",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.48s",
+   "receipt_exit": 0,
+   "receipt": "0738122e6a436b0c900ac0444dd05121e4a7c637332c750d01d382eed5bd01d8/COMPLETE",
+   "receipt_changed": true
+  },
+  "P20_row_legacy_rule_hard_coded_v3": {
+   "old": "\"legacy_rule\": epoch.legacy_rule,\n            \"legacy_rejected_by\"",
+   "new": "\"legacy_rule\": LEGACY_V3,\n            \"legacy_rejected_by\"",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.59s",
+   "receipt_exit": 0,
+   "receipt": "2fa0f577c4c84aecd92b6401af645c9dae64709177d95cb140802c4a5101b7cc/COMPLETE",
+   "receipt_changed": true
+  },
+  "P21_phase_pin_proof_sha_is_receipt_sha": {
+   "old": "\"proof_sha256\": files.proof_sha256,",
+   "new": "\"proof_sha256\": files.receipt_sha256,",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.62s",
+   "receipt_exit": 0,
+   "receipt": "c78482f8a2597cf649231b6b18c4e0da84b0f142c8a02d72653a59e8371223f9/COMPLETE",
+   "receipt_changed": true
+  },
+  "P22_phase_pin_when_constant": {
+   "old": "\"when\": entry.get(\"when\"),",
+   "new": "\"when\": \"call\",",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.42s",
+   "receipt_exit": 0,
+   "receipt": "13fb6df8cc50b12edbc1127ece2e8d71585d7ec7169fb9ddd67a49f20884ed5d/COMPLETE",
+   "receipt_changed": true
+  },
+  "P23_plan_contract_ignores_path_and_sha": {
+   "old": "declared = (\n        official.get(\"path\"),\n        official.get(\"sha256\"),\n",
+   "new": "declared = (\n        contract.test_path,\n        contract.test_sha256,\n",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.03s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P24_plan_case_duplicates_allowed": {
+   "old": "    chosen = [entry for entry in entries if entry.get(\"id\") == case_id]\n    if len(chosen) != 1:",
+   "new": "    chosen = [entry for entry in entries if entry.get(\"id\") == case_id]\n    if not chosen:",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.21s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P25_peer_row_duplicates_allowed": {
+   "old": "    chosen = [row for row in peer_rows if row.get(\"case_id\") == case_id]\n    if len(chosen) != 1:",
+   "new": "    chosen = [row for row in peer_rows if row.get(\"case_id\") == case_id]\n    if not chosen:",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 4.41s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P26_collected_nodeids_not_checked": {
+   "old": "        _arr(proof.get(\"collected_unique_nodeids\")) != [nodeid]\n        or _arr(proof.get(\"collection_errors\"))",
+   "new": "        _arr(proof.get(\"collection_errors\"))",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 4.64s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P27_collection_errors_not_checked": {
+   "old": "        or _arr(proof.get(\"collection_errors\"))\n",
+   "new": "",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.32s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P28_junit_error_elements_ignored": {
+   "old": "        or list(tree.iter(\"error\"))\n",
+   "new": "",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 4.90s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P29_junit_skipped_elements_ignored": {
+   "old": "        or list(tree.iter(\"skipped\"))\n",
+   "new": "",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.51s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P30_junit_failure_count_unchecked": {
+   "old": "        or len(failures) != 1\n",
+   "new": "",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.17s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P31_junit_testcase_count_unchecked": {
+   "old": "        len(cases) != 1\n        or len(failures) != 1",
+   "new": "        len(failures) != 1",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 7.18s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P32_junit_missing_message_accepted": {
+   "old": "if identity != nodeid or text is None or message is None:",
+   "new": "if identity != nodeid or text is None:",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.95s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P33_receipt_exact_json_not_checked": {
+   "old": "    _exact_json(bundle[\"receipt.json\"], receipt)\n",
+   "new": "",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.53s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P34_platform_any_python": {
+   "old": "rb\"^platform linux -- Python 3\\.14\\.8, pytest-",
+   "new": "rb\"^platform linux -- Python [0-9.]+, pytest-",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.28s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P35_defines_class_alias_only": {
+   "old": "(isinstance(node, ast.alias) and (node.asname or node.name) == name)",
+   "new": "(isinstance(node, ast.alias) and node.asname == name)",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.03s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P36_defines_class_counts_loads_as_rebinds": {
+   "old": "(isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.Store))",
+   "new": "(isinstance(node, ast.Name) and node.id == name)",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 6.65s",
+   "receipt_exit": 1,
+   "receipt": "3d66883994013874d7eaf9dcb1f15b0a2b849eeb2d834c1b7c8bd704b9804a83/INCOMPLETE",
+   "receipt_changed": true
+  },
+  "P37_output_name_prefix_match": {
+   "old": "if not _OUTPUT_NAME.fullmatch(name):",
+   "new": "if not _OUTPUT_NAME.match(name):",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 7.07s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P38_main_exit_always_complete": {
+   "old": "return EXIT_COMPLETE if complete else EXIT_INCOMPLETE",
+   "new": "return EXIT_COMPLETE",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.29s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P39_main_status_always_complete": {
+   "old": "\"status\": \"COMPLETE\" if complete else \"INCOMPLETE\",",
+   "new": "\"status\": \"COMPLETE\",",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.03s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P40_main_receipt_body_unsorted": {
+   "old": "body = (json.dumps(receipt, indent=2, sort_keys=True) + \"\\n\").encode()",
+   "new": "body = (json.dumps(receipt, indent=2) + \"\\n\").encode()",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 8.47s",
+   "receipt_exit": 0,
+   "receipt": "659bf5171cedaf1783b788c2f29aedae22280391a991f013254c7bf3f17f09ed/COMPLETE",
+   "receipt_changed": true
+  },
+  "P41_main_write_skipped": {
+   "old": "        with target.open(\"xb\") as handle:\n            handle.write(body)\n",
+   "new": "        pass\n",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 7.89s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  },
+  "P42_main_catches_only_value_error": {
+   "old": "    except (OSError, ValueError):\n        _emit",
+   "new": "    except ValueError:\n        _emit",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 5.87s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  }
+ }
+}

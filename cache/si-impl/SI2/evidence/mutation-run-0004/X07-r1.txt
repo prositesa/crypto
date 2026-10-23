@@ -1,0 +1,154 @@
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+__ test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-NEW] ___
+
+row_id = 'BN-UM-LISTEN-KEY-NEW'
+
+    @pytest.mark.parametrize(
+        "row_id",
+        [
+            "BN-UM-LISTEN-KEY-NEW",
+            "BN-UM-LISTEN-KEY-KEEP",
+            "BN-CM-LISTEN-KEY-NEW",
+            "BN-CM-LISTEN-KEY-KEEP",
+        ],
+    )
+    def test_listen_key_rows_are_sbox_own_user_stream_only(row_id: str) -> None:
+>       _refused(Reason.WRONG_MINTER, Venue.BINANCE, segment_of(row_id), row_id, {})
+
+tests\safebox\test_request_builders.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_MINTER: 'WRONG_MINTER'>
+venue = <Venue.BINANCE: 'BINANCE'>, segment = 'USD_M'
+row_id = 'BN-UM-LISTEN-KEY-NEW', params = {}, options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+__ test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-KEEP] __
+
+row_id = 'BN-UM-LISTEN-KEY-KEEP'
+
+    @pytest.mark.parametrize(
+        "row_id",
+        [
+            "BN-UM-LISTEN-KEY-NEW",
+            "BN-UM-LISTEN-KEY-KEEP",
+            "BN-CM-LISTEN-KEY-NEW",
+            "BN-CM-LISTEN-KEY-KEEP",
+        ],
+    )
+    def test_listen_key_rows_are_sbox_own_user_stream_only(row_id: str) -> None:
+>       _refused(Reason.WRONG_MINTER, Venue.BINANCE, segment_of(row_id), row_id, {})
+
+tests\safebox\test_request_builders.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_MINTER: 'WRONG_MINTER'>
+venue = <Venue.BINANCE: 'BINANCE'>, segment = 'USD_M'
+row_id = 'BN-UM-LISTEN-KEY-KEEP', params = {}, options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+__ test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-NEW] ___
+
+row_id = 'BN-CM-LISTEN-KEY-NEW'
+
+    @pytest.mark.parametrize(
+        "row_id",
+        [
+            "BN-UM-LISTEN-KEY-NEW",
+            "BN-UM-LISTEN-KEY-KEEP",
+            "BN-CM-LISTEN-KEY-NEW",
+            "BN-CM-LISTEN-KEY-KEEP",
+        ],
+    )
+    def test_listen_key_rows_are_sbox_own_user_stream_only(row_id: str) -> None:
+>       _refused(Reason.WRONG_MINTER, Venue.BINANCE, segment_of(row_id), row_id, {})
+
+tests\safebox\test_request_builders.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_MINTER: 'WRONG_MINTER'>
+venue = <Venue.BINANCE: 'BINANCE'>, segment = 'COIN_M'
+row_id = 'BN-CM-LISTEN-KEY-NEW', params = {}, options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+__ test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-KEEP] __
+
+row_id = 'BN-CM-LISTEN-KEY-KEEP'
+
+    @pytest.mark.parametrize(
+        "row_id",
+        [
+            "BN-UM-LISTEN-KEY-NEW",
+            "BN-UM-LISTEN-KEY-KEEP",
+            "BN-CM-LISTEN-KEY-NEW",
+            "BN-CM-LISTEN-KEY-KEEP",
+        ],
+    )
+    def test_listen_key_rows_are_sbox_own_user_stream_only(row_id: str) -> None:
+>       _refused(Reason.WRONG_MINTER, Venue.BINANCE, segment_of(row_id), row_id, {})
+
+tests\safebox\test_request_builders.py:364: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.WRONG_MINTER: 'WRONG_MINTER'>
+venue = <Venue.BINANCE: 'BINANCE'>, segment = 'COIN_M'
+row_id = 'BN-CM-LISTEN-KEY-KEEP', params = {}, options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-NEW]
+FAILED tests\safebox\test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-UM-LISTEN-KEY-KEEP]
+FAILED tests\safebox\test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-NEW]
+FAILED tests\safebox\test_request_builders.py::test_listen_key_rows_are_sbox_own_user_stream_only[BN-CM-LISTEN-KEY-KEEP]
+4 failed in 2.12s
+
+--- stderr ---

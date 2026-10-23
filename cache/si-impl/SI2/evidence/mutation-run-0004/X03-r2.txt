@@ -1,0 +1,44 @@
+.FF                                                                      [100%]
+================================== FAILURES ===================================
+________________ test_a_duplicate_parameter_is_refused[pairs1] ________________
+
+pairs = [('symbol', 'BTCUSDT'), ('SYMBOL', 'BTCUSDT')]
+
+    @pytest.mark.parametrize(
+        "pairs",
+        [
+            [("symbol", "BTCUSDT"), ("symbol", "ETHUSDT")],
+            [("symbol", "BTCUSDT"), ("SYMBOL", "BTCUSDT")],
+            [("symbol", "BTCUSDT"), ("Symbol", "ETHUSDT")],
+        ],
+    )
+    def test_a_duplicate_parameter_is_refused(pairs: list[tuple[str, str]]) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:1205: Failed
+________________ test_a_duplicate_parameter_is_refused[pairs2] ________________
+
+pairs = [('symbol', 'BTCUSDT'), ('Symbol', 'ETHUSDT')]
+
+    @pytest.mark.parametrize(
+        "pairs",
+        [
+            [("symbol", "BTCUSDT"), ("symbol", "ETHUSDT")],
+            [("symbol", "BTCUSDT"), ("SYMBOL", "BTCUSDT")],
+            [("symbol", "BTCUSDT"), ("Symbol", "ETHUSDT")],
+        ],
+    )
+    def test_a_duplicate_parameter_is_refused(pairs: list[tuple[str, str]]) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:1205: Failed
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs1]
+FAILED tests\safebox\test_request_builders.py::test_a_duplicate_parameter_is_refused[pairs2]
+2 failed, 1 passed in 1.98s
+
+--- stderr ---

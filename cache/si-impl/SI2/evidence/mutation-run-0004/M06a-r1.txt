@@ -1,0 +1,36 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________ test_bybit_the_schema_itself_is_category_linear_only[spot] __________
+
+category = 'spot'
+
+    @pytest.mark.parametrize("category", ["spot", "option", "inverse", "LINEAR"])
+    def test_bybit_the_schema_itself_is_category_linear_only(category: str) -> None:
+        schema = table(Venue.BYBIT).rows["BY-ORDER-CREATE"].params
+        assert schema is not None
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:415: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'BY-O...'], ...}, ...] == [{'id': 'BY-O...'], ...}, ...]
+E             
+E             At index 0 diff: {'id': 'BY-ORDER-CREATE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['BYBIT_LINEAR'], 'path': '/v5/order/create', 'families': ['CRYPTO_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'category': {'type': 'enum', 'values': ['linear', 'spot'], 'required': True}, 'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}USDT$', 'required': True}, 'side': {'type': 'enum', 'values': ['Buy', 'Sell'], 'required': True}, 'orderType': {'ty...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\safebox\frozen\test_allowlist_pins_bybit.py:46: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_bybit_the_schema_itself_is_category_linear_only[spot]
+FAILED tests\safebox\frozen\test_allowlist_pins_bybit.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 1.66s
+
+--- stderr ---

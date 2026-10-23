@@ -1,0 +1,67 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_______________ test_binance_leverage_is_one_to_fifty[51-False] _______________
+
+leverage = '51', admitted = False
+
+    @pytest.mark.parametrize(
+        ("leverage", "admitted"),
+        [
+            ("0", False),
+            ("1", True),
+            ("50", True),
+            ("51", False),
+            ("125", False),
+            ("10.5", False),
+            ("-1", False),
+            ("010", False),
+        ],
+    )
+    def test_binance_leverage_is_one_to_fifty(leverage: str, admitted: bool) -> None:
+        params = {"symbol": "BTCUSDT", "leverage": leverage}
+        if admitted:
+            build(Venue.BINANCE, "USD_M", "BN-UM-LEVERAGE", params)
+        else:
+>           _refused(Reason.PARAM_VALUE, Venue.BINANCE, "USD_M", "BN-UM-LEVERAGE", params)
+
+tests\safebox\test_request_builders.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_VALUE: 'PARAM_VALUE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-LEVERAGE'
+params = {'symbol': 'BTCUSDT', 'leverage': '51'}, options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'BN-U...'], ...}, ...] == [{'id': 'BN-U...'], ...}, ...]
+E             
+E             At index 5 diff: {'id': 'BN-UM-LEVERAGE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['USD_M'], 'path': '/fapi/v1/leverage', 'families': ['CRYPTO_PERPETUAL', 'QUARTERLY_DELIVERY', 'TRADIFI_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}(?:_[0-9]{6})?$', 'required': True}, 'leverage': {'type': 'int', 'min': 1, 'max': 51, 'required': True}}, 'headers': {}, 'rules': [], 'protect_forms': []} !=...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\safebox\frozen\test_allowlist_pins_binance.py:46: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_binance_leverage_is_one_to_fifty[51-False]
+FAILED tests\safebox\frozen\test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 1.57s
+
+--- stderr ---

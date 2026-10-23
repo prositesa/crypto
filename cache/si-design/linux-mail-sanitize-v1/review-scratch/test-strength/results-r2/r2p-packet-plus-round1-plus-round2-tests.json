@@ -1,0 +1,36 @@
+{
+ "pins": {
+  "src/trader_safebox/approve/fingerprints.py": "c7a1176a75c9e6d210ce19cea23d413793bbd671196c27526e31c1150df120bd",
+  "src/trader_safebox/mail/sanitize.py": "f0dbac101ceb8c942f63cf2633d64c31b470e647197ce6e7fe0a604d0d4011ad",
+  "src/trader_safebox/mail/templates.py": "0cdc41b543519edded9704c5a1ab916ea2913d6cbb19ee5a752ec2863496f140"
+ },
+ "results": [
+  {
+   "id": "P01-fingerprints-imports-socket",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 135 passed in 3.17s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts2_purity.py::test_the_mail_and_approval_primitives_stay_pure[approve/fingerprints.py]"
+   ]
+  },
+  {
+   "id": "P02-sanitize-imports-time",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 133 passed in 2.58s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts2_purity.py::test_the_mail_and_approval_primitives_stay_pure[mail/sanitize.py]"
+   ]
+  },
+  {
+   "id": "P03-templates-reads-the-clock",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 134 passed in 3.39s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts2_purity.py::test_the_mail_and_approval_primitives_stay_pure[mail/templates.py]"
+   ]
+  }
+ ]
+}

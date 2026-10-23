@@ -1,0 +1,31 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+___________ test_the_bybit_body_is_canonical_json_with_typed_values ___________
+
+    def test_the_bybit_body_is_canonical_json_with_typed_values() -> None:
+        params = _sample(Venue.BYBIT, "BY-ORDER-CREATE", reduceOnly="false")
+        request = build(Venue.BYBIT, "BYBIT_LINEAR", "BY-ORDER-CREATE", params)
+        body = json.loads(request.body)
+        assert body["positionIdx"] == 0
+>       assert body["reduceOnly"] is False
+E       AssertionError: assert 'false' is False
+
+tests\safebox\test_request_builders.py:157: AssertionError
+________ test_a_json_body_never_holds_white_space_or_a_non_ascii_byte _________
+
+    def test_a_json_body_never_holds_white_space_or_a_non_ascii_byte() -> None:
+        types = {"a": JsonType.BOOL, "b": JsonType.STRING, "c": JsonType.NUMBER}
+        body = canonical_json({"c": "7", "b": "xé", "a": "true"}, types, BodyShape.DEFAULT)
+>       assert body == rb'{"a":true,"b":"x\u00e9","c":7}'
+E       assert b'{"a":"true"...u00e9","c":7}' == b'{"a":true,"...u00e9","c":7}'
+E         
+E         At index 5 diff: b'"' != b't'
+E         Use -v to get more diff
+
+tests\safebox\test_request_builders.py:190: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_the_bybit_body_is_canonical_json_with_typed_values
+FAILED tests\safebox\test_request_builders.py::test_a_json_body_never_holds_white_space_or_a_non_ascii_byte
+2 failed in 2.21s
+
+--- stderr ---

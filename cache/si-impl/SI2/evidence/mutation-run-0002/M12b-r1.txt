@@ -1,0 +1,48 @@
+F..F.                                                                    [100%]
+================================== FAILURES ===================================
+____________ test_the_margin_balance_path_is_refused_even_as_a_get ____________
+
+    def test_the_margin_balance_path_is_refused_even_as_a_get() -> None:
+>       _read_refused(
+            Reason.DENIED, Venue.OKX, "OKX_SWAP", "/api/v5/account/position/margin-balance", {}
+        )
+
+tests\safebox\test_request_builders.py:942: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.DENIED: 'DENIED'>, venue = <Venue.OKX: 'OKX'>
+segment = 'OKX_SWAP', target = '/api/v5/account/position/margin-balance'
+params = {}
+
+    def _read_refused(
+        reason: Reason, venue: Venue, segment: str, target: str, params: Mapping[str, str]
+    ) -> None:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:69: Failed
+_______ test_the_permanent_refused_by_name_entries_are_in_the_data[OKX] _______
+
+venue = <Venue.OKX: 'OKX'>
+
+    @pytest.mark.parametrize("venue", list(Venue))
+    def test_the_permanent_refused_by_name_entries_are_in_the_data(venue: Venue) -> None:
+        entries = {
+            (item["match"], item["value"], tuple(sorted(item["methods"])))
+            for item in _document(venue)["deny"]
+        }
+        for token in COMMON_TOKENS:
+            assert ("token", token, ALL) in entries, token
+        for match, value, methods in PERMANENT[venue]:
+>           assert (match, value, tuple(sorted(methods))) in entries, (match, value)
+E           AssertionError: ('path', '/api/v5/account/position/margin-balance')
+E           assert ('path', '/api/v5/account/position/margin-balance', ('*',)) in {('param', 'ordType', ('DELETE', 'PATCH', 'POST', 'PUT')), ('param', 'posSide', ('DELETE', 'PATCH', 'POST', 'PUT')), (...('*',)), ('path', '/api/v5/account/set-account-level', ('*',)), ('path', '/api/v5/account/set-auto-loan', ('*',)), ...}
+
+tests\safebox\frozen\test_deny_pins.py:264: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_the_margin_balance_path_is_refused_even_as_a_get
+FAILED tests\safebox\frozen\test_deny_pins.py::test_the_permanent_refused_by_name_entries_are_in_the_data[OKX]
+2 failed, 3 passed in 3.27s
+
+--- stderr ---

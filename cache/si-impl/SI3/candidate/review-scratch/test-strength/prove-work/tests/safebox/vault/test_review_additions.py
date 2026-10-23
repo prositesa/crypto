@@ -5,16 +5,22 @@ its mutant. Portable (no Linux-only syscalls)."""
 from typing import Any
 
 import pytest
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from trader_safebox.vault import composition, entry_payload
+from trader_safebox.vault import composition, entry_payload, index_codec
 from trader_safebox.vault import envelope as m
 from trader_safebox.vault.errors import InvalidNameError, VaultUnavailableError
 from trader_safebox.vault.scrub import Masker
 from trader_safebox.vault.secret import Secret
 from trader_safebox.vault.secret_scan import looks_like_secret
-from trader_safebox.vault.subkeys import derive
+from trader_safebox.vault.subkeys import Subkeys, derive
 from trader_safebox.vault.vault import validate_prefix
-from trader_safebox.vault.vaultkey import VaultKey
+from trader_safebox.vault.vaultkey import (
+    KEY_PREFIX,
+    KeyMalformedReason,
+    VaultKey,
+    VaultKeyMalformedError,
+)
 
 PUBLIC_MASTER = bytes(range(32))
 
@@ -52,7 +58,7 @@ def test_bytes_repr_of_an_undecodable_value_is_masked() -> None:
 
 
 def test_str_repr_with_a_unicode_escape_is_masked() -> None:
-    value = "abcdefgh​"
+    value = "abcdefgh\u200b"
     masker = Masker()
     masker.add(value)
     assert masker.mask(f"value={value!r}") == "value='***'"
@@ -87,8 +93,13 @@ def test_validate_prefix_returns_the_prefix(prefix: str) -> None:
 @pytest.mark.parametrize("value", [2**64, 2**65 - 1, 3**64 - 1])
 def test_out_of_range_u64_refuses_before_the_nonce_source(field: str, value: int) -> None:
     spy = Spy()
-    args: dict[str, Any] = {"subkeys": derive(VaultKey(PUBLIC_MASTER)), "payload": b"",
-                            "generation": 7, "now_ns": 9, "nonce_source": spy}
+    args: dict[str, Any] = {
+        "subkeys": derive(VaultKey(PUBLIC_MASTER)),
+        "payload": b"",
+        "generation": 7,
+        "now_ns": 9,
+        "nonce_source": spy,
+    }
     args[field] = value
     with pytest.raises(VaultUnavailableError, match="vault payload seal refused"):
         m.seal_payload(**args)
@@ -99,8 +110,15 @@ def test_out_of_range_u64_refuses_before_the_nonce_source(field: str, value: int
 def test_seal_entry_record_shape_refusal_precedes_name_refusal() -> None:
     spy = Spy()
     with pytest.raises(VaultUnavailableError) as caught:
-        composition.seal_entry_record(object(), "trader", "BAD NAME", Secret(b"abcdefgh"), spy,  # type: ignore[arg-type]
-                                      created_utc_ns=0, updated_utc_ns=0)
+        composition.seal_entry_record(
+            object(),  # type: ignore[arg-type]
+            "trader",
+            "BAD NAME",
+            Secret(b"abcdefgh"),
+            spy,
+            created_utc_ns=0,
+            updated_utc_ns=0,
+        )
     assert type(caught.value) is VaultUnavailableError
     assert spy.calls == []
 
@@ -108,8 +126,14 @@ def test_seal_entry_record_shape_refusal_precedes_name_refusal() -> None:
 def test_seal_index_file_shape_refusal_precedes_namespace_refusal() -> None:
     spy = Spy()
     with pytest.raises(VaultUnavailableError) as caught:
-        composition.seal_index_file(object(), object(), -1, 0, spy,  # type: ignore[arg-type]
-                                    expected_namespace="BAD NS!")
+        composition.seal_index_file(
+            object(),  # type: ignore[arg-type]
+            object(),  # type: ignore[arg-type]
+            -1,
+            0,
+            spy,
+            expected_namespace="BAD NS!",
+        )
     assert type(caught.value) is VaultUnavailableError
     assert spy.calls == []
 
@@ -129,25 +153,17 @@ def test_open_entry_record_namespace_refusal_precedes_record_capture() -> None:
 
 # --- index_codec: the private dataclasses refuse direct invalid construction ------------------
 def test_entry_record_refuses_direct_invalid_construction() -> None:
-    from trader_safebox.vault import index_codec
-
     with pytest.raises(VaultUnavailableError, match="vault index operation refused"):
         index_codec._EntryRecord("BAD NAME", 0, 0, bytes(12), bytes(17))
 
 
 def test_vault_index_refuses_direct_invalid_construction() -> None:
-    from trader_safebox.vault import index_codec
-
     with pytest.raises(VaultUnavailableError, match="vault index operation refused"):
         index_codec._VaultIndex("BAD NS!", ())
 
 
 # --- subkeys: the holder's own shape refusal and copy refusal ----------------------------------
 def test_subkeys_refuses_an_invalid_shape() -> None:
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-
-    from trader_safebox.vault.subkeys import Subkeys
-
     one, two = AESGCM(bytes(32)), AESGCM(bytes(range(32)))
     for args in ((b"short", one, two), (bytes(16), one, one), (bytes(16), one, object())):
         with pytest.raises(TypeError, match=r"^invalid Subkeys shape$"):
@@ -162,10 +178,8 @@ def test_subkeys_reduce_refuses_directly() -> None:
 
 # --- vaultkey: reason taxonomy, buffer release on refusal, exact equality, copy refusal --------
 def test_second_dot_in_the_check_segment_is_charset_not_check() -> None:
-    from trader_safebox.vault.vaultkey import KEY_PREFIX, KeyMalformedReason, VaultKeyMalformedError
-
     text = VaultKey(PUBLIC_MASTER).render_text()
-    encoded, check = text[len(KEY_PREFIX):].split(".")
+    encoded, check = text[len(KEY_PREFIX) :].split(".")
     bad = KEY_PREFIX + encoded + "." + check[:2] + "." + check[3:]
     assert len(bad) == len(text)
     with pytest.raises(VaultKeyMalformedError) as caught:
@@ -174,8 +188,6 @@ def test_second_dot_in_the_check_segment_is_charset_not_check() -> None:
 
 
 def test_length_refusal_releases_the_callers_buffer() -> None:
-    from trader_safebox.vault.vaultkey import VaultKeyMalformedError
-
     source = bytearray(31)
     with pytest.raises(VaultKeyMalformedError) as caught:
         VaultKey(source)

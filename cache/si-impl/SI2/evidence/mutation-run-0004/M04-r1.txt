@@ -1,0 +1,52 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_____________ test_binance_margin_type_is_isolated_only[CROSSED] ______________
+
+margin = 'CROSSED'
+
+    @pytest.mark.parametrize("margin", ["CROSSED", "isolated", "CROSS"])
+    def test_binance_margin_type_is_isolated_only(margin: str) -> None:
+        params = {"symbol": "BTCUSDT", "marginType": margin}
+>       _refused(Reason.PARAM_VALUE, Venue.BINANCE, "USD_M", "BN-UM-MARGIN-TYPE", params)
+
+tests\safebox\test_request_builders.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+reason = <Reason.PARAM_VALUE: 'PARAM_VALUE'>, venue = <Venue.BINANCE: 'BINANCE'>
+segment = 'USD_M', row_id = 'BN-UM-MARGIN-TYPE'
+params = {'symbol': 'BTCUSDT', 'marginType': 'CROSSED'}, options = {}
+
+    def _refused(
+        reason: Reason,
+        venue: Venue,
+        segment: str,
+        row_id: str,
+        params: Mapping[str, str],
+        **options: Any,
+    ) -> AllowlistRefusedError:
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:60: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'BN-U...'], ...}, ...] == [{'id': 'BN-U...'], ...}, ...]
+E             
+E             At index 6 diff: {'id': 'BN-UM-MARGIN-TYPE', 'kind': 'WRITE', 'method': 'POST', 'segments': ['USD_M'], 'path': '/fapi/v1/marginType', 'families': ['CRYPTO_PERPETUAL', 'QUARTERLY_DELIVERY', 'TRADIFI_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 1, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}(?:_[0-9]{6})?$', 'required': True}, 'marginType': {'type': 'enum', 'values': ['ISOLATED', 'CROSSED'], 'required': True}}, 'headers': {}, 'rules': [], '...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\safebox\frozen\test_allowlist_pins_binance.py:46: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_binance_margin_type_is_isolated_only[CROSSED]
+FAILED tests\safebox\frozen\test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 1.19s
+
+--- stderr ---

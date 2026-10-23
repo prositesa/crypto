@@ -1,0 +1,78 @@
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+____________ test_every_kraken_write_is_refused_until_kr15[KR-W1] _____________
+
+row_id = 'KR-W1'
+
+    @pytest.mark.parametrize("row_id", ["KR-W1", "KR-W2", "KR-W3", "KR-W4", "KR-W5"])
+    def test_every_kraken_write_is_refused_until_kr15(row_id: str) -> None:
+>       assert not table(Venue.KRAKEN).rows[row_id].enabled
+E       AssertionError: assert not True
+E        +  where True = Row(id='KR-W1', kind=<Kind.WRITE: 'WRITE'>, method='POST', segments=('KRAKEN_PF',), path='/derivatives/api/v3/sendorde...hy='4.5 VALID_STOP Kraken / 6.D: sendorder stp, reduceOnly, triggerSignal mark, no limitPrice or limitPriceOffset*'),)).enabled
+
+tests\safebox\test_request_builders.py:689: AssertionError
+____________ test_every_kraken_write_is_refused_until_kr15[KR-W2] _____________
+
+row_id = 'KR-W2'
+
+    @pytest.mark.parametrize("row_id", ["KR-W1", "KR-W2", "KR-W3", "KR-W4", "KR-W5"])
+    def test_every_kraken_write_is_refused_until_kr15(row_id: str) -> None:
+>       assert not table(Venue.KRAKEN).rows[row_id].enabled
+E       AssertionError: assert not True
+E        +  where True = Row(id='KR-W2', kind=<Kind.WRITE: 'WRITE'>, method='POST', segments=('KRAKEN_PF',), path='/derivatives/api/v3/editorde... limitPrice on a trailing_stop is refused'))), headers=ParamSchema(specs=mappingproxy({}), rules=()), protect_forms=()).enabled
+
+tests\safebox\test_request_builders.py:689: AssertionError
+____________ test_every_kraken_write_is_refused_until_kr15[KR-W3] _____________
+
+row_id = 'KR-W3'
+
+    @pytest.mark.parametrize("row_id", ["KR-W1", "KR-W2", "KR-W3", "KR-W4", "KR-W5"])
+    def test_every_kraken_write_is_refused_until_kr15(row_id: str) -> None:
+>       assert not table(Venue.KRAKEN).rows[row_id].enabled
+E       AssertionError: assert not True
+E        +  where True = Row(id='KR-W3', kind=<Kind.WRITE: 'WRITE'>, method='POST', segments=('KRAKEN_PF',), path='/derivatives/api/v3/cancelor...rn=None),), why='6.D: cliOrdId or orderId'))), headers=ParamSchema(specs=mappingproxy({}), rules=()), protect_forms=()).enabled
+
+tests\safebox\test_request_builders.py:689: AssertionError
+____________ test_every_kraken_write_is_refused_until_kr15[KR-W4] _____________
+
+row_id = 'KR-W4'
+
+    @pytest.mark.parametrize("row_id", ["KR-W1", "KR-W2", "KR-W3", "KR-W4", "KR-W5"])
+    def test_every_kraken_write_is_refused_until_kr15(row_id: str) -> None:
+>       assert not table(Venue.KRAKEN).rows[row_id].enabled
+E       AssertionError: assert not True
+E        +  where True = Row(id='KR-W4', kind=<Kind.WRITE: 'WRITE'>, method='PUT', segments=('KRAKEN_PF',), path='/derivatives/api/v3/leveragep...ype=<JsonType.STRING: 'string'>)}), rules=()), headers=ParamSchema(specs=mappingproxy({}), rules=()), protect_forms=()).enabled
+
+tests\safebox\test_request_builders.py:689: AssertionError
+____________ test_every_kraken_write_is_refused_until_kr15[KR-W5] _____________
+
+row_id = 'KR-W5'
+
+    @pytest.mark.parametrize("row_id", ["KR-W1", "KR-W2", "KR-W3", "KR-W4", "KR-W5"])
+    def test_every_kraken_write_is_refused_until_kr15(row_id: str) -> None:
+>       assert not table(Venue.KRAKEN).rows[row_id].enabled
+E       AssertionError: assert not True
+E        +  where True = Row(id='KR-W5', kind=<Kind.WRITE: 'WRITE'>, method='PUT', segments=('KRAKEN_PF',), path='/derivatives/api/v3/pnlprefer...ype=<JsonType.STRING: 'string'>)}), rules=()), headers=ParamSchema(specs=mappingproxy({}), rules=()), protect_forms=()).enabled
+
+tests\safebox\test_request_builders.py:689: AssertionError
+____________ test_every_kraken_write_row_stays_disabled_until_kr15 ____________
+
+    def test_every_kraken_write_row_stays_disabled_until_kr15() -> None:
+        """6.D: the Kraken rows are present with enabled = false until KR15 builds and pins them."""
+        for row in _document()["rows"]:
+            if row["kind"] == "WRITE":
+>               assert row["enabled"] is False, row["id"]
+E               AssertionError: KR-W1
+E               assert True is False
+
+tests\safebox\frozen\test_allowlist_pins_kraken.py:62: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W1]
+FAILED tests\safebox\test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W2]
+FAILED tests\safebox\test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W3]
+FAILED tests\safebox\test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W4]
+FAILED tests\safebox\test_request_builders.py::test_every_kraken_write_is_refused_until_kr15[KR-W5]
+FAILED tests\safebox\frozen\test_allowlist_pins_kraken.py::test_every_kraken_write_row_stays_disabled_until_kr15
+6 failed in 2.64s
+
+--- stderr ---

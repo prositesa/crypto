@@ -1,0 +1,30 @@
+{
+ "matcher_sha256": "bcbd669e0dce8a3e20888184378eb6f7fb5852a3b11402920858d9e6a981ba83",
+ "restored_sha256": "bcbd669e0dce8a3e20888184378eb6f7fb5852a3b11402920858d9e6a981ba83",
+ "mutants": 1,
+ "survivors": [
+  "P02_final_frame_ignores_test_path"
+ ],
+ "results": {
+  "_baseline": {
+   "unit": [
+    0,
+    "112 passed in 5.40s"
+   ],
+   "receipt": [
+    0,
+    "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE"
+   ]
+  },
+  "P02_final_frame_ignores_test_path": {
+   "old": "if not frames or lines[frames[-1]] != f\"{contract.test_path}:{contract.line}: in {frame_name}\":",
+   "new": "if not frames or not lines[frames[-1]].endswith(f\":{contract.line}: in {frame_name}\"):",
+   "unit_exit": 0,
+   "unit_killed": false,
+   "unit_tail": "112 passed in 7.03s",
+   "receipt_exit": 0,
+   "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a/COMPLETE",
+   "receipt_changed": false
+  }
+ }
+}

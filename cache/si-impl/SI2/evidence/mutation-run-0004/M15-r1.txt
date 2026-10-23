@@ -1,0 +1,26 @@
+
+=================================== ERRORS ====================================
+__________________ ERROR collecting test_request_builders.py __________________
+tests\safebox\test_request_builders.py:902: in <module>
+    @pytest.mark.parametrize(("venue", "row_id"), _write_rows())
+                                                  ^^^^^^^^^^^^^
+tests\safebox\test_request_builders.py:897: in _write_rows
+    for row in table(venue).rows.values()
+               ^^^^^^^^^^^^
+src\trader_safebox\venues\__init__.py:79: in table
+    return AllowList.from_document(venue, document, _encoder(venue, document))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\trader_safebox\venues\common.py:869: in from_document
+    return cls(
+<string>:14: in __init__
+    ???
+src\trader_safebox\venues\common.py:901: in __post_init__
+    raise AllowlistDataError(f"read prefix {prefix.prefix} is refused by name")
+E   trader_safebox.venues.common.AllowlistDataError: read prefix /api/auth/v1/ is refused by name
+=========================== short test summary info ===========================
+ERROR tests\safebox\test_request_builders.py - trader_safebox.venues.common.A...
+1 error in 1.59s
+
+--- stderr ---
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\.cache\claude-85437152\si2\mut\tree\tests\safebox\test_request_builders.py::test_kraken_read_allowed_qr2_11
+

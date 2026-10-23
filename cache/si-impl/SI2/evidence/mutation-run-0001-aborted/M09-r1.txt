@@ -1,0 +1,33 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+__________ test_binance_the_schema_itself_refuses_position_side_long __________
+
+    def test_binance_the_schema_itself_refuses_position_side_long() -> None:
+        schema = table(Venue.BINANCE).rows["BN-UM-ORDER-NEW"].params
+        assert schema is not None
+>       with pytest.raises(AllowlistRefusedError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AllowlistRefusedError
+
+tests\safebox\test_request_builders.py:270: Failed
+__________ test_the_bound_file_has_the_pinned_rows_schemas_and_lists __________
+
+    def test_the_bound_file_has_the_pinned_rows_schemas_and_lists() -> None:
+        document = _meaning(_document())
+        assert set(document) == set(PINNED)
+        for key, pinned in PINNED.items():
+>           assert document[key] == pinned, key
+E           AssertionError: rows
+E           assert [{'id': 'BN-U...'], ...}, ...] == [{'id': 'BN-U...'], ...}, ...]
+E             
+E             At index 0 diff: {'id': 'BN-UM-ORDER-NEW', 'kind': 'WRITE', 'method': 'POST', 'segments': ['USD_M'], 'path': '/fapi/v1/order', 'families': ['CRYPTO_PERPETUAL', 'QUARTERLY_DELIVERY', 'TRADIFI_PERPETUAL'], 'slot': 'MAIN', 'licensed': True, 'enabled': True, 'minter': 'ANY', 'pool': 'IP', 'weight': 0, 'weight_without_symbol': None, 'body': 'DEFAULT', 'params': {'symbol': {'type': 'pattern', 'pattern': '^[A-Z0-9]{2,30}(?:_[0-9]{6})?$', 'required': True}, 'side': {'type': 'enum', 'values': ['BUY', 'SELL'], 'required': True}, 'positionSide': {'type': 'enum', 'values': ['BOTH',...
+E             
+E             ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\safebox\frozen\test_allowlist_pins_binance.py:46: AssertionError
+=========================== short test summary info ===========================
+FAILED tests\safebox\test_request_builders.py::test_binance_the_schema_itself_refuses_position_side_long
+FAILED tests\safebox\frozen\test_allowlist_pins_binance.py::test_the_bound_file_has_the_pinned_rows_schemas_and_lists
+2 failed in 2.06s
+
+--- stderr ---

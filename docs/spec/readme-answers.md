@@ -691,6 +691,7 @@ recommended defaults; he may change any). The main ones:
   2026-10-23; A applies unless he chooses B.
 Every other question takes the default written in PLAN section 14.
 
+<<<<<<< HEAD
 
 
 ## 2026-10-23 — R11 batch 3 defaults D13-D18 (standing rule "take the recommended defaults")
@@ -716,3 +717,12 @@ Taken by Claude 85437152 (R11 batch 3, wf_bfb265a1-009); the user may change any
   counted and journaled) until his own act on the safe-box page (P4:1571 reading: an audit failure
   is an ENGINE_FAULT, a HUMAN-only stop). The alternative (retry at the next run, no latch) is his
   to choose.
+=======
+## 2026-10-23 — Q-FV-29 answered: A (everything built before GO LIVE)
+
+After the options were explained (A: every product of the four exchanges is built, OFF, before
+GO LIVE, which keeps his rule "everything is programmed before launch, afterwards only improvements";
+ESTIMATE +1 to 3 weeks to GO LIVE. B: futures first, the rest after), the user answered «أ».
+So GO LIVE waits until every FV product is built (switched OFF); it does not wait for the drills
+of OFF products or for options history. Futures stay the only product the bot trades by default.
+>>>>>>> origin/main

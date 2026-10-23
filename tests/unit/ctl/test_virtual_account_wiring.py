@@ -248,8 +248,10 @@ def test_native_scope_rejects_unsupported_book_before_configuration_or_io(
 
 def test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations() -> None:
     parameters = inspect.signature(native.build_virtual_account_runtime).parameters
-    assert set(parameters) == {"bootstrap", "rows", "transport", "clock", "budgets", "book"}
-    assert all(parameter.default is inspect.Parameter.empty for parameter in parameters.values())
+    required = {"bootstrap", "rows", "transport", "clock", "budgets", "book"}
+    assert set(parameters) == required | {"static_positions"}
+    assert all(parameters[name].default is inspect.Parameter.empty for name in required)
+    assert parameters["static_positions"].default == ()
     assert all(
         parameter.kind is inspect.Parameter.KEYWORD_ONLY for parameter in parameters.values()
     )

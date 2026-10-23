@@ -15,9 +15,9 @@ from trader.adapters.base.transport import (
     HttpSession,
     HttpTransport,
     RequestRefusedError,
-    RequestSigner,
     Secret,
     SessionTransport,
+    _native_request_signer_type,
 )
 from trader.adapters.binance.adapter import (
     BinanceAdapter,
@@ -519,6 +519,7 @@ class BinanceClockBundle:
     def new_signed_read_client(self, *, credentials: ReadCredentials) -> ReadClient:
         """Make a distinct read client; no I/O, key lookup, reveal or raw mutation."""
         self._require_ready()
+        signer_type = _native_request_signer_type()
         if type(credentials) is not ReadCredentials:
             raise TypeError("explicit ReadCredentials are required")
         try:
@@ -527,7 +528,7 @@ class BinanceClockBundle:
             raise ValueError("credential fields must be complete") from exc
         if type(api_key) is not Secret or not callable(getattr(signing_key, "sign", None)):
             raise TypeError("opaque signing key and Secret API key are required")
-        signer = RequestSigner(signing_key, api_key, self._reader, self._settings.recv_window_ms)
+        signer = signer_type(signing_key, api_key, self._reader, self._settings.recv_window_ms)
         return ReadClient(
             settings=self._settings,
             transport=self._transport,

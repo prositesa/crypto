@@ -8,7 +8,10 @@ Owner document: AI_PROVIDERS.md (providers, M§3-M§5, M§80) and GLOSSARY.md 2.
 Filled in: Phase 1 (``ProviderId``, GL 2.5, first in ``trader.config.vocab``); the early brain
     (brain plan task B0, 2026-10-15) moved ``ProviderId`` here, because the brain's own L0 modules
     need it (single-definition rule, GL 4.1), and added five provider ids, the provider families,
-    the brain roles, the vendor plans and the terms register.
+    the brain roles, the vendor plans and the terms register. The user's decision of 2026-10-23
+    (spec/readme-answers.md) removed one of those five completely, with its family, its plan, its
+    register row and its uid; every other value and uid is unchanged. The same decision approved
+    Kimi with its account risk accepted (its register row says so).
 
 ``trader.config.vocab.ProviderId`` IS this class (a re-export), so a configuration key and a brain
 record name a provider with the same member. Existing values are never renamed: a value is the
@@ -42,12 +45,11 @@ class ProviderId(StrEnum):
     OPENAI_API = "openai_api"
     GEMINI_API = "gemini_api"
     # Added 2026-10-15 (readme rows "All providers, connected from the portal" and "AI tool
-    # downloads approved"): the official CLIs of xAI, GitHub, Moonshot, Mistral and DeepSeek.
+    # downloads approved"): the official CLIs of xAI, GitHub, Moonshot and Mistral.
     GROK_CLI = "grok_cli"
     COPILOT_CLI = "copilot_cli"
     KIMI_CLI = "kimi_cli"
     VIBE_CLI = "vibe_cli"
-    DSH_CLI = "dsh_cli"
 
 
 class ProviderFamily(StrEnum):
@@ -64,7 +66,6 @@ class ProviderFamily(StrEnum):
     COPILOT = "copilot"
     KIMI = "kimi"
     MISTRAL = "mistral"
-    DEEPSEEK = "deepseek"
     LOCAL = "local"
 
 
@@ -115,7 +116,6 @@ class VendorPlan(StrEnum):
     KIMI_PLUS = "KIMI_PLUS"
     MISTRAL_FREE = "MISTRAL_FREE"
     MISTRAL_PRO = "MISTRAL_PRO"
-    DEEPSEEK_PREPAID = "DEEPSEEK_PREPAID"
     LOCAL = "LOCAL"
     API_KEY = "API_KEY"
 
@@ -148,7 +148,6 @@ FAMILY_OF: Final[Mapping[ProviderId, ProviderFamily]] = MappingProxyType(
         ProviderId.COPILOT_CLI: ProviderFamily.COPILOT,
         ProviderId.KIMI_CLI: ProviderFamily.KIMI,
         ProviderId.VIBE_CLI: ProviderFamily.MISTRAL,
-        ProviderId.DSH_CLI: ProviderFamily.DEEPSEEK,
     }
 )
 
@@ -159,9 +158,10 @@ API_KEY_PROVIDERS: Final[frozenset[ProviderId]] = frozenset(
 )
 
 # One Linux account per provider in the trader-brain container (brain plan C23: ai-claude 1101,
-# ai-agy 1102, ai-codex 1103, ai-grok 1104, ai-copilot 1105, ai-kimi 1106, ai-vibe 1107, ai-dsh
-# 1108, ai-local 1109; all nologin). The kernel attests the uid of a runner (SO_PEERCRED), so the
-# uid is how core knows which provider is speaking (brain plan C2).
+# ai-agy 1102, ai-codex 1103, ai-grok 1104, ai-copilot 1105, ai-kimi 1106, ai-vibe 1107, ai-local
+# 1109; all nologin). The kernel attests the uid of a runner (SO_PEERCRED), so the uid is how core
+# knows which provider is speaking (brain plan C2). The account removed by the user's decision of
+# 2026-10-23 leaves its uid unused; no other uid moves.
 UID_OF: Final[Mapping[ProviderId, int]] = MappingProxyType(
     {
         ProviderId.CLAUDE_CLI: 1101,
@@ -171,7 +171,6 @@ UID_OF: Final[Mapping[ProviderId, int]] = MappingProxyType(
         ProviderId.COPILOT_CLI: 1105,
         ProviderId.KIMI_CLI: 1106,
         ProviderId.VIBE_CLI: 1107,
-        ProviderId.DSH_CLI: 1108,
         ProviderId.OLLAMA: 1109,
     }
 )
@@ -207,7 +206,6 @@ PLANS_OF: Final[Mapping[ProviderId, tuple[VendorPlan, ...]]] = MappingProxyType(
         ProviderId.KIMI_CLI: (VendorPlan.KIMI_PLUS,),
         ProviderId.OLLAMA: (VendorPlan.LOCAL,),
         ProviderId.VIBE_CLI: (VendorPlan.MISTRAL_FREE, VendorPlan.MISTRAL_PRO),
-        ProviderId.DSH_CLI: (VendorPlan.DEEPSEEK_PREPAID,),
         ProviderId.ANTHROPIC_API: (VendorPlan.API_KEY,),
         ProviderId.OPENAI_API: (VendorPlan.API_KEY,),
         ProviderId.GEMINI_API: (VendorPlan.API_KEY,),
@@ -244,8 +242,9 @@ class NoRouteProvider:
     checked_utc: date
 
 
-# Bumped with every change of a row below (brain plan Q13: versioned with each release).
-TERMS_REGISTER_VERSION: Final = 1
+# Bumped with every change of a row below (brain plan Q13: versioned with each release). Version 2
+# (the user's decision of 2026-10-23): one provider's row removed, Kimi's reason carries his approval.
+TERMS_REGISTER_VERSION: Final = 2
 # The portal warns when a row was checked more than this many days ago (brain plan Q13).
 TERMS_MAX_AGE_DAYS: Final = 30
 
@@ -288,9 +287,17 @@ _COPILOT_REASON: Final = (
 _COPILOT_FREE_REASON: Final = (
     _COPILOT_REASON + "; Free picks its model automatically, so it is never FINAL"
 )
+# The user approved Kimi on 2026-10-23 knowing its guidelines exclude unattended automation on a
+# personal subscription (readme-answers, brain plan amendment of 2026-10-23). The chip still states
+# the vendor's terms (it is never a gate); the reason carries his approval, and the enable switch
+# waits only for the adapter of task B14 (trader.config.keys).
+_KIMI_APPROVAL: Final = "approved by the user 2026-10-23, account risk accepted"
 _KIMI_REASON: Final = (
-    "Community Guidelines: no non-interactive automation; ToS s.2(c) bans scripts and s.2(h) "
-    "financial decisions without human review"
+    _KIMI_APPROVAL + "; Community Guidelines: no non-interactive automation; ToS s.2(c) bans "
+    "scripts and s.2(h) financial decisions without human review"
+)
+_KIMI_SOURCE: Final = (
+    _MATRIX + "Moonshot Kimi; approval: spec/readme-answers.md, 2026-10-23 Kimi approved"
 )
 _LOCAL_REASON: Final = (
     "open model under Apache-2.0, nothing leaves the router; roles FORECASTER (weight at most "
@@ -300,10 +307,6 @@ _OPT_IN_NOTE: Final = "on the user's opt-in (brain plan B15)"
 _MISTRAL_REASON: Final = (
     "user decision pending (B15): its sign-in stores a vendor-generated Mistral API key; terms "
     "UNCLEAR, leaning ALLOWED"
-)
-_DEEPSEEK_REASON: Final = (
-    "user decision pending (B15): prepaid balance, PRC storage, alpha tool, SSH-tunnel sign-in; "
-    "terms ALLOWED with caveats (s.8.1 disclaimer)"
 )
 _API_SOURCE: Final = "spec/readme-answers.md row 'No API keys for AI' (2026-10-15); GL 2.5"
 _API_REASON: Final = "needs an official API key, and the user refuses API keys for AI"
@@ -356,8 +359,9 @@ def _plain(
     return TermsRecord(provider, plan, status, reason, source, _CHECKED, recheck_note=recheck_note)
 
 
-# Brain plan section 4, in its order (waves 1.1, 1.2, 2.1, 2.2, 2.3, 3.1, 3.2, C1, C2), then the
-# three reserved API-key adapters. One row per (provider, plan) of ``PLANS_OF``.
+# Brain plan section 4, in its order (waves 1.1, 1.2, 2.1, 2.2, 2.3, 3.1, 3.2, C1; row C2 was
+# removed by the user's decision of 2026-10-23), then the three reserved API-key adapters. One row
+# per (provider, plan) of ``PLANS_OF``.
 TERMS_REGISTER: Final[tuple[TermsRecord, ...]] = (
     _claude(VendorPlan.CLAUDE_TEAM, TermsStatus.ALLOWED, _TEAM_REASON),
     _claude(VendorPlan.CLAUDE_ENTERPRISE, TermsStatus.ALLOWED, _TEAM_REASON),
@@ -422,7 +426,7 @@ TERMS_REGISTER: Final[tuple[TermsRecord, ...]] = (
         VendorPlan.KIMI_PLUS,
         TermsStatus.NOT_ALLOWED,
         _KIMI_REASON,
-        _MATRIX + "Moonshot Kimi",
+        _KIMI_SOURCE,
     ),
     _plain(
         ProviderId.OLLAMA,
@@ -445,14 +449,6 @@ TERMS_REGISTER: Final[tuple[TermsRecord, ...]] = (
         TermsStatus.UNAVAILABLE,
         _MISTRAL_REASON,
         _MATRIX + "Mistral",
-        _OPT_IN_NOTE,
-    ),
-    _plain(
-        ProviderId.DSH_CLI,
-        VendorPlan.DEEPSEEK_PREPAID,
-        TermsStatus.UNAVAILABLE,
-        _DEEPSEEK_REASON,
-        _MATRIX + "DeepSeek",
         _OPT_IN_NOTE,
     ),
     _plain(

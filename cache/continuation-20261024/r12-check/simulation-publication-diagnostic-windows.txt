@@ -1,0 +1,24 @@
+RISK_PUBLICATION STALE expected_current False
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\r12-check\simulation_failure_diagnostic.py", line 46, in <module>
+    result = asyncio.run(Traced(wiring.resources, wiring.inputs).check(_check_request(CheckArguments(intent_file=str(path), mode=RiskBook.SIMULATION, wait_s=10))))
+  File "C:\Python314\Lib\asyncio\runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\src\trader\admin\ctl\risk_wiring.py", line 460, in check
+    await _bootstrap_market(request, resources, runtime, hub, inputs)
+  File "C:\Users\NSDAA\CRYPTO\src\trader\admin\ctl\risk_wiring.py", line 398, in _bootstrap_market
+    inputs.moment(read.taken_mono_ns),
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\src\trader\admin\ctl\risk_wiring.py", line 204, in moment
+    return max(0, self.now() - max(0, self.clock.monotonic_ns() - mono_ns))
+                  ~~~~~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\src\trader\admin\ctl\risk_wiring.py", line 200, in now
+    raise ValueError("the native decision clock is unavailable")
+ValueError: the native decision clock is unavailable

@@ -634,7 +634,7 @@ def _derive_all(case: FamilyCase, method: RiskMethod) -> DerivedInputs:
 
 @dataclass(frozen=True)
 class _Epoch:
-    """One shared financial epoch (the cash rule binds every hold to one account read)."""
+    """One account read: one financial epoch (a later read re-derives every retained cash hold)."""
 
     case: FamilyCase
     intents: tuple[TradeIntent, ...]

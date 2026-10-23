@@ -694,3 +694,20 @@ So Claude takes both lanes now and runs them in parallel; from now on Claude and
 balance the work between themselves without asking him for hand-overs (rule in AGENTS.md section
 3: claims on the HANDOFF board, a claim idle for 6 hours may be taken over, never the same files
 at the same time). Codex learns this from AGENTS.md, this row and the shared memory.
+
+## 2026-10-23 — DeepSeek removed completely; Kimi approved and completed
+
+المستخدم: «احذف الديب سيك كامل من النظام ... كيمي كمله انا موافق على اضافته».
+- DeepSeek is REMOVED from the product: no provider, no enable switch, no router install, no plan
+  task. This supersedes the rows "DeepSeek and Grok", "Subscription logins for Grok and DeepSeek",
+  "No API keys for AI" (its DeepSeek part), "All providers, connected from the portal" (its
+  DeepSeek item), "AI tool downloads approved" (deferred DeepSeek) and "DeepSeek free-account-only
+  opt-in". Its router deploy entries were taken out of .cache/sync-router/manifest.json; files
+  already copied to the router (/home/trader/ai-setup/*deepseek*/*dsh*) are deleted at the next
+  router visit. Historical evidence stays in .cache/ai-tools/dsh-account-router-20261021 (not
+  product). The defensive deny-list of API-key environment names (brain_specs.py) keeps
+  DEEPSEEK_API_KEY: it blocks a key, it adds nothing.
+- Kimi (Kimi Code, account sign-in, no API key) is APPROVED by the user knowing that Kimi's
+  guidelines exclude unattended automation on a personal subscription (account risk accepted by
+  him). Its terms gate no longer blocks it; it is built completely in its brain phase (B14) and
+  then enabled by his switch like every provider.

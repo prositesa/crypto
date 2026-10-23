@@ -1,10 +1,12 @@
-"""The PING schedule and the per-connection budgets of the Bybit and OKX dialects (MV5).
+"""The PING schedule and the per-connection budgets of the venue dialects (MV5; Kraken KR4).
 
 Numbers come from the plan and the venue documents, written as literals (the stream seam's bound
 tests use literals on purpose so that a changed constant does not move its test with it): Bybit
 pings every 20 s and keeps the args of one connection (the JSON list of its topics) at 18,000 of
 the 21,000 characters it allows; OKX pings after 25 s of silence (the server cuts at 30 s) and
-allows 480 subscribe, unsubscribe and login requests per connection and hour.
+allows 480 subscribe, unsubscribe and login requests per connection and hour. Kraken (KR4) pings
+at the WebSocket protocol level every 30 s by default (it closes a connection that sent no ping for
+60 s) and allows 100 requests per connection and second and 100 connections.
 """
 
 import json
@@ -32,6 +34,7 @@ from trader_domain.stream_seam import (
 BINANCE = ControlDialect.BINANCE
 BYBIT = ControlDialect.BYBIT
 OKX = ControlDialect.OKX
+KRAKEN = ControlDialect.KRAKEN
 START_UTC_NS = 1_792_105_641_915 * NS_PER_MS
 CONNECTED = 50 * NS_PER_S
 
@@ -47,6 +50,17 @@ def test_the_venue_numbers_are_the_documented_ones() -> None:
     assert (seam.MIN_PING_INTERVAL_MS, seam.MAX_PING_INTERVAL_MS) == (1_000, 60_000)
     assert seam.BYBIT_ARGS_CHARS_CEILING < seam.BYBIT_MAX_ARGS_CHARS_PER_CONNECTION
     assert seam.OKX_IDLE_PING_MS < seam.OKX_SERVER_IDLE_CUT_MS
+    assert seam.KRAKEN_MAX_REQUESTS_PER_SECOND == 100
+    assert seam.KRAKEN_MAX_CONNECTIONS == 100
+    assert seam.KRAKEN_SERVER_PING_LIMIT_MS == 60_000
+    assert seam.KRAKEN_PING_INTERVAL_MS == 30_000
+    # mutation K4-2: no Kraken ping interval, default or configured, may reach the venue's 60 s;
+    # a configured one keeps a margin of 10 s (review of KR4)
+    assert seam.KRAKEN_PING_MARGIN_MS == 10_000
+    assert seam.MAX_KRAKEN_PING_INTERVAL_MS == 50_000
+    assert seam.KRAKEN_PING_INTERVAL_MS <= seam.MAX_KRAKEN_PING_INTERVAL_MS
+    assert seam.MAX_KRAKEN_PING_INTERVAL_MS < seam.KRAKEN_SERVER_PING_LIMIT_MS
+    assert seam.MAX_PING_INTERVAL_MS <= seam.KRAKEN_SERVER_PING_LIMIT_MS
 
 
 # --- the ping rule ------------------------------------------------------------------------------
@@ -57,6 +71,7 @@ def test_each_dialect_has_its_ping_rule() -> None:
         BINANCE: PingRule(PingTrigger.NONE, None),
         BYBIT: PingRule(PingTrigger.EVERY, 20_000),
         OKX: PingRule(PingTrigger.IDLE, 25_000),
+        KRAKEN: PingRule(PingTrigger.PROTOCOL, 30_000),
     }
     assert set(PING_RULES) == set(ControlDialect)
 
@@ -70,6 +85,9 @@ def test_each_dialect_has_its_ping_rule() -> None:
         (PingTrigger.IDLE, 60_001),
         (PingTrigger.IDLE, True),
         (PingTrigger.IDLE, 25_000.0),
+        (PingTrigger.PROTOCOL, None),
+        (PingTrigger.PROTOCOL, 60_001),  # mutation K4-2: above the 60 s of Kraken
+        (PingTrigger.PROTOCOL, 999),
         ("EVERY", 20_000),
     ],
 )
@@ -179,6 +197,7 @@ def test_each_budgeted_dialect_has_its_own_rule_and_binance_has_none() -> None:
     assert dict(SUBSCRIBE_BUDGET_RULES) == {
         BYBIT: BudgetRule(BudgetKind.ARGS_CHARS, 18_000),
         OKX: BudgetRule(BudgetKind.REQUESTS_PER_HOUR, 480),
+        KRAKEN: BudgetRule(BudgetKind.REQUESTS_PER_SECOND, 100),
     }
     assert BINANCE not in SUBSCRIBE_BUDGET_RULES
     for dialect, rule in SUBSCRIBE_BUDGET_RULES.items():
@@ -297,9 +316,9 @@ def test_a_refused_okx_request_does_not_extend_the_window() -> None:
 # --- refusals -----------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("dialect", [BINANCE, "BYBIT", "OKX", None])
+@pytest.mark.parametrize("dialect", [BINANCE, "BYBIT", "OKX", "KRAKEN", None])
 def test_there_is_no_budget_for_binance_or_for_a_text(dialect: Any) -> None:
-    with pytest.raises(ValueError, match="BYBIT and OKX"):
+    with pytest.raises(ValueError, match="BYBIT, OKX, KRAKEN dialects only"):
         SubscribeBudget(dialect, ManualClock(START_UTC_NS))
 
 

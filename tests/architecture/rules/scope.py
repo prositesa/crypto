@@ -24,10 +24,14 @@ Phase 3 (AR-P-03, market data from PUBLIC streams and REST, read only, approved 
 the same mechanism: ``PHASE_3_PACKAGES`` names the two packages that may now hold code and
 ``PHASE_3_GRANTS`` starts empty; each later task of the phase appends the exact finding that it
 owns (the one module that imports ``websockets``, the production stream hosts of the composition
-root). The rule SCOPE-STREAM below is new and has no grant at all: nothing in Phase 3 may name a
+root). The rule SCOPE-STREAM below has no Phase 3 grant: nothing in Phase 3 may name a
 listenKey, a user-data stream, a private stream path, an order method of the WebSocket API or an
 HTTP write verb. A standing test in tests/architecture/test_tripwires.py refuses any NEW grant of
 SCOPE-TRADE, SCOPE-CRED, SCOPE-PROC, SCOPE-LATER or SCOPE-STREAM.
+
+The Kraken build's pinned, identity-checked SCOPE-STREAM exceptions live only in scope_kr.py
+(KR AMENDMENT 2026-10-23; KR4 redaction-only field names). The raw stream tripwire honours only
+that exact table; ordinary grants cannot hide a private-stream finding.
 
 Phase 4 (AR-P-04, the risk engine: decision logic only, taken on 2026-10-15) uses it once more:
 ``PHASE_4_PACKAGES`` opens ``trader.risk`` and ``PHASE_4_GRANTS`` starts empty; the only rows it

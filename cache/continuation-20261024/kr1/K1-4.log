@@ -1,0 +1,26 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary _
+
+    def test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary() -> None:
+        clock = ManualClock(0)
+        held, since = BasisState.OK, None
+    
+        def read(price: str | None, advance_s: int = 0) -> BasisState:
+            nonlocal held, since
+            clock.advance_ns(advance_s * 1_000_000_000)
+            now = clock.now_utc_ns() // 1_000_000
+            observed = None if price is None else quote(price, now)
+            result = basis_state(observed, now, LIMITS, held, since)
+            held, since = result.held, result.since_ms
+            return result.state
+    
+>       assert read("0.99") is BasisState.TWO_LEG_BLOCKED
+E       AssertionError: assert <BasisState.OK: 'OK'> is <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>
+E        +  where <BasisState.OK: 'OK'> = <function test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary.<locals>.read at 0x000001AEF6C06DA0>('0.99')
+E        +  and   <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'> = BasisState.TWO_LEG_BLOCKED
+
+tests\unit\risk\test_settlement.py:130: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary
+1 failed in 0.52s

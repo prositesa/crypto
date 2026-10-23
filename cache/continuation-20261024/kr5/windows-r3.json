@@ -1,0 +1,32 @@
+{
+  "exit": 0,
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-c",
+    "import pathlib,sys; import trader_domain.ws_book as b; assert pathlib.Path(b.__file__).is_relative_to(pathlib.Path.cwd()), b.__file__; print('TEST_SOURCE', b.__file__,flush=True); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr5\\windows-r3-temp",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr5\\windows-r3.xml",
+    "tests/unit/domain/test_kraken_ws_book_replay.py::test_trimmed_capture_cannot_reconstruct_a_whole_book_and_refuses_an_unseen_delete"
+  ],
+  "before": {
+    "src/trader_domain/ws_book.py": "315eabd920106815553f30679275ed9c8c201631c4dd4b7ef4c44d54964de0c6",
+    "tests/unit/domain/test_kraken_ws_book.py": "39eb5728dc570c62124d655ae721b52030011b157e401032e38309916d052593",
+    "tests/unit/domain/test_kraken_ws_book_properties.py": "acc7e9a26681d4d00568d8c80c13f8af715246986f45f1e03376f41118ccadc4",
+    "tests/unit/domain/test_kraken_ws_book_replay.py": "d2693e1176edb3ff7b706f915dd6a8b9a2a6417d7fbfed6c963bc096ee7df500",
+    "tests/unit/domain/data/ws_book/kraken/sol_sample.json": "fbd53d332bf621ed84eafd9ac3f1da9e3b93a979c0dc334edb0a02d22db7a7d9",
+    "tests/unit/domain/data/ws_book/README.md": "c6adef32522543fdb9e32f2f265baff8a36089f5b5f15cdce8f9c52fb9812ba7"
+  },
+  "after": {
+    "src/trader_domain/ws_book.py": "315eabd920106815553f30679275ed9c8c201631c4dd4b7ef4c44d54964de0c6",
+    "tests/unit/domain/test_kraken_ws_book.py": "39eb5728dc570c62124d655ae721b52030011b157e401032e38309916d052593",
+    "tests/unit/domain/test_kraken_ws_book_properties.py": "acc7e9a26681d4d00568d8c80c13f8af715246986f45f1e03376f41118ccadc4",
+    "tests/unit/domain/test_kraken_ws_book_replay.py": "d2693e1176edb3ff7b706f915dd6a8b9a2a6417d7fbfed6c963bc096ee7df500",
+    "tests/unit/domain/data/ws_book/kraken/sol_sample.json": "fbd53d332bf621ed84eafd9ac3f1da9e3b93a979c0dc334edb0a02d22db7a7d9",
+    "tests/unit/domain/data/ws_book/README.md": "c6adef32522543fdb9e32f2f265baff8a36089f5b5f15cdce8f9c52fb9812ba7"
+  },
+  "unchanged": true
+}

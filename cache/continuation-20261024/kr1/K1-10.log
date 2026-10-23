@@ -1,0 +1,82 @@
+.FF..                                                                    [100%]
+================================== FAILURES ===================================
+_ test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[True-pnl1-True] _
+
+unified = True, pnl = ('PF_XBTUSD',), refused = True
+
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "refused"),
+        [
+            (False, ("PF_XBTUSD",), False),
+            (True, ("PF_XBTUSD",), True),
+            (None, ("PF_XBTUSD",), True),
+            (False, (), True),
+            (False, None, True),
+        ],
+    )
+    def test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes(
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        refused: bool,
+    ) -> None:
+        _, _, limits, state, _, policy = entry_case()
+        intent = make_intent(venue=KR, symbol=KEY.symbol)
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=("USD",),
+            unified_wallet=unified,
+            general_permission="FULL_ACCESS",
+            pnl_usd_symbols=pnl,
+        )
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        inputs = make_inputs(accounts=(account,), instruments=())
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+>       assert (RiskCode.ACCOUNT_MODE_UNSUPPORTED in report.codes) == refused
+E       AssertionError: assert (<RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> in (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUID... <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>)) == True
+E        +  where <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> = RiskCode.ACCOUNT_MODE_UNSUPPORTED
+E        +  and   (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUID... <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>) = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,...=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes
+
+tests\unit\risk\test_kraken_rows.py:120: AssertionError
+_ test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[None-pnl2-True] _
+
+unified = None, pnl = ('PF_XBTUSD',), refused = True
+
+    @pytest.mark.parametrize(
+        ("unified", "pnl", "refused"),
+        [
+            (False, ("PF_XBTUSD",), False),
+            (True, ("PF_XBTUSD",), True),
+            (None, ("PF_XBTUSD",), True),
+            (False, (), True),
+            (False, None, True),
+        ],
+    )
+    def test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes(
+        unified: bool | None,
+        pnl: tuple[str, ...] | None,
+        refused: bool,
+    ) -> None:
+        _, _, limits, state, _, policy = entry_case()
+        intent = make_intent(venue=KR, symbol=KEY.symbol)
+        modes = AccountModes.of_collateral_wallet(
+            collateral_assets=("USD",),
+            unified_wallet=unified,
+            general_permission="FULL_ACCESS",
+            pnl_usd_symbols=pnl,
+        )
+        account = make_account(
+            venue_id=VenueId.KRAKEN, pools=(make_pool(venue=KR, asset="USD"),), modes=modes
+        )
+        inputs = make_inputs(accounts=(account,), instruments=())
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+>       assert (RiskCode.ACCOUNT_MODE_UNSUPPORTED in report.codes) == refused
+E       AssertionError: assert (<RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> in (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUID... <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>)) == True
+E        +  where <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> = RiskCode.ACCOUNT_MODE_UNSUPPORTED
+E        +  and   (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUID... <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>) = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,...=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes
+
+tests\unit\risk\test_kraken_rows.py:120: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[True-pnl1-True]
+FAILED tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes[None-pnl2-True]
+2 failed, 3 passed in 1.15s

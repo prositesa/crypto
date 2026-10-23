@@ -12,12 +12,11 @@ def observe(frame, event, result):
         values = frame.f_locals
         print('GUARD_CURRENT', result, 'age', values['now_utc_ns']-values['facts'].as_of_ns,
               'max', values['max_age_ns'])
-sys.setprofile(observe)
 
 path = Path('.cache/continuation-20261024/r12-check/intent-native-probe.json')
 path.write_text(scenario_intent().model_dump_json(), encoding='utf-8')
 wiring = ScenarioRiskWiring()
-code, stdout, stderr = run_risk_check(wiring, ['check', '--intent', str(path), '--wait-s', '1', '--equity', '10000'])
+code, stdout, stderr = run_risk_check(wiring, ['check', '--intent', str(path), '--wait-s', '10', '--equity', '10000'])
 sys.setprofile(None)
 print(stdout)
 print(stderr)

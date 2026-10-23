@@ -1,0 +1,136 @@
+........................................................................ [ 61%]
+..........F.FF.F.............................                            [100%]
+================================== FAILURES ===================================
+_ test_every_captured_data_frame_retains_rows_and_native_units[ws_books_btc.json-OkxBookFrame] _
+
+name = 'ws_books_btc.json', kind = <class 'trader_domain.ws_book.OkxBookFrame'>
+
+    @pytest.mark.parametrize(
+        ("name", "kind"),
+        [
+            ("ws_tickers_btc.json", OkxTicker),
+            ("ws_funding_rate_btc.json", OkxFunding),
+            ("ws_mark_price_btc.json", OkxMarkPrice),
+            ("ws_trades_btc.json", OkxTradeDetail),
+            ("ws_liquidation_orders_swap.json", OkxLiquidation),
+            ("ws_candle1m_btc_business.json", OkxCandle),
+            ("ws_books_btc.json", OkxBookFrame),
+            ("ws_books5_btc.json", OkxBookFrame),
+            ("ws_bbo_tbt_btc.json", OkxBookFrame),
+        ],
+    )
+    def test_every_captured_data_frame_retains_rows_and_native_units(
+        name: str, kind: type[object]
+    ) -> None:
+>       events = [_event(row["msg"]) for row in capture(name)["frames"] if row.get("dir") != "out"]
+                  ^^^^^^^^^^^^^^^^^^
+
+tests\unit\adapters\okx\test_streams.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = {'arg': {'channel': 'books', 'instId': 'BTC-USDT-SWAP'}, 'action': 'snapshot', 'data': [{'asks': [['82249', '937.63', ...1'], ['82248.2', '0.01', '0', '1'], ['82248.1', '170.02', '0', '4'], ...], 'ts': '1792105735501', 'checksum': 0, ...}]}
+route = None
+
+    def _event(message: object, route: StreamRoute | None = None) -> OkxDataEvent:
+        value = decode_frame(json.dumps(message), route=route)
+>       assert isinstance(value, OkxDataEvent), value
+E       AssertionError: MalformedFrame(stream=None, reason='invalid_public_frame', sample='{"arg": {"channel": "books", "instId": "BTC-USDT-SWAP"}, "action": "snapshot"...')
+E       assert False
+E        +  where False = isinstance(MalformedFrame(stream=None, reason='invalid_public_frame', sample='{"arg": {"channel": "books", "instId": "BTC-USDT-SWAP"}, "action": "snapshot"...'), OkxDataEvent)
+
+tests\unit\adapters\okx\test_streams.py:25: AssertionError
+_ test_every_captured_data_frame_retains_rows_and_native_units[ws_bbo_tbt_btc.json-OkxBookFrame] _
+
+name = 'ws_bbo_tbt_btc.json'
+kind = <class 'trader_domain.ws_book.OkxBookFrame'>
+
+    @pytest.mark.parametrize(
+        ("name", "kind"),
+        [
+            ("ws_tickers_btc.json", OkxTicker),
+            ("ws_funding_rate_btc.json", OkxFunding),
+            ("ws_mark_price_btc.json", OkxMarkPrice),
+            ("ws_trades_btc.json", OkxTradeDetail),
+            ("ws_liquidation_orders_swap.json", OkxLiquidation),
+            ("ws_candle1m_btc_business.json", OkxCandle),
+            ("ws_books_btc.json", OkxBookFrame),
+            ("ws_books5_btc.json", OkxBookFrame),
+            ("ws_bbo_tbt_btc.json", OkxBookFrame),
+        ],
+    )
+    def test_every_captured_data_frame_retains_rows_and_native_units(
+        name: str, kind: type[object]
+    ) -> None:
+>       events = [_event(row["msg"]) for row in capture(name)["frames"] if row.get("dir") != "out"]
+                  ^^^^^^^^^^^^^^^^^^
+
+tests\unit\adapters\okx\test_streams.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+message = {'arg': {'channel': 'bbo-tbt', 'instId': 'BTC-USDT-SWAP'}, 'data': [{'asks': [['82243.2', '20.64', '0', '7']], 'bids': [['82243.1', '2824.94', '0', '84']], 'ts': '1792105733401', 'seqId': 346454241601}]}
+route = None
+
+    def _event(message: object, route: StreamRoute | None = None) -> OkxDataEvent:
+        value = decode_frame(json.dumps(message), route=route)
+>       assert isinstance(value, OkxDataEvent), value
+E       AssertionError: MalformedFrame(stream=None, reason='invalid_public_frame', sample='{"arg": {"channel": "bbo-tbt", "instId": "BTC-USDT-SWAP"}, "data": [{"asks": ...')
+E       assert False
+E        +  where False = isinstance(MalformedFrame(stream=None, reason='invalid_public_frame', sample='{"arg": {"channel": "bbo-tbt", "instId": "BTC-USDT-SWAP"}, "data": [{"asks": ...'), OkxDataEvent)
+
+tests\unit\adapters\okx\test_streams.py:25: AssertionError
+_ test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion[ws_books_btc.json-books] _
+
+name = 'ws_books_btc.json', channel = <OkxBookChannel.BOOKS: 'books'>
+
+    @pytest.mark.parametrize(
+        ("name", "channel"),
+        [
+            ("ws_books_btc.json", OkxBookChannel.BOOKS),
+            ("ws_books5_btc.json", OkxBookChannel.BOOKS5),
+            ("ws_bbo_tbt_btc.json", OkxBookChannel.BBO_TBT),
+        ],
+    )
+    def test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion(
+        name: str, channel: OkxBookChannel
+    ) -> None:
+        sync = OkxBookSync("BTC-USDT-SWAP", channel)
+        for row in capture(name)["frames"]:
+            if row.get("dir") == "out":
+                continue
+            event = decode_frame(json.dumps(row["msg"]))
+>           assert isinstance(event, OkxDataEvent)
+E           assert False
+E            +  where False = isinstance(MalformedFrame(stream=None, reason='invalid_public_frame', sample='{"arg": {"channel": "books", "instId": "BTC-USDT-SWAP"}, "action": "snapshot"...'), OkxDataEvent)
+
+tests\unit\adapters\okx\test_streams.py:76: AssertionError
+_ test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion[ws_bbo_tbt_btc.json-bbo-tbt] _
+
+name = 'ws_bbo_tbt_btc.json', channel = <OkxBookChannel.BBO_TBT: 'bbo-tbt'>
+
+    @pytest.mark.parametrize(
+        ("name", "channel"),
+        [
+            ("ws_books_btc.json", OkxBookChannel.BOOKS),
+            ("ws_books5_btc.json", OkxBookChannel.BOOKS5),
+            ("ws_bbo_tbt_btc.json", OkxBookChannel.BBO_TBT),
+        ],
+    )
+    def test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion(
+        name: str, channel: OkxBookChannel
+    ) -> None:
+        sync = OkxBookSync("BTC-USDT-SWAP", channel)
+        for row in capture(name)["frames"]:
+            if row.get("dir") == "out":
+                continue
+            event = decode_frame(json.dumps(row["msg"]))
+>           assert isinstance(event, OkxDataEvent)
+E           assert False
+E            +  where False = isinstance(MalformedFrame(stream=None, reason='invalid_public_frame', sample='{"arg": {"channel": "bbo-tbt", "instId": "BTC-USDT-SWAP"}, "data": [{"asks": ...'), OkxDataEvent)
+
+tests\unit\adapters\okx\test_streams.py:76: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/okx/test_streams.py::test_every_captured_data_frame_retains_rows_and_native_units[ws_books_btc.json-OkxBookFrame]
+FAILED tests/unit/adapters/okx/test_streams.py::test_every_captured_data_frame_retains_rows_and_native_units[ws_bbo_tbt_btc.json-OkxBookFrame]
+FAILED tests/unit/adapters/okx/test_streams.py::test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion[ws_books_btc.json-books]
+FAILED tests/unit/adapters/okx/test_streams.py::test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion[ws_bbo_tbt_btc.json-bbo-tbt]
+4 failed, 113 passed in 1.17s

@@ -1,0 +1,48 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____ test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context _____
+
+    def test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context() -> None:
+        view = replace(
+            decode(CeilingView, wire.encode(samples.ceiling_view())),
+            f_v={VenueId.KRAKEN: Decimal("0.001000000001")},
+        )
+        values = {k.VENUE_KRAKEN_FEE_MAX_TAKER_BPS.name: Decimal("10.000000011")}
+        with localcontext() as context:
+            context.prec = 2
+            context.traps[Inexact] = True
+>           assert len(ceiling_issues(values, view, basis_ceiling=None)) == 1
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\config\test_kraken_keys.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+values = {'venue.kraken.fee_max_taker_bps': Decimal('10.000000011')}
+view = CeilingView(values=mappingproxy({<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: ...'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000)
+basis_ceiling = None
+
+    def ceiling_issues(
+        values: Mapping[str, object], view: CeilingView | None, *, basis_ceiling: Decimal | None
+    ) -> list[ConfigIssue]:
+        """The refusals of ``values`` against the safe box's ceilings (Kraken task KR1, module
+        docstring): the Kraken taker-fee cap above ``view.f_v[KRAKEN] x 10000`` (bps), and the basis
+        limit above ``basis_ceiling``. Each is one CONTRADICTION that names its key and carries its
+        NEEDS_YOU line and fix line, never a value. A rule whose key or ceiling is absent is not
+        judged (a view without a Kraken fee ceiling, no basis ceiling: the gap of the module
+        docstring).
+        """
+        issues: list[ConfigIssue] = []
+        fee_cap = _decimal(values.get(FEE_CAP_KEY))
+        ceiling = None if view is None else _decimal(view.f_v.get(VenueId.KRAKEN))
+        if (
+            fee_cap is not None
+            and ceiling is not None
+>           and fee_cap > ceiling * BPS_PER_UNIT
+                          ^^^^^^^^^^^^^^^^^^^^^^
+        ):
+E       decimal.Inexact: [<class 'decimal.Inexact'>]
+
+src\trader\config\consistency.py:165: Inexact
+=========================== short test summary info ===========================
+FAILED tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context
+1 failed in 0.70s

@@ -887,7 +887,7 @@ def test_phase_2_network_clients_are_granted_inside_the_transport_package_only()
 
 def test_phase_2_url_literals_are_granted_in_the_composition_root_only() -> None:
     urls = [grant for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-URL"]
-    assert {grant.path for grant in urls} == {"src/trader/admin/ctl/real_wiring.py"}
+    assert {grant.path for grant in urls} == {"src/trader/admin/ctl/public_settings.py"}
     assert {grant.detail for grant in urls} == {
         "literal 'https://fapi.binance.com'",
         "literal 'https://api.binance.com'",

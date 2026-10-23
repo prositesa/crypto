@@ -30,6 +30,10 @@ which the factory loads on demand):
   (import contract AR-D-06-WS). ``stream_policy`` holds the pure checks that run before any I/O.
 """
 
+from collections.abc import Callable, Mapping
+from importlib import import_module
+from typing import TYPE_CHECKING, Final, cast
+
 from trader.adapters.base.transport.factory import (
     TransportKind,
     create_stream_transport,
@@ -59,18 +63,72 @@ from trader.adapters.base.transport.ratelimit import (
 )
 from trader.adapters.base.transport.scrub import PatternScrubber, Scrubber
 from trader.adapters.base.transport.secret import Secret
-from trader.adapters.base.transport.signing import (
-    API_KEY_HEADER,
-    Base64SigningKey,
-    Ed25519SigningKey,
-    ExchangeTimeSource,
-    RawSigner,
-    RequestSigner,
-    SigningKey,
-    SigningRefusedError,
-)
 from trader.adapters.base.transport.stdlib_transport import StdlibHttpTransport
 from trader.adapters.base.transport.stream_model import StreamSettings
+
+if TYPE_CHECKING:
+    from trader.adapters.base.transport.signing import (
+        API_KEY_HEADER,
+        Base64SigningKey,
+        Ed25519SigningKey,
+        ExchangeTimeSource,
+        RawSigner,
+        RequestSigner,
+        SigningKey,
+        SigningRefusedError,
+    )
+
+_SIGNING_EXPORTS: Final = frozenset(
+    {
+        "API_KEY_HEADER",
+        "Base64SigningKey",
+        "Ed25519SigningKey",
+        "ExchangeTimeSource",
+        "RawSigner",
+        "RequestSigner",
+        "SigningKey",
+        "SigningRefusedError",
+    }
+)
+
+
+def _make_signing_resolvers() -> tuple[
+    Callable[[str], object],
+    Callable[[], "type[RequestSigner]"],
+    Callable[[], "type[SigningRefusedError]"],
+]:
+    """Hold the native capsule in a closure; package attribute swaps cannot replace its types."""
+    cached: Mapping[str, object] | None = None
+
+    def export(name: str) -> object:
+        nonlocal cached
+        if cached is None:
+            module = import_module("trader.adapters.base.transport.signing")
+            cached = module._native_signing_exports()  # noqa: SLF001 - fixed transport capsule
+        return cached[name]
+
+    def signer_type() -> "type[RequestSigner]":
+        return cast("type[RequestSigner]", export("RequestSigner"))
+
+    def refused_type() -> "type[SigningRefusedError]":
+        return cast("type[SigningRefusedError]", export("SigningRefusedError"))
+
+    return export, signer_type, refused_type
+
+
+_signing_export, _native_request_signer_type, _native_signing_refused_type = (
+    _make_signing_resolvers()
+)
+
+
+def __getattr__(name: str) -> object:
+    """Preserve the signing API while public transports load no credential implementation."""
+    if name not in _SIGNING_EXPORTS:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = _signing_export(name)
+    globals()[name] = value
+    return value
+
 
 __all__ = [
     "API_KEY_HEADER",

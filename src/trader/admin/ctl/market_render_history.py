@@ -23,8 +23,8 @@ from trader.admin.ctl.market_checks import (
     VerifyFacts,
 )
 from trader.admin.ctl.market_render import labelled, more_rows, names_text, utc_text, wrapped
+from trader.admin.ctl.output import LineSink
 from trader.admin.ctl.render import INDENT, MAX_ROWS, NOT_READ, TIME_FORMAT, finish, safe_text
-from trader.admin.vault.scrub import Emitter
 from trader.marketdata.history import HistoryProgress
 from trader_domain.candles import PAGE_LIMIT, Candle, kline_weight
 from trader_domain.clock import NS_PER_MS, NS_PER_S, utc_datetime_from_ns
@@ -253,7 +253,7 @@ def reading_lines(item: ScopePlan) -> list[str]:
 class ProgressPrinter:
     """Prints a line each time another tenth of the pages is read (called by the bootstrap)."""
 
-    def __init__(self, out: Emitter) -> None:
+    def __init__(self, out: LineSink) -> None:
         """Print to ``out``."""
         self._out = out
         self._step = -1

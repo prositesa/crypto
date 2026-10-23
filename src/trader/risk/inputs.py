@@ -1186,11 +1186,12 @@ class PolicyTerms:
 
 
 def _collected_book_terms(terms: PolicyTerms, stage_a: NativeStageA | None) -> BookTerms:
-    """The book terms of one entry collection (risk_book.py BookTerms): the configured ages
-    with the stress move of each coin and side, and the clusters of the correlation matrix at
-    the method's ``cluster_rho``, both from the Stage A graph this same collection retained.
-    L0 checks both against that graph (risk_evaluate.py ``_statistics_context``). Without
-    Stage A they stay the configured terms', and L0 answers STATS_UNAVAILABLE."""
+    """The book terms of one collection, an entry or a whole book (risk_book.py BookTerms): the
+    configured ages with the stress move of each coin and side, and the clusters of the
+    correlation matrix at the method's ``cluster_rho``, both from the Stage A graph this same
+    collection retained. On an entry L0 checks both against that graph (risk_evaluate.py
+    ``_statistics_context``); without Stage A they stay the configured terms', and L0 answers
+    STATS_UNAVAILABLE. A book collection without Stage A is refused (``collect_book``)."""
     if stage_a is None:
         return terms.book_terms
     derived = stage_a.derived
@@ -1336,7 +1337,10 @@ class RiskCollector:
         stage_a: Callable[[TradeIntent], NativeStageA] | None = None,
         outcomes: OutcomeReader | None = None,
         authorization: LiveAuthorizationSource | None = None,
+        book_stage_a: Callable[[RiskBook], NativeStageA] | None = None,
     ) -> None:
+        """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
+        ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses."""
         if type(repository) is not MemoryRiskRepository:
             raise TypeError("the collector reads one exact memory repository")
         if not all(
@@ -1351,6 +1355,7 @@ class RiskCollector:
             and _exact(offline_limits, RiskLimitSet)
             and _optional(guards, GuardSources)
             and _callable_or_none(stage_a)
+            and _callable_or_none(book_stage_a)
             and (outcomes is None or _serves(outcomes, OutcomeReader))
             and (authorization is None or _serves(authorization, LiveAuthorizationSource))
         ):
@@ -1368,6 +1373,7 @@ class RiskCollector:
         self._stage_a = stage_a
         self._outcomes = outcomes
         self._authorization = authorization
+        self._book_stage_a = book_stage_a
 
     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> "PreviewPacket":
         """The packet of ``intent`` at the engine's stamp ``expected`` (engine.py:56)."""
@@ -1453,18 +1459,32 @@ class RiskCollector:
     ) -> tuple[RiskInputs, BookTerms]:
         """The inputs of every instrument of ``book`` and the book terms (for Portfolio, C9).
 
-        The reads of an entry without a candidate, guard, limits or Stage A; the moment is one
-        read of the owned clock after them. No coin mapping is read (Stage A needs an intent),
-        so book metrics use the standalone R7 identity (risk_book.py:297).
+        The reads of an entry without a candidate, guard or limits, then the statistics of an
+        entry (G3): the stress move of each coin and side and the clusters at the method's
+        ``cluster_rho`` (``_collected_book_terms``), from the Stage A graph of the whole book
+        that ``book_stage_a`` retains after every other read. As on an entry, its own
+        owned-clock reading pins the moment and its coin mappings name each instrument's coin;
+        the configured terms give the ages only. No producer, an unavailable one or a graph of
+        another method is refused (CollectorUnavailable): the configured or an empty set of
+        statistics is never presented as the book's own.
         """
         if type(book) is not RiskBook or type(expected) is not AdmissionStamp:
             raise TypeError("collect_book needs an exact RiskBook and AdmissionStamp")
+        producer = self._book_stage_a
+        if producer is None:
+            raise CollectorUnavailable("no statistics source of the whole book")
         snapshot = self._snapshot(book, expected)
         reservations = reservation_views(snapshot.ledger).views
         accounts = self._accounts(book, {})
         read = await self._read(book, _book_keys(accounts, reservations, None))
-        now = self._pin()
-        return _inputs(book, now, accounts, reservations, read, ()), self._terms.book_terms
+        try:
+            stage_a = producer(book)
+        except NativeStageAUnavailable as exc:
+            raise CollectorUnavailable("the statistics of the book are unavailable") from exc
+        _require(type(stage_a) is NativeStageA, "Stage A answered another type")
+        _require(stage_a.method == self._terms.method, "the statistics are of another method")
+        inputs = _inputs(book, stage_a.now_utc_ns, accounts, reservations, read, stage_a.mappings)
+        return inputs, _collected_book_terms(self._terms, stage_a)
 
     def _snapshot(self, book: RiskBook, expected: AdmissionStamp) -> BookSnapshot:
         snapshot = self._repository.read(book)

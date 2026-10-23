@@ -150,8 +150,13 @@ commit. History stays in git; this file says only what is true now.
   RC-FT/EX-T outcome tables into .cache/p5-design/tables/). P10-P0-5 fixtures already exist
   (fx1/fx3/fx4). Lane rules: cache/docs only, no gate slot, no product-code files (those would
   need Kimi's own branch + PR), nothing Claude or Codex is touching; FV2/FV3 canonical
-  integration stays with Claude's worktree lane (flagged loose end, not taken). NEXT: write the
-  FV rows (HANDOFF + ROADMAP).
+  integration stays with Claude's worktree lane (flagged loose end, not taken).
+  PROGRESS ~17:20: LA-FV2 CLOSED - the FV rows are now in this HANDOFF (section "FV rows"
+  after the work board) and in .cache/ROADMAP.md section 0.1 (full detail); readme-answers
+  already names the FV program (line ~651). NEXT: P5-P1 (re-read the Binance UNVERIFIED
+  pages - COIN-M algo parameters, -4120 date, settlement prefix, delivery cancels,
+  countdownCancelAll scope, TradFi agreement error, listenKey per account or key - into
+  .cache/p5-design/verify/), then P5-P2 (tables).
 
 - 2026-10-23 ~04:10 local, Claude 85437152, POINTER: the current R11 state lives on the PR #4 branch
   claude/project-status-remaining-dd262f (docs/HANDOFF.md there, first entries). Batch 2 committed
@@ -5548,7 +5553,67 @@ also answers U-KR-4 and half of U-KR-1).
 | RC-KR1 rebuild (change list 1-10, PASTE-BACK block), venues.py daily reserve line, `restart-venues.sh`/`restart-recorder.sh` | laptop `win-naji` | DONE 2026-10-17. RC-KR1: 149 tests (Windows and Linux), 98 of 98 mutants killed, `--selftest` 22 of 22; auto-deployed to the router at about 22:37 (hash `6d089bc5...` matched). Then its fake test keys were split (`"SelfTest" + "..."`) because the sync's secret screen had kept `kraken_key_check.py` and `tests/fakes.py` out of `sync-state` since 2026-10-16 (now mirrored); that copy (same behaviour) is drift 1 until the background loop deploys it (an explicit `deploy --yes` from the agent session was refused by the permission check). The draft `.cache/kr-design/integration/kraken_key_check.py` is now a byte copy with its tests (149 OK). venues.py: daily reserve ERROR added, 153 tests, 82 of 82 mutants. `restart-venues.sh` (13 tests) and `restart-recorder.sh` (11 tests): find holders through `/proc/*/fd`, refuse on a wrong pid, SIGTERM only, roll back to `.sync-prev` on a failed start. Deploy proposal updated (two groups, `restart` on the last entry only, which differs from LA-KR6/7 "every entry": the plan text needs that change, see its notes); `tape_recorder.py` now opens its lock with "a" and writes the pid after the flock (recorder suite 199 OK on Windows, Linux, and Linux with START_SCRIPT_TEST) |
 | SAFE BOX hardening round 2 | laptop `win-naji` | DONE 2026-10-17: PC2-12 and PC2-14 verified (both real, major, with better fixes), reviser applied 30 confirmed + 20 minor (sub-parts rejected with reasons), 2 refuted; `.cache/si-design/PLAN.md` section 12 is the round-2 log; Kraken rows inserted as 6.D; open questions Q1, Q2, Q5, Q6, Q23-Q26 changed (Q25 must be decided before router visit 1). Inputs `.cache/si-design/harden2/reviser-input.json`, plan before revision `harden2/PLAN.before-round2-revise.md` |
 | automatic takeover from `.cache/agent-sdk/TAKEOVER-SPEC.md` | - | free; review before install |
-| FV wave-0 close-out + S0 no-gate scratch (LA-FV2 HANDOFF/ROADMAP rows, then P5-P1, P5-P2) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | ACTIVE (Kimi, joined 2026-10-23 ~16:50 local): cache/docs only, no gate slot, no product code; P10-P0-5 fixtures already exist (fx1/fx3/fx4); FV2/FV3 canonical integration stays with Claude 85437152's worktree lane (flagged loose end, not taken) |
+| FV wave-0 close-out + S0 no-gate scratch (LA-FV2 HANDOFF/ROADMAP rows, then P5-P1, P5-P2) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | ACTIVE (Kimi, joined 2026-10-23 ~16:50 local): LA-FV2 DONE ~17:20 (FV rows in HANDOFF "FV rows" + ROADMAP 0.1); now P5-P1 (Binance UNVERIFIED re-verify into .cache/p5-design/verify/); cache/docs only, no gate slot, no product code; FV2/FV3 canonical integration stays with Claude 85437152's worktree lane |
+
+## FV rows (LA-FV2; plan `.cache/fv-design/PLAN.md` sections 9-12; full detail with sizes, gates and lanes in `.cache/ROADMAP.md` section 0.1)
+
+Waves: 0 = now (gates queue behind the R11 acceptance gate); 1 = after P4-V, before P5-E0/E1;
+2 = new files in the SAME checkout; 3 = main tree by product group FUT -> SPOT -> MRG -> OPT ->
+OTH, each group closing with its drill, campaign, adversary, verifier rows and the licence
+release he approves. Q-FV-29 = A: waves 1-3 land before GO LIVE; drills of OFF products do not
+block GO LIVE. Gate (a) = `linux_gate.py gate --label FV<n>`, (b) = arm64, (c) = container.
+
+| ID | What | Wave | Needs | State |
+|---|---|---|---|---|
+| LA-FV1 | FV amendment texts into 8 plans + hand-offs + ROADMAP step-3 correction | 0 | none | DONE 2026-10-23 |
+| LA-FV2 | FV rows into readme-answers, RULES-PRECEDENCE, HANDOFF, ROADMAP | 0 | plan accepted | DONE 2026-10-23 (this table closes the HANDOFF/ROADMAP part; Kimi) |
+| LA-FV3 | keyless fixtures (.cache/fv-fixtures, 22 files) | 0 | none | DONE 2026-10-23 |
+| LA-FV4 = RC-FV1 | router recorder (option chains, spot tops, borrow rates, event/spread tops) | blocked | RC-KR2..4 claim released | BLOCKED (router SSH also unreachable) |
+| FV0 | scanner hole fix (FUNDS_MOVEMENT transfer/borrow/repay/loan), scope_fv.py, empty FV grant table | 1 | P4-V | open |
+| FV1 | product vocabulary: 14 ContractFamilies, FV venue segments, products.py (OFFERED, DEFAULT_SWITCH, readiness, licence seam), codes | 1 | FV0, KR0, KR1, P4-V | open (KR0 done 2026-10-23; KR1 pending) |
+| FV2 | L0 cash/margin kernels (risk_cash.py) | 0 | none | impl+reviews DONE in Claude 85437152's worktree; canonical integration + gate pending (queued behind R11) |
+| FV3 | L0 option/structure kernels (risk_options.py) | 0 | none | same as FV2 |
+| FV4 | product switch live (writer verb, sbweb matrix, G3, readiness publisher, drill admission, e-mails) | 3 FUT | FV1, SI7, SI8 | open |
+| FV5 | key permissions per product (preflight stances, judges, sbox G2, key texts) | 3 FUT | FV1, MV2, KR3, SI6 | open |
+| FV6 | new futures kinds in Risk Engine (dated/inverse/USDC/X-Perp, TradFi/pre-market rows) | 3 FUT | P4 exit, MV14, KR12, FV1 | open |
+| FV7 | read adapters new futures kinds (Bybit LF/USDC/inverse, OKX SWAP-inv/FUTURES, Kraken FF_) | 2 | FV0, FV1, MV7, MV8, KR6 | open |
+| FV8 | trade faces + sbox allow-list (licensed: false) + recon + futures-kind choice | 3 FUT | FV4, FV5, FV6, FV7, MV17, MV18, KR16, SI6 | open |
+| FV9 | spot + margin in Risk Engine (lots, liabilities, debt cap, MarginModel rows) | 3 SPOT/MRG | FV2, FV6 | open |
+| FV10 | options + structures in Risk Engine (StructureIntent, W = L* + fees, grid stress, caps) | 3 OPT | FV3, FV9 | open |
+| FV11 | SAFE BOX fence per product (Effect texts, G3 family, slot scope, A_v terms, allow-list, relays, egress) | 3 | SI6, SI7, FV9, FV10 | open |
+| FV12 | market data hubs (spot books, option chains/IV/Greeks, borrow rates) | 3 | MV12, KR9, FV13-FV16 public | open |
+| FV13 | Binance read adapters (spot, margin, options EAPI, stocks, convert) | 2 | FV0, FV1, Phase 2 adapters | open |
+| FV14 | Bybit read adapters (spot, option, spread, SUB signed reads) | 2 | FV0, FV1, MV7, MV9 | open |
+| FV15 | OKX read adapters (SPOT, MARGIN, OPTION, EVENTS, sprd, signed tier/rate) | 2 | FV0, FV1, MV8, MV10 | open |
+| FV16 | Kraken read adapters + SPOT_API slot (spot signer, ws-auth, egress owner) | 2 | FV0, FV1, KR6, KR7, SI4 | open |
+| FV17 | fakes per product (4 venues, private streams with gaps, wire_facts) | 2 | MV11, MV16, KR8, KR14, FV13-FV16 | open |
+| FV18 | Binance trade faces (spot, margin AUTO_BORROW_REPAY, options) + FV_WRITE_HOMES | 3 SPOT/MRG/OPT | P5-E8, FV4, FV11, FV13, FV17 | open |
+| FV19 | Bybit trade faces (spot MAIN, options SUB, spot margin refused, spread) | 3 SPOT/OPT/OTH | MV17, FV11, FV14, FV17, FV31 | open |
+| FV20 | OKX trade faces (spot cash, isolated margin, options, events, Nitro spreads) | 3 SPOT/MRG/OPT/OTH | MV18, FV11, FV15, FV17 | open |
+| FV21 | Kraken trade faces (spot/xStocks SPOT_API, options RFQ SUB, spot margin refused) | 3 SPOT/OPT | KR16, FV11, FV16, FV17, FV31 | open |
+| FV22 | reconciliation + product ledgers (FIFO lots, FOREIGN holdings, liabilities/interest, exercise/settlement, bot_capital) | 3 per group | P5-E13 + group's FV18-FV21 parts | open |
+| FV23 | PaperVenue/SimExchange/LabVenue per product (7 fill models, virtual pool per wallet) | 3 SPOT | P5-E15, MV20, KR18, FV22 spot parts | open |
+| FV24 | brains: DecisionV2, evidence-pack product sections, product tools, charter bump | 3 OPT | BR-B8, MV/KR brain amendments, FV1, FV12 | open |
+| FV25 | routing over (venue, product) + contract_choice.py | 3 SPOT/OPT | MV25, KR21, FV9, FV10, FV24 | open |
+| FV26 | lab + learning per product (spot archive, chain loaders, cost/fill models, BT-16 product_scope) | 3 | P12 BT gates, MV27, KR22, FV23, RC-FV1 history | open |
+| FV27 | portal per product (switch matrix, positions/orders, Trade page, close-all-on-product) | 3 SPOT/OPT/OTH | MV28, KR23, SI8, FV4 + group's FV22 part | open |
+| FV28 | other products: Binance Stocks (refused while flag false), Convert 3 venues (stable-to-stable) | 3 OTH | FV18-FV20, FV11 | open |
+| FV31 | account slots: SUB + SPOT_API intake/vault/check/renewal/identity | 2 | FV5, SI4, MV22, KR19 | open |
+| FV32 | option legging coordinator (long-first, partial caps, 30 s timeout, reserve max over states) + non-futures TWO_LEG | 3 OPT | FV10, FV11, option FV18-FV21, MV15, MV23 | open |
+| FV29-FUT | drill D-FUT per new futures segment (entry, VALID_STOP readback, tighten, close) | 3 FUT | FV4, FV5, FV8, MV29, KR24 | open |
+| FV29-SPOT | drill D-SPOT (buy min, spot stop readback, sell exact lot, fee-in-base) | 3 SPOT | FV22 spot, FV23, FV25, FV27 | open |
+| FV29-MRG | drill D-MRG (isolated borrow entry, 1 h interest, auto-repay exit, zero debt) | 3 MRG | FV29-SPOT, FV22 margin parts | open |
+| FV29-OPT | drills D-OPT1 long single + D-OPT2 debit vertical via FV32 | 3 OPT | FV22 option parts, FV25, FV27, FV31, FV32 | open |
+| FV29-OTH | drill D-OTH (event share, stable-to-stable convert, spread combo) | 3 OTH | FV28, FV22 other parts | open |
+| FV30-FUT/-SPOT/-MRG/-OPT/-OTH | product campaigns (real-kill, restart recovery, lost-switch-record, group mutations twice) | 3 per group | its FV29-<group> | open |
+| HX-FV1 | futures-kind adversary (settlement in hold, XPERP funding, depeg, inverse foreign coin, TradFi as crypto, READY before licence, dated at T-172,799 s) | 3 FUT | after FV30-FUT | open |
+| HX-FV2 | spot adversary (foreign lots, deposits mid-trade, fee in base, stop gaps, unified collateral, OFF/HALT exits) | 3 SPOT | after FV30-SPOT | open |
+| HX-FV3 | margin adversary (residual borrows, interest past H, stacked borrows, standalone borrow, cross-scope, ML* liquidation) | 3 MRG | after FV30-MRG | open |
+| HX-FV4 | options adversary (naked by legging, calendars, stale Greeks, coin-settled, SUB key abuse, Kraken SUB->MAIN) | 3 OPT | after FV30-OPT | open |
+| HX-FV5 | others adversary (disputed events, spread clearing rejection, stable-to-coin, brain-free convert, stocks without stops) | 3 OTH | after FV30-OTH | open |
+| HX-FV6 | switch + permission adversary (every write path, unacknowledged permission, flips in-flight, lost record) | 3 | after FV4, FV5, FV31; BEFORE first licence | open |
+| HX-FV7 | mutation round per group + meta-mutations, twice, then fix round | 3 per group | with its group's HX round | open |
+| FV-V-BN/-BY/-OK/-KR | verifier: one phase_gate row per product group per venue (4 x 5); segment BUILT only after its group's verifier row + the licence release he approves | 3 per group | its group's HX round | open |
 
 ## Laptop bootstrap (once; Git Bash in `C:\Users\NSDAA\CRYPTO`)
 

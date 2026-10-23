@@ -138,6 +138,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: exact running acceptance checkpoint, DO NOT
+  restart these processes or rerun already completed focused cohorts. Immutable R14 source
+ 0525a5d58c96d1daa97ba9b26aceec191d2fb4e8,1185files, ZIP72d53ae9014edda4975c058de6e6e17122c1926a37227cbaeef5a4d3f8d8aab1.
+  Combined whole gate PID24696/exec95598; ARM PID46084/exec11785; thorough PID22320/exec80035.
+  All3 queued behind existing6slots, source/logs under linux-archives/P4-R14. Thorough targets
+  exactly3existing propertyfiles/36@givenfunctions with unchanged7200s pytest budget; rawstats
+  must prove10000each (metadata proof is not execution). Separate raw logs/process/result
+  JSONs retained for every job. No acceptance or userapproval resultrows written.
+  Active whole gates: KR1source336f8432f PID46756/exec69186; MV8sourcec41430baf PID21556/
+  exec31832; KR5sourcebf377c03f PID39176/exec90055. Docker verified6actualA/Bcontainers;
+  no resource expansion or duplicate jobs. Known6mypy tool debts only so far, pytest outcomes
+  not final. Current PR4/5/6/7 remain unmerged; user merges main. Root and reviewers now only
+  inventory existing H1/H2 partial deltas while these immutable sources run, no new code edits
+  or fresh hardening campaigns started. Reuse existing review artifacts, no repeated research.
+  R12 Linux299distinct accepted focused union, R14registration10controls and profilemetadata
+  proofs are finished. Production3input sources/publicusercheck, SI1frozen guard adoption,
+  full R14/ARM/thorough and H1-H4/V remain OPEN. Read terminal resultfiles first at takeover.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: KR5 Linux B focused GREEN174/0fail/0skip on
   immutable bf377c03f (1180files, all unchanged), canonical evidence
   linux-archives/KR5-FOCUSED/{manifest,result}.json + raw run.log. Draft PR #5 opened into

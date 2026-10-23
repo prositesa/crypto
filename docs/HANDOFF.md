@@ -139,7 +139,7 @@ commit. History stays in git; this file says only what is true now.
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
 - 2026-10-24, Codex 01a16a93 / win-naji / agent handoff_audit: CLAIM MV8 on
-  codex/mv8-public-read, isolated review worktree inside the canonical project's cache.
+  codex/mv8-public-read, isolated review worktree under canonical .claude/worktrees/.
   Implement the existing MV8 public OKX read plan using saved vendor captures/fixtures;
   inspect for prior partials before writing. Scope: src/trader/adapters/okx/* NEW public
   modules, tests/unit/adapters/okx/* and tests/fixtures/okx/*; exact OKX settings URL grant
@@ -154,8 +154,8 @@ commit. History stays in git; this file says only what is true now.
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;
   do not move or discard them. Additional claimed review branches from0d3f753f:
   codex/kr1-risk-recovery (saved KR1 partial review/integration) and codex/mv8-public-read
-  (OKX public adapter, independent new package files). Temporary worktrees under the original
-  .cache/continuation-20261024/branches/ are isolated review copies, not new active memories.
+  (OKX public adapter, independent new package files). Temporary .claude/worktrees/codex-kr1-risk and codex-mv8-public copies stay
+  inside the original project, isolated for review, with no new active memories.
   Gate slots stay coordinated by root; each task remains INCOMPLETE until its own acceptance.
   KR1 must reconcile newer public-bracket changes, not overwrite old domain files wholesale;
   MV8 must reuse saved fixtures/plans and preserve native transport identities. No main merge.

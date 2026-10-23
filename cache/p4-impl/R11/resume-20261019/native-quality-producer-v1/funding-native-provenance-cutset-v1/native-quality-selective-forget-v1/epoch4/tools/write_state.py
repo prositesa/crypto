@@ -26,8 +26,26 @@ def find(o: object, key: str) -> object:
     return None
 
 
-def receipt(tree: str, label: str) -> dict[str, object]:
+def receipt(tree: str, label: str, log: str = "") -> dict[str, object]:
     base = E4 / tree / ".cache" / "linux-gate" / label
+    if not base.is_dir():
+        # The run directory was removed with the scratch .cache before the copy to w3f; the
+        # wrapper's own console log (with its LINUX-GATE-RESULT line) is the kept receipt.
+        text = (E4 / "evidence" / log).read_text(encoding="utf-8")
+        line = next(row for row in text.splitlines() if row.startswith("LINUX-GATE-RESULT "))
+        result = json.loads(line.removeprefix("LINUX-GATE-RESULT "))
+        report = find(result, "report")
+        return {
+            "label": label,
+            "run": "run-0001 (summary.json not kept; console log kept)",
+            "verdict": "RED" if "RED " + label in text else None,
+            "outcomes": None if not isinstance(report, dict) else report.get("outcomes"),
+            "failures": None
+            if not isinstance(report, dict)
+            else [(f.get("id"), f.get("kind")) for f in report.get("failures", [])],
+            "log": "evidence/" + log,
+            "log_sha256": sha(E4 / "evidence" / log),
+        }
     runs = sorted(p for p in base.iterdir() if p.is_dir())
     run = runs[-1]
     summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
@@ -126,9 +144,12 @@ state = {
     },
     "private_runtime": {
         "authority_note": "Private scratch-closure observations only; not a gate, not adoption.",
-        "epoch3_observe": receipt("w3", "DQ-NQ-FORGET-E3-OBSERVE"),
+        "epoch3_observe": receipt("w3", "DQ-NQ-FORGET-E3-OBSERVE", "e3-linux-legB-observe.log"),
         "epoch3_probe_with_one_import_line": receipt("w3f", "DQ-NQ-FORGET-E3F-PROBE"),
         "epoch4_final_focus": receipt("w4", "DQ-NQ-FORGET-E4-FINAL-FOCUS"),
+        "epoch4_final_focus_note": "4424 passed, 1 failed in 1379 s. The only failure is tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries, the ledger-known IMP-3 debt (owner L7, fingerprint 035b2369 equal to scripts/linux_ledger.json); the single-leg command prints RED because it applies no ledger. Inputs pinned in evidence/e4-final-inputs.sha256.",
+        "epoch4_final_newtest": receipt("w4", "DQ-NQ-FORGET-E4-FINAL-NEWTEST"),
+        "epoch4_final_newtest_note": "12 passed, every case listed PASSED with -rA (evidence/e4-final-linux-legB-newtest.log).",
         "interrupted_without_verdict": [
             "DQ-NQ-FORGET-E4-BROAD run-0001: stopped by me at about 10% (exit 143) because the broad selection would exceed the 3600 s single-run limit under 5 parallel lanes; no failure seen before the stop; no verdict",
             "DQ-NQ-FORGET-E4-FOCUS run-0001: stopped by me at about 1% to rerun on the final bytes (F11 guard); no verdict",

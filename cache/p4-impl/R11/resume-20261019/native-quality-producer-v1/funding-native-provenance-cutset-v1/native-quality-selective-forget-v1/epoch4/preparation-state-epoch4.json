@@ -1,0 +1,268 @@
+{
+ "task": "DQ-NQ-FORGET-REVIEW",
+ "status": "EPOCH4_SOURCE_STATIC_CLEAN_PRIVATE_RUNTIME_OBSERVED_ROOT_AND_PEER_REVIEW_REQUIRED",
+ "draft_epoch": 4,
+ "not_claimed": [
+  "No root review and no different-peer review of the epoch-4 bytes exist yet (the author's own pass is not a review)",
+  "No adoption, no actual-tree change, no gate label, no R11 acceptance",
+  "No UTC/current-source/69/18P/ENTRY authority, no direct session routing, no LE opening",
+  "KCF BIRTH-HANDOFF01 is NOT resolved",
+  "No universal Python mutation isolation (module globals, __defaults__, __globals__, __code__, closure cells)"
+ ],
+ "epochs_1_to_3_preserved": "all 26 pins of source-preparation-evidence-pins-r11-v1.json re-verified byte-exact; nothing outside epoch4/ was written",
+ "source3_preimages": {
+  "src/trader/marketdata/publisher.py": "c71dae3eaee5c3ab659758811c28467aa222652f0851576279f919590fab8369",
+  "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+  "src/trader/risk/market_source.py": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef"
+ },
+ "preimage_checks": {
+  "src/trader/marketdata/publisher.py": {
+   "preimage_is_expected": true,
+   "worktree_HEAD_blob_equal": true,
+   "worktree_file_equal": true,
+   "main_checkout_HEAD_blob_equal": true,
+   "main_checkout_file_equal": true
+  },
+  "src/trader/admin/ctl/market_source.py": {
+   "preimage_is_expected": true,
+   "worktree_HEAD_blob_equal": true,
+   "worktree_file_equal": true,
+   "main_checkout_HEAD_blob_equal": true,
+   "main_checkout_file_equal": true
+  },
+  "src/trader/risk/market_source.py": {
+   "preimage_is_expected": true,
+   "worktree_HEAD_blob_equal": true,
+   "worktree_file_equal": true,
+   "main_checkout_HEAD_blob_equal": true,
+   "main_checkout_file_equal": true
+  }
+ },
+ "preimage_recheck_note": "Equal to HEAD blobs and files of the worktree (8bf76011f at build, 0e11b73aa at the final recheck; only docs/HANDOFF.md and docs/spec/readme-answers.md differ between them) and of the main checkout (2b1d46d5c then 7561752d4). The NEW test is absent at both HEADs.",
+ "epoch4_sha256": {
+  "src/trader/marketdata/publisher.py": "a9f8c7f0874367bf6f7fe6909140db8a4757716e9fef2f72397e185b04239054",
+  "src/trader/admin/ctl/market_source.py": "2d8241df79f762f71ae6240f7b75214ec0a0ad6008b40c24bfffd2ee4c679d6d",
+  "src/trader/risk/market_source.py": "94eecf274acdb8d8970a1f9344457bd403340580c65fc574d4aa67fa3968f991",
+  "tests/unit/ctl/test_native_quality_selective_forget.py": "826b7e5ef60100e44da1e050943576f51867d34bb7f87e1da50f60b19d1b23e1"
+ },
+ "builder": {
+  "edits": "tools/edits_epoch4.py",
+  "edits_sha256": "4a65c6a25d11e64b63e81c78dfb00c0d7aaa10879e7b25a33399d2eb5a12923b",
+  "build": "tools/build_epoch4.py",
+  "build_sha256": "0dbc56f0f7a6538ceae1f0543883e0fcdeeaf1a26c1d32df95739f0d8640ea3b",
+  "hunks": 17,
+  "test_input": "new-test/tests/unit/ctl/test_native_quality_selective_forget.py"
+ },
+ "inverse_proof": {
+  "file": "inverse-normalization-proof-epoch4.json",
+  "sha256": "d209cf42abe2fb3254f2959be36451f84daa1f21e729aec33c5417c3a1faaf27",
+  "verdict": "INVERSE_EXACT_DECLARED_ONLY",
+  "tool": "tools/inverse_proof_epoch4.py",
+  "per_file": {
+   "src/trader/marketdata/publisher.py": {
+    "original_functions_exact": 44,
+    "original_functions": 46,
+    "declared_changed_functions": [
+     "VerdictPublisher.__init__",
+     "VerdictPublisher.forget"
+    ],
+    "new_top_level": [
+     "_offer_native_forget",
+     "_forget_descriptors_held",
+     "_FORGET_INV_OPERATIONS",
+     "_FORGET_OPERATION_DICT",
+     "_FORGET_PUBLISHER_DICT"
+    ],
+    "changed_top_level_values": [],
+    "new_class_members": [],
+    "changed_class_fields": [],
+    "added_imports": [
+     [
+      "trader_domain.market_source",
+      "_NativeQualityOperations",
+      null
+     ]
+    ]
+   },
+   "src/trader/admin/ctl/market_source.py": {
+    "original_functions_exact": 109,
+    "original_functions": 111,
+    "declared_changed_functions": [
+     "BinanceMarketSource._source_abort",
+     "BinanceMarketSource._source_begin"
+    ],
+    "new_top_level": [
+     "_NQ_FORGET",
+     "_NQ_FORGET_PUBLISH",
+     "_NQ_PUBLISHER_DICT",
+     "_NQ_FORGET_CANDIDATE",
+     "_NQ_FORGET_EXPANDED",
+     "_nq_symbol_tuple",
+     "_nq_forget_scope",
+     "_nq_forget_owned",
+     "_nq_forget_header",
+     "_nq_forget_candidate",
+     "_nq_forget_abort_action",
+     "_nq_forget_lease",
+     "_nq_forget_attempt",
+     "_nq_forget_publish",
+     "_make_forget_checked_lease"
+    ],
+    "changed_top_level_values": [
+     "_NQ_LEASE",
+     "_NQ_METHODS"
+    ],
+    "new_class_members": [
+     "BinanceMarketSource._complete_native_forget"
+    ],
+    "changed_class_fields": [],
+    "added_imports": []
+   },
+   "src/trader/risk/market_source.py": {
+    "original_functions_exact": 22,
+    "original_functions": 23,
+    "declared_changed_functions": [
+     "OwnedMarketController._close"
+    ],
+    "new_top_level": [
+     "_PendingNativeForget",
+     "_closed_native",
+     "_forgotten_history"
+    ],
+    "changed_top_level_values": [],
+    "new_class_members": [
+     "OwnedMarketController._publish_native_forget"
+    ],
+    "changed_class_fields": [
+     "_NativeQualityState"
+    ],
+    "added_imports": []
+   }
+  },
+  "epoch3_publisher_module_docstring_equal": false
+ },
+ "review": {
+  "file": "review-epoch3-independent-v1.json",
+  "sha256": "91054259795b254470f41eeaf81cd007d7dab2645a0e475ccb205599971764a9",
+  "epoch3_verdict": "NOT CLEAR: F1 blocker (NameError at import), F2/F3/F4 major, F5-F8/F11 minor, F9/F10 info"
+ },
+ "contract_epoch4": {
+  "pending": "Controller closes ('PASS',) for the original forget and keeps _PendingNativeForget(invocation, predecessor) with continuation None. Reset, abort, stale completion and a later forget/reset begin cannot reseed; only the same invocation's guarded abort clears a still-matching record.",
+  "success": "After all original local work, the publisher offers the forget to the bound completion; the bound lease validates the retained defining completion before that same local pointer is called. The completion captures genuine raw snapshots, stages and claims one EMPTY completion, and the controller publishes under the same claimed lease with a Root CAS.",
+  "projection": "Only requested predecessor symbols absent from genuine raw snapshots leave tracks/seen/symbols; global, link, resume and backward-step history and the last winner are unchanged; unknown/no-op restores the exact predecessor identity; a still-present requested predecessor symbol refuses the whole request.",
+  "failure_containment": "NativeQualityUnavailableError inside the completion (e.g. a UTC-dependent world) only stales the attempt and closes history like the original; it never escapes VerdictPublisher.forget, so MarketHub._on_listing completes. Other exceptions keep the existing abort-then-raise pattern.",
+  "limits": [
+   "No new Clock read or UTC authority",
+   "No real session routing or LE opening",
+   "Existing 4-field runtime metadata unchanged",
+   "_nq_lease and _nq_checked_lease byte-exact",
+   "No actual files, shared docs, memory or git touched"
+  ]
+ },
+ "statics_private_closure": {
+  "closure": "epoch4/w4 = git archive of HEAD 8bf76011f + the four epoch-4 files",
+  "windows_ruff_check": "All checks passed (evidence/e4-ruff.txt)",
+  "windows_ruff_format": "4 files already formatted",
+  "windows_mypy_strict_4_files": "only the 2 ledger-known L6 console.py errors, identical to HEAD with the existing producer test (evidence/e4-mypy-strict-win.txt, head-mypy-strict-win-with-producer-test.txt)",
+  "linux_tools_final": {
+   "label": "DQ-NQ-FORGET-E4-FINAL-TOOLS",
+   "run": "run-0001",
+   "verdict": "RED",
+   "outcomes": null,
+   "failures": null,
+   "summary_sha256": "9408e5b99d6ce00f9dd266910aa38f5297de0ab6fd6c0a71c6b31ce708dfa30e"
+  },
+  "linux_tools_head_baseline": {
+   "label": "DQ-NQ-FORGET-HEAD-TOOLS",
+   "run": "run-0001",
+   "verdict": "RED",
+   "outcomes": null,
+   "failures": null,
+   "summary_sha256": "ea1a39f997796758c56892669917342d5808885938be8e080190065b18e33fd3"
+  },
+  "linux_tools_note": "ruff-check, ruff-format, lint-imports (22 kept, 0 broken) and lock-verify exit 0; mypy exit 1 with 40 errors identical to the pristine HEAD baseline (0 epoch-4-only): 6 ledger debts (L6/L7) plus 34 from HEAD's committed scanner modules importing the uncommitted trader_domain/scan_vocab.py (P10 lane, not this task)."
+ },
+ "private_runtime": {
+  "authority_note": "Private scratch-closure observations only; not a gate, not adoption.",
+  "epoch3_observe": {
+   "label": "DQ-NQ-FORGET-E3-OBSERVE",
+   "run": "run-0001 (summary.json not kept; console log kept)",
+   "verdict": "RED",
+   "outcomes": {
+    "collect": 2
+   },
+   "failures": [
+    [
+     "tests/unit/ctl/test_native_quality_selective_forget.py",
+     "collect"
+    ],
+    [
+     "tests/unit/ctl/test_native_quality_producer.py",
+     "collect"
+    ]
+   ],
+   "log": "evidence/e3-linux-legB-observe.log",
+   "log_sha256": "181e1888b85cc59a82699056502872ccaddb3851fd1abf4e3a0be4d30d6ecb32"
+  },
+  "epoch3_probe_with_one_import_line": {
+   "label": "DQ-NQ-FORGET-E3F-PROBE",
+   "run": "run-0001",
+   "verdict": "GREEN",
+   "outcomes": {
+    "passed": 97
+   },
+   "failures": [],
+   "summary_sha256": "c9a0c7dce8b92d71d71fe2a91d4092fc17709834d34089be520dbd751f3b3abb"
+  },
+  "epoch4_final_focus": {
+   "label": "DQ-NQ-FORGET-E4-FINAL-FOCUS",
+   "run": "run-0001",
+   "verdict": "RED",
+   "outcomes": {
+    "failed": 1,
+    "passed": 4424
+   },
+   "failures": [
+    [
+     "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+     "failed"
+    ]
+   ],
+   "summary_sha256": "6b003db24a3401c40219751a41c4080e00387379365c804b2fd8d5fc6dafb710"
+  },
+  "epoch4_final_focus_note": "4424 passed, 1 failed in 1379 s. The only failure is tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries, the ledger-known IMP-3 debt (owner L7, fingerprint 035b2369 equal to scripts/linux_ledger.json); the single-leg command prints RED because it applies no ledger. Inputs pinned in evidence/e4-final-inputs.sha256.",
+  "epoch4_final_newtest": {
+   "label": "DQ-NQ-FORGET-E4-FINAL-NEWTEST",
+   "run": "run-0001",
+   "verdict": "GREEN",
+   "outcomes": {
+    "passed": 12
+   },
+   "failures": [],
+   "summary_sha256": "ad7fd54a4335c22acf3ad88a49ba9c213bc1133e23ad56910fcdce7da6114016"
+  },
+  "epoch4_final_newtest_note": "12 passed, every case listed PASSED with -rA (evidence/e4-final-linux-legB-newtest.log).",
+  "interrupted_without_verdict": [
+   "DQ-NQ-FORGET-E4-BROAD run-0001: stopped by me at about 10% (exit 143) because the broad selection would exceed the 3600 s single-run limit under 5 parallel lanes; no failure seen before the stop; no verdict",
+   "DQ-NQ-FORGET-E4-FOCUS run-0001: stopped by me at about 1% to rerun on the final bytes (F11 guard); no verdict"
+  ],
+  "windows_pytest": "Native-world tests cannot be collected on Windows at HEAD or epoch 4 (trader.store.writer_lock imports fcntl; product is Linux-only); test_publisher.py + test_owned_source_values.py + risk/test_market_source.py: 142 passed on both HEAD and epoch 4 (evidence/w0-, w4-windows-pytest-marketdata.txt)"
+ },
+ "new_test": {
+  "path": "tests/unit/ctl/test_native_quality_selective_forget.py",
+  "cases": 12,
+  "families": 11,
+  "from_epoch3": 11,
+  "new": [
+   "test_utc_dependent_listing_removal_keeps_legacy_forget_and_burns_history"
+  ]
+ },
+ "scratch_closures_note": "w0 (HEAD), w3 (epoch 3), w3f (epoch 3 + one import line + probe), w4 (epoch 4) were mirrored by the background CRYPTO sync into origin/sync-state (about 4,290 files; identical blobs dedup). They are left in place: deleting them would exceed the sync's 100-deletion guard. Removing them is the lead's decision (sync --allow-deletions).",
+ "known_remaining_review_items": [
+  "Root review and a different-peer review CLEAR on these exact epoch-4 bytes (acceptance). Reviewers start from review-epoch3-independent-v1.json, inverse-normalization-proof-epoch4.json and the three *.epoch4.diff files.",
+  "Before adoption, coordinate with the R11 batch-2 owner (PR #4 on claude/project-status-remaining-dd262f).",
+  "Adoption needs a separate claim, then a focused normal run and a whole gate; the current HEAD whole-tree mypy is RED for the unrelated scan_vocab reason until that lane commits the module.",
+  "Pre-call rewriting of the publisher's module-global reader stays outside the claim (same premise as _produce_native_quality); KCF BIRTH-HANDOFF01 stays OPEN."
+ ],
+ "exact_next_step": "Root review then a different-peer review of the epoch-4 bytes pinned here (no rebuild needed: tools/build_epoch4.py reproduces them from preimages). If both CLEAR: coordinate with the PR #4 owner, claim the four paths on the HANDOFF board, copy the exact bytes, run a normal focused leg B on the same selection as DQ-NQ-FORGET-E4-FINAL-FOCUS, then a whole gate. Any review finding goes into a preserved epoch 5."
+}

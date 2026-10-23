@@ -1,0 +1,39 @@
+{
+ "label": "DQ-NQ-FORGET-E4-FINAL-NEWTEST",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-23T18:09:26.333701+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 140336,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.2,
+   "tail": "{\"files\": 1093, \"directories\": 125, \"skipped\": 0}",
+   "files": 1093,
+   "directories": 125,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 6.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 27.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 12
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

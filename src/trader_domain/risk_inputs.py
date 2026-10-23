@@ -662,6 +662,8 @@ class BracketSource(StrEnum):
 
     SIGNED_READ = "SIGNED_READ"
     """``GET /fapi/v1/leverageBracket`` or ``/dapi/v2/leverageBracket`` (Phase 5, H5-09)."""
+    VENUE_PUBLIC_READ = "VENUE_PUBLIC_READ"
+    """An unsigned venue risk-tier read, such as Bybit's public risk-limit table (MV7)."""
     CONTRACT_INFO_PUSH = "CONTRACT_INFO_PUSH"
     """The brackets of a ``!contractInfo`` event (Phase 5, H5-09)."""
     SYNTHETIC_PAPER = "SYNTHETIC_PAPER"
@@ -780,8 +782,9 @@ SYNTHETIC_BRACKET_BOOKS: Final = frozenset({RiskBook.BACKTEST, RiskBook.SIMULATI
 _SOURCE_RANK: Final = MappingProxyType(
     {
         BracketSource.SIGNED_READ: 0,
-        BracketSource.CONTRACT_INFO_PUSH: 1,
-        BracketSource.SYNTHETIC_PAPER: 2,
+        BracketSource.VENUE_PUBLIC_READ: 1,
+        BracketSource.CONTRACT_INFO_PUSH: 2,
+        BracketSource.SYNTHETIC_PAPER: 3,
     }
 )
 
@@ -805,10 +808,10 @@ def synthetic_paper_table(key: InstrumentKey, family: ContractFamily) -> Bracket
 def bracket_admissible(book: RiskBook, table: BracketTable) -> bool:
     """True when ``book`` may size on ``table`` (decision D-11).
 
-    A table the exchange gave (a signed read or a ``!contractInfo`` push) is admissible in every
-    book; the synthetic paper table only in BACKTEST, SIMULATION and PAPER. A LIVE book with no
-    admissible table gets ``RISK.CALC_FAILURE`` (plan task R10). How old a real table may be is
-    the engine's check, not this one.
+    A table the exchange gave (a signed or public read, or a ``!contractInfo`` push) is admissible
+    in every book; the synthetic paper table only in BACKTEST, SIMULATION and PAPER. A LIVE book
+    with no admissible table gets ``RISK.CALC_FAILURE`` (plan task R10). How old a real table may
+    be is the engine's check, not this one.
     """
     if table.source is BracketSource.SYNTHETIC_PAPER:
         return book in SYNTHETIC_BRACKET_BOOKS
@@ -820,7 +823,7 @@ def best_bracket_table(book: RiskBook, tables: Sequence[BracketTable]) -> Bracke
 
     Only admissible tables count. A table the exchange gave beats the synthetic one; among those
     the newest wins (a ``!contractInfo`` push after the last read is the newer word), and at the
-    same moment the signed read wins over the push.
+    same moment an account-specific signed read wins over a public venue read, then the push.
 
     Raises:
         ValueError: the candidates are not all of one instrument (segment and symbol).

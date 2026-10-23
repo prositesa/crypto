@@ -9,6 +9,11 @@ parameter and header NAMES (``HttpRequest.describe``) and the type name of a cau
 nothing to redact in the first place. The scrubber is the second layer, applied to every such
 text before it is raised or logged, and a place where the Phase 18 log scrubber plugs in: the
 seam takes any object with a ``scrub(text) -> str`` method.
+
+Multi-venue plan task MV5: the secret headers of Bybit (``X-BAPI-API-KEY``, ``X-BAPI-SIGN``) and
+OKX (``OK-ACCESS-KEY``, ``OK-ACCESS-SIGN``, ``OK-ACCESS-PASSPHRASE``) lose their value exactly as
+``X-MBX-APIKEY`` does. Their neighbours that carry no secret (``X-BAPI-TIMESTAMP``,
+``X-BAPI-RECV-WINDOW``, ``X-BAPI-SIGN-TYPE``, ``OK-ACCESS-TIMESTAMP``) are left alone.
 """
 
 import logging
@@ -20,9 +25,28 @@ from trader.adapters.base.transport.constants import MIN_REGISTERED_SECRET_CHARS
 from trader.adapters.base.transport.encoding import percent_encode
 from trader.config.secret_scan import LONG_TOKEN_MIN_CHARS, REDACTED
 
+SECRET_HEADER_NAMES: Final = (
+    "x-mbx-apikey",
+    "x-bapi-api-key",
+    "x-bapi-sign",
+    "ok-access-key",
+    "ok-access-sign",
+    "ok-access-passphrase",
+)
+"""The request headers whose VALUE is a secret, lower case (Binance BX-SEC-01; Bybit v5 and OKX
+v5 authentication, multi-venue plan MV5). Matched case-insensitively."""
+
 _PEM: Final = re.compile(r"-----BEGIN[ A-Z]*-----.*?(?:-----END[ A-Z]*-----|\Z)", re.DOTALL)
 _SIGNATURE: Final = re.compile(r"(?i)(signature=)[^&\s\"']*")
-_KEY_HEADER: Final = re.compile(r"(?i)(x-mbx-apikey\"?\s*[:=,]\s*)\S+")
+# The name may be closed by either quote: JSON writes ``"Name": "value"``, and the Python repr of a
+# header dict or a list of header pairs writes ``'Name': 'value'`` and ``('Name', 'value')``. A
+# quoted value is removed up to its closing quote (an OKX passphrase is chosen by the user and may
+# hold a space or an escaped quote); any other value up to the next white space.
+_SECRET_HEADER_ALTERNATIVES: Final = "|".join(re.escape(name) for name in SECRET_HEADER_NAMES)
+_HEADER_VALUE: Final = r"(?:\"(?:[^\"\\\n]|\\.)*\"?|'(?:[^'\\\n]|\\.)*'?|\S+)"
+_KEY_HEADER: Final = re.compile(
+    rf"(?i)((?:{_SECRET_HEADER_ALTERNATIVES})[\"']?\s*[:=,]\s*){_HEADER_VALUE}"
+)
 _BEARER: Final = re.compile(r"(?i)\b(bearer\s+)[a-z0-9._~+/=-]{8,}")
 _ASSIGNMENT: Final = re.compile(
     r"(?i)\b((?:api[_-]?key|secret|passw(?:or)?d|token)\s*[=:]\s*)[^&\s\"',;]+"
@@ -43,7 +67,9 @@ class PatternScrubber:
     """Exact-value and pattern scrubber (SECURITY.md section 12, rule 2).
 
     ``register`` adds the exact text of a secret the process holds (an API key); the raw text and
-    its percent-encoded form are both replaced. The patterns catch a signature, the key header,
+    its percent-encoded form are both replaced. The patterns catch a signature, the value of each
+    header of ``SECRET_HEADER_NAMES`` (``Name: value``, ``name=value``, ``"Name", "value"``,
+    ``{'Name': 'value'}``, ``('Name', 'value')``),
     a PEM block, a bearer token, ``name=value`` assignments of secret-looking names and any run
     of 40 or more key-alphabet characters (``LONG_TOKEN_MIN_CHARS``).
     """

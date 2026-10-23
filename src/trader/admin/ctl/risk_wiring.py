@@ -90,6 +90,7 @@ from trader_domain.venues import InstrumentKey, VenueId
 from trader_domain.virtual_account import paper_account_of
 
 CHECK_POLL_NS = 50 * NS_PER_MS
+MAX_RISK_LISTING_READ_ATTEMPTS = 3
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -357,8 +358,21 @@ async def _bootstrap_market(
             min(deadline, resources.clock.monotonic_ns() + CHECK_POLL_NS)
         )
     rest = runtime.clock_bundle.market
-    for venue in {key.segment for key in keys}:
-        await rest.fetch_instrument_risk(venue)
+    owned = OwnedInstruments(runtime.clock_bundle.repository.market_source())
+    for venue in sorted({key.segment for key in keys}):
+        required = tuple(key for key in keys if key.segment is venue)
+        for _attempt in range(MAX_RISK_LISTING_READ_ATTEMPTS):
+            listing = await rest.fetch_instrument_risk(venue)
+            if all(owned.instrument(key) is not None for key in required):
+                break
+            # A concurrent native publication may consume this read as STALE. Its parsed
+            # rows are not authority: only a fresh read can reopen the owned scope. Missing
+            # vendor rows cannot be repaired by retrying, and every attempt spends the same
+            # shared pool. Never carry retries beyond the original bootstrap deadline.
+            if any(listing.spec(key.symbol) is None for key in required):
+                break
+            if resources.clock.monotonic_ns() >= deadline:
+                break
     inputs.schedule = await rest.fetch_trading_schedule()
     for key in keys:
         store = hub.candles

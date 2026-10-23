@@ -7,7 +7,7 @@ These inputs are synthetic observations; they do not claim production volume/fun
 import asyncio
 import io
 import json
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any, overload
 
 from tests.contract.stream.fakes import FakeStreamTransport
-from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.binance_read.scripted import query_of, response
 from tests.unit.config.support import valid_bootstrap
 from tests.unit.domain.quality_support import make_global, symbol_verdict
@@ -53,6 +52,12 @@ from trader_domain.risk_intent import TradeIntent, parse_intent_json
 from trader_domain.venues import InstrumentKey, VenueId
 
 DATA = Path(__file__).resolve().parents[2] / "integration" / "risk" / "data"
+_REST_DATA = Path(__file__).resolve().parents[1] / "binance_market" / "rest_data"
+
+
+def _raw_body(name: str) -> bytes:
+    """Read the same captured public bytes without importing signed test-client rigs."""
+    return (_REST_DATA / name).read_bytes()
 
 
 @dataclass
@@ -63,13 +68,13 @@ class PublicScenarioHttp:
     requests: list[HttpRequest] = field(default_factory=list)
     depth_ids: dict[str, int] = field(default_factory=dict)
     depth_snapshots: list[tuple[str, int]] = field(default_factory=list)
+    catalog_boundary: Callable[[], Awaitable[None]] | None = None
+    catalog_reads: int = 0
+    missing_risk_symbol: bool = False
     closed: bool = False
 
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
         del deadlines
-        # Real HTTP yields while in flight. Without this, a synchronous history fake can run
-        # every bootstrap page before the stream reader/pump ever gets an event-loop turn.
-        await asyncio.sleep(0)
         assert request.method == "GET"
         assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
         assert not {"signature", "timestamp", "recvWindow"} & set(query_of(request))
@@ -80,14 +85,21 @@ class PublicScenarioHttp:
             return response({"serverTime": now_ms})
         label = "dapi" if path.startswith("/dapi/") else "fapi"
         if path.endswith("/exchangeInfo"):
-            document = json.loads(raw_body(f"exchange_info_{label}.json"))
+            self.catalog_reads += 1
+            if self.catalog_boundary is not None:
+                await self.catalog_boundary()
+            document = json.loads(_raw_body(f"exchange_info_{label}.json"))
             wanted = (
                 {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
             )
             document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
+            if self.missing_risk_symbol and self.catalog_reads > 2:
+                document["symbols"] = [
+                    row for row in document["symbols"] if row["symbol"] != "BTCUSDT"
+                ]
             return response(document)
         if path.endswith("/tradingSchedule"):
-            return response(raw_body("trading_schedule.json"))
+            return response(_raw_body("trading_schedule.json"))
         symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
         if path.endswith("/premiumIndex"):
             return response(
@@ -140,6 +152,11 @@ class PublicScenarioHttp:
                 }
             )
         assert path.endswith("/klines"), path
+        # History pages yield so the real stream readers can publish while bootstrap runs.
+        # Small captured catalog answers complete atomically in this zero-latency scenario:
+        # a forced yield there can correctly invalidate the native read's captured root when
+        # an unrelated producer publishes, leaving its RISK_LISTING fence closed.
+        await asyncio.sleep(0)
         query = query_of(request)
         frame = Timeframe(query["interval"])
         step = frame.milliseconds
@@ -243,6 +260,8 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     """Run the real R12 wiring with controlled public resources, recording original objects."""
 
     measured: bool = True
+    catalog_conflicts: int = 0
+    missing_risk_symbol: bool = False
     opened: int = 0
     http: PublicScenarioHttp | None = None
     streams: FakeStreamTransport | None = None
@@ -251,6 +270,7 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     projections: HubRiskInputs | None = None
     results: list[CheckResult] = field(default_factory=list)
     depth_emissions: list[tuple[str, str, str, int, int]] = field(default_factory=list)
+    catalog_interleavings: list[bool] = field(default_factory=list)
 
     async def pump(self, clock: Clock, streams: FakeStreamTransport) -> None:
         """Exchange-shaped frames cross the original stream decoder/state/book producers."""
@@ -327,7 +347,33 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     async def resources(self) -> AsyncIterator[CheckResources]:
         self.opened += 1
         clock = SystemClock()
-        self.http = PublicScenarioHttp(clock)
+        self.http = PublicScenarioHttp(clock, missing_risk_symbol=self.missing_risk_symbol)
+        catalog_open: asyncio.Queue[asyncio.Event] = asyncio.Queue()
+
+        async def catalog_boundary() -> None:
+            # Initial USD-M and COIN-M listings precede the final risk-filter catalog read.
+            # An optional adverse control holds actual risk-filter reads across a genuine
+            # native clock publication; its stale association must remain refused.
+            assert self.http is not None
+            if 2 < self.http.catalog_reads <= 2 + self.catalog_conflicts:
+                released = asyncio.Event()
+                catalog_open.put_nowait(released)
+                await released.wait()
+
+        async def interleave_catalog() -> None:
+            while True:
+                released = await catalog_open.get()
+                assert self.runtime is not None
+                repository = self.runtime.clock_bundle.repository
+                before = repository._capture_root()
+                await self.runtime.clock_bundle.service.refresh_once()
+                self.catalog_interleavings.append(repository._capture_root() is not before)
+                released.set()
+
+        catalog_task = None
+        if self.catalog_conflicts:
+            self.http.catalog_boundary = catalog_boundary
+            catalog_task = asyncio.create_task(interleave_catalog())
         self.streams = FakeStreamTransport(clock)
         for key in ALL_KEYS:
             self.streams.endpoint(target_of(key)).silent_accept()
@@ -358,6 +404,10 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
             pump.cancel()
             with suppress(asyncio.CancelledError):
                 await pump
+            if catalog_task is not None:
+                catalog_task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await catalog_task
             try:
                 await self.streams.aclose()
             finally:

@@ -147,6 +147,11 @@ commit. History stays in git; this file says only what is true now.
   exact source restores and verified imported-file pins; no import/collection failure credit.
   This is separate from the implementer's original 20/20 campaign, not a relabelled rerun.
   Independent report: .cache/continuation-20261024/kr1-independent/campaign-336f8432f63b/result.json.
+  Its first aggregate identity map was empty because an absolute .cache ancestor was excluded;
+  that report is preserved as result-before-manifest-repair.json and receives no identity credit.
+  integrity-proof.json independently compares all 1091 archived source/config/test files against
+  the baseline, restored execution copy and active checkout, plus every trial's import hashes.
+  This corrects the evidence helper without repeating any pytest execution.
   Root released three Docker slots: the unmodified authoritative KR1 gate is RUNNING on
   .cache/continuation-20261024/kr1/gate-336f8432f/source (archive SHA256
   daf4a7b9f0c3743efbb65b0d74b2dc73e247e04892fd666bca11ee61886e6f21; 1180 tracked pins).

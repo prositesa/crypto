@@ -60,7 +60,7 @@ RULES = ("RSK-1", "RSK-2", "RSK-3", "RSK-4", "RSK-5", "RSK-6", "RSK-7")
 RISK_PACKAGE_ROOT = "src/trader/risk"
 DOMAIN_ROOT = "src/trader_domain"
 DOMAIN_RISK_PATTERN = "risk_*.py"
-DOMAIN_RISK_EXTRA = ("canonical_json.py", "venue_liquidation.py")
+DOMAIN_RISK_EXTRA = ("canonical_json.py", "venue_liquidation.py", "settlement.py")
 """L0 modules of the risk engine whose name the plans fixed without the ``risk_`` prefix: the Bybit
 and OKX rows of the liquidation estimate (P4 AMENDMENT 5; multi-venue plan 4.2 names the file),
 and the one canonical encoder (GL 4.1 single definition, merge of 2026-10-16): the Phase 4 encoder
@@ -545,6 +545,7 @@ def test_the_rules_cover_the_risk_package_and_the_l0_risk_modules(tmp_path: Path
         "src/trader_domain/risk_limits.py",
         "src/trader_domain/canonical_json.py",
         "src/trader_domain/venue_liquidation.py",
+        "src/trader_domain/settlement.py",
         "src/trader_domain/venues.py",
         "src/trader_domain/clock.py",
         "src/trader_domain/market/risk_view.py",
@@ -558,6 +559,7 @@ def test_the_rules_cover_the_risk_package_and_the_l0_risk_modules(tmp_path: Path
         "src/trader/risk/book/state.py",
         "src/trader_domain/canonical_json.py",
         "src/trader_domain/risk_limits.py",
+        "src/trader_domain/settlement.py",
         "src/trader_domain/venue_liquidation.py",
     ]
 
@@ -603,3 +605,240 @@ def test_the_rules_look_at_the_real_risk_package() -> None:
 def test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark() -> None:
     findings = scan_files(scan_risk_static, risk_files())
     assert [finding.render() for finding in findings] == []
+
+
+# KR1 SET-1 deliberately checks explicit unit contracts, rather than guessing currencies from
+# names such as "balance". A unit is Annotated[Decimal, SettlementAsset.USD/USDT/USDC], directly
+# or through a type alias. The same contract applies to function arguments and returns. Local
+# assignment aliases and calls through local helpers propagate units. A mixed "+" or sum()
+# before to_aggregate_unit is a finding. The converter's result is the common aggregate unit.
+# Untyped values remain unknown: this check cannot prove the units of arbitrary runtime data.
+class _SettlementScan:
+    def __init__(self, tree: ast.Module, label: str) -> None:
+        self.resolver = Resolver(tree)
+        self.label = label
+        self.aliases: dict[str, ast.expr] = {}
+        self.functions = {
+            node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
+        }
+        self.findings: set[Violation] = set()
+        for node in tree.body:
+            if isinstance(node, ast.TypeAlias) and isinstance(node.name, ast.Name):
+                self.aliases[node.name.id] = node.value
+            elif isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        self.aliases[target.id] = node.value
+
+    def annotation(self, node: ast.expr | None, seen: frozenset[str] = frozenset()) -> set[str]:
+        if node is None:
+            return set()
+        name = self.resolver.qualified(node)
+        if name is not None and name.rsplit(".", 1)[0].endswith("SettlementAsset"):
+            asset = name.rsplit(".", 1)[-1]
+            return {asset} if asset in {"USD", "USDT", "USDC"} else set()
+        if isinstance(node, ast.Name) and node.id in self.aliases and node.id not in seen:
+            return self.annotation(self.aliases[node.id], seen | {node.id})
+        if isinstance(node, ast.Subscript):
+            generic = self.resolver.qualified(node.value)
+            if generic is not None and generic.rsplit(".", 1)[-1] in {"Annotated", "Literal"}:
+                values = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+                return set().union(*(self.annotation(value, seen) for value in values))
+        return set()
+
+    def mixed(self, node: ast.expr, units: set[str]) -> None:
+        if len(units) > 1:
+            self.findings.add(
+                Violation(
+                    self.label, node.lineno, "SET-1", "mixed settlement assets before conversion"
+                )
+            )
+
+    def expression(  # noqa: C901, PLR0911 - one result per AST expression kind
+        self,
+        node: ast.expr | None,
+        env: dict[str, set[str]],
+        stack: frozenset[str],
+    ) -> set[str]:
+        if node is None:
+            return set()
+        if isinstance(node, ast.Name):
+            return env.get(node.id, set())
+        if isinstance(node, ast.Call):
+            args = [self.expression(arg, env, stack) for arg in node.args]
+            keywords = {
+                key.arg: self.expression(key.value, env, stack)
+                for key in node.keywords
+                if key.arg is not None
+            }
+            name = self.resolver.qualified(node.func)
+            if name == "trader_domain.settlement.to_aggregate_unit":
+                return {"AGGREGATE"}
+            if name == "sum":
+                units = set().union(*args)
+                self.mixed(node, units)
+                return units
+            if name in self.functions and name not in stack:
+                function = self.functions[name]
+                params = [
+                    *function.args.posonlyargs,
+                    *function.args.args,
+                    *function.args.kwonlyargs,
+                ]
+                local = {
+                    param.arg: self.annotation(param.annotation)
+                    | (args[index] if index < len(args) else keywords.get(param.arg, set()))
+                    for index, param in enumerate(params)
+                }
+                return self.body(function.body, local, stack | {name}) | self.annotation(
+                    function.returns
+                )
+            return set().union(*args, *keywords.values())
+        if isinstance(node, ast.BinOp):
+            units = self.expression(node.left, env, stack) | self.expression(node.right, env, stack)
+            if isinstance(node.op, ast.Add):
+                self.mixed(node, units)
+            return units
+        if isinstance(node, ast.List | ast.Tuple | ast.Set):
+            return set().union(*(self.expression(value, env, stack) for value in node.elts))
+        if isinstance(node, ast.GeneratorExp | ast.ListComp | ast.SetComp):
+            local = dict(env)
+            for generator in node.generators:
+                units = self.expression(generator.iter, local, stack)
+                if isinstance(generator.target, ast.Name):
+                    local[generator.target.id] = units
+            return self.expression(node.elt, local, stack)
+        return set().union(
+            *(
+                self.expression(child, env, stack)
+                for child in ast.iter_child_nodes(node)
+                if isinstance(child, ast.expr)
+            )
+        )
+
+    def body(  # noqa: C901 - one statement-kind dispatch with assignment bindings
+        self,
+        statements: list[ast.stmt],
+        env: dict[str, set[str]],
+        stack: frozenset[str],
+    ) -> set[str]:
+        returns: set[str] = set()
+        for node in statements:
+            if isinstance(node, ast.Assign | ast.AnnAssign):
+                units = self.expression(node.value, env, stack)
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                if isinstance(node, ast.AnnAssign):
+                    units |= self.annotation(node.annotation)
+                for target in targets:
+                    if isinstance(target, ast.Name):
+                        env[target.id] = units
+            elif isinstance(node, ast.AugAssign):
+                units = self.expression(node.target, env, stack) | self.expression(
+                    node.value, env, stack
+                )
+                if isinstance(node.op, ast.Add):
+                    self.mixed(node.value, units)
+                if isinstance(node.target, ast.Name):
+                    env[node.target.id] = units
+            elif isinstance(node, ast.Return):
+                returns |= self.expression(node.value, env, stack)
+            elif isinstance(node, ast.Expr):
+                self.expression(node.value, env, stack)
+            elif isinstance(node, ast.If | ast.For | ast.While | ast.With):
+                returns |= self.body(node.body, dict(env), stack)
+                if isinstance(node, ast.If | ast.For | ast.While):
+                    returns |= self.body(node.orelse, dict(env), stack)
+        return returns
+
+
+def scan_settlement_static(tree: ast.Module, label: str) -> list[Violation]:
+    scanner = _SettlementScan(tree, label)
+    annotations = [
+        node.annotation for node in ast.walk(tree) if isinstance(node, ast.arg | ast.AnnAssign)
+    ]
+    annotations += [function.returns for function in scanner.functions.values()]
+    if not any(scanner.annotation(node) for node in annotations):
+        return []
+    scanner.body(tree.body, {}, frozenset())
+    for name, function in scanner.functions.items():
+        arguments = [*function.args.posonlyargs, *function.args.args, *function.args.kwonlyargs]
+        env = {arg.arg: scanner.annotation(arg.annotation) for arg in arguments}
+        scanner.body(function.body, env, frozenset({name}))
+    return sorted(scanner.findings)
+
+
+SETTLEMENT_SEED = """\
+from decimal import Decimal
+from typing import Annotated
+from trader_domain.settlement import SettlementAsset as Asset, to_aggregate_unit as convert
+type Dollars = Annotated[Decimal, Asset.USD]
+type Tokens = Annotated[Decimal, Asset.USDT]
+"""
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "def f(a: Dollars, b: Tokens):\n    return a + b\n",
+        "def f(a: Dollars, b: Tokens):\n    return sum([a, b])\n",
+        "def f(a: Dollars, b: Tokens):\n    c = a\n    c += b\n    return c\n",
+        "def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n",
+        (
+            "def echo(a):\n    return a\n"
+            "def f(a: Dollars, b: Tokens):\n    return sum(echo(x) for x in [a, b])\n"
+        ),
+        "def dollars() -> Dollars: ...\ndef tokens() -> Tokens: ...\nx = dollars() + tokens()\n",
+    ],
+)
+def test_set_1_catches_a_mixed_sum_including_through_a_helper(body: str) -> None:
+    assert rules_of(scan_text(scan_settlement_static, SETTLEMENT_SEED + body)) == {"SET-1"}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "def f(a: Dollars, b: Dollars):\n    return a + b\n",
+        (
+            "def f(a: Dollars, b: Tokens):\n"
+            "    return convert(a, Asset.USD) + convert(b, Asset.USDT)\n"
+        ),
+        "def f(a: Dollars):\n    return sum([a, a])\n",
+        # Unknown units are not a claim of safety.
+        "def f(a: Decimal, b: Decimal):\n    return a + b\n",
+    ],
+)
+def test_set_1_allows_same_units_and_explicit_conversion(body: str) -> None:
+    assert scan_text(scan_settlement_static, SETTLEMENT_SEED + body) == []
+
+
+def settlement_sum_files(base: Path = PROJECT_ROOT) -> list[Path]:
+    domain = base / DOMAIN_ROOT
+    return sorted(
+        {
+            path
+            for pattern in ("risk_*.py", "venue*.py", "two_leg.py", "xv.py")
+            for path in domain.glob(pattern)
+        }
+    )
+
+
+def test_set_1_scope_covers_each_named_family_and_only_exempts_the_converter(
+    tmp_path: Path,
+) -> None:
+    names = (
+        "risk_book.py",
+        "venues.py",
+        "venue_liquidation.py",
+        "two_leg.py",
+        "xv.py",
+        "settlement.py",
+    )
+    for name in names:
+        path = tmp_path / DOMAIN_ROOT / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('"""Seed."""\n', encoding="utf-8")
+    assert {path.name for path in settlement_sum_files(tmp_path)} == set(names) - {"settlement.py"}
+
+
+def test_set_1_real_risk_and_venue_helpers_never_add_different_units() -> None:
+    assert scan_files(scan_settlement_static, settlement_sum_files()) == []

@@ -1,5 +1,5 @@
 --- preimages/src/trader/admin/ctl/market_source.py	2026-10-22 14:39:01.586188100 +0300
-+++ epoch4/source/src/trader/admin/ctl/market_source.py	2026-10-23 20:31:39.099410700 +0300
++++ epoch4/source/src/trader/admin/ctl/market_source.py	2026-10-23 20:45:20.248769200 +0300
 @@ -856,6 +856,9 @@
                  control,
                  native_history_block=invocation.callsite
@@ -28,7 +28,7 @@
  
      def _listing_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
          if type(invocation.owner) is UniverseTracker:
-@@ -1184,6 +1196,27 @@
+@@ -1184,6 +1196,31 @@
              and candidate[1] is update
          )
  
@@ -36,7 +36,11 @@
 +        self, invocation: _ProducerInvocation, gone: tuple[str, ...]
 +    ) -> MarketSourcePublishStatus:
 +        """Consume one original forget once; an unavailable native capture only stales it."""
-+        lease = _NQ_LEASE(self, invocation)
++        try:
++            # Never another scope's lease: its abort would close a foreign invocation.
++            lease = _NQ_LEASE(self, invocation) if _nq_forget_scope(invocation) else None
++        except NativeQualityUnavailableError:
++            lease = None
 +        if lease is None or not lease[_NQ_L_CURRENT]():
 +            return MarketSourcePublishStatus.STALE
 +        try:
@@ -56,7 +60,7 @@
      def _complete_native_quality(
          self, invocation: _ProducerInvocation
      ) -> MarketSourcePublishStatus:
-@@ -2114,6 +2147,13 @@
+@@ -2114,6 +2151,13 @@
  
  
  _NQ_ENTRY = VerdictPublisher._produce_native_quality  # noqa: SLF001 - fixed native capture or detached mathematical scratch
@@ -70,7 +74,7 @@
  _NQ_RUN = BinanceMarketSource._run_native_quality  # noqa: SLF001 - fixed native capture or detached mathematical scratch
  _NQ_CAPTURE = BinanceMarketSource._capture_native_quality_raw  # noqa: SLF001 - fixed native capture or detached mathematical scratch
  _NQ_VALIDATE = BinanceMarketSource._validate_native_quality_update  # noqa: SLF001 - fixed native capture or detached mathematical scratch
-@@ -2128,6 +2168,7 @@
+@@ -2128,6 +2172,7 @@
                  "_run_native_quality",
                  "_capture_native_quality_raw",
                  "_complete_native_quality",
@@ -78,7 +82,7 @@
                  "_validate_native_quality_update",
                  "_check_links",
                  "_hub_required",
-@@ -2140,6 +2181,7 @@
+@@ -2140,6 +2185,7 @@
              VerdictPublisher,
              (
                  "_produce_native_quality",
@@ -86,7 +90,7 @@
                  "_show",
                  "_show_all",
                  "_inputs",
-@@ -2632,4 +2674,281 @@
+@@ -2632,4 +2678,281 @@
          return None
  
  

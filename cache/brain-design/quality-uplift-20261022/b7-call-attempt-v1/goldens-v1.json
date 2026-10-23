@@ -1,0 +1,26 @@
+{
+ "status": "PINNED_IN_CANDIDATE_TEST_FILE_ONLY_NOT_ADOPTED",
+ "unchanged_existing": {
+  "GOLDEN_TIP": "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5",
+  "meaning": "tip of the 17-line first-vocabulary sample journal (record_builders, unchanged)",
+  "constant_line_AST_exact": true,
+  "observed_under_candidate_module": {
+   "cross_version_v1_tip": "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5",
+   "old_test_file_against_candidate_windows": "test_the_sample_journal_has_a_pinned_tip PASSED (R3)",
+   "old_test_file_against_candidate_linux": "not among the 5 predicted failures (L3)",
+   "candidate_test_asserts_it_at_line_17": true
+  }
+ },
+ "new": {
+  "GOLDEN_TIP_WITH_ATTEMPT": {
+   "value": "4ba2b19f9cce729027a521e13f78ecf28d69f44c83ba2c584a2d5283102c86d8",
+   "meaning": "tip of the 18-line sample journal: the 17 first-vocabulary lines plus the BEGIN of the cycle's forecast call to agy_cli"
+  },
+  "GOLDEN_ATTEMPT_TIP": {
+   "value": "e8106751aa1f652f3e6029c54d5860d70c3c7f8c6486d1cab8e0674a7b59a8e9",
+   "meaning": "tip of attempt_journal(): Claude BEGIN+AI_CALL, agy BEGIN+LOCAL_REFUSAL (RESPONSE/RESULT_REFUSED), codex LOCAL_REFUSAL at ADMISSION, Claude repair BEGIN left open"
+  },
+  "how_pinned": "first run with 64-zero placeholders failed with exactly these two observed values; the same values then pass on Windows and Linux leg B"
+ },
+ "goldens_input_sha256": "f4bbe4fa88e2ff275eacd9de890dc3edcccee37606633c1c40ca167c7bff35cc"
+}

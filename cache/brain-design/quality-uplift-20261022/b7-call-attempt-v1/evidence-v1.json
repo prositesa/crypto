@@ -1,0 +1,303 @@
+{
+ "status": "OBSERVED",
+ "trees": {
+  "scratch": "git archive of worktree HEAD 8bf76011f + the two candidate files",
+  "scratch-pre": "git archive of the same HEAD, unmodified (preimage)",
+  "scratch-r3": "scratch + the preimage test file as tests/unit/brain/test_records_preimage_inverse.py"
+ },
+ "static": {
+  "mypy-strict-importers.txt": [
+   "Success: no issues found in 5 source files",
+   "exit=0"
+  ],
+  "mypy-strict.txt": [
+   "mypy 2.4.0 (compiled: yes)",
+   "Success: no issues found in 2 source files",
+   "exit=0"
+  ],
+  "ruff-check.txt": [
+   "ruff 0.16.10",
+   "All checks passed!",
+   "exit=0"
+  ],
+  "ruff-format.txt": [
+   "2 files already formatted",
+   "exit=0"
+  ]
+ },
+ "inverse_static": {
+  "byte_exact_inverse_both": true,
+  "records_changed_only_declared": true,
+  "records_nothing_missing": true,
+  "v1_readers_and_ai_call_ast_exact": true,
+  "tests_changed_only_declared": true,
+  "tests_nothing_missing": true,
+  "imports_only_add_names": true,
+  "PASS": true
+ },
+ "inverse_runtime_cross_version": {
+  "kinds_appended_only": true,
+  "v1_lines_byte_identical": true,
+  "v1_lines_equal_candidate_sample_prefix": true,
+  "v1_tip_is_golden": true,
+  "candidate_reads_old_lines_same_hashes": true,
+  "old_reader_refuses_every_call_attempt_line": true,
+  "old_reader_stops_at_line_17": true,
+  "old_reader_first_17_tip_is_golden": true,
+  "verdict": "PASS"
+ },
+ "windows_pytest": {
+  "R1-preimage-tests-on-preimage.txt": {
+   "counts": {
+    "passed": 80
+   },
+   "failed": []
+  },
+  "R2-candidate-tests-on-candidate.txt": {
+   "counts": {
+    "passed": 162
+   },
+   "failed": []
+  },
+  "R3-preimage-tests-on-candidate.txt": {
+   "counts": {
+    "failed": 5,
+    "passed": 78
+   },
+   "failed": [
+    "tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]",
+    "tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]",
+    "tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis",
+    "tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model",
+    "tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]"
+   ]
+  },
+  "R5-candidate-brain-and-architecture.txt": {
+   "counts": {
+    "failed": 2,
+    "passed": 2881
+   },
+   "failed": [
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]"
+   ]
+  },
+  "R5b-preimage-same-two-architecture-tests.txt": {
+   "counts": {
+    "failed": 2,
+    "passed": 7
+   },
+   "failed": [
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]"
+   ]
+  }
+ },
+ "windows_note": "R5 has 2 failures that also fail on the clean preimage tree (R5b): fcntl import on Windows and one venue static check; Linux is the authority",
+ "linux_leg_B": {
+  "L1-candidate-brain-architecture-legB.txt": {
+   "started_utc": "2026-10-23T17:41:39.334170+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "snapshot_files": 1092,
+   "pytest_exit": 1,
+   "outcomes": {
+    "failed": 1,
+    "passed": 2882
+   },
+   "failures": [
+    {
+     "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+     "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+    }
+   ],
+   "failures_in_ledger": [
+    true
+   ]
+  },
+  "L1-run1-snapshot-held-windows-tmp-candidate-brain-architecture-legB.txt": {
+   "started_utc": "2026-10-23T17:34:23.200888+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "snapshot_files": 4220,
+   "pytest_exit": 1,
+   "outcomes": {
+    "failed": 1,
+    "passed": 2882
+   },
+   "failures": [
+    {
+     "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+     "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+    }
+   ],
+   "failures_in_ledger": [
+    true
+   ]
+  },
+  "L2-preimage-tests-on-preimage-legB.txt": {
+   "started_utc": "2026-10-23T17:40:13.632078+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "snapshot_files": 1092,
+   "pytest_exit": 0,
+   "outcomes": {
+    "passed": 80
+   },
+   "failures": [],
+   "failures_in_ledger": []
+  },
+  "L3-preimage-and-candidate-tests-on-candidate-legB.txt": {
+   "started_utc": "2026-10-23T17:40:14.021767+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "snapshot_files": 1093,
+   "pytest_exit": 1,
+   "outcomes": {
+    "failed": 5,
+    "passed": 240
+   },
+   "failures": [
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model",
+     "fingerprint": "4766b971d751478f745e2c75779f200dd3710f96ac0a6aa459e44982af8e5841"
+    },
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]",
+     "fingerprint": "7860cf526ffbef7ec4eb483dcce08bf7ee9f100a9db0ce43647a92b5c78d510c"
+    },
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]",
+     "fingerprint": "7860cf526ffbef7ec4eb483dcce08bf7ee9f100a9db0ce43647a92b5c78d510c"
+    },
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis",
+     "fingerprint": "992f6f425ed584cd22b3dbd1f4da26ae64eb4c7afda0e6ae7c8b297069a42fe3"
+    },
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]",
+     "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c"
+    }
+   ],
+   "failures_in_ledger": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  }
+ },
+ "linux_note": "L3 is an expected-RED inverse observation: the unchanged old test file against the candidate module fails exactly the 5 predicted 'every kind' tests (its builders have no CALL_ATTEMPT sample) and passes the rest, the old golden included. L1 run1 snapshot held Windows pytest temp trees (pytest-of-NSDAA) and is kept; L1 is the clean rerun.",
+ "finite_causal_mutants_windows": {
+  "with_x": {
+   "mutants": 14,
+   "killed": 14,
+   "survived": []
+  },
+  "all_failures": {
+   "CM01": [
+    "tests/unit/brain/test_records.py::test_the_attempt_vocabulary_is_closed_and_pinned",
+    "tests/unit/brain/test_records.py::test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[no-response]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[link-failed]"
+   ],
+   "CM02": [
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[crash-after-begin]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[result]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[pre-handoff]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[no-response]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[link-failed]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[result-refused]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[cleanup]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[duplicate-use]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[other-kinds]",
+    "tests/unit/brain/test_records.py::test_a_begin_left_open_is_maybe_sent_and_never_not_sent",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[second-result]",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[late-result]",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[refusal-after-result]",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[other-binding]",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[other-prompt]",
+    "tests/unit/brain/test_records.py::test_an_attempt_journal_reads_back_through_the_v1_reader_with_a_pinned_tip"
+   ],
+   "CM03": [
+    "tests/unit/brain/test_records.py::test_a_begin_left_open_is_maybe_sent_and_never_not_sent"
+   ],
+   "CM04": [
+    "tests/unit/brain/test_records.py::test_a_real_ai_call_closes_its_begin",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[other-prompt]"
+   ],
+   "CM05": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[second-result]",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[late-result]",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[result-after-admission]"
+   ],
+   "CM06": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+    "tests/unit/brain/test_records.py::test_a_binding_hashes_the_exact_core_bytes",
+    "tests/unit/brain/test_records.py::test_a_probe_binding_names_no_pack_and_hashes_its_canary_frame",
+    "tests/unit/brain/test_records.py::test_an_attempt_journal_reads_back_through_the_v1_reader_with_a_pinned_tip"
+   ],
+   "CM07": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+    "tests/unit/brain/test_records.py::test_a_binding_hashes_the_exact_core_bytes",
+    "tests/unit/brain/test_records.py::test_a_self_review_moves_the_full_pack_and_text_hashes_but_not_the_market_hash",
+    "tests/unit/brain/test_records.py::test_an_attempt_journal_reads_back_through_the_v1_reader_with_a_pinned_tip"
+   ],
+   "CM08": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+    "tests/unit/brain/test_records.py::test_a_binding_hashes_the_exact_core_bytes",
+    "tests/unit/brain/test_records.py::test_an_attempt_journal_reads_back_through_the_v1_reader_with_a_pinned_tip"
+   ],
+   "CM09": [
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DUPLICATE_REQUEST-PRE_HANDOFF]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DUPLICATE_REQUEST-EXCHANGE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DUPLICATE_REQUEST-RESPONSE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DUPLICATE_REQUEST-CLEANUP]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DEADLINE_EXHAUSTED-EXCHANGE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DEADLINE_EXHAUSTED-RESPONSE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DEADLINE_EXHAUSTED-CLEANUP]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[LINK_FAILED-ADMISSION]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[LINK_FAILED-PRE_HANDOFF]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[LINK_FAILED-RESPONSE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[LINK_FAILED-CLEANUP]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[NO_RESPONSE-ADMISSION]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[NO_RESPONSE-PRE_HANDOFF]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[NO_RESPONSE-RESPONSE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[NO_RESPONSE-CLEANUP]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[RESPONSE_AFTER_DEADLINE-ADMISSION]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[RESPONSE_AFTER_DEADLINE-PRE_HANDOFF]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[RESPONSE_AFTER_DEADLINE-EXCHANGE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[RESPONSE_AFTER_DEADLINE-CLEANUP]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[FRAME_REFUSED-ADMISSION]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[FRAME_REFUSED-PRE_HANDOFF]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[FRAME_REFUSED-EXCHANGE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[FRAME_REFUSED-CLEANUP]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[RESULT_REFUSED-ADMISSION]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[RESULT_REFUSED-PRE_HANDOFF]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[RESULT_REFUSED-EXCHANGE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[RESULT_REFUSED-CLEANUP]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[CLEANUP_FAILED-ADMISSION]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[CLEANUP_FAILED-PRE_HANDOFF]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[CLEANUP_FAILED-EXCHANGE]",
+    "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[CLEANUP_FAILED-RESPONSE]"
+   ],
+   "CM10": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+    "tests/unit/brain/test_records.py::test_call_attempt_is_appended_after_the_first_vocabulary"
+   ],
+   "CM11": [
+    "tests/unit/brain/test_records.py::test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields"
+   ],
+   "CM12": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[other-binding]"
+   ],
+   "CM13": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[admission-after-begin]"
+   ],
+   "CM14": [
+    "tests/unit/brain/test_records.py::test_a_binding_is_computed_from_the_request_its_frame_and_its_pack"
+   ]
+  }
+ }
+}

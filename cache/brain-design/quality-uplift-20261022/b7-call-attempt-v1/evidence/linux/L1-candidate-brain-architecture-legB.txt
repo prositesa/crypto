@@ -37,3 +37,46 @@
 ........................................................................ [ 84%]
 ........................................................................ [ 87%]
 ........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed distribution provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed '
+E         +     'distribution provides it',
+E         + ]
+
+tests/architecture/test_process_boundaries.py:113: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+1 failed, 2882 passed in 253.42s (0:04:13)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T17:41:39.334170+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 158188, "steps": {"snapshot": {"exit": 0, "seconds": 17.6, "tail": "{\"files\": 1092, \"directories\": 125, \"skipped\": 0}", "files": 1092, "directories": 125, "skipped": 0}, "install": {"exit": 0, "seconds": 5.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 257.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2882}, "deselected": 0, "failures": [{"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47", "lines": ["E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '", "E         +     'distribution provides it',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+RED adhoc: pytest-B: 2 finding(s)
+rc=1

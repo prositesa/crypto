@@ -154,7 +154,11 @@ edit(
         self, invocation: _ProducerInvocation, gone: tuple[str, ...]
     ) -> MarketSourcePublishStatus:
         """Consume one original forget once; an unavailable native capture only stales it."""
-        lease = _NQ_LEASE(self, invocation)
+        try:
+            # Never another scope's lease: its abort would close a foreign invocation.
+            lease = _NQ_LEASE(self, invocation) if _nq_forget_scope(invocation) else None
+        except NativeQualityUnavailableError:
+            lease = None
         if lease is None or not lease[_NQ_L_CURRENT]():
             return MarketSourcePublishStatus.STALE
         try:

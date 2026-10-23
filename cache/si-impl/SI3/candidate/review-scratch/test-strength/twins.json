@@ -1,0 +1,834 @@
+{
+ "secret-masker": {
+  "pins": 20,
+  "twin_groups": 2,
+  "pins_in_twin_groups": 9,
+  "twin_examples": [
+   {
+    "doc": "\\secret-masker-v1\\packet.json",
+    "group": "/candidate_pins/src/trader_safebox/vault",
+    "size": 4,
+    "chosen": "\\secret-masker-v1\\runs\\run0001\\source",
+    "twin_bases": [
+     "\\secret-masker-v1\\runs\\run0002\\source",
+     "\\secret-masker-v1\\runs\\run0003\\source",
+     "\\secret-masker-v1\\source"
+    ],
+    "sample": "src/trader_safebox/vault/errors.py"
+   },
+   {
+    "doc": "\\secret-masker-v1\\packet.json",
+    "group": "/candidate_pins/tests/safebox/vault",
+    "size": 5,
+    "chosen": "\\secret-masker-v1\\runs\\run0002\\source",
+    "twin_bases": [
+     "\\secret-masker-v1\\runs\\run0003\\source",
+     "\\secret-masker-v1\\source",
+     "\\keyintake-v1\\source"
+    ],
+    "sample": "tests/safebox/vault/support.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 9,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/vault/errors.py",
+    "\\secret-masker-v1\\runs\\run0001\\source\\src\\trader_safebox\\vault\\errors.py"
+   ],
+   [
+    "src/trader_safebox/vault/secret_scan.py",
+    "\\secret-masker-v1\\runs\\run0001\\source\\src\\trader_safebox\\vault\\secret_scan.py"
+   ]
+  ]
+ },
+ "keyintake": {
+  "pins": 333,
+  "twin_groups": 74,
+  "pins_in_twin_groups": 184,
+  "twin_examples": [
+   {
+    "doc": "\\keyintake-v1\\packet.json",
+    "group": "/current_candidate_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\keyintake-v1\\arm64-extension-run0001\\source",
+    "twin_bases": [
+     "\\keyintake-v1\\mutation-run0001\\source",
+     "\\keyintake-v1\\retained-wipe-oracle-v2\\final\\source",
+     "\\keyintake-v1\\retained-wipe-oracle-v2\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\keyintake-v1\\packet.json",
+    "group": "/current_candidate_pins/src/trader_safebox/vault",
+    "size": 6,
+    "chosen": "\\keyintake-v1\\arm64-extension-run0001\\source",
+    "twin_bases": [
+     "\\keyintake-v1\\mutation-run0001\\source",
+     "\\keyintake-v1\\retained-wipe-oracle-v2\\final\\source",
+     "\\keyintake-v1\\retained-wipe-oracle-v2\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\keyintake-v1\\packet.json",
+    "group": "/current_candidate_pins/tests",
+    "size": 1,
+    "chosen": "\\keyintake-v1\\arm64-extension-run0001\\source",
+    "twin_bases": [
+     "\\keyintake-v1\\mutation-run0001\\source",
+     "\\keyintake-v1\\retained-wipe-oracle-v2\\final\\source",
+     "\\keyintake-v1\\retained-wipe-oracle-v2\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\keyintake-v1\\packet.json",
+    "group": "/current_candidate_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\keyintake-v1\\arm64-extension-run0001\\source",
+    "twin_bases": [
+     "\\keyintake-v1\\mutation-run0001\\source",
+     "\\keyintake-v1\\retained-wipe-oracle-v2\\final\\source",
+     "\\keyintake-v1\\retained-wipe-oracle-v2\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 248,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\keyintake-v1\\arm64-extension-run0001\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\keyintake-v1\\arm64-extension-run0001\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "vault-contract": {
+  "pins": 201,
+  "twin_groups": 39,
+  "pins_in_twin_groups": 137,
+  "twin_examples": [
+   {
+    "doc": "\\vault-contract-v1\\packet.json",
+    "group": "/current_candidate_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\vault-contract-v1\\runs\\run0001\\source",
+    "twin_bases": [
+     "\\vault-contract-v1\\runs\\run0002\\source",
+     "\\vault-contract-v1\\runs\\run0003\\source",
+     "\\vault-contract-v1\\runs\\run0004\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\vault-contract-v1\\packet.json",
+    "group": "/current_candidate_pins/src/trader_safebox/vault",
+    "size": 8,
+    "chosen": "\\vault-contract-v1\\runs\\run0001\\source",
+    "twin_bases": [
+     "\\vault-contract-v1\\runs\\run0002\\source",
+     "\\vault-contract-v1\\runs\\run0003\\source",
+     "\\vault-contract-v1\\runs\\run0004\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\vault-contract-v1\\packet.json",
+    "group": "/current_candidate_pins/tests",
+    "size": 1,
+    "chosen": "\\vault-contract-v1\\runs\\run0001\\source",
+    "twin_bases": [
+     "\\vault-contract-v1\\runs\\run0002\\source",
+     "\\vault-contract-v1\\runs\\run0003\\source",
+     "\\vault-contract-v1\\runs\\run0004\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\vault-contract-v1\\packet.json",
+    "group": "/current_candidate_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\vault-contract-v1\\runs\\run0001\\source",
+    "twin_bases": [
+     "\\vault-contract-v1\\runs\\run0002\\source",
+     "\\vault-contract-v1\\runs\\run0003\\source",
+     "\\vault-contract-v1\\runs\\run0004\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 161,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\vault-contract-v1\\runs\\run0001\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\vault-contract-v1\\runs\\run0001\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "file-header": {
+  "pins": 288,
+  "twin_groups": 48,
+  "pins_in_twin_groups": 176,
+  "twin_examples": [
+   {
+    "doc": "\\file-header-v1\\packet.json",
+    "group": "/base23_paths_raw_exact",
+    "size": 1,
+    "chosen": "\\file-header-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\file-header-v1\\runs\\run0001\\source",
+     "\\file-header-v1\\runs\\run0002\\source",
+     "\\file-header-v1\\runs\\run0003\\source"
+    ],
+    "sample": "pyproject.toml"
+   },
+   {
+    "doc": "\\file-header-v1\\packet.json",
+    "group": "/base23_paths_raw_exact/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\file-header-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\file-header-v1\\runs\\run0001\\source",
+     "\\file-header-v1\\runs\\run0002\\source",
+     "\\file-header-v1\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\file-header-v1\\packet.json",
+    "group": "/base23_paths_raw_exact/src/trader_safebox/vault",
+    "size": 7,
+    "chosen": "\\file-header-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\file-header-v1\\runs\\run0001\\source",
+     "\\file-header-v1\\runs\\run0002\\source",
+     "\\file-header-v1\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\file-header-v1\\packet.json",
+    "group": "/base23_paths_raw_exact/tests",
+    "size": 1,
+    "chosen": "\\file-header-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\file-header-v1\\runs\\run0001\\source",
+     "\\file-header-v1\\runs\\run0002\\source",
+     "\\file-header-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 228,
+  "tracked_like_example": [
+   [
+    "pyproject.toml",
+    "\\file-header-v1\\mutation-run0001\\source\\pyproject.toml"
+   ],
+   [
+    "src/trader_safebox/__init__.py",
+    "\\file-header-v1\\mutation-run0001\\source\\src\\trader_safebox\\__init__.py"
+   ]
+  ]
+ },
+ "subkeys": {
+  "pins": 434,
+  "twin_groups": 70,
+  "pins_in_twin_groups": 274,
+  "twin_examples": [
+   {
+    "doc": "\\subkeys-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\subkeys-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\subkeys-v1\\runs\\run0001\\source",
+     "\\subkeys-v1\\runs\\run0002\\source",
+     "\\subkeys-v1\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\subkeys-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox/vault",
+    "size": 10,
+    "chosen": "\\subkeys-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\subkeys-v1\\runs\\run0002\\source",
+     "\\subkeys-v1\\runs\\run0003\\source",
+     "\\subkeys-v1\\runs\\run0004\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\subkeys-v1\\packet.json",
+    "group": "/source_pins/tests",
+    "size": 1,
+    "chosen": "\\subkeys-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\subkeys-v1\\runs\\run0001\\source",
+     "\\subkeys-v1\\runs\\run0002\\source",
+     "\\subkeys-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\subkeys-v1\\packet.json",
+    "group": "/source_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\subkeys-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\subkeys-v1\\runs\\run0001\\source",
+     "\\subkeys-v1\\runs\\run0002\\source",
+     "\\subkeys-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 193,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\subkeys-v1\\mutation-run0001\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\subkeys-v1\\mutation-run0001\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "envelope (authenticated-payload, nonce-callback-v2)": {
+  "pins": 403,
+  "twin_groups": 64,
+  "pins_in_twin_groups": 317,
+  "twin_examples": [
+   {
+    "doc": "\\authenticated-payload-v1\\nonce-callback-v2\\packet.json",
+    "group": "/source_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\authenticated-payload-v1\\nonce-callback-v2\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0001\\source",
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0002\\source",
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\authenticated-payload-v1\\nonce-callback-v2\\packet.json",
+    "group": "/source_pins/src/trader_safebox/vault",
+    "size": 11,
+    "chosen": "\\authenticated-payload-v1\\nonce-callback-v2\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0001\\source",
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0002\\source",
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\authenticated-payload-v1\\nonce-callback-v2\\packet.json",
+    "group": "/source_pins/tests",
+    "size": 1,
+    "chosen": "\\authenticated-payload-v1\\nonce-callback-v2\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0001\\source",
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0002\\source",
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0003\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\authenticated-payload-v1\\nonce-callback-v2\\packet.json",
+    "group": "/source_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\authenticated-payload-v1\\nonce-callback-v2\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0001\\source",
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0002\\source",
+     "\\authenticated-payload-v1\\nonce-callback-v2\\runs\\run0003\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 177,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\authenticated-payload-v1\\nonce-callback-v2\\mutation-run0001\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\authenticated-payload-v1\\nonce-callback-v2\\mutation-run0001\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "entry-payload": {
+  "pins": 853,
+  "twin_groups": 119,
+  "pins_in_twin_groups": 517,
+  "twin_examples": [
+   {
+    "doc": "\\entry-payload-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\entry-payload-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\entry-payload-v1\\runs\\run0001\\source",
+     "\\entry-payload-v1\\runs\\run0002\\source",
+     "\\entry-payload-v1\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\entry-payload-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox/vault",
+    "size": 12,
+    "chosen": "\\entry-payload-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\entry-payload-v1\\runs\\run0002\\source",
+     "\\entry-payload-v1\\runs\\run0003\\source",
+     "\\entry-payload-v1\\runs\\run0004\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\entry-payload-v1\\packet.json",
+    "group": "/source_pins/tests",
+    "size": 1,
+    "chosen": "\\entry-payload-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\entry-payload-v1\\runs\\run0001\\source",
+     "\\entry-payload-v1\\runs\\run0002\\source",
+     "\\entry-payload-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\entry-payload-v1\\packet.json",
+    "group": "/source_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\entry-payload-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\entry-payload-v1\\runs\\run0001\\source",
+     "\\entry-payload-v1\\runs\\run0002\\source",
+     "\\entry-payload-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 381,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\entry-payload-v1\\mutation-run0001\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\entry-payload-v1\\mutation-run0001\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "index-codec": {
+  "pins": 604,
+  "twin_groups": 85,
+  "pins_in_twin_groups": 415,
+  "twin_examples": [
+   {
+    "doc": "\\index-codec-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\index-codec-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\index-codec-v1\\runs\\run0001\\source",
+     "\\index-codec-v1\\runs\\run0002\\source",
+     "\\index-codec-v1\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\index-codec-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox/vault",
+    "size": 13,
+    "chosen": "\\index-codec-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\index-codec-v1\\runs\\run0002\\source",
+     "\\index-codec-v1\\runs\\run0003\\source",
+     "\\index-codec-v1\\runs\\run0004\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\index-codec-v1\\packet.json",
+    "group": "/source_pins/tests",
+    "size": 1,
+    "chosen": "\\index-codec-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\index-codec-v1\\runs\\run0001\\source",
+     "\\index-codec-v1\\runs\\run0002\\source",
+     "\\index-codec-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\index-codec-v1\\packet.json",
+    "group": "/source_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\index-codec-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\index-codec-v1\\runs\\run0001\\source",
+     "\\index-codec-v1\\runs\\run0002\\source",
+     "\\index-codec-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 271,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\index-codec-v1\\mutation-run0001\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\index-codec-v1\\mutation-run0001\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "composition (incl. memory.py)": {
+  "pins": 875,
+  "twin_groups": 104,
+  "pins_in_twin_groups": 419,
+  "twin_examples": [
+   {
+    "doc": "\\composition-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\composition-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\composition-v1\\runs\\run0001\\source",
+     "\\composition-v1\\runs\\run0002\\source",
+     "\\composition-v1\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\composition-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox/vault",
+    "size": 14,
+    "chosen": "\\composition-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\composition-v1\\runs\\run0003\\source",
+     "\\composition-v1\\runs\\run0004\\source",
+     "\\composition-v1\\runs\\run0005\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\composition-v1\\packet.json",
+    "group": "/source_pins/tests",
+    "size": 1,
+    "chosen": "\\composition-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\composition-v1\\runs\\run0001\\source",
+     "\\composition-v1\\runs\\run0002\\source",
+     "\\composition-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\composition-v1\\packet.json",
+    "group": "/source_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\composition-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\composition-v1\\runs\\run0001\\source",
+     "\\composition-v1\\runs\\run0002\\source",
+     "\\composition-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 393,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\composition-v1\\mutation-run0001\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\composition-v1\\mutation-run0001\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "authenticated-reader": {
+  "pins": 533,
+  "twin_groups": 104,
+  "pins_in_twin_groups": 244,
+  "twin_examples": [
+   {
+    "doc": "\\authenticated-reader-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\authenticated-reader-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\authenticated-reader-v1\\runs\\run0001\\source",
+     "\\authenticated-reader-v1\\runs\\run0002\\source",
+     "\\authenticated-reader-v1\\runs\\run0003\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\authenticated-reader-v1\\packet.json",
+    "group": "/source_pins/src/trader_safebox/vault",
+    "size": 14,
+    "chosen": "\\authenticated-reader-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\authenticated-reader-v1\\runs\\run0002\\source",
+     "\\authenticated-reader-v1\\runs\\run0003\\source",
+     "\\authenticated-reader-v1\\runs\\run0004\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\authenticated-reader-v1\\packet.json",
+    "group": "/source_pins/tests",
+    "size": 1,
+    "chosen": "\\authenticated-reader-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\authenticated-reader-v1\\runs\\run0001\\source",
+     "\\authenticated-reader-v1\\runs\\run0002\\source",
+     "\\authenticated-reader-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\authenticated-reader-v1\\packet.json",
+    "group": "/source_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\authenticated-reader-v1\\mutation-run0001\\source",
+    "twin_bases": [
+     "\\authenticated-reader-v1\\runs\\run0001\\source",
+     "\\authenticated-reader-v1\\runs\\run0002\\source",
+     "\\authenticated-reader-v1\\runs\\run0003\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 217,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\authenticated-reader-v1\\mutation-run0001\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\authenticated-reader-v1\\mutation-run0001\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "atomic-writer": {
+  "pins": 219,
+  "twin_groups": 22,
+  "pins_in_twin_groups": 65,
+  "twin_examples": [
+   {
+    "doc": "\\atomic-writer-v1\\source-static-preparation-packet-01a16039.json",
+    "group": "/source21_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645637543712300\\source",
+    "twin_bases": [
+     "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645891559586200\\source",
+     "\\atomic-writer-v1\\frozen-source21",
+     "\\atomic-writer-v1\\source"
+    ],
+    "sample": "src/trader_safebox/__init__.py"
+   },
+   {
+    "doc": "\\atomic-writer-v1\\source-static-preparation-packet-01a16039.json",
+    "group": "/source21_pins/src/trader_safebox/vault",
+    "size": 14,
+    "chosen": "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645637543712300\\source",
+    "twin_bases": [
+     "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645891559586200\\source",
+     "\\atomic-writer-v1\\frozen-source21",
+     "\\atomic-writer-v1\\source"
+    ],
+    "sample": "src/trader_safebox/vault/__init__.py"
+   },
+   {
+    "doc": "\\atomic-writer-v1\\source-static-preparation-packet-01a16039.json",
+    "group": "/source21_pins/tests",
+    "size": 1,
+    "chosen": "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645637543712300\\source",
+    "twin_bases": [
+     "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645891559586200\\source",
+     "\\atomic-writer-v1\\frozen-source21",
+     "\\atomic-writer-v1\\source"
+    ],
+    "sample": "tests/__init__.py"
+   },
+   {
+    "doc": "\\atomic-writer-v1\\source-static-preparation-packet-01a16039.json",
+    "group": "/source21_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645637543712300\\source",
+    "twin_bases": [
+     "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645891559586200\\source",
+     "\\atomic-writer-v1\\frozen-source21",
+     "\\atomic-writer-v1\\source"
+    ],
+    "sample": "tests/safebox/__init__.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 93,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/__init__.py",
+    "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645637543712300\\source\\src\\trader_safebox\\__init__.py"
+   ],
+   [
+    "src/trader_safebox/vault/__init__.py",
+    "\\atomic-writer-v1\\fresh-runtime\\epoch-1792645637543712300\\source\\src\\trader_safebox\\vault\\__init__.py"
+   ]
+  ]
+ },
+ "held-auth-reader": {
+  "pins": 538,
+  "twin_groups": 34,
+  "pins_in_twin_groups": 113,
+  "twin_examples": [
+   {
+    "doc": "\\held-auth-reader-v1\\source-static-preparation-packet-r11-v1.json",
+    "group": "/candidate2/src/trader_safebox/vault",
+    "size": 1,
+    "chosen": "\\held-auth-reader-v1\\focused-runtime\\epoch-1792651930236106800\\source22",
+    "twin_bases": [
+     "\\held-auth-reader-v1\\frozen-source22",
+     "\\held-auth-reader-v1\\runtime-source22",
+     "\\held-auth-reader-v1\\source"
+    ],
+    "sample": "src/trader_safebox/vault/filevault.py"
+   },
+   {
+    "doc": "\\held-auth-reader-v1\\source-static-preparation-packet-r11-v1.json",
+    "group": "/candidate2/tests/safebox/vault",
+    "size": 1,
+    "chosen": "\\held-auth-reader-v1\\focused-runtime\\epoch-1792651930236106800\\source22",
+    "twin_bases": [
+     "\\held-auth-reader-v1\\frozen-source22",
+     "\\held-auth-reader-v1\\runtime-source22",
+     "\\held-auth-reader-v1\\source"
+    ],
+    "sample": "tests/safebox/vault/test_held_index_auth.py"
+   },
+   {
+    "doc": "\\held-auth-reader-v1\\source-static-preparation-packet-r11-v1.json",
+    "group": "/source22_pins#",
+    "size": 1,
+    "chosen": "\\held-auth-reader-v1",
+    "twin_bases": [
+     "\\held-auth-reader-v1\\focused-runtime\\epoch-1792651930236106800\\control"
+    ],
+    "sample": "source22-pins.json"
+   },
+   {
+    "doc": "\\held-auth-reader-v1\\source-static-independent-peer-linux-01a16039-v2.json",
+    "group": "/candidate2/src/trader_safebox/vault",
+    "size": 1,
+    "chosen": "\\held-auth-reader-v1\\focused-runtime\\epoch-1792651930236106800\\source22",
+    "twin_bases": [
+     "\\held-auth-reader-v1\\frozen-source22",
+     "\\held-auth-reader-v1\\runtime-source22",
+     "\\held-auth-reader-v1\\source"
+    ],
+    "sample": "src/trader_safebox/vault/filevault.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 68,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/vault/filevault.py",
+    "\\held-auth-reader-v1\\focused-runtime\\epoch-1792651930236106800\\source22\\src\\trader_safebox\\vault\\filevault.py"
+   ],
+   [
+    "tests/safebox/vault/test_held_index_auth.py",
+    "\\held-auth-reader-v1\\focused-runtime\\epoch-1792651930236106800\\source22\\tests\\safebox\\vault\\test_held_index_auth.py"
+   ]
+  ]
+ },
+ "native-duration (_duration.py)": {
+  "pins": 3188,
+  "twin_groups": 24,
+  "pins_in_twin_groups": 48,
+  "twin_examples": [
+   {
+    "doc": "\\native-duration-prerequisite-v1\\packet.json",
+    "group": "/candidate6_pins/src/trader_safebox",
+    "size": 1,
+    "chosen": "\\native-duration-prerequisite-v1\\candidate",
+    "twin_bases": [
+     "\\native-duration-prerequisite-v1\\frozen-candidate6",
+     "\\native-duration-prerequisite-v1\\history\\before-format-epoch2\\candidate",
+     "\\native-duration-prerequisite-v1\\history\\static-epoch1\\candidate"
+    ],
+    "sample": "src/trader_safebox/_duration.py"
+   },
+   {
+    "doc": "\\native-duration-prerequisite-v1\\packet.json",
+    "group": "/candidate6_pins/tests/safebox",
+    "size": 1,
+    "chosen": "\\native-duration-prerequisite-v1\\candidate",
+    "twin_bases": [
+     "\\native-duration-prerequisite-v1\\frozen-candidate6",
+     "\\native-duration-prerequisite-v1\\runtime-source",
+     "\\native-duration-prerequisite-v1\\statics\\run-1792647883769681200\\source"
+    ],
+    "sample": "tests/safebox/test_duration.py"
+   },
+   {
+    "doc": "\\native-duration-prerequisite-v1\\packet.json",
+    "group": "/candidate6_pins/tests/architecture/rules",
+    "size": 1,
+    "chosen": "\\native-duration-prerequisite-v1\\candidate",
+    "twin_bases": [
+     "\\native-duration-prerequisite-v1\\frozen-candidate6",
+     "\\native-duration-prerequisite-v1\\history\\before-format-epoch2\\candidate",
+     "\\native-duration-prerequisite-v1\\runtime-source"
+    ],
+    "sample": "tests/architecture/rules/clock.py"
+   },
+   {
+    "doc": "\\native-duration-prerequisite-v1\\packet.json",
+    "group": "/candidate6_pins/tests/architecture",
+    "size": 1,
+    "chosen": "\\native-duration-prerequisite-v1\\candidate",
+    "twin_bases": [
+     "\\native-duration-prerequisite-v1\\frozen-candidate6",
+     "\\native-duration-prerequisite-v1\\runtime-source",
+     "\\native-duration-prerequisite-v1\\statics\\run-1792647858017212800\\source"
+    ],
+    "sample": "tests/architecture/test_tripwires.py"
+   }
+  ],
+  "in_cache_pins_with_tracked_like_path": 1948,
+  "tracked_like_example": [
+   [
+    "src/trader_safebox/_duration.py",
+    "\\native-duration-prerequisite-v1\\candidate\\src\\trader_safebox\\_duration.py"
+   ],
+   [
+    "tests/safebox/test_duration.py",
+    "\\native-duration-prerequisite-v1\\candidate\\tests\\safebox\\test_duration.py"
+   ]
+  ]
+ }
+}

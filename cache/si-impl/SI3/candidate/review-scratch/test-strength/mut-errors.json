@@ -1,0 +1,115 @@
+{
+ "module": "src/trader_safebox/vault/errors.py",
+ "tests": [
+  "tests/safebox/vault/test_authenticated_payload.py",
+  "tests/safebox/vault/test_composition.py",
+  "tests/safebox/vault/test_entry_payload.py",
+  "tests/safebox/vault/test_file_header.py",
+  "tests/safebox/vault/test_index_codec.py",
+  "tests/safebox/vault/test_masker_floor.py",
+  "tests/safebox/vault/test_names.py",
+  "tests/safebox/vault/test_portable_contract.py",
+  "tests/safebox/vault/test_scrub.py",
+  "tests/safebox/vault/test_secret.py",
+  "tests/safebox/vault/test_secret_scan.py",
+  "tests/safebox/vault/test_subkeys.py",
+  "tests/safebox/vault/test_vault_contract.py",
+  "tests/safebox/vault/test_vault_key.py"
+ ],
+ "candidate_sha256": "b7f36e8d516d179ec3d2e9e04be57cbf04649102acf3170946c0653b7f1c75b7",
+ "baseline_unparsed": {
+  "exit": 0,
+  "tail": "........................................................................ [ 94%] | .................................................................        [100%] | 1217 passed, 2 deselected in 26.10s",
+  "seconds": 28.0
+ },
+ "mutants": [
+  {
+   "mutant": "L86 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_matching_failure_is_corrupt_and_later_match_may_authenticate | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 7 passed, 2 deselected in 6.14s",
+   "diff": [
+    [
+     "        super().__init__('FILE_CORRUPT')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L93 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_unsupported_ids_precede_invalid_candidates[0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 15 passed, 2 deselected in 3.55s",
+   "diff": [
+    [
+     "        super().__init__('FORMAT_UNSUPPORTED')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L100 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 8 passed, 2 deselected in 3.13s",
+   "diff": [
+    [
+     "        super().__init__('KEY_MISSING')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L107 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_empty_candidates_missing_unmatched_id_wrong_and_neither_authenticates_a_cause | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 8 passed, 2 deselected in 4.33s",
+   "diff": [
+    [
+     "        super().__init__('KEY_WRONG')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L114 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        super().__init__('ABSENT')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L121 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        super().__init__('PERMISSIONS')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L128 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        super().__init__('STORAGE_UNAVAILABLE')",
+     "        pass"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "KILLED": 4,
+  "SURVIVED": 3
+ }
+}

@@ -7,7 +7,8 @@
    checked to be additive (old import names kept in order, old enum members and registry rows
    kept as a prefix, old assertions of the golden test kept except the declared subscript).
 
-Usage: python -I prove_inverse_static.py <b7-call-attempt-v1 folder> <out.json>
+Usage: python -I prove_inverse_static.py <b7-call-attempt-v1 folder> <out.json> [<goldens.json>]
+(the goldens file name inside the folder; default goldens-input-v2.json, the v2 pins).
 """
 
 import ast
@@ -190,9 +191,10 @@ def tests_detail(old_tree: ast.Module, new_tree: ast.Module) -> dict[str, object
 
 def main() -> int:
     root, out = Path(sys.argv[1]), Path(sys.argv[2])
+    goldens_name = sys.argv[3] if len(sys.argv) > 3 else "goldens-input-v2.json"
     build_records = load(root / "tools" / "build_candidate_records.py", "build_records")
     build_tests = load(root / "tools" / "build_candidate_tests.py", "build_tests")
-    goldens = json.loads((root / "goldens-input-v1.json").read_text(encoding="utf-8"))
+    goldens = json.loads((root / goldens_name).read_text(encoding="utf-8"))
     pairs = {
         "src/trader_domain/brain_records.py": build_records.PREIMAGE_SHA256,
         "tests/unit/brain/test_records.py": build_tests.PREIMAGE_SHA256,

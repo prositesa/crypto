@@ -10,7 +10,9 @@ its own trader_domain.brain_records, and checks:
 3. The candidate reader reads the old lines with the same record hashes.
 
 Usage: python prove_cross_version.py <preimage-tree> <candidate-tree> <out.json>
-(run with the project venv python; each child gets PYTHONPATH=<tree>/src;<tree>).
+(run with the project venv python; each child gets PYTHONPATH=<tree>/src;<tree>). With the
+environment variable B7_VENV_SITE set to the venv's site-packages, each child runs on the venv's
+base interpreter with -S and only that site-packages added (the venv emulation of round 2).
 """
 
 import json
@@ -62,8 +64,12 @@ print("RESULT " + json.dumps(out))
 def child(tree: Path, mode: str, payload: Path) -> dict[str, object]:
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join([str(tree / "src"), str(tree)])
+    venv_site = os.environ.get("B7_VENV_SITE")
+    boot = [] if venv_site is None else ["-S"]
+    boot_code = "" if venv_site is None else f"import site; site.addsitedir({venv_site!r})"
+    code = boot_code + CHILD
     done = subprocess.run(
-        [sys.executable, "-c", CHILD, mode, str(payload)],
+        [sys.executable, *boot, "-c", code, mode, str(payload)],
         cwd=tree, env=env, capture_output=True, text=True, check=False, timeout=600,
     )
     marker = [line for line in done.stdout.splitlines() if line.startswith("RESULT ")]

@@ -1,0 +1,702 @@
+{
+  "status": "AUTHOR_COMPLETED_R1_REVIEW_RESPONSE_AWAITING_ROOT_AND_DIFFERENT_PEER_REVIEW_CLOSURE",
+  "task": "DQ-FINITE6-MATCHER",
+  "revision": "r1 (response to the different-peer review findings of 2026-10-23 on r0)",
+  "lane": "Decision-quality uplift; active writer Claude 85437152 (round2 take-over workflow)",
+  "author": "workflow engineer subagent of Claude 85437152 (engineer role of r0 and r1; single author of the r1 sources, tests, runs and this packet)",
+  "folder": "C:/Users/NSDAA/CRYPTO/.cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/finite-causal6-v1/formatter-evidence-v2/",
+  "supersedes": {
+    "packet": "completed-author-packet-v2.json",
+    "packet_sha256": "2fb9447e4b2ad1df95c6c76f07a3d7cb4c9828ab25f7e7769b4ab8b993adbd7b",
+    "packet_kept_unchanged": true,
+    "r0_sources_preserved_byte_exact": {
+      "history/r0/native_variant_matcher.py": "3acb24ae411b1ca6eec4f9937e7c4493ac9ca0c49489bbb1ce381a510da04485",
+      "history/r0/test_native_variant_matcher.py": "17a5a3000f56ea3b519fa2975701b7f44e3d4e92187b879ac60c7ce6664c21cc"
+    },
+    "r0_evidence_dirs_kept_unchanged": [
+      "artifact-readonly-pass1/",
+      "artifact-write-pass2/",
+      "static/",
+      "unit-windows/",
+      "unit-linux-legB/",
+      "unit-mutation-check/"
+    ],
+    "note": "The r0 packet's source pins now match history/r0/ (the live files are r1). Its evidence directories are unchanged and stay historical r0 evidence."
+  },
+  "plan_ref": "finite-causal6-v1/six-once-only-first-oracle-observations-root-v1.json (sha256 ca75117559c4e24b10f07113cea4c117cd349a4799e9773b2dd71eacad6157f2), field next",
+  "sources_r1": {
+    "native_variant_matcher.py": {
+      "sha256": "bcbd669e0dce8a3e20888184378eb6f7fb5852a3b11402920858d9e6a981ba83",
+      "bytes": 39550,
+      "lines": 1027
+    },
+    "test_native_variant_matcher.py": {
+      "sha256": "bcad25069aa4346dc37bd6237081e4223889058757f7d079eb3f10cb1c90ec95",
+      "bytes": 25872,
+      "lines": 625
+    },
+    "test_native_variant_archive.py": {
+      "sha256": "7fd077d9b9bf29887696b52713951bffdbc16557047c55ef46328ba5750272a0",
+      "bytes": 22689,
+      "lines": 590
+    },
+    "r1/build_overlay.py": {
+      "sha256": "0117c199efd15f850e9478dcfb2795d41b65b871132e5d2d4d8d70d924b4f49d",
+      "bytes": 3712,
+      "lines": 100
+    },
+    "r1/mutation_harness.py": {
+      "sha256": "67f88440bc864ba0992bb11d7bb61764fb31192d9300662629f66b136234a593",
+      "bytes": 22865,
+      "lines": 710
+    },
+    "r1/archive_tamper_check.py": {
+      "sha256": "1df0e890e2092a6b3e2cb1c77a8440dddb55b970957a0def04448bb80fa6dc42",
+      "bytes": 8983,
+      "lines": 242
+    }
+  },
+  "receipt": {
+    "path": "classification-receipt-v2.json",
+    "sha256": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a",
+    "unchanged_by_r1": true,
+    "how": "No new receipt was written. The r1 matcher's read-only pass (r1/artifact-readonly-pass/) and the archive-copy check (r1/archive-tamper-check/) both reproduce exactly this sha256, so every row, the 18 phase-report pins and the 101 raw-file pins are byte-identical to r0's.",
+    "readonly_pass": {
+      "status": "COMPLETE",
+      "receipt_sha256": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a",
+      "unchanged": true,
+      "totals": {
+        "artifact_only_matches_on_official_zero": [
+          "BC01",
+          "BC02",
+          "BC06"
+        ],
+        "artifact_only_native_matches": 6,
+        "executed_once_only_cases": 6,
+        "legacy_replay_reproduces_official": 6,
+        "official_credited_kill_count": 3,
+        "official_credited_kills": [
+          "BC03",
+          "BC04",
+          "BC05"
+        ],
+        "official_zero_credit_retained": [
+          "BC01",
+          "BC02",
+          "BC06"
+        ],
+        "phase_reports_pinned": 18
+      }
+    }
+  },
+  "r1_changes_to_the_matcher": [
+    "legacy_rejections: a v2 case whose class_fragment is AssertionError is refused (EvidenceError); v2 judged such cases by its declared-assertion matcher, not by fragments. Docstring corrected (v2: raises branch only).",
+    "legacy_replay_kill(rule, rejected, verdict): extracted pure function, used by _classify_case (same logic as r0's inline expression).",
+    "_CARET narrowed to r' {5,}\\^+' and at most ONE highlight line is skipped (pytest 9.1.1 _pytest/_code/code.py lines 1018-1020, file sha256 63ec03d20e61d3ac2a0e9954be71a619dd742d009c2409b1e3168e2a6fad9096: four spaces, one or more spaces, carets only, one line). r0 accepted any number of '^'/'~' lines with trailing spaces. The six raw traces: BC02/BC04/BC05 one '^' line of 9 leading spaces after the with statement, BC01/BC03/BC06 none.",
+    "RAISES cases: the bundle's control/source-pins.json entry src/trader_domain/brain_grounding.py must equal the sha256 of the mutant module read for _defines_class (_check_control).",
+    "Archive checks extracted into _check_aggregate, _check_terminal_pin, _plan_contract_agrees and _check_control; classify_archive takes keyword-only anchors (aggregate, evidence_pins, epochs) that default to the real archive's pins. The CLI never passes them; the unit tests pass a synthetic archive's own pins."
+  ],
+  "review_response": [
+    {
+      "finding": 1,
+      "severity": "minor",
+      "topic": "legacy_rejections replays every v2 case as every-fragment",
+      "verdict": "CONFIRMED",
+      "verification": "continuation-runtime-v2/epoch-1792663879690590200/host_runner.py lines 250-252 route class_fragment AssertionError to _matches_declared_assertion (lines 56-86, byte-identical to the v3 host_runner.py lines 56-86). BC02 is the only v2 case and is a raises case, so the receipt was unaffected.",
+      "fix": "v2 assert cases are refused, not replayed (fail-closed); docstring corrected. Test test_legacy_v2_assert_branch_is_refused_not_replayed; mutant N01_legacy_v2_assert_branch_replayed_as_fragments.",
+      "mutants_killed": {
+        "N01_legacy_v2_assert_branch_replayed_as_fragments": true
+      }
+    },
+    {
+      "finding": 2,
+      "severity": "minor",
+      "topic": "r0 mutation evidence and overlay not reproducible",
+      "verdict": "CONFIRMED",
+      "verification": "unit-mutation-check/ of r0 holds only result.json and an empty stderr.txt; the 12 mutant definitions, the harness and the overlay builder were not kept and cannot be recovered by this author.",
+      "fix": "r0 unit-mutation-check/ stays as historical, NON-reproducible evidence (not relabelled). r1/mutation_harness.py holds every mutant with its exact old and new text (also copied into each row of r1/unit-mutation-check/result.json); r1/build_overlay.py builds the overlay and r1/overlay-inventory.json records it. The 12 r0 mutants are RECONSTRUCTED from their names only (origin r0-name)."
+    },
+    {
+      "finding": 3,
+      "severity": "minor",
+      "topic": "packet ignored the earlier formatter-evidence-v1 attempt",
+      "verdict": "CONFIRMED",
+      "fix": "section prior_work below"
+    },
+    {
+      "finding": 4,
+      "severity": "minor",
+      "topic": "review-scratch/ written by the reviewer inside the owned folder",
+      "verdict": "CONFIRMED_NOT_AUTHOR_CAUSED",
+      "verification": "review-scratch/ exists beside the author's files; scripts/sync_state.py EXCLUDED_DIRS (lines 247-249) holds private-runtime but not review-scratch.",
+      "fix": "The author did not move, edit or delete another agent's files. review-scratch/ is declared UNPINNED reviewer material: no entry of this packet's evidence list lies in it (it is cited only by sha256 for provenance below). Moving it, or excluding it from sync (a tracked-script change), is for the orchestrator or the reviewer; closure should pin this packet's evidence, the packet and the review records only. The author's own r1 scratch (overlay, archive copy, basetemps) lived in private-runtime/ (sync-excluded) and was removed after the runs.",
+      "provenance_read_only_sha256": {
+        "review-scratch/test_review_additions.py": "4a2b5ac02bd6cd605158df6fd17059472dbd06c0afa0f5bb7dd3091034c3d9e0",
+        "review-scratch/finite6_review_mutate.py": "fd0f3dd077911efbb7a01a3620f81a0be2787254599c01b5c005abec9e821c61",
+        "review-scratch/finite6_review_archive_tamper.py": "fe27467c33afcd3fb3dd251c80774e914faef55a37421d468d5ebeb43a9f0b00"
+      }
+    },
+    {
+      "finding": 5,
+      "severity": "major",
+      "topic": "no unit test reaches the archive reader's fail-closed logic",
+      "verdict": "CONFIRMED",
+      "fix": "Reviewer tests adopted into test_native_variant_archive.py (ruff-formatted, import moved to top level, more cases each): reader pin/containment/later change, exact unique-keyed JSON, one stdout result line, JUnit identity and parent, phase shape and keys, _defines_class (6 modules), official facts cross-check (6 refusals), independent canonical phase pins, output never overwrites, and _case_files on a synthetic 12-file bundle with 15 re-pinned tampers.",
+      "mutants_killed": {
+        "A01_reader_hash_check_removed": true,
+        "A02_reader_containment_removed": true,
+        "A03_unchanged_always_true": true,
+        "A04_exact_json_noop": true,
+        "A05_duplicate_keys_accepted": true,
+        "A06_receipt_and_stdout_proof_not_compared": true,
+        "A07_junit_bytes_not_compared": true,
+        "A08_pytest_version_and_verbose_not_checked": true,
+        "A09_receipt_first_oracle_longrepr_not_checked": true,
+        "A10_junit_identity_not_checked": true,
+        "A11_phase_shape_not_checked": true,
+        "A12_defines_class_ignores_rebinds": true,
+        "A13_defines_class_always_true": true,
+        "A14_terminal_receipt_sha_not_checked": true,
+        "A16_phase_pin_hash_changed": true,
+        "A21_output_overwrite_allowed": true,
+        "A22_stdout_result_line_any_count": true,
+        "A23_bundle_set_not_checked": true,
+        "A24_official_facts_kill_not_cross_checked": true,
+        "A25_junit_failure_parent_not_checked": true
+      }
+    },
+    {
+      "finding": 6,
+      "severity": "major",
+      "topic": "classify_archive/_classify_case checks unreachable by unit tests",
+      "verdict": "CONFIRMED",
+      "fix": "Both remedies. (a) Pins as parameters: classify_archive(root, *, aggregate, evidence_pins, epochs) with the real pins as defaults; unit tests build a synthetic one-epoch v3 archive (BC04 raises credited, BC06 assert official zero) classified end to end, plus 12 re-pinned tampers (aggregate lists x3, terminal pin, plan statement, plan line, control test pin, control module pin, control case.json, terminal kill, terminal receipt, missing peer row), a rebound raised class and a per-epoch legacy rule check. (b) The reviewer's archive-copy tamper check adopted as r1/archive_tamper_check.py (re-pins through the parameters, no constant patching) and run on the real bytes.",
+      "real_bytes_check": {
+        "copy_outcome": "ACCEPTED:7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a",
+        "byte_flips_run": 101,
+        "byte_flips_refused": 101,
+        "byte_flips_accepted": [],
+        "semantic_tampers": {
+          "A19_aggregate_credited_list_changed": "REFUSED:EvidenceError",
+          "A20_aggregate_terminal_pin_changed": "REFUSED:EvidenceError",
+          "A17_BC03_control_test_pin_changed": "REFUSED:EvidenceError",
+          "N06_BC04_control_module_pin_changed": "REFUSED:EvidenceError",
+          "A15_BC03_plan_contract_statement_changed": "REFUSED:EvidenceError",
+          "N07_BC05_control_case_json_changed": "REFUSED:EvidenceError"
+        },
+        "all_expectations_hold": true
+      },
+      "mutants_killed": {
+        "A15_official_plan_contract_not_compared": true,
+        "A17_control_source_pin_not_checked": true,
+        "A19_aggregate_lists_not_checked": true,
+        "A20_terminal_pin_not_checked": true,
+        "N07_control_case_json_not_checked": true,
+        "N10_terminal_pin_call_removed": true,
+        "N11_aggregate_check_bypassed": true,
+        "N12_legacy_rule_hard_coded_v3": true,
+        "N13_plan_agreement_skipped": true
+      },
+      "archive_level_mutants_tamper_check_exit": {
+        "A15_official_plan_contract_not_compared": 1,
+        "A17_control_source_pin_not_checked": 1,
+        "A19_aggregate_lists_not_checked": 1,
+        "A20_terminal_pin_not_checked": 1,
+        "N06_control_module_pin_not_checked": 1,
+        "N07_control_case_json_not_checked": 1,
+        "N08_module_sha_never_passed": 1,
+        "N09_defines_class_skipped": 0,
+        "N10_terminal_pin_call_removed": 1,
+        "N11_aggregate_check_bypassed": 1,
+        "N12_legacy_rule_hard_coded_v3": 1,
+        "N13_plan_agreement_skipped": 1,
+        "N28_legacy_kill_call_site_ignores_structure": 0
+      },
+      "archive_level_note": "tamper_check_exit 1 = the real-bytes semantic tamper check also caught the mutant (it accepted a tamper). N09 and N28 have no real-bytes tamper (the real archive has no rebound class) and are killed by the unit suite only."
+    },
+    {
+      "finding": 7,
+      "severity": "major",
+      "topic": "source-structure checks untested (R03-R10, R14)",
+      "verdict": "CONFIRMED",
+      "fix": "test_oracle_line_selects_one_assert_among_several, test_raises_helper_with_and_import_refusals (5 sources), test_raises_helper_must_exist, test_raises_contract_statement_must_be_the_source_header, test_unparsable_source_is_a_verdict_not_a_crash (2 sources), test_truncated_traces_are_verdicts_not_crashes. ASSERT_LINE_MISMATCH, RAISES_WITH_MISMATCH, RAISES_STATEMENT_MISMATCH, RAISES_HELPER_MISSING and INVALID_SOURCE are now asserted.",
+      "mutants_killed": {
+        "R03_assert_line_filter_removed": true,
+        "R04_raises_with_block_removed": true,
+        "R05_raises_with_lineno_removed": true,
+        "R06_raises_with_ast_removed": true,
+        "R07_pytest_import_check_removed": true,
+        "R08_raises_statement_check_removed": true,
+        "R09_invalid_source_not_caught": true,
+        "R10_no_frames_guard_removed": true,
+        "R13_empty_error_block_guard_removed": true,
+        "R14_statement_rest_guard_removed": true
+      }
+    },
+    {
+      "finding": 8,
+      "severity": "major",
+      "topic": "receipt_complete: 3 of 6 conjuncts untested",
+      "verdict": "CONFIRMED",
+      "fix": "test_receipt_complete_needs_each_count_exactly (each of the five counts minus one)",
+      "mutants_killed": {
+        "R20_complete_ignores_case_count": true,
+        "R21_complete_ignores_native_matches": true,
+        "R22_complete_ignores_legacy_replay": true,
+        "M11_complete_ignores_unchanged": true
+      }
+    },
+    {
+      "finding": 9,
+      "severity": "minor",
+      "topic": "legacy v3 raises conjuncts and v1 order untested",
+      "verdict": "CONFIRMED",
+      "verification": "continuation-runtime-v3/.../host_runner.py lines 121-129 hold exactly the exact-message, last-E-line and class-fragment conjuncts (read-only).",
+      "fix": "test_legacy_v3_raises_needs_every_conjunct, test_legacy_v1_rejections_are_sorted",
+      "mutants_killed": {
+        "R16_legacy_v3_raises_message_not_required": true,
+        "R17_legacy_v3_raises_last_line_not_required": true,
+        "R18_legacy_v3_raises_class_in_longrepr_not_required": true,
+        "R19_legacy_v12_unsorted": true
+      }
+    },
+    {
+      "finding": 10,
+      "severity": "minor",
+      "topic": "input and format edges (carets, input types, assert word)",
+      "verdict": "CONFIRMED",
+      "fix": "Carets: the NARROWER fail-closed option (see r1_changes_to_the_matcher) with test_caret_line_is_the_single_pytest_highlight_only (7 cases: none, one, minimal one match; tilde, two lines, four-space indent, trailing space refused). Inputs: test_each_non_text_input_alone_is_invalid_input. Assert word: 'assertion failed' added to test_assert_format_refusals. Reviewer mutants R11/R12 targeted r0's wider caret rule; their r1 counterparts are N02-N05.",
+      "mutants_killed": {
+        "R01_valid_no_source_bytes_check": true,
+        "R02_valid_checks_only_longrepr": true,
+        "R15_bare_prefix_without_space": true,
+        "N02_caret_admits_tilde": true,
+        "N03_caret_any_indent": true,
+        "N04_caret_trailing_spaces": true,
+        "N05_caret_lines_repeated": true
+      }
+    },
+    {
+      "finding": 11,
+      "severity": "minor",
+      "topic": "A18: legacy_kill formula inline and untested",
+      "verdict": "CONFIRMED",
+      "fix": "legacy_replay_kill extracted; test_legacy_replay_kill_needs_v3_structure_and_no_rejection and test_legacy_replay_kill_v3_tolerates_format_reasons_only; the call site is reached by test_synthetic_archive_rebound_raised_class_is_unverified.",
+      "mutants_killed": {
+        "A18_legacy_kill_ignores_v3_structure": true,
+        "N14_format_reasons_drop_repr_rule": true,
+        "N28_legacy_kill_call_site_ignores_structure": true
+      }
+    },
+    {
+      "finding": 12,
+      "severity": "minor",
+      "topic": "RAISES module not cross-checked against control/source-pins.json",
+      "verdict": "CONFIRMED (gap in the check; no wrong verdict)",
+      "verification": "For BC02/BC04/BC05 the control pin of src/trader_domain/brain_grounding.py equals the mutant module's sha256 and its evidence-pins entry (re-checked read-only by this author).",
+      "fix": "_check_control requires that pin for RAISES cases; synthetic tamper control_module_pin and real-bytes tamper N06_BC04_control_module_pin_changed are refused.",
+      "mutants_killed": {
+        "N06_control_module_pin_not_checked": true,
+        "N08_module_sha_never_passed": true,
+        "N09_defines_class_skipped": true
+      }
+    }
+  ],
+  "prior_work": {
+    "attempt": "formatter-evidence-v1/ (sibling folder; not modified)",
+    "author": "Codex linux_mail_review (completed-tool-results-packet-v1.json author_roles)",
+    "packet_sha256": "63896723947de12a488f1feb66ce769f187d891af51c6b129437b3339d7a3237",
+    "root_review": {
+      "file": "formatter-evidence-v1/root-completed-tool-review-v1.json",
+      "sha256": "9d23c553fc13379433526b946a3753e4154d05b90cb493c5a6d078fb7f5b4e2b",
+      "status": "ROOT_INDEPENDENT_COMPLETED_EVIDENCE_REVIEW_CLOSED_TOOL_ONLY"
+    },
+    "observation_stdout": {
+      "file": "formatter-evidence-v1/artifact-onepass1/stdout.txt",
+      "sha256": "4df6e3844c26dfcdb433b8e0ccf3fe8a671da4aa11866720ce008f85c2d3bf84",
+      "formatter_labels": {
+        "BC01": "ASSERT_BARE",
+        "BC02": "RAISES_NATIVE",
+        "BC03": "ASSERT_BARE",
+        "BC04": "RAISES_NATIVE",
+        "BC05": "RAISES_NATIVE",
+        "BC06": "ASSERT_CLASS_PREFIX"
+      }
+    },
+    "agreement_with_this_receipt": {
+      "BC01": [
+        "ASSERT_BARE",
+        "ASSERT_BARE"
+      ],
+      "BC02": [
+        "RAISES_NATIVE",
+        "RAISES_SHORT_NAME"
+      ],
+      "BC03": [
+        "ASSERT_BARE",
+        "ASSERT_BARE"
+      ],
+      "BC04": [
+        "RAISES_NATIVE",
+        "RAISES_SHORT_NAME"
+      ],
+      "BC05": [
+        "RAISES_NATIVE",
+        "RAISES_SHORT_NAME"
+      ],
+      "BC06": [
+        "ASSERT_CLASS_PREFIX",
+        "ASSERT_CLASS_PREFIXED"
+      ],
+      "all_six_agree": true,
+      "value": "independent-author corroboration of the six format observations; both keep BC01/BC02/BC06 at official zero and copy only BC03/BC04/BC05 credit"
+    },
+    "why_v2_supersedes_v1": [
+      "a replay of the three pinned legacy classifiers that reproduces all six official outcomes (legacy_replay_reproduces_official 6/6)",
+      "18 phase reports pinned by canonical sha256 with their proof.json sha256",
+      "each assert variant derived from the CPython repr rule that pytest's strip uses, not a hard-coded per-case label; the raises variant from raises.py's __name__ rule",
+      "101 raw files pinned and re-hashed after the pass"
+    ]
+  },
+  "checks_r1": {
+    "overlay": {
+      "builder": "r1/build_overlay.py",
+      "location": "formatter-evidence-v2/private-runtime/t (removed after the runs)",
+      "base": "code-only copy of the worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f including other sessions' uncommitted edits",
+      "inventory": "r1/overlay-inventory.json",
+      "overlay_files": 1130,
+      "inventory_digest_sha256": "b532b0c1f8892a2c494643512107a18153188992e89af9b4d3abcf266e8e37a5",
+      "mapped": {
+        "tests/unit/finite6_cache/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tests/unit/finite6_cache/test_native_variant_archive.py": "7fd077d9b9bf29887696b52713951bffdbc16557047c55ef46328ba5750272a0",
+        "tests/unit/finite6_cache/test_native_variant_matcher.py": "bcad25069aa4346dc37bd6237081e4223889058757f7d079eb3f10cb1c90ec95",
+        "tools/finite6_archive_tamper_check.py": "1df0e890e2092a6b3e2cb1c77a8440dddb55b970957a0def04448bb80fa6dc42",
+        "tools/finite6_build_overlay.py": "0117c199efd15f850e9478dcfb2795d41b65b871132e5d2d4d8d70d924b4f49d",
+        "tools/finite6_mutation_harness.py": "67f88440bc864ba0992bb11d7bb61764fb31192d9300662629f66b136234a593",
+        "tools/native_variant_matcher.py": "bcbd669e0dce8a3e20888184378eb6f7fb5852a3b11402920858d9e6a981ba83"
+      }
+    },
+    "windows_pytest": {
+      "dir": "r1/unit-windows/",
+      "result": "112 passed in 3.64s",
+      "exit": 0,
+      "interpreter": "C:/Users/NSDAA/CRYPTO/.venv (Python 3.14.6, pytest 9.1.1)"
+    },
+    "linux_leg_B": {
+      "dir": "r1/unit-linux-legB/",
+      "label": "DQ-FINITE6-MATCHER-R1",
+      "verdict": "GREEN",
+      "outcomes": {
+        "passed": 112
+      },
+      "exit": 0,
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "snapshot_files": 1130,
+      "note": "summary head 'unknown': the overlay has no .git"
+    },
+    "ruff_format_check": "7 files already formatted (exit 0, ruff 0.16.10)",
+    "ruff_check_project_config": "All checks passed! (exit 0; overlay paths so the tools/** and tests/** per-file-ignores apply; noqa: S314 on sha-verified XML in the matcher, SLF001 x2 in archive_tamper_check.py)",
+    "mypy_strict_project_config": "Success: no issues found in 7 source files (exit 0, mypy 2.4.0 (compiled: yes))",
+    "unit_mutation_check": {
+      "dir": "r1/unit-mutation-check/",
+      "harness": "r1/mutation_harness.py",
+      "mutants": 85,
+      "killed_by_unit_suite": 85,
+      "survivors": [],
+      "by_origin": {
+        "r0-name": 12,
+        "r1": 28,
+        "review": 45
+      },
+      "baseline": {
+        "unit_exit": 0,
+        "unit_tail": "112 passed in 3.26s",
+        "receipt_exit": 0,
+        "receipt": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a",
+        "tamper_exit": 0
+      },
+      "matcher_restored_byte_exact": true,
+      "trial_run": "one earlier trial on a first overlay (84 mutants, before N28 was added) also killed all 84; its output was scratch in private-runtime, removed, not evidence"
+    },
+    "archive_tamper_check": {
+      "dir": "r1/archive-tamper-check/",
+      "script": "r1/archive_tamper_check.py",
+      "exit": 0,
+      "all_expectations_hold": true
+    },
+    "readonly_receipt_pass": {
+      "dir": "r1/artifact-readonly-pass/",
+      "exit": 0,
+      "receipt_sha256": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a"
+    }
+  },
+  "official_zero_history": "Unchanged from r0: BC01/BC02/BC06 stay official zero (UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP) and RED in their receipts, terminals and the aggregate; the receipt keeps official_credit_changed false on every row; official credited kills stay exactly BC03/BC04/BC05. The receipt bytes did not change.",
+  "independence_disclosure": "One engineer role wrote r0 and r1, ran every r1 check and wrote this packet. The different-peer reviewer's tests and tamper check were adopted after re-reading them; adoption is not review. No root review and no different-peer review of r1 exist yet.",
+  "review_protocol_r1": {
+    "root_review": [
+      "re-hash the r1 sources, the receipt and the evidence list against this packet",
+      "diff history/r0/native_variant_matcher.py against native_variant_matcher.py: the classification logic is unchanged except the v2-assert refusal, the narrower caret rule and the module control pin",
+      "rerun read-only from this folder: C:/Python314/python.exe -I -B native_variant_matcher.py and compare receipt_sha256 with the receipt sha256",
+      "confirm no official field changed and the prohibited claims hold"
+    ],
+    "different_peer_review": [
+      "a different agent or session from this author",
+      "re-run r1/mutation_harness.py on a fresh overlay from r1/build_overlay.py and compare with r1/unit-mutation-check/result.json",
+      "re-run r1/archive_tamper_check.py (with flips) and compare",
+      "the r0 different-peer derivation items (last frame, statement, E block, pytest 9.1.1 rules, 18 phase pins, 101 raw pins) still apply unchanged to the same receipt"
+    ],
+    "closure": "acceptance needs BOTH reviews closed against the pins of this packet; review-scratch/ is not part of the pinned author evidence"
+  },
+  "prohibited_claims": [
+    "six official kills",
+    "BC01, BC02 or BC06 official credit",
+    "all-classified GREEN",
+    "baseline65 GREEN",
+    "later assertions reached or credited",
+    "actual B8/CFE/phase/Clock/provider/financial authority"
+  ],
+  "not_done_or_not_claimed": [
+    "root review of r1",
+    "different-peer review of r1",
+    "moving or sync-excluding review-scratch/ (another agent's files; tracked sync script)",
+    "adoption into src/ or src/trader_safebox (SAFE BOX rule si-design 4.9; owner approval)",
+    "any runtime, mutation, baseline or container rerun of the six cases",
+    "linux_gate gate",
+    "sync_state.py, git writes, HANDOFF or readme edits",
+    "router, account, model, e-mail or LIVE action"
+  ],
+  "evidence_count": 46,
+  "evidence": [
+    {
+      "path": "classification-receipt-v2.json",
+      "bytes": 36698,
+      "sha256": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a"
+    },
+    {
+      "path": "completed-author-packet-v2.json",
+      "bytes": 17757,
+      "sha256": "2fb9447e4b2ad1df95c6c76f07a3d7cb4c9828ab25f7e7769b4ab8b993adbd7b"
+    },
+    {
+      "path": "history/r0/native_variant_matcher.py",
+      "bytes": 36902,
+      "sha256": "3acb24ae411b1ca6eec4f9937e7c4493ac9ca0c49489bbb1ce381a510da04485"
+    },
+    {
+      "path": "history/r0/test_native_variant_matcher.py",
+      "bytes": 17757,
+      "sha256": "17a5a3000f56ea3b519fa2975701b7f44e3d4e92187b879ac60c7ce6664c21cc"
+    },
+    {
+      "path": "native_variant_matcher.py",
+      "bytes": 39550,
+      "sha256": "bcbd669e0dce8a3e20888184378eb6f7fb5852a3b11402920858d9e6a981ba83"
+    },
+    {
+      "path": "r1/archive-tamper-check/command.txt",
+      "bytes": 237,
+      "sha256": "acf6de20571c3ce83b0df0d808566f7b46667267d92956174f99541f771111a2"
+    },
+    {
+      "path": "r1/archive-tamper-check/exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "r1/archive-tamper-check/result.json",
+      "bytes": 855,
+      "sha256": "4f13c8bde977efe31bfa02e0f5e243ecfd9a2584d2e9fbc13e28e2a9c44258ce"
+    },
+    {
+      "path": "r1/archive-tamper-check/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r1/archive-tamper-check/stdout.txt",
+      "bytes": 812,
+      "sha256": "7bab90b355130c7ce8ddb2149d4322d60b426c17d0a32686759e42e777764f86"
+    },
+    {
+      "path": "r1/archive_tamper_check.py",
+      "bytes": 8983,
+      "sha256": "1df0e890e2092a6b3e2cb1c77a8440dddb55b970957a0def04448bb80fa6dc42"
+    },
+    {
+      "path": "r1/artifact-readonly-pass/command.txt",
+      "bytes": 133,
+      "sha256": "4ec08eec314028c19b66e81b3abacb4c07d9a44ff1486f67246eff2d89e84778"
+    },
+    {
+      "path": "r1/artifact-readonly-pass/exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "r1/artifact-readonly-pass/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r1/artifact-readonly-pass/stdout.txt",
+      "bytes": 507,
+      "sha256": "0ecf0a97138e9e2db424867b0a4807270c6df357c70f38370952a6ed555bb849"
+    },
+    {
+      "path": "r1/build_overlay.py",
+      "bytes": 3712,
+      "sha256": "0117c199efd15f850e9478dcfb2795d41b65b871132e5d2d4d8d70d924b4f49d"
+    },
+    {
+      "path": "r1/mutation_harness.py",
+      "bytes": 22865,
+      "sha256": "67f88440bc864ba0992bb11d7bb61764fb31192d9300662629f66b136234a593"
+    },
+    {
+      "path": "r1/overlay-inventory.json",
+      "bytes": 1156,
+      "sha256": "328c8de8e63b4e40a1697868da80c5c5acd9bd798bee4d0d5d68ae50252b79d3"
+    },
+    {
+      "path": "r1/static/files.txt",
+      "bytes": 284,
+      "sha256": "37fb62c23a9416ea021722397d93f6b69fd48b5b76785d1feb980d1a715cb76b"
+    },
+    {
+      "path": "r1/static/mypy-strict.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "r1/static/mypy-strict.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r1/static/mypy-strict.stdout.txt",
+      "bytes": 44,
+      "sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8"
+    },
+    {
+      "path": "r1/static/mypy-version.txt",
+      "bytes": 28,
+      "sha256": "b0b6c82bfd7aecaa9f4787cfe812bdc867187194e61f77139add90caf8ade175"
+    },
+    {
+      "path": "r1/static/ruff-check.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "r1/static/ruff-check.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r1/static/ruff-check.stdout.txt",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "r1/static/ruff-format.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "r1/static/ruff-format.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r1/static/ruff-format.stdout.txt",
+      "bytes": 26,
+      "sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5"
+    },
+    {
+      "path": "r1/static/ruff-version.txt",
+      "bytes": 13,
+      "sha256": "69b1c258a98757c0f0f474d1a74c08f610db7bfb1d8ef5aca35520ca1a0238f2"
+    },
+    {
+      "path": "r1/unit-linux-legB/command.txt",
+      "bytes": 155,
+      "sha256": "cd4177b1896d6f94dc22fb095b2deb1fc1d53b833a6d25efb6287c060d26fd95"
+    },
+    {
+      "path": "r1/unit-linux-legB/console.txt",
+      "bytes": 1185,
+      "sha256": "68c52cdc98aca821cd98413784b395a1bd69b016a795a2d1bd52fc4d221ab56b"
+    },
+    {
+      "path": "r1/unit-linux-legB/exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "r1/unit-linux-legB/pytest-B.log",
+      "bytes": 1091,
+      "sha256": "4ea24e280b1ac809ce7cbe8b767e0cfe8693fd8f2baa4ac3f86fd569391cfdd2"
+    },
+    {
+      "path": "r1/unit-linux-legB/summary.json",
+      "bytes": 729,
+      "sha256": "0188329bb92f326c420944e4dc929170ae9b0346694516b677c512c58cf578eb"
+    },
+    {
+      "path": "r1/unit-mutation-check/command.txt",
+      "bytes": 212,
+      "sha256": "a60a3a2bcfbda3cb20eef46dab4159093e2a609c2215b80926cf10de73cbe03e"
+    },
+    {
+      "path": "r1/unit-mutation-check/exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "r1/unit-mutation-check/result.json",
+      "bytes": 41733,
+      "sha256": "26c16b888494dabffb49e57d9a26f66933a28e989e8b6a68bd3cb6d0bbadcdcc"
+    },
+    {
+      "path": "r1/unit-mutation-check/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r1/unit-mutation-check/stdout.txt",
+      "bytes": 13261,
+      "sha256": "676ea714bbbe9a59a912923b9874be0755eed9fd46f687947ce24abf4b4d5603"
+    },
+    {
+      "path": "r1/unit-windows/command.txt",
+      "bytes": 210,
+      "sha256": "178bc643cba4b9d49c69f2ae552154492e15ea7a1c6ea21437633f33e5167462"
+    },
+    {
+      "path": "r1/unit-windows/exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "r1/unit-windows/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r1/unit-windows/stdout.txt",
+      "bytes": 27435,
+      "sha256": "16a01c5f6bc5020c5601f4ec22e7591412870ccf40fb77a2a3b4919f7334cb6f"
+    },
+    {
+      "path": "test_native_variant_archive.py",
+      "bytes": 22689,
+      "sha256": "7fd077d9b9bf29887696b52713951bffdbc16557047c55ef46328ba5750272a0"
+    },
+    {
+      "path": "test_native_variant_matcher.py",
+      "bytes": 25872,
+      "sha256": "bcad25069aa4346dc37bd6237081e4223889058757f7d079eb3f10cb1c90ec95"
+    }
+  ]
+}

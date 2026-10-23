@@ -21,7 +21,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CAND = HERE.parents[1]
 TREE = CAND / "tree"
-WORK = HERE / "mut-linux"
+import os
+WORK = HERE / os.environ.get("MUT_WORK", "mut-linux")
 IMAGE = "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
 WT = "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f"
 REL = "src/trader_safebox/vault/filevault.py"
@@ -102,7 +103,7 @@ def main() -> int:
     catalog: dict[str, str] = {}
     (WORK / "mutants" / "M000-BASELINE-original.py").write_text(original, encoding="utf-8")
     catalog["M000-BASELINE-original"] = "unmodified candidate bytes"
-    for n, (desc, old, new) in enumerate(HAND, 1):
+    for n, (desc, old, new) in enumerate(HAND if not os.environ.get("MUT_REGION") else [], 1):
         assert original.count(old) == 1, desc
         name = f"M{n:03d}-hand"
         (WORK / "mutants" / f"{name}.py").write_text(original.replace(old, new), encoding="utf-8")
@@ -115,7 +116,11 @@ def main() -> int:
     k = 100
     for desc, idx, how in mw.sites(tree):
         line = int(desc.split()[0][1:])
-        if not FIRST <= line <= LAST:
+        region = os.environ.get("MUT_REGION")
+        if region:
+            if not any(int(a) <= line <= int(b) for a, b in (r.split("-") for r in region.split(","))):
+                continue
+        elif not FIRST <= line <= LAST:
             continue
         mutated = ast.unparse(mw.apply(tree, idx, how))
         if mutated == base_src or mutated in seen:

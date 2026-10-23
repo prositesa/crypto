@@ -1,0 +1,9 @@
+baseline 0 ........................................................................ [ 94%] | .................................................................        [100%] | 1217 passed, 2 deselected in 26.10s
+KILLED    L86 drop call statement :: [("        super().__init__('FILE_CORRUPT')", '        pass')]
+KILLED    L93 drop call statement :: [("        super().__init__('FORMAT_UNSUPPORTED')", '        pass')]
+KILLED    L100 drop call statement :: [("        super().__init__('KEY_MISSING')", '        pass')]
+KILLED    L107 drop call statement :: [("        super().__init__('KEY_WRONG')", '        pass')]
+SURVIVED  L114 drop call statement :: [("        super().__init__('ABSENT')", '        pass')]
+SURVIVED  L121 drop call statement :: [("        super().__init__('PERMISSIONS')", '        pass')]
+SURVIVED  L128 drop call statement :: [("        super().__init__('STORAGE_UNAVAILABLE')", '        pass')]
+{'KILLED': 4, 'SURVIVED': 3}

@@ -1,0 +1,1867 @@
+{
+ "module": "src/trader_safebox/vault/vaultkey.py",
+ "tests": [
+  "tests/safebox/vault/test_authenticated_payload.py",
+  "tests/safebox/vault/test_composition.py",
+  "tests/safebox/vault/test_entry_payload.py",
+  "tests/safebox/vault/test_file_header.py",
+  "tests/safebox/vault/test_index_codec.py",
+  "tests/safebox/vault/test_masker_floor.py",
+  "tests/safebox/vault/test_names.py",
+  "tests/safebox/vault/test_portable_contract.py",
+  "tests/safebox/vault/test_scrub.py",
+  "tests/safebox/vault/test_secret.py",
+  "tests/safebox/vault/test_secret_scan.py",
+  "tests/safebox/vault/test_subkeys.py",
+  "tests/safebox/vault/test_vault_contract.py",
+  "tests/safebox/vault/test_vault_key.py"
+ ],
+ "candidate_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102",
+ "baseline_unparsed": {
+  "exit": 0,
+  "tail": "........................................................................ [ 94%] | .................................................................        [100%] | 1217 passed, 2 deselected in 8.43s",
+  "seconds": 9.8
+ },
+ "mutants": [
+  {
+   "mutant": "L29 int 32->33",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.78s",
+   "diff": [
+    [
+     "KEY_BYTES: Final = 32",
+     "KEY_BYTES: Final = 33"
+    ]
+   ]
+  },
+  {
+   "mutant": "L29 int 32->31",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.15s",
+   "diff": [
+    [
+     "KEY_BYTES: Final = 32",
+     "KEY_BYTES: Final = 31"
+    ]
+   ]
+  },
+  {
+   "mutant": "L30 int 55->56",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.38s",
+   "diff": [
+    [
+     "KEY_TEXT_CHARS: Final = 55",
+     "KEY_TEXT_CHARS: Final = 56"
+    ]
+   ]
+  },
+  {
+   "mutant": "L30 int 55->54",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.57s",
+   "diff": [
+    [
+     "KEY_TEXT_CHARS: Final = 55",
+     "KEY_TEXT_CHARS: Final = 54"
+    ]
+   ]
+  },
+  {
+   "mutant": "L31 int 43->44",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.07s",
+   "diff": [
+    [
+     "ENCODED_KEY_CHARS: Final = 43",
+     "ENCODED_KEY_CHARS: Final = 44"
+    ]
+   ]
+  },
+  {
+   "mutant": "L31 int 43->42",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.45s",
+   "diff": [
+    [
+     "ENCODED_KEY_CHARS: Final = 43",
+     "ENCODED_KEY_CHARS: Final = 42"
+    ]
+   ]
+  },
+  {
+   "mutant": "L32 int 4->5",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.33s",
+   "diff": [
+    [
+     "CHECK_BYTES: Final = 4",
+     "CHECK_BYTES: Final = 5"
+    ]
+   ]
+  },
+  {
+   "mutant": "L32 int 4->3",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.37s",
+   "diff": [
+    [
+     "CHECK_BYTES: Final = 4",
+     "CHECK_BYTES: Final = 3"
+    ]
+   ]
+  },
+  {
+   "mutant": "L33 int 6->7",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.72s",
+   "diff": [
+    [
+     "ENCODED_CHECK_CHARS: Final = 6",
+     "ENCODED_CHECK_CHARS: Final = 7"
+    ]
+   ]
+  },
+  {
+   "mutant": "L33 int 6->5",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.24s",
+   "diff": [
+    [
+     "ENCODED_CHECK_CHARS: Final = 6",
+     "ENCODED_CHECK_CHARS: Final = 5"
+    ]
+   ]
+  },
+  {
+   "mutant": "L36 int 1024->1025",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "MAX_KEY_INTAKE_BYTES: Final = 1024",
+     "MAX_KEY_INTAKE_BYTES: Final = 1025"
+    ]
+   ]
+  },
+  {
+   "mutant": "L36 int 1024->1023",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "MAX_KEY_INTAKE_BYTES: Final = 1024",
+     "MAX_KEY_INTAKE_BYTES: Final = 1023"
+    ]
+   ]
+  },
+  {
+   "mutant": "L37 int 3->4",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "_PAYLOAD_SPLIT_PARTS: Final = 3",
+     "_PAYLOAD_SPLIT_PARTS: Final = 4"
+    ]
+   ]
+  },
+  {
+   "mutant": "L37 int 3->2",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "_PAYLOAD_SPLIT_PARTS: Final = 3",
+     "_PAYLOAD_SPLIT_PARTS: Final = 2"
+    ]
+   ]
+  },
+  {
+   "mutant": "L65 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.80s",
+   "diff": [
+    [
+     "    return base64.urlsafe_b64encode(value).rstrip(b'=').decode('ascii')",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L70 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.93s",
+   "diff": [
+    [
+     "    digest.update(value)",
+     "    pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L71 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.06s",
+   "diff": [
+    [
+     "    return _encode(digest.digest()[:CHECK_BYTES])",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L75 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.68s",
+   "diff": [
+    [
+     "    return KEY_PREFIX + _encode(value) + '.' + _check(value)",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L80 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.38s",
+   "diff": [
+    [
+     "    if len(text) != KEY_TEXT_CHARS:",
+     "    if not len(text) != KEY_TEXT_CHARS:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L82 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 4.74s",
+   "diff": [
+    [
+     "    if not text.startswith(KEY_PREFIX):",
+     "    if not not text.startswith(KEY_PREFIX):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L85 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.38s",
+   "diff": [
+    [
+     "    if not separator or '.' in check:",
+     "    if not (not separator or '.' in check):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L87 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.59s",
+   "diff": [
+    [
+     "    if len(encoded) != ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS:",
+     "    if not (len(encoded) != ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L89 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.85s",
+   "diff": [
+    [
+     "    if _BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is None:",
+     "    if not (_BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is None):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L97 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.45s",
+   "diff": [
+    [
+     "    if problem is not None:",
+     "    if not problem is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L106 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.63s",
+   "diff": [
+    [
+     "    if len(decoded) != KEY_BYTES or not hmac.compare_digest(_encode(decoded), encoded):",
+     "    if not (len(decoded) != KEY_BYTES or not hmac.compare_digest(_encode(decoded), encoded)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L109 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.03s",
+   "diff": [
+    [
+     "    if not hmac.compare_digest(_check(decoded), check):",
+     "    if not not hmac.compare_digest(_check(decoded), check):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L112 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.32s",
+   "diff": [
+    [
+     "    return (decoded, None)",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L267 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    return KeyIntake(None, None, (problem,))",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L271 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if not payload:",
+     "    if not not payload:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L278 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if not (len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next='))):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L300 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if current is None and next_key is None:",
+     "    if not (current is None and next_key is None):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L302 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    return KeyIntake(current, next_key, ())",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L313 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if type(fd) is not int:",
+     "    if not type(fd) is not int:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L57 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[-length] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1090 passed, 2 deselected in 6.16s",
+   "diff": [
+    [
+     "        super().__init__(f'vault key malformed: {reason.value}')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L80 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.29s",
+   "diff": [
+    [
+     "    if len(text) != KEY_TEXT_CHARS:",
+     "    if len(text) == KEY_TEXT_CHARS:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L81 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[-length] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1090 passed, 2 deselected in 6.51s",
+   "diff": [
+    [
+     "        return KeyMalformedReason.LENGTH",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L82 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.54s",
+   "diff": [
+    [
+     "    if not text.startswith(KEY_PREFIX):",
+     "    if text.startswith(KEY_PREFIX):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L83 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[TVK1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA-prefix] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1094 passed, 2 deselected in 6.23s",
+   "diff": [
+    [
+     "        return KeyMalformedReason.PREFIX",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L85 boolop Or swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh..q9BdXA-charset] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1103 passed, 2 deselected in 6.97s",
+   "diff": [
+    [
+     "    if not separator or '.' in check:",
+     "    if not separator and '.' in check:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L86 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return KeyMalformedReason.CHARSET",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L87 boolop Or swap",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(encoded) != ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS:",
+     "    if len(encoded) != ENCODED_KEY_CHARS and len(check) != ENCODED_CHECK_CHARS:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L88 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh.q9BdXAA-length] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1097 passed, 2 deselected in 6.29s",
+   "diff": [
+    [
+     "        return KeyMalformedReason.LENGTH",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L89 boolop Or swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh\\u0660.q9BdXA-charset] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1100 passed, 2 deselected in 6.22s",
+   "diff": [
+    [
+     "    if _BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is None:",
+     "    if _BASE64URL.fullmatch(encoded) is None and _BASE64URL.fullmatch(check) is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L90 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh\\u0660.q9BdXA-charset] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1100 passed, 2 deselected in 5.63s",
+   "diff": [
+    [
+     "        return KeyMalformedReason.CHARSET",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L97 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.91s",
+   "diff": [
+    [
+     "    if problem is not None:",
+     "    if problem is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L98 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[-length] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1090 passed, 2 deselected in 6.24s",
+   "diff": [
+    [
+     "        return (None, problem)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L106 boolop Or swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_noncanonical_key_padding_bits_do_not_name_the_same_key[9] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1160 passed, 2 deselected in 7.73s",
+   "diff": [
+    [
+     "    if len(decoded) != KEY_BYTES or not hmac.compare_digest(_encode(decoded), encoded):",
+     "    if len(decoded) != KEY_BYTES and (not hmac.compare_digest(_encode(decoded), encoded)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L108 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_noncanonical_key_padding_bits_do_not_name_the_same_key[9] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1160 passed, 2 deselected in 5.85s",
+   "diff": [
+    [
+     "        return (None, KeyMalformedReason.CHARSET)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L109 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.86s",
+   "diff": [
+    [
+     "    if not hmac.compare_digest(_check(decoded), check):",
+     "    if hmac.compare_digest(_check(decoded), check):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L111 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.A9BdXA-check] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1104 passed, 2 deselected in 5.90s",
+   "diff": [
+    [
+     "        return (None, KeyMalformedReason.CHECK)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.41s",
+   "diff": [
+    [
+     "        if not isinstance(value, bytes | bytearray | memoryview):",
+     "        if not not isinstance(value, bytes | bytearray | memoryview):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L138 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_generate_uses_the_documented_csprng_exact_byte_count | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1089 passed, 2 deselected in 5.80s",
+   "diff": [
+    [
+     "        return cls(secrets.token_bytes(KEY_BYTES))",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L143 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 4.50s",
+   "diff": [
+    [
+     "        if type(text) is not str:",
+     "        if not type(text) is not str:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L148 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 4.35s",
+   "diff": [
+    [
+     "        if problem is not None:",
+     "        if not problem is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L150 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 4.66s",
+   "diff": [
+    [
+     "        if decoded is None:",
+     "        if not decoded is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L160 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_subkeys.py::test_master_wipe_after_derive_leaves_independent_aeads_usable | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 763 passed, 2 deselected in 4.81s",
+   "diff": [
+    [
+     "        return self._wiped",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L163 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.30s",
+   "diff": [
+    [
+     "        if self._wiped:",
+     "        if not self._wiped:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L169 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_wipe_overwrites_the_original_buffer_and_refuses_all_later_reads | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1203 passed, 2 deselected in 4.82s",
+   "diff": [
+    [
+     "        self._require_value()",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L194 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_subkeys.py::test_master_wipe_after_derive_leaves_independent_aeads_usable | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 763 passed, 2 deselected in 4.23s",
+   "diff": [
+    [
+     "        if buffer is not None:",
+     "        if not buffer is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L200 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_wipe_overwrites_the_original_buffer_and_refuses_all_later_reads | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1203 passed, 2 deselected in 5.07s",
+   "diff": [
+    [
+     "        self._require_value()",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L201 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_independent_literal_file_golden_and_selected_key_identity | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 73 passed, 2 deselected in 4.34s",
+   "diff": [
+    [
+     "        return self",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L204 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_key_context_exit_wipes_on_success_and_failure[False] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1205 passed, 2 deselected in 7.20s",
+   "diff": [
+    [
+     "        self.wipe()",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L207 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_destructor_and_partial_construction_can_be_wiped | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1207 passed, 2 deselected in 6.33s",
+   "diff": [
+    [
+     "        self.wipe()",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L210 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_every_byte_value_roundtrips_in_synthetic_patterns[0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 833 passed, 2 deselected in 6.22s",
+   "diff": [
+    [
+     "        if not isinstance(other, VaultKey):",
+     "        if not not isinstance(other, VaultKey):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L212 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_every_byte_value_roundtrips_in_synthetic_patterns[0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 833 passed, 2 deselected in 5.77s",
+   "diff": [
+    [
+     "        if self._wiped or other.is_wiped:",
+     "        if not (self._wiped or other.is_wiped):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L218 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_every_printable_form_is_redacted_and_has_no_instance_dictionary | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1194 passed, 2 deselected in 6.51s",
+   "diff": [
+    [
+     "        raise TypeError('a VaultKey is not hashable')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L221 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_every_printable_form_is_redacted_and_has_no_instance_dictionary | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1194 passed, 2 deselected in 6.23s",
+   "diff": [
+    [
+     "        return _REDACTED",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L224 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_every_printable_form_is_redacted_and_has_no_instance_dictionary | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1194 passed, 2 deselected in 8.31s",
+   "diff": [
+    [
+     "        return _REDACTED",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L228 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_every_printable_form_is_redacted_and_has_no_instance_dictionary | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1194 passed, 2 deselected in 9.25s",
+   "diff": [
+    [
+     "        return _REDACTED",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L231 raise -> pass",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        raise TypeError(_NOT_COPYABLE)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L235 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_all_pickle_protocols_refuse_keys[0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1196 passed, 2 deselected in 9.46s",
+   "diff": [
+    [
+     "        raise TypeError(_NOT_COPYABLE)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L238 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_shallow_and_deep_copy_are_refused | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1202 passed, 2 deselected in 9.57s",
+   "diff": [
+    [
+     "        raise TypeError(_NOT_COPYABLE)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L242 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_shallow_and_deep_copy_are_refused | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1202 passed, 2 deselected in 9.74s",
+   "diff": [
+    [
+     "        raise TypeError(_NOT_COPYABLE)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L271 drop not",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if not payload:",
+     "    if payload:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L272 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return _refused_intake(IntakeProblem.KEY_MISSING)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L279 boolop Or swap",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS and lines[-1] != '' and (not lines[0].startswith('current=')) and (not lines[1].startswith('next=')):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L284 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return _refused_intake(IntakeProblem.PAYLOAD_FORMAT)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L290 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if current_text:",
+     "        if not current_text:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L292 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if next_text:",
+     "        if not next_text:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L300 boolop And swap",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if current is None and next_key is None:",
+     "    if current is None or next_key is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L301 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return _refused_intake(IntakeProblem.KEY_MISSING)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L313 compare IsNot->Is",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if type(fd) is not int:",
+     "    if type(fd) is int:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L314 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return _refused_intake(IntakeProblem.KEY_MISSING)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L321 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if not stat.S_ISFIFO(observed.st_mode):",
+     "        if not not stat.S_ISFIFO(observed.st_mode):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L337 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if len(payload) == MAX_KEY_INTAKE_BYTES:",
+     "        if not len(payload) == MAX_KEY_INTAKE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L339 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return _parse_intake(payload)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L85 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 4.75s",
+   "diff": [
+    [
+     "    if not separator or '.' in check:",
+     "    if separator or '.' in check:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L85 compare In->NotIn",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.49s",
+   "diff": [
+    [
+     "    if not separator or '.' in check:",
+     "    if not separator or '.' not in check:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L87 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.62s",
+   "diff": [
+    [
+     "    if len(encoded) != ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS:",
+     "    if len(encoded) == ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L87 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.08s",
+   "diff": [
+    [
+     "    if len(encoded) != ENCODED_KEY_CHARS or len(check) != ENCODED_CHECK_CHARS:",
+     "    if len(encoded) != ENCODED_KEY_CHARS or len(check) == ENCODED_CHECK_CHARS:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L89 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.09s",
+   "diff": [
+    [
+     "    if _BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is None:",
+     "    if _BASE64URL.fullmatch(encoded) is not None or _BASE64URL.fullmatch(check) is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L89 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.33s",
+   "diff": [
+    [
+     "    if _BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is None:",
+     "    if _BASE64URL.fullmatch(encoded) is None or _BASE64URL.fullmatch(check) is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L103 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return (None, KeyMalformedReason.CHARSET)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L106 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 4.96s",
+   "diff": [
+    [
+     "    if len(decoded) != KEY_BYTES or not hmac.compare_digest(_encode(decoded), encoded):",
+     "    if len(decoded) == KEY_BYTES or not hmac.compare_digest(_encode(decoded), encoded):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L106 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 5.90s",
+   "diff": [
+    [
+     "    if len(decoded) != KEY_BYTES or not hmac.compare_digest(_encode(decoded), encoded):",
+     "    if len(decoded) != KEY_BYTES or hmac.compare_digest(_encode(decoded), encoded):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.80s",
+   "diff": [
+    [
+     "        if not isinstance(value, bytes | bytearray | memoryview):",
+     "        if isinstance(value, bytes | bytearray | memoryview):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L124 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_raw_constructor_refuses_implicit_conversion[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1183 passed, 2 deselected in 9.86s",
+   "diff": [
+    [
+     "            raise TypeError('a VaultKey is built from bytes')",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L128 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.04s",
+   "diff": [
+    [
+     "            if window.nbytes != KEY_BYTES:",
+     "            if not window.nbytes != KEY_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L133 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            window.release()",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L143 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 7.46s",
+   "diff": [
+    [
+     "        if type(text) is not str:",
+     "        if type(text) is str:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L145 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_parse_refuses_nontext_without_echo[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1188 passed, 2 deselected in 8.27s",
+   "diff": [
+    [
+     "            raise TypeError('vault key text must be a string')",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L148 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 7.94s",
+   "diff": [
+    [
+     "        if problem is not None:",
+     "        if problem is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L149 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_malformed_text_has_closed_safe_reasons[-length] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1090 passed, 2 deselected in 8.53s",
+   "diff": [
+    [
+     "            raise VaultKeyMalformedError(problem)",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L150 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.07s",
+   "diff": [
+    [
+     "        if decoded is None:",
+     "        if decoded is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L151 raise -> pass",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            raise RuntimeError('vault key decoder returned no result')",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L153 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.33s",
+   "diff": [
+    [
+     "            return cls(decoded)",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L164 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_wipe_overwrites_the_original_buffer_and_refuses_all_later_reads | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1203 passed, 2 deselected in 8.04s",
+   "diff": [
+    [
+     "            raise VaultKeyWipedError('the vault key was wiped')",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L174 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_subkeys.py::test_held_derivation_buffers_are_wiped_and_foreign_error_context_is_dropped[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 778 passed, 2 deselected in 7.90s",
+   "diff": [
+    [
+     "            window.release()",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L179 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_the_documented_independent_known_answer_vector | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 832 passed, 2 deselected in 6.49s",
+   "diff": [
+    [
+     "            return _key_text(value)",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L188 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            masker.add(bytes(value))",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L189 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            masker.add(_key_text(value))",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L194 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_subkeys.py::test_master_wipe_after_derive_leaves_independent_aeads_usable | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 763 passed, 2 deselected in 7.31s",
+   "diff": [
+    [
+     "        if buffer is not None:",
+     "        if buffer is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L210 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_every_byte_value_roundtrips_in_synthetic_patterns[0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 833 passed, 2 deselected in 7.94s",
+   "diff": [
+    [
+     "        if not isinstance(other, VaultKey):",
+     "        if isinstance(other, VaultKey):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L211 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_equality_matches_bytes_and_wiped_keys_equal_nothing | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1208 passed, 2 deselected in 8.32s",
+   "diff": [
+    [
+     "            return NotImplemented",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L212 boolop Or swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_equality_matches_bytes_and_wiped_keys_equal_nothing | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1208 passed, 2 deselected in 9.28s",
+   "diff": [
+    [
+     "        if self._wiped or other.is_wiped:",
+     "        if self._wiped and other.is_wiped:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L213 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            return False",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L215 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_every_byte_value_roundtrips_in_synthetic_patterns[0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 833 passed, 2 deselected in 8.02s",
+   "diff": [
+    [
+     "            return hmac.compare_digest(mine, theirs)",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L276 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return _refused_intake(IntakeProblem.PAYLOAD_ASCII)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L279 compare NotEq->Eq",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) == _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L280 compare NotEq->Eq",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] == '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L281 drop not",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or lines[0].startswith('current=') or (not lines[1].startswith('next=')):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L282 drop not",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or lines[1].startswith('next='):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L295 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if current is not None:",
+     "        if not current is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L297 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if next_key is not None:",
+     "        if not next_key is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L299 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        return _refused_intake(IntakeProblem.KEY_MALFORMED)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L300 compare Is->IsNot",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if current is None and next_key is None:",
+     "    if current is not None and next_key is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L300 compare Is->IsNot",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if current is None and next_key is None:",
+     "    if current is None and next_key is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L321 drop not",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if not stat.S_ISFIFO(observed.st_mode):",
+     "        if stat.S_ISFIFO(observed.st_mode):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L322 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            return _refused_intake(IntakeProblem.FD_NOT_FIFO)",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L337 compare Eq->NotEq",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if len(payload) == MAX_KEY_INTAKE_BYTES:",
+     "        if len(payload) != MAX_KEY_INTAKE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L338 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            return _refused_intake(IntakeProblem.PAYLOAD_LIMIT)",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L343 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            os.close(fd)",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L128 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.71s",
+   "diff": [
+    [
+     "            if window.nbytes != KEY_BYTES:",
+     "            if window.nbytes == KEY_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L129 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_key.py::test_raw_constructor_refuses_other_byte_counts[short] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 1178 passed, 2 deselected in 20.34s",
+   "diff": [
+    [
+     "                raise VaultKeyMalformedError(KeyMalformedReason.LENGTH)",
+     "                pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L285 int 0->1",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    current_text = lines[0][len('current='):]",
+     "    current_text = lines[1][len('current='):]"
+    ]
+   ]
+  },
+  {
+   "mutant": "L286 int 1->2",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    next_text = lines[1][len('next='):]",
+     "    next_text = lines[2][len('next='):]"
+    ]
+   ]
+  },
+  {
+   "mutant": "L286 int 1->0",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    next_text = lines[1][len('next='):]",
+     "    next_text = lines[0][len('next='):]"
+    ]
+   ]
+  },
+  {
+   "mutant": "L295 compare IsNot->Is",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if current is not None:",
+     "        if current is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L296 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            current.wipe()",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L297 compare IsNot->Is",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if next_key is not None:",
+     "        if next_key is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L298 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            next_key.wipe()",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L320 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            return _refused_intake(IntakeProblem.KEY_MISSING)",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L324 compare Lt->LtE",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            while len(payload) < MAX_KEY_INTAKE_BYTES:",
+     "            while len(payload) <= MAX_KEY_INTAKE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L326 negate if",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "                if not chunk:",
+     "                if not not chunk:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L328 drop call statement",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "                payload.extend(chunk)",
+     "                pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L336 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            return _refused_intake(problem)",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L326 drop not",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "                if not chunk:",
+     "                if chunk:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L280 int 1->2",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-2] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L280 int 1->0",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-0] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L333 compare Eq->NotEq",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "            problem = IntakeProblem.KEY_MISSING if error.errno == errno.EBADF else IntakeProblem.READ_FAILED",
+     "            problem = IntakeProblem.KEY_MISSING if error.errno != errno.EBADF else IntakeProblem.READ_FAILED"
+    ]
+   ]
+  },
+  {
+   "mutant": "L281 int 0->1",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[1].startswith('current=')) or (not lines[1].startswith('next=')):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L282 int 1->2",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[2].startswith('next=')):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L282 int 1->0",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[1].startswith('next=')):",
+     "    if len(lines) != _PAYLOAD_SPLIT_PARTS or lines[-1] != '' or (not lines[0].startswith('current=')) or (not lines[0].startswith('next=')):"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "KILLED": 87,
+  "SURVIVED": 66
+ }
+}

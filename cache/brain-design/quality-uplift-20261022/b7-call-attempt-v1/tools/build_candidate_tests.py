@@ -1,4 +1,4 @@
-"""Build the B7 CALL_ATTEMPT candidate of tests/unit/brain/test_records.py from its preimage.
+"""Build the B7 CALL_ATTEMPT candidate (v2) of tests/unit/brain/test_records.py from its preimage.
 
 Cache-only tool (DQ-B7-CALLATTEMPT-DESIGN). Exact, assert-once anchor edits on the pinned
 preimage (sha256 49d73558...). The old tests change in exactly two places: SAMPLES gains the
@@ -8,6 +8,7 @@ the last first-vocabulary line (the constant itself is unchanged). Usage:
     python -I build_candidate_tests.py <preimage.py> <candidate.py> [<goldens.json>]
 
 With a goldens file, its pinned values replace the placeholders of the new golden constants.
+v2 answers the round-2 review (history/v1 keeps v1).
 """
 
 import hashlib
@@ -94,6 +95,7 @@ from trader_domain.brain_records import (
     RECORD_MODELS,
     TEXT_PAIR_SCHEME,
     AdminVerb,
+    AiCallRecord,
     AttemptBinding,
     AttemptError,
     AttemptEvent,
@@ -101,6 +103,7 @@ from trader_domain.brain_records import (
     AttemptReason,
     AttemptStage,
     AttemptState,
+    AttemptStatus,
     BrainAdminRecord,
     BrainRecord,
     CallAttemptRecord,
@@ -128,7 +131,7 @@ from trader_domain.canonical_json import canonical_bytes
 
 SAMPLES: Final = sample_records()
 '''
-TAIL_IMPORTS_NEW = '''    SwitchReason,
+TAIL_IMPORTS_NEW = r'''    SwitchReason,
     attempt_states,
     chain,
     read_entry,
@@ -150,14 +153,29 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 # --- call attempt builders (task B7); SYNTHETIC values on the samples of record_builders --------
 
 AGY_MODEL: Final = "gemini-2.5-pro"
-SYSTEM_TEXT: Final = "charter\\r\\nr\\u00f4le: FORECASTER, answer in JSON only"
+CARD_TEXT: Final = "rôle: FORECASTER, answer in JSON only"
+SYSTEM_TEXT: Final = "charter\r\n" + CARD_TEXT
 """A text with CRLF and a non-ASCII letter: hashed exactly as given, never normalised."""
+CARD: Final = ("test-card-v1", CARD_TEXT)
+"""A SYNTHETIC reviewed role card, (version, exact text): SYSTEM_TEXT holds its text."""
 OTHER_ACCOUNT: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1"
+RESPONSE_FRAME: Final = b"\x00\x00\x00\x02{}"
+"""SYNTHETIC bytes that came back from the link: a refusal hashes them and never parses them."""
 
 
 def envelope(pack: EvidencePack) -> str:
     """The user text of the B8 prompt binding: the canonical JSON envelope of the whole pack."""
     return canonical_bytes({"evidence_pack": loads_strict(pack_bytes(pack))}).decode("ascii")
+
+
+def reviewed_pack() -> EvidencePack:
+    """The sample pack with a self-review: the same market content and pack_ref, other bytes."""
+    review = SelfReview(
+        invalid_outputs="INSUFFICIENT_DATA", late_answers="INSUFFICIENT_DATA",
+        calibration="INSUFFICIENT_DATA", confident_misses="INSUFFICIENT_DATA",
+        lessons="INSUFFICIENT_DATA",
+    )  # fmt: skip
+    return evidence_pack(self_review=review)
 
 
 def attempt_request(**changes: object) -> BrainCallRequest:
@@ -195,6 +213,7 @@ def binding(
     round_no: int = 0,
     attempt: int = 0,
     pack: EvidencePack | None = PACK,
+    card: tuple[str, str] | None = CARD,
 ) -> AttemptBinding:
     """The binding of ``request`` (by default ``attempt_request()``), hashed from its frame."""
     chosen = attempt_request() if request is None else request
@@ -202,11 +221,18 @@ def binding(
         chosen,
         frame_of(chosen),
         pack,
+        card=card,
         provider_id=provider,
         symbol=symbol,
         round_no=round_no,
         attempt=attempt,
     )
+
+
+def probe_binding() -> AttemptBinding:
+    """The binding of a PROBE canary to Claude: no pack and no role card."""
+    probe = attempt_request(purpose=CallPurpose.PROBE, pack_sha256=None, pack_ref=None)
+    return binding(probe, pack=None, card=None)
 
 
 def forecaster(provider: ProviderId, model_id: str, attempt: int = 0) -> AttemptBinding:
@@ -246,7 +272,7 @@ GOLDEN_NEW = '''def test_the_sample_journal_has_a_pinned_tip() -> None:
 GOLDEN_TIP: Final = "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5"
 '''
 
-NEW_TESTS = '''GOLDEN_TIP_WITH_ATTEMPT: Final = "@@GOLDEN_TIP_WITH_ATTEMPT@@"
+NEW_TESTS = r'''GOLDEN_TIP_WITH_ATTEMPT: Final = "@@GOLDEN_TIP_WITH_ATTEMPT@@"
 """The tip of the sample journal with the CALL_ATTEMPT sample appended (task B7)."""
 
 
@@ -273,7 +299,7 @@ def test_a_binding_hashes_the_exact_core_bytes() -> None:
     bound = binding(request)
     utf8 = SYSTEM_TEXT.encode("utf-8")
     assert bound.system_text_sha256 == hashlib.sha256(utf8).hexdigest()
-    normalised = SYSTEM_TEXT.replace("\\r\\n", "\\n").encode("utf-8")
+    normalised = SYSTEM_TEXT.replace("\r\n", "\n").encode("utf-8")
     assert bound.system_text_sha256 != hashlib.sha256(normalised).hexdigest()
     assert bound.user_text_sha256 == hashlib.sha256(request.user_text.encode("utf-8")).hexdigest()
     pair = json.dumps(
@@ -288,22 +314,26 @@ def test_a_binding_hashes_the_exact_core_bytes() -> None:
     assert bound.request_frame_sha256 == hashlib.sha256(frame).hexdigest()
     assert bound.full_pack_sha256 == hashlib.sha256(pack_bytes(PACK)).hexdigest()
     assert bound.pack_sha256 == PACK_SHA == PACK.content_sha256()
+    card_sha = hashlib.sha256(CARD_TEXT.encode("utf-8")).hexdigest()
+    assert (bound.card_version, bound.card_sha256) == ("test-card-v1", card_sha)
     hashes = (
         bound.pack_sha256, bound.full_pack_sha256, bound.system_text_sha256,
         bound.user_text_sha256, bound.text_pair_sha256, bound.request_frame_sha256,
+        bound.card_sha256,
     )  # fmt: skip
     assert len(set(hashes)) == len(hashes)
-    with pytest.raises(TypeError):
+
+
+def test_the_hash_helpers_refuse_values_of_another_type() -> None:
+    request = attempt_request()
+    with pytest.raises(TypeError, match="texts are str"):
         text_pair_sha256(SYSTEM_TEXT, b"pack")  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="texts are str"):
+        text_pair_sha256(b"charter", request.user_text)  # type: ignore[arg-type]
 
 
 def test_a_self_review_moves_the_full_pack_and_text_hashes_but_not_the_market_hash() -> None:
-    review = SelfReview(
-        invalid_outputs="INSUFFICIENT_DATA", late_answers="INSUFFICIENT_DATA",
-        calibration="INSUFFICIENT_DATA", confident_misses="INSUFFICIENT_DATA",
-        lessons="INSUFFICIENT_DATA",
-    )  # fmt: skip
-    reviewed = evidence_pack(self_review=review)
+    reviewed = reviewed_pack()
     plain = binding()
     other = binding(attempt_request(user_text=envelope(reviewed)), pack=reviewed)
     assert (other.pack_sha256, other.pack_ref) == (plain.pack_sha256, plain.pack_ref)
@@ -313,48 +343,77 @@ def test_a_self_review_moves_the_full_pack_and_text_hashes_but_not_the_market_ha
         assert getattr(other, name) != getattr(plain, name), name
 
 
-def test_a_binding_is_computed_from_the_request_its_frame_and_its_pack() -> None:
+def test_a_binding_hashes_only_the_pack_its_user_text_embeds() -> None:
+    # The market hash and pack_ref leave the self-review out, so a pack that differs only in its
+    # self-review passes them: the user text must hold the exact pack_bytes of the pack offered.
+    reviewed = reviewed_pack()
+    assert (reviewed.content_sha256(), reviewed.pack_ref) == (PACK.content_sha256(), PACK_REF)
+    shown = attempt_request(user_text=envelope(reviewed))
+    for request, pack in ((shown, PACK), (attempt_request(), reviewed)):
+        with pytest.raises(ValueError, match="its user text embeds"):
+            binding(request, pack=pack)
+    with pytest.raises(ValueError, match="its user text embeds"):
+        binding(attempt_request(user_text="a text without the pack"), pack=PACK)
+    bound = binding(shown, pack=reviewed)
+    assert pack_bytes(reviewed).decode("ascii") in shown.user_text
+    assert bound.full_pack_sha256 == hashlib.sha256(pack_bytes(reviewed)).hexdigest()
+
+
+def of_call(request: object, frame: object, pack: object = PACK, card: object = CARD) -> object:
+    """``AttemptBinding.of_call`` for Claude's forecast call on any offered values."""
+    return AttemptBinding.of_call(
+        request,  # type: ignore[arg-type]
+        frame,  # type: ignore[arg-type]
+        pack,  # type: ignore[arg-type]
+        card=card,  # type: ignore[arg-type]
+        provider_id=P.CLAUDE_CLI,
+        symbol=None,
+        round_no=0,
+        attempt=0,
+    )
+
+
+def test_a_binding_is_computed_from_the_request_its_frame_its_pack_and_its_card() -> None:
     request = attempt_request()
     frame = frame_of(request)
+    assert of_call(request, frame) == binding()
     later = frame_of(attempt_request(deadline_utc_ns=AT_NS + 1))
-    btc_only = evidence_pack(symbol_facts())
     for wrong_frame in (frame[:-1], frame + b" ", later):
         with pytest.raises(ValueError, match="frame is not"):
-            AttemptBinding.of_call(
-                request, wrong_frame, PACK, provider_id=P.CLAUDE_CLI, symbol=None, round_no=0,
-                attempt=0,
-            )  # fmt: skip
-    for wrong_pack in (btc_only, None):
+            of_call(request, wrong_frame)
+    for wrong_pack in (evidence_pack(symbol_facts()), reviewed_pack(), None):
         with pytest.raises(ValueError, match="pack is not"):
-            AttemptBinding.of_call(
-                request, frame, wrong_pack, provider_id=P.CLAUDE_CLI, symbol=None, round_no=0,
-                attempt=0,
-            )  # fmt: skip
-    with pytest.raises(TypeError, match="frame its bytes"):
-        AttemptBinding.of_call(
-            request, bytearray(frame), PACK,  # type: ignore[arg-type]
-            provider_id=P.CLAUDE_CLI, symbol=None, round_no=0, attempt=0,
-        )  # fmt: skip
+            of_call(request, frame, wrong_pack)
+    for wrong_card in (("test-card-v1", "another card"), ("test-card-v1", ""), None):
+        with pytest.raises(ValueError, match="card is not"):
+            of_call(request, frame, PACK, wrong_card)
+    with pytest.raises(ValidationError):
+        of_call(request, frame, PACK, ("", CARD_TEXT))
+    for offered, bytes_of in ((request.model_dump(), frame), (request, bytearray(frame))):
+        with pytest.raises(TypeError, match="BrainCallRequest and frame its bytes"):
+            of_call(offered, bytes_of)
     with pytest.raises(TypeError, match="EvidencePack"):
-        AttemptBinding.of_call(
-            request, frame, PACK.model_dump(),  # type: ignore[arg-type]
-            provider_id=P.CLAUDE_CLI, symbol=None, round_no=0, attempt=0,
-        )  # fmt: skip
+        of_call(request, frame, PACK.model_dump())
+    for card_like in (list(CARD), CARD[:1], ("test-card-v1", CARD_TEXT.encode()), CARD_TEXT):
+        with pytest.raises(TypeError, match="card is"):
+            of_call(request, frame, PACK, card_like)
 
 
-def test_a_probe_binding_names_no_pack_and_hashes_its_canary_frame() -> None:
+def test_a_probe_binding_names_no_pack_or_card_and_hashes_its_canary_frame() -> None:
     probe = attempt_request(purpose=CallPurpose.PROBE, pack_sha256=None, pack_ref=None)
-    bound = binding(probe, pack=None)
+    bound = probe_binding()
     assert (bound.pack_sha256, bound.pack_ref, bound.full_pack_sha256) == (None, None, None)
+    assert (bound.card_version, bound.card_sha256) == (None, None)
     canary = encode_frame(LinkFrame(LinkVerb.PROBE_CANARY, probe))
     assert bound.request_frame_sha256 == hashlib.sha256(canary).hexdigest()
     with pytest.raises(ValueError, match="pack is not"):
-        binding(probe, pack=PACK)
+        binding(probe, pack=PACK, card=None)
+    with pytest.raises(ValueError, match="card is not"):
+        binding(probe, pack=None, card=CARD)
 
 
-def test_a_binding_names_its_own_request_and_pack() -> None:
-    bound = binding()
-    data = dict(bound)
+def test_a_binding_names_its_own_request_pack_and_card() -> None:
+    data = dict(binding())
     with pytest.raises(ValidationError, match="request_id is not"):
         AttemptBinding.model_validate({**data, "provider_id": P.AGY_CLI})
     with pytest.raises(ValidationError, match="names its episode"):
@@ -365,16 +424,58 @@ def test_a_binding_names_its_own_request_and_pack() -> None:
         AttemptBinding.model_validate({**data, "pack_ref": "pk_0000000000000000"})
     with pytest.raises(ValidationError):
         AttemptBinding.model_validate({**data, "text_pair_scheme": "core-text-pair-v2"})
-    episode = episode_id_of(CYCLE, SYMBOL)
+    for missing in ("card_version", "card_sha256"):
+        with pytest.raises(ValidationError, match="role card version and hash"):
+            AttemptBinding.model_validate({**data, missing: None})
+    probe = dict(probe_binding())
+    for named in ({"card_version": "test-card-v1"}, {"card_sha256": OTHER_SHA}):
+        with pytest.raises(ValidationError, match="role card version and hash"):
+            AttemptBinding.model_validate({**probe, **named})
+    advised = advisor()
+    assert (advised.episode_id, advised.symbol, advised.round_no) == (EPISODE, SYMBOL, 1)
     risk = attempt_request(
-        request_id=request_id_of(episode, Role.RISK, P.CODEX_CLI, 0, round_no=1),
-        role=Role.RISK,
-        output_schema_id="brain.advisor.v1",
+        request_id=advisor_request_id(), role=Role.RISK, output_schema_id=ADVISOR_SCHEMA
     )
-    advisor = binding(risk, provider=P.CODEX_CLI, symbol=SYMBOL, round_no=1)
-    assert (advisor.episode_id, advisor.symbol, advisor.round_no) == (episode, SYMBOL, 1)
     with pytest.raises(ValidationError, match="round 1, 2 or 3"):
         binding(risk, provider=P.CODEX_CLI, symbol=SYMBOL, round_no=0)
+
+
+OTHER_SYMBOL: Final = "ETHUSDT"
+ADVISOR_SCHEMA: Final = "brain.advisor.v1"
+EPISODE: Final = episode_id_of(CYCLE, SYMBOL)
+
+
+def advisor_request_id(round_no: int = 1, symbol: str = SYMBOL) -> str:
+    episode = episode_id_of(CYCLE, symbol)
+    return request_id_of(episode, Role.RISK, P.CODEX_CLI, 0, round_no=round_no)
+
+
+def advisor() -> AttemptBinding:
+    """The binding of Codex's RISK advice on SYMBOL in round 1."""
+    risk = attempt_request(
+        request_id=advisor_request_id(), role=Role.RISK, output_schema_id=ADVISOR_SCHEMA
+    )
+    return binding(risk, provider=P.CODEX_CLI, symbol=SYMBOL, round_no=1)
+
+
+def test_a_stored_binding_keeps_its_scope_round_and_pack_rules() -> None:
+    data = dict(binding())
+    with pytest.raises(ValidationError, match="names its episode"):
+        AttemptBinding.model_validate({**data, "symbol": SYMBOL})
+    with pytest.raises(ValidationError, match="forecast call is round 0"):
+        AttemptBinding.model_validate({**data, "round_no": 1})
+    other_episode = episode_id_of(CYCLE, OTHER_SYMBOL)
+    forged = {
+        **dict(advisor()),
+        "episode_id": other_episode,
+        "request_id": request_id_of(other_episode, Role.RISK, P.CODEX_CLI, 0, round_no=1),
+    }
+    with pytest.raises(ValidationError, match="episode_id is not the id"):
+        AttemptBinding.model_validate(forged)
+    probe = dict(probe_binding())
+    for extra in ({"full_pack_sha256": OTHER_SHA}, {"pack_sha256": PACK_SHA, "pack_ref": PACK_REF}):
+        with pytest.raises(ValidationError, match="market pack"):
+            AttemptBinding.model_validate({**probe, **extra})
 
 
 def test_the_attempt_vocabulary_is_closed_and_pinned() -> None:
@@ -382,16 +483,27 @@ def test_the_attempt_vocabulary_is_closed_and_pinned() -> None:
     assert [item.value for item in AttemptStage] == [
         "ADMISSION", "PRE_HANDOFF", "EXCHANGE", "RESPONSE", "CLEANUP",
     ]  # fmt: skip
+    assert [item.value for item in AttemptReason] == [
+        "DUPLICATE_REQUEST", "DEADLINE_EXHAUSTED", "DEADLINE_UNREADABLE", "TIMING_INVALID",
+        "LINK_FAILED", "NO_RESPONSE", "RESPONSE_AFTER_DEADLINE", "FRAME_REFUSED",
+        "RESULT_REFUSED", "CLEANUP_FAILED",
+    ]  # fmt: skip
     assert [item.value for item in Handoff] == ["NOT_ATTEMPTED", "ATTEMPTED"]
     table = {stage.value: sorted(item.value for item in items)
              for stage, items in ATTEMPT_REASONS.items()}  # fmt: skip
+    # A deadline port that failed is never an exhausted deadline; malformed C9 values are
+    # neither (they fail before BEGIN, so only at ADMISSION).
     assert table == {
-        "ADMISSION": ["DEADLINE_EXHAUSTED", "DUPLICATE_REQUEST"],
-        "PRE_HANDOFF": ["DEADLINE_EXHAUSTED"],
+        "ADMISSION": [
+            "DEADLINE_EXHAUSTED", "DEADLINE_UNREADABLE", "DUPLICATE_REQUEST", "TIMING_INVALID",
+        ],
+        "PRE_HANDOFF": ["DEADLINE_EXHAUSTED", "DEADLINE_UNREADABLE"],
         "EXCHANGE": ["LINK_FAILED", "NO_RESPONSE"],
-        "RESPONSE": ["FRAME_REFUSED", "RESPONSE_AFTER_DEADLINE", "RESULT_REFUSED"],
+        "RESPONSE": [
+            "DEADLINE_UNREADABLE", "FRAME_REFUSED", "RESPONSE_AFTER_DEADLINE", "RESULT_REFUSED",
+        ],
         "CLEANUP": ["CLEANUP_FAILED"],
-    }
+    }  # fmt: skip
     assert set().union(*ATTEMPT_REASONS.values()) == set(AttemptReason)
     assert set(HANDOFF_OF_STAGE) == set(AttemptStage)
     not_sent = {stage for stage, handoff in HANDOFF_OF_STAGE.items()
@@ -399,15 +511,27 @@ def test_the_attempt_vocabulary_is_closed_and_pinned() -> None:
     assert not_sent == {AttemptStage.ADMISSION, AttemptStage.PRE_HANDOFF}
 
 
+def test_the_replay_vocabulary_is_closed_and_pinned() -> None:
+    assert [item.value for item in AttemptState] == [
+        "REFUSED_BEFORE_BEGIN", "OPEN_MAYBE_SENT", "REFUSED_NOT_SENT", "REFUSED_MAYBE_SENT",
+        "RESULT",
+    ]  # fmt: skip
+    assert [item.value for item in AttemptFault] == [
+        "BEGIN_AFTER_USE", "ADMISSION_AFTER_USE", "DUPLICATE_WITHOUT_USE",
+        "REFUSAL_WITHOUT_BEGIN", "RESULT_WITHOUT_BEGIN", "ALREADY_CLOSED", "BINDING_MISMATCH",
+        "RESULT_MISMATCH",
+    ]  # fmt: skip
+
+
 @pytest.mark.parametrize("stage", list(AttemptStage))
 @pytest.mark.parametrize("reason", list(AttemptReason))
 def test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies(
     stage: AttemptStage, reason: AttemptReason
 ) -> None:
-    response = OTHER_SHA if stage is AttemptStage.RESPONSE else None
+    response = RESPONSE_FRAME if stage is AttemptStage.RESPONSE else None
     if reason in ATTEMPT_REASONS[stage]:
         record = CallAttemptRecord.refusal(
-            binding(), stage, reason, at_utc_ns=AT_NS, response_frame_sha256=response
+            binding(), stage, reason, at_utc_ns=AT_NS, response_frame=response
         )
         assert record.handoff is HANDOFF_OF_STAGE[stage]
         read = RECORD_MODELS[RecordKind.CALL_ATTEMPT].model_validate_json(
@@ -417,15 +541,42 @@ def test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies(
     else:
         with pytest.raises(ValidationError, match="not one of its stage"):
             CallAttemptRecord.refusal(
-                binding(), stage, reason, at_utc_ns=AT_NS, response_frame_sha256=response
+                binding(), stage, reason, at_utc_ns=AT_NS, response_frame=response
             )
+
+
+def test_a_refusal_hashes_the_response_frame_it_is_given() -> None:
+    bound = binding()
+    record = CallAttemptRecord.refusal(
+        bound, AttemptStage.RESPONSE, AttemptReason.FRAME_REFUSED, at_utc_ns=AT_NS,
+        response_frame=RESPONSE_FRAME,
+    )  # fmt: skip
+    assert record.response_frame_sha256 == hashlib.sha256(RESPONSE_FRAME).hexdigest()
+    cleanup = CallAttemptRecord.refusal(
+        bound, AttemptStage.CLEANUP, AttemptReason.CLEANUP_FAILED, at_utc_ns=AT_NS
+    )
+    assert cleanup.response_frame_sha256 is None
+    for given in (RESPONSE_FRAME.hex(), bytearray(RESPONSE_FRAME)):
+        with pytest.raises(TypeError, match="response_frame"):
+            CallAttemptRecord.refusal(
+                bound, AttemptStage.RESPONSE, AttemptReason.FRAME_REFUSED, at_utc_ns=AT_NS,
+                response_frame=given,  # type: ignore[arg-type]
+            )  # fmt: skip
+    with pytest.raises(ValidationError, match="hashes the response frame"):
+        CallAttemptRecord.refusal(
+            bound, AttemptStage.RESPONSE, AttemptReason.FRAME_REFUSED, at_utc_ns=AT_NS
+        )
 
 
 def test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields() -> None:
     begun = CallAttemptRecord.begin(binding(), at_utc_ns=AT_NS)
     body = json.loads(canonical_bytes(begun.body()))
     model = CallAttemptRecord
-    for extra in ({"stage": "ADMISSION"}, {"response_frame_sha256": OTHER_SHA}):
+    extras = (
+        {"stage": "ADMISSION"}, {"reason": "NO_RESPONSE"}, {"handoff": "ATTEMPTED"},
+        {"handoff": "NOT_ATTEMPTED"}, {"response_frame_sha256": OTHER_SHA},
+    )  # fmt: skip
+    for extra in extras:
         with pytest.raises(ValidationError, match="binding only"):
             model.model_validate_json(canonical_bytes({**body, **extra}))
     refusal = {**body, "event": "LOCAL_REFUSAL"}
@@ -445,6 +596,31 @@ def test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields() -> None:
         model.model_validate_json(canonical_bytes({**cleanup, "response_frame_sha256": hashed}))
 
 
+def test_a_refusal_without_its_stage_reason_or_handoff_is_refused() -> None:
+    # A stored refusal with no handoff must never replay as "not sent".
+    record = CallAttemptRecord.refusal(
+        binding(), AttemptStage.EXCHANGE, AttemptReason.NO_RESPONSE, at_utc_ns=AT_NS
+    )
+    body = json.loads(canonical_bytes(record.body()))
+    for missing in ("handoff", "stage", "reason"):
+        with pytest.raises(ValidationError, match="names its stage, reason and handoff"):
+            CallAttemptRecord.model_validate_json(canonical_bytes({**body, missing: None}))
+
+
+def test_the_nested_binding_refuses_an_unknown_field_a_float_and_a_numeric_string() -> None:
+    body = json.loads(canonical_bytes(CallAttemptRecord.begin(binding(), at_utc_ns=AT_NS).body()))
+    inner = body["binding"]
+    forged = (
+        canonical_bytes({**body, "binding": {**inner, "note": "x"}}),
+        canonical_bytes({**body, "binding": {**inner, "received_utc_ns": AT_NS}}),
+        json.dumps({**body, "binding": {**inner, "attempt": 0.0}}).encode("ascii"),
+        json.dumps({**body, "binding": {**inner, "round_no": "0"}}).encode("ascii"),
+    )
+    for line in forged:
+        with pytest.raises(ValidationError):
+            CallAttemptRecord.model_validate_json(line)
+
+
 def test_a_call_attempt_fabricates_no_result_abstain_or_time() -> None:
     assert set(CallAttemptRecord.model_fields) == {
         "kind", "v", "at_utc_ns", "event", "binding", "stage", "reason", "handoff",
@@ -458,10 +634,10 @@ def test_a_call_attempt_fabricates_no_result_abstain_or_time() -> None:
     foreign = {item.value for vocabulary in (BrainReason, CallOutcome, CheckStatus)
                for item in vocabulary}  # fmt: skip
     assert not local & foreign
-    refused = CallAttemptRecord.refusal(
+    refused_ = CallAttemptRecord.refusal(
         binding(), AttemptStage.EXCHANGE, AttemptReason.NO_RESPONSE, at_utc_ns=AT_NS
     )
-    body = json.loads(canonical_bytes(refused.body()))
+    body = json.loads(canonical_bytes(refused_.body()))
     assert "ABSTAIN" not in json.dumps(body)
     forged = (
         {"result": json.loads(canonical_bytes(call_result().model_dump(mode="python")))},
@@ -502,6 +678,57 @@ def test_a_real_ai_call_closes_its_begin() -> None:
         bound.mismatches(CallAttemptRecord.begin(bound, at_utc_ns=AT_NS))  # type: ignore[arg-type]
 
 
+def advisor_call(round_no: int = 1, symbol: str = SYMBOL) -> AiCallRecord:
+    request = advisor_request_id(round_no, symbol)
+    return ai_call(
+        request_id=request, episode_id=episode_id_of(CYCLE, symbol), symbol=symbol,
+        role=Role.RISK, round_no=round_no, output_schema_id=ADVISOR_SCHEMA,
+        result=call_result(request_id=request, provider_id=P.CODEX_CLI),
+        prompt_sha256=advisor().text_pair_sha256,
+    )  # fmt: skip
+
+
+def forecast_call_as(role: Role, provider: ProviderId, cycle: str = CYCLE) -> AiCallRecord:
+    request = request_id_of(cycle, role, provider, 0)
+    return ai_call(
+        request_id=request, cycle_id=cycle, role=role,
+        result=call_result(request_id=request, provider_id=provider),
+        prompt_sha256=binding().text_pair_sha256,
+    )  # fmt: skip
+
+
+def test_mismatches_names_exactly_the_fields_that_differ() -> None:
+    bound = binding()
+    pair = bound.text_pair_sha256
+    # Not part of request_id: a result for another schema never closes the BEGIN.
+    other_schema = ai_call(prompt_sha256=pair, output_schema_id=ADVISOR_SCHEMA)
+    assert bound.mismatches(other_schema) == ("output_schema_id",)
+    other = evidence_pack(symbol_facts())
+    moved = ai_call(prompt_sha256=pair, pack_sha256=other.content_sha256(), pack_ref=other.pack_ref)
+    assert bound.mismatches(moved) == ("pack_sha256", "pack_ref")
+    probe = ai_call(
+        prompt_sha256=pair, purpose=CallPurpose.PROBE, pack_sha256=None, pack_ref=None,
+        check=CheckStatus.NOT_CHECKED,
+    )  # fmt: skip
+    assert bound.mismatches(probe) == ("purpose", "pack_sha256", "pack_ref")
+    # Fields that request_id folds in are still named.
+    assert bound.mismatches(forecast_call_as(Role.FORECASTER, P.AGY_CLI)) == (
+        "request_id", "provider_id",
+    )  # fmt: skip
+    assert bound.mismatches(forecast_call_as(Role.SCREENER, P.CLAUDE_CLI)) == ("request_id", "role")
+    later_cycle = cycle_id_of(1_792_001_700_000)
+    assert later_cycle != CYCLE
+    assert bound.mismatches(forecast_call_as(Role.FORECASTER, P.CLAUDE_CLI, later_cycle)) == (
+        "request_id", "cycle_id",
+    )  # fmt: skip
+    advised = advisor()
+    assert advised.mismatches(advisor_call()) == ()
+    assert advised.mismatches(advisor_call(round_no=2)) == ("request_id", "round_no")
+    assert advised.mismatches(advisor_call(symbol=OTHER_SYMBOL)) == (
+        "request_id", "episode_id", "symbol",
+    )  # fmt: skip
+
+
 BOUND: Final = binding()
 BEGIN: Final = CallAttemptRecord.begin(BOUND, at_utc_ns=AT_NS - 6_000_000_000)
 RESULT: Final = ai_call(prompt_sha256=BOUND.text_pair_sha256)
@@ -511,13 +738,13 @@ LATE: Final = binding(attempt_request(deadline_utc_ns=AT_NS + 1))
 def refused(
     stage: AttemptStage, reason: AttemptReason, bound: AttemptBinding = BOUND
 ) -> CallAttemptRecord:
-    response = OTHER_SHA if stage is AttemptStage.RESPONSE else None
-    return CallAttemptRecord.refusal(
-        bound, stage, reason, at_utc_ns=AT_NS, response_frame_sha256=response
-    )
+    response = RESPONSE_FRAME if stage is AttemptStage.RESPONSE else None
+    return CallAttemptRecord.refusal(bound, stage, reason, at_utc_ns=AT_NS, response_frame=response)
 
 
-S, R, ST = AttemptStage, AttemptReason, AttemptState
+S, R, ST, F = AttemptStage, AttemptReason, AttemptState, AttemptFault
+DUPLICATE: Final = refused(S.ADMISSION, R.DUPLICATE_REQUEST)
+DEADLINE: Final = refused(S.ADMISSION, R.DEADLINE_EXHAUSTED)
 
 
 @pytest.mark.parametrize(
@@ -526,19 +753,22 @@ S, R, ST = AttemptStage, AttemptReason, AttemptState
         ([BEGIN], ST.OPEN_MAYBE_SENT, (0,)),
         ([BEGIN, RESULT], ST.RESULT, (0, 1)),
         ([BEGIN, refused(S.PRE_HANDOFF, R.DEADLINE_EXHAUSTED)], ST.REFUSED_NOT_SENT, (0, 1)),
+        ([BEGIN, refused(S.PRE_HANDOFF, R.DEADLINE_UNREADABLE)], ST.REFUSED_NOT_SENT, (0, 1)),
         ([BEGIN, refused(S.EXCHANGE, R.NO_RESPONSE)], ST.REFUSED_MAYBE_SENT, (0, 1)),
         ([BEGIN, refused(S.EXCHANGE, R.LINK_FAILED)], ST.REFUSED_MAYBE_SENT, (0, 1)),
         ([BEGIN, refused(S.RESPONSE, R.RESULT_REFUSED)], ST.REFUSED_MAYBE_SENT, (0, 1)),
+        ([BEGIN, refused(S.RESPONSE, R.DEADLINE_UNREADABLE)], ST.REFUSED_MAYBE_SENT, (0, 1)),
         ([BEGIN, refused(S.CLEANUP, R.CLEANUP_FAILED)], ST.REFUSED_MAYBE_SENT, (0, 1)),
-        ([refused(S.ADMISSION, R.DEADLINE_EXHAUSTED)], ST.REFUSED_BEFORE_BEGIN, (0,)),
-        ([RESULT], ST.RESULT_WITHOUT_BEGIN, (0,)),
-        ([BEGIN, RESULT, refused(S.ADMISSION, R.DUPLICATE_REQUEST)], ST.RESULT, (0, 1, 2)),
+        ([DEADLINE], ST.REFUSED_BEFORE_BEGIN, (0,)),
+        ([refused(S.ADMISSION, R.TIMING_INVALID)], ST.REFUSED_BEFORE_BEGIN, (0,)),
+        ([DEADLINE, DUPLICATE], ST.REFUSED_BEFORE_BEGIN, (0, 1)),
+        ([BEGIN, RESULT, DUPLICATE], ST.RESULT, (0, 1, 2)),
         ([SAMPLES[RecordKind.CYCLE_STARTED], BEGIN, SAMPLES[RecordKind.CYCLE_ABORTED]],
          ST.OPEN_MAYBE_SENT, (1,)),
     ],
-    ids=["crash-after-begin", "result", "pre-handoff", "no-response", "link-failed",
-         "result-refused", "cleanup", "admission", "first-vocabulary", "duplicate-use",
-         "other-kinds"],
+    ids=["crash-after-begin", "result", "pre-handoff", "pre-handoff-unreadable", "no-response",
+         "link-failed", "result-refused", "response-unreadable", "cleanup", "admission",
+         "admission-timing", "duplicate-after-admission", "duplicate-use", "other-kinds"],
 )  # fmt: skip
 def test_the_journal_says_what_became_of_each_attempt(
     records: list[BrainRecord], state: AttemptState, positions: tuple[int, ...]
@@ -549,6 +779,7 @@ def test_the_journal_says_what_became_of_each_attempt(
         state,
         positions,
     )
+    assert status.binding == (None if state is ST.REFUSED_BEFORE_BEGIN else BOUND)
 
 
 def test_a_begin_left_open_is_maybe_sent_and_never_not_sent() -> None:
@@ -561,29 +792,49 @@ def test_a_begin_left_open_is_maybe_sent_and_never_not_sent() -> None:
         attempt_states([BEGIN, "BEGIN"])  # type: ignore[list-item]
 
 
+def test_a_duplicate_refusal_never_closes_or_downgrades_an_attempt() -> None:
+    # The duplicate is another use, refused before anything: the first use keeps its state.
+    (status,) = attempt_states([BEGIN, DUPLICATE])
+    assert (status.state, status.positions) == (ST.OPEN_MAYBE_SENT, (0, 1))
+    (status,) = attempt_states([BEGIN, DUPLICATE, RESULT])
+    assert (status.state, status.positions) == (ST.RESULT, (0, 1, 2))
+    (status,) = attempt_states([BEGIN, DUPLICATE, refused(S.EXCHANGE, R.NO_RESPONSE)])
+    assert status.state is ST.REFUSED_MAYBE_SENT
+    (status,) = attempt_states([BEGIN, refused(S.EXCHANGE, R.LINK_FAILED), DUPLICATE])
+    assert status.state is ST.REFUSED_MAYBE_SENT
+
+
 @pytest.mark.parametrize(
     ("records", "position", "fault"),
     [
-        ([BEGIN, BEGIN], 1, AttemptFault.BEGIN_AFTER_USE),
-        ([RESULT, BEGIN], 1, AttemptFault.BEGIN_AFTER_USE),
-        ([refused(S.ADMISSION, R.DEADLINE_EXHAUSTED), BEGIN], 1, AttemptFault.BEGIN_AFTER_USE),
-        ([BEGIN, refused(S.ADMISSION, R.DEADLINE_EXHAUSTED)], 1,
-         AttemptFault.ADMISSION_AFTER_USE),
-        ([refused(S.EXCHANGE, R.NO_RESPONSE)], 0, AttemptFault.REFUSAL_WITHOUT_BEGIN),
-        ([refused(S.ADMISSION, R.DEADLINE_EXHAUSTED), refused(S.PRE_HANDOFF,
-          R.DEADLINE_EXHAUSTED)], 1, AttemptFault.REFUSAL_WITHOUT_BEGIN),
-        ([BEGIN, RESULT, RESULT], 2, AttemptFault.ALREADY_CLOSED),
-        ([BEGIN, refused(S.EXCHANGE, R.NO_RESPONSE), RESULT], 2, AttemptFault.ALREADY_CLOSED),
-        ([BEGIN, RESULT, refused(S.EXCHANGE, R.NO_RESPONSE)], 2, AttemptFault.ALREADY_CLOSED),
-        ([RESULT, refused(S.CLEANUP, R.CLEANUP_FAILED)], 1, AttemptFault.ALREADY_CLOSED),
-        ([refused(S.ADMISSION, R.DUPLICATE_REQUEST), RESULT], 1, AttemptFault.ALREADY_CLOSED),
-        ([BEGIN, refused(S.EXCHANGE, R.NO_RESPONSE, LATE)], 1, AttemptFault.BINDING_MISMATCH),
-        ([BEGIN, ai_call()], 1, AttemptFault.RESULT_MISMATCH),
+        ([BEGIN, BEGIN], 1, F.BEGIN_AFTER_USE),
+        ([BEGIN, RESULT, BEGIN], 2, F.BEGIN_AFTER_USE),
+        ([DEADLINE, BEGIN], 1, F.BEGIN_AFTER_USE),
+        ([BEGIN, DEADLINE], 1, F.ADMISSION_AFTER_USE),
+        ([DEADLINE, DEADLINE], 1, F.ADMISSION_AFTER_USE),
+        ([DUPLICATE], 0, F.DUPLICATE_WITHOUT_USE),
+        ([DUPLICATE, RESULT], 0, F.DUPLICATE_WITHOUT_USE),
+        ([refused(S.EXCHANGE, R.NO_RESPONSE)], 0, F.REFUSAL_WITHOUT_BEGIN),
+        ([DEADLINE, refused(S.PRE_HANDOFF, R.DEADLINE_EXHAUSTED)], 1, F.REFUSAL_WITHOUT_BEGIN),
+        ([RESULT], 0, F.RESULT_WITHOUT_BEGIN),
+        ([RESULT, BEGIN], 0, F.RESULT_WITHOUT_BEGIN),
+        ([DEADLINE, RESULT], 1, F.RESULT_WITHOUT_BEGIN),
+        ([BEGIN, RESULT, RESULT], 2, F.ALREADY_CLOSED),
+        ([BEGIN, refused(S.EXCHANGE, R.NO_RESPONSE), RESULT], 2, F.ALREADY_CLOSED),
+        ([BEGIN, RESULT, refused(S.EXCHANGE, R.NO_RESPONSE)], 2, F.ALREADY_CLOSED),
+        ([BEGIN, refused(S.PRE_HANDOFF, R.DEADLINE_EXHAUSTED),
+          refused(S.EXCHANGE, R.NO_RESPONSE)], 2, F.ALREADY_CLOSED),
+        ([BEGIN, refused(S.EXCHANGE, R.NO_RESPONSE, LATE)], 1, F.BINDING_MISMATCH),
+        ([BEGIN, ai_call()], 1, F.RESULT_MISMATCH),
+        ([BEGIN, ai_call(prompt_sha256=BOUND.text_pair_sha256, output_schema_id=ADVISOR_SCHEMA)],
+         1, F.RESULT_MISMATCH),
     ],
     ids=["second-begin", "begin-after-result", "begin-after-admission", "admission-after-begin",
-         "refusal-without-begin", "refusal-after-admission", "second-result", "late-result",
-         "refusal-after-result", "refusal-after-v1-result", "result-after-admission",
-         "other-binding", "other-prompt"],
+         "second-admission", "duplicate-without-use", "duplicate-then-result",
+         "refusal-without-begin", "refusal-after-admission", "result-without-begin",
+         "result-then-begin", "result-after-admission", "second-result", "late-result",
+         "refusal-after-result", "second-refusal", "other-binding", "other-prompt",
+         "other-schema"],
 )  # fmt: skip
 def test_nothing_reopens_or_rewrites_an_attempt(
     records: list[BrainRecord], position: int, fault: AttemptFault
@@ -591,6 +842,96 @@ def test_nothing_reopens_or_rewrites_an_attempt(
     with pytest.raises(AttemptError) as broken:
         attempt_states(records)
     assert (broken.value.position, broken.value.fault) == (position, fault)
+
+
+def test_attempt_states_keeps_the_order_of_first_records() -> None:
+    codex = forecaster(P.CODEX_CLI, "gpt-5-codex")
+    gemini = forecaster(P.AGY_CLI, AGY_MODEL)
+    records = [
+        refused(S.ADMISSION, R.DEADLINE_EXHAUSTED, codex),
+        BEGIN,
+        CallAttemptRecord.begin(gemini, at_utc_ns=AT_NS),
+    ]
+    expected = [codex.request_id, BOUND.request_id, gemini.request_id]
+    assert [status.request_id for status in attempt_states(records)] == expected
+    assert [status.request_id for status in attempt_states(records[::-1])] == expected[::-1]
+
+
+def test_a_call_that_spans_midnight_replays_with_the_statuses_carried_in() -> None:
+    day_one = attempt_states([BEGIN])
+    assert [(item.state, item.positions, item.binding) for item in day_one] == [
+        (ST.OPEN_MAYBE_SENT, (0,), BOUND)
+    ]
+    no_response = refused(S.EXCHANGE, R.NO_RESPONSE)
+    # Read alone, the next daily file holds records of an attempt begun the day before.
+    for alone, fault in (
+        ([RESULT], F.RESULT_WITHOUT_BEGIN),
+        ([no_response], F.REFUSAL_WITHOUT_BEGIN),
+    ):
+        with pytest.raises(AttemptError) as broken:
+            attempt_states(alone)
+        assert (broken.value.position, broken.value.fault) == (0, fault)
+    day_two = attempt_states([RESULT], start=day_one)
+    assert [(item.state, item.positions, item.binding) for item in day_two] == [
+        (ST.RESULT, (0,), BOUND)
+    ]
+    (status,) = attempt_states([no_response], start=day_one)
+    assert (status.state, status.positions) == (ST.REFUSED_MAYBE_SENT, (0,))
+    (status,) = attempt_states([DUPLICATE], start=day_one)
+    assert (status.state, status.positions) == (ST.OPEN_MAYBE_SENT, (0,))
+    # A third day: the closed attempt is carried in, keeps no position and stays closed.
+    (status,) = attempt_states([], start=day_two)
+    assert (status.state, status.positions, status.binding) == (ST.RESULT, (), BOUND)
+    for late, fault in ((RESULT, F.ALREADY_CLOSED), (BEGIN, F.BEGIN_AFTER_USE),
+                        (DEADLINE, F.ADMISSION_AFTER_USE)):  # fmt: skip
+        with pytest.raises(AttemptError) as broken:
+            attempt_states([late], start=day_two)
+        assert (broken.value.position, broken.value.fault) == (0, fault)
+    (status,) = attempt_states([DUPLICATE], start=attempt_states([DEADLINE]))
+    assert (status.state, status.positions, status.binding) == (ST.REFUSED_BEFORE_BEGIN, (0,), None)
+
+
+def test_carried_statuses_come_first_and_new_ids_follow_in_order() -> None:
+    codex = forecaster(P.CODEX_CLI, "gpt-5-codex")
+    statuses = attempt_states(
+        [refused(S.ADMISSION, R.DEADLINE_EXHAUSTED, codex), RESULT], start=attempt_states([BEGIN])
+    )
+    assert [(item.request_id, item.state, item.positions) for item in statuses] == [
+        (BOUND.request_id, ST.RESULT, (1,)),
+        (codex.request_id, ST.REFUSED_BEFORE_BEGIN, (0,)),
+    ]
+
+
+def test_a_carried_status_is_whole_and_named_once() -> None:
+    (opened,) = attempt_states([BEGIN])
+    with pytest.raises(ValueError, match="each request id once"):
+        attempt_states([], start=[opened, opened])
+    with pytest.raises(TypeError, match="AttemptStatus"):
+        attempt_states([], start=[(opened.request_id, opened.state)])  # type: ignore[list-item]
+    with pytest.raises(ValueError, match="binding of its BEGIN"):
+        AttemptStatus(BOUND.request_id, ST.OPEN_MAYBE_SENT, (), None)
+    with pytest.raises(ValueError, match="binding of its BEGIN"):
+        AttemptStatus(BOUND.request_id, ST.REFUSED_BEFORE_BEGIN, (), BOUND)
+    codex = forecaster(P.CODEX_CLI, "gpt-5-codex")
+    with pytest.raises(ValueError, match="status's request id"):
+        AttemptStatus(codex.request_id, ST.RESULT, (), BOUND)
+    with pytest.raises(TypeError, match="a status is"):
+        AttemptStatus(BOUND.request_id, "RESULT", (), BOUND)  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="a status is"):
+        AttemptStatus(BOUND.request_id, ST.RESULT, [0], BOUND)  # type: ignore[arg-type]
+
+
+def test_replay_follows_the_journal_order_not_the_write_times() -> None:
+    # at_utc_ns is the writer's clock reading, which can step back; the hash chain orders the
+    # journal. Replay judges records in that order and never compares their times (a non-goal
+    # of design-v2, open question Q4).
+    begun = CallAttemptRecord.begin(BOUND, at_utc_ns=AT_NS)
+    earlier = CallAttemptRecord.refusal(BOUND, S.EXCHANGE, R.NO_RESPONSE, at_utc_ns=AT_NS - 1)
+    (status,) = attempt_states([begun, earlier])
+    assert status.state is ST.REFUSED_MAYBE_SENT
+    after_deadline = CallAttemptRecord.begin(BOUND, at_utc_ns=BOUND.deadline_utc_ns + 1)
+    (status,) = attempt_states([after_deadline])
+    assert status.state is ST.OPEN_MAYBE_SENT
 
 
 def test_a_checkpoint_counts_call_attempts() -> None:

@@ -199,7 +199,15 @@ def test_the_specs_of_the_four_segments_are_valid_with_their_units() -> None:
         VenueId.BYBIT,
         VenueId.OKX,
     ]
-    assert [spec.margin_model for spec in specs] == list(MarginModel)
+    assert [spec.margin_model for spec in specs] == [
+        MarginModel.BINANCE_USDM,
+        MarginModel.BINANCE_COINM,
+        MarginModel.BYBIT_LINEAR,
+        MarginModel.OKX_SWAP,
+    ]
+    # the fifth member is the Kraken placeholder of task KR0 (.cache/kr-design/PLAN.md): its
+    # instrument rule admits family UNKNOWN only until task KR1 (tests/unit/domain/test_venues.py)
+    assert list(MarginModel)[len(specs) :] == [MarginModel.KRAKEN_PF]
     okx = make_okx_spec()
     assert okx.contract_value == Decimal("0.01")
     assert okx.min_notional is None

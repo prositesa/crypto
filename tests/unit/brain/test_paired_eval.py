@@ -1,0 +1,1387 @@
+"""Paired prompt-variant comparison (task DQ-PAIRED-EVAL): two registered role cards, same cases.
+
+Synthetic cases with known answers. The criteria pin everything but the role card and are bound
+(hashed) before the holdout is read: criteria that are not the registered ones, or an evaluation
+earlier than their binding, are refused before a single label row is touched. A case is one
+episode with one run of each card, equal in every pairing key; an unpaired case, a mismatched pack
+(or any other key), a dropped failed run and a record outside the pinned controls or the
+evaluation window are refused, not dropped. Every outcome (FORECAST, ABSTAIN, ENTER, NO_TRADE,
+ADVICE, MALFORMED, UNGROUNDED, LATE, UNAVAILABLE) is counted apart and cross-tabulated; a
+provider that gave no answer is never a NO_TRADE. Retrospective replay and forward shadow
+evidence are labelled apart; a forward run asked after its label could be known is refused. The
+scores are brain_scoring's (cell_score, brier3, log_loss3, diebold_mariano; ABSTAIN as
+climatology), over the cases both sides answered; the report is diagnostics only, and its hash
+ignores the order of the inputs and covers every field.
+"""
+
+import ast
+import hashlib
+import inspect
+from collections.abc import Iterator, Sequence
+from decimal import Context, Decimal, localcontext
+from fractions import Fraction
+from pathlib import Path
+from typing import Any, Final, overload
+
+import pytest
+from pydantic import ValidationError
+
+import trader_domain
+from tests.unit.brain.score_builders import DOWN, FLAT, T0, UP
+from trader_domain.brain_catalog import ProviderFamily, ProviderId, Role
+from trader_domain.brain_ids import (
+    cycle_id_of,
+    decision_id_of,
+    episode_id_of,
+    label_id_of,
+    prediction_id_of,
+    request_id_of,
+)
+from trader_domain.brain_outputs import Triplet
+from trader_domain.brain_pack import (
+    INSUFFICIENT_DATA,
+    MAX_REVIEW_COUNT,
+    ClassCounts,
+    OutcomeClass,
+)
+from trader_domain.brain_paired_eval import (
+    ANSWERS_OF,
+    CRITERIA_SCHEMA_ID,
+    PAIRED_EVAL_SCHEMA_ID,
+    PROBABILITY_ROLES,
+    EvidenceSource,
+    ForecastComparison,
+    GroundingOutcome,
+    HoldoutLabel,
+    LabelCounts,
+    PairedCriteria,
+    PairedEvalError,
+    PairedLoss,
+    PairedRecord,
+    PairedRefusal,
+    PairedReport,
+    PairOutcome,
+    RunAttempt,
+    RunOutcome,
+    SideReport,
+    TimeWindow,
+    ValidatorOutcome,
+    Variant,
+    evaluate_paired,
+)
+from trader_domain.brain_scoring import (
+    LossPoint,
+    ScoreCell,
+    ScoredForecast,
+    ScoreKind,
+    brier3,
+    cell_score,
+    diebold_mariano,
+    hac_lag,
+    log_loss3,
+    probs_of_counts,
+)
+from trader_domain.brain_targets import HOUR_MS, MINUTE_MS, SECOND_MS, TARGET_VERSION, LabelStatus
+
+F = Fraction
+Percents = tuple[int, int, int]
+
+BASELINE: Final = Variant.BASELINE
+CANDIDATE: Final = Variant.CANDIDATE
+FORWARD: Final = EvidenceSource.FORWARD_SHADOW
+REPLAY: Final = EvidenceSource.RETROSPECTIVE_REPLAY
+FORECAST: Final = RunOutcome.FORECAST
+ABSTAIN: Final = RunOutcome.ABSTAIN
+ENTER: Final = RunOutcome.ENTER
+NO_TRADE: Final = RunOutcome.NO_TRADE
+ADVICE: Final = RunOutcome.ADVICE
+MALFORMED: Final = RunOutcome.MALFORMED
+UNGROUNDED: Final = RunOutcome.UNGROUNDED
+LATE: Final = RunOutcome.LATE
+UNAVAILABLE: Final = RunOutcome.UNAVAILABLE
+SYMBOL: Final = "BTCUSDT"
+MODEL: Final = "claude-sonnet-4-5"
+CLI: Final = "2.1.0"
+PROVIDER: Final = ProviderId.CLAUDE_CLI
+HOUR_S: Final = 3_600
+FOUR_HOURS_S: Final = 14_400
+STEP_MS: Final = 15 * MINUTE_MS
+"""Cases a quarter of an hour apart: forty fit the ten-hour evaluation window."""
+THIRDS: Final[Percents] = (33, 33, 33)
+"""Renormalised by ``Triplet.probabilities``: exactly a third each, the climatology below."""
+HALF_UP: Final[Percents] = (50, 25, 25)
+LEANS_UP: Final[Percents] = (60, 20, 20)
+EVEN: Final = ClassCounts(up=1, flat=1, down=1)
+
+
+def sha(text: str) -> str:
+    """A synthetic SHA-256 hex digest."""
+    return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+CHARTER: Final = sha("charter")
+CONTEXT: Final = sha("project-context")
+BASE_CARD: Final = sha("role-card-baseline")
+CAND_CARD: Final = sha("role-card-candidate")
+CARD_OF: Final = {BASELINE: BASE_CARD, CANDIDATE: CAND_CARD}
+
+SELECTION: Final = TimeWindow(start_ms=T0, end_ms=T0 + 6 * HOUR_MS)
+REGISTERED: Final = T0 + 10 * HOUR_MS
+"""Selection labels (up to 4h after the selection window) are final by then."""
+EVALUATION: Final = TimeWindow(start_ms=REGISTERED, end_ms=T0 + 20 * HOUR_MS)
+AS_OF: Final = T0 + 24 * HOUR_MS
+"""The evaluation window closed and every 4h label of it final."""
+
+CHECKS: Final = {
+    FORECAST: (ValidatorOutcome.VALID, GroundingOutcome.GROUNDED),
+    ABSTAIN: (ValidatorOutcome.VALID, GroundingOutcome.GROUNDED),
+    ENTER: (ValidatorOutcome.VALID, GroundingOutcome.GROUNDED),
+    NO_TRADE: (ValidatorOutcome.VALID, GroundingOutcome.GROUNDED),
+    ADVICE: (ValidatorOutcome.VALID, GroundingOutcome.GROUNDED),
+    MALFORMED: (ValidatorOutcome.MALFORMED, GroundingOutcome.NOT_CHECKED),
+    UNGROUNDED: (ValidatorOutcome.VALID, GroundingOutcome.UNGROUNDED),
+    LATE: (ValidatorOutcome.NOT_CHECKED, GroundingOutcome.NOT_CHECKED),
+    UNAVAILABLE: (ValidatorOutcome.NOT_CHECKED, GroundingOutcome.NOT_CHECKED),
+}
+"""The checks of each outcome, written out here independently of the module's table."""
+FORECAST_ROLES: Final = frozenset({Role.FORECASTER, Role.SCREENER})
+
+
+def criteria(**changes: Any) -> PairedCriteria:
+    """FORECASTER at 1h, forward shadow, Claude CLI; one field changed by ``changes``."""
+    fields: dict[str, Any] = {
+        "registered_ms": REGISTERED,
+        "evidence": FORWARD,
+        "role": Role.FORECASTER,
+        "horizon_s": HOUR_S,
+        "cadence_s": HOUR_S,
+        "provider_id": PROVIDER,
+        "provider_family": ProviderFamily.CLAUDE,
+        "model_id": MODEL,
+        "pinned_cli_version": CLI,
+        "cli_major": 2,
+        "charter_sha256": CHARTER,
+        "project_context_sha256": CONTEXT,
+        "baseline_card_sha256": BASE_CARD,
+        "candidate_card_sha256": CAND_CARD,
+        "selection": SELECTION,
+        "evaluation": EVALUATION,
+    }
+    return PairedCriteria(**{**fields, **changes})
+
+
+def at(index: int) -> int:
+    """The as-of of case ``index``."""
+    return EVALUATION.start_ms + index * STEP_MS
+
+
+def label_ref(
+    index: int, role: Role = Role.FORECASTER, horizon_s: int = HOUR_S, symbol: str = SYMBOL
+) -> str:
+    """The label id of case ``index``: of its prediction (forecasters) or decision (FINAL)."""
+    cycle = cycle_id_of(at(index))
+    if role in FORECAST_ROLES:
+        subject = prediction_id_of(cycle, symbol, PROVIDER, MODEL, role)
+    else:
+        subject = decision_id_of(episode_id_of(cycle, symbol))
+    return label_id_of(subject, horizon_s, TARGET_VERSION)
+
+
+def record(
+    index: int,
+    variant: Variant = BASELINE,
+    outcome: RunOutcome = FORECAST,
+    percents: Percents = LEANS_UP,
+    *,
+    role: Role = Role.FORECASTER,
+    horizon_s: int = HOUR_S,
+    symbol: str = SYMBOL,
+    **changes: Any,
+) -> PairedRecord:
+    """The run of ``variant``'s card on case ``index`` of ``symbol``; ``changes`` replace fields.
+    A forecaster's request is its card's one call of the cycle, for every symbol of the pack."""
+    as_of = at(index)
+    cycle = cycle_id_of(as_of)
+    episode = episode_id_of(cycle, symbol)
+    forecaster = role in FORECAST_ROLES
+    round_no = 0 if forecaster else 3 if role is Role.FINAL else 1
+    validator, grounding = CHECKS[outcome]
+    stated = role in PROBABILITY_ROLES and outcome in {FORECAST, ENTER, NO_TRADE}
+    triplet = Triplet(up_pct=percents[0], flat_pct=percents[1], down_pct=percents[2])
+    fields: dict[str, Any] = {
+        "episode_id": episode,
+        "symbol": symbol,
+        "horizon_s": horizon_s,
+        "as_of_ms": as_of,
+        "provider_id": PROVIDER,
+        "provider_family": ProviderFamily.CLAUDE,
+        "model_id": MODEL,
+        "pinned_cli_version": CLI,
+        "role": role,
+        "charter_sha256": CHARTER,
+        "role_card_sha256": CARD_OF[variant],
+        "pack_sha256": sha(f"pack-{index}"),
+        "exact_role_visible_request_bytes_sha256": sha(f"request-{index}-{variant}"),
+        "non_card_request_bytes_sha256": sha(f"request-without-card-{index}-{symbol}"),
+        "project_context_sha256": CONTEXT,
+        "calibration_snapshot_ref": sha(f"calibration-{index}"),
+        "routing_snapshot_ref": sha(f"routing-{index}"),
+        "request_id": request_id_of(
+            cycle if forecaster else episode, role, PROVIDER, 0, round_no=round_no
+        ),
+        "requested_ms": as_of + SECOND_MS,
+        "response_sha256": (
+            None if outcome in {LATE, UNAVAILABLE} else sha(f"response-{index}-{variant}")
+        ),
+        "validator_outcome": validator,
+        "grounding_outcome": grounding,
+        "outcome": outcome,
+        "triplet": triplet if stated else None,
+        "latency_ms": 2_000,
+        "usage_estimate": 1_500,
+        "label_available_after_ms": as_of + horizon_s * SECOND_MS,
+        "later_label_ref": (
+            label_ref(index, role, horizon_s, symbol) if role in PROBABILITY_ROLES else None
+        ),
+        "score_ref": None,
+    }
+    return PairedRecord(**{**fields, **changes})
+
+
+def pair(
+    index: int,
+    baseline: RunOutcome | Percents = LEANS_UP,
+    candidate: RunOutcome | Percents = LEANS_UP,
+    *,
+    role: Role = Role.FORECASTER,
+    horizon_s: int = HOUR_S,
+    symbol: str = SYMBOL,
+) -> list[PairedRecord]:
+    """Both runs of case ``index``: an outcome, or the percents of an answer of the role."""
+    runs: list[PairedRecord] = []
+    answer = {Role.FINAL: ENTER, Role.BULL: ADVICE}.get(role, FORECAST)
+    for variant, side in ((BASELINE, baseline), (CANDIDATE, candidate)):
+        outcome, percents = (side, LEANS_UP) if isinstance(side, RunOutcome) else (answer, side)
+        runs.append(
+            record(index, variant, outcome, percents, role=role, horizon_s=horizon_s, symbol=symbol)
+        )
+    return runs
+
+
+def label(
+    index: int,
+    outcome: OutcomeClass | None = UP,
+    status: LabelStatus = LabelStatus.RESOLVED,
+    *,
+    role: Role = Role.FORECASTER,
+    horizon_s: int = HOUR_S,
+    lag_ms: int = 0,
+    symbol: str = SYMBOL,
+    **changes: Any,
+) -> HoldoutLabel:
+    """The label of case ``index``, final ``lag_ms`` after its window ends, its climatology
+    even unless ``changes`` say otherwise."""
+    fields: dict[str, Any] = {
+        "label_id": label_ref(index, role, horizon_s, symbol),
+        "status": status,
+        "outcome": outcome if status is LabelStatus.RESOLVED else None,
+        "resolved_ms": at(index) + horizon_s * SECOND_MS + lag_ms,
+        "climatology": EVEN,
+    }
+    return HoldoutLabel(**{**fields, **changes})
+
+
+def attempt(item: PairedRecord) -> RunAttempt:
+    """The attempt-journal entry of a run."""
+    return RunAttempt(
+        role_card_sha256=item.role_card_sha256,
+        episode_id=item.episode_id,
+        request_id=item.request_id,
+    )
+
+
+def evaluate(
+    records: Sequence[PairedRecord],
+    holdout: Sequence[HoldoutLabel] = (),
+    *,
+    target: PairedCriteria | None = None,
+    attempts: Sequence[RunAttempt] | None = None,
+    as_of_ms: int = AS_OF,
+) -> PairedReport:
+    """``evaluate_paired`` under ``target`` (default ``criteria()``), registered as it is."""
+    chosen = criteria() if target is None else target
+    return evaluate_paired(
+        chosen,
+        registered_sha256=chosen.sha256(),
+        records=records,
+        attempts=[attempt(item) for item in records] if attempts is None else attempts,
+        holdout=holdout,
+        as_of_ms=as_of_ms,
+    )
+
+
+def refused(code: PairedRefusal, records: Sequence[PairedRecord], **kwargs: Any) -> int | None:
+    """Evaluate, expect refusal ``code`` and return its position."""
+    with pytest.raises(PairedEvalError) as caught:
+        evaluate(records, **kwargs)
+    assert caught.value.code is code
+    return caught.value.position
+
+
+def scored(report: PairedReport) -> ForecastComparison:
+    """The scores of a report that has some."""
+    assert isinstance(report.scores, ForecastComparison)
+    return report.scores
+
+
+def mixed(
+    count: int, *, role: Role = Role.FORECASTER, horizon_s: int = HOUR_S
+) -> tuple[list[PairedRecord], list[HoldoutLabel]]:
+    """``count`` cases: the baseline says THIRDS, the candidate leans UP; the outcomes cycle
+    UP, UP, UP, FLAT, DOWN (60 percent UP)."""
+    outcomes = (UP, UP, UP, FLAT, DOWN)
+    records = [
+        item
+        for index in range(count)
+        for item in pair(index, THIRDS, LEANS_UP, role=role, horizon_s=horizon_s)
+    ]
+    holdout = [
+        label(index, outcomes[index % len(outcomes)], role=role, horizon_s=horizon_s)
+        for index in range(count)
+    ]
+    return records, holdout
+
+
+class Spy(Sequence[HoldoutLabel]):
+    """A holdout that counts every access to it."""
+
+    def __init__(self, rows: Sequence[HoldoutLabel]) -> None:
+        self.rows = list(rows)
+        self.reads = 0
+
+    def __len__(self) -> int:
+        self.reads += 1
+        return len(self.rows)
+
+    @overload
+    def __getitem__(self, index: int) -> HoldoutLabel: ...
+    @overload
+    def __getitem__(self, index: slice) -> Sequence[HoldoutLabel]: ...
+    def __getitem__(self, index: int | slice) -> HoldoutLabel | Sequence[HoldoutLabel]:
+        self.reads += 1
+        return self.rows[index]
+
+    def __iter__(self) -> Iterator[HoldoutLabel]:
+        self.reads += 1
+        return iter(self.rows)
+
+
+class Huge(Sequence[object]):
+    """A sequence longer than any review count; reading an item fails the test."""
+
+    def __len__(self) -> int:
+        return MAX_REVIEW_COUNT + 1
+
+    @overload
+    def __getitem__(self, index: int) -> object: ...
+    @overload
+    def __getitem__(self, index: slice) -> Sequence[object]: ...
+    def __getitem__(self, index: int | slice) -> object:
+        raise AssertionError("an oversized input is refused before it is read")
+
+
+# --- the paired comparison ----------------------------------------------------------------------
+
+
+def test_two_cases_give_the_hand_computed_paired_scores() -> None:
+    """THIRDS against (1/2, 1/4, 1/4) on an UP and a DOWN case: Brier 2/3 and 2/3 against 3/8
+    and 7/8; the differences 7/24 and -5/24 have mean 1/24 and the DM statistic
+    (1/24) / sqrt((1/16) / 2) = sqrt(2) / 6 at lag 0 (1h horizon, 1h cadence)."""
+    records = pair(0, THIRDS, HALF_UP) + pair(1, THIRDS, HALF_UP)
+    report = evaluate(records, [label(0, UP), label(1, DOWN)])
+    scores = scored(report)
+    assert scores.pairs == 2
+    assert scores.baseline.mean_brier == Decimal("0.666666667")
+    assert scores.candidate.mean_brier == Decimal("0.625000000")
+    assert scores.brier == PairedLoss(
+        n=2, mean_diff=Decimal("0.041666667"), stat=Decimal("0.235702260")
+    )
+    assert scores.baseline.skill_all.mean == 0  # THIRDS is the climatology of the cases
+    log_loss = [
+        (log_loss3((F(1, 3),) * 3, UP), log_loss3((F(1, 2), F(1, 4), F(1, 4)), UP)),
+        (log_loss3((F(1, 3),) * 3, DOWN), log_loss3((F(1, 2), F(1, 4), F(1, 4)), DOWN)),
+    ]
+    assert log_loss[0][1] == Decimal("0.693147181")
+    assert log_loss[1][1] == Decimal("1.386294361")
+    expected = diebold_mariano(
+        [LossPoint(at(i), SYMBOL, base) for i, (base, _) in enumerate(log_loss)],
+        [LossPoint(at(i), SYMBOL, cand) for i, (_, cand) in enumerate(log_loss)],
+        0,
+    )
+    assert expected is not None
+    assert scores.log_loss == PairedLoss(
+        n=expected.n, mean_diff=expected.mean_diff, stat=expected.stat
+    )
+    assert report.cases == 2
+    assert report.pairs == (PairOutcome(baseline=FORECAST, candidate=FORECAST, n=2),)
+    assert report.labels == LabelCounts(resolved=2, void=0, excluded_late=0, unlabelled=0)
+    assert (report.baseline.forecast, report.candidate.forecast) == (2, 2)
+    assert report.baseline.role_card_sha256 == BASE_CARD
+    assert report.candidate.role_card_sha256 == CAND_CARD
+    assert report.criteria_sha256 == criteria().sha256()
+    assert report.evidence is FORWARD
+    assert report.schema_id == PAIRED_EVAL_SCHEMA_ID
+
+
+def expected_side(
+    records: Sequence[PairedRecord], holdout: Sequence[HoldoutLabel]
+) -> tuple[list[ScoredForecast], list[LossPoint], list[LossPoint]]:
+    """One side's scored rows and losses, built here from the probabilities (not the module)."""
+    labels = {item.label_id: item for item in holdout}
+    rows: list[ScoredForecast] = []
+    brier: list[LossPoint] = []
+    logs: list[LossPoint] = []
+    for item in records:
+        assert item.later_label_ref is not None
+        held = labels[item.later_label_ref]
+        assert held.outcome is not None
+        clim = probs_of_counts(held.climatology)
+        probs = None if item.triplet is None else item.triplet.probabilities()
+        effective = clim if probs is None else probs
+        rows.append(
+            ScoredForecast(
+                cycle_ms=item.as_of_ms,
+                symbol=item.symbol,
+                kind=ScoreKind.ABSTAIN if probs is None else ScoreKind.FORECAST,
+                label=LabelStatus.RESOLVED,
+                resolved_ms=held.resolved_ms,
+                probs=probs,
+                clim=clim,
+                outcome=held.outcome,
+            )
+        )
+        exact = brier3(effective, held.outcome)
+        with localcontext(Context(prec=50)):
+            loss = Decimal(exact.numerator) / Decimal(exact.denominator)
+        brier.append(LossPoint(item.as_of_ms, item.symbol, loss))
+        logs.append(LossPoint(item.as_of_ms, item.symbol, log_loss3(effective, held.outcome)))
+    return rows, brier, logs
+
+
+def test_the_scores_are_brain_scorings_over_the_same_cases() -> None:
+    """At 4h with a 1h cadence (HAC lag 3) the two sides are exactly ``cell_score`` of the same
+    cases, and the paired tests exactly ``diebold_mariano`` of their Brier and log loss."""
+    records, holdout = mixed(40, horizon_s=FOUR_HOURS_S)
+    holdout[3] = label(
+        3, FLAT, horizon_s=FOUR_HOURS_S, climatology=ClassCounts(up=6, flat=2, down=2)
+    )
+    report = evaluate(records, holdout, target=criteria(horizon_s=FOUR_HOURS_S))
+    scores = scored(report)
+    cell = ScoreCell(
+        provider=PROVIDER, model_id=MODEL, cli_major=2, role=Role.FORECASTER, horizon_s=14_400
+    )
+    lag = hac_lag(FOUR_HOURS_S, HOUR_S)
+    assert lag == 3
+    sides: dict[Variant, tuple[list[LossPoint], list[LossPoint]]] = {}
+    for variant, score in ((BASELINE, scores.baseline), (CANDIDATE, scores.candidate)):
+        rows, brier, logs = expected_side(
+            [r for r in records if r.role_card_sha256 == CARD_OF[variant]], holdout
+        )
+        assert score == cell_score(cell, rows, as_of_ms=AS_OF, cadence_s=HOUR_S)
+        sides[variant] = (brier, logs)
+    for test, position in ((scores.brier, 0), (scores.log_loss, 1)):
+        expected = diebold_mariano(sides[BASELINE][position], sides[CANDIDATE][position], lag)
+        assert expected is not None
+        assert test == PairedLoss(n=expected.n, mean_diff=expected.mean_diff, stat=expected.stat)
+    assert scores.pairs == 40
+    assert scores.brier is not None
+    assert scores.brier.mean_diff > 0  # the candidate leans the way the cases went
+    assert scores.brier.stat > 0
+
+
+def test_an_abstain_scores_as_the_climatology_of_its_case() -> None:
+    """Brain plan C20: the brain's own ABSTAIN is a scored row at the case's climatology."""
+    records = pair(0, THIRDS, ABSTAIN) + pair(1, THIRDS, ABSTAIN)
+    report = evaluate(records, [label(0, UP), label(1, DOWN)])
+    scores = scored(report)
+    assert (scores.candidate.n_forecast, scores.candidate.n_abstain) == (0, 2)
+    # THIRDS is the climatology: the two sides lose exactly alike, so no DM statistic exists.
+    assert scores.candidate.mean_brier == scores.baseline.mean_brier
+    assert scores.brier is None
+    assert scores.log_loss is None
+    skewed = ClassCounts(up=3, flat=1, down=0)
+    other = evaluate(
+        records, [label(0, UP, climatology=skewed), label(1, DOWN, climatology=skewed)]
+    )
+    clim = probs_of_counts(skewed)
+    mean = (brier3(clim, UP) + brier3(clim, DOWN)) / 2
+    assert (
+        scored(other).candidate.mean_brier
+        == Decimal("0.875000000")
+        == Decimal(mean.numerator) / Decimal(mean.denominator)
+    )
+
+
+def test_every_outcome_is_counted_apart_and_cross_tabulated() -> None:
+    baseline = (FORECAST, ABSTAIN, MALFORMED, UNGROUNDED, LATE, UNAVAILABLE, FORECAST, FORECAST)
+    candidate = (FORECAST, FORECAST, FORECAST, FORECAST, FORECAST, FORECAST, ABSTAIN, UNAVAILABLE)
+    records = [
+        item
+        for index, (base, cand) in enumerate(zip(baseline, candidate, strict=True))
+        for item in pair(index, base, cand)
+    ]
+    report = evaluate(records, [label(index, UP) for index in range(8)])
+    side = report.baseline
+    assert (side.runs, side.forecast, side.abstain, side.malformed, side.ungrounded) == (
+        8,
+        3,
+        1,
+        1,
+        1,
+    )
+    assert (side.late, side.unavailable, side.enter, side.no_trade, side.advice) == (1, 1, 0, 0, 0)
+    side = report.candidate
+    assert (side.runs, side.forecast, side.abstain, side.unavailable, side.malformed) == (
+        8,
+        6,
+        1,
+        1,
+        0,
+    )
+    assert report.pairs == (
+        PairOutcome(baseline=FORECAST, candidate=FORECAST, n=1),
+        PairOutcome(baseline=FORECAST, candidate=ABSTAIN, n=1),
+        PairOutcome(baseline=FORECAST, candidate=UNAVAILABLE, n=1),
+        PairOutcome(baseline=ABSTAIN, candidate=FORECAST, n=1),
+        PairOutcome(baseline=MALFORMED, candidate=FORECAST, n=1),
+        PairOutcome(baseline=UNGROUNDED, candidate=FORECAST, n=1),
+        PairOutcome(baseline=LATE, candidate=FORECAST, n=1),
+        PairOutcome(baseline=UNAVAILABLE, candidate=FORECAST, n=1),
+    )
+    for outcome in RunOutcome:
+        assert report.baseline.count(outcome) == baseline.count(outcome)
+        assert report.candidate.count(outcome) == candidate.count(outcome)
+    # Only the cases both sides answered are scored: (F, F), (F, A) and (A, F).
+    scores = scored(report)
+    assert scores.pairs == 3
+    assert (scores.baseline.n_forecast, scores.baseline.n_abstain) == (2, 1)
+    assert (scores.candidate.n_forecast, scores.candidate.n_abstain) == (2, 1)
+    assert report.labels.resolved == 8
+    assert (side.latency_n, side.latency_ms_total, side.usage_n) == (8, 16_000, 8)
+    assert side.usage_estimate_total == 12_000
+
+
+def test_the_final_decision_counts_enter_and_no_trade_and_scores_its_triplet() -> None:
+    records = (
+        pair(0, ENTER, NO_TRADE, role=Role.FINAL)
+        + pair(1, NO_TRADE, NO_TRADE, role=Role.FINAL)
+        + pair(2, UNAVAILABLE, ENTER, role=Role.FINAL)
+    )
+    holdout = [label(index, UP, role=Role.FINAL) for index in range(3)]
+    report = evaluate(records, holdout, target=criteria(role=Role.FINAL))
+    assert (report.baseline.enter, report.baseline.no_trade, report.baseline.unavailable) == (
+        1,
+        1,
+        1,
+    )
+    assert (report.candidate.enter, report.candidate.no_trade) == (1, 2)
+    assert report.pairs == (
+        PairOutcome(baseline=ENTER, candidate=NO_TRADE, n=1),
+        PairOutcome(baseline=NO_TRADE, candidate=NO_TRADE, n=1),
+        PairOutcome(baseline=UNAVAILABLE, candidate=ENTER, n=1),
+    )
+    assert scored(report).pairs == 2
+    assert scored(report).baseline.cell.role is Role.FINAL
+
+
+def test_an_advisor_role_is_counted_and_never_scored() -> None:
+    records = (
+        pair(0, ADVICE, NO_TRADE, role=Role.BULL)
+        + pair(1, ABSTAIN, ADVICE, role=Role.BULL)
+        + pair(2, UNAVAILABLE, MALFORMED, role=Role.BULL)
+    )
+    target = criteria(role=Role.BULL)
+    report = evaluate(records, target=target)
+    assert report.scores == INSUFFICIENT_DATA
+    assert report.labels == LabelCounts(resolved=0, void=0, excluded_late=0, unlabelled=3)
+    assert (report.baseline.advice, report.baseline.abstain, report.baseline.unavailable) == (
+        1,
+        1,
+        1,
+    )
+    assert (report.candidate.no_trade, report.candidate.advice, report.candidate.malformed) == (
+        1,
+        1,
+        1,
+    )
+    # An advisor case has no label: a holdout row is not one of its cases.
+    position = refused(PairedRefusal.UNREFERENCED, records, holdout=[label(0)], target=target)
+    assert position == 0
+
+
+def test_cases_without_a_scored_pair_are_insufficient_data() -> None:
+    records = pair(0, UNAVAILABLE, FORECAST) + pair(1, FORECAST, LATE)
+    report = evaluate(records, [label(0), label(1)])
+    assert report.scores == INSUFFICIENT_DATA
+    assert report.cases == 2
+    empty = evaluate([])
+    assert (empty.cases, empty.scores, empty.pairs) == (0, INSUFFICIENT_DATA, ())
+
+
+def test_void_and_late_labels_are_counted_never_scored() -> None:
+    records = [item for index in range(4) for item in pair(index, THIRDS, HALF_UP)]
+    holdout = [
+        label(0, status=LabelStatus.VOID),
+        label(1, status=LabelStatus.EXCLUDED_LATE),
+        label(2, UP),
+        label(3, DOWN),
+    ]
+    report = evaluate(records, holdout)
+    assert report.labels == LabelCounts(resolved=2, void=1, excluded_late=1, unlabelled=0)
+    assert scored(report).pairs == 2
+    assert scored(report).brier == scored(evaluate(records[4:], holdout[2:])).brier
+
+
+# --- the records --------------------------------------------------------------------------------
+
+
+def test_an_unavailable_provider_is_never_a_no_trade() -> None:
+    """A NO_TRADE is a validated, grounded response of its role; no answer is UNAVAILABLE."""
+    unchecked: dict[str, Any] = {
+        "validator_outcome": ValidatorOutcome.NOT_CHECKED,
+        "grounding_outcome": GroundingOutcome.NOT_CHECKED,
+    }
+    with pytest.raises(ValidationError, match="those of the outcome"):
+        record(0, outcome=NO_TRADE, role=Role.FINAL, response_sha256=None, **unchecked)
+    with pytest.raises(ValidationError, match="names its response"):
+        record(0, outcome=NO_TRADE, role=Role.FINAL, response_sha256=None)
+    with pytest.raises(ValidationError, match="no response"):
+        record(0, outcome=UNAVAILABLE, role=Role.FINAL, response_sha256=sha("answer"))
+    with pytest.raises(ValidationError, match="not an answer of this role"):
+        record(0, outcome=NO_TRADE)
+    report = evaluate(
+        pair(0, UNAVAILABLE, NO_TRADE, role=Role.FINAL),
+        [label(0, role=Role.FINAL)],
+        target=criteria(role=Role.FINAL),
+    )
+    assert (report.baseline.unavailable, report.baseline.no_trade) == (1, 0)
+    assert (report.candidate.unavailable, report.candidate.no_trade) == (0, 1)
+
+
+@pytest.mark.parametrize(
+    ("outcome", "changes", "message"),
+    [
+        (UNAVAILABLE, {"validator_outcome": ValidatorOutcome.VALID}, "those of the outcome"),
+        (LATE, {"grounding_outcome": GroundingOutcome.GROUNDED}, "those of the outcome"),
+        (MALFORMED, {"grounding_outcome": GroundingOutcome.GROUNDED}, "those of the outcome"),
+        (UNGROUNDED, {"validator_outcome": ValidatorOutcome.MALFORMED}, "those of the outcome"),
+        (FORECAST, {"grounding_outcome": GroundingOutcome.UNGROUNDED}, "those of the outcome"),
+        (MALFORMED, {"response_sha256": None}, "names its response"),
+        (UNGROUNDED, {"response_sha256": None}, "names its response"),
+        (FORECAST, {"response_sha256": None}, "names its response"),
+        (FORECAST, {"triplet": None}, "triplet"),
+        (ABSTAIN, {"triplet": Triplet(up_pct=40, flat_pct=30, down_pct=30)}, "triplet"),
+        (UNAVAILABLE, {"triplet": Triplet(up_pct=40, flat_pct=30, down_pct=30)}, "triplet"),
+        (ENTER, {}, "not an answer of this role"),
+        (ADVICE, {}, "not an answer of this role"),
+        (FORECAST, {"later_label_ref": None}, "names its label"),
+        (FORECAST, {"provider_family": ProviderFamily.GEMINI}, "family of provider_id"),
+        (FORECAST, {"horizon_s": 1_800}, "horizon_s"),
+        (FORECAST, {"requested_ms": at(0) - 1}, "requested at or after"),
+        (FORECAST, {"label_available_after_ms": at(0) + HOUR_MS - 1}, "after its window"),
+        (FORECAST, {"latency_ms": -1}, "greater than or equal"),
+        (FORECAST, {"usage_estimate": True}, "valid integer"),
+        (FORECAST, {"as_of_ms": float(at(0))}, "valid integer"),
+    ],
+)
+def test_a_record_that_does_not_fit_together_is_refused(
+    outcome: RunOutcome, changes: dict[str, Any], message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        record(0, outcome=outcome, **changes)
+
+
+def test_an_advisor_record_has_no_triplet_and_no_label() -> None:
+    triplet = Triplet(up_pct=40, flat_pct=30, down_pct=30)
+    with pytest.raises(ValidationError, match="triplet"):
+        record(0, outcome=NO_TRADE, role=Role.BULL, triplet=triplet)
+    with pytest.raises(ValidationError, match="names its label"):
+        record(0, outcome=ADVICE, role=Role.BULL, later_label_ref=label_ref(0))
+    with pytest.raises(ValidationError, match="not an answer of this role"):
+        record(0, outcome=FORECAST, role=Role.RISK)
+    assert record(0, outcome=LATE, response_sha256=sha("late answer")).response_sha256
+
+
+def test_every_role_has_its_answers() -> None:
+    assert set(ANSWERS_OF) == set(Role)
+    assert {Role.FORECASTER, Role.SCREENER, Role.FINAL} == PROBABILITY_ROLES
+    failures = {MALFORMED, UNGROUNDED, LATE, UNAVAILABLE}
+    assert all(not answers & failures for answers in ANSWERS_OF.values())
+    answered: set[RunOutcome] = set()
+    for answers in ANSWERS_OF.values():
+        answered |= answers
+    assert answered | failures == set(RunOutcome)
+    assert {field.upper() for field in SideReport.model_fields} >= {o.value for o in RunOutcome}
+
+
+# --- the criteria and their binding -------------------------------------------------------------
+
+
+def test_the_criteria_separate_selection_and_evaluation_in_time() -> None:
+    hour = HOUR_MS
+    # Selection labels (1h) final exactly when the evaluation window opens and the criteria bind.
+    edge = TimeWindow(start_ms=T0, end_ms=REGISTERED - hour)
+    assert criteria(selection=edge).selection == edge
+    late = TimeWindow(start_ms=T0, end_ms=REGISTERED - hour + 1)
+    with pytest.raises(ValidationError, match="before the evaluation window opens"):
+        criteria(selection=late)
+    replayed = criteria(evidence=REPLAY, registered_ms=REGISTERED + 3 * hour)
+    with pytest.raises(ValidationError, match="before the evaluation window opens"):
+        criteria(evidence=REPLAY, registered_ms=REGISTERED + 3 * hour, selection=late)
+    assert replayed.registered_ms > replayed.evaluation.start_ms
+    early_bind = criteria(
+        evidence=REPLAY,
+        registered_ms=T0 + 5 * hour,
+        selection=TimeWindow(start_ms=T0, end_ms=T0 + 4 * hour),
+    )
+    assert early_bind.evidence is REPLAY
+    with pytest.raises(ValidationError, match="before the criteria are bound"):
+        criteria(
+            evidence=REPLAY,
+            registered_ms=T0 + 5 * hour - 1,
+            selection=TimeWindow(start_ms=T0, end_ms=T0 + 4 * hour),
+        )
+    with pytest.raises(ValidationError, match="after the criteria"):
+        criteria(registered_ms=REGISTERED + 1)
+    with pytest.raises(ValidationError, match="ends after it starts"):
+        TimeWindow(start_ms=T0, end_ms=T0)
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"candidate_card_sha256": BASE_CARD}, "cards differ"),
+        ({"provider_family": ProviderFamily.CHATGPT}, "family of provider_id"),
+        ({"horizon_s": 7_200}, "horizon_s"),
+        ({"cadence_s": 0}, "greater than or equal"),
+        ({"pinned_cli_version": "2.1 beta"}, "pattern"),
+        ({"schema_id": "brain.paired_criteria.v2"}, "literal"),
+    ],
+)
+def test_criteria_that_do_not_fit_together_are_refused(
+    changes: dict[str, Any], message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        criteria(**changes)
+
+
+def test_the_criteria_hash_covers_every_field() -> None:
+    base = criteria()
+    assert base.schema_id == CRITERIA_SCHEMA_ID
+    assert base.sha256() == hashlib.sha256(base.canonical()).hexdigest()
+    for changes in (
+        {"registered_ms": REGISTERED - 1},
+        {"evidence": REPLAY},
+        {"role": Role.SCREENER},
+        {"horizon_s": 900},
+        {"cadence_s": 900},
+        {"provider_id": ProviderId.CODEX_CLI, "provider_family": ProviderFamily.CHATGPT},
+        {"model_id": "claude-opus-4-5"},
+        {"pinned_cli_version": "2.1.1"},
+        {"cli_major": 3},
+        {"charter_sha256": sha("other charter")},
+        {"project_context_sha256": sha("other context")},
+        {"baseline_card_sha256": sha("other card")},
+        {"candidate_card_sha256": sha("other card")},
+        {"selection": TimeWindow(start_ms=T0 + 1, end_ms=SELECTION.end_ms)},
+        {"evaluation": TimeWindow(start_ms=EVALUATION.start_ms, end_ms=EVALUATION.end_ms - 1)},
+    ):
+        assert criteria(**changes).sha256() != base.sha256()
+
+
+def test_the_holdout_is_not_read_before_the_criteria_hash_is_bound() -> None:
+    records, holdout = mixed(3)
+    target = criteria()
+    unbound: tuple[object, ...] = (
+        criteria(cli_major=3).sha256(),  # another set of criteria
+        target.sha256().upper(),
+        target.sha256()[:-1],
+        None,
+        b"",
+    )
+    for registered in unbound:
+        spy = Spy(holdout)
+        with pytest.raises(PairedEvalError) as caught:
+            evaluate_paired(
+                target,
+                registered_sha256=registered,  # type: ignore[arg-type]
+                records=records,
+                attempts=[attempt(item) for item in records],
+                holdout=spy,
+                as_of_ms=AS_OF,
+            )
+        assert caught.value.code is PairedRefusal.CRITERIA
+        assert caught.value.position is None
+        assert spy.reads == 0
+    # Criteria changed after their hash was registered are not the registered criteria.
+    moved = criteria(evaluation=TimeWindow(start_ms=EVALUATION.start_ms, end_ms=AS_OF - HOUR_MS))
+    spy = Spy(holdout)
+    with pytest.raises(PairedEvalError) as caught:
+        evaluate_paired(
+            moved,
+            registered_sha256=target.sha256(),
+            records=records,
+            attempts=[attempt(item) for item in records],
+            holdout=spy,
+            as_of_ms=AS_OF,
+        )
+    assert (caught.value.code, spy.reads) == (PairedRefusal.CRITERIA, 0)
+    spy = Spy(holdout)
+    report = evaluate_paired(
+        target,
+        registered_sha256=target.sha256(),
+        records=records,
+        attempts=[attempt(item) for item in records],
+        holdout=spy,
+        as_of_ms=AS_OF,
+    )
+    assert spy.reads > 0
+    assert report == evaluate(records, holdout)
+
+
+def test_an_evaluation_before_the_criteria_were_bound_is_refused() -> None:
+    """Replay criteria bound long after the window closed: an evaluation at a time before that
+    binding would read labels before the criteria hash existed."""
+    records, holdout = mixed(3)
+    bound_at = AS_OF + 5 * HOUR_MS
+    replay = criteria(evidence=REPLAY, registered_ms=bound_at)
+    for as_of_ms in (AS_OF, bound_at - 1):
+        spy = Spy(holdout)
+        with pytest.raises(PairedEvalError) as caught:
+            evaluate_paired(
+                replay,
+                registered_sha256=replay.sha256(),
+                records=records,
+                attempts=[attempt(item) for item in records],
+                holdout=spy,
+                as_of_ms=as_of_ms,
+            )
+        assert (caught.value.code, spy.reads) == (PairedRefusal.CRITERIA, 0)
+    assert evaluate(records, holdout, target=replay, as_of_ms=bound_at).evidence is REPLAY
+    assert (
+        refused(PairedRefusal.CRITERIA, records, holdout=holdout, as_of_ms=REGISTERED - 1) is None
+    )
+
+
+def test_an_evaluation_before_the_window_closed_is_refused() -> None:
+    """One look at a closed window: every label of it can be final at ``as_of_ms``."""
+    records, holdout = mixed(3)
+    closed = EVALUATION.end_ms + HOUR_MS
+    assert refused(PairedRefusal.OPEN_WINDOW, records, holdout=holdout, as_of_ms=closed - 1) is None
+    assert evaluate(records, holdout, as_of_ms=closed).as_of_ms == closed
+    four = criteria(horizon_s=FOUR_HOURS_S)
+    records, holdout = mixed(3, horizon_s=FOUR_HOURS_S)
+    with pytest.raises(PairedEvalError) as caught:
+        evaluate(records, holdout, target=four, as_of_ms=EVALUATION.end_ms + 4 * HOUR_MS - 1)
+    assert caught.value.code is PairedRefusal.OPEN_WINDOW
+
+
+# --- pairing ------------------------------------------------------------------------------------
+
+
+def test_an_unpaired_case_is_refused() -> None:
+    records, holdout = mixed(3)
+    lone = [item for item in records if item is not records[3]]  # case 1 without its candidate
+    assert refused(PairedRefusal.UNPAIRED, lone, holdout=holdout) == 2
+    alone = [item for item in records if item is not records[4]]  # case 2 without its baseline
+    assert refused(PairedRefusal.UNPAIRED, alone, holdout=holdout) == 4
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"pack_sha256": sha("another pack")},
+        {"symbol": "ETHUSDT"},
+        {"as_of_ms": at(1) - MINUTE_MS},
+        {"non_card_request_bytes_sha256": sha("other inputs")},
+        {"calibration_snapshot_ref": sha("other calibration")},
+        {"calibration_snapshot_ref": None},
+        {"routing_snapshot_ref": sha("other routing")},
+        {"label_available_after_ms": at(1) + HOUR_MS + 1},
+        {"later_label_ref": label_ref(9)},
+    ],
+)
+def test_a_case_whose_sides_differ_beyond_the_card_is_refused(changes: dict[str, Any]) -> None:
+    records, holdout = mixed(3)
+    records[3] = PairedRecord(**{**dict(records[3]), **changes})
+    assert refused(PairedRefusal.MISMATCH, records, holdout=holdout) == 3
+
+
+def test_the_card_may_change_the_exact_request_bytes_only() -> None:
+    records, holdout = mixed(2)
+    exact = {item.exact_role_visible_request_bytes_sha256 for item in records}
+    assert len(exact) == 4  # each card is embedded in its own request
+    same = sha("card sent apart from the request")
+    alike = [
+        record(index, variant, FORECAST, percents, exact_role_visible_request_bytes_sha256=same)
+        for index in range(2)
+        for variant, percents in ((BASELINE, THIRDS), (CANDIDATE, LEANS_UP))
+    ]
+    assert evaluate(alike, holdout).scores == evaluate(records, holdout).scores
+    assert records[0].request_id == records[1].request_id  # the request id names no card
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"role_card_sha256": sha("an unregistered card")},
+        {"provider_id": ProviderId.CODEX_CLI, "provider_family": ProviderFamily.CHATGPT},
+        {"provider_id": ProviderId.ANTHROPIC_API},
+        {"model_id": "claude-opus-4-5"},
+        {"pinned_cli_version": "2.1.1"},
+        {"role": Role.SCREENER},
+        {"horizon_s": 900},
+        {"charter_sha256": sha("another charter")},
+        {"project_context_sha256": sha("another project context")},
+    ],
+)
+def test_a_record_off_the_pinned_controls_is_refused(changes: dict[str, Any]) -> None:
+    records, holdout = mixed(3)
+    records[2] = record(1, BASELINE, FORECAST, THIRDS, **changes)
+    attempts = [attempt(item) for item in records]
+    assert refused(PairedRefusal.OFF_CRITERIA, records, holdout=holdout, attempts=attempts) == 2
+
+
+def test_a_record_outside_the_evaluation_window_is_refused() -> None:
+    def moved(as_of_ms: int) -> list[PairedRecord]:
+        shift: dict[str, Any] = {
+            "as_of_ms": as_of_ms,
+            "requested_ms": as_of_ms + SECOND_MS,
+            "label_available_after_ms": as_of_ms + HOUR_MS,
+        }
+        return [
+            record(0, BASELINE, FORECAST, THIRDS, **shift),
+            record(0, CANDIDATE, FORECAST, LEANS_UP, **shift),
+        ]
+
+    for as_of_ms in (EVALUATION.start_ms - MINUTE_MS, EVALUATION.end_ms, SELECTION.start_ms):
+        assert refused(PairedRefusal.WINDOW, moved(as_of_ms)) == 0
+    for as_of_ms in (EVALUATION.start_ms, EVALUATION.end_ms - 1):
+        holdout = [label(0, lag_ms=as_of_ms - at(0))]
+        assert evaluate(moved(as_of_ms), holdout).cases == 1
+
+
+def test_duplicates_are_refused() -> None:
+    records, holdout = mixed(3)
+    assert refused(PairedRefusal.DUPLICATE, [*records, records[2]], holdout=holdout) == 6
+    # A second record of one card on a case under its single journal entry: never a silent swap.
+    journal = [attempt(item) for item in records]
+    again = [*records, record(1, BASELINE, UNAVAILABLE)]
+    assert refused(PairedRefusal.DUPLICATE, again, holdout=holdout, attempts=journal) == 6
+    # Another episode at the as-of of case 0 (same symbol), then another case naming its label.
+    cycle = cycle_id_of(at(7))
+    same_slot: dict[str, Any] = {
+        "episode_id": episode_id_of(cycle, SYMBOL),
+        "request_id": request_id_of(cycle, Role.FORECASTER, PROVIDER, 0),
+        "later_label_ref": label_ref(7),
+        "as_of_ms": at(0),
+    }
+    for changes in (same_slot, {"later_label_ref": label_ref(0)}):
+        twin = [
+            record(1, variant, FORECAST, percents, **changes)
+            for variant, percents in ((BASELINE, THIRDS), (CANDIDATE, LEANS_UP))
+        ]
+        assert refused(PairedRefusal.DUPLICATE, records[:2] + twin) == 3
+        assert refused(PairedRefusal.DUPLICATE, twin + records[:2]) == 3
+
+
+def test_one_forecast_call_of_a_cycle_covers_every_symbol_of_its_pack() -> None:
+    """A FORECASTER call is one call per card and cycle: two symbols share its request."""
+    records = pair(0, THIRDS, LEANS_UP) + pair(0, LEANS_UP, THIRDS, symbol="ETHUSDT")
+    assert records[0].request_id == records[2].request_id
+    assert records[0].episode_id != records[2].episode_id
+    holdout = [label(0, UP), label(0, DOWN, symbol="ETHUSDT")]
+    report = evaluate(records, holdout)
+    assert (report.cases, scored(report).pairs) == (2, 2)
+    # Each symbol's run is its own journal entry: leaving one out is a dropped run.
+    journal = [attempt(item) for item in records]
+    assert refused(PairedRefusal.UNATTEMPTED, records, holdout=holdout, attempts=journal[:2]) == 2
+    assert refused(PairedRefusal.DROPPED, records[:2], holdout=holdout[:1], attempts=journal) == 2
+
+
+# --- every run counts ---------------------------------------------------------------------------
+
+
+def test_dropping_a_failed_run_is_detected() -> None:
+    records = pair(0, THIRDS, LEANS_UP) + pair(1, UNAVAILABLE, LEANS_UP) + pair(2)
+    holdout = [label(0), label(1), label(2)]
+    journal = [attempt(item) for item in records]
+    assert evaluate(records, holdout, attempts=journal).baseline.unavailable == 1
+    # The failed run's record is gone; its attempt is in the journal.
+    dropped = [item for item in records if item is not records[2]]
+    assert refused(PairedRefusal.DROPPED, dropped, holdout=holdout, attempts=journal) == 2
+    # Both runs of the case are gone; the journal still holds them.
+    both = records[:2] + records[4:]
+    assert refused(PairedRefusal.DROPPED, both, holdout=holdout, attempts=journal) == 2
+    # The record and its attempt are gone: the other card's run is left unpaired.
+    assert (
+        refused(
+            PairedRefusal.UNPAIRED, dropped, holdout=holdout, attempts=journal[:2] + journal[3:]
+        )
+        == 2
+    )
+    # A record whose run is not in the journal.
+    assert refused(PairedRefusal.UNATTEMPTED, records, holdout=holdout, attempts=journal[1:]) == 0
+    # The failed run was repeated and only the repeat kept: the journal holds the first one.
+    retried = list(records)
+    retried[2] = record(
+        1, BASELINE, FORECAST, THIRDS,
+        request_id=request_id_of(cycle_id_of(at(1)), Role.FORECASTER, PROVIDER, 1),
+    )  # fmt: skip
+    rerun = [*journal, attempt(retried[2])]
+    assert refused(PairedRefusal.DROPPED, retried, holdout=holdout, attempts=rerun) == 2
+    assert refused(PairedRefusal.DROPPED, retried, holdout=holdout, attempts=journal) == 2
+    # The same run journaled twice.
+    assert (
+        refused(PairedRefusal.DUPLICATE, records, holdout=holdout, attempts=[*journal, journal[2]])
+        == 6
+    )
+
+
+def test_the_attempt_journal_is_checked_entry_by_entry() -> None:
+    records, holdout = mixed(2)
+    journal = [attempt(item) for item in records]
+    assert (
+        refused(PairedRefusal.DUPLICATE, records, holdout=holdout, attempts=[*journal, journal[1]])
+        == 4
+    )
+    stranger = RunAttempt(
+        role_card_sha256=sha("an unregistered card"),
+        episode_id=journal[0].episode_id,
+        request_id=journal[0].request_id,
+    )
+    assert (
+        refused(PairedRefusal.OFF_CRITERIA, records, holdout=holdout, attempts=[stranger, *journal])
+        == 0
+    )
+    assert (
+        refused(PairedRefusal.INPUT, records, holdout=holdout, attempts=[*journal, records[0]]) == 4
+    )
+    reordered = evaluate(records, holdout, attempts=journal[::-1])
+    assert reordered == evaluate(records, holdout)
+
+
+# --- evidence -----------------------------------------------------------------------------------
+
+
+def test_replay_and_forward_evidence_are_labelled_apart() -> None:
+    records, holdout = mixed(5)
+    forward = evaluate(records, holdout)
+    replay = evaluate(records, holdout, target=criteria(evidence=REPLAY))
+    assert (forward.evidence, replay.evidence) == (FORWARD, REPLAY)
+    assert forward.criteria_sha256 != replay.criteria_sha256
+    assert forward.sha256() != replay.sha256()
+    assert (forward.scores, forward.pairs, forward.baseline) == (
+        replay.scores,
+        replay.pairs,
+        replay.baseline,
+    )
+
+
+def test_a_forward_run_asked_once_its_label_could_be_known_is_mislabelled() -> None:
+    records, holdout = mixed(2)
+    available = records[1].label_available_after_ms
+    records[1] = record(0, CANDIDATE, FORECAST, LEANS_UP, requested_ms=available)
+    assert refused(PairedRefusal.MISLABELLED, records, holdout=holdout) == 1
+    replay = evaluate(records, holdout, target=criteria(evidence=REPLAY))
+    assert (replay.baseline.asked_after_label, replay.candidate.asked_after_label) == (0, 1)
+    records[1] = record(0, CANDIDATE, FORECAST, LEANS_UP, requested_ms=available - 1)
+    assert evaluate(records, holdout).candidate.asked_after_label == 0
+
+
+# --- the holdout --------------------------------------------------------------------------------
+
+
+def test_the_holdout_rows_are_checked() -> None:
+    records, holdout = mixed(3)
+    assert refused(PairedRefusal.DUPLICATE, records, holdout=[*holdout, holdout[1]]) == 3
+    assert refused(PairedRefusal.UNREFERENCED, records, holdout=[label(5), *holdout]) == 0
+    late = label(1, lag_ms=AS_OF - at(1) - HOUR_MS + 1)
+    assert late.resolved_ms == AS_OF + 1
+    assert refused(PairedRefusal.FUTURE, records, holdout=[holdout[0], late, holdout[2]]) == 1
+    on_time = label(1, lag_ms=AS_OF - at(1) - HOUR_MS)
+    assert evaluate(records, [holdout[0], on_time, holdout[2]]).cases == 3
+    early = label(1, lag_ms=-1)
+    assert refused(PairedRefusal.EARLY, records, holdout=[holdout[0], early, holdout[2]]) == 1
+    assert refused(PairedRefusal.MISSING_LABEL, records, holdout=[holdout[0], holdout[2]]) == 3
+    assert refused(PairedRefusal.INPUT, records, holdout=[*holdout, records[0]]) == 3
+
+
+def test_a_holdout_label_fits_its_status() -> None:
+    with pytest.raises(ValidationError, match="PENDING"):
+        HoldoutLabel(
+            label_id=label_ref(0), status=LabelStatus.PENDING, outcome=None,
+            resolved_ms=at(0) + HOUR_MS, climatology=EVEN,
+        )  # fmt: skip
+    with pytest.raises(ValidationError, match="RESOLVED label and only"):
+        label(0, None)
+    with pytest.raises(ValidationError, match="RESOLVED label and only"):
+        HoldoutLabel(
+            label_id=label_ref(0), status=LabelStatus.VOID, outcome=UP,
+            resolved_ms=at(0) + HOUR_MS, climatology=EVEN,
+        )  # fmt: skip
+
+
+# --- arguments ----------------------------------------------------------------------------------
+
+
+def test_arguments_of_the_wrong_type_or_size_are_refused() -> None:
+    records, holdout = mixed(2)
+    target = criteria()
+    good: dict[str, object] = {
+        "registered_sha256": target.sha256(),
+        "records": records,
+        "attempts": [attempt(item) for item in records],
+        "holdout": holdout,
+        "as_of_ms": AS_OF,
+    }
+    for name, value in (
+        ("as_of_ms", True),
+        ("as_of_ms", -1),
+        ("as_of_ms", float(AS_OF)),
+        ("records", "records"),
+        ("records", set(records)),
+        ("records", Huge()),
+        ("attempts", Huge()),
+        ("holdout", Huge()),
+        ("holdout", b""),
+    ):
+        with pytest.raises(PairedEvalError) as caught:
+            evaluate_paired(target, **{**good, name: value})  # type: ignore[arg-type]
+        assert (caught.value.code, caught.value.position) == (PairedRefusal.INPUT, None)
+    with pytest.raises(PairedEvalError) as caught:
+        evaluate_paired(dict(target), **good)  # type: ignore[arg-type]
+    assert caught.value.code is PairedRefusal.INPUT
+    with pytest.raises(PairedEvalError) as caught:
+        evaluate_paired(target, **{**good, "records": [*records, holdout[0]]})  # type: ignore[arg-type]
+    assert (caught.value.code, caught.value.position) == (PairedRefusal.INPUT, 4)
+    assert "BTCUSDT" not in str(caught.value)
+    assert str(caught.value) == "paired evaluation refused: INPUT at item 4"
+
+
+# --- the report ---------------------------------------------------------------------------------
+
+
+def test_the_report_ignores_the_order_of_the_inputs() -> None:
+    records, holdout = mixed(10)
+    records[5] = record(2, CANDIDATE, UNAVAILABLE)
+    base = evaluate(records, holdout)
+    for order in (records[::-1], records[1::2] + records[::2]):
+        other = evaluate(order, holdout[::-1], attempts=[attempt(item) for item in order][::-1])
+        assert other.canonical() == base.canonical()
+        assert other.sha256() == base.sha256()
+
+
+def test_the_hashes_cover_every_field_of_every_input() -> None:
+    records, holdout = mixed(3)
+    base = evaluate(records, holdout)
+    for changes in (
+        {"score_ref": sha("score")},
+        {"latency_ms": 2_001},
+        {"latency_ms": None},
+        {"usage_estimate": 1_501},
+        {"exact_role_visible_request_bytes_sha256": sha("other exact request")},
+        {"response_sha256": sha("other response")},
+        {"requested_ms": at(1) + 2 * SECOND_MS},
+        {"triplet": Triplet(up_pct=61, flat_pct=20, down_pct=19)},
+    ):
+        changed = list(records)
+        changed[3] = record(1, CANDIDATE, FORECAST, LEANS_UP, **changes)
+        other = evaluate(changed, holdout)
+        assert other.records_sha256 != base.records_sha256
+        assert other.sha256() != base.sha256()
+        assert other.holdout_sha256 == base.holdout_sha256
+    for key in ("pack_sha256", "calibration_snapshot_ref", "routing_snapshot_ref"):
+        changed = list(records)
+        both: dict[str, Any] = {key: sha(f"other {key}")}
+        changed[2:4] = [
+            record(1, variant, FORECAST, percents, **both)
+            for variant, percents in ((BASELINE, THIRDS), (CANDIDATE, LEANS_UP))
+        ]
+        assert evaluate(changed, holdout).records_sha256 != base.records_sha256
+    relabelled = [
+        holdout[0],
+        label(1, UP, climatology=ClassCounts(up=2, flat=1, down=1)),
+        holdout[2],
+    ]
+    assert evaluate(records, relabelled).holdout_sha256 != base.holdout_sha256
+    later = [holdout[0], label(1, UP, lag_ms=1), holdout[2]]
+    assert evaluate(records, later).holdout_sha256 != base.holdout_sha256
+    assert base.sha256() == hashlib.sha256(base.canonical()).hexdigest()
+
+
+def ranked(item: PairOutcome) -> tuple[int, int]:
+    """The order of a pair: its baseline outcome, then its candidate outcome."""
+    order = list(RunOutcome)
+    return order.index(item.baseline), order.index(item.candidate)
+
+
+def test_the_report_refuses_parts_that_do_not_fit_together() -> None:
+    records = pair(0, THIRDS, HALF_UP) + pair(1, UNAVAILABLE, HALF_UP) + pair(2, THIRDS, ABSTAIN)
+    report = evaluate(records, [label(0, UP), label(1, DOWN), label(2, FLAT)])
+    fields = dict(report)
+    side = dict(report.baseline)
+    with pytest.raises(ValidationError, match="exactly one outcome"):
+        SideReport(**{**side, "forecast": side["forecast"] + 1})
+    with pytest.raises(ValidationError, match="at most runs"):
+        SideReport(**{**side, "latency_n": 4})
+    with pytest.raises(ValidationError, match="two cards"):
+        PairedReport(
+            **{
+                **fields,
+                "candidate": report.candidate.model_copy(update={"role_card_sha256": BASE_CARD}),
+            }
+        )
+    with pytest.raises(ValidationError, match="one run, and one label count"):
+        PairedReport(**{**fields, "cases": 4})
+    with pytest.raises(ValidationError, match="one run, and one label count"):
+        PairedReport(
+            **{**fields, "labels": LabelCounts(resolved=2, void=0, excluded_late=0, unlabelled=0)}
+        )
+    with pytest.raises(ValidationError, match="strictly increasing"):
+        PairedReport(**{**fields, "pairs": report.pairs[::-1]})
+    swapped = tuple(
+        PairOutcome(baseline=item.candidate, candidate=item.baseline, n=item.n)
+        for item in report.pairs
+    )
+    with pytest.raises(ValidationError, match="hold the outcomes"):
+        PairedReport(**{**fields, "pairs": tuple(sorted(swapped, key=ranked))})
+    asked = report.baseline.model_copy(update={"asked_after_label": 1})
+    with pytest.raises(ValidationError, match="forward shadow runs"):
+        PairedReport(**{**fields, "baseline": asked})
+    assert PairedReport(**{**fields, "evidence": REPLAY, "baseline": asked}).baseline == asked
+    scores = scored(report)
+    parts = dict(scores)
+    with pytest.raises(ValidationError, match="resolved cases"):
+        PairedReport(**{**fields, "as_of_ms": AS_OF + 1})
+    with pytest.raises(ValidationError, match="each side scores the pairs"):
+        ForecastComparison(**{**parts, "pairs": 3})
+    with pytest.raises(ValidationError, match="each side scores the pairs"):
+        ForecastComparison(
+            **{**parts, "candidate": scores.candidate.model_copy(update={"n_failed": 1})}
+        )
+    with pytest.raises(ValidationError, match="scored alike"):
+        ForecastComparison(
+            **{**parts, "candidate": scores.candidate.model_copy(update={"cadence_s": 900})}
+        )
+    assert scores.brier is not None
+    with pytest.raises(ValidationError, match="pair the scored cases"):
+        ForecastComparison(**{**parts, "brier": scores.brier.model_copy(update={"n": 3})})
+    assert PairedReport(**fields) == report
+    assert ForecastComparison(**parts) == scores
+
+
+# --- what may enter -----------------------------------------------------------------------------
+
+MODULE: Final = Path(trader_domain.__file__).resolve().parent / "brain_paired_eval.py"
+CLAIM_WORDS: Final = (
+    "pnl", "profit", "equity", "balance", "significan", "promot", "winner", "better", "pass",
+    "threshold", "alpha", "clock", "now",
+)  # fmt: skip
+REPORT_MODELS: Final = (
+    PairedReport,
+    SideReport,
+    PairOutcome,
+    LabelCounts,
+    PairedLoss,
+    ForecastComparison,
+)
+
+
+def test_the_kernel_is_pure_reuses_brain_scoring_and_claims_nothing() -> None:
+    """No clock, no randomness, no I/O, no float, no score of its own (brain_scoring's), and no
+    report field that reads as a verdict, a threshold or money: diagnostics only."""
+    tree = ast.parse(MODULE.read_text(encoding="utf-8"))
+    imported: set[str] = set()
+    called: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported |= {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            imported.add(node.module or "")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            called.add(node.func.id)
+        assert not (isinstance(node, ast.Constant) and isinstance(node.value, float))
+        assert not (isinstance(node, ast.Name) and node.id == "float")
+    assert imported == {
+        "hashlib",
+        "collections",
+        "collections.abc",
+        "dataclasses",
+        "decimal",
+        "enum",
+        "fractions",
+        "types",
+        "typing",
+        "pydantic",
+        "trader_domain.brain_catalog",
+        "trader_domain.brain_ids",
+        "trader_domain.brain_outputs",
+        "trader_domain.brain_pack",
+        "trader_domain.brain_scoring",
+        "trader_domain.brain_targets",
+        "trader_domain.brain_wire",
+        "trader_domain.canonical_json",
+    }
+    assert {"cell_score", "brier3", "log_loss3", "diebold_mariano", "hac_lag"} <= called
+    parameters = tuple(inspect.signature(evaluate_paired).parameters)
+    assert parameters == (
+        "criteria",
+        "registered_sha256",
+        "records",
+        "attempts",
+        "holdout",
+        "as_of_ms",
+    )
+    names = {name for model in REPORT_MODELS for name in model.model_fields} | set(parameters)
+    assert not any(word in name.lower() for name in names for word in CLAIM_WORDS)
+    assert set(PairedReport.model_fields) == {
+        "schema_id",
+        "criteria_sha256",
+        "evidence",
+        "as_of_ms",
+        "records_sha256",
+        "attempts_sha256",
+        "holdout_sha256",
+        "cases",
+        "baseline",
+        "candidate",
+        "pairs",
+        "labels",
+        "scores",
+    }
+
+
+def test_the_record_holds_every_field_of_the_contract() -> None:
+    """The record fields of the paired prompt-evaluation contract (revision 2); ``as_of``,
+    ``latency`` and ``label_available_after`` carry their unit."""
+    contract = (
+        "episode_id", "as_of", "provider_id", "provider_family", "model_id",
+        "pinned_cli_version", "role", "charter_sha256", "role_card_sha256", "pack_sha256",
+        "exact_role_visible_request_bytes_sha256", "project_context_sha256",
+        "calibration_snapshot_ref", "routing_snapshot_ref", "request_id", "response_sha256",
+        "validator_outcome", "grounding_outcome", "latency", "usage_estimate",
+        "label_available_after", "later_label_ref", "score_ref",
+    )  # fmt: skip
+    units = {"as_of": "as_of_ms", "latency": "latency_ms"}
+    units["label_available_after"] = "label_available_after_ms"
+    fields = set(PairedRecord.model_fields)
+    assert {units.get(name, name) for name in contract} <= fields
+    assert fields - {units.get(name, name) for name in contract} == {
+        "symbol",
+        "horizon_s",
+        "non_card_request_bytes_sha256",
+        "requested_ms",
+        "outcome",
+        "triplet",
+    }

@@ -1,0 +1,982 @@
+{
+ "id": "FV3",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_options.py (NEW, L0, 1470 lines incl. a ~120-line module docstring)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_fv_options.py (NEW)"
+  ],
+  "windows_result": "Ran PYTHONPATH=<worktree>/src with the venv pytest. tests/unit/risk/test_fv_options.py gave 215 passed in 3.97s. That file together with tests/architecture/test_risk_static.py and tests/unit/risk/test_one_encoder.py gave 482 passed in 9.45s. The RSK static rules pick up risk_options.py automatically because it matches the risk_*.py glob.",
+  "linux_result": "Ran C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/risk/test_fv_options.py tests/architecture/test_risk_static.py -q -p no:cacheprovider. Result: GREEN adhoc pytest-B, exit 0, outcomes passed 449, 0 failures, 0 skips. Snapshot was 1005 files; pytest-B took 7.2 s on Python 3.14.8 x86_64. I did not run the whole gate because the task forbids it.",
+  "lint_types": "- ruff check on both files: All checks passed.\n- ruff format --check: 2 files already formatted.\n- mypy --strict on both files (PYTHONPATH=worktree src): Success: no issues found in 2 source files.\n- lint-imports: Contracts 20 kept, 0 broken (AR-D-01 is kept: trader_domain imports no other project package).\n- The module imports only itertools, math (ceil only), collections.abc, dataclasses, decimal, enum, fractions, types and typing, plus trader_domain.clock, trader_domain.exchange_models and trader_domain.risk_money. A test pins this list.\n- No float, no exp/log/pow/sqrt, no host clock, no uuid, random or numpy, no pricer.",
+  "deviations_from_plan": "1. Test file name: the plan's FV3 section names tests/unit/risk/test_risk_options.py, but the task's FILES YOU OWN names tests/unit/risk/test_fv_options.py. I used the task's name. The module name is the plan's (risk_options.py).\n2. admissible signature is admissible(kind, legs, terms) -> StructureAdmission, not admissible(structure, flags). A validated Structure can only ever hold a bounded shape from the closed set, so unbounded or naked shapes must come in as raw legs. StructureAdmission holds either a Structure or refusals, never both.\n3. The flags live in OptionTerms, which carries every options.* number of 7.9 that the kernels read. PLAN_TERMS holds the 7.9 defaults and a test pins it. FV10 should pin its keys.py defaults to PLAN_TERMS.\n4. Refusals are an OptionRefusal StrEnum with plain names, not RiskCode members, because risk_codes.py is not mine (FV1/FV10 append the codes). The module docstring maps each one to the plan's code.\n5. Refusals beyond the plan's three:\n   - STRUCTURE_MIXED (calendars and diagonals)\n   - STRUCTURE_KIND_MISMATCH\n   - COIN_SETTLED_UNMODELLED: when the flag is true, coin-settled legs still fail closed, because the coin payoff is not the linear payoff and Q24 is open\n   - EXPIRY_TOO_CLOSE\n   - GREEK_UNITS_UNVERIFIED\n   - STALE_GREEKS\n   - PRICE_OUT_OF_BAND, SPREAD_TOO_WIDE, IV_SPREAD_TOO_WIDE, OPEN_INTEREST_SHARE (the 7.5(e) rules)\n6. Changed signatures:\n   - legging_reserve(structure, filled, fees, *, usdt_usd) takes the fees.\n   - remaining_max_loss takes marks.\n   - greek_grid_loss, delta_equivalent and net_vega take OptionQuote objects, which carry the raw Greeks plus their GreekUnits row.\n   - The legs are nested: an OptionLeg holds an OptionContract, and leg properties expose kind, strike, multiplier, expiry, underlying and asset.\n7. Kernels added beyond the plan's list: settlement_class, book_loss (conv: x*max(1,1/p), rounded up), trade_fee, settle_fee_reserve, structure_risk, short_leg_caps, expiry_refusal, hold_until_utc_ns, expiry_outcome (EXERCISED, ASSIGNED, EXPIRED), greeks_refusals, quote_refusals, stress_loss, net_vega, classify, kink_prices, net_premium.\n8. Decisions written in the docstring:\n   - Every leg of a kind has the same quantity and multiplier.\n   - Strikes must be strictly ordered, except the straddle's equal pair.\n   - The fee width is the largest strike minus the smallest.\n   - Delivery-fee caps are not applied.\n   - An L* below zero is reserved as 0.\n   - The close-before rule binds every structure of more than one leg.\n   - A grid where every point gains counts as a loss of 0, and L_rem is never below 0.\n   - The premium asset must equal the settlement asset.\n   - Delta and vega are rounded away from zero.\n9. The mutation scripts and results are in .cache/claude-85437152/mut/FV3/ as the task instructed, not in .cache/fv-impl/FV3/ as the plan says. I wrote no separate note file there.",
+  "open_issues": "- Every GREEK_UNITS row is ASSUMED (per unit, IV as a fraction, vega per IV point, theta per day) and marked unverified. Any quote that uses one is refused with GREEK_UNITS_UNVERIFIED until FV12 fixtures verify it (U-FV-27). OKX PA forms have no row.\n- Coin-settled options have no model even when coin_settled_allowed is true (fails closed, Q24).\n- RiskCode members for these refusals still need appending, and the kernels still need wiring, both in FV10.\n- Venue fee caps on the premium are applied only when the caller passes one.\n- The single settlement price per expiry stays a caller flag until D-OPT2 (U-FV-28).\n- Not run, because the task forbids it: the whole gate (linux_gate.py gate --label FV3) and the Linux tool leg.",
+  "mutations": [
+   {
+    "id": "M3-1",
+    "edit": "max_loss misses x = 0",
+    "path": "trader_domain/risk_options.py",
+    "old": "    return (_ZERO, *sorted({Fraction(leg.strike) for leg in legs}))",
+    "new": "    return tuple(sorted({Fraction(leg.strike) for leg in legs}))",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_max_loss_counts_the_price_zero"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "M3-2",
+    "edit": "slope sign flipped",
+    "path": "trader_domain/risk_options.py",
+    "old": "    return sum((_signed(leg) for leg in legs if leg.kind is kind), _ZERO)",
+    "new": "    return sum((-_signed(leg) for leg in legs if leg.kind is kind), _ZERO)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_a_net_short_call_is_unbounded"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "M3-3",
+    "edit": "legging reserve = W_struct only",
+    "path": "trader_domain/risk_options.py",
+    "old": "        reserve = max(reserve, longs)",
+    "new": "        reserve = max(reserve, reserve)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_legging_reserve_covers_the_long_legs"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "M3-4",
+    "edit": "the grid cap removed",
+    "path": "trader_domain/risk_options.py",
+    "old": "    return _up(min(grid_loss, remaining) + _fee_sum(leg_fees))",
+    "new": "    return _up(grid_loss + _fee_sum(leg_fees))",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_the_grid_is_capped_by_the_remaining_max_loss"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "M3-5",
+    "edit": "a calendar (two expiries) accepted",
+    "path": "trader_domain/risk_options.py",
+    "old": "    return {(leg.underlying, leg.expiry_utc_ns, leg.settlement_asset) for leg in legs}",
+    "new": "    return {(leg.underlying, 0, leg.settlement_asset) for leg in legs}",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_calendars_and_diagonals_are_refused"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-1",
+    "edit": "conv takes min(1, 1/p) for a loss",
+    "path": "trader_domain/risk_options.py",
+    "old": "            return value * max(_ONE, 1 / rate)",
+    "new": "            return value * min(_ONE, 1 / rate)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_a_usd_loss_enters_the_book_through_conv",
+     "tests/unit/risk/test_fv_options.py::test_conv_golden_and_refusals"
+    ],
+    "verified": "KILLED (5 failed, 1 passed)"
+   },
+   {
+    "id": "X-2",
+    "edit": "a Greeks time from the future counts as fresh",
+    "path": "trader_domain/risk_options.py",
+    "old": "    if any(not 0 <= now - time <= max_age for time in times):",
+    "new": "    if any(not now - time <= max_age for time in times):",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_marks_iv_and_greeks_must_be_fresh"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "X-3",
+    "edit": "short_uncovered rule ignores net short puts",
+    "path": "trader_domain/risk_options.py",
+    "old": "    if min(calls, puts) < 0 and not terms.short_uncovered_allowed:",
+    "new": "    if calls < 0 and not terms.short_uncovered_allowed:",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_a_naked_short_leg_is_refused_whatever_the_flags_say"
+    ],
+    "verified": "KILLED (3 failed, 2 passed)"
+   },
+   {
+    "id": "X-4",
+    "edit": "settlement reserve also on the long kinds",
+    "path": "trader_domain/risk_options.py",
+    "old": "    if every.kind in LONG_PREMIUM_KINDS:\\n        return tuple(Decimal(0) for _ in every.legs)",
+    "new": "(removed)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_the_settlement_reserve_binds_only_the_kinds_with_a_short_leg",
+     "tests/unit/risk/test_fv_options.py::test_structure_risk_goldens"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "X-5",
+    "edit": "a negative max loss reserved as negative",
+    "path": "trader_domain/risk_options.py",
+    "old": "    loss = max(_max_loss(every.legs), _ZERO) + _fee_sum(...)",
+    "new": "    loss = _max_loss(every.legs) + _fee_sum(...)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_a_negative_max_loss_is_reserved_as_zero"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-6",
+    "edit": "coin-settled admitted when the flag is true",
+    "path": "trader_domain/risk_options.py",
+    "old": "found.add(COIN_SETTLED_UNMODELLED if terms.coin_settled_allowed else COIN_SETTLED_REFUSED)",
+    "new": "if not terms.coin_settled_allowed: found.add(COIN_SETTLED_REFUSED)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_coin_settled_options_are_refused"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-7",
+    "edit": "entry window off by one",
+    "path": "trader_domain/risk_options.py",
+    "old": "EXPIRY_TOO_CLOSE if every.expiry_utc_ns - now < window else None",
+    "new": "EXPIRY_TOO_CLOSE if every.expiry_utc_ns - now <= window else None",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_the_entry_window_before_expiry"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-8",
+    "edit": "multi-leg held to settlement without the verified price",
+    "path": "trader_domain/risk_options.py",
+    "old": "    if len(every.legs) == 1 or verified:",
+    "new": "    if len(every.legs) >= 1 or verified:",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_a_structure_is_held_to_settlement_only_on_one_verified_price"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-9",
+    "edit": "IV up-shock floor 0.10 dropped",
+    "path": "trader_domain/risk_options.py",
+    "old": "    up = max(Fraction(IV_SHOCK_UP) * sigma, Fraction(IV_SHOCK_UP_FLOOR))",
+    "new": "    up = Fraction(IV_SHOCK_UP) * sigma",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_grid_loss_matches_the_oracle_and_stress_is_the_capped_minimum"
+    ],
+    "verified": "KILLED (2 failed, 10 passed)"
+   },
+   {
+    "id": "X-10",
+    "edit": "a BUY limit may be above the ask",
+    "path": "trader_domain/risk_options.py",
+    "old": "        return price <= min(Fraction(quote.ask), mark * (1 + cap))",
+    "new": "        return price <= mark * (1 + cap)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_price_and_liquidity_rules"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-11",
+    "edit": "a short ITM leg labelled EXERCISED",
+    "path": "trader_domain/risk_options.py",
+    "old": "        elif leg.side is PositionDirection.LONG:",
+    "new": "        elif leg.side is not None:",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_exercise_and_assignment_at_expiry"
+    ],
+    "verified": "KILLED (4 failed, 2 passed)"
+   },
+   {
+    "id": "X-12",
+    "edit": "an unverified Greek units row accepted",
+    "path": "trader_domain/risk_options.py",
+    "old": "    if any(not quote.units.verified for quote in quotes):",
+    "new": "    if any(not quote.units.verified for quote in ()):",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_the_greek_units_rows_are_all_unverified"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-13",
+    "edit": "put and call delta ranges not checked by type",
+    "path": "trader_domain/risk_options.py",
+    "old": "    low, high = (_ZERO, _ONE) if quote.contract.kind is OptionKind.CALL else (-_ONE, _ZERO)",
+    "new": "    low, high = (-_ONE, _ONE)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_an_invalid_quote_is_refused_on_construction"
+    ],
+    "verified": "KILLED (2 failed, 13 passed)"
+   },
+   {
+    "id": "X-14",
+    "edit": "a ratio classified as a kind",
+    "path": "trader_domain/risk_options.py",
+    "old": "    if any(leg.qty != first.qty or leg.multiplier != first.multiplier for leg in every):",
+    "new": "    if any(leg.multiplier != first.multiplier for leg in every):",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_the_shape_rules"
+    ],
+    "verified": "KILLED (1 failed, 11 passed)"
+   },
+   {
+    "id": "X-15",
+    "edit": "a short leg may fill beyond its protecting long leg",
+    "path": "trader_domain/risk_options.py",
+    "old": "and amount > amounts[_protector(structure, position)]",
+    "new": "and amount > Fraction(leg.qty)",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_a_short_leg_never_fills_beyond_its_protector"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-16",
+    "edit": "per-contract Greeks not divided by the multiplier",
+    "path": "trader_domain/risk_options.py",
+    "old": "    per = Fraction(quote.contract.multiplier) if units.per_contract else _ONE",
+    "new": "    per = _ONE",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_the_normal_form_of_venue_units"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "X-17",
+    "edit": "a yearly theta used as a daily one",
+    "path": "trader_domain/risk_options.py",
+    "old": "        Fraction(quote.theta) / units.theta_days / per,",
+    "new": "        Fraction(quote.theta) / per,",
+    "tests": [
+     "tests/unit/risk/test_fv_options.py::test_the_normal_form_of_venue_units"
+    ],
+    "verified": "KILLED (1 failed)"
+   }
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_fv_options.py (215 test ids). Main groups:",
+   "test_payoff_premium_and_slope_match_the_oracle[seed 0-11]",
+   "test_max_loss_of_every_kind_equals_brute_force[9 kinds] (Fraction brute force on a 1/2 grid up to 3x the top strike)",
+   "test_max_loss_of_any_bounded_legs_equals_brute_force[40 seeds]",
+   "test_max_loss_counts_the_price_zero (M3-1)",
+   "test_a_credit_spread_loses_the_width_times_the_size_minus_the_credit[2]",
+   "test_an_iron_condor_loses_its_wider_wing_minus_the_credit",
+   "test_the_plan_examples_golden",
+   "test_a_long_premium_kind_loses_its_premium[4]",
+   "test_a_net_short_call_is_unbounded (M3-2)",
+   "test_every_kind_is_admitted_and_no_other_kind_takes_its_legs[9]",
+   "test_the_order_of_the_legs_is_free",
+   "test_the_shape_rules[12]",
+   "test_calendars_and_diagonals_are_refused (M3-5)",
+   "test_two_underlyings_or_two_assets_are_refused",
+   "test_a_naked_short_leg_is_refused_whatever_the_flags_say[5]",
+   "test_a_naked_put_is_not_a_credit_spread",
+   "test_coin_settled_options_are_refused",
+   "test_an_admission_holds_a_structure_or_refusals",
+   "test_settlement_classes",
+   "test_a_usd_loss_enters_the_book_through_conv[5]",
+   "test_conv_golden_and_refusals",
+   "test_trade_fee_is_rate_times_index_times_size_capped_only_when_given",
+   "test_the_settlement_reserve_binds_only_the_kinds_with_a_short_leg",
+   "test_structure_risk_goldens (long call W = 5.1; iron condor W = 1.2864)",
+   "test_structure_risk_is_the_max_loss_plus_every_fee[9]",
+   "test_a_negative_max_loss_is_reserved_as_zero",
+   "test_a_usd_structure_risk_goes_through_conv",
+   "test_legging_reserve_covers_the_long_legs (M3-3)",
+   "test_legging_reserve_is_never_below_w_struct[9]",
+   "test_a_short_leg_never_fills_beyond_its_protector",
+   "test_the_entry_window_before_expiry",
+   "test_a_structure_is_held_to_settlement_only_on_one_verified_price",
+   "test_exercise_and_assignment_at_expiry[6]",
+   "test_the_settlement_cash_is_the_payoff[12]",
+   "test_the_greek_units_rows_are_all_unverified",
+   "test_marks_iv_and_greeks_must_be_fresh[ENTRY 5 s, STRESS 30 s]",
+   "test_an_invalid_quote_is_refused_on_construction[15]",
+   "test_a_per_contract_delta_is_checked_in_the_normal_form",
+   "test_price_and_liquidity_rules",
+   "test_iv_spread_and_open_interest_rules",
+   "test_the_grid_golden (long 1,530; short 13,670)",
+   "test_the_grid_is_capped_by_the_remaining_max_loss (M3-4)",
+   "test_the_normal_form_of_venue_units",
+   "test_grid_loss_matches_the_oracle_and_stress_is_the_capped_minimum[12]",
+   "test_remaining_max_loss_goldens",
+   "test_delta_equivalent_and_net_vega",
+   "test_plan_terms_are_the_7_9_defaults",
+   "test_wrong_inputs_raise[20]",
+   "test_the_module_prices_nothing_and_imports_only_l0"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "CHANGES REQUESTED. I found one major math defect, in legging_reserve for IRON_CONDOR, and three minor ones. I recomputed the rest of FV3 independently and it matches plan 7.5 and 7.9:\n- Max loss: payoff checked over {0} and every strike, with s_inf >= 0 required. This is exact, because the payoff is piecewise linear with slope s_inf beyond the top strike.\n- Closed forms: a credit spread loses width x n x m minus the credit; an iron condor loses its wider wing minus the credit; long kinds lose their premium.\n- Refusals: s_inf < 0 gives UNBOUNDED, a net short call or put gives SHORT_OPTION_REFUSED, coin-settled legs fail closed, and two expiries give MIXED.\n- Shapes: the leg patterns and strike order are correct.\n- Expiry: exercise, assignment and expiry, cash = Pi(x), pnl = Pi(x) - N0. The entry window is T - now >= 86,400 s. Closing at T - 7,200 s unless one settlement price is verified.\n- Freshness window is [now - age, now], inclusive, 5 s for entries and 30 s for stress.\n- Price band, spread, IV spread and OI-share edges are correct.\n- Greek normal form: per-contract values divided by m, vega scaled by 0.01/step, theta divided by the days.\n- Stress grid: 5 x 3 points, the up IV shock floored at 0.10, capped by L_rem = V_now - min Pi.\n- conv uses the loss factor max(1, 1/p), as in SI 6.D.\n\nI recomputed every golden by hand:\n- long call W = 5.1\n- iron condor fees 0.0216 per leg, W = 1.2864\n- credit spread golden 18, condor golden 1.2, condor N0 -0.8\n- grid long 1,530 (dS -6,000, dsigma -0.15) and short 13,670 (dS +12,000, dsigma +0.25)\n- per-contract units test 1,530; delta-equivalent 30,000\n- USD structure 51.53061225\n- settle reserve 0.108\n\ntests/unit/risk/test_fv_options.py passes locally: 215 passed. Another reviewer writes into the same rv-FV3 folder and overwrote one of my files there. My probes are now in .cache/claude-85437152/mut/rv-FV3/math-reviewer/ (legging_probe.py, legging_random.py). I did not edit the shared tree.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_options.py",
+     "problem": "legging_reserve (lines 989-1019) reserves too little for an IRON_CONDOR when the legs are only partly filled. It returns max(W_struct, the long legs' premiums plus their fees). The docstring (lines 72-75) claims this maximum bounds every partial state, and that is false. W_struct already counts the credit from the condor's other wing. While that wing's short leg is not filled, the credit has not been received, so the legs actually held can lose more than W_struct. Vertical spreads are safe: for b <= a filled, the loss is at most (a-b) x the long premium + b x L*/n. The flaw is in the plan text 7.5(c) and the FV32 description too, since they give the same formula. No test caught it because test_legging_reserve_is_never_below_w_struct always leaves the short legs at 0.",
+     "evidence": "Script .cache/claude-85437152/mut/rv-FV3/math-reviewer/legging_probe.py runs the real module against a brute-force Fraction oracle.\n- Legs: +P90 premium 1, -P100 premium 2, -C110 premium 2, +C120 premium 1; n = m = 1; zero fees.\n- W_struct = 8: N0 = -2 and min Pi = -10. The long legs cost 2, so legging_reserve returns 8 for every partial state.\n- Fills [1,1,0,1] are reached by the plan's own order: both long legs, then the short put, with the short call still pending. Held legs +P90, -P100, +C120 have N0 = 0 and min Pi = -10, so the true loss is 10. The reserve is 8, which is 25% short.\n- Fills [1,1,0,0] and [0,0,1,1] each have a true loss of 9.\n- legging_random.py: 400 random draws of every kind with a short leg. 522 states were under-reserved, every one an IRON_CONDOR; the worst true loss was 6.5 x the reserve. The four vertical kinds had 0.",
+     "fix": "- Compute the reserve as max(W_struct, the largest value over every reachable fill state of conv(the exact max loss of the held legs + the held legs' fees)).\n- The loss is convex in the filled quantities: N0 is linear, and minus the min of linear payoffs is convex. So its largest value over the reachable region is at a corner. Enumerate at most 16 corners: each long leg at its current fill or at n, each short leg at its current fill or at its protector's fill in that corner. Reuse _max_loss on the scaled legs.\n- Add a brute-force test that compares the reserve with every reachable partial fill state for every kind, plus the golden above (the reserve must be at least 10).\n- Fix the docstring claim, and send the 7.5(c) and FV32 formula text to the plan lead as an amendment."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_options.py",
+     "problem": "The fee reserves are not upper bounds, although the docstring (lines 61-66) says the reserve stays one. fee_reserve passes premium_cap to trade_fee once and uses that one fee as both the open and the close fee (lines 921-923). So the close fee is capped at 7% of the ENTRY premium and priced at the ENTRY index. A short leg bought back at a loss has a higher premium, and for call legs a higher index. Multi-leg structures close at T - 7,200 s by default until D-OPT2, so this close fee is the one actually paid. The settle reserve's base (largest strike + width) is also not a bound for in-the-money call legs when the settlement index is higher.",
+     "evidence": "Bybit-style numbers: rate 0.0003, cap 0.07, index 60,000. A short call sold at P = 50 gets a reserved close fee of min(18, 3.5) = 3.5 per unit. Buying it back at P = 5,000 with the index at 75,000 costs min(22.5, 350) = 22.5 per unit.",
+     "fix": "- Apply premium_cap only to the open fee, where the premium is known.\n- For kinds with a short leg, reserve the close fee uncapped as rate x max(u, largest strike + width) x n x m.\n- Or keep the plan formula, mark these reserves as an ESTIMATE, correct the docstring's upper-bound claim, and send the question to the plan owner."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_options.py",
+     "problem": "Settlement-asset handling is inconsistent. structure_risk and legging_reserve apply conv inside the function. stress_loss (lines 1401-1419) and greek_grid_loss return amounts in the settlement asset with no conv, and neither takes usdt_usd. Loss_stress counts in the 0.03 E and 0.12 E caps in USDT (7.5(h)), so a USD- or USDG-settled option (Kraken, OKX USD_UM) needs the loss factor max(1, 1/p) there too. Because the API does it in some kernels and not others, FV10 can easily forget it.",
+     "evidence": "stress_loss ends with return _up(min(grid_loss, remaining) + _fee_sum(leg_fees)) and never calls _conv_loss. structure_risk (line 939) and legging_reserve (line 1019) both do. No test covers stress_loss on a USD-settled leg.",
+     "fix": "Give stress_loss and greek_grid_loss a usdt_usd keyword and apply _conv_loss, as structure_risk does. Or name and document them as settlement-asset amounts and add a FV10 test for USD settlement. Either way, add a USD golden for stress_loss."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_options.py",
+     "problem": "The Greek kernels (greek_grid_loss, stress_loss, delta_equivalent, net_vega) compute with any OptionQuote, even one whose GreekUnits row is unverified or whose times are stale. Only the separate greeks_refusals reports those cases. Every GREEK_UNITS row is unverified (U-FV-27), so a caller that skips greeks_refusals gets stress and delta numbers in assumed units with no signal. That fails open by API design, against FV-L13's conservative branch.",
+     "evidence": "The greek_grid_loss docstring says 'Call greeks_refusals first'. _grid_loss and _normal_greeks never read quote.units.verified. test_the_normal_form_of_venue_units and the grid goldens pass a verified row built in the test file (VERIFIED). No test shows that an unverified row is rejected by the grid kernels.",
+     "fix": "Raise ValueError in the grid, stress, delta and vega kernels when any quote's units.verified is False, so the caller maps it to RISK.CALC_FAILURE. Keep greeks_refusals as the check that returns a refusal as a value. Add a test that the GREEK_UNITS rows are refused by greek_grid_loss."
+    }
+   ]
+  },
+  {
+   "verdict": "One real defect, so FV3 should not be accepted until it is fixed. The defect: the legging reserve of an IRON_CONDOR is lower than the true loss in reachable partial-fill states.\n\nMutation results:\n- The engineer's 5 plan mutants (M3-1..M3-5) and 17 extra mutants all die.\n- I ran 45 more mutants of my own, each against the whole test file (215 tests). The scratch copy was identical to the shared file and was hash-restored after every mutant. Baseline and restored runs were both 215 passed.\n- 26 of mine were killed and 19 survived. Two survivors matter for safety: removing the zero clamp on the grid loss, and dropping conv from the legging reserve. Most of the rest are untested input validation.\n- The driver, mutant list and logs are in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-FV3/ (drive.py, mutants.py, run.log, run2.log, probe_legging.py).\n\nI recomputed by hand every golden I checked (long call W = 5.1, condor W = 1.2864, grid 1,530 and 13,670, stress 1,535 and 1,005, conv 51.53061225 and 100, legging 6.3 and 4.4, the expiry condor table), and all match the 7.5 formulas. The payoff, L*, s_inf, conv x*max(1,1/p) (same as the KR plan), the price, spread, IV and open-interest rules, freshness [now-age, now], the entry window, hold-until and the normal form of the Greek units are correct. The shared tree was not edited.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader_domain/risk_options.py",
+     "problem": "legging_reserve (lines 989-1019) returns max(W_struct, the long legs' premiums plus their open and close fees) for every partial state. That is not an upper bound for an IRON_CONDOR. The two wings fill on their own, so a state where one wing is a complete credit spread and the other has no short leg loses that wing's width minus its own credit, which exceeds both W_struct and the long legs' cost. The module docstring (lines 72-77) says the opposite: \"every partial state is a mix of the two that is linear in the filled quantities, so that maximum bounds each of them\". That is true for the two-leg kinds and the long kinds, but false for the condor. Both states are reachable under 7.5(c): the coordinator sends the two long legs, then the short put fills and the short call does not or times out. 'Short legs close first' also passes through the same state when the condor is unwound. The plan's own 7.5(c) wording has the same gap, so the lead should hear about it too. Tests miss it because test_legging_reserve_is_never_below_w_struct only uses states whose short legs are filled at 0.",
+     "evidence": "Probe run on the scratch copy (probe_legging.py): an iron condor with long put 80 @1, short put 90 @3, short call 110 @3, long call 120 @1, n = m = 1, zero fees, W_struct = 6. The oracle is premium paid minus the lowest payoff on a 1/2-step grid. legging_reserve returns 6.00000000 in every state, but the true losses are:\n- filled [1,1,0,1]: true loss 9\n- filled [1,1,0,0]: true loss 8\n- filled [0,0,1,1]: true loss 8\n- filled [1,0,1,1]: true loss 9\nThe reserve is up to 50% below the loss.",
+     "fix": "Compute the legging reserve from states, not from the two-term max. The loss L(state) = N0(state) - min over the kinks of Pi(state, x) is convex in the filled quantities, so its maximum over the reachable box (each short leg at most its protector's fill) lies at a vertex. Take the maximum of the exact L* plus fees over every vertex: for IRON_CONDOR each wing in {none, long only, long and short}, 9 states; for the spreads {none, long only, full}. Fix the docstring proof. Add a test that, for every kind and every vertex the protector rule allows, legging_reserve is at least the brute-force loss of that state plus its fees. Ask the lead to amend PLAN 7.5(c) to say the same."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_fv_options.py",
+     "problem": "Mutant LEG-CONV survives: the conv factor in legging_reserve is never tested. If line 1019 is changed to `return _up(reserve)`, all 215 tests still pass. For a USD-settled structure (Kraken, OKX USDG) the legging reserve would then be too low by the factor 1/p whenever p < 1. Only structure_risk has a USD test (test_a_usd_structure_risk_goes_through_conv).",
+     "evidence": "run.log: LEG-CONV SURVIVED :: legging reserve skips conv :: 215 passed.",
+     "fix": "Add a USD-settled legging test, for example a debit spread at a partial fill with usdt_usd=Decimal('0.98') against a ceil-quantum oracle. Also check that a missing usdt_usd raises 'USDT price in USD' from legging_reserve."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_fv_options.py",
+     "problem": "Mutant GRID-CLAMP survives: the zero clamp on the Greeks grid loss is never tested. The docstring promises \"a grid where every point gains is a loss of 0\". If `worst = _ZERO` becomes a large negative start value, a book whose 15 grid points all gain gives a negative greek_grid_loss, and stress_loss = min(grid, L_rem) + fees falls below the fees. That understates the 0.03 E and 0.12 E stress caps. Real books can hit this: legs whose delta, gamma and vega round to about 0 and whose net theta is positive, such as a far out-of-the-money credit spread near expiry. Neither the seeded oracle (it also starts at 0) nor the goldens ever produce an all-gain grid.",
+     "evidence": "run.log: GRID-CLAMP SURVIVED :: grid loss not clamped at zero :: 215 passed.",
+     "fix": "Add a golden for a short leg with delta = gamma = vega = 0 and theta = -1. Assert that greek_grid_loss is 0 and that stress_loss equals exactly the fees."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_fv_options.py",
+     "problem": "Several domain checks in __post_init__ and in the inputs are never tested; each of these mutants survives:\n- LEGFEES-NEG: negative LegFees are accepted. A maker rebate passed in as a negative fee would lower W, the legging reserve and stress_loss.\n- GRID-SUP: a negative s_up is accepted. Both price moves then point down and short calls are never stressed upward.\n- SDN-ZERO: s_dn = 0 is accepted.\n- UNITS-IV: an iv_unit of zero or below is accepted.\n- UNITS-VEGA: a vega_iv_step of zero or below is accepted. Zero then raises ZeroDivisionError, not the module's single ValueError.\n- THETA-DAYS-0: theta_days = 0 is accepted. It then raises ZeroDivisionError.\n- TERMS-IVSPREAD: max_iv_spread of zero or below is accepted.\n- MARK-NEG: remaining_max_loss accepts negative marks.\n- FILLED-NEG: a negative filled quantity is accepted. short_leg_caps would then return a negative cap.",
+     "evidence": "run.log and run2.log: each named mutant SURVIVED with 215 passed.",
+     "fix": "Add rows to test_wrong_inputs_raise for each of these:\n- LegFees with open_fee -0.01\n- StressGrid with s_up -0.1, and with s_dn 0\n- GreekUnits with iv_unit 0, vega_iv_step 0 and theta_days 0\n- OptionTerms with max_iv_spread 0\n- remaining_max_loss with a mark of -1\n- short_leg_caps with a filled quantity of -1"
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_fv_options.py",
+     "problem": "Three checks that loop over all quotes or legs, or that apply only on the cap path, are only ever tested with one quote, one leg or m = 1:\n- UNVERIFIED-FIRST survives: greeks_refusals checks only quotes[0].units.verified, and no test has an unverified row on a second quote.\n- COIN-FIRST survives: the coin check in admissible looks only at the first leg, and no test has a coin leg in second place. The case stays refused through STRUCTURE_MIXED, but COIN_SETTLED_REFUSED drops out of the list.\n- CAP-QTY survives: the premium cap is computed as cap*P*n without m, and fee_reserve's premium_cap is never passed through (FEE-RESERVE-CAP survives). trade_fee is only tested with m = 1, so for m > 1 the capped fee would be too low.",
+     "evidence": "run.log: UNVERIFIED-FIRST, COIN-FIRST, CAP-QTY and FEE-RESERVE-CAP each SURVIVED with 215 passed.",
+     "fix": "Add tests for:\n- greeks_refusals with [verified quote, unverified quote] giving GREEK_UNITS_UNVERIFIED\n- admissible with a USDT leg first and a BTC leg second, where the refusals include COIN_SETTLED_REFUSED\n- a trade_fee cap golden with mult='10' (or 0.1)\n- fee_reserve(..., premium_cap=...) showing the cap is applied to each leg"
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_fv_options.py",
+     "problem": "Smaller survivors:\n- STABLE-CONV: structure_risk for USDT or USDC is never called with a usdt_usd, so stable amounts going through conv by mistake goes unnoticed. This direction is conservative.\n- DELTA-UP: delta_equivalent's away-from-zero rounding of a negative value is pinned only by integer goldens; net_vega's 0.33333334 golden covers its own call only.\n- ADMISSION-STRUCT: StructureAdmission never rejects a structure that is not a Structure.\nAlso, the IV up-shock floor of 0.10 is pinned only by seeded cases 5 and 11 (IVFLOOR-HALF and X-9 are killed only by those seeds); there is no golden for it.",
+     "evidence": "run.log and run2.log: STABLE-CONV, DELTA-UP and ADMISSION-STRUCT each SURVIVED; IVFLOOR-HALF was KILLED by 2 failed tests, seeds [5] and [11] only.",
+     "fix": "Add tests for:\n- structure_risk(USDT structure, fees, usdt_usd=Decimal('0.97')) equal to the 1:1 value\n- delta_equivalent with a non-integer negative exposure, for example a delta of -1/3 under per-contract units, rounded away from zero\n- StructureAdmission(structure='x', refusals=()) raising\n- a single-leg grid golden with mark IV 0.1, so 0.5*sigma = 0.05 is below the 0.10 floor, the leg is short vega, and the worst point is the up shock"
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_options.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_fv_options.py"
+  ],
+  "windows_result": "tests/unit/risk/test_fv_options.py: 245 passed in 6.31 s (215 before this round; 30 new test cases). The same file plus tests/architecture/test_tripwires.py and test_risk_static.py: 511 passed in 49.69 s. Whole tests/architecture on Windows: 2 failures left, both Windows-only and outside FV3: test_process_boundaries (pywin32 IMP-3) and test_venue_static (no fcntl module). Before the OptionKind rename it also had 2 tripwire failures caused by 13 SCOPE-STREAM findings in risk_options.py (see deviations).",
+  "linux_result": "C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/risk/test_fv_options.py tests/unit/risk/test_determinism.py tests/architecture -q -p no:cacheprovider: 972 passed, 1 failed, pytest-B 113.8 s. The one failure is the ledger's known L7 entry tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries, fingerprint 035b2369db97... (identical to scripts/linux_ledger.json). The tool prints 'RED adhoc' because ad-hoc runs are not filtered against the ledger. The whole gate was not run, as the task forbids.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: 2 files already formatted. mypy --strict on src/trader_domain/risk_options.py and tests/unit/risk/test_fv_options.py: Success, no issues found in 2 source files.",
+  "deviations_from_plan": "1) legging_reserve is tighter than PLAN 7.5(c) and the FV32 text. While any leg is unfilled, it now returns the largest reserve over the corners of the legging states, instead of max(W_struct, the long legs' premiums plus fees). The corners are: each protected pair held as none, the long leg alone, or both whole; each other long leg none or whole. That gives 9 corners for the condor and at most 16 subsets tried. Each corner reserves conv(max(L* of the held legs, 0) + the held legs' open, close and settlement fees). The convexity proof is in the module docstring. The new value equals the plan's value for every kind except IRON_CONDOR, and it is never below it. The one visible change for the other kinds: a held long leg now also carries its own settlement-fee reserve, so the golden changed from 6.3 to 6.7.\n2) fee_reserve applies the venue premium cap only to the open fee. The close fee is rate x u x n x m with no cap.\n3) greek_grid_loss and stress_loss take a keyword usdt_usd and apply conv inside, like structure_risk and legging_reserve.\n4) The four Greek kernels raise ValueError on a quote whose units row is unverified.\n5) Not a reviewer finding, but my file broke the gate. The SCOPE-STREAM tripwire allows no grants, and it forbids the identifier PUT and the literal 'PUT' anywhere in src. It flagged risk_options.py 13 times, which turned test_tripwires RED. I renamed OptionKind.CALL and OptionKind.PUT to CALL_OPTION and PUT_OPTION, with values to match. FV10 and later tasks must use these names.\n6) The test file stays tests/unit/risk/test_fv_options.py as the task says. PLAN section 11 names it test_risk_options.py.",
+  "open_issues": "For the plan lead, amendment text: 7.5(c) and FV32 should read 'During legging the reserve is the largest reserve of any legging state (each short leg filled at most as much as its protector), which is the maximum over the corners'. The current max(W_struct, long premiums + fees) under-reserves an IRON_CONDOR. Golden: +P90 at 1, -P100 at 2, -C110 at 2, +C120 at 1 has W_struct 8, but the state 'both long legs and the short put filled, short call open' loses 10.\n\nFor the plan owner, a question on 7.5(l): every fee reserve (open, close, settlement) scales with the index, so no finite reserve bounds it over later index moves. They are now documented as ESTIMATES at the evaluation index. Should the close fee be priced at a stressed index, for example max(u, largest strike + width)? I did not adopt that, because the plan gives no basis for it.\n\nFor FV32, a hand-off: an unwind closes the short legs first, so it passes through the same partial states. FV32 should hold the partial reserve from the first close order onward. Every partial state gives the same value, so any partial state can be passed.\n\nFor FV10/FV12: delta_equivalent and net_vega stay in the settlement asset by design. A signed exposure that nets with other positions has no single conservative conversion, so FV10 converts it with its netting rule. Staleness stays a refusal value from greeks_refusals (the kernels take no clock), so FV10 must call it before the kernels.\n\nFor the owner of the scope rules (tests/architecture/rules/scope.py, not my file): SCOPE-STREAM will also fire on the FV13-FV16 option read adapters that parse a literal 'PUT' (Binance option side).\n\nNot re-run: the reviewers' own drive.py. Its scratch copy holds the old module, and my round-2 run already covers every one of its survivors. All mutation work stayed in .cache/claude-85437152/mut/FV3-r2 (make_mutations.py, drive.py, mutations.json, results.json, run.log). Nothing was committed or synced, as the task instructs.",
+  "findings_resolution": "F1 and F5 (major, legging reserve under-covers an IRON_CONDOR): CONFIRMED and FIXED. On the old code the reviewers' probe gave a reserve of 8 against true losses of 9 and 10. On the new code it gives 10 for every partial state and 8 when complete. The reviewers' legging_random.py now reports 0 under-reserved states in all 5 kinds with a short leg (400 draws). I used the whole legging polytope, not only the states reachable by forward fills (F1's fix), because an unwind (short legs first) passes through the same states (F5's point). The docstring proof is corrected. New tests: test_an_iron_condor_legs_one_wing_at_a_time (goldens 10 vs 8 and 9 vs 6), and test_legging_reserve_is_the_largest_reserve_of_any_legging_state, which checks every kind against a brute-force oracle on a 0, 1/2, 1 fill grid. test_legging_reserve_is_never_below_w_struct now also fills the short legs, and checks equality with the plan for every kind except the condor.\n\nF2 (minor, fee reserves are not upper bounds): CONFIRMED and FIXED in part. The premium cap now binds only the open fee; the close fee is uncapped (test_fee_reserve_caps_only_the_open_fee). The docstring's upper-bound claim is replaced by 'ESTIMATE at the evaluation index', and the stressed-index question goes to the plan owner. I did not adopt rate x max(u, largest strike + width), because it has no plan basis and is not a bound either.\n\nF3 (minor, settlement asset handled inconsistently): FIXED for the losses. greek_grid_loss and stress_loss take usdt_usd and apply _conv_loss (test_the_grid_and_stress_of_a_usd_leg_go_through_conv: 1561.22448980 and 1566.32653062 at p = 0.98; a missing rate raises). Rebutted for delta_equivalent and net_vega: they are signed, netting exposures, and scaling one up by max(1, 1/p) can shrink a net it offsets, so they stay in the settlement asset. The docstring now names, kernel by kernel, which results are in the book and which are in the settlement asset.\n\nF4 (minor, Greek kernels fail open on unverified units): FIXED. _quotes raises 'units row is not verified', which covers greek_grid_loss, stress_loss, delta_equivalent and net_vega (test_the_greek_kernels_refuse_an_unverified_units_row, all 4 GREEK_UNITS rows, unverified on the second quote). Staleness is not added to the kernels: they take no clock, the age limit depends on the use, and greeks_refusals gives it as a value.\n\nF6 (LEG-CONV), F7 (GRID-CLAMP), F8 (domain checks), F9 (loop-over-all and cap paths), F10 (smaller survivors): all real test gaps, all closed with the tests the reviewers proposed. Every one of those mutants is now KILLED, each by the test named for it.\n\nRound-2 mutation run: 50 of 50 KILLED, each by its named tests (M3-1..M3-5, X-1..X-17, the reviewers' 19 survivors, and 10 new R-* mutants for this round's fixes). Baseline and restored copy: 245 passed.",
+  "mutations": [
+   {
+    "id": "M3-1",
+    "edit": "max_loss misses x = 0",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    return (_ZERO, *sorted({Fraction(leg.strike) for leg in legs}))\n",
+    "new": "    return tuple(sorted({Fraction(leg.strike) for leg in legs}))\n",
+    "tests": [
+     "test_max_loss_counts_the_price_zero"
+    ],
+    "verified": "KILLED NAMED-OK (26 failed, 219 passed)"
+   },
+   {
+    "id": "M3-2",
+    "edit": "slope sign flipped",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    return sum((_signed(leg) for leg in legs if leg.kind is kind), _ZERO)\n",
+    "new": "    return sum((-_signed(leg) for leg in legs if leg.kind is kind), _ZERO)\n",
+    "tests": [
+     "test_a_net_short_call_is_unbounded"
+    ],
+    "verified": "KILLED NAMED-OK (97 failed, 148 passed)"
+   },
+   {
+    "id": "M3-3",
+    "edit": "legging reserve = W_struct only",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        corners = _corners(every)\n",
+    "new": "        corners = corners\n",
+    "tests": [
+     "test_legging_reserve_covers_the_long_legs"
+    ],
+    "verified": "KILLED NAMED-OK (11 failed, 234 passed)"
+   },
+   {
+    "id": "M3-4",
+    "edit": "the grid cap removed",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    loss = min(grid_loss, remaining) + _fee_sum(leg_fees)\n",
+    "new": "    loss = grid_loss + _fee_sum(leg_fees)\n",
+    "tests": [
+     "test_the_grid_is_capped_by_the_remaining_max_loss"
+    ],
+    "verified": "KILLED NAMED-OK (13 failed, 232 passed)"
+   },
+   {
+    "id": "M3-5",
+    "edit": "a calendar (two expiries) accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    return {(leg.underlying, leg.expiry_utc_ns, leg.settlement_asset) for leg in legs}\n",
+    "new": "    return {(leg.underlying, 0, leg.settlement_asset) for leg in legs}\n",
+    "tests": [
+     "test_calendars_and_diagonals_are_refused"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "X-1",
+    "edit": "conv takes min(1, 1/p) for a loss",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "            return value * max(_ONE, 1 / rate)\n",
+    "new": "            return value * min(_ONE, 1 / rate)\n",
+    "tests": [
+     "test_conv_golden_and_refusals"
+    ],
+    "verified": "KILLED NAMED-OK (8 failed, 237 passed)"
+   },
+   {
+    "id": "X-2",
+    "edit": "a Greeks time from the future counts as fresh",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    if any(not 0 <= now - time <= max_age for time in times):\n",
+    "new": "    if any(not now - time <= max_age for time in times):\n",
+    "tests": [
+     "test_marks_iv_and_greeks_must_be_fresh"
+    ],
+    "verified": "KILLED NAMED-OK (2 failed, 243 passed)"
+   },
+   {
+    "id": "X-3",
+    "edit": "short_uncovered rule ignores net short puts",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    if min(calls, puts) < 0 and not terms.short_uncovered_allowed:\n",
+    "new": "    if calls < 0 and not terms.short_uncovered_allowed:\n",
+    "tests": [
+     "test_a_naked_short_leg_is_refused_whatever_the_flags_say"
+    ],
+    "verified": "KILLED NAMED-OK (4 failed, 241 passed)"
+   },
+   {
+    "id": "X-4",
+    "edit": "settlement reserve also on the long kinds",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    if every.kind in LONG_PREMIUM_KINDS:\n        return tuple(Decimal(0) for _ in every.legs)\n",
+    "new": "",
+    "tests": [
+     "test_the_settlement_reserve_binds_only_the_kinds_with_a_short_leg"
+    ],
+    "verified": "KILLED NAMED-OK (6 failed, 239 passed)"
+   },
+   {
+    "id": "X-5",
+    "edit": "a negative max loss reserved as negative",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    loss = max(_max_loss(every.legs), _ZERO) + _fee_sum(_fees(fees, len(every.legs)))\n",
+    "new": "    loss = _max_loss(every.legs) + _fee_sum(_fees(fees, len(every.legs)))\n",
+    "tests": [
+     "test_a_negative_max_loss_is_reserved_as_zero"
+    ],
+    "verified": "KILLED NAMED-OK (9 failed, 236 passed)"
+   },
+   {
+    "id": "X-6",
+    "edit": "coin-settled admitted when the flag is true",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        found.add(\n            OptionRefusal.COIN_SETTLED_UNMODELLED\n            if terms.coin_settled_allowed\n            else OptionRefusal.COIN_SETTLED_REFUSED\n        )\n",
+    "new": "        if not terms.coin_settled_allowed:\n            found.add(OptionRefusal.COIN_SETTLED_REFUSED)\n",
+    "tests": [
+     "test_coin_settled_options_are_refused"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "X-7",
+    "edit": "entry window off by one (T - now == min refused)",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "EXPIRY_TOO_CLOSE if every.expiry_utc_ns - now < window else None\n",
+    "new": "EXPIRY_TOO_CLOSE if every.expiry_utc_ns - now <= window else None\n",
+    "tests": [
+     "test_the_entry_window_before_expiry"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "X-8",
+    "edit": "multi-leg structures held to settlement without the verified price",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    if len(every.legs) == 1 or verified:\n",
+    "new": "    if len(every.legs) >= 1 or verified:\n",
+    "tests": [
+     "test_a_structure_is_held_to_settlement_only_on_one_verified_price"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "X-9",
+    "edit": "IV up-shock floor 0.10 dropped",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    up = max(Fraction(IV_SHOCK_UP) * sigma, Fraction(IV_SHOCK_UP_FLOOR))\n",
+    "new": "    up = Fraction(IV_SHOCK_UP) * sigma\n",
+    "tests": [
+     "test_the_up_iv_shock_has_a_floor_of_ten_points"
+    ],
+    "verified": "KILLED NAMED-OK (3 failed, 242 passed)"
+   },
+   {
+    "id": "X-10",
+    "edit": "a BUY limit may be above the ask",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        return price <= min(Fraction(quote.ask), mark * (1 + cap))\n",
+    "new": "        return price <= mark * (1 + cap)\n",
+    "tests": [
+     "test_price_and_liquidity_rules"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "X-11",
+    "edit": "a short leg in the money is labelled EXERCISED",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        elif leg.side is PositionDirection.LONG:\n",
+    "new": "        elif leg.side is not None:\n",
+    "tests": [
+     "test_exercise_and_assignment_at_expiry"
+    ],
+    "verified": "KILLED NAMED-OK (4 failed, 241 passed)"
+   },
+   {
+    "id": "X-12",
+    "edit": "an unverified Greek units row accepted by greeks_refusals",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    if any(not quote.units.verified for quote in quotes):\n",
+    "new": "    if any(not quote.units.verified for quote in ()):\n",
+    "tests": [
+     "test_the_greek_units_rows_are_all_unverified"
+    ],
+    "verified": "KILLED NAMED-OK (3 failed, 242 passed)"
+   },
+   {
+    "id": "X-13",
+    "edit": "put and call delta ranges not checked by type",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    low, high = (_ZERO, _ONE) if quote.contract.kind is OptionKind.CALL_OPTION else (-_ONE, _ZERO)\n",
+    "new": "    low, high = (-_ONE, _ONE)\n",
+    "tests": [
+     "test_an_invalid_quote_is_refused_on_construction"
+    ],
+    "verified": "KILLED NAMED-OK (2 failed, 243 passed)"
+   },
+   {
+    "id": "X-14",
+    "edit": "a ratio (unequal quantities) classified as a kind",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    if any(leg.qty != first.qty or leg.multiplier != first.multiplier for leg in every):\n",
+    "new": "    if any(leg.multiplier != first.multiplier for leg in every):\n",
+    "tests": [
+     "test_the_shape_rules"
+    ],
+    "verified": "KILLED NAMED-OK (3 failed, 242 passed)"
+   },
+   {
+    "id": "X-15",
+    "edit": "a short leg may fill beyond its protecting long leg",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "            leg.side is PositionDirection.SHORT\n            and amount > amounts[_protector(structure, position)]\n",
+    "new": "            leg.side is PositionDirection.SHORT\n            and amount > Fraction(leg.qty)\n",
+    "tests": [
+     "test_a_short_leg_never_fills_beyond_its_protector"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "X-16",
+    "edit": "per-contract Greeks not divided by the multiplier",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    per = Fraction(quote.contract.multiplier) if units.per_contract else _ONE\n",
+    "new": "    per = _ONE\n",
+    "tests": [
+     "test_the_normal_form_of_venue_units"
+    ],
+    "verified": "KILLED NAMED-OK (2 failed, 243 passed)"
+   },
+   {
+    "id": "X-17",
+    "edit": "a yearly theta used as a daily one",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        Fraction(quote.theta) / units.theta_days / per,\n",
+    "new": "        Fraction(quote.theta) / per,\n",
+    "tests": [
+     "test_the_normal_form_of_venue_units"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "GRID-CLAMP",
+    "edit": "grid loss not clamped at zero",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    worst = _ZERO\n",
+    "new": "    worst = Fraction(-(10**40))\n",
+    "tests": [
+     "test_a_grid_where_every_point_gains_is_a_loss_of_zero"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "LEGFEES-NEG",
+    "edit": "negative LegFees accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "            _not_negative(getattr(self, name), name)\n",
+    "new": "            _any_sign(getattr(self, name), name)\n",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "LEG-CONV",
+    "edit": "legging reserve skips conv",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    return _up(_conv_loss(reserve, every.settlement_asset, usdt_usd))\n",
+    "new": "    return _up(reserve)\n",
+    "tests": [
+     "test_a_usd_legging_reserve_goes_through_conv"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "FILLED-NEG",
+    "edit": "negative filled quantity accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "_not_negative(amount, \"a filled quantity\")",
+    "new": "_any_sign(amount, \"a filled quantity\")",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "UNITS-IV",
+    "edit": "iv_unit <= 0 accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "_positive(self.iv_unit, \"iv_unit\")",
+    "new": "_any_sign(self.iv_unit, \"iv_unit\")",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "UNITS-VEGA",
+    "edit": "vega_iv_step <= 0 accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "_positive(self.vega_iv_step, \"vega_iv_step\")",
+    "new": "_any_sign(self.vega_iv_step, \"vega_iv_step\")",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "GRID-SUP",
+    "edit": "negative up move accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "_positive(self.s_up, \"the up move\")",
+    "new": "_any_sign(self.s_up, \"the up move\")",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "TERMS-IVSPREAD",
+    "edit": "max_iv_spread <= 0 accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "_positive(self.max_iv_spread, \"max_iv_spread\")",
+    "new": "_any_sign(self.max_iv_spread, \"max_iv_spread\")",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "UNVERIFIED-FIRST",
+    "edit": "greeks_refusals checks only the first quote's units row",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    if any(not quote.units.verified for quote in quotes):\n",
+    "new": "    if not quotes[0].units.verified:\n",
+    "tests": [
+     "test_the_greek_units_rows_are_all_unverified"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "COIN-FIRST",
+    "edit": "only the first leg's settlement asset checked for coin",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    if any(settlement_class(leg.settlement_asset) is SettlementClass.COIN for leg in every):\n",
+    "new": "    if settlement_class(every[0].settlement_asset) is SettlementClass.COIN:\n",
+    "tests": [
+     "test_coin_settled_options_are_refused"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "CAP-QTY",
+    "edit": "premium cap ignores the multiplier",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "_unit(premium_cap, \"the premium cap\") * Fraction(leg.premium) * _units(leg))",
+    "new": "_unit(premium_cap, \"the premium cap\") * Fraction(leg.premium) * Fraction(leg.qty))",
+    "tests": [
+     "test_trade_fee_is_rate_times_index_times_size_capped_only_when_given",
+     "test_fee_reserve_caps_only_the_open_fee"
+    ],
+    "verified": "KILLED NAMED-OK (2 failed, 243 passed)"
+   },
+   {
+    "id": "FEE-RESERVE-CAP",
+    "edit": "fee_reserve drops the premium cap",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        open_fee = trade_fee(leg, fee_rate=fee_rate, index=index, premium_cap=premium_cap)\n",
+    "new": "        open_fee = trade_fee(leg, fee_rate=fee_rate, index=index, premium_cap=None)\n",
+    "tests": [
+     "test_fee_reserve_caps_only_the_open_fee"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "ADMISSION-STRUCT",
+    "edit": "admission does not type-check its structure",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "            _structure(self.structure)\n",
+    "new": "            pass\n",
+    "tests": [
+     "test_an_admission_holds_a_structure_or_refusals"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "STABLE-CONV",
+    "edit": "stable loss through conv when a rate is given",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        case SettlementClass.STABLE:\n            return value\n",
+    "new": "        case SettlementClass.STABLE:\n            return value if rate is None else value * max(_ONE, 1 / rate)\n",
+    "tests": [
+     "test_a_usd_structure_risk_goes_through_conv"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "THETA-DAYS-0",
+    "edit": "theta_days of 0 accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "_integer(self.theta_days, 1, \"theta_days\")",
+    "new": "_integer(self.theta_days, 0, \"theta_days\")",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "SDN-ZERO",
+    "edit": "a down move of 0 accepted",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        if _positive(self.s_dn, \"the down move\") > 1:",
+    "new": "        if _not_negative(self.s_dn, \"the down move\") > 1:",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "MARK-NEG",
+    "edit": "negative marks accepted by remaining_max_loss",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    values = [_not_negative(mark, \"a mark\") for mark in marks]",
+    "new": "    values = [_any_sign(mark, \"a mark\") for mark in marks]",
+    "tests": [
+     "test_wrong_inputs_raise"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "DELTA-UP",
+    "edit": "negative delta equivalent rounded toward zero",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    return _away(exposure)\n",
+    "new": "    return _up(exposure)\n",
+    "tests": [
+     "test_delta_equivalent_and_net_vega"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "IVFLOOR-HALF",
+    "edit": "IV up-shock floor 0.05 instead of 0.10",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    up = max(Fraction(IV_SHOCK_UP) * sigma, Fraction(IV_SHOCK_UP_FLOOR))\n",
+    "new": "    up = max(Fraction(IV_SHOCK_UP) * sigma, Fraction(IV_SHOCK_UP_FLOOR) / 2)\n",
+    "tests": [
+     "test_the_up_iv_shock_has_a_floor_of_ten_points"
+    ],
+    "verified": "KILLED NAMED-OK (3 failed, 242 passed)"
+   },
+   {
+    "id": "R-LEG-PLAN",
+    "edit": "legging corners cut to the plan's max(W_struct, long legs)",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        if all(\n            structure.legs[position].side is PositionDirection.LONG\n            or _protector(structure, position) in held\n            for position in held\n        )\n",
+    "new": "        if len(held) == len(structure.legs)\n        or all(structure.legs[position].side is PositionDirection.LONG for position in held)\n",
+    "tests": [
+     "test_an_iron_condor_legs_one_wing_at_a_time",
+     "test_legging_reserve_is_the_largest_reserve_of_any_legging_state"
+    ],
+    "verified": "KILLED NAMED-OK (3 failed, 242 passed)"
+   },
+   {
+    "id": "R-LEG-WING",
+    "edit": "a condor corner may hold a short leg without its protector",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "            or _protector(structure, position) in held\n",
+    "new": "            or True\n",
+    "tests": [
+     "test_legging_reserve_is_the_largest_reserve_of_any_legging_state"
+    ],
+    "verified": "KILLED NAMED-OK (14 failed, 231 passed)"
+   },
+   {
+    "id": "R-LEG-FEES",
+    "edit": "a held leg carries only its open and close fees",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    return max(_max_loss(legs), _ZERO) + _fee_sum([fees[position] for position in held])\n",
+    "new": "    return max(_max_loss(legs), _ZERO) + sum(\n        (Fraction(fees[p].open_fee) + Fraction(fees[p].close_fee) for p in held), _ZERO\n    )\n",
+    "tests": [
+     "test_legging_reserve_covers_the_long_legs",
+     "test_legging_reserve_is_the_largest_reserve_of_any_legging_state"
+    ],
+    "verified": "KILLED NAMED-OK (15 failed, 230 passed)"
+   },
+   {
+    "id": "R-LEG-CLAMP",
+    "edit": "a corner's negative loss not clamped at zero",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    return max(_max_loss(legs), _ZERO) + _fee_sum([fees[position] for position in held])\n",
+    "new": "    return _max_loss(legs) + _fee_sum([fees[position] for position in held])\n",
+    "tests": [
+     "test_legging_reserve_is_the_largest_reserve_of_any_legging_state"
+    ],
+    "verified": "KILLED NAMED-OK (5 failed, 240 passed)"
+   },
+   {
+    "id": "R-CLOSE-CAP",
+    "edit": "the close fee capped by the entry premium",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        close_fee = trade_fee(leg, fee_rate=fee_rate, index=index)\n",
+    "new": "        close_fee = trade_fee(leg, fee_rate=fee_rate, index=index, premium_cap=premium_cap)\n",
+    "tests": [
+     "test_fee_reserve_caps_only_the_open_fee"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "R-GRID-CONV",
+    "edit": "greek_grid_loss skips conv",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    loss = _grid_loss(every, _quotes(quotes, every), grid)\n    return _up(_conv_loss(loss, every[0].settlement_asset, usdt_usd))\n",
+    "new": "    loss = _grid_loss(every, _quotes(quotes, every), grid)\n    return _up(loss)\n",
+    "tests": [
+     "test_the_grid_and_stress_of_a_usd_leg_go_through_conv"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "R-STRESS-CONV",
+    "edit": "stress_loss skips conv",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "    loss = min(grid_loss, remaining) + _fee_sum(leg_fees)\n    return _up(_conv_loss(loss, every[0].settlement_asset, usdt_usd))\n",
+    "new": "    loss = min(grid_loss, remaining) + _fee_sum(leg_fees)\n    return _up(loss)\n",
+    "tests": [
+     "test_the_grid_and_stress_of_a_usd_leg_go_through_conv"
+    ],
+    "verified": "KILLED NAMED-OK (1 failed, 244 passed)"
+   },
+   {
+    "id": "R-KERNEL-UNVERIFIED",
+    "edit": "the Greek kernels accept an unverified units row",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        if not quote.units.verified:\n            raise ValueError(\"a quote's Greek units row is not verified (U-FV-27)\")\n",
+    "new": "",
+    "tests": [
+     "test_the_greek_kernels_refuse_an_unverified_units_row"
+    ],
+    "verified": "KILLED NAMED-OK (4 failed, 241 passed)"
+   },
+   {
+    "id": "R-KERNEL-FIRST",
+    "edit": "the Greek kernels check only the first quote's units row",
+    "path": "src/trader_domain/risk_options.py",
+    "old": "        if not quote.units.verified:\n",
+    "new": "        if not quotes[0].units.verified:\n",
+    "tests": [
+     "test_the_greek_kernels_refuse_an_unverified_units_row"
+    ],
+    "verified": "KILLED NAMED-OK (4 failed, 241 passed)"
+   }
+  ],
+  "tests_added": [
+   "test_fee_reserve_caps_only_the_open_fee",
+   "test_an_iron_condor_legs_one_wing_at_a_time[2-8-10, 3-6-9]",
+   "test_legging_reserve_is_the_largest_reserve_of_any_legging_state[9 kinds]",
+   "test_a_usd_legging_reserve_goes_through_conv",
+   "test_the_greek_kernels_refuse_an_unverified_units_row[4 sources]",
+   "test_a_grid_where_every_point_gains_is_a_loss_of_zero",
+   "test_the_up_iv_shock_has_a_floor_of_ten_points[0.1-10, 0.4-20]",
+   "test_the_grid_and_stress_of_a_usd_leg_go_through_conv",
+   "test_wrong_inputs_raise: +9 rows (negative LegFees, s_up -0.1, s_dn 0, iv_unit 0, vega_iv_step 0, theta_days 0, max_iv_spread 0, negative mark, negative filled)",
+   "extended: test_trade_fee_is_rate_times_index_times_size_capped_only_when_given (cap goldens at m = 10 and 0.1)",
+   "extended: test_a_usd_structure_risk_goes_through_conv (USDT with usdt_usd 0.97 stays 1:1)",
+   "extended: test_legging_reserve_covers_the_long_legs (held leg carries its settlement fee: 6.7)",
+   "rewritten: test_legging_reserve_is_never_below_w_struct (short legs filled too; equal to the plan's value except for the condor; one reserve for every partial state)",
+   "extended: test_coin_settled_options_are_refused (coin leg in second place)",
+   "extended: test_an_admission_holds_a_structure_or_refusals (non-Structure raises)",
+   "extended: test_the_greek_units_rows_are_all_unverified (unverified second quote)",
+   "extended: test_delta_equivalent_and_net_vega (non-integer negative delta rounded away from zero)"
+  ]
+ }
+}

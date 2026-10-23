@@ -1,0 +1,573 @@
+{
+ "id": "FV2",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_cash.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_risk_cash.py"
+  ],
+  "windows_result": "tests/unit/risk/test_risk_cash.py: 2148 passed in 3.15 s. With tests/architecture/test_risk_static.py: 2382 passed. With test_risk_static.py and test_venue_static.py together: 2460 passed, 1 failed. The failure is not in this task's files: test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST] raises ModuleNotFoundError at src/trader/store/writer_lock.py:68 on Windows only, and it passes on Linux. Mutation runner (23 mutations, each on a fresh scratch copy of src at .cache/claude-85437152/mut/FV2/src; every run checked that trader_domain.risk_cash was imported from the copy): 23 KILLED, 0 survived. Every named test went red. Total red counts: M2-1 472, M2-2 194, M2-3 56, M2-4 19, M2-5 194, M2-6 361, M2-7 1, X-1 8, X-2 8, X-3 2, X-4 129, X-5 1, X-6 15, X-7 200, X-8 192, X-9 193, X-10 6, X-11 1, X-12 2, X-13 1, X-14 195, X-15 1, X-16 3. The tree was never mutated.",
+  "linux_result": "linux_gate.py pytest --leg B on tests/unit/risk/test_risk_cash.py, tests/architecture/test_risk_static.py and tests/architecture/test_venue_static.py: 2461 passed, 0 failed, 0 skipped, pytest-B 17.4 s, GREEN adhoc. Re-run after the last docstring edit: same result. linux_gate.py pytest --leg A on tests/unit/risk/test_risk_cash.py (ASCII locale): 2148 passed, 4.9 s, GREEN adhoc. Both source files are pure ASCII.",
+  "lint_types": "ruff check on both files: All checks passed. ruff format --check: 2 files already formatted. mypy --strict on src/trader_domain/risk_cash.py and tests/unit/risk/test_risk_cash.py: Success, no issues found in 2 source files. lint-imports --no-cache: 20 contracts kept, 0 broken (AR-D-01 included: L0 imports only trader_domain).",
+  "deviations_from_plan": "1) File names: I used the names in FV PLAN section 11 FV2, src/trader_domain/risk_cash.py and tests/unit/risk/test_risk_cash.py. The task allowed the plan's module name; I gave the test file the matching plan name instead of test_fv_cash_margin.py.\n2) The Binance tier kernel is called leverage_tier_ml, not binance_ml. Architecture rule VEN-4 (tests/architecture/test_venue_static.py) forbids the lower-case word 'binance' in identifiers, strings and comments of risk_*.py. A first version named binance_ml failed that test; the rename fixed it.\n3) Refusal reasons are a local closed StrEnum, CashMarginRefusal, whose values are the plan's risk-code strings. risk_codes.py is not mine, and per section 7.7 FV9 appends the 8 new codes. The plan's 'RISK.LIQUIDATION_TOO_CLOSE (the existing P4 refusal)' does not exist; the existing P4 code is RISK.LIMIT_LIQUIDATION_BUFFER, so the kernel gives that. LIMIT_LEVERAGE and LIMIT_RISK_PER_TRADE reuse the RiskCode values.\n4) OKX on the POSITION_VALUE basis: I kept the plan's reading lambda x L_m/(L_m-1) and floored it at the exact long level (1+mmr)/(1-lambda). Without the floor, the entry-time reading falls below OKX's own 100% point above about L_m 20. UNVERIFIED takes the larger of both bases, as the plan says. okx_margin_ratio with UNVERIFIED returns the smaller of the two ratios.\n5) A pending SHORT entry's base borrow is counted as (q + Int(q)) x index. The plan writes only the quote term D_k + Int(D_k), but also says to count every resting or in-flight margin entry.\n6) Rounding: one rounding per published value (losses, debts and interest up to 1e-8; equity and headroom down; ML* up and margin ratios down to 1e-12; liquidation price to the tick toward the entry). Int(X) is rounded up once and that value enters the liquidation price, W and stress. The one exception is the lambda x q x P_liq,S term of the short stress, which uses the exact interest: that gives the larger price, the safe side.\n7) open_fee is a quote amount supplied by the venue row, because its basis is unverified. A missing margin stop is always refused (the kernels have no stopless W).\n8) MAX_INTEREST_HOURS = 744 is an engineering bound: H = 8760 took 0.73 s per call.\n9) Kernels beyond the plan's named list: spot_stop_eff, risk_budget_check, cash_free, inventory_ok, sell_ok, owned_quantity, spot_pool_equity, spot_side_refusal, borrow_rate, kraken_hourly_rate, margin_debt, margin_leverage, margin_leverage_ok, margin_stop_refusal, open_liability_value, pending_liability_value, debt_ok, entry_borrow, borrow_available, leverage_tier_ml, kraken_ml_long, kraken_ml_short, kraken_margin_level. All are formulas or refusals from 7.1 and 7.2.\n10) Mutation script and table are in the worktree at .cache/claude-85437152/mut/FV2/ (run.py, mutations.json), as the task's COMMANDS say, not in .cache/fv-impl/FV2/. I wrote no FV2 note file; this report replaces it.\n11) Generated cases use fixed itertools grids, not Hypothesis, because R11 rule 3 keeps exactly three property files.\n12) No architecture registration was needed: the existing risk_*.py glob already puts the new module under RSK-1..7 and VEN-4, and the test asserts that.",
+  "open_issues": "The whole gate (linux_gate.py gate --label FV2) was not run, as instructed; the plan queues it behind the R11 acceptance gate.\n\nA wider Windows run of architecture and scaffold tests showed failures in files this task does not own, all reproduced with today's tree:\n- test_venue_static: market_render_observe.py _REST_HOST (Windows ModuleNotFoundError at src/trader/store/writer_lock.py:68; it passes on Linux).\n- test_process_boundaries: 3 IMP-3 findings, the first being src/trader/admin/vault/windows.py:54, 'pywintypes (pywin32) not in the lock closure of trader'.\n- test_layout: the trader.store package docstring check, and the section-6 tree check. Two transient directories, tmpvaojui42 and tmpx1so5a9u, appeared at the worktree root from another process during that run and were gone shortly after.\n- test_hypothesis: the fixed-seed property runs for seeds 1 and 2.\n\nHand-offs to FV9:\n- Append the 8 new code strings to RiskCode and map CashMarginRefusal onto it: SPOT_SHORT_NEEDS_MARGIN, INVENTORY_NOT_OWNED, CASH_INSUFFICIENT, LIMIT_INVENTORY, MARGIN_NEEDS_STOP, BORROW_RATE_TOO_HIGH, LIMIT_LIABILITY, BORROW_UNAVAILABLE.\n- Bound margin.max_hold_hours to at most 744 in key validation; a larger value fails closed here as CALC_FAILURE.\n- Supply the VERIFY rows: the Binance tier rows (1.18/1.15/1.05 are used only as test goldens and are not shipped), the OKX tier mmr and fee basis (U-FV-34), the Kraken margin_stop row, the lambda per venue, and the open_fee basis.\n- Own the margin.cross_allowed flag check (RISK.CROSS_MARGIN_REFUSED). It is not in these kernels because they model isolated margin only.\n\nNothing was committed (engineers make no git writes).",
+  "mutations": [
+   {
+    "id": "M2-1",
+    "edit": "interest compounded H - 1 times",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    for _ in range(hours):",
+    "new": "    for _ in range(hours - 1):",
+    "tests": [
+     "test_interest_bound_golden",
+     "test_interest_bound_matches_the_oracle_on_generated_cases"
+    ],
+    "verified": "KILLED: 472 failed, 1676 passed"
+   },
+   {
+    "id": "M2-2",
+    "edit": "short liquidation uses q instead of q + Int(q)",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    return collateral_after_sale / (e.ml * (e.q + interest))",
+    "new": "    return collateral_after_sale / (e.ml * e.q)",
+    "tests": [
+     "test_short_liquidation_golden"
+    ],
+    "verified": "KILLED: 194 failed, 1954 passed"
+   },
+   {
+    "id": "M2-3",
+    "edit": "S_eff ignores the floor",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    return _exact(min(requested, entry * (1 - gap)))",
+    "new": "    return _exact(requested)",
+    "tests": [
+     "test_spot_stop_floor_golden"
+    ],
+    "verified": "KILLED: 56 failed, 2092 passed"
+   },
+   {
+    "id": "M2-4",
+    "edit": "sell_capacity ignores q_lock",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "min(owned, owned - lock + rep)",
+    "new": "min(owned, owned + rep)",
+    "tests": [
+     "test_sell_capacity_subtracts_the_locked_quantity",
+     "test_sell_capacity_is_never_above_the_bot_lots"
+    ],
+    "verified": "KILLED: 19 failed, 2129 passed"
+   },
+   {
+    "id": "M2-5",
+    "edit": "W_short values the base interest at P instead of S",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "base_interest * e.s + e.fee_open",
+    "new": "base_interest * e.p + e.fee_open",
+    "tests": [
+     "test_short_trade_risk_golden"
+    ],
+    "verified": "KILLED: 194 failed, 1954 passed"
+   },
+   {
+    "id": "M2-6",
+    "edit": "OKX ML* = 1.00 (liquidation at zero equity)",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    return _grid(level, RATIO_QUANTUM, up=True)",
+    "new": "    return Decimal(1)",
+    "tests": [
+     "test_okx_ml_golden",
+     "test_okx_ml_is_above_one_and_never_after_okx_liquidates"
+    ],
+    "verified": "KILLED: 361 failed, 1787 passed"
+   },
+   {
+    "id": "M2-7",
+    "edit": "debt_headroom ignores pending entries",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    used = open_sum + pending_sum",
+    "new": "    used = open_sum",
+    "tests": [
+     "test_debt_headroom_counts_pending_borrows"
+    ],
+    "verified": "KILLED: 1 failed, 2147 passed"
+   },
+   {
+    "id": "X-1",
+    "edit": "long buffer law with B instead of B + 1",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "<= p - (b + 1) * (p - s)",
+    "new": "<= p - b * (p - s)",
+    "tests": [
+     "test_buffer_law_long_boundary",
+     "test_buffer_law_matches_its_inequality"
+    ],
+    "verified": "KILLED: 8 failed"
+   },
+   {
+    "id": "X-2",
+    "edit": "short buffer law with B instead of B + 1",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": ">= p + (b + 1) * (s - p)",
+    "new": ">= p + b * (s - p)",
+    "tests": [
+     "test_buffer_law_short_boundary",
+     "test_buffer_law_matches_its_inequality"
+    ],
+    "verified": "KILLED: 8 failed"
+   },
+   {
+    "id": "X-3",
+    "edit": "cash_free ignores the unified futures margin",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "        - Fraction(pool.futures_margin_in_use)\\n",
+    "new": "",
+    "tests": [
+     "test_cash_free_subtracts_resting_buys_and_unified_futures_margin"
+    ],
+    "verified": "KILLED: 2 failed"
+   },
+   {
+    "id": "X-4",
+    "edit": "long liquidation on q instead of q_net",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    price = e.ml * (debt + interest) / e.q_net",
+    "new": "    price = e.ml * (debt + interest) / e.q",
+    "tests": [
+     "test_long_liquidation_uses_the_quantity_net_of_the_base_fee",
+     "test_margin_kernels_match_the_oracle_on_generated_cases"
+    ],
+    "verified": "KILLED: 129 failed"
+   },
+   {
+    "id": "X-5",
+    "edit": "inventory headroom ignores the held lots",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    return _down(max(_ZERO, cap - held))",
+    "new": "    return _down(max(_ZERO, cap))",
+    "tests": [
+     "test_inventory_headroom_golden_and_boundary"
+    ],
+    "verified": "KILLED: 1 failed"
+   },
+   {
+    "id": "X-6",
+    "edit": "OKX position-value reading without its exact floor",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    on_position = max(1 + mmr + lam * lm / (lm - 1), (1 + mmr) / (1 - lam))",
+    "new": "    on_position = 1 + mmr + lam * lm / (lm - 1)",
+    "tests": [
+     "test_okx_ml_golden",
+     "test_okx_ml_is_above_one_and_never_after_okx_liquidates"
+    ],
+    "verified": "KILLED: 15 failed"
+   },
+   {
+    "id": "X-7",
+    "edit": "interest bound rounded down inside the formulas",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    return Fraction(_up(_interest_exact(amount, rate, hours)))",
+    "new": "    return Fraction(_down(_interest_exact(amount, rate, hours)))",
+    "tests": [
+     "test_short_liquidation_golden",
+     "test_margin_kernels_match_the_oracle_on_generated_cases"
+    ],
+    "verified": "KILLED: 200 failed"
+   },
+   {
+    "id": "X-8",
+    "edit": "long stress bound without the liquidation fee on the debt",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    bounded = min(e.q * e.p * move, e.c + lam * debt)",
+    "new": "    bounded = min(e.q * e.p * move, e.c)",
+    "tests": [
+     "test_margin_kernels_match_the_oracle_on_generated_cases"
+    ],
+    "verified": "KILLED: 192 failed"
+   },
+   {
+    "id": "X-9",
+    "edit": "short stress base interest without the up move",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "base_interest * e.p * (1 + move)",
+    "new": "base_interest * e.p",
+    "tests": [
+     "test_short_stress_golden"
+    ],
+    "verified": "KILLED: 193 failed"
+   },
+   {
+    "id": "X-10",
+    "edit": "a check refuses at equality",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "refusal=refusal if need > room else None)",
+    "new": "refusal=refusal if need >= room else None)",
+    "tests": [
+     "test_cash_ok_boundary",
+     "test_debt_ok_boundary"
+    ],
+    "verified": "KILLED: 6 failed"
+   },
+   {
+    "id": "X-11",
+    "edit": "APR refused at equality",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    refused = annual > _not_negative(max_apr, \"the APR limit\")",
+    "new": "    refused = annual >= _not_negative(max_apr, \"the APR limit\")",
+    "tests": [
+     "test_borrow_rate_golden_and_apr_boundary"
+    ],
+    "verified": "KILLED: 1 failed"
+   },
+   {
+    "id": "X-12",
+    "edit": "pending base borrow not valued at its index",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    price = _ONE if borrow.index_price is None else Fraction(borrow.index_price)",
+    "new": "    price = _ONE",
+    "tests": [
+     "test_debt_headroom_counts_pending_borrows"
+    ],
+    "verified": "KILLED: 2 failed"
+   },
+   {
+    "id": "X-13",
+    "edit": "open base debt not valued at its index",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "        value += base * Fraction(liability.index_price)",
+    "new": "        value += base",
+    "tests": [
+     "test_debt_headroom_counts_pending_borrows"
+    ],
+    "verified": "KILLED: 1 failed"
+   },
+   {
+    "id": "X-14",
+    "edit": "W_long without the interest",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    return _up(loss + _interest_up(_long_debt(e), e.r, e.h) + e.fee_open)",
+    "new": "    return _up(loss + e.fee_open)",
+    "tests": [
+     "test_margin_long_golden_at_3x"
+    ],
+    "verified": "KILLED: 195 failed"
+   },
+   {
+    "id": "X-15",
+    "edit": "W_long without the opening fee",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "    return _up(loss + _interest_up(_long_debt(e), e.r, e.h) + e.fee_open)",
+    "new": "    return _up(loss + _interest_up(_long_debt(e), e.r, e.h))",
+    "tests": [
+     "test_the_opening_fee_is_part_of_the_trade_risk"
+    ],
+    "verified": "KILLED: 1 failed"
+   },
+   {
+    "id": "X-16",
+    "edit": "Binance tier row of L_m rounded down",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "        if lm <= row.max_leverage:",
+    "new": "        if lm < row.max_leverage:",
+    "tests": [
+     "test_binance_level_is_the_row_of_the_leverage_rounded_up"
+    ],
+    "verified": "KILLED: 3 failed"
+   }
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_risk_cash.py::test_spot_trade_risk_golden_binance_btc_at_37_usd",
+   "tests/unit/risk/test_risk_cash.py::test_spot_stress_golden_about_20_usd_under_the_6_usd_cap",
+   "tests/unit/risk/test_risk_cash.py::test_spot_stress_kraken_round_trip_fee_is_1_6_percent",
+   "tests/unit/risk/test_risk_cash.py::test_spot_stop_floor_golden",
+   "tests/unit/risk/test_risk_cash.py::test_spot_side_rules",
+   "tests/unit/risk/test_risk_cash.py::test_spot_kernels_match_the_oracle_on_generated_cases (324 cases)",
+   "tests/unit/risk/test_risk_cash.py::test_cash_free_subtracts_resting_buys_and_unified_futures_margin",
+   "tests/unit/risk/test_risk_cash.py::test_cash_ok_boundary",
+   "tests/unit/risk/test_risk_cash.py::test_inventory_headroom_golden_and_boundary",
+   "tests/unit/risk/test_risk_cash.py::test_inventory_needs_a_price_for_every_lot_but_equity_counts_it_zero",
+   "tests/unit/risk/test_risk_cash.py::test_owned_quantity_takes_the_base_fee_off",
+   "tests/unit/risk/test_risk_cash.py::test_sell_capacity_subtracts_the_locked_quantity",
+   "tests/unit/risk/test_risk_cash.py::test_sell_capacity_is_never_above_the_bot_lots (generated)",
+   "tests/unit/risk/test_risk_cash.py::test_borrow_rate_golden_and_apr_boundary",
+   "tests/unit/risk/test_risk_cash.py::test_kraken_hourly_rate_is_the_rollover_over_four_hours",
+   "tests/unit/risk/test_risk_cash.py::test_interest_bound_golden",
+   "tests/unit/risk/test_risk_cash.py::test_interest_bound_matches_the_oracle_on_generated_cases (84 cases)",
+   "tests/unit/risk/test_risk_cash.py::test_interest_grows_with_the_horizon_and_the_rate",
+   "tests/unit/risk/test_risk_cash.py::test_interest_hours_are_a_bounded_integer",
+   "tests/unit/risk/test_risk_cash.py::test_margin_long_golden_at_3x",
+   "tests/unit/risk/test_risk_cash.py::test_short_liquidation_golden",
+   "tests/unit/risk/test_risk_cash.py::test_short_trade_risk_golden",
+   "tests/unit/risk/test_risk_cash.py::test_short_stress_golden",
+   "tests/unit/risk/test_risk_cash.py::test_the_opening_fee_is_part_of_the_trade_risk",
+   "tests/unit/risk/test_risk_cash.py::test_margin_stop_is_mandatory",
+   "tests/unit/risk/test_risk_cash.py::test_margin_kernels_match_the_oracle_on_generated_cases (960 cases)",
+   "tests/unit/risk/test_risk_cash.py::test_long_liquidation_uses_the_quantity_net_of_the_base_fee",
+   "tests/unit/risk/test_risk_cash.py::test_a_long_without_debt_is_never_liquidated",
+   "tests/unit/risk/test_risk_cash.py::test_more_interest_moves_the_liquidation_toward_the_entry",
+   "tests/unit/risk/test_risk_cash.py::test_a_longer_horizon_raises_the_trade_risk",
+   "tests/unit/risk/test_risk_cash.py::test_buffer_law_long_boundary",
+   "tests/unit/risk/test_risk_cash.py::test_buffer_law_short_boundary",
+   "tests/unit/risk/test_risk_cash.py::test_buffer_law_refuses_malformed_input",
+   "tests/unit/risk/test_risk_cash.py::test_buffer_law_matches_its_inequality (generated)",
+   "tests/unit/risk/test_risk_cash.py::test_leverage_boundary",
+   "tests/unit/risk/test_risk_cash.py::test_debt_headroom_counts_pending_borrows",
+   "tests/unit/risk/test_risk_cash.py::test_debt_ok_boundary",
+   "tests/unit/risk/test_risk_cash.py::test_entry_borrow_is_the_maximum_borrow_until_read",
+   "tests/unit/risk/test_risk_cash.py::test_borrowable_read_covers_the_whole_borrow",
+   "tests/unit/risk/test_risk_cash.py::test_binance_level_is_the_row_of_the_leverage_rounded_up",
+   "tests/unit/risk/test_risk_cash.py::test_binance_level_refuses_a_leverage_beyond_the_table_and_a_bad_table",
+   "tests/unit/risk/test_risk_cash.py::test_okx_ml_golden",
+   "tests/unit/risk/test_risk_cash.py::test_okx_ml_agrees_with_okx_ratio_at_the_liquidation_boundary",
+   "tests/unit/risk/test_risk_cash.py::test_okx_ml_is_above_one_and_never_after_okx_liquidates (360 cases)",
+   "tests/unit/risk/test_risk_cash.py::test_okx_ratio_matches_the_oracle (generated)",
+   "tests/unit/risk/test_risk_cash.py::test_okx_inputs_fail_closed",
+   "tests/unit/risk/test_risk_cash.py::test_kraken_levels_golden_and_agreement",
+   "tests/unit/risk/test_risk_cash.py::test_a_value_that_is_not_a_finite_decimal_is_refused",
+   "tests/unit/risk/test_risk_cash.py::test_a_malformed_margin_entry_is_refused",
+   "tests/unit/risk/test_risk_cash.py::test_malformed_records_and_calls_are_refused",
+   "tests/unit/risk/test_risk_cash.py::test_refusal_values_are_the_risk_codes",
+   "tests/unit/risk/test_risk_cash.py::test_the_module_raises_powers_by_multiplication_and_passes_the_risk_rules"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "The math is correct. I recomputed every formula of FV plan sections 7.1 and 7.2 with my own Fraction oracle, written separately from the module and from the test file's oracle. It covers S_eff, W_spot, W_stress, Cash_free and cash_ok, inventory headroom and its cap, spot pool equity, sell capacity, the borrow rate and APR rule, Int(X), D, L_m and its check, P_liq,L, P_liq,S, both buffer laws, W_long, W_short, both stress formulas, margin_debt, the debt cap with pending QUOTE and BASE borrows, ML*_OKX on all three fee bases (checked against OKX's own ratio definition for long and short), and kraken_ml_long and kraken_ml_short. It ran 7,500 random cases (seeds 1, 2, 3) against the worktree module and found 0 mismatches. Imports were confirmed from the worktree src. The checks included safe-side assertions: the tick-rounded liquidation price is never safer than the exact one; cash_ok and inventory_ok never pass when the exact inequality fails; at our ML* OKX has not yet liquidated. I also checked the plan's worked numbers by hand: W = 0.02688 x notional, so 37 USD; stress 0.302 x notional, so about 20 USD; D = 13.35; Int = 0.03850265; P_liq,L = 63193.74; W_long = 1.11550265; stress = 6.07850265; W_short = 1.14432; short stress = 6.11592. All match the goldens. The engineer's deviations are mathematically sound and never less safe than the plan: the OKX position-value floor (1+mmr)/(1-lambda) is the exact OKX level, and the plan's entry-time reading drops below it above about L_m 20.6 at mmr 0.05 and lambda 0.001. The pending short borrow counted as (q+Int(q)) x index, the Binance tier choice with L_m rounded down, and the rounding directions all pass. The test file is green (2148 passed). I re-ran 17 extra mutations on scratch copies under .cache/claude-85437152/mut/rv-FV2/ (the tree was never edited): R1-R4, R8, D6, D7, D9, K1 and O1 were killed. Seven rounding-direction mutations survived (finding 1). The other two findings are minor fail-closed or robustness issues. There is no blocker and no major defect.",
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_risk_cash.py",
+     "problem": "No test pins the plan's section 7 rounding rule (losses, debts and reserves UP; equity and headroom DOWN) for several kernels. Every golden of cash_free, inventory_headroom, debt_headroom, spot_pool_equity, the room of risk_budget_check, margin_debt (long) and kraken_ml_long already lies exactly on the 1E-8 or 1E-12 grid. Only the spot cash need and the margin kernels have generated oracle cases; cash_free, inventory, debt headroom and pool equity have none. Flipping the rounding direction in any of these leaves the whole file green.",
+     "evidence": "Mutation runner at C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-FV2/run.py with mutations.json, each run on a fresh copy of src with the import from the copy checked. All of these SURVIVED with 2148 passed: D1 cash_free `_down(max(_ZERO, free))` changed to `_up`; D2 inventory_headroom `_down(max(_ZERO, cap - held))` changed to `_up`; D3 debt_headroom `_down(max(_ZERO, cap - used))` changed to `_up`; D4 spot_pool_equity `_down(...)` changed to `_up`; D5 risk_budget_check room `_down(...)` changed to `_up`; D8 kraken_ml_long `up=True` changed to `up=False`; D10 margin_debt long `_up(...)` changed to `_down`. Every one moves the result to the unsafe side by at most one quantum.",
+     "fix": "Add goldens whose exact value lies off the grid and assert the rounded result. Examples: a lot of qty 0.000000013 at price 0.7, which is 9.1E-9, so equity and headroom round down by it and the need rounds up; bot_stable minus resting buys with an off-grid share x equity; a long whose D has more than 8 decimals; a Kraken liability that gives a repeating ML*. Or run the cash_free, inventory_headroom, debt_headroom and spot_pool_equity oracles on generated grids that include off-grid inputs."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/risk_cash.py",
+     "problem": "okx_ml_equivalent refuses leverage <= 1 on every basis, including LIABILITY, where L_m is not used at all. Its premise 'a margin position borrows: its leverage is above 1' is false under the plan's own D = q x P x (1 + f) - C_u: an entry with q x P <= C_u < q x P x (1 + f) borrows the fee while L_m <= 1. Also, margin_leverage rounds DOWN, so any L_m in (1, 1 + 1E-12) arrives as exactly 1 and is refused. The behaviour fails closed (CALC_FAILURE), so the only effect is an over-refusal and a wrong statement.",
+     "evidence": "Probe: MarginEntry(LONG, q=1, P=100, S=90, C_u=100.05, f=0.001) gives margin_debt 0.05000000 and margin_leverage 0.999500249875. okx_ml_equivalent(mmr 0.05, fee 0.001, LIABILITY, leverage=1) raises ValueError('a margin position borrows: its leverage is above 1'), even though the LIABILITY level 1 + mmr + lambda = 1.051 does not depend on L_m.",
+     "fix": "Check leverage > 1 only on the POSITION_VALUE and UNVERIFIED paths, where lambda x L_m / (L_m - 1) needs it. Correct the message, for example 'the position-value reading needs L_m above 1'. Optionally let FV9 refuse a fee-only borrow by name instead of through CALC_FAILURE."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/risk_cash.py",
+     "problem": "The exact (1 + r)^H loop costs time in proportion to H times the digit count of r. MAX_INTEREST_HOURS = 744 was set for time, but nothing bounds the digit count of r: _rate accepts any finite Decimal in [0, 1). One decision calls Int several times: in the liquidation price, W, stress (twice for a short), and once per pending borrow. A long-digit rate from a venue read therefore multiplies decision latency.",
+     "evidence": "Probe: interest_bound(amount=13.35, hourly_rate=<a 2000-digit Decimal>) takes 0.28 s at hours=72 and 31.95 s at hours=744 (MAX_INTEREST_HOURS).",
+     "fix": "Refuse a rate whose significant digits or exponent exceed a stated engineering bound (for example 30 digits) in the interest path. Or record a hand-off that FV9 and FV12 quantize the venue rates before they reach MarginTerms or PendingBorrow."
+    }
+   ]
+  },
+  {
+   "verdict": "The formulas are correct. The tests need additions: 1 major and 3 minor findings, no blocker. All findings are test or contract gaps. No formula in src/trader_domain/risk_cash.py was found wrong.\n\nIndependent recomputation: every golden matches plan 7.1 and 7.2 by hand.\n- Spot: W_spot 0.99456 (and 1.02144 at 38 USD); spot stress 5.99772 and 6.00074.\n- Margin long: D 13.35; Int(D) at 72 h 0.03850265; P_liq,L 63193.74 (63256.99 with the base fee); W_long 1.11550265; long stress 6.07850265.\n- Margin short: K 26.65; Int(q) 0.00000073; P_liq,S 90075.96; W_short 1.14432; short stress 6.11592.\n- Buffer law boundaries: S = 75798.435 (long) and 82518.99 (short).\n- Debt headroom 45.11309735, and 78.56 without the pending borrows.\n- ML*: OKX 1.051 / 1.0515 / 1.3125; Kraken 1.2 and 1.111111111112.\n- The OKX position-value floor (1+mmr)/(1-lambda) is the exact level at which OKX's own ratio reaches 1, so taking the max with the plan's reading never makes the result less safe.\n\nMutation runs. All runs were on a scratch copy at C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-FV2/strength/ (run.py and run_engineer.py). Each run checked that the module was imported from the copy. The shared tree was never edited.\n- I re-ran the engineer's 23 mutations myself (M2-1..M2-7 and X-1..X-16). All 23 were killed, which confirms the report.\n- I wrote 48 more mutants (R1-R48): 16 were killed, 1 is equivalent (R46), and 31 survived.\n\nThe plan's formula mutations are well defended by the oracle grids. What is weak: the rounding direction of most published values, the input guards that stand on the unsafe side, and the edges of the input ranges.\n\nProcess note for the orchestrator: a second agent shares the rv-FV2 scratch path. During my first run it overwrote rv-FV2/run.py and rv-FV2/src, and one probe failed with a ModuleNotFoundError. I re-ran everything under rv-FV2/strength/. Also, the shared session scratchpad holds an inspect.py that shadows the standard library when a script is run from that folder.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_risk_cash.py",
+     "problem": "The rounding rule required by plan section 7 and the FV2 Behaviour line (losses, reserves and ML* round up; equity, headroom and ratios round down) is not pinned for most public outputs. These functions have only on-grid goldens and no generated-case Fraction oracle, so rounding up and rounding down give the same value: cash_free, inventory_headroom, inventory_ok, spot_pool_equity, risk_budget_check, debt_headroom, debt_ok, margin_debt, MarginLiquidation.debt, kraken_ml_long, kraken_margin_level. The plan's FV2 test line asks for 'each formula against a Fraction oracle on generated cases'. Fifteen mutants that flip rounding to the unsafe side survive.",
+     "evidence": "All 15 mutants survived with 2148 passed (rounding flipped in each):\n- R1: kraken_ml_long rounds down.\n- R2: kraken_margin_level rounds up.\n- R4: debt_headroom rounds up.\n- R5: inventory_headroom rounds up.\n- R6: cash_free rounds up.\n- R7: spot_pool_equity rounds up.\n- R8: risk_budget_check room rounds up.\n- R9: risk_budget_check need rounds down.\n- R10: inventory_ok need rounds down.\n- R11: debt_ok room rounds up.\n- R12: inventory_ok room rounds up.\n- R13: margin_debt (long) rounds down; this is what entry_borrow puts into the debt cap.\n- R14: MarginLiquidation.debt rounds down.\n- R25: W_long uses the unrounded Int(D).\n- R26: long stress uses the unrounded Int(D).\n\nOff-grid cases where the mutants give different answers (values from the current code):\n- kraken_ml_long(margin_stop=0.4, used_margin=1000, liability=3000) = 1.133333333334; R1 gives 1.133333333333.\n- debt_headroom(share 0.25, equity 200.00000001) = 50.00000000; R4 gives 50.00000001.\n- inventory_ok(q 0.00012345, P 80000.01, headroom 9.876): need 9.87600124; R10 gives 9.87600123.",
+     "fix": "Add generated-case oracle tests with off-grid inputs (inputs with more than 8 decimals, or shares times equities that leave extra digits). Use the file's own integer-floor-division up() and down() helpers, for each of: cash_free, inventory_headroom, inventory_ok (need and room), spot_pool_equity, risk_budget_check (need and room), debt_headroom, debt_ok, margin_debt, MarginLiquidation.debt, kraken_ml_long, kraken_ml_short and kraken_margin_level. Also add one margin grid row whose loss term is off the 1e-8 grid (for example q 0.00012345 with a stop of 76000.5), so that 'Int rounded up once before it enters W and the stress' is pinned (kills R25 and R26). After the change, re-run R1-R14, R25 and R26 from strength/run.py; all should be killed."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_risk_cash.py",
+     "problem": "Several input guards that stop an unsafe result are never exercised, so deleting or loosening them goes unnoticed. The worst cases are in the debt cap and the inventory cap: a PendingBorrow with hours 0 would carry no interest reserve; an OpenLiability with index price 0 would value a base debt at 0; a LotMark with a negative quantity would enlarge the inventory headroom; a negative liquidation fee rate in the short stress would lower the stress; a negative buffer B would weaken the buffer law.",
+     "evidence": "All 10 mutants survived with 2148 passed:\n- R27: PendingBorrow hours minimum set to 0.\n- R30: OpenLiability index price may be 0.\n- R29: LotMark accepts a negative quantity.\n- R33: margin_stress_short liquidation fee rate not range-checked.\n- R42: margin_stress_short accepts a negative up move.\n- R41: margin_buffer_ok accepts a negative buffer.\n- R21: margin_stress_long accepts a down move above 1.\n- R43: okx_margin_ratio accepts a zero liability; that would raise ZeroDivisionError instead of ValueError.\n- R28: sell_capacity accepts a negative lot.\n- R34: LimitCheck no longer checks the refusal's type.",
+     "fix": "Add each case to test_malformed_records_and_calls_are_refused: PendingBorrow(hours=0); OpenLiability(index_price=D('0') with a base debt); LotMark(quantity=D('-1')); margin_stress_short with liquidation_fee_rate D('-0.01') and D('1'), and with stress_up D('-0.1'); margin_buffer_ok with buffer D('-1'); margin_stress_long with stress_down D('1.1'); okx_margin_ratio with liability D('0'); sell_capacity with lots (D('-1'),); LimitCheck with refusal='RISK.X' (a str)."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_risk_cash.py",
+     "problem": "The edges of several input ranges are untested, so an off-by-one at a boundary goes unnoticed. The check stressed >= 1 in borrow_rate is never reached by any test (the ValueError comes from MarginTerms only later). The edges not tested are: rho = 1 (allowed); fee == fill in owned_quantity (allowed, owned 0); two rows with the same max_leverage in leverage_tier_ml (should be refused, because the table would be ambiguous); mmr_tier = 1 (should be refused); margin_stop = 1 (allowed).",
+     "evidence": "All 6 mutants survived with 2148 passed:\n- R15: borrow_rate's stressed-rate check deleted.\n- R16: rho = 1 refused (stress <= 1).\n- R17: owned_quantity refuses fee == fill.\n- R18: leverage_tier_ml accepts equal tiers (lower > upper).\n- R19: _okx_terms accepts mmr_tier = 1.\n- R20: _kraken_stop refuses margin_stop = 1.",
+     "fix": "Add accept/refuse pairs at each edge:\n- borrow_rate(rate_stress=D('1')) is accepted.\n- borrow_rate with raw rate 0.6 and rate_stress 2 raises.\n- owned_quantity(filled=D('0.01'), base_fee=D('0.01')) == D('0').\n- leverage_tier_ml with rows (3, 1.18) and (3, 1.15) raises.\n- okx_ml_equivalent(mmr_tier=D('1')) raises.\n- kraken_ml_long(margin_stop=D('1'), ...) is accepted."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/risk_cash.py",
+     "problem": "The module docstring says every bad input raises ValueError, which the caller turns into RISK.CALC_FAILURE. In fact an input with more than 400 significant digits makes the _EXACT context raise decimal.Inexact, which is an ArithmeticError and not a ValueError. risk_evaluate already catches ArithmeticError, so the core is safe. A guard twin (FV11) that follows this docstring and catches only ValueError would let the exception escape.",
+     "evidence": "Probe run with PYTHONPATH pointing at the worktree's src: sell_capacity(lots=[D('1'), D('1E-450')], locked=D('0')) raises decimal.Inexact (MRO: DecimalException, ArithmeticError).",
+     "fix": "Either catch decimal.DecimalException in _exact and _grid and re-raise it as ValueError, or state ArithmeticError in the docstring. In both cases add a test with an input of more than 400 digits."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_cash.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_risk_cash.py"
+  ],
+  "windows_result": "tests/unit/risk/test_risk_cash.py: 2780 passed in 4.34s. Before the fixes it was 2148 passed. Architecture tests run as context: test_import_contracts, test_risk_static, test_venue_static and test_process_boundaries gave 447 passed and 2 failed. Both failures come from the Windows environment and are not in my files: IMP-3 pywintypes/pywin32 in src/trader/admin/vault/windows.py, and fcntl missing in src/trader/admin/ctl/market_render_observe.py.",
+  "linux_result": "linux_gate.py pytest --leg B on tests/unit/risk/test_risk_cash.py: GREEN, 2780 passed (snapshot 1007 files, Python 3.14.8). Leg B on the four architecture files: 448 passed and 1 failed. The failure is test_process_boundaries::test_every_import_respects_the_process_boundaries (src/trader/admin/vault/windows.py, pywin32 IMP-3). Its fingerprint 035b2369... is already in scripts/linux_ledger.json, so it is a known failure, not mine. The full gate was not run because the task forbids it.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: 2 files already formatted. mypy --strict on both files: Success, no issues. Both files are LF and ASCII.",
+  "findings_resolution": "All 7 findings are real: each was confirmed by probe or by mutant before fixing, and each is fixed with tests.\n\nMutation results, all run on scratch copies under .cache/claude-85437152/mut/FV2:\n- Engineer table (mut/FV2/mutations.json, 35 mutants: the 23 from round 1, X-6 re-anchored, 11 review-round mutants F2a-F3e/F7a-b, and D7r2): all 35 killed with their named tests red.\n- Reviewer table (rv-FV2/mutations.json, run through mut/FV2/run_review.py): 16 of 17 killed. D7's anchor moved with the new OKX code; the same mutation re-anchored as D7r2 is killed, and so is strength R3.\n- Reviewer strength list (rv-FV2/strength/run.py M, 48 mutants): 47 killed. R46 survives because it is an equivalent mutant: the short liquidation's interest field is already a 1E-8 grid value (`_interest_up`), so `_exact` and `_down` return the same number.\n\nFinding by finding:\n- F4 (major) and F1 (minor), rounding direction not pinned: added off-grid goldens using the reviewer's numbers:\n  - kraken_ml_long(0.4, 1000, 3000) = 1.133333333334\n  - debt_headroom(0.25 x 200.00000001) = 50.00000000\n  - inventory_ok need 9.87600124\n  - a 9.1E-9 lot: equity 0, headroom 0.99999999, need 0.00000001\n  \n  Also added generated off-grid oracle grids (integer floor-division up/down) for:\n  - cash_free and cash_ok\n  - inventory_headroom and spot_pool_equity\n  - inventory_ok (need and room)\n  - risk_budget_check (need and room)\n  - open, pending and debt_headroom\n  - debt_ok (need and room)\n  - a 384-row margin grid with off-grid q, P, S and C_u. It pins margin_debt, entry_borrow, MarginLiquidation.debt, interest and price, W and stress, so Int is rounded up once before W and the stress.\n  - kraken_ml_long, kraken_ml_short and kraken_margin_level\n\n  R1-R14, R25, R26 and D1-D5, D8, D10 are all killed now.\n- F2, okx_ml_equivalent: leverage > 1 is now checked only on POSITION_VALUE and UNVERIFIED, with the message \"the position-value reading needs a leverage L_m above 1\". LIABILITY accepts any leverage above 0, and leverage 0 is refused on every basis. Test test_okx_liability_reading_takes_a_leverage_at_or_below_one uses the reviewer's fee-only long (debt 0.05, L_m 0.999500249875 gives 1.051). test_okx_inputs_fail_closed now expects POSITION_VALUE at L_m = 1 to raise.\n- F3, rate digits and Int time: `_decimal` now refuses any input outside the project-wide Decimal range, as exchange_models.to_decimal, risk_inputs._in_range and risk_intent._bounded already do: more than DECIMAL_MAX_DIGITS = 40 digits, or abs(adjusted) above DECIMAL_MAX_EXPONENT = 30, with zero accepted in any spelling. A rate therefore has at most 70 decimals. Measured:\n  - the reviewer's 2000-digit rate now raises ValueError in 0.0001 s (the reviewer measured 31.95 s at H = 744)\n  - the worst rate inside the range takes 0.057 s at H = 744\n\n  The MAX_INTEREST_HOURS docstring is updated. Test: test_inputs_outside_the_decimal_range_are_refused, accept and refuse at each edge, in interest_bound, MarginTerms and PendingBorrow.\n- F5, guards: 12 cases added to test_malformed_records_and_calls_are_refused:\n  - PendingBorrow with hours 0\n  - OpenLiability with index 0\n  - LotMark with qty -1, and sell_capacity with lot -1\n  - short stress with lambda -0.01 and with lambda 1, and with s_up -0.1\n  - long stress with s_dn 1.1\n  - buffer -1\n  - okx_margin_ratio with liability 0 (LIABILITY and POSITION_VALUE)\n  - LimitCheck with a str refusal\n\n  R21, R27-R30, R33, R34 and R41-R43 are killed.\n- F6, edges: new test test_range_edges_of_the_rates_the_fees_the_tiers_and_the_stops:\n  - rho = 1 accepted\n  - stressed rate 0.9999998 accepted; raw 0.5 and raw 0.6 at rho 2 refused\n  - fee == fill gives 0\n  - equal tiers refused\n  - mmr 0.999999 accepted, mmr 1 refused\n  - margin_stop 1 accepted\n\n  R15-R20 are killed.\n- F7, Inexact escaping: `_exact` and `_grid` now re-raise decimal.DecimalException as ValueError, and the module docstring says so. Inputs over 400 digits are refused by the range: sell_capacity with 1E-450 and spot_pool_equity with 450 digits both raise ValueError. test_a_result_beyond_the_exact_context_is_a_value_error pins the catch through the private helpers; SLF001 is allowed in tests.",
+  "mutations": [
+   {
+    "id": "F2a",
+    "edit": "OKX leverage check on every basis (LIABILITY over-refused)",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "lm = _positive(leverage, ...)\\n    on_liability = ...",
+    "new": "same plus `if lm <= 1: raise ValueError`",
+    "tests": [
+     "test_okx_liability_reading_takes_a_leverage_at_or_below_one"
+    ],
+    "verified": "KILLED 1 failed, 2779 passed"
+   },
+   {
+    "id": "F2b",
+    "edit": "position-value reading without its L_m > 1 check",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "if lm <= 1: raise ValueError(\"the position-value reading needs a leverage L_m above 1\")",
+    "new": "(deleted)",
+    "tests": [
+     "test_okx_liability_reading_takes_a_leverage_at_or_below_one",
+     "test_okx_inputs_fail_closed"
+    ],
+    "verified": "KILLED 2 failed"
+   },
+   {
+    "id": "F2c",
+    "edit": "position-value check at L_m < 1",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "if lm <= 1:",
+    "new": "if lm < 1:",
+    "tests": [
+     "test_okx_liability_reading_takes_a_leverage_at_or_below_one",
+     "test_okx_inputs_fail_closed"
+    ],
+    "verified": "KILLED 2 failed"
+   },
+   {
+    "id": "F2d",
+    "edit": "OKX leverage may be zero",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "lm = _positive(leverage",
+    "new": "lm = _decimal(leverage",
+    "tests": [
+     "test_okx_liability_reading_takes_a_leverage_at_or_below_one"
+    ],
+    "verified": "KILLED 1 failed"
+   },
+   {
+    "id": "F3a",
+    "edit": "Decimal range check removed",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "if len(digits) > DECIMAL_MAX_DIGITS or exponent > DECIMAL_MAX_EXPONENT: raise",
+    "new": "(deleted)",
+    "tests": [
+     "test_inputs_outside_the_decimal_range_are_refused"
+    ],
+    "verified": "KILLED 1 failed"
+   },
+   {
+    "id": "F3b",
+    "edit": "range allows 41 digits",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "> DECIMAL_MAX_DIGITS",
+    "new": "> DECIMAL_MAX_DIGITS + 1",
+    "tests": [
+     "test_inputs_outside_the_decimal_range_are_refused"
+    ],
+    "verified": "KILLED 1 failed"
+   },
+   {
+    "id": "F3c",
+    "edit": "range allows exponent 31",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "exponent > DECIMAL_MAX_EXPONENT",
+    "new": "exponent > DECIMAL_MAX_EXPONENT + 1",
+    "tests": [
+     "test_inputs_outside_the_decimal_range_are_refused"
+    ],
+    "verified": "KILLED 1 failed"
+   },
+   {
+    "id": "F3d",
+    "edit": "range refuses 40 digits",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "> DECIMAL_MAX_DIGITS",
+    "new": ">= DECIMAL_MAX_DIGITS",
+    "tests": [
+     "test_inputs_outside_the_decimal_range_are_refused"
+    ],
+    "verified": "KILLED 1 failed"
+   },
+   {
+    "id": "F3e",
+    "edit": "zero with a far exponent refused",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "exponent = abs(value.adjusted()) if value else 0",
+    "new": "exponent = abs(value.adjusted())",
+    "tests": [
+     "test_inputs_outside_the_decimal_range_are_refused"
+    ],
+    "verified": "KILLED 1 failed"
+   },
+   {
+    "id": "F7a",
+    "edit": "_exact lets decimal.Inexact escape",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "try/except DecimalException -> ValueError in _exact",
+    "new": "bare _EXACT.divide",
+    "tests": [
+     "test_a_result_beyond_the_exact_context_is_a_value_error"
+    ],
+    "verified": "KILLED 1 failed"
+   },
+   {
+    "id": "F7b",
+    "edit": "_grid lets decimal.Inexact escape",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "try/except DecimalException -> ValueError in _grid",
+    "new": "bare _EXACT.multiply",
+    "tests": [
+     "test_a_result_beyond_the_exact_context_is_a_value_error"
+    ],
+    "verified": "KILLED 1 failed"
+   },
+   {
+    "id": "D7r2",
+    "edit": "okx_ml_equivalent rounded DOWN (reviewer D7 re-anchored)",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "return _grid(level, RATIO_QUANTUM, up=True)",
+    "new": "return _grid(level, RATIO_QUANTUM, up=False)",
+    "tests": [
+     "test_okx_ml_is_above_one_and_never_after_okx_liquidates"
+    ],
+    "verified": "KILLED 14 failed"
+   },
+   {
+    "id": "X-6",
+    "edit": "OKX position-value reading without its exact floor (re-anchored to the new shape)",
+    "path": "src/trader_domain/risk_cash.py",
+    "old": "level = max(1 + mmr + lam * lm / (lm - 1), (1 + mmr) / (1 - lam))",
+    "new": "level = 1 + mmr + lam * lm / (lm - 1)",
+    "tests": [
+     "test_okx_ml_golden",
+     "test_okx_ml_is_above_one_and_never_after_okx_liquidates"
+    ],
+    "verified": "KILLED 15 failed"
+   }
+  ],
+  "tests_added": [
+   "test_okx_liability_reading_takes_a_leverage_at_or_below_one",
+   "test_range_edges_of_the_rates_the_fees_the_tiers_and_the_stops",
+   "test_inputs_outside_the_decimal_range_are_refused",
+   "test_a_result_beyond_the_exact_context_is_a_value_error",
+   "test_off_grid_goldens_round_on_the_safe_side",
+   "test_cash_free_and_cash_ok_round_on_off_grid_cases (36 cases)",
+   "test_inventory_headroom_and_pool_equity_round_down_on_off_grid_cases (12)",
+   "test_inventory_ok_rounds_on_off_grid_cases (20)",
+   "test_risk_budget_check_rounds_on_off_grid_cases (24)",
+   "test_debt_cap_rounds_liabilities_up_and_headroom_down_on_off_grid_cases (54)",
+   "test_debt_ok_rounds_on_off_grid_cases (10)",
+   "test_margin_kernels_round_on_the_safe_side_on_off_grid_cases (384)",
+   "test_kraken_levels_round_up_on_off_grid_cases (27)",
+   "test_kraken_margin_level_rounds_down_on_off_grid_cases (48)",
+   "test_malformed_records_and_calls_are_refused: +12 cases",
+   "test_okx_inputs_fail_closed: the L_m = 1 case moved from LIABILITY to POSITION_VALUE"
+  ],
+  "deviations_from_plan": "1. Finding 3 is fixed differently from the reviewer's example. The reviewer suggested a 30-digit bound on rates only. I applied the project's existing Decimal range (DECIMAL_MAX_DIGITS 40, abs(adjusted) at most DECIMAL_MAX_EXPONENT 30, zero in any spelling) to every input in `_decimal`, the same rule as exchange_models.to_decimal, risk_inputs and risk_intent. This bounds the time of the (1 + r)^H loop (worst case 0.057 s at H = 744), refuses inputs over 400 digits, and stops a huge-exponent Decimal from being turned into a Fraction. As a result, any input outside that range now fails closed with ValueError (RISK.CALC_FAILURE).\n2. The module and test names stay risk_cash.py and test_risk_cash.py, as FV PLAN section 11 FV2 names them. The task text suggested risk_cash_margin.py and test_fv_cash_margin.py.\n3. No tests/architecture registration was needed: no file there names the module, and my import is a new name from the trader_domain.exchange_models module risk_cash already imported.\n\nMutation runner changes, all scratch files under .cache: mut/FV2/mutations.json gained 12 entries and X-6 was re-anchored (round 1 is kept in mutations-r1.json). run_review.py was added. The reviewer's files under rv-FV2 were not edited.",
+  "open_issues": "1. Hand-off to FV9 and FV11: every value given to these kernels must fit the Decimal range (40 digits, exponent within plus or minus 30). Venue reads already do through to_decimal. A computed value can fall outside it, for example a stressed rate raw x rho where raw has about 40 digits and rho is not a whole number; it then fails closed as CALC_FAILURE. FV9 may round such a rate UP to a grid before it builds MarginTerms or PendingBorrow.\n2. In okx_ml_equivalent the UNVERIFIED `max(on_liability, level)` never changes the result: for L_m > 1 the position-value reading is always at least the liability reading. It is kept because it states the plan's rule (\"the larger reading is used\"), and no mutant can observe it.\n3. Strength mutant R46 is equivalent (explained in findings) and was not chased.\n4. Known failures, not mine: on Linux leg B, test_process_boundaries fails on pywin32 in src/trader/admin/vault/windows.py; its fingerprint is already in scripts/linux_ledger.json. On Windows the architecture runs also show pywin32 and fcntl environment failures.\n5. Nothing was committed, synced or gated: the task forbids commit, sync_state.py and the full gate."
+ }
+}

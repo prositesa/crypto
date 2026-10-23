@@ -1,0 +1,180 @@
+{
+ "task": "LA-FV3 (FV PLAN 9.3): keyless public REST fixtures for the FV tests",
+ "built_utc": "2026-10-23T04:33:24Z",
+ "rules": {
+  "keyless": "unauthenticated public GETs only; request headers Accept, Accept-Encoding, User-Agent; no key, signature, login, cookie or WebSocket",
+  "pacing": "one request at a time, at least 1.2 s after the previous one ended (under 1 request per second per venue)",
+  "trim": "whole records kept with every field; a body is shortened only at the cuts its capture declares in 'cuts': list cuts keep whole elements in response order, and dict-map cuts (listed in dict_cuts) keep whole named entries in response order; every other list and dict is whole; numbers keep their exact source text",
+  "dict_cuts": [
+   "kraken/spot.json:AssetPairs_tokenized_asset at result"
+  ],
+  "max_file_bytes": 300000,
+  "cap_reading": "FV PLAN 9.3 'at most 300 KB per venue and product': at most 300,000 bytes per (venue, product) file; a venue's files together may exceed it",
+  "option_chain": "one expiry per venue (the next Friday at least 5 days after the capture); the whole chain of that expiry for binance, bybit, kraken; okx the 15 strikes nearest the ATM reference, call and put (its whole chains exceed max_file_bytes)"
+ },
+ "full_body_sha256": "sha256 of the response body bytes as received (after gzip decoding)",
+ "runs": [
+  {
+   "run": "run1",
+   "finished_utc": "2026-10-23T03:54:57.558Z",
+   "blocked_venues": {},
+   "final_url_recorded": false,
+   "capture_scripts_sha256": {
+    "capture.py": "d7190ab78df26f1944e4e9479963d05c76b58287cfdfe028a5e1597c49f3a7b0"
+   },
+   "capture_scripts_source": "byte copies in LA-FV3-tools/as-run/run1; the run predates capture-time hashing",
+   "capture_scripts_evidence": {
+    "capture.py": "capture.py was last written at 2026-10-23T03:52:17.829Z, before run 1 started (03:53:07.953Z), and was not written again until this copy was made, so the copy holds the bytes that ran."
+   }
+  },
+  {
+   "run": "run2",
+   "finished_utc": "2026-10-23T03:57:00.921Z",
+   "blocked_venues": {},
+   "final_url_recorded": false,
+   "capture_scripts_sha256": {
+    "capture.py": "d7190ab78df26f1944e4e9479963d05c76b58287cfdfe028a5e1597c49f3a7b0",
+    "followup.py": "5ab275587e6a321070dae05543522011e2cf4aab61ad52dfe2b689c2b1f844ce"
+   },
+   "capture_scripts_source": "byte copies in LA-FV3-tools/as-run/run2; the run predates capture-time hashing",
+   "capture_scripts_evidence": {
+    "capture.py": "imported by followup.py; the same file as run 1 (last written 03:52:17.829Z, before run 2 started at 03:56:54.590Z).",
+    "followup.py": "Written at 2026-10-23T03:56:48.274Z, 6 s before run 2 started (03:56:54.590Z): the Write call in the LA-FV3 engineer's transcript (subagents/workflows/wf_9acb8185-468/agent-a000c7f0eaf64ce75.jsonl, line 239) has content with this sha256 (1,841 bytes). ruff check --isolated --fix at 04:01:36Z removed its '# noqa: E402' (RUF100, E402 not enabled under --isolated), and the Edit at 04:04:52.558Z put that comment back. The file's modification time is therefore after the run, but its bytes equal the bytes that ran."
+   }
+  }
+ ],
+ "build_scripts_sha256": {
+  "build.py": "c1dfbbbca04f749fde44e08da99ff89eaee201c8b5e9a44ebb6d8057f1f7b077",
+  "verify.py": "df92a03122e82a23dbbaa2c0e5f9f03eac61c7185a4fc4d281edb25b02362f6b"
+ },
+ "build_scripts_note": "build.py and verify.py hashed when this build ran; the capture scripts of each run are under runs",
+ "venues": {
+  "binance": {
+   "provenance.json": {
+    "bytes": 19487,
+    "sha256": "e86321d9a5a8e308880a7cd50a979b72adf010cd5cfbdfd4a98993e98e12b73f"
+   },
+   "files": {
+    "spot.json": {
+     "bytes": 100127,
+     "sha256": "20c9e58729104ab1e85404ebb860bb2dd17b1a4e4d15c7b1ad59ead06c7f50dc"
+    },
+    "margin.json": {
+     "bytes": 34765,
+     "sha256": "11b936652bd89e31883b201cad2be52cba9f3cc08919dc24304ef45fc317bc85"
+    },
+    "options.json": {
+     "bytes": 176220,
+     "sha256": "f1d88ac67f9cd11983379ccd708faedb9ab198eb972742e59d8d844093cfcea7"
+    },
+    "dated_futures.json": {
+     "bytes": 15036,
+     "sha256": "614ea202c055f17f905b4b7b8d928b0887f7b991375fb658c00fb4e67b9b1a2c"
+    },
+    "inverse.json": {
+     "bytes": 9435,
+     "sha256": "d5bc3b1d5860297003bb4430472a21ee0fd524d0124d22c694a6773a8430b7b4"
+    }
+   },
+   "files_bytes_total": 335583
+  },
+  "bybit": {
+   "provenance.json": {
+    "bytes": 32192,
+    "sha256": "81d2a734006dc8bf1e840908b1f09c9c73ea98a2f4bae344409119fd8b880543"
+   },
+   "files": {
+    "spot.json": {
+     "bytes": 11108,
+     "sha256": "a09f20d2375a07c1e5a84a52eb62736ac601759440f7ff41fc51fa5239fed98a"
+    },
+    "margin.json": {
+     "bytes": 3038,
+     "sha256": "abef17a37fe3ecc46121c13e7b63f2086121ddd96b53063da4ceb65d208266a9"
+    },
+    "inverse.json": {
+     "bytes": 8629,
+     "sha256": "34075086d7eeb5dbacecbd307155433c8fc88bc35df5992c3694d610993791f4"
+    },
+    "dated_futures.json": {
+     "bytes": 16458,
+     "sha256": "69cb91cf1a13c5e58e3e1f2ddab419ed27728940fae64d871216cb2946b054c2"
+    },
+    "options.json": {
+     "bytes": 106926,
+     "sha256": "4543de954818b6912578943531fd43ada03e26a85b2ea6a967d7548ca8008989"
+    },
+    "spread.json": {
+     "bytes": 7578,
+     "sha256": "1e2d375f64bc312b5f9812b5e7538155be0aeee08bf1ed7810942e7694db6e66"
+    }
+   },
+   "files_bytes_total": 153737
+  },
+  "okx": {
+   "provenance.json": {
+    "bytes": 30873,
+    "sha256": "d4ea31a4d65cd163b3f1d73a0b156f22049b57a356e866972e910e6e38bf1f6d"
+   },
+   "files": {
+    "spot.json": {
+     "bytes": 15171,
+     "sha256": "e915c50a9a4938b5240ce61076d4dced04e77fc2b302ae7436d58ff99f8f4d6c"
+    },
+    "margin.json": {
+     "bytes": 11828,
+     "sha256": "24a6e6ee7cb90eab9dfaff4551ccd93c22d0afe87cb693a480e9a5fef3d6e660"
+    },
+    "dated_futures.json": {
+     "bytes": 17432,
+     "sha256": "98754be7b4bc45c83096316bb7e80e88d915e1f1709c1add909e2c493a727e19"
+    },
+    "inverse.json": {
+     "bytes": 2833,
+     "sha256": "7408a5450461e9a3c6b13df01e6d4cf756a20457bd60bdc2d5056fc82e0f7705"
+    },
+    "options.json": {
+     "bytes": 137452,
+     "sha256": "b7c715b5bca1a4365072146c9d8343e6661cb2621dbff914591ac1b1192ac1e1"
+    },
+    "events.json": {
+     "bytes": 31573,
+     "sha256": "f4c25ee7590e51f3cbdd4f52060e507d01d6167455c78f6c46d8f2080645716e"
+    },
+    "spread.json": {
+     "bytes": 3719,
+     "sha256": "7bf7a4c129396f336e399cb3bf942b0d3b60ca04d54f1f562c22aedc3d5b65ad"
+    }
+   },
+   "files_bytes_total": 220008
+  },
+  "kraken": {
+   "provenance.json": {
+    "bytes": 18420,
+    "sha256": "23a47b9a6aea48a298a7f1e91b763ede6acadc50324a76c121e2e4684162c558"
+   },
+   "files": {
+    "spot.json": {
+     "bytes": 9469,
+     "sha256": "2c9a3f380f339937a39c5a69999a81010d0ed366707538ca2f7f5ace47f000ca"
+    },
+    "margin.json": {
+     "bytes": 983,
+     "sha256": "d67b253d77d14c12b99c50dcc13a84533dd918fff82d743a9ba4feef4d3f1e92"
+    },
+    "dated_futures.json": {
+     "bytes": 49820,
+     "sha256": "c670b9eec611165204d276cd4b435759c0eab79bd8dbf5cd7a9d45292ac13e10"
+    },
+    "options.json": {
+     "bytes": 27972,
+     "sha256": "adf7259f22e2e5f194b0df6ff0c47b46d2c6dcaf1e0e513fc795208e03f83d5b"
+    }
+   },
+   "files_bytes_total": 88244
+  }
+ },
+ "requests_total": 77,
+ "requests_unused_in_fixtures": [],
+ "duplicate_json_keys_seen": []
+}

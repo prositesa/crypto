@@ -1,0 +1,108 @@
+{
+ "fixture": "LA-FV3",
+ "venue": "bybit",
+ "product": "spread",
+ "families": ["EXCHANGE_SPREAD"],
+ "keyless": true,
+ "note": "Bybit /v5/spread combos: instruments, an empty-book FundingRateArb combo and a quoted PerpBasis combo (book and ticker each).",
+ "captures": {
+  "instrument": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/spread/instrument","requested_utc":"2026-10-23T03:53:59.156Z","http_status":200},
+   "trimmed": true,
+   "trim": "list: the first two rows of each contractType, every row not Trading, and both combos whose book is captured",
+   "kept": "result.list: 10 of 105",
+   "cuts": [{"path":["result","list"],"kind":"list","kept":10,"of":105}],
+   "body": {
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+     "list": [
+      {"symbol":"SOLUSDT_SOL/USDT","contractType":"FundingRateArb","status":"Trading","baseCoin":"SOL","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.01","minPrice":"-1999.99","maxPrice":"1999.99","lotSize":"0.1","minSize":"0.1","maxSize":"26000","launchTime":"1744596600000","deliveryTime":"0","legs":[{"symbol":"SOLUSDT","contractType":"LinearPerpetual"},{"symbol":"SOLUSDT","contractType":"Spot"}]},
+      {"symbol":"ETHUSDT_ETH/USDT","contractType":"FundingRateArb","status":"Trading","baseCoin":"ETH","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.01","minPrice":"-1999.99","maxPrice":"1999.99","lotSize":"0.01","minSize":"0.01","maxSize":"8118","launchTime":"1745205300000","deliveryTime":"0","legs":[{"symbol":"ETHUSDT","contractType":"LinearPerpetual"},{"symbol":"ETHUSDT","contractType":"Spot"}]},
+      {"symbol":"BTCUSDT_BTC/USDT","contractType":"FundingRateArb","status":"Trading","baseCoin":"BTC","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.1","minPrice":"-19999.9","maxPrice":"19999.9","lotSize":"0.001","minSize":"0.001","maxSize":"230","launchTime":"1745376900000","deliveryTime":"0","legs":[{"symbol":"BTCUSDT","contractType":"LinearPerpetual"},{"symbol":"BTCUSDT","contractType":"Spot"}]},
+      {"symbol":"BTCUSDT-25DEC26_BTC/USDT","contractType":"CarryTrade","status":"Trading","baseCoin":"BTC","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.1","minPrice":"-19999.9","maxPrice":"19999.9","lotSize":"0.001","minSize":"0.001","maxSize":"10","launchTime":"1767947400000","deliveryTime":"1798182000000","legs":[{"symbol":"BTCUSDT-25DEC26","contractType":"LinearFutures"},{"symbol":"BTCUSDT","contractType":"Spot"}]},
+      {"symbol":"BTCUSDT-25DEC26_BTCUSDT","contractType":"PerpBasis","status":"Trading","baseCoin":"BTC","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.1","minPrice":"-19999.9","maxPrice":"19999.9","lotSize":"0.001","minSize":"0.001","maxSize":"10","launchTime":"1767947400000","deliveryTime":"1798182000000","legs":[{"symbol":"BTCUSDT-25DEC26","contractType":"LinearFutures"},{"symbol":"BTCUSDT","contractType":"LinearPerpetual"}]},
+      {"symbol":"ETHUSDT-25DEC26_ETH/USDT","contractType":"CarryTrade","status":"Trading","baseCoin":"ETH","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.01","minPrice":"-1999.99","maxPrice":"1999.99","lotSize":"0.01","minSize":"0.01","maxSize":"150","launchTime":"1767947400000","deliveryTime":"1798182000000","legs":[{"symbol":"ETHUSDT-25DEC26","contractType":"LinearFutures"},{"symbol":"ETHUSDT","contractType":"Spot"}]},
+      {"symbol":"ETHUSDT-25DEC26_ETHUSDT","contractType":"PerpBasis","status":"Trading","baseCoin":"ETH","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.01","minPrice":"-1999.99","maxPrice":"1999.99","lotSize":"0.01","minSize":"0.01","maxSize":"150","launchTime":"1767947400000","deliveryTime":"1798182000000","legs":[{"symbol":"ETHUSDT-25DEC26","contractType":"LinearFutures"},{"symbol":"ETHUSDT","contractType":"LinearPerpetual"}]},
+      {"symbol":"BTCUSDT-26MAR27_BTCUSDT-25DEC26","contractType":"FutureSpread","status":"Trading","baseCoin":"BTC","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.1","minPrice":"-19999.9","maxPrice":"19999.9","lotSize":"0.001","minSize":"0.001","maxSize":"10","launchTime":"1775205000000","deliveryTime":"1798182000000","legs":[{"symbol":"BTCUSDT-26MAR27","contractType":"LinearFutures"},{"symbol":"BTCUSDT-25DEC26","contractType":"LinearFutures"}]},
+      {"symbol":"ETHUSDT-26MAR27_ETHUSDT-25DEC26","contractType":"FutureSpread","status":"Trading","baseCoin":"ETH","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.01","minPrice":"-1999.99","maxPrice":"1999.99","lotSize":"0.01","minSize":"0.01","maxSize":"150","launchTime":"1775205000000","deliveryTime":"1798182000000","legs":[{"symbol":"ETHUSDT-26MAR27","contractType":"LinearFutures"},{"symbol":"ETHUSDT-25DEC26","contractType":"LinearFutures"}]},
+      {"symbol":"BTCUSDT-30OCT26_BTCUSDT","contractType":"PerpBasis","status":"Trading","baseCoin":"BTC","quoteCoin":"USDT","settleCoin":"USDT","tickSize":"0.1","minPrice":"-19999.9","maxPrice":"19999.9","lotSize":"0.001","minSize":"0.001","maxSize":"10","launchTime":"1786091100000","deliveryTime":"1793343600000","legs":[{"symbol":"BTCUSDT-30OCT26","contractType":"LinearFutures"},{"symbol":"BTCUSDT","contractType":"LinearPerpetual"}]}
+     ],
+     "nextPageCursor": "first%3D100008%26last%3D101912"
+    },
+    "retExtInfo": {},
+    "time": 1792727638724
+   }
+  },
+  "orderbook_BTCUSDT_BTC/USDT": {
+   "request": {
+    "method": "GET",
+    "url": "https://api.bybit.com/v5/spread/orderbook?symbol=BTCUSDT_BTC%2FUSDT&limit=25",
+    "requested_utc": "2026-10-23T03:54:01.035Z",
+    "http_status": 200
+   },
+   "trimmed": false,
+   "body": {
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {"s":"BTCUSDT_BTC/USDT","b":[],"a":[],"u":3802,"ts":1792727638166,"seq":3312673553,"cts":1792487302970},
+    "retExtInfo": {},
+    "time": 1792727640599
+   }
+  },
+  "tickers_BTCUSDT_BTC/USDT": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/spread/tickers?symbol=BTCUSDT_BTC%2FUSDT","requested_utc":"2026-10-23T03:54:02.507Z","http_status":200},
+   "trimmed": false,
+   "body": {
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+     "list": [
+      {"symbol":"BTCUSDT_BTC/USDT","bidPrice":"","bidSize":"","askPrice":"","askSize":"","lastPrice":"-30.8","highPrice24h":"-30.8","lowPrice24h":"-30.8","prevPrice24h":"-30.8","volume24h":"0"}
+     ]
+    },
+    "retExtInfo": {},
+    "time": 1792727642085
+   }
+  },
+  "orderbook_BTCUSDT-30OCT26_BTCUSDT": {
+   "request": {
+    "method": "GET",
+    "url": "https://api.bybit.com/v5/spread/orderbook?symbol=BTCUSDT-30OCT26_BTCUSDT&limit=25",
+    "requested_utc": "2026-10-23T03:56:57.677Z",
+    "http_status": 200
+   },
+   "trimmed": false,
+   "body": {
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+     "s": "BTCUSDT-30OCT26_BTCUSDT",
+     "b": [["116.0","9.999"],["113.8","7.376"],["113.6","7.328"]],
+     "a": [["127.1","7.334"],["127.5","7.368"],["132.0","10.000"]],
+     "u": 252832,
+     "ts": 1792727815166,
+     "seq": 3315310645,
+     "cts": 1792727336999
+    },
+    "retExtInfo": {},
+    "time": 1792727817236
+   }
+  },
+  "tickers_BTCUSDT-30OCT26_BTCUSDT": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/spread/tickers?symbol=BTCUSDT-30OCT26_BTCUSDT","requested_utc":"2026-10-23T03:56:59.146Z","http_status":200},
+   "trimmed": false,
+   "body": {
+    "retCode": 0,
+    "retMsg": "Success",
+    "result": {
+     "list": [
+      {"symbol":"BTCUSDT-30OCT26_BTCUSDT","bidPrice":"116","bidSize":"9.999","askPrice":"127.1","askSize":"7.334","lastPrice":"116","highPrice24h":"130.8","lowPrice24h":"116","prevPrice24h":"130.8","volume24h":"0.001"}
+     ]
+    },
+    "retExtInfo": {},
+    "time": 1792727818713
+   }
+  }
+ }
+}

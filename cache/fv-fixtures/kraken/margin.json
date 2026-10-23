@@ -1,0 +1,30 @@
+{
+ "fixture": "LA-FV3",
+ "venue": "kraken",
+ "product": "margin",
+ "families": ["MARGIN"],
+ "keyless": true,
+ "note": "Kraken spot margin: AssetPairs info=margin for the six pairs (margin_call and margin_level; spot.json AssetPairs_6 carries leverage_buy/sell and margin_stop).",
+ "captures": {
+  "AssetPairs_6_info_margin": {
+   "request": {
+    "method": "GET",
+    "url": "https://api.kraken.com/0/public/AssetPairs?pair=XBTUSD%2CETHUSD%2CSOLUSD%2CXBTUSDT%2CETHUSDT%2CUSDTUSD&info=margin",
+    "requested_utc": "2026-10-23T03:54:57.364Z",
+    "http_status": 200
+   },
+   "trimmed": false,
+   "body": {
+    "error": [],
+    "result": {
+     "ETHUSDT": {"margin_call":80,"margin_level":40},
+     "SOLUSD": {"margin_call":80,"margin_level":40},
+     "USDTZUSD": {"margin_call":80,"margin_level":40},
+     "XBTUSDT": {"margin_call":80,"margin_level":40},
+     "XETHZUSD": {"margin_call":80,"margin_level":40},
+     "XXBTZUSD": {"margin_call":80,"margin_level":40}
+    }
+   }
+  }
+ }
+}

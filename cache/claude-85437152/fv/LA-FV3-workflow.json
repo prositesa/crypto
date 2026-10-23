@@ -1,0 +1,371 @@
+{
+ "id": "LA-FV3",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/fv-fixtures/provenance.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/fv-fixtures/binance/{spot,margin,options,dated_futures,inverse,provenance}.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/fv-fixtures/bybit/{spot,margin,inverse,dated_futures,options,spread,provenance}.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/fv-fixtures/okx/{spot,margin,dated_futures,inverse,options,events,spread,provenance}.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/fv-fixtures/kraken/{spot,margin,dated_futures,options,provenance}.json",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-report.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/{capture,followup,build,verify}.py (scratch scripts, kept apart from the data)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-raw/run1, run2 (raw full bodies plus index.json, 29 MB, git-ignored)"
+  ],
+  "windows_result": "Capture finished: 77 keyless HTTPS GETs. Run 1 made 72 between 03:53:07.953Z and 03:54:57.557Z (69 HTTP 200; 3 HTTP 400, the intended Binance /sapi margin probes). Run 2 made 5 Bybit follow-ups, all HTTP 200. No transport failure, no HTTP 403/418/429, and no venue was stopped. The smallest gap between requests was 1.2 s. Built 22 product files plus 4 venue provenance.json files and 1 top provenance.json. The largest file is okx/options.json at 137,164 B. Venue totals: binance 216,665, bybit 84,984, okx 219,202, kraken 87,994 B, so every file and every venue is under 300,000 B. verify.py: files=22 captures=78 requests=77 errors=0. It checks raw sha256, file sha256, trimmed-body sha256, that each kept element is byte-equal to one in the full body, that each untrimmed body equals the full body, and that only keyless headers were sent. A test copy with one edited field was caught with 5 errors. Exact numeric text is preserved (Kraken openInterest 4.66560000000 and gamma 1.1106E-4 appear unchanged). No repo pytest was run: no tracked file changed, and git status shows only the other engineers' R11/FV files.",
+  "linux_result": "Not run. This task is data only, in git-ignored .cache. No tracked code or test changed, so the linux_gate pytest leg has nothing new to exercise.",
+  "lint_types": "ruff check --isolated --line-length 200 passes on build.py, verify.py and capture.py. ruff format was applied to build.py and verify.py. capture.py and followup.py were left byte-identical to the versions that ran, so their sha256 in provenance is exact; followup.py keeps a \"# noqa: E402\" comment that isolated ruff flags as RUF100. mypy was not run: these are scratch tools outside src/tests, not project code.",
+  "deviations_from_plan": "(1) Captured more than the minimum list in PLAN 9.3, because the task text also asks for dated/inverse futures, public borrow tables, a few books and option tickers. Added: Binance fapi quarterlies and dapi COIN-M rows; Bybit spot-margin VIP data and collateral; OKX interest-rate-loan-quota; one book per venue for spot, options and spread; option tickers on all four venues. (2) Bybit \"linear LinearFutures\" was read with category=linear&baseCoin=BTC: 13 rows, one page, untrimmed. (3) Option chains keep the 15 strikes nearest the at-the-money reference of one expiry (2026-10-30 on all four venues, ATM strike 82000 everywhere), not the whole expiry. The whole chains would have put Binance at 335 KB per venue (options.json alone 175,981 B) and OKX options over the cap. The full-chain sha256 is in provenance and the raw bodies are kept for a rebuild. (4) Five Bybit follow-up GETs after inspecting run 1: option delivery-price with settleCoin=USDT (still empty); historical-volatility with quoteCoin=USDT; a quoted PerpBasis spread book and ticker; the BTCUSDT-30OCT26 ticker, because the nearest dated future expired the same day. (5) Keyless refusal probes are kept as fixtures. Binance /sapi/v1/margin allPairs, isolated/allPairs and next-hourly-interest-rate each answered HTTP 400 code -2014, which settles PLAN 8.1's \"UNVERIFIED keyless\": they are not keyless. Bybit spot-margin position-tiers answered retCode 10001 \"apiKey is missing\". (6) Pacing was at least 1.2 s between requests across all venues, stricter than the plan's 1 request per second.",
+  "open_issues": "1. The fixtures are in the worktree's .cache/fv-fixtures, as the task said, and are git-ignored. Copying them into the canonical C:/Users/NSDAA/CRYPTO/.cache/fv-fixtures so sync-state mirrors them is for the lead; no sync was run. 2. No test reads them yet; FV7 and FV12-FV17 own that. 3. The market data is a 2026-10-23 03:53-03:57 UTC snapshot. Expiry-relative tests should use the fixtures' own serverTime/time/ts fields. 4. Facts for the parser owners, all in the report: Bybit category=linear&baseCoin=BTC also returns inverse rows (BTCUSD, BTCUSDH27, BTCUSDZ26), so a parser must classify by contractType and settleCoin. Bybit option delivery-price is empty for BTC under both settleCoin values. Kraken AssetPairs info=margin returns margin_call and margin_level but not margin_stop. OKX does not list BTC-USD spot. Greek units per venue (U-FV-27) are still not verified.",
+  "mutations": [],
+  "tests_added": []
+ },
+ "reviews": [
+  {
+   "verdict": "PASS with minor findings; no blocker or major issue. I checked everything again myself, without using the engineer's build.py or verify.py, reading index.json and the raw bodies directly. Results:\n\n(1) Keyless. All 77 requests were HTTPS GETs to 8 venue hosts. Each sent the same three headers only: Accept, Accept-Encoding: gzip, and the User-Agent \"crypto-fv-fixture-capture/1\". No query parameter looks like a credential. urllib's default opener sends no cookies.\n\n(2) Pacing. The smallest gap from the end of one request to the start of the next was 1.200 s. Per venue there was never more than 1 request in any 1 s window, and the shortest start-to-start gap was 1.36 s (Kraken). Binance used weight peaked at 49 (x-mbx-used-weight-1m). Statuses were 74 x 200 and 3 x 400 (the three /sapi probes). There was no 403, 418, 429 or transport error.\n\n(3) Secrets and personal data. The fixtures, venue provenance, top provenance and raw index.json contain no IP address, e-mail, user path, set-cookie or key. Only harmless response headers were kept: content-type, content-encoding, date, server, x-content-type-options and x-mbx-used-weight.\n\n(4) Sizes. The largest file is okx/options.json at 137,164 B. Venue totals match the report exactly (binance 216,665, bybit 84,984, okx 219,202, kraken 87,994 B). Everything is at or under 300,000 B.\n\n(5) Provenance. I recomputed every sha256: raw body, fixture file, trimmed body, and each venue provenance as listed in the top provenance. All match. URL, requested_utc, received_utc and http_status agree across the fixture, the venue provenance and the raw index.\n\n(6) Fidelity. Each trimmed capture is a structural subset of the full body. Every dict keeps exactly the source's key set and order; the one exception is the documented dict trim of Kraken AssetPairs tokenized_asset. Untrimmed bodies equal the full body. Number text is kept exactly. There are no duplicate JSON keys and no NaN or Infinity. Kept elements stay in source order.\n\n(7) Venue facts. These report claims match the raw data:\n- Bybit category=linear&baseCoin=BTC also returns BTCUSD, BTCUSDH27 and BTCUSDZ26 (inverse, settleCoin BTC), and 8 USDT LinearFutures.\n- Kraken info=margin returns only margin_call and margin_level.\n- OKX lists no BTC-USD spot.\n- Binance /sapi answers -2014; 800 of 3,736 spot symbols allow margin.\n- Bybit option delivery-price is empty under both settleCoin values; historical volatility is [] with period=7 and 1 row with quoteCoin=USDT.\n- Option windows: 15 strikes around 82000 on Binance, Bybit and OKX, and the whole 13-strike chain on Kraken.\n\n(8) Tree state. No tracked file was changed by LA-FV3, and .cache/ is git-ignored (.gitignore line 9).\n\nMutation experiments ran on a scratch copy under .cache/claude-85437152/mut/rv-LA-FV3, which I removed afterwards. They expose a hole in verify.py (finding 1).\n\nNote for the lead: do not copy .cache/claude-85437152/fv/LA-FV3-raw into the canonical C:/Users/NSDAA/CRYPTO/.cache. It holds 29.6 MB of untrimmed bodies, the largest being B01_spot_exchangeInfo.body at 17,795,064 B. sync_state.py mirrors cache files up to 25 MiB each (MAX_FILE_BYTES), so they would be mirrored to GitHub sync-state, which defeats the trim. Copy only .cache/fv-fixtures.",
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/verify.py",
+     "problem": "verify.py does not enforce the claim that every field is kept. For dicts, subset() only checks that the trimmed keys exist in the full body (lines 28-33). A key dropped from a trimmed capture goes unnoticed if it sits outside the cut list, or inside a list whose length did not change, as long as the hashes are rebuilt consistently (which a buggy build.py would do). The report presents verify.py as the independent check of the 'whole records, every field kept' rule. The data itself is correct: my own check found the key sets equal everywhere except the documented Kraken dict trim.",
+     "evidence": "Scratch-copy mutations with file, trimmed-body and venue/top provenance hashes recomputed: (a) deleted 'rateLimits' from binance/spot.json captures.exchangeInfo.body; (b) deleted 'ccy' from okx/margin.json interest_rate_loan_quota data[0].config[0] (config is '28 of 28', so the list length is unchanged). verify.py printed 'files=22 captures=78 requests=77 errors=0' for both. My checker, which compares dict key lists, caught (a) as 'dict keys differ (missing {rateLimits})'.",
+     "fix": "In subset(), for dicts require list(trim.keys()) == list(full.keys()), and allow fewer keys only at a path the capture declares as a dict trim (the 'kept ... keys' rule of Kraken AssetPairs_tokenized_asset). Add these two mutations to the self-test the report mentions."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/followup.py",
+     "problem": "The report says followup.py is byte-identical to the version that ran, so its generator_sha256 in provenance is exact. The file's modification time is about 8 minutes after run 2 ended, so the provenance hash is of a file written after the run, and that claim cannot be verified. The data is not affected: the 5 URLs in run2/index.json match the literal URLs in the current followup.py.",
+     "evidence": "followup.py LastWriteTimeUtc 2026-10-23T04:04:52.575Z. run2/index.json started_utc 03:56:54.590Z, finished_utc 03:57:00.921Z. Top provenance built_utc 04:04:57Z, generator_sha256 followup.py = 5ab27558... (equals the current file). capture.py, by contrast, was last written at 03:52:17Z, before run 1 started (03:53:07Z).",
+     "fix": "Correct the report: followup.py was rewritten after run 2, and the hash is of the post-run file. For future captures, have Capturer.save() write the sha256 of the running script(s) into index.json when the capture runs, instead of hashing them at build time."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/capture.py",
+     "problem": "The task said to use only unauthenticated public endpoints, but four requests went to endpoints that are not public: Binance /sapi/v1/margin/allPairs, /sapi/v1/margin/isolated/allPairs, /sapi/v1/margin/next-hourly-interest-rate, and Bybit /v5/spot-margin-trade/position-tiers. They were sent without any credential, once each, and were disclosed as deviation 5, so there is no safety harm. Still, this goes beyond the literal instruction.",
+     "evidence": "capture.py lines 161-168 and 200. Answers: Binance HTTP 400 {code:-2014, msg:'API-key format invalid.'} x3 (no x-mbx-used-weight header returned); Bybit HTTP 200 retCode 10001 'Request parameter error: apiKey is missing'.",
+     "fix": "No data change needed. The lead should accept the deviation explicitly, since it settles PLAN 8.1's 'UNVERIFIED keyless'. Future fixture captures should probe auth-only endpoints only when the plan asks for it."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/fv-fixtures/provenance.json",
+     "problem": "The stated trim rule is inaccurate. The top provenance rules.trim says 'only list lengths cut', and report section 2 says 'only lists are shortened'. In fact kraken/spot.json AssetPairs_tokenized_asset cuts a dict map (result: 3 of 354 keys). The capture's own 'trim'/'kept' fields describe it correctly; only the global rule text is wrong.",
+     "evidence": "kraken/spot.json captures.AssetPairs_tokenized_asset kept = 'result: 3 of 354 keys' (build.py filt_dict, line 644). My key-set check flags it as the only dict whose keys differ from the source.",
+     "fix": "Change rules.trim in build.py (line 709) and the report wording to 'list lengths cut, plus one dict map (Kraken AssetPairs result) cut to named keys; every kept record whole'."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/capture.py",
+     "problem": "The URL recorded in provenance is the one requested, not the one that served the body. urllib's default opener follows 301/302/303/307/308 silently, and capture.py never records resp.geturl() or refuses a redirect to another host. A geo or host redirect (for example www.okx.com moving to another domain) would leave a wrong URL in provenance without any sign. Nothing suggests a redirect happened in this capture: every body is the expected venue JSON, and the Server headers are consistent (nginx/Openresty/cloudflare).",
+     "evidence": "capture.py lines 63-79: urlopen(req) with the default handlers; rec['url'] is set before the request, and the final URL is never stored.",
+     "fix": "Store resp.geturl() (and exc.geturl() on HTTPError) as 'final_url'. Make build.py refuse a capture whose final_url host differs from the requested host."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/build.py",
+     "problem": "build.py reads PLAN 9.3's 'at most 300 KB per venue and product' as two caps: per file and per venue total (MAX_VENUE_BYTES, lines 25 and 765-767). The plan text reads as a cap per (venue, product) file. Because of the stricter reading, the options captures keep a 15-strike window instead of PLAN 9.3's 'eapi exchangeInfo and mark for one expiry'. For Binance the whole chain (options.json 175,981 B per the report) would fit the per-file cap. Bybit options would also fit, with its venue total at 84,984 B. Only OKX is constrained per file. The deviation is disclosed and the raw bodies are kept, so it can be rebuilt without new requests.",
+     "evidence": "Kept chains: Binance 30 of 102 BTC 2026-10-30 symbols (strikes 75000-89000 of 51); Bybit 30 of 100; OKX 30 of 86 and 30 of 96; Kraken the whole chain (13 strikes). The report's deviation 3 cites 'Binance at 335 KB per venue' as the reason.",
+     "fix": "The lead decides the cap reading. If FV12 needs a whole one-expiry chain (smile or surface tests), rebuild binance/options.json and bybit/options.json from LA-FV3-raw/run1 with the window off; that needs no new requests. Keep the window for OKX."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/fv-fixtures/provenance.json (rebuilt 2026-10-23T04:33:24Z)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/fv-fixtures/{binance,bybit,okx,kraken}/*.json (22 product files and 4 venue provenance files rebuilt from the same raw runs; no new request to any venue)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-report.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/verify.py (rewritten)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/build.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/capture.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/test_tools.py (new)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/pytest.ini (new)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/fv/LA-FV3-tools/as-run/{run1/capture.py, run2/capture.py, run2/followup.py, evidence.json} (new: byte copies of the scripts that ran, plus their evidence)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/LA-FV3/{run_mutants.py, repro_finding1.py} (scratch: mutation runner and reproduction of finding 1)"
+  ],
+  "windows_result": "Verifier on the rebuilt fixtures: files=22 captures=78 requests=77 errors=0. Tool tests (python -I -m pytest -q test_tools.py, Python 3.14.6, pytest 9.1.1): 32 passed in 82.81 s. One of those tests rebuilds the fixtures from the raw runs into a temp dir; the result is byte-identical to .cache/fv-fixtures (top provenance compared without built_utc). Finding 1 reproduced: the reviewer's mutations (a) and (b), rehashed consistently, gave errors=0 under the original verify.py. Under the new verify.py each gave errors=1: (a) 'dict keys differ ... missing [rateLimits]', (b) 'data.0.config kept elements are not whole elements'. Mutation run on scratch copies of the tools: 21 of 21 mutants killed (11 verify.py, 6 build.py, 4 capture.py).",
+  "linux_result": "Not run. The tools and fixtures live under the git-ignored .cache, which the Linux gate's snapshot leaves out (scripts/linux_gate.py PRUNED_DIRECTORIES includes \".cache\"), so those paths do not exist in the container. No product code or tracked file was changed.",
+  "lint_types": "The repo config excludes .cache, so these use settings of their own. ruff 0.16.10 check --isolated --line-length 200 on build.py, capture.py, verify.py, test_tools.py: All checks passed. followup.py was left byte-identical to the file that ran; it keeps one RUF100 note for its '# noqa: E402'. ruff format --check: 5 files already formatted. mypy 2.4.0 --strict (no project config): Success, no issues in 5 source files.",
+  "deviations_from_plan": "1) Cap reading changed to the plan's natural reading: 300,000 B per (venue, product) file, with no venue-total cap. Binance and Bybit options now keep the whole one-expiry chain (binance/options.json 176,220 B; bybit/options.json 106,926 B). OKX keeps the 15-strike window, because its whole chains would make the file 407,186 B (measured on a scratch build). Kraken was already whole. The binance files now total 335,583 B. 2) The four auth-only keyless probes from run 1 (Binance /sapi x3, Bybit position-tiers) stay in the fixtures and are disclosed as a departure from the \"public endpoints only\" instruction; the lead must accept them explicitly. 3) capture.py was edited after runs 1 and 2 (final_url, capture-time script hashes, HTTPError close, a comment). The bytes that ran are kept in LA-FV3-tools/as-run/ with evidence, and the build records the hashes of those copies. 4) test_tools.py, pytest.ini and as-run/ were added to my earlier tools directory. It is not named in the \"files you own\" list, but it is the scratch tool directory of this same task.",
+  "open_issues": "For the lead: accept the auth-only probe deviation (report section 5, item 5); confirm the per-file cap reading (to revert, set OPTION_WINDOW binance and bybit to 15 and rebuild; no new request needed); decide whether to copy .cache/fv-fixtures into the canonical C:/Users/NSDAA/CRYPTO/.cache for sync-state. Runs 1 and 2 predate final_url, so for them the absence of a redirect is shown only indirectly (venue JSON bodies, consistent Server headers per host); they are marked final_url_recorded false. No FV test reads the fixtures yet. The Greek units per venue (U-FV-27) are still unverified.",
+  "findings_resolution": "F1 (verify.py did not enforce every field kept): REAL, reproduced (original verify errors=0 on both reviewer mutations). verify.py was rewritten so a body may differ from the full body only at the cuts its capture declares. Outside them, dict key lists must be equal and in order, list lengths equal, and leaves byte-equal. A list cut must keep whole elements in response order. A dict cut is allowed only where ALLOWED_DICT_CUTS names it (Kraken tokenized_asset result) and must keep whole entries. Declared counts must hold, every declared cut must exist, the cuts must equal those in the venue provenance, and 'kept' must be the text of the cuts. build.py now writes a machine-readable 'cuts' field. The tests hold both reviewer mutations plus 15 more. F2 (followup.py hash taken after the run): PARTLY WRONG. The mtime is after run 2, but the bytes are what ran. The earlier engineer's Write at 03:56:48.274Z, 6 s before run 2, has content sha256 5ab27558..., identical to the current file (transcript agent-a000c7f0eaf64ce75.jsonl line 239, re-extracted and compared with cmp). ruff --isolated --fix at 04:01:36Z removed the '# noqa: E402' (RUF100) and the Edit at 04:04:52.558Z restored it. The report now gives this evidence. For future runs, Capturer hashes the running scripts at start into index.json scripts_sha256. Old runs use as-run/ byte copies plus evidence.json, and build refuses a run with neither, or a copy that differs from its evidence. F3 (auth-only endpoints probed): REAL, already disclosed, no data change. The report states it plainly for the lead's explicit acceptance, and capture.py carries a comment against repeating it. F4 (rules.trim wording): REAL. The rule text was rewritten and rules.dict_cuts is generated (= ['kraken/spot.json:AssetPairs_tokenized_asset at result']); report section 2 is corrected. F5 (requested URL, not final URL): REAL for future runs. capture.py records final_url (resp.geturl / exc.geturl), and build.py and verify.py refuse another scheme or host. Testing it found and fixed an HTTPError response-file leak. Runs 1 and 2 are marked final_url_recorded false. F6 (double cap reading): REAL. The venue-total cap is removed and rules.cap_reading states the per-file reading. Binance and Bybit options are now whole one-expiry chains; OKX keeps the window (whole would be 407,186 B). Everything was rebuilt from the raw bodies with no new request.",
+  "mutations": [
+   {
+    "id": "R-a",
+    "edit": "reviewer mutation (a): delete rateLimits from captures.exchangeInfo.body, rehash all",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/LA-FV3/fx-a/binance/spot.json (copy)",
+    "old": "\"rateLimits\": [...]",
+    "new": "(key removed)",
+    "tests": [
+     "verify.py (original): errors=0 (not caught)",
+     "verify.py (new): errors=1",
+     "test_verify_catches_consistently_rehashed_mutation[a_drop_key_reviewer]"
+    ],
+    "verified": "original verify did not catch it; new verify catches it"
+   },
+   {
+    "id": "R-b",
+    "edit": "reviewer mutation (b): delete ccy from interest_rate_loan_quota data[0].config[0], rehash all",
+    "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/LA-FV3/fx-b/okx/margin.json (copy)",
+    "old": "\"ccy\": \"USDT\"",
+    "new": "(key removed)",
+    "tests": [
+     "verify.py (original): errors=0 (not caught)",
+     "verify.py (new): errors=1",
+     "test_verify_catches_consistently_rehashed_mutation[b_drop_key_same_length_list_reviewer]"
+    ],
+    "verified": "original verify did not catch it; new verify catches it"
+   },
+   {
+    "id": "V1",
+    "edit": "dict keys checked as a subset only",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if list(trim) != list(full):",
+    "new": "if not set(trim) <= set(full):",
+    "tests": [
+     "a_drop_key_reviewer"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V2",
+    "edit": "list cut checked by membership only",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if not in_order([compact(e) for e in trim], [compact(e) for e in full]):",
+    "new": "if not {compact(e) for e in trim} <= {compact(e) for e in full}:",
+    "tests": [
+     "e_reorder_kept_elements"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V3",
+    "edit": "no dict-cut allowlist",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if (*self.key, path) not in ALLOWED_DICT_CUTS:",
+    "new": "if False:",
+    "tests": [
+     "j_undeclared_dict_cut"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V4",
+    "edit": "no undeclared list-length check",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if len(trim) != len(full):",
+    "new": "if False:",
+    "tests": [
+     "d_drop_undeclared_list_element"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V5",
+    "edit": "no declared-count check",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if len(trim) != cut.get(\"kept\") or len(full) != cut.get(\"of\"):",
+    "new": "if False:",
+    "tests": [
+     "i_wrong_counts"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V6",
+    "edit": "no missing-cut check",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "self.err(path, \"declared cut path not found in the body\")",
+    "new": "pass",
+    "tests": [
+     "k_missing_cut_path"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V7",
+    "edit": "no dict-cut entry equality",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if k in full and compact(v) != compact(full[k]):",
+    "new": "if False:",
+    "tests": [
+     "f_drop_key_inside_dict_cut_entry"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V8",
+    "edit": "no final_url host check",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if (got.scheme, got.hostname) != (asked.scheme, asked.hostname):",
+    "new": "if False:",
+    "tests": [
+     "test_verify_catches_cross_host_final_url"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V9",
+    "edit": "no kept-text check",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if capd.get(\"kept\") != cut_text(cuts):",
+    "new": "if False:",
+    "tests": [
+     "n_kept_text_not_cuts"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V10",
+    "edit": "no duplicate-cut check",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if self.n_declared != len(self.cuts):",
+    "new": "if False:",
+    "tests": [
+     "q_duplicate_cut"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "V11",
+    "edit": "no trimmed-without-cuts check",
+    "path": "LA-FV3-tools/verify.py (scratch copy)",
+    "old": "if not cuts:",
+    "new": "if False:",
+    "tests": [
+     "m_trimmed_without_cuts"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "B1",
+    "edit": "Binance option window back to 15",
+    "path": "LA-FV3-tools/build.py (scratch copy)",
+    "old": "{\"binance\": None, \"bybit\": None, \"okx\": 15, \"kraken\": None}",
+    "new": "{\"binance\": 15, \"bybit\": None, \"okx\": 15, \"kraken\": None}",
+    "tests": [
+     "test_option_chains_whole_except_okx",
+     "test_build_reproduces_the_fixtures"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "B2",
+    "edit": "no final_url refusal",
+    "path": "LA-FV3-tools/build.py (scratch copy)",
+    "old": "final = r.get(\"final_url\")",
+    "new": "final = None",
+    "tests": [
+     "test_build_refuses_redirect_to_another_host"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "B3",
+    "edit": "dict_cuts not listed in rules",
+    "path": "LA-FV3-tools/build.py (scratch copy)",
+    "old": "top[\"rules\"][\"dict_cuts\"] += [",
+    "new": "top[\"rules\"][\"dict_cuts\"] += [] and [",
+    "tests": [
+     "test_build_reproduces_the_fixtures"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "B4",
+    "edit": "per-venue 300,000 B cap put back",
+    "path": "LA-FV3-tools/build.py (scratch copy)",
+    "old": "(no venue-total check)",
+    "new": "if files_bytes_total > 300_000: raise SystemExit",
+    "tests": [
+     "test_build_reproduces_the_fixtures"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "B5",
+    "edit": "no as-run evidence check",
+    "path": "LA-FV3-tools/build.py (scratch copy)",
+    "old": "if evidence.get(name, {}).get(\"sha256\") != digest:",
+    "new": "if False:",
+    "tests": [
+     "test_build_refuses_an_as_run_copy_that_differs_from_its_evidence"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "B6",
+    "edit": "no script record required",
+    "path": "LA-FV3-tools/build.py (scratch copy)",
+    "old": "if not kept:\n        raise SystemExit",
+    "new": "if False:\n        raise SystemExit",
+    "tests": [
+     "test_build_refuses_a_run_without_a_record_of_its_scripts"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C1",
+    "edit": "scripts hashed at save instead of at start",
+    "path": "LA-FV3-tools/capture.py (scratch copy)",
+    "old": "\"scripts_sha256\": self.scripts_sha256,",
+    "new": "\"scripts_sha256\": {p.name: sha256(p) for p in self._paths},",
+    "tests": [
+     "test_capturer_hashes_its_scripts_when_it_starts"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C2",
+    "edit": "final_url not recorded on success",
+    "path": "LA-FV3-tools/capture.py (scratch copy)",
+    "old": "rec[\"final_url\"] = resp.geturl()",
+    "new": "rec[\"final_url_x\"] = resp.geturl()",
+    "tests": [
+     "test_capturer_records_the_url_that_answered"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C3",
+    "edit": "HTTPError response not closed",
+    "path": "LA-FV3-tools/capture.py (scratch copy)",
+    "old": "exc.close()",
+    "new": "pass",
+    "tests": [
+     "test_capturer_records_the_url_that_answered"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C4",
+    "edit": "final_url of an HTTPError set to the asked URL",
+    "path": "LA-FV3-tools/capture.py (scratch copy)",
+    "old": "rec[\"final_url\"] = exc.geturl()",
+    "new": "rec[\"final_url\"] = rec[\"url\"]",
+    "tests": [
+     "test_capturer_records_the_url_that_answered"
+    ],
+    "verified": "KILLED"
+   }
+  ],
+  "tests_added": [
+   "test_tools.py::test_fixtures_verify_clean",
+   "test_tools.py::test_verify_catches_consistently_rehashed_mutation[17 cases a..q, including both reviewer mutations]",
+   "test_tools.py::test_verify_catches_unhashed_edit",
+   "test_tools.py::test_verify_catches_cross_host_final_url",
+   "test_tools.py::test_build_reproduces_the_fixtures",
+   "test_tools.py::test_trim_rule_names_the_dict_cut",
+   "test_tools.py::test_cap_is_per_venue_and_product_file",
+   "test_tools.py::test_option_chains_whole_except_okx",
+   "test_tools.py::test_build_refuses_redirect_to_another_host",
+   "test_tools.py::test_build_accepts_final_url_on_the_requested_host",
+   "test_tools.py::test_build_refuses_a_run_without_a_record_of_its_scripts",
+   "test_tools.py::test_old_runs_take_their_scripts_from_the_as_run_copies",
+   "test_tools.py::test_build_refuses_an_as_run_copy_that_differs_from_its_evidence",
+   "test_tools.py::test_capturer_hashes_its_scripts_when_it_starts",
+   "test_tools.py::test_capturer_default_scripts_include_the_capture_module",
+   "test_tools.py::test_capturer_records_the_url_that_answered"
+  ]
+ }
+}

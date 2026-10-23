@@ -1,0 +1,19 @@
+{
+ "note": "Byte copies of the capture scripts as they ran, made 2026-10-23T04:21:34Z before capture.py was edited. Runs made after that edit record the sha256 of their scripts in index.json (scripts_sha256) when they start.",
+ "run1": {
+  "capture.py": {
+   "sha256": "d7190ab78df26f1944e4e9479963d05c76b58287cfdfe028a5e1597c49f3a7b0",
+   "evidence": "capture.py was last written at 2026-10-23T03:52:17.829Z, before run 1 started (03:53:07.953Z), and was not written again until this copy was made, so the copy holds the bytes that ran."
+  }
+ },
+ "run2": {
+  "capture.py": {
+   "sha256": "d7190ab78df26f1944e4e9479963d05c76b58287cfdfe028a5e1597c49f3a7b0",
+   "evidence": "imported by followup.py; the same file as run 1 (last written 03:52:17.829Z, before run 2 started at 03:56:54.590Z)."
+  },
+  "followup.py": {
+   "sha256": "5ab275587e6a321070dae05543522011e2cf4aab61ad52dfe2b689c2b1f844ce",
+   "evidence": "Written at 2026-10-23T03:56:48.274Z, 6 s before run 2 started (03:56:54.590Z): the Write call in the LA-FV3 engineer's transcript (subagents/workflows/wf_9acb8185-468/agent-a000c7f0eaf64ce75.jsonl, line 239) has content with this sha256 (1,841 bytes). ruff check --isolated --fix at 04:01:36Z removed its '# noqa: E402' (RUF100, E402 not enabled under --isolated), and the Edit at 04:04:52.558Z put that comment back. The file's modification time is therefore after the run, but its bytes equal the bytes that ran."
+  }
+ }
+}

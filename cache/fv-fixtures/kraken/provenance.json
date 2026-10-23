@@ -1,0 +1,539 @@
+{
+ "task": "LA-FV3",
+ "venue": "kraken",
+ "full_body_sha256": "sha256 of the response body bytes as received (after gzip decoding)",
+ "file_sha256": "sha256 of the fixture file bytes as written",
+ "selection": {
+  "run1.started_utc": "2026-10-23T03:53:07.953Z",
+  "run1.target_expiry_utc": "2026-10-30T08:00:00+00:00",
+  "run1.kraken": {
+   "ff_symbol": "FF_XBTUSD_261030",
+   "option_expiry_code": "261030",
+   "ff_markPrice": "81996.42906685329",
+   "option_atm_strike": "82000.0",
+   "option_atm_symbols": [
+    "OF_XBTUSD_261030_82000_C",
+    "OF_XBTUSD_261030_82000_P"
+   ]
+  },
+  "run2.started_utc": "2026-10-23T03:56:54.590Z"
+ },
+ "files": {
+  "spot.json": {
+   "bytes": 9469,
+   "sha256": "2c9a3f380f339937a39c5a69999a81010d0ed366707538ca2f7f5ace47f000ca",
+   "captures": {
+    "AssetPairs_6": {
+     "request_id": "K10_spot_AssetPairs_6",
+     "trimmed": false,
+     "trimmed_body_sha256": "ec20cf3bf6f7da107708918c7bc1eeb65c7e2e85f1a0f9915eb32419e4f8e7ac",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "AssetPairs_tokenized_asset": {
+     "request_id": "K11_spot_AssetPairs_tokenized",
+     "trimmed": true,
+     "cuts": [
+      {
+       "path": [
+        "result"
+       ],
+       "kind": "dict",
+       "kept": 3,
+       "of": 354
+      }
+     ],
+     "trimmed_body_sha256": "edc6c6830d2fa46dc116e5d1de44669bd66be85a68eb6d155b60600eaa82967a",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "Depth_XBTUSD": {
+     "request_id": "K12_spot_Depth_XBTUSD",
+     "trimmed": false,
+     "trimmed_body_sha256": "86885ea9ff97dafd8a4a8bf080d7050048018be3f220d604ac15dce4e7e504df",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "Ticker_XBTUSD": {
+     "request_id": "K13_spot_Ticker_XBTUSD",
+     "trimmed": false,
+     "trimmed_body_sha256": "a3af62681b77a0b78ae3fead9d132baf75fbc28442d6374804277ddd7404324b",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    }
+   }
+  },
+  "margin.json": {
+   "bytes": 983,
+   "sha256": "d67b253d77d14c12b99c50dcc13a84533dd918fff82d743a9ba4feef4d3f1e92",
+   "captures": {
+    "AssetPairs_6_info_margin": {
+     "request_id": "K14_margin_AssetPairs_6_info_margin",
+     "trimmed": false,
+     "trimmed_body_sha256": "d928aec78a201aeb0f04113add7d49d94fe2c944d2e80a16489d6aeea2bd18d1",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    }
+   }
+  },
+  "dated_futures.json": {
+   "bytes": 49820,
+   "sha256": "c670b9eec611165204d276cd4b435759c0eab79bd8dbf5cd7a9d45292ac13e10",
+   "captures": {
+    "instruments": {
+     "request_id": "K01_futures_instruments_all",
+     "trimmed": true,
+     "cuts": [
+      {
+       "path": [
+        "instruments"
+       ],
+       "kind": "list",
+       "kept": 7,
+       "of": 231
+      }
+     ],
+     "trimmed_body_sha256": "620e5b3b92c3498319eefef956c463cbb35e256af492460a3ae8cca94e8c31b9",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "ticker_FF_XBTUSD_261030": {
+     "request_id": "K02_futures_ticker_FF",
+     "trimmed": false,
+     "trimmed_body_sha256": "146dd47414abe4436f4cc88e2fc110b38fe0600a8391e19599f0b15a9acf9ccc",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "orderbook_FF_XBTUSD_261030": {
+     "request_id": "K03_futures_orderbook_FF",
+     "trimmed": false,
+     "trimmed_body_sha256": "96bac3cfb7e269445976fa4c04a887f92812eb543dbb467e2344b7388ce034dc",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "instruments_expired": {
+     "request_id": "K04_futures_instruments_expired",
+     "trimmed": true,
+     "cuts": [
+      {
+       "path": [
+        "instruments"
+       ],
+       "kind": "list",
+       "kept": 4,
+       "of": 1527
+      }
+     ],
+     "trimmed_body_sha256": "8d8ec60210132caea0d92489074385230cf374112158c19ea1b6606e0cb35641",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    }
+   }
+  },
+  "options.json": {
+   "bytes": 27972,
+   "sha256": "adf7259f22e2e5f194b0df6ff0c47b46d2c6dcaf1e0e513fc795208e03f83d5b",
+   "captures": {
+    "instruments_options": {
+     "request_id": "K05_options_instruments",
+     "trimmed": true,
+     "cuts": [
+      {
+       "path": [
+        "instruments"
+       ],
+       "kind": "list",
+       "kept": 27,
+       "of": 154
+      }
+     ],
+     "trimmed_body_sha256": "f3b510c09ea6c503d38f4542db96e66bda66fb3ed48c3166b9a7d04f16b03145",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "ticker_OF_XBTUSD_261030_82000_C": {
+     "request_id": "K06_options_ticker_C",
+     "trimmed": false,
+     "trimmed_body_sha256": "40d71c3a394fb8a2ff5d712f51b29e9e2252b3fedf050bb048d5768ff61528ce",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "ticker_OF_XBTUSD_261030_82000_P": {
+     "request_id": "K07_options_ticker_P",
+     "trimmed": false,
+     "trimmed_body_sha256": "7f9c8cf65c6d7d68d12a182ec07e971f6745d5c7ff05c487c0f00dd63dc29e28",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "orderbook_OF_XBTUSD_261030_82000_C": {
+     "request_id": "K08_options_orderbook_ATM",
+     "trimmed": false,
+     "trimmed_body_sha256": "b8d8a6e8371fa7c03a7419fc271e380fa801408a6cb10f22cdd641fd3665ed00",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    },
+    "rfqs_public": {
+     "request_id": "K09_options_rfqs_public",
+     "trimmed": false,
+     "trimmed_body_sha256": "7b10dc94d2638013b0c48d54d17c8bf1f6ef6f8bb9e9c8e9aff285699da1586b",
+     "trimmed_body_sha256_of": "the compact JSON text of 'body' (UTF-8, numbers as sent)"
+    }
+   }
+  }
+ },
+ "requests": {
+  "K01_futures_instruments_all": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/instruments",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:39.077Z",
+   "received_utc": "2026-10-23T03:54:39.345Z",
+   "elapsed_ms": 268.6,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 21520,
+   "full_body_bytes": 867417,
+   "full_body_sha256": "26f098b7a33b7da159266d024fc087a8d9c9b45d195ff488c75d609d25e730ef",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:38 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K02_futures_ticker_FF": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/tickers/FF_XBTUSD_261030",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:40.546Z",
+   "received_utc": "2026-10-23T03:54:40.727Z",
+   "elapsed_ms": 181.3,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 341,
+   "full_body_bytes": 519,
+   "full_body_sha256": "146dd47414abe4436f4cc88e2fc110b38fe0600a8391e19599f0b15a9acf9ccc",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:40 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K03_futures_orderbook_FF": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/orderbook?symbol=FF_XBTUSD_261030",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:41.927Z",
+   "received_utc": "2026-10-23T03:54:42.097Z",
+   "elapsed_ms": 169.3,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 258,
+   "full_body_bytes": 504,
+   "full_body_sha256": "a1d6784d7fe2984806130c0a74171e2d7429fe407c4414f1639637d27b53da21",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:41 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K04_futures_instruments_expired": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/instruments?expired=true",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:43.297Z",
+   "received_utc": "2026-10-23T03:54:43.567Z",
+   "elapsed_ms": 269.9,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 70037,
+   "full_body_bytes": 2847489,
+   "full_body_sha256": "d7f464792869a93cbb9412dabe4e5516ec8fd47a20490d10ba5797562bed1d3d",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:42 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K05_options_instruments": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/instruments?contractType=options",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:44.767Z",
+   "received_utc": "2026-10-23T03:54:44.979Z",
+   "elapsed_ms": 212.3,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 3502,
+   "full_body_bytes": 102442,
+   "full_body_sha256": "fa1592a9e6457f1c47b02da4bc4f785920fd356e6beb1378425c08c8bc75b3aa",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:44 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K06_options_ticker_C": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/tickers/OF_XBTUSD_261030_82000_C",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:46.180Z",
+   "received_utc": "2026-10-23T03:54:46.353Z",
+   "elapsed_ms": 173.1,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 336,
+   "full_body_bytes": 472,
+   "full_body_sha256": "40d71c3a394fb8a2ff5d712f51b29e9e2252b3fedf050bb048d5768ff61528ce",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:45 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K07_options_ticker_P": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/tickers/OF_XBTUSD_261030_82000_P",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:47.553Z",
+   "received_utc": "2026-10-23T03:54:47.835Z",
+   "elapsed_ms": 281.3,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 348,
+   "full_body_bytes": 473,
+   "full_body_sha256": "7f9c8cf65c6d7d68d12a182ec07e971f6745d5c7ff05c487c0f00dd63dc29e28",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:47 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K08_options_orderbook_ATM": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/orderbook?symbol=OF_XBTUSD_261030_82000_C",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:49.035Z",
+   "received_utc": "2026-10-23T03:54:49.196Z",
+   "elapsed_ms": 161.4,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 108,
+   "full_body_bytes": 94,
+   "full_body_sha256": "b8d8a6e8371fa7c03a7419fc271e380fa801408a6cb10f22cdd641fd3665ed00",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:48 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K09_options_rfqs_public": {
+   "url": "https://futures.kraken.com/derivatives/api/v3/rfqs",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:50.397Z",
+   "received_utc": "2026-10-23T03:54:50.579Z",
+   "elapsed_ms": 181.6,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 244,
+   "full_body_bytes": 348,
+   "full_body_sha256": "7b10dc94d2638013b0c48d54d17c8bf1f6ef6f8bb9e9c8e9aff285699da1586b",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:49 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K10_spot_AssetPairs_6": {
+   "url": "https://api.kraken.com/0/public/AssetPairs?pair=XBTUSD%2CETHUSD%2CSOLUSD%2CXBTUSDT%2CETHUSDT%2CUSDTUSD",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:51.779Z",
+   "received_utc": "2026-10-23T03:54:52.042Z",
+   "elapsed_ms": 262.6,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 562,
+   "full_body_bytes": 3260,
+   "full_body_sha256": "ec20cf3bf6f7da107708918c7bc1eeb65c7e2e85f1a0f9915eb32419e4f8e7ac",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:51 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K11_spot_AssetPairs_tokenized": {
+   "url": "https://api.kraken.com/0/public/AssetPairs?aclass_base=tokenized_asset",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:53.242Z",
+   "received_utc": "2026-10-23T03:54:53.410Z",
+   "elapsed_ms": 167.7,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 7288,
+   "full_body_bytes": 174909,
+   "full_body_sha256": "38834c93faabde7b67e984897c0d2a8c465f149f26e08dd1c84688d0d7142e88",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:52 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K12_spot_Depth_XBTUSD": {
+   "url": "https://api.kraken.com/0/public/Depth?pair=XBTUSD&count=10",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:54.611Z",
+   "received_utc": "2026-10-23T03:54:54.794Z",
+   "elapsed_ms": 183.0,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 249,
+   "full_body_bytes": 754,
+   "full_body_sha256": "86885ea9ff97dafd8a4a8bf080d7050048018be3f220d604ac15dce4e7e504df",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:54 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K13_spot_Ticker_XBTUSD": {
+   "url": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:55.994Z",
+   "received_utc": "2026-10-23T03:54:56.163Z",
+   "elapsed_ms": 169.1,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 197,
+   "full_body_bytes": 309,
+   "full_body_sha256": "a3af62681b77a0b78ae3fead9d132baf75fbc28442d6374804277ddd7404324b",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:55 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  },
+  "K14_margin_AssetPairs_6_info_margin": {
+   "url": "https://api.kraken.com/0/public/AssetPairs?pair=XBTUSD%2CETHUSD%2CSOLUSD%2CXBTUSDT%2CETHUSDT%2CUSDTUSD&info=margin",
+   "method": "GET",
+   "requested_utc": "2026-10-23T03:54:57.364Z",
+   "received_utc": "2026-10-23T03:54:57.557Z",
+   "elapsed_ms": 193.2,
+   "http_status": 200,
+   "reason": "OK",
+   "content_encoding": "gzip",
+   "wire_bytes": 111,
+   "full_body_bytes": 307,
+   "full_body_sha256": "d928aec78a201aeb0f04113add7d49d94fe2c944d2e80a16489d6aeea2bd18d1",
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:56 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "raw_run": "run1"
+  }
+ },
+ "failed_requests": {},
+ "non_2xx_requests": {}
+}

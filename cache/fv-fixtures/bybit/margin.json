@@ -1,0 +1,44 @@
+{
+ "fixture": "LA-FV3",
+ "venue": "bybit",
+ "product": "margin",
+ "families": ["MARGIN"],
+ "keyless": true,
+ "note": "Bybit UTA spot margin: the keyless VIP margin data (hourly borrow rate, collateral ratio, max borrowing) and the keyless tiered collateral ratio; position-tiers answers retCode 10001 'apiKey is missing' without a key.",
+ "captures": {
+  "vip_margin_data_no_vip": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/spot-margin-trade/data?vipLevel=No+VIP","requested_utc":"2026-10-23T03:53:36.454Z","http_status":200},
+   "trimmed": true,
+   "trim": "result.vipCoinList[0].list: currencies USDT BYUSDT BTC ETH USDC SOL XAUT",
+   "kept": "result.vipCoinList.0.list: 7 of 276",
+   "cuts": [{"path":["result","vipCoinList",0,"list"],"kind":"list","kept":7,"of":276}],
+   "body": {
+    "retCode": 0,
+    "retMsg": "success",
+    "result": {
+     "vipCoinList": [
+      {"list":[{"borrowable":true,"collateralRatio":"1","currency":"USDT","hourlyBorrowRate":"0.0000044611800000","liquidationOrder":"1","marginCollateral":true,"maxBorrowingAmount":"8000000"},{"borrowable":false,"collateralRatio":"0.999","currency":"BYUSDT","hourlyBorrowRate":"","liquidationOrder":"2","marginCollateral":true,"maxBorrowingAmount":""},{"borrowable":true,"collateralRatio":"0.98","currency":"BTC","hourlyBorrowRate":"0.0000004907560000","liquidationOrder":"3","marginCollateral":true,"maxBorrowingAmount":"300"},{"borrowable":true,"collateralRatio":"0.95","currency":"ETH","hourlyBorrowRate":"0.0000017677210000","liquidationOrder":"4","marginCollateral":true,"maxBorrowingAmount":"2000"},{"borrowable":true,"collateralRatio":"1","currency":"USDC","hourlyBorrowRate":"0.0000045050140000","liquidationOrder":"5","marginCollateral":true,"maxBorrowingAmount":"3500000"},{"borrowable":true,"collateralRatio":"0.75","currency":"XAUT","hourlyBorrowRate":"0.0000127720060000","liquidationOrder":"24","marginCollateral":true,"maxBorrowingAmount":"106"},{"borrowable":true,"collateralRatio":"0.9","currency":"SOL","hourlyBorrowRate":"0.0000049874740000","liquidationOrder":"68","marginCollateral":true,"maxBorrowingAmount":"7730"}],"vipLevel":"No VIP"}
+     ]
+    },
+    "retExtInfo": "{}",
+    "time": 1792727616028
+   }
+  },
+  "collateral_BTC": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/spot-margin-trade/collateral?currency=BTC","requested_utc":"2026-10-23T03:53:37.944Z","http_status":200},
+   "trimmed": false,
+   "body": {
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {"list":[{"currency":"BTC","collateralRatioList":[{"minQty":"0","maxQty":"","collateralRatio":"0.98"}]}]},
+    "retExtInfo": "{}",
+    "time": 1792727617524
+   }
+  },
+  "position_tiers_keyless_refused": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/spot-margin-trade/position-tiers?currency=BTC","requested_utc":"2026-10-23T03:53:39.435Z","http_status":200},
+   "trimmed": false,
+   "body": {"retCode":10001,"retMsg":"Request parameter error: apiKey is missing","result":{},"retExtInfo":{},"time":1792727619002}
+  }
+ }
+}

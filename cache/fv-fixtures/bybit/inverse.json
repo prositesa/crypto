@@ -1,0 +1,72 @@
+{
+ "fixture": "LA-FV3",
+ "venue": "bybit",
+ "product": "inverse",
+ "families": ["INVERSE_PERPETUAL","DATED_INVERSE"],
+ "keyless": true,
+ "note": "Bybit category=inverse instruments (InversePerpetual and InverseFutures), the ticker of the nearest BTC InverseFutures, recent inverse delivery prices.",
+ "captures": {
+  "instruments": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/market/instruments-info?category=inverse","requested_utc":"2026-10-23T03:53:40.914Z","http_status":200},
+   "trimmed": true,
+   "trim": "list: BTCUSD, ETHUSD, every BTC and ETH InverseFutures row, every row whose status is not Trading",
+   "kept": "result.list: 6 of 26",
+   "cuts": [{"path":["result","list"],"kind":"list","kept":6,"of":26}],
+   "body": {
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+     "category": "inverse",
+     "list": [
+      {"symbol":"BTCUSD","contractType":"InversePerpetual","status":"Trading","baseCoin":"BTC","quoteCoin":"USD","launchTime":"1542211200000","deliveryTime":"0","deliveryFeeRate":"","priceScale":"2","leverageFilter":{"minLeverage":"1","maxLeverage":"100.00","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.10","maxPrice":"1999999.80","tickSize":"0.10"},"lotSizeFilter":{"maxOrderQty":"25000000","minOrderQty":"1","qtyStep":"1","postOnlyMaxOrderQty":"25000000","maxMktOrderQty":"5000000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":480,"settleCoin":"BTC","copyTrading":"none","upperFundingRate":"0.005","lowerFundingRate":"-0.005","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.03","priceLimitRatioY":"0.05"},"displayName":"BTCUSD","symbolType":"","forbidUplWithdrawal":false,"symbolId":1,"fullName":"Bitcoin","marketRegion":"","underlyingTicker":"","tags":[]},
+      {"symbol":"BTCUSDH27","contractType":"InverseFutures","status":"Trading","baseCoin":"BTC","quoteCoin":"USD","launchTime":"1789113600000","deliveryTime":"1806048000000","deliveryFeeRate":"0.0005","priceScale":"2","leverageFilter":{"minLeverage":"1","maxLeverage":"100.00","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.50","maxPrice":"9999999.00","tickSize":"0.50"},"lotSizeFilter":{"maxOrderQty":"5000000","minOrderQty":"1","qtyStep":"1","postOnlyMaxOrderQty":"5000000","maxMktOrderQty":"1000000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":0,"settleCoin":"BTC","copyTrading":"none","upperFundingRate":"0","lowerFundingRate":"0","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.05","priceLimitRatioY":"0.1"},"displayName":"BTCUSD0326","symbolType":"","forbidUplWithdrawal":false,"symbolId":2920,"fullName":"Bitcoin","marketRegion":"","underlyingTicker":"","tags":[]},
+      {"symbol":"BTCUSDZ26","contractType":"InverseFutures","status":"Trading","baseCoin":"BTC","quoteCoin":"USD","launchTime":"1781251200000","deliveryTime":"1798185600000","deliveryFeeRate":"0.0005","priceScale":"2","leverageFilter":{"minLeverage":"1","maxLeverage":"100.00","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.50","maxPrice":"9999999.00","tickSize":"0.50"},"lotSizeFilter":{"maxOrderQty":"5000000","minOrderQty":"1","qtyStep":"1","postOnlyMaxOrderQty":"5000000","maxMktOrderQty":"1000000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":0,"settleCoin":"BTC","copyTrading":"none","upperFundingRate":"0","lowerFundingRate":"0","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.05","priceLimitRatioY":"0.1"},"displayName":"BTCUSD1225","symbolType":"","forbidUplWithdrawal":false,"symbolId":2708,"fullName":"Bitcoin","marketRegion":"","underlyingTicker":"","tags":[]},
+      {"symbol":"ETHUSD","contractType":"InversePerpetual","status":"Trading","baseCoin":"ETH","quoteCoin":"USD","launchTime":"1546300800000","deliveryTime":"0","deliveryFeeRate":"","priceScale":"2","leverageFilter":{"minLeverage":"1","maxLeverage":"100.00","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.01","maxPrice":"199999.98","tickSize":"0.01"},"lotSizeFilter":{"maxOrderQty":"10000000","minOrderQty":"1","qtyStep":"1","postOnlyMaxOrderQty":"10000000","maxMktOrderQty":"2000000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":480,"settleCoin":"ETH","copyTrading":"none","upperFundingRate":"0.005","lowerFundingRate":"-0.005","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.03","priceLimitRatioY":"0.05"},"displayName":"ETHUSD","symbolType":"","forbidUplWithdrawal":false,"symbolId":2,"fullName":"Ethereum","marketRegion":"","underlyingTicker":"","tags":[]},
+      {"symbol":"ETHUSDH27","contractType":"InverseFutures","status":"Trading","baseCoin":"ETH","quoteCoin":"USD","launchTime":"1789113600000","deliveryTime":"1806048000000","deliveryFeeRate":"0.0005","priceScale":"2","leverageFilter":{"minLeverage":"1","maxLeverage":"50.00","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.05","maxPrice":"999999.90","tickSize":"0.05"},"lotSizeFilter":{"maxOrderQty":"5000000","minOrderQty":"1","qtyStep":"1","postOnlyMaxOrderQty":"5000000","maxMktOrderQty":"1000000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":0,"settleCoin":"ETH","copyTrading":"none","upperFundingRate":"0","lowerFundingRate":"0","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.05","priceLimitRatioY":"0.1"},"displayName":"ETHUSD0326","symbolType":"","forbidUplWithdrawal":false,"symbolId":2921,"fullName":"Ethereum","marketRegion":"","underlyingTicker":"","tags":[]},
+      {"symbol":"ETHUSDZ26","contractType":"InverseFutures","status":"Trading","baseCoin":"ETH","quoteCoin":"USD","launchTime":"1781251200000","deliveryTime":"1798185600000","deliveryFeeRate":"0.0005","priceScale":"2","leverageFilter":{"minLeverage":"1","maxLeverage":"50.00","leverageStep":"0.01"},"priceFilter":{"minPrice":"0.05","maxPrice":"999999.90","tickSize":"0.05"},"lotSizeFilter":{"maxOrderQty":"5000000","minOrderQty":"1","qtyStep":"1","postOnlyMaxOrderQty":"5000000","maxMktOrderQty":"1000000","minNotionalValue":"5"},"unifiedMarginTrade":true,"fundingInterval":0,"settleCoin":"ETH","copyTrading":"none","upperFundingRate":"0","lowerFundingRate":"0","isPreListing":false,"preListingInfo":null,"riskParameters":{"priceLimitRatioX":"0.05","priceLimitRatioY":"0.1"},"displayName":"ETHUSD1225","symbolType":"","forbidUplWithdrawal":false,"symbolId":2709,"fullName":"Ethereum","marketRegion":"","underlyingTicker":"","tags":[]}
+     ],
+     "nextPageCursor": ""
+    },
+    "retExtInfo": {},
+    "time": 1792727620492
+   }
+  },
+  "tickers_BTCUSDZ26": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/market/tickers?category=inverse&symbol=BTCUSDZ26","requested_utc":"2026-10-23T03:53:42.602Z","http_status":200},
+   "trimmed": false,
+   "body": {
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+     "category": "inverse",
+     "list": [
+      {"symbol":"BTCUSDZ26","lastPrice":"82641.00","indexPrice":"81895.78","markPrice":"82652.63","prevPrice24h":"83578.50","price24hPcnt":"-0.011216","highPrice24h":"83698.00","lowPrice24h":"81594.50","prevPrice1h":"82598.50","openInterest":"8199396","openInterestValue":"99.20","singleOpenInterest":"4099698","singleOpenInterestValue":"49.60","turnover24h":"2.1632","volume24h":"178737.0000","fundingRate":"","nextFundingTime":"0","predictedDeliveryPrice":"0.00","basisRate":"0.00919119","deliveryFeeRate":"0.0005","deliveryTime":"1798185600000","ask1Size":"93","bid1Price":"82632.50","ask1Price":"82664.50","bid1Size":"93","basis":"745.22","preOpenPrice":"","preQty":"","curPreListingPhase":"","fundingIntervalHour":"","basisRateYear":"0.05332922","fundingCap":""}
+     ]
+    },
+    "retExtInfo": {},
+    "time": 1792727622165
+   }
+  },
+  "delivery_price": {
+   "request": {"method":"GET","url":"https://api.bybit.com/v5/market/delivery-price?category=inverse&limit=5","requested_utc":"2026-10-23T03:53:44.081Z","http_status":200},
+   "trimmed": false,
+   "body": {
+    "retCode": 0,
+    "retMsg": "OK",
+    "result": {
+     "category": "inverse",
+     "list": [
+      {"symbol":"ETHUSD0925","deliveryPrice":"2671.16","deliveryTime":"1790323200000"},
+      {"symbol":"BTCUSD0925","deliveryPrice":"83934.96","deliveryTime":"1790323200000"},
+      {"symbol":"ETHUSD0626","deliveryPrice":"1579.70","deliveryTime":"1782460800000"},
+      {"symbol":"BTCUSD0626","deliveryPrice":"60512.00","deliveryTime":"1782460800000"},
+      {"symbol":"BTCUSD0327","deliveryPrice":"68597.49","deliveryTime":"1774598400000"}
+     ],
+     "nextPageCursor": "lastid%3D1774598400000000000%26lasttime%3D0"
+    },
+    "retExtInfo": {},
+    "time": 1792727623652
+   }
+  }
+ }
+}

@@ -1,0 +1,2046 @@
+{
+ "task": "LA-FV3",
+ "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+ "min_gap_s": 1.2,
+ "user_agent": "crypto-fv-fixture-capture/1 (keyless public GET)",
+ "finished_utc": "2026-10-23T03:54:57.558Z",
+ "blocked_venues": {},
+ "selection": {
+  "started_utc": "2026-10-23T03:53:07.953Z",
+  "target_expiry_utc": "2026-10-30T08:00:00+00:00",
+  "binance_options": {
+   "expiry_ms": 1793347200000,
+   "index": "82017.41673913",
+   "atm_strike": "82000.000",
+   "atm_symbols": [
+    "BTC-261030-82000-C",
+    "BTC-261030-82000-P"
+   ],
+   "depth_symbol": "BTC-261030-82000-C"
+  },
+  "bybit": {
+   "inverse_future": "BTCUSDZ26",
+   "linear_future": "BTCUSDT-23OCT26",
+   "option_expiry_ms": 1793347200000,
+   "option_expDate": "30OCT26",
+   "option_underlying": "82118.2",
+   "option_atm_strike": "82000",
+   "option_book_symbol": "BTC-30OCT26-82000-C-USDT",
+   "spread_symbol": "BTCUSDT_BTC/USDT"
+  },
+  "okx": {
+   "option_expTime_BTC-USD": "261030",
+   "option_expTime_BTC-USD_UM": "261030",
+   "option_fwdPx": "82025.2",
+   "option_atm_strike": "82000",
+   "option_book_instId": "BTC-USD_UM-261030-82000-C",
+   "events_seriesId": "BTC-ABOVE-DAILY",
+   "events_eventId": "BTC-ABOVE-DAILY-261029-1600",
+   "sprd_id": "BTC-USDT_BTC-USDT-SWAP"
+  },
+  "kraken": {
+   "ff_symbol": "FF_XBTUSD_261030",
+   "option_expiry_code": "261030",
+   "ff_markPrice": "81996.42906685329",
+   "option_atm_strike": "82000.0",
+   "option_atm_symbols": [
+    "OF_XBTUSD_261030_82000_C",
+    "OF_XBTUSD_261030_82000_P"
+   ]
+  }
+ },
+ "requests": [
+  {
+   "id": "B01_spot_exchangeInfo",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://api.binance.com/api/v3/exchangeInfo",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:07.953Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:08.557Z",
+   "elapsed_ms": 604.1,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:07 GMT",
+    "Server": "nginx",
+    "x-mbx-used-weight": "20",
+    "x-mbx-used-weight-1m": "20",
+    "content-encoding": "gzip",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "wire_bytes": 323946,
+   "content_encoding": "gzip",
+   "full_body_bytes": 17795064,
+   "full_body_sha256": "e2cf9b3a9588027a50bead45d4d1191078654268947d524ca19eb22bc4ed5a2c",
+   "raw_file": "binance/B01_spot_exchangeInfo.body"
+  },
+  {
+   "id": "B02_spot_depth_BTCUSDT",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://api.binance.com/api/v3/depth?symbol=BTCUSDT&limit=20",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:09.757Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:10.107Z",
+   "elapsed_ms": 349.8,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:09 GMT",
+    "Server": "nginx",
+    "x-mbx-used-weight": "25",
+    "x-mbx-used-weight-1m": "25",
+    "content-encoding": "gzip",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "wire_bytes": 325,
+   "content_encoding": "gzip",
+   "full_body_bytes": 1327,
+   "full_body_sha256": "32248c5603eb9a4d84d0e9799539d33eaec6451dcb092e8361ccf58681b0a15d",
+   "raw_file": "binance/B02_spot_depth_BTCUSDT.body"
+  },
+  {
+   "id": "B03_spot_bookTicker_BTCUSDT",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://api.binance.com/api/v3/ticker/bookTicker?symbol=BTCUSDT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:11.308Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:11.671Z",
+   "elapsed_ms": 363.5,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:10 GMT",
+    "Server": "nginx",
+    "x-mbx-used-weight": "27",
+    "x-mbx-used-weight-1m": "27",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "wire_bytes": 120,
+   "content_encoding": "identity",
+   "full_body_bytes": 120,
+   "full_body_sha256": "a1413f74e0ed34e784e01c9e493d21b5017f0bc51bc4afdd6c0d821f514abcf0",
+   "raw_file": "binance/B03_spot_bookTicker_BTCUSDT.body"
+  },
+  {
+   "id": "B04_margin_allPairs_keyless_probe",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://api.binance.com/sapi/v1/margin/allPairs",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:12.871Z",
+   "reason": "",
+   "received_utc": "2026-10-23T03:53:13.214Z",
+   "elapsed_ms": 342.3,
+   "http_status": 400,
+   "response_headers_subset": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:12 GMT",
+    "Server": "nginx",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "wire_bytes": 46,
+   "content_encoding": "identity",
+   "full_body_bytes": 46,
+   "full_body_sha256": "e7712db7077e81c13ccaf23d57a54ffb8e54c18d680a7bc30979e711ebdffbf1",
+   "raw_file": "binance/B04_margin_allPairs_keyless_probe.body"
+  },
+  {
+   "id": "B05_margin_isolated_allPairs_keyless_probe",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://api.binance.com/sapi/v1/margin/isolated/allPairs",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:14.415Z",
+   "reason": "",
+   "received_utc": "2026-10-23T03:53:14.778Z",
+   "elapsed_ms": 363.6,
+   "http_status": 400,
+   "response_headers_subset": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:14 GMT",
+    "Server": "nginx",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "wire_bytes": 46,
+   "content_encoding": "identity",
+   "full_body_bytes": 46,
+   "full_body_sha256": "e7712db7077e81c13ccaf23d57a54ffb8e54c18d680a7bc30979e711ebdffbf1",
+   "raw_file": "binance/B05_margin_isolated_allPairs_keyless_probe.body"
+  },
+  {
+   "id": "B06_margin_next_hourly_interest_rate_keyless_probe",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://api.binance.com/sapi/v1/margin/next-hourly-interest-rate?assets=BTC%2CUSDT&isIsolated=TRUE",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:15.979Z",
+   "reason": "",
+   "received_utc": "2026-10-23T03:53:16.326Z",
+   "elapsed_ms": 347.9,
+   "http_status": 400,
+   "response_headers_subset": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:15 GMT",
+    "Server": "nginx",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "wire_bytes": 46,
+   "content_encoding": "identity",
+   "full_body_bytes": 46,
+   "full_body_sha256": "e7712db7077e81c13ccaf23d57a54ffb8e54c18d680a7bc30979e711ebdffbf1",
+   "raw_file": "binance/B06_margin_next_hourly_interest_rate_keyless_probe.body"
+  },
+  {
+   "id": "B07_options_exchangeInfo",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://eapi.binance.com/eapi/v1/exchangeInfo",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:17.527Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:18.801Z",
+   "elapsed_ms": 1274.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json",
+    "Date": "Fri, 23 Oct 2026 03:53:17 GMT",
+    "Content-Encoding": "gzip",
+    "Server": "nginx",
+    "x-mbx-used-weight-1m": "1",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 28294,
+   "content_encoding": "gzip",
+   "full_body_bytes": 1087003,
+   "full_body_sha256": "affa34c641ba8c42eab3125979b1c4627758a6b46769f4f663dad94e06383612",
+   "raw_file": "binance/B07_options_exchangeInfo.body"
+  },
+  {
+   "id": "B08_options_index_BTCUSDT",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://eapi.binance.com/eapi/v1/index?underlying=BTCUSDT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:20.001Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:20.353Z",
+   "elapsed_ms": 351.5,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json",
+    "Date": "Fri, 23 Oct 2026 03:53:19 GMT",
+    "Content-Encoding": "gzip",
+    "Server": "nginx",
+    "x-mbx-used-weight-1m": "2",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 71,
+   "content_encoding": "gzip",
+   "full_body_bytes": 52,
+   "full_body_sha256": "c9021c3f51d789a75c77d4d6b850ccd0db1a143bfea52581abdb13df29e3821c",
+   "raw_file": "binance/B08_options_index_BTCUSDT.body"
+  },
+  {
+   "id": "B09_options_mark_all",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://eapi.binance.com/eapi/v1/mark",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:21.553Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:21.933Z",
+   "elapsed_ms": 380.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json",
+    "Date": "Fri, 23 Oct 2026 03:53:21 GMT",
+    "Content-Encoding": "gzip",
+    "Server": "nginx",
+    "x-mbx-used-weight-1m": "7",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 87130,
+   "content_encoding": "gzip",
+   "full_body_bytes": 460418,
+   "full_body_sha256": "40e03c1766c9ff4fd281bf2551878860920edf8415609bb5f7a665717a4a54dd",
+   "raw_file": "binance/B09_options_mark_all.body"
+  },
+  {
+   "id": "B10_options_ticker_all",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://eapi.binance.com/eapi/v1/ticker",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:23.134Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:23.545Z",
+   "elapsed_ms": 411.4,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json",
+    "Date": "Fri, 23 Oct 2026 03:53:22 GMT",
+    "Content-Encoding": "gzip",
+    "Server": "nginx",
+    "x-mbx-used-weight-1m": "47",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 79722,
+   "content_encoding": "gzip",
+   "full_body_bytes": 584694,
+   "full_body_sha256": "9fdb31e1651834df6433f24a9ff71b94a5a37d3082c60e06585f8e9d3799233e",
+   "raw_file": "binance/B10_options_ticker_all.body"
+  },
+  {
+   "id": "B11_options_depth_ATM_call",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://eapi.binance.com/eapi/v1/depth?symbol=BTC-261030-82000-C&limit=10",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:24.745Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:25.216Z",
+   "elapsed_ms": 470.5,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json",
+    "Date": "Fri, 23 Oct 2026 03:53:24 GMT",
+    "Content-Encoding": "gzip",
+    "Server": "nginx",
+    "x-mbx-used-weight-1m": "49",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 208,
+   "content_encoding": "gzip",
+   "full_body_bytes": 469,
+   "full_body_sha256": "375d602bf8b2cd689f2651fae72bb6e2a4756f7b2ac7bf9cd1ae379bb89ff1e0",
+   "raw_file": "binance/B11_options_depth_ATM_call.body"
+  },
+  {
+   "id": "B12_usdm_exchangeInfo",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://fapi.binance.com/fapi/v1/exchangeInfo",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:26.416Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:26.877Z",
+   "elapsed_ms": 460.7,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json",
+    "Date": "Fri, 23 Oct 2026 03:53:26 GMT",
+    "Content-Encoding": "gzip",
+    "Server": "nginx",
+    "x-mbx-used-weight-1m": "23",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 51880,
+   "content_encoding": "gzip",
+   "full_body_bytes": 1156081,
+   "full_body_sha256": "1e99a8fa28d78de2d5c569c4af34995ad4f8adc8f4e24e8b5a6ad023cfdc6a2c",
+   "raw_file": "binance/B12_usdm_exchangeInfo.body"
+  },
+  {
+   "id": "B13_usdm_delivery_price_BTCUSDT",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://fapi.binance.com/futures/data/delivery-price?pair=BTCUSDT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:28.078Z",
+   "reason": "",
+   "received_utc": "2026-10-23T03:53:28.424Z",
+   "elapsed_ms": 346.5,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json;charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:27 GMT",
+    "Content-Encoding": "gzip",
+    "Server": "nginx",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 259,
+   "content_encoding": "gzip",
+   "full_body_bytes": 1119,
+   "full_body_sha256": "4c11fe09afdd8a46e6496440d1c99ba7ac325326732b3dc0fda327044f02d8c4",
+   "raw_file": "binance/B13_usdm_delivery_price_BTCUSDT.body"
+  },
+  {
+   "id": "B14_coinm_exchangeInfo",
+   "venue": "binance",
+   "method": "GET",
+   "url": "https://dapi.binance.com/dapi/v1/exchangeInfo",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:29.625Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:30.277Z",
+   "elapsed_ms": 651.9,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:53:29 GMT",
+    "Content-Type": "application/json",
+    "Server": "nginx",
+    "x-mbx-used-weight-1m": "28",
+    "x-content-type-options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 2530,
+   "content_encoding": "gzip",
+   "full_body_bytes": 35700,
+   "full_body_sha256": "0ef3c1e5c2762af420f6c5e84586210c52bd4e8b6ba4420b48980f62424ec973",
+   "raw_file": "binance/B14_coinm_exchangeInfo.body"
+  },
+  {
+   "id": "Y01_spot_instruments",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/instruments-info?category=spot",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:31.477Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:32.261Z",
+   "elapsed_ms": 783.8,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:31 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 35358,
+   "content_encoding": "gzip",
+   "full_body_bytes": 285822,
+   "full_body_sha256": "db16989240213418dea484c23cf5445f3653189e8a3778d2f413138fcfebc787",
+   "raw_file": "bybit/Y01_spot_instruments.body"
+  },
+  {
+   "id": "Y02_spot_orderbook_BTCUSDT",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/orderbook?category=spot&symbol=BTCUSDT&limit=50",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:33.461Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:33.763Z",
+   "elapsed_ms": 301.8,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:33 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 1016,
+   "content_encoding": "gzip",
+   "full_body_bytes": 2403,
+   "full_body_sha256": "63e277e0e9945fc6eca9ff9067716db33673e70ba358fa3ff28ea5bed1432742",
+   "raw_file": "bybit/Y02_spot_orderbook_BTCUSDT.body"
+  },
+  {
+   "id": "Y03_spot_tickers_BTCUSDT",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/tickers?category=spot&symbol=BTCUSDT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:34.963Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:35.254Z",
+   "elapsed_ms": 290.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:34 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 422,
+   "content_encoding": "identity",
+   "full_body_bytes": 422,
+   "full_body_sha256": "5f0935f1582583809cfda8c00f89129d50da21244928b4c90d759c686cfbc1e9",
+   "raw_file": "bybit/Y03_spot_tickers_BTCUSDT.body"
+  },
+  {
+   "id": "Y04_margin_vip_data_novip",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/spot-margin-trade/data?vipLevel=No+VIP",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:36.454Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:36.743Z",
+   "elapsed_ms": 288.7,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:36 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 7782,
+   "content_encoding": "gzip",
+   "full_body_bytes": 49640,
+   "full_body_sha256": "3b0c4209e0e7b1fba692a2637e01da7e30debaa3cdb1470eaffa0104dae3483d",
+   "raw_file": "bybit/Y04_margin_vip_data_novip.body"
+  },
+  {
+   "id": "Y05_margin_collateral_keyless_probe",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/spot-margin-trade/collateral?currency=BTC",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:37.944Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:38.234Z",
+   "elapsed_ms": 290.7,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=UTF-8",
+    "Date": "Fri, 23 Oct 2026 03:53:37 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 181,
+   "content_encoding": "identity",
+   "full_body_bytes": 181,
+   "full_body_sha256": "9e535da5d269adadce7adec0cfe4d3a9311700eedea16e1c29d6666f203e77f4",
+   "raw_file": "bybit/Y05_margin_collateral_keyless_probe.body"
+  },
+  {
+   "id": "Y06_margin_position_tiers_keyless_probe",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/spot-margin-trade/position-tiers?currency=BTC",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:39.435Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:39.714Z",
+   "elapsed_ms": 279.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:39 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 120,
+   "content_encoding": "identity",
+   "full_body_bytes": 120,
+   "full_body_sha256": "24d6891ae3ce5418ef9bfa3e57be9bbc1c80395d0b5f80dc3d67d5934dcdaacc",
+   "raw_file": "bybit/Y06_margin_position_tiers_keyless_probe.body"
+  },
+  {
+   "id": "Y07_inverse_instruments",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/instruments-info?category=inverse",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:40.914Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:41.401Z",
+   "elapsed_ms": 487.1,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:40 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 3013,
+   "content_encoding": "gzip",
+   "full_body_bytes": 24016,
+   "full_body_sha256": "156e4cb2d20b6b36163fffdec241bae63cbbad831d2b74e29c2f59f0ff999ea1",
+   "raw_file": "bybit/Y07_inverse_instruments.body"
+  },
+  {
+   "id": "Y08_inverse_tickers_future",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/tickers?category=inverse&symbol=BTCUSDZ26",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:42.602Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:42.881Z",
+   "elapsed_ms": 278.4,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:42 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 867,
+   "content_encoding": "identity",
+   "full_body_bytes": 867,
+   "full_body_sha256": "9c0196c6e6a7c46e0a647ba440b3a91793973266837b8c8fad3ea3ba6cb465c1",
+   "raw_file": "bybit/Y08_inverse_tickers_future.body"
+  },
+  {
+   "id": "Y09_inverse_delivery_price",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/delivery-price?category=inverse&limit=5",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:44.081Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:44.361Z",
+   "elapsed_ms": 280.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:43 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 576,
+   "content_encoding": "identity",
+   "full_body_bytes": 576,
+   "full_body_sha256": "3c9b79f021aea7309c097cfc2a2be921db3e462d309109f333444f14e72eb22b",
+   "raw_file": "bybit/Y09_inverse_delivery_price.body"
+  },
+  {
+   "id": "Y10_linear_instruments_BTC",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/instruments-info?category=linear&baseCoin=BTC&limit=1000",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:45.561Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:45.840Z",
+   "elapsed_ms": 278.2,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:45 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 1734,
+   "content_encoding": "gzip",
+   "full_body_bytes": 12272,
+   "full_body_sha256": "00f95dcdc0b78cf88449d129f3885d08ec959933ecf14e4d4b36d24317c43a3f",
+   "raw_file": "bybit/Y10_linear_instruments_BTC.body"
+  },
+  {
+   "id": "Y11_linear_tickers_future",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT-23OCT26",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:47.040Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:47.313Z",
+   "elapsed_ms": 273.2,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:46 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 872,
+   "content_encoding": "identity",
+   "full_body_bytes": 872,
+   "full_body_sha256": "4e808742b4a9ac94771685b3b98dda8c9c0f3e3e992547754f95611c1d270def",
+   "raw_file": "bybit/Y11_linear_tickers_future.body"
+  },
+  {
+   "id": "Y12_linear_delivery_price",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/delivery-price?category=linear&limit=5",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:48.514Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:48.807Z",
+   "elapsed_ms": 293.5,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:48 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 582,
+   "content_encoding": "identity",
+   "full_body_bytes": 582,
+   "full_body_sha256": "b4ad262414048d2e60b7d52bdf0595e048ccfc3cc34f8caf6f88b85ee572867a",
+   "raw_file": "bybit/Y12_linear_delivery_price.body"
+  },
+  {
+   "id": "Y13_option_base_coins",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/option-base-coins",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:50.008Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:50.298Z",
+   "elapsed_ms": 289.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:49 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 488,
+   "content_encoding": "gzip",
+   "full_body_bytes": 2585,
+   "full_body_sha256": "a2151e2ab8ecf3dc8c53ae8c5c1c1b3e13b9f419bfbee22f363bee0fdbd003a8",
+   "raw_file": "bybit/Y13_option_base_coins.body"
+  },
+  {
+   "id": "Y14_option_instruments_BTC",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/instruments-info?category=option&baseCoin=BTC&limit=1000",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:51.498Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:51.780Z",
+   "elapsed_ms": 282.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:51 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 15551,
+   "content_encoding": "gzip",
+   "full_body_bytes": 319695,
+   "full_body_sha256": "3fefbc5d87c9ff513b4b5d317ba187845dce2dd937ee27de3fae985932e1390f",
+   "raw_file": "bybit/Y14_option_instruments_BTC.body"
+  },
+  {
+   "id": "Y15_option_tickers_expiry",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/tickers?category=option&baseCoin=BTC&expDate=30OCT26",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:52.981Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:53.249Z",
+   "elapsed_ms": 268.5,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:52 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 15680,
+   "content_encoding": "gzip",
+   "full_body_bytes": 55150,
+   "full_body_sha256": "c8e42d25d0b3a2fba737c094be5b08069a3e13020e4a96ccf7f1bea9a99aac34",
+   "raw_file": "bybit/Y15_option_tickers_expiry.body"
+  },
+  {
+   "id": "Y16_option_orderbook_ATM_call",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/orderbook?category=option&symbol=BTC-30OCT26-82000-C-USDT&limit=25",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:54.449Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:54.743Z",
+   "elapsed_ms": 293.4,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:54 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 833,
+   "content_encoding": "identity",
+   "full_body_bytes": 833,
+   "full_body_sha256": "8811d8df759f1d798c7654aa4c134a76f0116e24e4eaa56bf2e63cb0aefd00e8",
+   "raw_file": "bybit/Y16_option_orderbook_ATM_call.body"
+  },
+  {
+   "id": "Y17_option_delivery_price_BTC",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/delivery-price?category=option&baseCoin=BTC&limit=5",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:55.943Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:56.461Z",
+   "elapsed_ms": 517.7,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:55 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 130,
+   "content_encoding": "identity",
+   "full_body_bytes": 130,
+   "full_body_sha256": "bf2b26b8ac306a8c3228f1a1bae19adf93e22933f566674dc3d1f1b01605690a",
+   "raw_file": "bybit/Y17_option_delivery_price_BTC.body"
+  },
+  {
+   "id": "Y18_option_historical_volatility_BTC",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/historical-volatility?category=option&baseCoin=BTC&period=7",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:57.661Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:57.956Z",
+   "elapsed_ms": 294.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:57 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 64,
+   "content_encoding": "identity",
+   "full_body_bytes": 64,
+   "full_body_sha256": "c558e4bf5baf8b72d66af756f97e27116ea3113bd924ef06e117768695d15004",
+   "raw_file": "bybit/Y18_option_historical_volatility_BTC.body"
+  },
+  {
+   "id": "Y19_spread_instruments",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/spread/instrument",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:53:59.156Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:53:59.835Z",
+   "elapsed_ms": 678.9,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:53:58 GMT",
+    "content-encoding": "gzip",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 3805,
+   "content_encoding": "gzip",
+   "full_body_bytes": 46388,
+   "full_body_sha256": "7d302bb1d062b1cd4a10975ad9a8b6469a934cc3a2c87ddba0c912f82dfd65d4",
+   "raw_file": "bybit/Y19_spread_instruments.body"
+  },
+  {
+   "id": "Y20_spread_orderbook",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/spread/orderbook?symbol=BTCUSDT_BTC%2FUSDT&limit=25",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:01.035Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:01.307Z",
+   "elapsed_ms": 271.9,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:54:00 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 182,
+   "content_encoding": "identity",
+   "full_body_bytes": 182,
+   "full_body_sha256": "3e9746fb65ebda6030628d3f20b581268f0fdb44755ffc581808f79e362ff115",
+   "raw_file": "bybit/Y20_spread_orderbook.body"
+  },
+  {
+   "id": "Y21_spread_tickers",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/spread/tickers?symbol=BTCUSDT_BTC%2FUSDT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:02.507Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:02.795Z",
+   "elapsed_ms": 288.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:54:02 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 277,
+   "content_encoding": "identity",
+   "full_body_bytes": 277,
+   "full_body_sha256": "4d9b726b6feee8563ba3b2eec212a3f4df92d6f34b3f5397a848cd1f186a76b8",
+   "raw_file": "bybit/Y21_spread_tickers.body"
+  },
+  {
+   "id": "O01_spot_instruments",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/instruments?instType=SPOT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:03.996Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:04.529Z",
+   "elapsed_ms": 533.8,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:03 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 72649,
+   "content_encoding": "gzip",
+   "full_body_bytes": 1286746,
+   "full_body_sha256": "86d0d9046efdfdef49b0b37326c9b8eab4f5aff439829951cb8fc8bcbd608843",
+   "raw_file": "okx/O01_spot_instruments.body"
+  },
+  {
+   "id": "O02_spot_books_BTC-USDT",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/market/books?instId=BTC-USDT&sz=20",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:05.730Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:06.050Z",
+   "elapsed_ms": 319.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:05 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 485,
+   "content_encoding": "gzip",
+   "full_body_bytes": 1372,
+   "full_body_sha256": "2b896eaa5ab06badaaf1974e76659eedba3f566cd299a44a57c67e91d92a03e9",
+   "raw_file": "okx/O02_spot_books_BTC-USDT.body"
+  },
+  {
+   "id": "O03_spot_ticker_BTC-USDT",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:07.250Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:07.547Z",
+   "elapsed_ms": 296.9,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:06 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 245,
+   "content_encoding": "gzip",
+   "full_body_bytes": 363,
+   "full_body_sha256": "81ca4623db5125c5914d58846e466829256e52e81a61eb2a034fd03a58f0cf42",
+   "raw_file": "okx/O03_spot_ticker_BTC-USDT.body"
+  },
+  {
+   "id": "O04_margin_instruments",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/instruments?instType=MARGIN",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:08.748Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:09.069Z",
+   "elapsed_ms": 321.1,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:08 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 17928,
+   "content_encoding": "gzip",
+   "full_body_bytes": 289127,
+   "full_body_sha256": "e4c4eff5b72fa0e1f74417e96a755569738148e37aa072e814b747c272c0201c",
+   "raw_file": "okx/O04_margin_instruments.body"
+  },
+  {
+   "id": "O05_margin_interest_rate_loan_quota",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/interest-rate-loan-quota",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:10.270Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:10.597Z",
+   "elapsed_ms": 327.8,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:09 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 2282,
+   "content_encoding": "gzip",
+   "full_body_bytes": 11350,
+   "full_body_sha256": "68a39c35d00ec6e2667cd46d0636b289851c3b83c3f080813b66a814588581b0",
+   "raw_file": "okx/O05_margin_interest_rate_loan_quota.body"
+  },
+  {
+   "id": "O06_futures_instruments",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/instruments?instType=FUTURES",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:11.798Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:12.116Z",
+   "elapsed_ms": 318.5,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:11 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 22775,
+   "content_encoding": "gzip",
+   "full_body_bytes": 308495,
+   "full_body_sha256": "c787c334c2ae45c2c58ba5764127847415c0af834e606b5b41296319428eddca",
+   "raw_file": "okx/O06_futures_instruments.body"
+  },
+  {
+   "id": "O07_futures_settlement_history_BTC-USD",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/settlement-history?instFamily=BTC-USD",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:13.317Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:13.619Z",
+   "elapsed_ms": 302.4,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:13 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 8040,
+   "content_encoding": "gzip",
+   "full_body_bytes": 33877,
+   "full_body_sha256": "1e5459cf63a3ab1bff87cab062f8ae5b86df75238b8d3a22944f7e002893d60e",
+   "raw_file": "okx/O07_futures_settlement_history_BTC-USD.body"
+  },
+  {
+   "id": "O08_futures_delivery_history_BTC-USD",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/delivery-exercise-history?instType=FUTURES&instFamily=BTC-USD&limit=5",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:14.820Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:15.117Z",
+   "elapsed_ms": 296.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:14 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 240,
+   "content_encoding": "gzip",
+   "full_body_bytes": 580,
+   "full_body_sha256": "6e7f194f483319b7ff72ebd0b903a39001be4544a87b13cb15947e25060ab0a6",
+   "raw_file": "okx/O08_futures_delivery_history_BTC-USD.body"
+  },
+  {
+   "id": "O09_inverse_swap_instruments_BTC-USD",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/instruments?instType=SWAP&instFamily=BTC-USD",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:16.317Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:16.613Z",
+   "elapsed_ms": 296.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:15 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 546,
+   "content_encoding": "gzip",
+   "full_body_bytes": 1111,
+   "full_body_sha256": "e8e86a6dca51837bb053c99ce68fc9b61ca200faf0a887baeddbacdf57817207",
+   "raw_file": "okx/O09_inverse_swap_instruments_BTC-USD.body"
+  },
+  {
+   "id": "O10_inverse_swap_ticker_BTC-USD-SWAP",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/market/ticker?instId=BTC-USD-SWAP",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:17.814Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:18.111Z",
+   "elapsed_ms": 297.2,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:17 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 229,
+   "content_encoding": "gzip",
+   "full_body_bytes": 335,
+   "full_body_sha256": "8cdd47829e5965f6e7e4979058bca4a48c69db8aff4b175daa159040549f6def",
+   "raw_file": "okx/O10_inverse_swap_ticker_BTC-USD-SWAP.body"
+  },
+  {
+   "id": "O11_option_instruments_BTC-USD",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/instruments?instType=OPTION&instFamily=BTC-USD",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:19.311Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:19.652Z",
+   "elapsed_ms": 340.8,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:19 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 22221,
+   "content_encoding": "gzip",
+   "full_body_bytes": 784626,
+   "full_body_sha256": "9c26b387cededbc92d9419b588c395c44661a9d002d8501b8e0c8085ab119c63",
+   "raw_file": "okx/O11_option_instruments_BTC-USD.body"
+  },
+  {
+   "id": "O13_option_opt_summary_BTC-USD",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/opt-summary?instFamily=BTC-USD&expTime=261030",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:20.852Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:21.186Z",
+   "elapsed_ms": 333.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:20 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 12807,
+   "content_encoding": "gzip",
+   "full_body_bytes": 50816,
+   "full_body_sha256": "bc9f57576123b15052211cb76ff4921659b7d8fe5847e8c33b871f28c7a1d41a",
+   "raw_file": "okx/O13_option_opt_summary_BTC-USD.body"
+  },
+  {
+   "id": "O12_option_instruments_BTC-USD_UM",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/instruments?instType=OPTION&instFamily=BTC-USD_UM",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:22.386Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:22.708Z",
+   "elapsed_ms": 321.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:22 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 17329,
+   "content_encoding": "gzip",
+   "full_body_bytes": 656526,
+   "full_body_sha256": "69d58408062d6ee04f20bd3b1b19acd1fbe518015c47f64971703a324d6a44b3",
+   "raw_file": "okx/O12_option_instruments_BTC-USD_UM.body"
+  },
+  {
+   "id": "O14_option_opt_summary_BTC-USD_UM",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/opt-summary?instFamily=BTC-USD_UM&expTime=261030",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:23.908Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:24.229Z",
+   "elapsed_ms": 320.7,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:23 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 10267,
+   "content_encoding": "gzip",
+   "full_body_bytes": 54414,
+   "full_body_sha256": "ba3a9a04e1a8d4f479501fd1eb3a9f248f0da7d8dc6c60a485f2a9bf3fea0503",
+   "raw_file": "okx/O14_option_opt_summary_BTC-USD_UM.body"
+  },
+  {
+   "id": "O15_option_books_ATM_call",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/market/books?instId=BTC-USD_UM-261030-82000-C&sz=10",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:25.429Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:25.808Z",
+   "elapsed_ms": 378.8,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:25 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 135,
+   "content_encoding": "gzip",
+   "full_body_bytes": 182,
+   "full_body_sha256": "730fde564b87c680ec872e489593751168d71cf15f51e138e687eaeee0389428",
+   "raw_file": "okx/O15_option_books_ATM_call.body"
+  },
+  {
+   "id": "O16_option_ticker_ATM_call",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/market/ticker?instId=BTC-USD_UM-261030-82000-C",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:27.008Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:27.329Z",
+   "elapsed_ms": 320.5,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:26 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 203,
+   "content_encoding": "gzip",
+   "full_body_bytes": 308,
+   "full_body_sha256": "26910c65f0cc87468d6627bfaa0665a669daf0936094fcf4d1aa8f29b7d4b9ba",
+   "raw_file": "okx/O16_option_ticker_ATM_call.body"
+  },
+  {
+   "id": "O17_events_series",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/event-contract/series",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:28.530Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:28.860Z",
+   "elapsed_ms": 330.7,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:28 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 551,
+   "content_encoding": "gzip",
+   "full_body_bytes": 3982,
+   "full_body_sha256": "55347a94c4b84af411d1d01bbbf0c897ae65da9c5d8ddc8d3666ea40190dbe37",
+   "raw_file": "okx/O17_events_series.body"
+  },
+  {
+   "id": "O18_events_events",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/event-contract/events?seriesId=BTC-ABOVE-DAILY&limit=5",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:30.061Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:30.368Z",
+   "elapsed_ms": 307.8,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:29 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 179,
+   "content_encoding": "gzip",
+   "full_body_bytes": 655,
+   "full_body_sha256": "cd4b8d75159d63321bb903c833933b66da51ffaae9ec78a02e55cff9a69a5702",
+   "raw_file": "okx/O18_events_events.body"
+  },
+  {
+   "id": "O19_events_markets",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/event-contract/markets?seriesId=BTC-ABOVE-DAILY&limit=20&eventId=BTC-ABOVE-DAILY-261029-1600",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:31.569Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:31.861Z",
+   "elapsed_ms": 292.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:31 GMT",
+    "Content-Type": "application/json;charset=UTF-8",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 335,
+   "content_encoding": "gzip",
+   "full_body_bytes": 3852,
+   "full_body_sha256": "a4c78d62b0e94171eeedd8ce1fae8fd908fa850cf661edf4d9aaa44b99b683a6",
+   "raw_file": "okx/O19_events_markets.body"
+  },
+  {
+   "id": "O20_events_instruments",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/public/instruments?instType=EVENTS&seriesId=BTC-ABOVE-DAILY",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:33.062Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:33.378Z",
+   "elapsed_ms": 316.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:32 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 2559,
+   "content_encoding": "gzip",
+   "full_body_bytes": 90393,
+   "full_body_sha256": "27f7d97e078eafc2dd2419c2982da0f5cfb50a02b8b2e54a69b3924659f85883",
+   "raw_file": "okx/O20_events_instruments.body"
+  },
+  {
+   "id": "O21_sprd_spreads_live",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/sprd/spreads?state=live",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:34.578Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:34.874Z",
+   "elapsed_ms": 296.2,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:34 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 1584,
+   "content_encoding": "gzip",
+   "full_body_bytes": 16316,
+   "full_body_sha256": "8fe641c35e7c746ae9ea0d19849210343a0d7567af91937f917e824c1a0b67b8",
+   "raw_file": "okx/O21_sprd_spreads_live.body"
+  },
+  {
+   "id": "O22_sprd_books",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/sprd/books?sprdId=BTC-USDT_BTC-USDT-SWAP&sz=5",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:36.074Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:36.379Z",
+   "elapsed_ms": 304.4,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:35 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 138,
+   "content_encoding": "gzip",
+   "full_body_bytes": 205,
+   "full_body_sha256": "383d6c235b1290c8b1cc0f93a4e6052ed4a83bc02b70e01fbf9239e9441a56eb",
+   "raw_file": "okx/O22_sprd_books.body"
+  },
+  {
+   "id": "O23_sprd_ticker",
+   "venue": "okx",
+   "method": "GET",
+   "url": "https://www.okx.com/api/v5/market/sprd-ticker?sprdId=BTC-USDT_BTC-USDT-SWAP",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:37.579Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:37.876Z",
+   "elapsed_ms": 297.4,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:37 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "x-content-type-options": "nosniff"
+   },
+   "wire_bytes": 185,
+   "content_encoding": "gzip",
+   "full_body_bytes": 255,
+   "full_body_sha256": "74110810b4d6983496d5f253ca004e67bd4b2e2f0e005d59864986f979039701",
+   "raw_file": "okx/O23_sprd_ticker.body"
+  },
+  {
+   "id": "K01_futures_instruments_all",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/instruments",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:39.077Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:39.345Z",
+   "elapsed_ms": 268.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:38 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 21520,
+   "content_encoding": "gzip",
+   "full_body_bytes": 867417,
+   "full_body_sha256": "26f098b7a33b7da159266d024fc087a8d9c9b45d195ff488c75d609d25e730ef",
+   "raw_file": "kraken/K01_futures_instruments_all.body"
+  },
+  {
+   "id": "K02_futures_ticker_FF",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/tickers/FF_XBTUSD_261030",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:40.546Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:40.727Z",
+   "elapsed_ms": 181.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:40 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 341,
+   "content_encoding": "gzip",
+   "full_body_bytes": 519,
+   "full_body_sha256": "146dd47414abe4436f4cc88e2fc110b38fe0600a8391e19599f0b15a9acf9ccc",
+   "raw_file": "kraken/K02_futures_ticker_FF.body"
+  },
+  {
+   "id": "K03_futures_orderbook_FF",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/orderbook?symbol=FF_XBTUSD_261030",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:41.927Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:42.097Z",
+   "elapsed_ms": 169.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:41 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 258,
+   "content_encoding": "gzip",
+   "full_body_bytes": 504,
+   "full_body_sha256": "a1d6784d7fe2984806130c0a74171e2d7429fe407c4414f1639637d27b53da21",
+   "raw_file": "kraken/K03_futures_orderbook_FF.body"
+  },
+  {
+   "id": "K04_futures_instruments_expired",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/instruments?expired=true",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:43.297Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:43.567Z",
+   "elapsed_ms": 269.9,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:42 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 70037,
+   "content_encoding": "gzip",
+   "full_body_bytes": 2847489,
+   "full_body_sha256": "d7f464792869a93cbb9412dabe4e5516ec8fd47a20490d10ba5797562bed1d3d",
+   "raw_file": "kraken/K04_futures_instruments_expired.body"
+  },
+  {
+   "id": "K05_options_instruments",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/instruments?contractType=options",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:44.767Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:44.979Z",
+   "elapsed_ms": 212.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:44 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 3502,
+   "content_encoding": "gzip",
+   "full_body_bytes": 102442,
+   "full_body_sha256": "fa1592a9e6457f1c47b02da4bc4f785920fd356e6beb1378425c08c8bc75b3aa",
+   "raw_file": "kraken/K05_options_instruments.body"
+  },
+  {
+   "id": "K06_options_ticker_C",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/tickers/OF_XBTUSD_261030_82000_C",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:46.180Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:46.353Z",
+   "elapsed_ms": 173.1,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:45 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 336,
+   "content_encoding": "gzip",
+   "full_body_bytes": 472,
+   "full_body_sha256": "40d71c3a394fb8a2ff5d712f51b29e9e2252b3fedf050bb048d5768ff61528ce",
+   "raw_file": "kraken/K06_options_ticker_C.body"
+  },
+  {
+   "id": "K07_options_ticker_P",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/tickers/OF_XBTUSD_261030_82000_P",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:47.553Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:47.835Z",
+   "elapsed_ms": 281.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:47 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 348,
+   "content_encoding": "gzip",
+   "full_body_bytes": 473,
+   "full_body_sha256": "7f9c8cf65c6d7d68d12a182ec07e971f6745d5c7ff05c487c0f00dd63dc29e28",
+   "raw_file": "kraken/K07_options_ticker_P.body"
+  },
+  {
+   "id": "K08_options_orderbook_ATM",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/orderbook?symbol=OF_XBTUSD_261030_82000_C",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:49.035Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:49.196Z",
+   "elapsed_ms": 161.4,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:48 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 108,
+   "content_encoding": "gzip",
+   "full_body_bytes": 94,
+   "full_body_sha256": "b8d8a6e8371fa7c03a7419fc271e380fa801408a6cb10f22cdd641fd3665ed00",
+   "raw_file": "kraken/K08_options_orderbook_ATM.body"
+  },
+  {
+   "id": "K09_options_rfqs_public",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://futures.kraken.com/derivatives/api/v3/rfqs",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:50.397Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:50.579Z",
+   "elapsed_ms": 181.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:49 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 244,
+   "content_encoding": "gzip",
+   "full_body_bytes": 348,
+   "full_body_sha256": "7b10dc94d2638013b0c48d54d17c8bf1f6ef6f8bb9e9c8e9aff285699da1586b",
+   "raw_file": "kraken/K09_options_rfqs_public.body"
+  },
+  {
+   "id": "K10_spot_AssetPairs_6",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://api.kraken.com/0/public/AssetPairs?pair=XBTUSD%2CETHUSD%2CSOLUSD%2CXBTUSDT%2CETHUSDT%2CUSDTUSD",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:51.779Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:52.042Z",
+   "elapsed_ms": 262.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:51 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "wire_bytes": 562,
+   "content_encoding": "gzip",
+   "full_body_bytes": 3260,
+   "full_body_sha256": "ec20cf3bf6f7da107708918c7bc1eeb65c7e2e85f1a0f9915eb32419e4f8e7ac",
+   "raw_file": "kraken/K10_spot_AssetPairs_6.body"
+  },
+  {
+   "id": "K11_spot_AssetPairs_tokenized",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://api.kraken.com/0/public/AssetPairs?aclass_base=tokenized_asset",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:53.242Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:53.410Z",
+   "elapsed_ms": 167.7,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:52 GMT",
+    "Content-Type": "application/json",
+    "Content-Encoding": "gzip",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff"
+   },
+   "wire_bytes": 7288,
+   "content_encoding": "gzip",
+   "full_body_bytes": 174909,
+   "full_body_sha256": "38834c93faabde7b67e984897c0d2a8c465f149f26e08dd1c84688d0d7142e88",
+   "raw_file": "kraken/K11_spot_AssetPairs_tokenized.body"
+  },
+  {
+   "id": "K12_spot_Depth_XBTUSD",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://api.kraken.com/0/public/Depth?pair=XBTUSD&count=10",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:54.611Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:54.794Z",
+   "elapsed_ms": 183.0,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:54 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 249,
+   "content_encoding": "gzip",
+   "full_body_bytes": 754,
+   "full_body_sha256": "86885ea9ff97dafd8a4a8bf080d7050048018be3f220d604ac15dce4e7e504df",
+   "raw_file": "kraken/K12_spot_Depth_XBTUSD.body"
+  },
+  {
+   "id": "K13_spot_Ticker_XBTUSD",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:55.994Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:56.163Z",
+   "elapsed_ms": 169.1,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:55 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 197,
+   "content_encoding": "gzip",
+   "full_body_bytes": 309,
+   "full_body_sha256": "a3af62681b77a0b78ae3fead9d132baf75fbc28442d6374804277ddd7404324b",
+   "raw_file": "kraken/K13_spot_Ticker_XBTUSD.body"
+  },
+  {
+   "id": "K14_margin_AssetPairs_6_info_margin",
+   "venue": "kraken",
+   "method": "GET",
+   "url": "https://api.kraken.com/0/public/AssetPairs?pair=XBTUSD%2CETHUSD%2CSOLUSD%2CXBTUSDT%2CETHUSDT%2CUSDTUSD&info=margin",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:54:57.364Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:54:57.557Z",
+   "elapsed_ms": 193.2,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Date": "Fri, 23 Oct 2026 03:54:56 GMT",
+    "Content-Type": "application/json",
+    "Server": "cloudflare",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Encoding": "gzip"
+   },
+   "wire_bytes": 111,
+   "content_encoding": "gzip",
+   "full_body_bytes": 307,
+   "full_body_sha256": "d928aec78a201aeb0f04113add7d49d94fe2c944d2e80a16489d6aeea2bd18d1",
+   "raw_file": "kraken/K14_margin_AssetPairs_6_info_margin.body"
+  }
+ ]
+}

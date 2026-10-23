@@ -2320,3 +2320,21 @@ Rejected: none. No finding was wrong on verification; where a reviewer offered a
 Effect on futures GO LIVE: H-FV8 (gold RWA classification on the crypto path) and H-FV9 (Kraken MAIN never portfolio-margined) are
 new futures-path hand-offs; H-FV1 now has named owners; MV2's per-product loosening is deferred to FV5; FV0/FV1 move to after P4-V.
 Whether every other product is built before GO LIVE is his answer to Q-FV-29 (default A, his rule :163).
+
+=====================================================================================================
+FV PLAN CORRECTION 2026-10-23 (found by FV3, wf_9acb8185-468; binds 7.5(c), FV10 and FV32)
+=====================================================================================================
+7.5(c) and FV32 read instead: "During legging the reserve is the largest reserve of any legging
+state (each short leg filled at most as much as its protector), which is the maximum over the
+corners." The earlier max(W_struct, long premiums + fees) under-reserves an IRON_CONDOR. Golden:
++P90 x1, -P100 x2, -C110 x2, +C120 x1 has W_struct 8, but the state "both long legs and the short
+put filled, short call open" loses 10. An unwind (short legs closed first) passes through the same
+partial states, so FV32 holds the partial reserve from the first close order onward.
+Open question for 7.5(l) (default: keep, documented as ESTIMATE): fee reserves scale with the index;
+they are priced at the evaluation index, not at a stressed index.
+FV10/FV12: delta_equivalent and net_vega stay in the settlement asset (FV10 converts with its
+netting rule); greeks_refusals (staleness) is called before the kernels. Scope rules: SCOPE-STREAM
+will fire on FV13-FV16 option read adapters that parse a literal 'PUT'; FV13-FV16 add a grant.
+FV2 hand-off to FV9/FV11: kernel inputs must fit the Decimal range (40 digits, exponent +-30); a
+computed stressed rate outside it fails closed CALC_FAILURE; FV9 rounds such a rate UP to a grid.
+

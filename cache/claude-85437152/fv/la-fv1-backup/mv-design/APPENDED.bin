@@ -1,0 +1,41 @@
+
+
+========================================================================
+MV AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), copied verbatim by the lead action LA-FV1 on 2026-10-23; decisions: docs/spec/readme-answers.md "2026-10-23 — Every product on Binance, Bybit, OKX and Kraken" and "2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)".
+**MV AMENDMENT FV (replaces law 5; binds MV0 tests, MV2, MV7, MV8, MV13, MV15, MV17, MV18, MV22, MV23, MV28; KR13 by the KR
+amendment).**
+- Law 5 becomes: "A product's write paths exist only in its granted module (FV_WRITE_HOMES, .cache/fv-design/PLAN.md FV-L9). Spot,
+  margin, option, event and spread write paths are findings until their FV task grants them, and a write of an OFF product never
+  reaches the wire." MV13 "Must NOT create any spot order code" reads "must not create order code (the FV trade faces own it)".
+- MV2, NOW (stricter, futures-safe): judge_okx FAILs on the auto-granted Transfer, Loan and Earn tokens (H-FV4).
+- MV2, FROM FV5 ONLY, together with sbox G2 (never on one side alone, C-FV2): judge_bybit and judge_okx take the product switch view:
+  Spot and Options groups are NEEDED for ON products, WARN for OFF and acknowledged; Wallet, Earn and loan-management FAIL; Exchange
+  FAIL unless CONVERT is ON. Until FV5, MV2 keeps its futures-only verdict ("Spot, Options, Exchange, Earn groups must be empty").
+- MV7/MV8: the parsers keep refusing what they refuse today; FV7 and FV13-FV15 add the new segments by appending parse rules, never by
+  loosening MV7/MV8 rows. M7-1 and M8-2 stay mutations of THE MV PARSERS. H-FV8 (gold RWA base-coin row) lands in MV2/MV7's coin map.
+- MV15 and MV23 (and KR13): a TwoLegIntent leg is keyed (venue, slot, family, symbol); a leg of a non-futures family is refused until
+  FV32 grants it; the legging-risk arithmetic and the coupled-exit rules take each leg's own product rules (spot leg: bot lots and
+  VALID_STOP_SPOT; option leg: 7.5); exchange spread combos (FV19, FV20) count as TWO_LEG risk. N-leg option structures are FV32's,
+  not MV23's.
+- MV22: mode setup unchanged; the Bybit SUB slot gets no mode write (his act); slot intake and check-before-save are FV31's.
+- MV Q7 "never cross margin" stays for every futures position and every MAIN account; the Bybit SUB options-only sub-account is the
+  one stated exception, valid only with his Q-FV-8 yes.
+- MV28: the Exchanges page links each venue to the safe-box product matrix.
+
+
+========================================================================
+MV AMENDMENT FV 2026-10-23: FUTURES HAND-OFFS H-FV4, H-FV5, H-FV8 (source .cache/fv-design/PLAN.md section 9.1)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.1 "Gaps that affect FUTURES now (found by the FV research and its review; hand to their owners before GO LIVE; LA-FV1)", copied verbatim by the lead action LA-FV1 on 2026-10-23. Owner in this plan: H-FV4: MV2, MV10, MV22; H-FV5: MV7, MV17; H-FV8: MV2, MV7.
+- H-FV4 (MV2/MV10/MV22 owners): OKX auto-granted Transfer, Loan and Earn to every key that had Trade (DOC OK §4). His OKX key must be
+  NEW with Read + Trade only; MV2's judge_okx must read the new tokens and FAIL on any of them (an unknown token already FAILs);
+  if account/config does not report them (U-OKX-1), the connect step asks him to confirm and every transfer bill raises an alarm.
+- H-FV5 (MV7/MV17 owners): Bybit U-3 answered (ContractTrade {Order, Position}; Derivatives auto-identified) and U-18 answered (batch
+  20 linear, 10 spot, 5 option; MV17 uses no batch anyway). DOC BY §12.
+- H-FV8 (MV2/MV7 owner; touches CRYPTO_PERPETUAL, which is ON at GO LIVE): Bybit XAUTUSDT and PAXGUSDT come with an EMPTY symbolType
+  and are classified COIN by coin_map.py:302-317 today (K-FV18). Per Q-FV-30 (default: gold RWA is TradFi, not crypto) add a pinned
+  base-coin data row {XAUT, PAXG, and later gold/RWA tokens} that gives them UNKNOWN on the crypto path (and TRADIFI_PERPETUAL from
+  FV6), with a test that XAUTUSDT with empty symbolType does NOT land in CRYPTO_PERPETUAL unless he decides so, and a mutation that
+  removes the row (the test goes RED).

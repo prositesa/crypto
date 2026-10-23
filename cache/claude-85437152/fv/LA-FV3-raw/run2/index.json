@@ -1,0 +1,143 @@
+{
+ "task": "LA-FV3",
+ "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+ "min_gap_s": 1.2,
+ "user_agent": "crypto-fv-fixture-capture/1 (keyless public GET)",
+ "finished_utc": "2026-10-23T03:57:00.921Z",
+ "blocked_venues": {},
+ "selection": {
+  "started_utc": "2026-10-23T03:56:54.590Z"
+ },
+ "requests": [
+  {
+   "id": "Y22_option_delivery_price_BTC_USDT",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/delivery-price?category=option&baseCoin=BTC&settleCoin=USDT&limit=5",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:56:54.591Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:56:54.975Z",
+   "elapsed_ms": 383.9,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:56:54 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 130,
+   "content_encoding": "identity",
+   "full_body_bytes": 130,
+   "full_body_sha256": "8ddf5860caf9eacca102e3e1dc3e3690b09ee74559c848e5be7fa737820f5014",
+   "raw_file": "bybit/Y22_option_delivery_price_BTC_USDT.body"
+  },
+  {
+   "id": "Y23_option_historical_volatility_BTC_USDT",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/historical-volatility?category=option&baseCoin=BTC&quoteCoin=USDT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:56:56.175Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:56:56.477Z",
+   "elapsed_ms": 301.3,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:56:55 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 120,
+   "content_encoding": "identity",
+   "full_body_bytes": 120,
+   "full_body_sha256": "5a3548c811cfdfa4277396c102ed1a796db12debc089ff3e1eba257173712ce9",
+   "raw_file": "bybit/Y23_option_historical_volatility_BTC_USDT.body"
+  },
+  {
+   "id": "Y24_spread_orderbook_perpbasis",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/spread/orderbook?symbol=BTCUSDT-30OCT26_BTCUSDT&limit=25",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:56:57.677Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:56:57.946Z",
+   "elapsed_ms": 268.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:56:57 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 298,
+   "content_encoding": "identity",
+   "full_body_bytes": 298,
+   "full_body_sha256": "58777e061dbf9a6c49f065d12c23c3e8c2060aa1d4f4db49c975b75b37e549b7",
+   "raw_file": "bybit/Y24_spread_orderbook_perpbasis.body"
+  },
+  {
+   "id": "Y25_spread_tickers_perpbasis",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/spread/tickers?symbol=BTCUSDT-30OCT26_BTCUSDT",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:56:59.146Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:56:59.420Z",
+   "elapsed_ms": 274.6,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:56:58 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 302,
+   "content_encoding": "identity",
+   "full_body_bytes": 302,
+   "full_body_sha256": "3b4c02146e8b322753b48590d9910498bc22f6f1d907794f1f23fc70a8d98f09",
+   "raw_file": "bybit/Y25_spread_tickers_perpbasis.body"
+  },
+  {
+   "id": "Y26_linear_tickers_future_target",
+   "venue": "bybit",
+   "method": "GET",
+   "url": "https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT-30OCT26",
+   "request_headers": {
+    "Accept": "application/json",
+    "Accept-encoding": "gzip",
+    "User-agent": "crypto-fv-fixture-capture/1 (keyless public GET)"
+   },
+   "requested_utc": "2026-10-23T03:57:00.621Z",
+   "reason": "OK",
+   "received_utc": "2026-10-23T03:57:00.918Z",
+   "elapsed_ms": 297.2,
+   "http_status": 200,
+   "response_headers_subset": {
+    "Content-Type": "application/json; charset=utf-8",
+    "Date": "Fri, 23 Oct 2026 03:57:00 GMT",
+    "Server": "Openresty"
+   },
+   "wire_bytes": 872,
+   "content_encoding": "identity",
+   "full_body_bytes": 872,
+   "full_body_sha256": "beffe81cbae2c1b04dec1c8526b185ab62c226b1a55e20961871ee080e2f32c2",
+   "raw_file": "bybit/Y26_linear_tickers_future_target.body"
+  }
+ ]
+}

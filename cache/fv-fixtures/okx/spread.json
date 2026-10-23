@@ -1,0 +1,127 @@
+{
+ "fixture": "LA-FV3",
+ "venue": "okx",
+ "product": "spread",
+ "families": ["EXCHANGE_SPREAD"],
+ "keyless": true,
+ "note": "OKX Nitro spreads (/api/v5/sprd): live spreads (linear spot vs swap, inverse swap vs dated, inverse calendar), one book and its ticker.",
+ "captures": {
+  "spreads_live": {
+   "request": {"method":"GET","url":"https://www.okx.com/api/v5/sprd/spreads?state=live","requested_utc":"2026-10-23T03:54:34.578Z","http_status":200},
+   "trimmed": true,
+   "trim": "data: BTC-USDT_BTC-USDT-SWAP ETH-USDT_ETH-USDT-SWAP BTC-USD-SWAP_BTC-USD-261225 BTC-USD-261030_BTC-USD-261225",
+   "kept": "data: 4 of 49",
+   "cuts": [{"path":["data"],"kind":"list","kept":4,"of":49}],
+   "body": {
+    "code": "0",
+    "msg": "",
+    "data": [
+     {
+      "sprdId": "BTC-USD-SWAP_BTC-USD-261225",
+      "sprdType": "inverse",
+      "state": "live",
+      "baseCcy": "BTC",
+      "szCcy": "USD",
+      "quoteCcy": "USD",
+      "tickSz": "0.5",
+      "minSz": "10",
+      "lotSz": "10",
+      "listTime": "1775808600859",
+      "legs": [{"instId":"BTC-USD-SWAP","side":"sell"},{"instId":"BTC-USD-261225","side":"buy"}],
+      "expTime": "1798185600000",
+      "uTime": "1790670078204"
+     },
+     {
+      "sprdId": "BTC-USD-261030_BTC-USD-261225",
+      "sprdType": "inverse",
+      "state": "live",
+      "baseCcy": "BTC",
+      "szCcy": "USD",
+      "quoteCcy": "USD",
+      "tickSz": "0.5",
+      "minSz": "10",
+      "lotSz": "10",
+      "listTime": "1786695000686",
+      "legs": [{"instId":"BTC-USD-261030","side":"sell"},{"instId":"BTC-USD-261225","side":"buy"}],
+      "expTime": "1793347200000",
+      "uTime": "1790670078337"
+     },
+     {
+      "sprdId": "BTC-USDT_BTC-USDT-SWAP",
+      "sprdType": "linear",
+      "state": "live",
+      "baseCcy": "BTC",
+      "szCcy": "BTC",
+      "quoteCcy": "USDT",
+      "tickSz": "0.1",
+      "minSz": "0.0001",
+      "lotSz": "0.0001",
+      "listTime": "1606468572000",
+      "legs": [{"instId":"BTC-USDT","side":"sell"},{"instId":"BTC-USDT-SWAP","side":"buy"}],
+      "expTime": "",
+      "uTime": "1790670078626"
+     },
+     {
+      "sprdId": "ETH-USDT_ETH-USDT-SWAP",
+      "sprdType": "linear",
+      "state": "live",
+      "baseCcy": "ETH",
+      "szCcy": "ETH",
+      "quoteCcy": "USDT",
+      "tickSz": "0.01",
+      "minSz": "0.001",
+      "lotSz": "0.001",
+      "listTime": "1606468573000",
+      "legs": [{"instId":"ETH-USDT","side":"sell"},{"instId":"ETH-USDT-SWAP","side":"buy"}],
+      "expTime": "",
+      "uTime": "1790670078915"
+     }
+    ]
+   }
+  },
+  "books_BTC-USDT_BTC-USDT-SWAP": {
+   "request": {"method":"GET","url":"https://www.okx.com/api/v5/sprd/books?sprdId=BTC-USDT_BTC-USDT-SWAP&sz=5","requested_utc":"2026-10-23T03:54:36.074Z","http_status":200},
+   "trimmed": false,
+   "body": {
+    "code": "0",
+    "msg": "",
+    "data": [
+     {
+      "bids": [["-36.5","0.0013","1"],["-36.6","0.122","1"],["-67.8","0.5121","1"]],
+      "asks": [["-36.4","0.122","1"],["-36.2","0.0013","1"],["5.9","1.7157","1"]],
+      "ts": "1792727675634"
+     }
+    ]
+   }
+  },
+  "sprd_ticker_BTC-USDT_BTC-USDT-SWAP": {
+   "request": {
+    "method": "GET",
+    "url": "https://www.okx.com/api/v5/market/sprd-ticker?sprdId=BTC-USDT_BTC-USDT-SWAP",
+    "requested_utc": "2026-10-23T03:54:37.579Z",
+    "http_status": 200
+   },
+   "trimmed": false,
+   "body": {
+    "code": "0",
+    "data": [
+     {
+      "sprdId": "BTC-USDT_BTC-USDT-SWAP",
+      "last": "-36.3",
+      "lastSz": "0.0026",
+      "askPx": "-36.2",
+      "askSz": "0.0013",
+      "bidPx": "-36.3",
+      "bidSz": "0.1222",
+      "open24h": "-33.6",
+      "high24h": "5.5",
+      "low24h": "-47.4",
+      "vol24h": "2.9992",
+      "ts": "1792727121922"
+     }
+    ],
+    "msg": ""
+   }
+  }
+ }
+}

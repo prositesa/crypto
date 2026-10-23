@@ -8,7 +8,10 @@ Owner document: AI_PROVIDERS.md (providers, M§3-M§5, M§80) and GLOSSARY.md 2.
 Filled in: Phase 1 (``ProviderId``, GL 2.5, first in ``trader.config.vocab``); the early brain
     (brain plan task B0, 2026-10-15) moved ``ProviderId`` here, because the brain's own L0 modules
     need it (single-definition rule, GL 4.1), and added five provider ids, the provider families,
-    the brain roles, the vendor plans and the terms register.
+    the brain roles, the vendor plans and the terms register. The user's decision of 2026-10-23
+    (spec/readme-answers.md) removed one of those five completely, with its family, its plan, its
+    register row and its uid; every other value and uid is unchanged. The same decision approved
+    Kimi with its account risk accepted (its register row says so).
 
 ``trader.config.vocab.ProviderId`` IS this class (a re-export), so a configuration key and a brain
 record name a provider with the same member. Existing values are never renamed: a value is the
@@ -42,12 +45,11 @@ class ProviderId(StrEnum):
     OPENAI_API = "openai_api"
     GEMINI_API = "gemini_api"
     # Added 2026-10-15 (readme rows "All providers, connected from the portal" and "AI tool
-    # downloads approved"): the official CLIs of xAI, GitHub, Moonshot, Mistral and DeepSeek.
+    # downloads approved"): the official CLIs of xAI, GitHub, Moonshot and Mistral.
     GROK_CLI = "grok_cli"
     COPILOT_CLI = "copilot_cli"
     KIMI_CLI = "kimi_cli"
     VIBE_CLI = "vibe_cli"
-    DSH_CLI = "dsh_cli"
 
 
 class ProviderFamily(StrEnum):

@@ -1,0 +1,43 @@
+{
+  "task": "P4-21 R12-2 public risk check",
+  "source_root": "C:/Users/NSDAA/CRYPTO",
+  "state": "READ_DESIGN_COMPLETE_INTEGRATION_SEAMS_REPORTED_BEFORE_SOURCE_EDITS",
+  "reuse": [
+    "risk.py R12-1 strict limits overlay, registry validation, ceiling checks, StreamConsole and exit matrix remain authoritative.",
+    "BinanceClockBundle and build_virtual_account_runtime provide one native repository, virtual account, configured risk/fee owner, guard owner and corrected clock.",
+    "Build the Phase 3 HubParts/MarketHub over THAT returned runtime.clock_bundle, sharing its metered_rest, clock service and one budget pool.",
+    "build_binance_market_source(bundle), source.bind(hub), and source.collect_stage_a are the existing genuine source/publication path; never splice a donor frame, Root, Stage A, verdict or timestamp.",
+    "build_risk_engine(settings,runtime,...) remains the R11 composition root; call dry_run only.",
+    "offline_guard_selection is the existing pinned dry-run guard constructor; output must use its OFFLINE_GUARD_NOTE label."
+  ],
+  "owned_scope": [
+    "src/trader/admin/ctl/risk_wiring.py",
+    "src/trader/admin/ctl/risk.py",
+    "src/trader/admin/ctl/risk_render.py",
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/unit/ctl/risk_support.py",
+    "tests/integration/risk/data/intent_btc_long.json",
+    "tests/integration/risk/data/intent_tradfi_long.json",
+    "tests/integration/risk/data/intent_coinm_long.json",
+    "tests/integration/risk/data/book_four_longs.json"
+  ],
+  "external_gaps": [
+    {
+      "paths": ["src/trader/admin/ctl/market_wiring.py", "src/trader/admin/ctl/market_real_wiring.py", "src/trader/admin/ctl/real_wiring.py"],
+      "gap": "Public composition imports eager vault/signing credential closure: market_wiring imports vault.scrub Emitter/Masker; market_real_wiring imports five public settings/origin helpers from credential-bearing real_wiring. virtual_account also reaches that closure via production_read_settings.",
+      "needed": "Extract neutral public console/settings dependencies and keep existing public/runtime callers importing those; do not duplicate hosts/grants or exempt the credential closure in R12-3. Root assigned handoff_audit to inspect the minimal split."
+    },
+    {
+      "paths": ["src/trader/admin/ctl/virtual_account.py"],
+      "gap": "build_virtual_account_runtime and _seed_config have no static-book input; _seed_config always constructs VirtualAccountConfig with no static_positions.",
+      "needed": "An explicit validated static_positions parameter passed through the actual native configuration/seed operation, before genesis; do not mutate repository state or graft a donor BookSnapshot afterward."
+    },
+    {
+      "paths": ["src/trader/admin/ctl/virtual_account.py", "src/trader/risk/inputs.py"],
+      "gap": "build_risk_engine hardcodes runtime.guard in GuardSources; RiskCollector.collect has no explicit offline dry-run selection slot despite offline_guard_selection existing.",
+      "needed": "A declared dry-run-only guard injection seam owned by the existing composition/collector. Do not replace engine._source privately, clone PreviewPackets, or merely label the normal virtual guard OFFLINE."
+    }
+  ],
+  "format_note": "The frozen slice asks four intent/book fixtures to load as strict TradeIntent, but the static-book consumer requires VirtualStaticPosition/HeldPosition rows. No existing file format or fixture exists. Proposed: three strict TradeIntent files plus an explicit static-position list; final format needs lead reconciliation before writing fixtures.",
+  "checks": "No source was changed and no test was repeated during this design pass. No live public request, signed request, credential access or LIVE action was made."
+}

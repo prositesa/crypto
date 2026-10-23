@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\test_ctl_risk_scope.py:304:101
+    |
+302 |         "db.execute('UPDATE config SET value=? WHERE key=?', (100,'risk.limits.max_leverage'))",
+303 |         "from trader_domain.risk_limits import LIMIT_PREFIX as P\ncore.set(P+'max_leverage',100)",
+304 |         "from trader_domain.guard_wire import CeilingKey\nk=CeilingKey.LEVERAGE\ndel view.values[k]",
+    |                                                                                                     ^
+305 |         "row=ConfigRow(key=user_key, actor='HUMAN')\nstore.insert(row)",
+306 |     ],
+    |
+
+Found 1 error.

@@ -1,0 +1,50 @@
+F....................F....                                               [100%]
+================================== FAILURES ===================================
+________ test_risk_ctl_has_no_direct_credential_import_or_signed_read _________
+
+    def test_risk_ctl_has_no_direct_credential_import_or_signed_read() -> None:
+        sources = _sources()
+        roots = sorted(name for name in sources if name.startswith(f"{CTL}.risk"))
+>       assert set(roots) >= RISK_MODULES, "all three R12 modules must be covered"
+E       AssertionError: all three R12 modules must be covered
+E       assert {'trader.admi....risk_render'} >= frozenset({'t...risk_wiring'})
+E         
+E         Extra items in the right set:
+E         'trader.admin.ctl.risk_wiring'
+
+tests\architecture\test_ctl_risk_scope.py:226: AssertionError
+_ test_each_seeded_ceiling_writer_fails[from trader_domain.guard_wire import CeilingKey\nk=CeilingKey.LEVERAGE\ndel values[k]] _
+
+code = 'from trader_domain.guard_wire import CeilingKey\nk=CeilingKey.LEVERAGE\ndel values[k]'
+
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "core.set('risk.limits.max_leverage', 100)",
+            "from trader_domain.guard_wire import CeilingKey as K\ncore.put(K.LEVERAGE, 100)",
+            "key='risk.limits.max_leverage'\nother=key\ncore.set_config(other, 100)",
+            "row=ConfigRow(key='risk.limits.max_leverage', actor='HUMAN')\nstore.insert(row)",
+            "from trader_domain.guard_wire import CeilingKey\nview.values[CeilingKey.LEVERAGE]=100",
+            (
+                "from trader_domain.guard_wire import CeilingKey\n"
+                "k=CeilingKey.LEVERAGE\nview.values.update({k:100})"
+            ),
+            "db.execute('UPDATE config SET value=? WHERE key=?', (100,'risk.limits.max_leverage'))",
+            "from trader_domain.risk_limits import LIMIT_PREFIX as P\ncore.set(P+'max_leverage',100)",
+            "from trader_domain.guard_wire import CeilingKey\nk=CeilingKey.LEVERAGE\ndel values[k]",
+        ],
+    )
+    def test_each_seeded_ceiling_writer_fails(code: str) -> None:
+        findings = ceiling_write_findings(Source("src/trader/admin/ctl/seeded.py", code))
+>       assert {finding.rule for finding in findings} == {WRITE_RULE}
+E       AssertionError: assert set() == {'CTL-CEILING-WRITE'}
+E         
+E         Extra items in the right set:
+E         'CTL-CEILING-WRITE'
+E         Use -v to get more diff
+
+tests\architecture\test_ctl_risk_scope.py:301: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_ctl_risk_scope.py::test_risk_ctl_has_no_direct_credential_import_or_signed_read
+FAILED tests/architecture/test_ctl_risk_scope.py::test_each_seeded_ceiling_writer_fails[from trader_domain.guard_wire import CeilingKey\nk=CeilingKey.LEVERAGE\ndel values[k]]
+2 failed, 24 passed in 1.07s

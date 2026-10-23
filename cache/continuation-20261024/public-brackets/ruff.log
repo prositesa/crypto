@@ -1,0 +1,69 @@
+line-too-long: Line too long (104 > 100)
+   --> src\trader_domain\risk_inputs.py:812:101
+    |
+811 |     A table the exchange gave (a signed or public read, or a ``!contractInfo`` push) is admissible
+812 |     in every book; the synthetic paper table only in BACKTEST, SIMULATION and PAPER. A LIVE book with no
+    |                                                                                                     ^^^^
+813 |     admissible table gets ``RISK.CALC_FAILURE`` (plan task R10). How old a real table may be is
+814 |     the engine's check, not this one.
+    |
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\risk\test_verify_independence.py:574:21
+    |
+573 | @pytest.mark.parametrize(
+574 |     "newer_source", (BracketSource.CONTRACT_INFO_PUSH, BracketSource.VENUE_PUBLIC_READ)
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+575 | )
+576 | def test_fresher_real_bracket_source_wins_before_source_tie_breaking(
+    |
+help: Use `list` for parameter values
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list` of `tuple`
+   --> tests\unit\risk\test_verify_independence.py:623:5
+    |
+621 |   @pytest.mark.parametrize(
+622 |       ("preferred", "other"),
+623 | /     (
+624 | |         (BracketSource.SIGNED_READ, BracketSource.VENUE_PUBLIC_READ),
+625 | |         (BracketSource.VENUE_PUBLIC_READ, BracketSource.CONTRACT_INFO_PUSH),
+626 | |     ),
+    | |_____^
+627 |   )
+628 |   @pytest.mark.parametrize("reverse", (False, True))
+    |
+help: Use `list` of `tuple` for parameter values
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\risk\test_verify_independence.py:628:37
+    |
+626 |     ),
+627 | )
+628 | @pytest.mark.parametrize("reverse", (False, True))
+    |                                     ^^^^^^^^^^^^^
+629 | def test_independent_verifier_pins_public_bracket_provenance_at_equal_time(
+630 |     preferred: BracketSource, other: BracketSource, *, reverse: bool
+    |
+help: Use `list` for parameter values
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_verify_independence.py:633:5
+    |
+631 | ) -> None:
+632 |     intent, inputs, limits, current, derived, policy, answer = _case()
+633 |     assert answer.approval is not None and answer.approval.provenance is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+634 |     assert policy.guard_leverage is not None
+635 |     original = inputs.brackets[0]
+    |
+help: Break down assertion into multiple parts
+    |
+632 |     intent, inputs, limits, current, derived, policy, answer = _case()
+    -     assert answer.approval is not None and answer.approval.provenance is not None
+633 +     assert answer.approval is not None
+634 +     assert answer.approval.provenance is not None
+635 |     assert policy.guard_leverage is not None
+    |
+
+Found 5 errors.
+[*] 1 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

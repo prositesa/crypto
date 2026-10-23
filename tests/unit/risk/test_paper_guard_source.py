@@ -2,9 +2,15 @@
 
 Direct profile/GR1 calls are mathematical inspection, never positive owner custody.
 Genuine ACTIVE/lifecycle/race controls belong to the Linux native factory module.
+
+The book's virtual leverage bound (``trader.risk.paper_leverage``, gap G1) is checked here over
+port doubles; its native composition and its L0 consequences are in the Linux modules
+tests/unit/ctl/test_risk_engine_wiring.py and test_paper_engine_end_to_end.py.
 """
 
-from dataclasses import fields, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, fields, replace
+from dataclasses import field as dataclass_field
 from decimal import Decimal
 from fractions import Fraction
 from inspect import Parameter, signature
@@ -14,19 +20,48 @@ from typing import Any, Final, cast
 import pytest
 
 from tests.unit.ctl.virtual_account_support import pending_world
+from tests.unit.risk.fakes import FakeBracketReader, FixedClock
 from tests.unit.risk.input_support import make_position, make_reservation
+from tests.unit.risk.test_ceilings import _ceiling as quiet_ceiling
 from tests.unit.risk.test_paper_config_source import _risk_selection, _selection
 from trader.risk import paper_config as config_custody
 from trader.risk import paper_guard as guard
+from trader.risk.inputs import GuardSources, LeverageBoundSource, _read_bound
 from trader.risk.memory_store import InvalidCommit
+from trader.risk.paper_leverage import (
+    LEVERAGE_MAX,
+    MAINTENANCE_FLOOR,
+    PaperLeverageBound,
+    PaperLeverageUnavailable,
+    virtual_m_eff,
+)
 from trader.risk.virtual_account import _OwnedVirtual
+from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import ManualClock, SystemClock
-from trader_domain.contract_family import ContractFamily
-from trader_domain.guard_wire import BandToleranceRule, CanaryFacts, CeilingKey, GuardFacts
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.guard_wire import (
+    BandToleranceRule,
+    CanaryFacts,
+    CeilingKey,
+    CeilingView,
+    GuardFacts,
+)
 from trader_domain.risk_book import RiskScope
-from trader_domain.risk_ceilings import paper_guard_snapshot
-from trader_domain.risk_inputs import CanaryOtherVenues, CanarySource, GuardOrigin, GuardSource
+from trader_domain.risk_ceilings import FenceLeverageCase, fence_leverage, paper_guard_snapshot
+from trader_domain.risk_inputs import (
+    BracketBasis,
+    BracketSource,
+    BracketTable,
+    BracketTier,
+    CanaryOtherVenues,
+    CanarySource,
+    GuardLeverageBound,
+    GuardOrigin,
+    GuardSource,
+    synthetic_paper_table,
+)
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_ports import GuardUnavailable
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_reservations import (
     OrderBinding,
@@ -36,7 +71,7 @@ from trader_domain.risk_reservations import (
     mark_dispatched,
     reserve,
 )
-from trader_domain.venues import VenueId
+from trader_domain.venues import InstrumentKey, VenueId
 from trader_domain.virtual_account import VirtualStaticPosition, build_flat_virtual_genesis
 
 D = Decimal
@@ -568,3 +603,320 @@ def test_a_declared_canary_source_other_than_the_safe_box_is_refused() -> None:
     twin = origin.model_copy(update={"canary_source": CanarySource.CIJ})
     with pytest.raises(guard.PaperGuardUnavailable):
         guard._declared_canary(facts, twin)
+
+
+# --- the book's virtual leverage bound (R11 batch 3, gap G1) ------------------------------------
+
+AT: Final = 1_791_619_200_000_000_000
+"""The owned clock's reading the bound is stamped with."""
+BTC: Final = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+
+
+@dataclass
+class _ViewOnly:
+    """VirtualGuardSource whose ceiling view the bound reads; it never derives facts, and a None
+    view raises GuardUnavailable as the PaperGuardOwner does when it is not ACTIVE."""
+
+    view: object
+    log: list[str] = dataclass_field(default_factory=list)
+
+    def ceilings(self) -> CeilingView:
+        self.log.append("view")
+        if self.view is None:
+            raise guard.PaperGuardUnavailable("the initial guard ceiling source is unavailable")
+        return cast("CeilingView", self.view)
+
+    def guard_snapshot(
+        self,
+        canary: Mapping[VenueId, CanaryFacts] | None,
+        canary_other_venues: CanaryOtherVenues | None,
+    ) -> tuple[GuardFacts, GuardOrigin]:
+        del canary, canary_other_venues
+        raise AssertionError("the leverage bound derives no guard facts")
+
+
+@dataclass
+class _LoggedBrackets:
+    """BracketReader that logs its reads into a shared event log."""
+
+    log: list[str]
+    tables: tuple[BracketTable, ...]
+
+    def bracket_tables(self, key: InstrumentKey) -> tuple[BracketTable, ...]:
+        self.log.append("tables")
+        return tuple(table for table in self.tables if table.key == key)
+
+
+@dataclass
+class _LoggedClock:
+    """DecisionClock that logs its one reading into a shared event log."""
+
+    log: list[str]
+    reading: int | None
+
+    def now_utc_ns(self) -> int | None:
+        self.log.append("clock")
+        return self.reading
+
+
+@dataclass
+class _AnyTables:
+    """BracketReader answering the same tables whatever instrument it is asked."""
+
+    tables: tuple[BracketTable, ...]
+
+    def bracket_tables(self, key: InstrumentKey) -> tuple[BracketTable, ...]:
+        del key
+        return self.tables
+
+
+def _synthetic(key: InstrumentKey, family: ContractFamily) -> BracketTable:
+    table = synthetic_paper_table(key, family)
+    assert table is not None
+    return table
+
+
+def _signed(key: InstrumentKey, *rates: str) -> BracketTable:
+    """A native (SIGNED_READ) notional table of one 1,000,000-wide tier per rate."""
+    return BracketTable(
+        symbol=key.symbol,
+        venue=key.segment,
+        source=BracketSource.SIGNED_READ,
+        basis=BracketBasis.NOTIONAL,
+        tiers=tuple(
+            BracketTier(
+                floor=D(1_000_000 * index),
+                cap=D(1_000_000 * (index + 1)),
+                maint_margin_ratio=D(rate),
+                cum=D(0),
+                max_leverage=20,
+            )
+            for index, rate in enumerate(rates)
+        ),
+        as_of_utc_ns=AT - 1,
+    )
+
+
+def _source(
+    view: CeilingView | None = None,
+    tables: tuple[BracketTable, ...] = (),
+    book: RiskBook = RiskBook.PAPER,
+) -> PaperLeverageBound:
+    return PaperLeverageBound(
+        book,
+        guard=_ViewOnly(quiet_ceiling() if view is None else view),
+        brackets=FakeBracketReader(tables),
+        clock=FixedClock((AT,)),
+    )
+
+
+def _with_leverage(ceiling: str) -> CeilingView:
+    view = quiet_ceiling()
+    return replace(view, values=MappingProxyType({**view.values, CeilingKey.LEVERAGE: D(ceiling)}))
+
+
+FAMILY_TABLES: Final = (
+    (BTC, ContractFamily.CRYPTO_PERPETUAL, D("0.050")),
+    (
+        InstrumentKey(ContractVenue.USD_M, "BTCUSDT_261225"),
+        ContractFamily.QUARTERLY_DELIVERY,
+        D("0.050"),
+    ),
+    (InstrumentKey(ContractVenue.USD_M, "XAUUSDT"), ContractFamily.TRADIFI_PERPETUAL, D("0.100")),
+    (
+        InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP"),
+        ContractFamily.COIN_M_PERPETUAL,
+        D("0.010"),
+    ),
+    (
+        InstrumentKey(ContractVenue.COIN_M, "BTCUSD_261225"),
+        ContractFamily.COIN_M_DELIVERY,
+        D("0.010"),
+    ),
+)
+"""Each synthetic paper family and the highest maintenance rate of its table, stated."""
+
+
+@pytest.mark.parametrize(
+    ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+)
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+    key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+) -> None:
+    """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+    sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+    is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+    table = _synthetic(key, family)
+    source = _source(tables=(table,), book=book)
+    bound = source.leverage_bound(key)
+    assert type(bound) is GuardLeverageBound
+    assert bound.key == key
+    assert bound.m_eff == highest
+    assert bound.bracket_sha256 == content_hash(table) == canonical_sha256(table.model_dump())
+    assert bound.max_leverage == 50
+    assert bound.as_of_utc_ns == AT
+    assert isinstance(source, LeverageBoundSource)
+
+
+@pytest.mark.parametrize("distance", ["0.002", "0.01", "0.05", "0.11", "0.12", "0.2"])
+def test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw(
+    distance: str,
+) -> None:
+    """The safe box answers one order with the rate of ITS tier (si-design G7). Whatever tier an
+    order of the table lands in, the line L0 draws with the virtual m_eff is at or below the
+    line drawn with that tier's own m_eff, and equal for the top tier (the bound is tight)."""
+    table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+    bound = _source(tables=(table,)).leverage_bound(BTC)
+    price = D(100)
+    stop = price * (1 - D(distance))
+
+    def line(m_eff: Decimal) -> int:
+        case = FenceLeverageCase(
+            entry_price=price,
+            declared_stop=stop,
+            buffer_beyond_stop=D(3),
+            m_eff=m_eff,
+            guard_l_max=50,
+            ceiling_l_max=50,
+            target_leverage=1,
+        )
+        return fence_leverage(case).max_leverage
+
+    safe_box = [line(max(D("0.005"), tier.maint_margin_ratio)) for tier in table.tiers]
+    assert all(bound.m_eff >= tier.maint_margin_ratio for tier in table.tiers)
+    assert all(line(bound.m_eff) <= each for each in safe_box)
+    assert line(bound.m_eff) == safe_box[-1]
+
+
+def test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum() -> None:
+    """max(m_min, 0.005, highest rate + c_v): a table below both floors takes the higher one."""
+    low = _signed(BTC, "0.002", "0.003")
+    view = quiet_ceiling()
+    assert view.m_min == MAINTENANCE_FLOOR == D("0.005")
+    assert virtual_m_eff(low, view, VenueId.BINANCE) == D("0.005")
+    assert virtual_m_eff(low, replace(view, m_min=D("0.004")), VenueId.BINANCE) == D("0.005")
+    assert virtual_m_eff(low, replace(view, m_min=D("0.02")), VenueId.BINANCE) == D("0.02")
+    coin = _synthetic(FAMILY_TABLES[3][0], ContractFamily.COIN_M_PERPETUAL)
+    assert virtual_m_eff(coin, replace(view, m_min=D("0.02")), VenueId.BINANCE) == D("0.02")
+    raised = _source(view=replace(view, m_min=D("0.02")), tables=(low,))
+    assert raised.leverage_bound(BTC).m_eff == D("0.02")
+
+
+def test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound() -> None:
+    """c_v is the view's f_v on OKX (its liquidation line includes the close fee) and 0 on
+    Binance and Bybit, whatever their f_v; OKX without its constant is unknown."""
+    view = replace(quiet_ceiling(), f_v=MappingProxyType({venue: D(".0007") for venue in VenueId}))
+    okx = InstrumentKey(ContractVenue.OKX_SWAP, "BTCUSDT")
+    table = _synthetic(okx, ContractFamily.CRYPTO_PERPETUAL)
+    assert _source(view=view, tables=(table,)).leverage_bound(okx).m_eff == D("0.0507")
+    for segment in (ContractVenue.USD_M, ContractVenue.BYBIT_LINEAR):
+        key = InstrumentKey(segment, "BTCUSDT")
+        source = _source(view=view, tables=(_synthetic(key, ContractFamily.CRYPTO_PERPETUAL),))
+        assert source.leverage_bound(key).m_eff == D("0.050")
+    binance_only = replace(view, f_v=MappingProxyType({VenueId.BINANCE: D(".0006")}))
+    with pytest.raises(PaperLeverageUnavailable, match="fee constant"):
+        _source(view=binance_only, tables=(table,)).leverage_bound(okx)
+
+
+@pytest.mark.parametrize(
+    ("ceiling", "expected"),
+    [("5", 5), ("7.9", 7), ("50", 50), ("80", LEVERAGE_MAX), ("1", 1)],
+    ids=["five", "fraction-floored", "fifty", "above-fifty", "one"],
+)
+def test_the_bound_caps_leverage_at_the_order_free_part_of_g7(ceiling: str, expected: int) -> None:
+    """L_max without the order: min(the LEVERAGE ceiling, 50); L0 draws the distance line."""
+    table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+    bound = _source(view=_with_leverage(ceiling), tables=(table,)).leverage_bound(BTC)
+    assert bound.max_leverage == expected
+
+
+@pytest.mark.parametrize("ceiling", ["0.5", "0", "NaN"])
+def test_a_leverage_ceiling_below_one_admits_no_bound(ceiling: str) -> None:
+    table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+    with pytest.raises(PaperLeverageUnavailable, match="LEVERAGE ceiling"):
+        _source(view=_with_leverage(ceiling), tables=(table,)).leverage_bound(BTC)
+
+
+def test_the_bound_cites_the_table_the_book_sizes_on() -> None:
+    """With a native table besides the synthetic one, the book's choice (best_bracket_table:
+    the native one) and its rates are cited, in either reader order."""
+    synthetic = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+    native = _signed(BTC, "0.004", "0.025")
+    for tables in ((synthetic, native), (native, synthetic)):
+        bound = _source(tables=tables).leverage_bound(BTC)
+        assert bound.bracket_sha256 == content_hash(native)
+        assert bound.m_eff == D("0.025")
+
+
+UNKNOWN_SOURCES: Final[dict[str, dict[str, Any]]] = {
+    "no-view": {"view": None, "why": "ceiling source is unavailable"},
+    "not-a-view": {"view": object(), "why": "no ceiling view"},
+    "no-table": {"tables": (), "why": "no admissible bracket table"},
+    "another-instrument": {"tables": ("ETH",), "why": "no admissible bracket table"},
+    "two-instruments": {"tables": ("BTC", "ETH"), "why": "several instruments"},
+    "no-owned-time": {"reading": None, "why": "no owned exchange-corrected time"},
+    "negative-time": {"reading": -1, "why": "no owned exchange-corrected time"},
+}
+"""Each missing operand of the bound and the reason it is refused with."""
+
+
+@pytest.mark.parametrize("case", sorted(UNKNOWN_SOURCES))
+def test_an_underivable_bound_is_unknown_to_the_collector(case: str) -> None:
+    """Every missing operand raises GuardUnavailable (never a default): C5 reads it as no bound
+    (``_read_bound`` None), so L0 closes the entry it would serve."""
+    eth = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+    tables = {
+        "BTC": _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL),
+        "ETH": _synthetic(eth, ContractFamily.CRYPTO_PERPETUAL),
+    }
+    given = UNKNOWN_SOURCES[case]
+    source = PaperLeverageBound(
+        RiskBook.PAPER,
+        guard=_ViewOnly(given.get("view", quiet_ceiling())),
+        brackets=_AnyTables(tuple(tables[name] for name in given.get("tables", ("BTC",)))),
+        clock=FixedClock((given.get("reading", AT),)),
+    )
+    with pytest.raises(GuardUnavailable, match=given["why"]):
+        source.leverage_bound(BTC)
+    assert _read_bound(source, BTC) is None
+    good = _source(tables=(tables["BTC"],))
+    assert _read_bound(good, BTC) == good.leverage_bound(BTC)
+
+
+def test_the_bound_is_stamped_by_one_owned_reading_after_its_operands() -> None:
+    """The view and the table are read first, then the owned clock once: the collector reads
+    the bound before it pins its moment and judges this stamp there (C5 ``judge_leverage``)."""
+    log: list[str] = []
+    table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+    source = PaperLeverageBound(
+        RiskBook.SIMULATION,
+        guard=_ViewOnly(quiet_ceiling(), log),
+        brackets=_LoggedBrackets(log, (table,)),
+        clock=_LoggedClock(log, AT + 7),
+    )
+    assert source.leverage_bound(BTC).as_of_utc_ns == AT + 7
+    assert log == ["view", "tables", "clock"]
+
+
+def test_the_bound_serves_one_non_live_book_through_its_ports() -> None:
+    """LIVE takes the safe box's bound only (SI9); every slot must serve its port; the
+    GuardSources slot of a virtual book accepts the bound."""
+    table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+    ports: dict[str, Any] = {
+        "guard": _ViewOnly(quiet_ceiling()),
+        "brackets": FakeBracketReader((table,)),
+        "clock": FixedClock((AT,)),
+    }
+    with pytest.raises(TypeError, match="non-LIVE"):
+        PaperLeverageBound(RiskBook.LIVE, **ports)
+    with pytest.raises(TypeError, match="non-LIVE"):
+        PaperLeverageBound("PAPER", **ports)  # type: ignore[arg-type]
+    for name in ports:
+        with pytest.raises(TypeError, match="virtual guard"):
+            PaperLeverageBound(RiskBook.PAPER, **{**ports, name: object()})
+    source = PaperLeverageBound(RiskBook.PAPER, **ports)
+    with pytest.raises(TypeError, match="InstrumentKey"):
+        source.leverage_bound("USD_M:BTCUSDT")  # type: ignore[arg-type]
+    sources = GuardSources(virtual_leverage={RiskBook.PAPER: source})
+    assert dict(sources.virtual_leverage or {}) == {RiskBook.PAPER: source}

@@ -1,0 +1,61 @@
+{
+  "task": "KR4 continuation: missing configuration and standing scope pins",
+  "source_root": "C:/Users/NSDAA/CRYPTO",
+  "status": "FOCUSED_CHECKS_PASS_FULL_GATES_OWNED_BY_ROOT",
+  "changes": [
+    "Registered venue.kraken.ws_ping_s as class C, AI reach NEVER, strict integer default 30 and bounds 1..50, with an exact namespace row.",
+    "Regenerated defaults.export.toml and added the matching GLOSSARY namespace row.",
+    "Added 12 configuration cases and two standing stream-grant tests.",
+    "Updated only scope.py's explanatory docstring, preserving the scanner and all production scope rules.",
+    "Wrapped two overlong lines left in the stopped KR4 fix; existing runtime repairs were preserved."
+  ],
+  "checks": [
+    {
+      "name": "original Windows focused run including loopback contracts",
+      "status": "RED_INFRA_INTERRUPTED",
+      "exit": 1,
+      "evidence": "windows-focused.txt",
+      "detail": "Non-network tests made clean progress; Windows sandbox blocked socket.accept in socket._fallback_socketpair during asyncio Proactor loop creation for the first keepalive contract test. Pytest faulthandler preserved the stack. This run was interrupted and is not a complete passing result."
+    },
+    {
+      "name": "Windows non-network focused slice",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 623,
+      "seconds": 6.63,
+      "new_configuration_cases_passed": 12,
+      "new_standing_grant_cases_passed": 2,
+      "evidence": "windows-unit-focused.txt",
+      "detail": "Includes the new configuration file, glossary/registry correspondence, three export checks, two standing scope tests, and the changed Kraken dialect, scrubber and stream-policy files."
+    },
+    {
+      "name": "remaining Windows loopback keepalive contracts",
+      "status": "PASS",
+      "exit": 0,
+      "passed": 9,
+      "seconds": 3.01,
+      "sandbox_permissions": "require_escalated",
+      "evidence": "windows-loopback-focused.txt",
+      "detail": "Only tests/contract/stream/test_ws_transport_keepalive.py was run outside the socket-restricting sandbox. No product, test or environment relaxation was applied."
+    },
+    {
+      "name": "ruff check",
+      "status": "PASS",
+      "files": 23,
+      "evidence": "ruff-check.txt"
+    },
+    {
+      "name": "ruff format --check",
+      "status": "PASS",
+      "files": 23,
+      "evidence": "ruff-format.txt"
+    },
+    {
+      "name": "mypy --strict config and standing-test slice",
+      "status": "PASS",
+      "files": 5,
+      "evidence": "mypy-config-tripwires.txt"
+    }
+  ],
+  "gate_debt": "Authoritative Linux gate and ARM checks are coordinated by the root agent. No full KR4 acceptance claim is made here."
+}

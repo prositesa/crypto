@@ -62,6 +62,7 @@ from trader_domain.coin_map import (
     build_coin_map,
     bybit_special_treatment,
     bybit_underlying,
+    gold_rwa_coin,
     near_power_of_ten,
     okx_underlying,
     parse_coin,
@@ -160,9 +161,10 @@ LIVE_REASONS_WITHOUT_READS: Final[Counter[tuple[VenueId, MatchReason]]] = Counte
         (VenueId.BINANCE, MatchReason.NO_REFERENCE): 122,
         (VenueId.BINANCE, MatchReason.AWAITING_CONFIRMATION): 12,
         (VenueId.BYBIT, MatchReason.REFERENCE): 8,
-        (VenueId.BYBIT, MatchReason.AWAITING_CONFIRMATION): 467,
+        # XAUTUSDT and PAXGUSDT are NOT_CLASSIFIED by the gold RWA row (H-FV8), not awaiting
+        (VenueId.BYBIT, MatchReason.AWAITING_CONFIRMATION): 465,
         (VenueId.BYBIT, MatchReason.ALIAS_UNCHECKED): 46,
-        (VenueId.BYBIT, MatchReason.NOT_CLASSIFIED): 277,
+        (VenueId.BYBIT, MatchReason.NOT_CLASSIFIED): 279,
         (VenueId.OKX, MatchReason.REFERENCE): 4,
         (VenueId.OKX, MatchReason.AWAITING_CONFIRMATION): 263,
         (VenueId.OKX, MatchReason.ALIAS_UNCHECKED): 19,
@@ -228,24 +230,49 @@ def test_every_live_coin_field_parses_and_exactly_these_carry_a_multiplier() -> 
 
 
 def test_bybit_and_okx_rows_are_crypto_only_for_their_crypto_types() -> None:
-    assert bybit_underlying("") is UnderlyingKind.COIN
-    assert bybit_underlying("innovation") is UnderlyingKind.COIN
+    assert bybit_underlying("", "BTC") is UnderlyingKind.COIN
+    assert bybit_underlying("innovation", "PUMPFUN") is UnderlyingKind.COIN
     for other in ("stock", "ETF", "commodity", "forex", "Innovation", "newtype"):
-        assert bybit_underlying(other) is UnderlyingKind.UNKNOWN
-    assert okx_underlying("1") is UnderlyingKind.COIN
+        assert bybit_underlying(other, "BTC") is UnderlyingKind.UNKNOWN
+    assert okx_underlying("1", "BTC") is UnderlyingKind.COIN
     for other in ("3", "4", "", "01", "2"):
-        assert okx_underlying(other) is UnderlyingKind.UNKNOWN
-    assert bybit_underlying(None) is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
-    assert okx_underlying(1) is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
+        assert okx_underlying(other, "BTC") is UnderlyingKind.UNKNOWN
+    assert bybit_underlying(None, "BTC") is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
+    assert okx_underlying(1, "BTC") is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
+    assert bybit_underlying("", None) is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
+    assert okx_underlying("1", 7) is UnderlyingKind.UNKNOWN  # type: ignore[arg-type]
     assert bybit_special_treatment(["ST"]) is True
     assert bybit_special_treatment([]) is False
     assert bybit_special_treatment(["st", "STX"]) is False
 
 
+def test_h_fv8_gold_rwa_tokens_never_land_in_crypto_perpetual() -> None:
+    """FV hand-off H-FV8 (Q-FV-30 default: gold RWA is TradFi, not crypto): Bybit lists XAUTUSDT
+    and PAXGUSDT with an EMPTY symbolType, which alone reads as crypto. The pinned base-coin row
+    makes them UNKNOWN on the crypto path, on Bybit and OKX alike, and only them."""
+    assert frozenset({"XAUT", "PAXG"}) == coin_map.GOLD_RWA_COINS
+    for coin in ("XAUT", "PAXG", "1000XAUT", "PAXG1000"):
+        assert gold_rwa_coin(coin), coin
+        assert bybit_underlying("", coin) is UnderlyingKind.UNKNOWN, coin
+        assert bybit_underlying("innovation", coin) is UnderlyingKind.UNKNOWN, coin
+        assert okx_underlying("1", coin) is UnderlyingKind.UNKNOWN, coin
+    for coin in ("XAU", "XAUTT", "PAXGX", "GOLD", "BTC", "xaut", "", None):
+        assert not gold_rwa_coin(coin), coin  # type: ignore[arg-type]
+    for row in ("XAUTUSDT", "PAXGUSDT"):
+        live = live_listing(BYBIT, row)
+        assert live.family is ContractFamily.UNKNOWN, row
+        cmap = build([live_listing(USD_M, row), live])
+        assert state(cmap, BYBIT, row) == (MatchState.UNMAPPED, MatchReason.NOT_CLASSIFIED)
+    # Binance names its own underlying (COIN, sub-type RWA) and keeps it: "Binance TradFi stays
+    # as decided" (readme-answers 2026-10-23, Q-FV-3/30)
+    assert live_listing(USD_M, "XAUTUSDT").family is ContractFamily.CRYPTO_PERPETUAL
+
+
 def test_the_live_admitted_rows_split_as_the_captures_say() -> None:
     bybit, okx = bybit_listings(), okx_listings()
     assert len(bybit) == 798
-    assert Counter(item.family for item in bybit)[ContractFamily.CRYPTO_PERPETUAL] == 521
+    # 393 main-zone plus 128 innovation rows, less XAUTUSDT and PAXGUSDT (the gold RWA row, H-FV8)
+    assert Counter(item.family for item in bybit)[ContractFamily.CRYPTO_PERPETUAL] == 519
     assert sum(item.special_treatment for item in bybit) == 52
     assert len(okx) == 485
     assert Counter(item.family for item in okx)[ContractFamily.CRYPTO_PERPETUAL] == 286

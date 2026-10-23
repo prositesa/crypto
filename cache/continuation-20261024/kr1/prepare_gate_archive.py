@@ -4,12 +4,13 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 
 ROOT = Path('C:/Users/NSDAA/CRYPTO')
 BRANCH = ROOT / '.claude/worktrees/codex-kr1-risk'
 EVIDENCE = ROOT / '.cache/continuation-20261024/kr1'
-HEAD = '5d09ebaba521e510c129a076eb8201296853ca1d'
+HEAD = sys.argv[1]
 
 def git(*args):
     return subprocess.run(['git', '-c', 'core.fsmonitor=false', *args], cwd=BRANCH,
@@ -35,12 +36,19 @@ tracked = git('ls-tree', '-r', '--name-only', HEAD).splitlines()
 assert sorted(files) == sorted(tracked)
 kr1_paths = git('diff', '--name-only', '37abf264b', '68bdaa5a7', '--', '*.py').splitlines()
 kr1_pins = {path: files[path] for path in kr1_paths}
+unchanged_kr1_paths = []
+changed_kr1_paths = []
 for path in kr1_paths:
     assert hashlib.sha256((BRANCH / path).read_bytes()).hexdigest() == files[path]
-    # The merge must leave the reviewed KR1 files byte-identical to its preceding checkpoint.
+    # Financial source stays at its reviewed checkpoint; only the peer-reviewed SET-1 test
+    # repair is permitted to differ when preparing the replacement gate archive.
     prior = subprocess.run(['git', '-c', 'core.fsmonitor=false', 'show', '68bdaa5a7:' + path],
                            cwd=BRANCH, check=True, capture_output=True).stdout
-    assert hashlib.sha256(prior).hexdigest() == files[path]
+    if hashlib.sha256(prior).hexdigest() == files[path]:
+        unchanged_kr1_paths.append(path)
+    else:
+        assert path == 'tests/architecture/test_risk_static.py', path
+        changed_kr1_paths.append(path)
 manifest = {
     'commit': HEAD,
     'merged_pr4_commit': '8025cb995fd5da109425f8a49fedd76681cacad9',
@@ -50,7 +58,9 @@ manifest = {
     'tracked_file_count': len(files),
     'tracked_sha256': files,
     'kr1_python_sha256': kr1_pins,
-    'kr1_files_unchanged_by_merge': True,
+    'kr1_financial_source_unchanged_since_68bdaa5a7': True,
+    'unchanged_kr1_python_paths_since_68bdaa5a7': unchanged_kr1_paths,
+    'changed_kr1_python_paths_since_68bdaa5a7': changed_kr1_paths,
     'stdout': str(source / '.cache/kr1-gate-console.log'),
     'gate_logs': str(source / '.cache/linux-gate/KR1'),
     'git_directory': 'absent, by design; provenance is this external archive manifest',

@@ -1,0 +1,194 @@
+{
+ "task": "SB-SI3-CONS statics 3",
+ "platform": "linux",
+ "runner_sha256": "05e86ec21f51744e80d6c0c722878793400bf90e59d9a1b5c4b5c2f32aef7ea0",
+ "tree_pins_sha256": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2",
+ "tree_unchanged": true,
+ "exits": [
+  0,
+  0,
+  0
+ ],
+ "green": true,
+ "hygiene_scope_informational": {
+  "error": null,
+  "findings": [
+   {
+    "finding": {
+     "detail": "time.monotonic_ns reads the host clock",
+     "line": 19,
+     "path": "src/trader_safebox/_duration.py",
+     "rule": "CLK-1"
+    },
+    "path": "src/trader_safebox/_duration.py",
+    "scanner": "CLK"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 19,
+     "path": "src/trader_safebox/vault/entry_payload.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/entry_payload.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 18,
+     "path": "src/trader_safebox/vault/envelope.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/envelope.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 19,
+     "path": "src/trader_safebox/vault/envelope.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/envelope.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 17,
+     "path": "src/trader_safebox/vault/subkeys.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/subkeys.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 18,
+     "path": "src/trader_safebox/vault/subkeys.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/subkeys.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 19,
+     "path": "src/trader_safebox/vault/subkeys.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/subkeys.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "class Vault",
+     "line": 96,
+     "path": "src/trader_safebox/vault/vault.py",
+     "rule": "SCOPE-LATER"
+    },
+    "path": "src/trader_safebox/vault/vault.py",
+    "scanner": "SCOPE"
+   }
+  ]
+ },
+ "machine": "x86_64",
+ "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+ "tools": [
+  {
+   "command": [
+    "/opt/venv/bin/ruff",
+    "check",
+    "--no-cache",
+    "--config",
+    "/tmp/source/pyproject.toml",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "stdout": "All checks passed!\n"
+  },
+  {
+   "command": [
+    "/opt/venv/bin/ruff",
+    "format",
+    "--check",
+    "--no-cache",
+    "--config",
+    "/tmp/source/pyproject.toml",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "stdout": "40 files already formatted\n"
+  },
+  {
+   "command": [
+    "/opt/venv/bin/mypy",
+    "--strict",
+    "--config-file",
+    "/tmp/source/pyproject.toml",
+    "--no-incremental",
+    "--cache-dir=/tmp/mypy",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Success: no issues found in 40 source files\n"
+  }
+ ],
+ "uid": 1000,
+ "versions": {
+  "mypy": "mypy 2.4.0 (compiled: yes)",
+  "ruff": "ruff 0.16.10"
+ },
+ "container_exit": 0,
+ "command": [
+  "docker",
+  "run",
+  "--rm",
+  "--pull=never",
+  "--name",
+  "si3-cons-statics-24c60ad558",
+  "--platform",
+  "linux/amd64",
+  "--network",
+  "none",
+  "--read-only",
+  "--user",
+  "1000:1000",
+  "--memory",
+  "2g",
+  "--cap-drop",
+  "ALL",
+  "--security-opt",
+  "no-new-privileges",
+  "--tmpfs",
+  "/tmp:rw,exec,mode=1777,size=536870912",
+  "--mount",
+  "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\linux-run-0002\\source,target=/source,readonly",
+  "--mount",
+  "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\linux-run-0002\\scanners,target=/scanners,readonly",
+  "--mount",
+  "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\linux-run-0002,target=/control,readonly",
+  "--workdir",
+  "/tmp",
+  "--env",
+  "LC_ALL=C.UTF-8",
+  "--env",
+  "HOME=/tmp",
+  "--entrypoint",
+  "/opt/venv/bin/python",
+  "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "-I",
+  "-B",
+  "/control/run_inner.py"
+ ],
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+}

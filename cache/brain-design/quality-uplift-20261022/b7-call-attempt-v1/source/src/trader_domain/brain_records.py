@@ -683,7 +683,7 @@ class AttemptBinding(RecordModel):
     """The market pack (``EvidencePack.content_sha256``), as the request names it."""
     pack_ref: PackRef | None
     full_pack_sha256: Sha256Hex | None
-    """The SHA-256 of ``pack_bytes``: the whole pack, self-review included (what a prompt embeds)."""
+    """SHA-256 of ``pack_bytes``: the whole pack, self-review included (what a prompt embeds)."""
     system_text_sha256: Sha256Hex
     user_text_sha256: Sha256Hex
     """The SHA-256 of each exact text in UTF-8."""
@@ -1712,7 +1712,9 @@ class AttemptState(StrEnum):
     """An AI_CALL with no BEGIN: the shape of a journal of the first vocabulary."""
 
 
-NOT_SENT_STATES: Final = frozenset({AttemptState.REFUSED_BEFORE_BEGIN, AttemptState.REFUSED_NOT_SENT})
+NOT_SENT_STATES: Final = frozenset(
+    {AttemptState.REFUSED_BEFORE_BEGIN, AttemptState.REFUSED_NOT_SENT}
+)
 """The only states in which the journal proves the request never reached the link; every other
 state counts as sent or maybe sent."""
 
@@ -1753,17 +1755,19 @@ class AttemptStatus:
     positions: tuple[int, ...]
 
 
-def _after_attempt(
+def _after_admission(
+    state: AttemptState | None, record: CallAttemptRecord
+) -> AttemptState | AttemptFault:
+    if state is None:
+        return AttemptState.REFUSED_BEFORE_BEGIN
+    if record.reason is AttemptReason.DUPLICATE_REQUEST:
+        return state
+    return AttemptFault.ADMISSION_AFTER_USE
+
+
+def _after_refusal(
     state: AttemptState | None, begun: AttemptBinding | None, record: CallAttemptRecord
 ) -> AttemptState | AttemptFault:
-    if record.event is AttemptEvent.BEGIN:
-        return AttemptState.OPEN_MAYBE_SENT if state is None else AttemptFault.BEGIN_AFTER_USE
-    if record.stage is AttemptStage.ADMISSION:
-        if state is None:
-            return AttemptState.REFUSED_BEFORE_BEGIN
-        if record.reason is not AttemptReason.DUPLICATE_REQUEST:
-            return AttemptFault.ADMISSION_AFTER_USE
-        return state
     if state is None or state is AttemptState.REFUSED_BEFORE_BEGIN:
         return AttemptFault.REFUSAL_WITHOUT_BEGIN
     if state is not AttemptState.OPEN_MAYBE_SENT:
@@ -1773,6 +1777,16 @@ def _after_attempt(
     if record.handoff is Handoff.ATTEMPTED:
         return AttemptState.REFUSED_MAYBE_SENT
     return AttemptState.REFUSED_NOT_SENT
+
+
+def _after_attempt(
+    state: AttemptState | None, begun: AttemptBinding | None, record: CallAttemptRecord
+) -> AttemptState | AttemptFault:
+    if record.event is AttemptEvent.BEGIN:
+        return AttemptState.OPEN_MAYBE_SENT if state is None else AttemptFault.BEGIN_AFTER_USE
+    if record.stage is AttemptStage.ADMISSION:
+        return _after_admission(state, record)
+    return _after_refusal(state, begun, record)
 
 
 def _after_result(
@@ -1822,5 +1836,6 @@ def attempt_states(records: Sequence[BrainRecord]) -> tuple[AttemptStatus, ...]:
         states[request] = step
         positions.setdefault(request, []).append(position)
     return tuple(
-        AttemptStatus(request, states[request], tuple(where)) for request, where in positions.items()
+        AttemptStatus(request, states[request], tuple(where))
+        for request, where in positions.items()
     )

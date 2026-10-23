@@ -1,0 +1,194 @@
+{
+ "task": "SB-SI3-CONS statics 3",
+ "platform": "linux",
+ "runner_sha256": "0d17d9ed8dd0f149bbb553d01bd41ae854d35453c409c43ceeb8c4515344e1b2",
+ "tree_pins_sha256": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2",
+ "tree_unchanged": true,
+ "exits": [
+  1,
+  0,
+  0
+ ],
+ "green": false,
+ "hygiene_scope_informational": {
+  "error": null,
+  "findings": [
+   {
+    "finding": {
+     "detail": "time.monotonic_ns reads the host clock",
+     "line": 19,
+     "path": "src/trader_safebox/_duration.py",
+     "rule": "CLK-1"
+    },
+    "path": "src/trader_safebox/_duration.py",
+    "scanner": "CLK"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 19,
+     "path": "src/trader_safebox/vault/entry_payload.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/entry_payload.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 18,
+     "path": "src/trader_safebox/vault/envelope.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/envelope.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 19,
+     "path": "src/trader_safebox/vault/envelope.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/envelope.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 17,
+     "path": "src/trader_safebox/vault/subkeys.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/subkeys.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 18,
+     "path": "src/trader_safebox/vault/subkeys.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/subkeys.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "imports cryptography",
+     "line": 19,
+     "path": "src/trader_safebox/vault/subkeys.py",
+     "rule": "SCOPE-CRED"
+    },
+    "path": "src/trader_safebox/vault/subkeys.py",
+    "scanner": "SCOPE"
+   },
+   {
+    "finding": {
+     "detail": "class Vault",
+     "line": 96,
+     "path": "src/trader_safebox/vault/vault.py",
+     "rule": "SCOPE-LATER"
+    },
+    "path": "src/trader_safebox/vault/vault.py",
+    "scanner": "SCOPE"
+   }
+  ]
+ },
+ "machine": "x86_64",
+ "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+ "tools": [
+  {
+   "command": [
+    "/opt/venv/bin/ruff",
+    "check",
+    "--no-cache",
+    "--config",
+    "/tmp/source/pyproject.toml",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 1,
+   "stderr": "",
+   "stdout": "shebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/__init__.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/_duration.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/__init__.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/composition.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/entry_payload.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/envelope.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/errors.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/fileformat.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/filevault.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/index_codec.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/memory.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/scrub.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/secret.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/secret_scan.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/subkeys.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/vault.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> src/trader_safebox/vault/vaultkey.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/__init__.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/test_duration.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/__init__.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/conftest.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/support.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_atomic_file_replace.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_authenticated_payload.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_composition.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_entry_payload.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_file_header.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_file_vault_read.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_held_index_auth.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_index_codec.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_key_intake.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_masker_floor.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_names.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_portable_contract.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_scrub.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_secret.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_secret_scan.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_subkeys.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_vault_contract.py:1:1\n\nshebang-missing-executable-file: The file is executable but no shebang is present\n--> tests/safebox/vault/test_vault_key.py:1:1\n\nFound 40 errors.\n"
+  },
+  {
+   "command": [
+    "/opt/venv/bin/ruff",
+    "format",
+    "--check",
+    "--no-cache",
+    "--config",
+    "/tmp/source/pyproject.toml",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "stdout": "40 files already formatted\n"
+  },
+  {
+   "command": [
+    "/opt/venv/bin/mypy",
+    "--strict",
+    "--config-file",
+    "/tmp/source/pyproject.toml",
+    "--no-incremental",
+    "--cache-dir=/tmp/mypy",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "stdout": "Success: no issues found in 40 source files\n"
+  }
+ ],
+ "uid": 1000,
+ "versions": {
+  "mypy": "mypy 2.4.0 (compiled: yes)",
+  "ruff": "ruff 0.16.10"
+ },
+ "container_exit": 0,
+ "command": [
+  "docker",
+  "run",
+  "--rm",
+  "--pull=never",
+  "--name",
+  "si3-cons-statics-0189eb5a7d",
+  "--platform",
+  "linux/amd64",
+  "--network",
+  "none",
+  "--read-only",
+  "--user",
+  "1000:1000",
+  "--memory",
+  "2g",
+  "--cap-drop",
+  "ALL",
+  "--security-opt",
+  "no-new-privileges",
+  "--tmpfs",
+  "/tmp:rw,exec,mode=1777,size=536870912",
+  "--mount",
+  "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\linux-run-0001\\source,target=/source,readonly",
+  "--mount",
+  "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\linux-run-0001\\scanners,target=/scanners,readonly",
+  "--mount",
+  "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\linux-run-0001,target=/control,readonly",
+  "--workdir",
+  "/tmp",
+  "--env",
+  "LC_ALL=C.UTF-8",
+  "--env",
+  "HOME=/tmp",
+  "--entrypoint",
+  "/opt/venv/bin/python",
+  "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "-I",
+  "-B",
+  "/control/run_inner.py"
+ ],
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+}

@@ -133,6 +133,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~16:50 local, Claude 85437152: lane C DONE and committed on the PR #4 branch as
+  06583bd6: P10 Lane E L0 parts of OP6 (plan_vocab, arming, plan_eval; Linux 386 trigger tests),
+  OP7 (scan_features, surge, scan_rank, btc_state, regime_v1) and OP15 (manage_vocab, manage_eval;
+  151 position tests); reports .cache/claude-85437152/laneC/ (open readings for the lead are in each
+  report's open_issues, e.g. OPE-6 items 1-9, to record in the P10 plan). P12 prep in
+  .cache/p12-design-work/ (fixtures DSR/PBO/CPCV, experiments drafts, bench kit; the bench kit's
+  router manifest entry is NOT added yet). keys.py lane STARTED (wf_36683fe2-ad0), sequential:
+  DS-REMOVE (DeepSeek out of code/settings/tests, Kimi approval in the catalog, its B14 adapter gate
+  kept) -> MV2 completion from the unreviewed lane patch (review + three-way merge, never blind) ->
+  MV3. KR1 waits for MV14b (both touch risk_codes.py); LE-0 waits for the keys lane.
+
 - 2026-10-23 ~16:30 local, Claude 85437152:
   (1) R11 MUTATION RESULTS PARTLY INVALID: the first-round mutate processes were NOT killed when the
   session stopped their shells; they ran on until 15:46 (a) / 15:35 (b) CONCURRENTLY with the

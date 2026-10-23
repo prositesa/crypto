@@ -32,6 +32,7 @@ from trader_domain.stream_seam import (
     REFUSED_SINGLE_READER,
     CloseInfo,
     CloseInitiator,
+    ControlDialect,
     ControlMethod,
     StreamClosedError,
     StreamControl,
@@ -280,6 +281,38 @@ class StreamTransportSuite(ABC):
                 '{"method":"SUBSCRIBE","params":["币安人生usdt@bookTicker","!markPrice@arr@1s"],"id":2}'
             )
             assert received[3] == '{"method":"LIST_SUBSCRIPTIONS","id":4}'
+
+        self.run_scenario(scenario)
+
+    def test_send_control_puts_the_bybit_and_okx_dialects_on_the_wire(self) -> None:
+        """Multi-venue plan MV5: a Bybit or OKX control goes out in its own dialect, never
+        re-encoded as a Binance one (the review of MV5 found the WebSocket session doing that).
+        The texts are the shapes the venues answered in the keyless capture of 2026-10-15, with
+        the decimal ids this seam writes; which route a dialect may use is task MV12's."""
+        controls = [
+            StreamControl(ControlMethod.SUBSCRIBE, ("tickers.BTCUSDT",), 1, ControlDialect.BYBIT),
+            StreamControl(ControlMethod.PING, (), 2, ControlDialect.BYBIT),
+            StreamControl(
+                ControlMethod.SUBSCRIBE, ("tickers:BTC-USDT-SWAP",), 3, ControlDialect.OKX
+            ),
+            StreamControl(ControlMethod.PING, (), 4, ControlDialect.OKX),
+        ]
+
+        async def scenario(world: StreamWorld) -> None:
+            session = await connect(world)
+            for control in controls:
+                await session.send_control(control)  # four at one instant: all allowed
+            received = await world.received_controls(len(controls))
+            assert received == [encode_control(control) for control in controls]
+            assert received == [
+                '{"op":"subscribe","req_id":"1","args":["tickers.BTCUSDT"]}',
+                '{"op":"ping"}',
+                (
+                    '{"id":"3","op":"subscribe","args":[{"channel":"tickers",'
+                    '"instId":"BTC-USDT-SWAP"}]}'
+                ),
+                "ping",
+            ]
 
         self.run_scenario(scenario)
 

@@ -91,12 +91,14 @@ def require_control(control: object) -> StreamControl:
     The session has no method that takes text, but a caller that ignores the type checker could
     still hand one in; it never reaches the wire. Only the exact class passes (a subclass could
     replace a field), and the fields are validated again by building a new object, so a message
-    forged around its constructor (51 names, a quote in a name) is refused here too.
+    forged around its constructor (51 names, a quote in a name) is refused here too. The rebuilt
+    message keeps its dialect (multi-venue plan MV5): a Bybit or OKX control is never re-encoded
+    as a Binance one.
     """
     if type(control) is not StreamControl:
         raise StreamRefusedError(REFUSED_CONTROL_TYPE, "a StreamControl is required")
     try:
-        return StreamControl(control.method, control.params, control.request_id)
+        return StreamControl(control.method, control.params, control.request_id, control.dialect)
     except (TypeError, ValueError):
         raise StreamRefusedError(
             REFUSED_CONTROL_VALUE, "the control message is not valid"

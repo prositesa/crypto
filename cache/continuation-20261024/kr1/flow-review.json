@@ -1,0 +1,17 @@
+{
+  "finding": "SET-1 discarded conditional/loop alias environments within its documented typed scope",
+  "before": "5 failed, 4 passed, 246 deselected; flow-before-fix.log",
+  "after": "21 passed, 234 deselected; flow-after-fix.log",
+  "behavior": [
+    "If joins both outcome environments, preserving the original only when a path retains it",
+    "For/while loops include zero-iteration paths and propagate loop-carried units to a finite fixed point",
+    "For targets receive the inferred iterable units",
+    "Name lookups return copied sets, keeping branch environments isolated",
+    "Same-unit and exhaustive explicit-conversion positive controls remain accepted"
+  ],
+  "ruff": "PASS; flow-ruff-final.log and flow-format-final.log",
+  "mypy": "PASS, one changed file; flow-mypy-r2.log",
+  "financial_source_changed": false,
+  "previous_archive": "gate-5d09ebaba remains pristine; no gate started",
+  "full_gate": "HOLD pending root review/release"
+}

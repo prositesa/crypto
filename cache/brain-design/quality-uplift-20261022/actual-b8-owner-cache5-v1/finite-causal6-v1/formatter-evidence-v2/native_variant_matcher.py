@@ -75,7 +75,9 @@ _ASSERT_REPR_START: Final = "AssertionError('assert "  # pytest ExceptionInfo._a
 _CLASS_PREFIX: Final = "AssertionError: "
 _E_MARK: Final = "E   "
 _FRAME: Final = re.compile(r"[^:\r\n]+\.py:[0-9]+:(?: in [^\r\n]+)?")
-_CARET: Final = re.compile(r" *[\^~]+ *")
+# pytest 9.1.1 _pytest/_code/code.py lines 1018-1020 render at most ONE highlight line below a
+# source line: four spaces, at least one more space, then carets only. Nothing wider is accepted.
+_CARET: Final = re.compile(r" {5,}\^+")
 _VERBOSE: Final = re.compile(
     rb"^(tests/[^\r\n]+?) (PASSED|FAILED)(?: \[\s*\d+%\])?\r?$", re.MULTILINE
 )
@@ -89,6 +91,7 @@ _RAISES_CLASS: Final = "GroundingContractError"
 _RAISES_MODULE: Final = "trader_domain.brain_grounding"
 _RAISES_WITH: Final = "with pytest.raises(GroundingContractError) as caught:\n    action()\n"
 _RAISES_IMPORT: Final = "from trader_domain.brain_grounding import GroundingContractError"
+_RAISES_MODULE_PATH: Final = "src/trader_domain/brain_grounding.py"
 _LEGACY_V3_RAISES_MESSAGE: Final = "Failed: DID NOT RAISE GroundingContractError"
 _FORMAT_REASONS: Final = frozenset(
     {
@@ -327,7 +330,7 @@ def _check_trace(
     if not rest or rest[0].strip() != contract.statement:
         _fail("TRACE_STATEMENT_MISMATCH")
     rest = rest[1:]
-    while rest and _CARET.fullmatch(rest[0]):
+    if rest and _CARET.fullmatch(rest[0]):
         rest = rest[1:]
     if not rest or not all(line.startswith(_E_MARK) for line in rest):
         _fail("ERROR_BLOCK_MISMATCH")
@@ -394,10 +397,15 @@ def legacy_rejections(
 ) -> list[str]:
     """Replay the FORMAT part of the pinned classifier that judged a case; [] means accepted.
 
-    v1 and v2 required every declared fragment as a literal substring of the longrepr. v3
-    required an XML message starting ``assert `` (assert cases) or the exact native raises
-    message as the last ``E`` line with the class fragment present (raises cases).
+    v1 required every declared fragment as a literal substring of the longrepr. v2 did the same
+    in its raises branch only: for class fragment ``AssertionError`` it ran its declared-assertion
+    matcher instead (host_runner.py v2 lines 250-252), which this replay does not reproduce, so a
+    v2 assert case is refused. v3 required an XML message starting ``assert `` (assert cases) or
+    the exact native raises message as the last ``E`` line with the class fragment present
+    (raises cases).
     """
+    if rule == LEGACY_V2 and fragments.get("class_fragment") == "AssertionError":
+        _refuse()
     if rule in {LEGACY_V1, LEGACY_V2}:
         return sorted(key for key, fragment in fragments.items() if fragment not in longrepr)
     if rule != LEGACY_V3:
@@ -413,6 +421,18 @@ def legacy_rejections(
         and fragments["class_fragment"] in longrepr
     )
     return [] if native else ["native_exact_message"]
+
+
+def legacy_replay_kill(rule: str, rejected: Sequence[str], verdict: NativeVerdict) -> bool:
+    """Whether the replayed pinned classifier credits the case.
+
+    v1 and v2 (raises branch) judged the format fragments only, so no rejection means a kill. v3
+    also demanded the declared structure (final frame, statement, XML text); the native matcher
+    checks that structure, so a v3 case counts only when its verdict failed on format at most.
+    """
+    if rejected:
+        return False
+    return rule != LEGACY_V3 or verdict.matched or verdict.reason in _FORMAT_REASONS
 
 
 def project_row(

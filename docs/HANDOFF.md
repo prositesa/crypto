@@ -142,8 +142,8 @@ commit. History stays in git; this file says only what is true now.
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;
   do not move or discard them. Additional claimed review branches from0d3f753f:
   codex/kr1-risk-recovery (saved KR1 partial review/integration) and codex/mv8-public-read
-  (OKX public adapter, independent new package files). Temporary worktrees under the original
-  .cache/continuation-20261024/branches/ are isolated review copies, not new active memories.
+  (OKX public adapter, independent new package files). Temporary .claude/worktrees/codex-kr1-risk and codex-mv8-public copies stay
+  inside the original project, isolated for review, with no new active memories.
   Gate slots stay coordinated by root; each task remains INCOMPLETE until its own acceptance.
   KR1 must reconcile newer public-bracket changes, not overwrite old domain files wholesale;
   MV8 must reuse saved fixtures/plans and preserve native transport identities. No main merge.

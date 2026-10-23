@@ -7,13 +7,25 @@ Owner document: RISK_PORTFOLIO.md section 2 (the inputs of a verdict), RK-10 (a 
     D-16, D-17 and D-24; amendment 1 (liquidity inputs), amendment 2 (price impact and the
     market-integrity input) and the hand-off H-5 of amendment 4); the multi-venue plan of
     2026-10-16 (.cache/mv-design/PLAN.md section 4.4 and task MV1; P4 AMENDMENT 5: "nothing is
-    keyed by a bare symbol").
+    keyed by a bare symbol"); the Kraken plan of 2026-10-16 (.cache/kr-design/PLAN.md section 4.4
+    and task KR1; P4 AMENDMENT 10).
 Filled in: Phase 4 (AR-P-04), task R3; multi-venue task MV1 keyed every per-instrument fact by
     ``venues.InstrumentKey`` (listing segment and symbol), made the instrument rules one TOTAL
     per-segment table, split the account and the operating facts per venue (``AccountState`` per
     ``VenueId`` with its ``AccountModes``, ``VenueOperatingFacts``), and added
     ``VenueAuthorization`` and ``venue_binding_code``; the chunk-B residual of hand-off H-5 added
-    ``authority_admissible`` beside ``liquidity_input_admissible``.
+    ``authority_admissible`` beside ``liquidity_input_admissible``. Kraken task KR1 gave the
+    KRAKEN_PF segment its rule (crypto perpetuals, the minimum quantity is the step, one USD pool),
+    gave ``AccountModes`` the two modes of a multi-collateral wallet (``unified_wallet``,
+    ``pnl_usd_symbols``) and ``AccountState.modes_supported``, and gave ``RiskInputs`` the
+    settlement quote and the basis state (``settlement``, ``basis``).
+
+LEGACY BYTES (Kraken task KR1): ``AccountModes.unified_wallet`` and ``.pnl_usd_symbols`` and
+``RiskInputs.settlement`` and ``.basis`` are the only fields with a default: None, and a None is
+left out of the model's dump. So the inputs of a book without Kraken hash exactly as before (every
+P4 golden byte-identical, plan check MVP-7), and a stored record written before KR1 reads back.
+None means "not known" there too: the engine refuses what needs the value (an entry on a venue
+whose account reports these modes), and every reader of the basis treats None as UNKNOWN.
 
 THE KEY (multi-venue task MV1): the USD-M segment and Bybit both list ``BTCUSDT``, so a symbol alone
 names no instrument. Every per-instrument input carries its listing segment (the field ``venue``,
@@ -124,6 +136,7 @@ from trader_domain.risk_intent import (
 )
 from trader_domain.risk_limits import LIMIT_LABEL, LeverageCap
 from trader_domain.risk_records import ExactDecimal, Sha256Hex
+from trader_domain.settlement import BasisState, SettlementAsset, SettlementQuote
 from trader_domain.venues import (
     SEGMENTS_OF,
     VENUE_DESCRIPTORS,
@@ -385,6 +398,12 @@ class _SegmentRule:
     """The coin quantity of one contract (a linear contract sized in contracts)."""
     min_notional: bool
     """A minimum order notional the venue states for the contract."""
+    min_qty_is_step: bool
+    """The minimum quantity is the quantity step (and the market minimum the market step): the
+    venue states no other minimum (Kraken plan 4.4: "size step only")."""
+    usd_settled: bool
+    """The segment settles in USD: its account holds USD pools only, and no other segment holds a
+    USD pool (Kraken plan 4.4; P4 AMENDMENT 10: "one pool (KRAKEN_PF, "USD")")."""
 
 
 _SEGMENT_RULES: Final = MappingProxyType(
@@ -402,6 +421,8 @@ _SEGMENT_RULES: Final = MappingProxyType(
             contract_size=False,
             contract_value=False,
             min_notional=True,
+            min_qty_is_step=False,
+            usd_settled=False,
         ),
         ContractVenue.COIN_M: _SegmentRule(
             label="a COIN-M",
@@ -415,6 +436,8 @@ _SEGMENT_RULES: Final = MappingProxyType(
             contract_size=True,
             contract_value=False,
             min_notional=False,
+            min_qty_is_step=False,
+            usd_settled=False,
         ),
         ContractVenue.BYBIT_LINEAR: _SegmentRule(
             label="a Bybit linear",
@@ -422,6 +445,8 @@ _SEGMENT_RULES: Final = MappingProxyType(
             contract_size=False,
             contract_value=False,
             min_notional=True,
+            min_qty_is_step=False,
+            usd_settled=False,
         ),
         ContractVenue.OKX_SWAP: _SegmentRule(
             label="an OKX swap",
@@ -429,13 +454,17 @@ _SEGMENT_RULES: Final = MappingProxyType(
             contract_size=False,
             contract_value=True,
             min_notional=False,
+            min_qty_is_step=False,
+            usd_settled=False,
         ),
         ContractVenue.KRAKEN_PF: _SegmentRule(
             label="a Kraken perpetual",
-            families=frozenset({ContractFamily.UNKNOWN}),
+            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),
             contract_size=False,
             contract_value=False,
             min_notional=False,
+            min_qty_is_step=True,
+            usd_settled=True,
         ),
     }
 )
@@ -446,10 +475,11 @@ size (USD per contract), no minimum notional. Bybit linear: crypto perpetuals on
 answer Q1 of the multi-venue plan), a minimum notional (``minNotionalValue``), no size field. OKX
 swap: crypto perpetuals only, a contract value (``ctVal x ctMult`` coin per contract) and no
 minimum notional (the venue's minimum is ``minSz`` contracts, that is ``min_qty x
-contract_value`` coin). Kraken PF (Kraken plan task KR0): a fail-closed PLACEHOLDER until task
-KR1, family UNKNOWN only, so every Kraken instrument is refused for entries; no size field (one
-contract is one base unit) and no minimum notional. UNKNOWN is allowed everywhere (it is never
-traded). A segment without a row is REFUSED by the spec, never a lookup error
+contract_value`` coin). Kraken PF (Kraken plan task KR1, which replaced the KR0 placeholder):
+crypto perpetuals only (the user's Q-KR1), no size field (one contract is one base unit, BASE),
+no minimum notional, the minimum quantity is the step (``10^-contractValueTradePrecision``, BTC
+0.0001), and the segment settles in USD (its pools are USD). UNKNOWN is allowed everywhere (it
+is never traded). A segment without a row is REFUSED by the spec, never a lookup error
 (tests/unit/risk/test_venue_inputs.py)."""
 _DIRECTIONS: Final = frozenset({PositionDirection.LONG, PositionDirection.SHORT})
 
@@ -544,6 +574,10 @@ class InstrumentRiskSpec(_Input):
                 problems.append(f"{rule.label} contract has no {name}")
         if self.family.is_delivery and self.delivery_ms is None:
             problems.append("a delivery contract carries its delivery time")
+        if rule.min_qty_is_step and (
+            self.min_qty != self.step or self.market_min_qty != self.market_step
+        ):
+            problems.append(f"{rule.label} contract's minimum quantity is its step")
         return problems
 
     def _filter_problems(self) -> list[str]:
@@ -978,6 +1012,31 @@ class ReservationView(_Input):
         return InstrumentKey(self.venue, self.symbol)
 
 
+def _absent(value: object) -> bool:
+    """True for None: a LEGACY BYTES field (module docstring) is left out of the dump then."""
+    return value is None
+
+
+def _distinct_symbols(value: tuple[str, ...] | None) -> tuple[str, ...] | None:
+    """The symbols sorted and without a repeat (one canonical form, so one hash)."""
+    if value is None:
+        return None
+    if len(set(value)) != len(value):
+        raise ValueError("a symbol repeats")
+    return tuple(sorted(value))
+
+
+COLLATERAL_WALLET_ASSETS: Final = frozenset(
+    {SettlementAsset.USD.value, SettlementAsset.USDT.value}
+)
+"""The only collateral a multi-collateral wallet may hold for ``single_asset_ok`` (Kraken plan 4.4,
+the user's Q-KR2: never other coins; a USDC balance is refused too, so no USDC quote is needed)."""
+COLLATERAL_FIX_LINE: Final = "keep only USDT or USD in the Kraken derivatives wallet"
+"""The fix line of the ACCOUNT_MODE_UNSUPPORTED refusal of other collateral (Kraken plan 4.4)."""
+FULL_ACCESS: Final = "FULL_ACCESS"
+"""The general permission of a key that may trade; any other (or none) locks trading."""
+
+
 class AccountModes(_Input):
     """The modes of one venue's account that the engine trades under (multi-venue task MV1).
 
@@ -990,11 +1049,58 @@ class AccountModes(_Input):
     OKX in the multi-venue tasks MV9 and MV10); ``of_flags`` maps the flags of an account that
     reports a hedge-mode flag, a multi-asset margin flag and an API trading lock (USD-M and
     COIN-M: ``dualSidePosition``, ``multiAssetsMargin`` and the ``apiTradingStatus`` lock).
+
+    The two modes of a multi-collateral wallet (Kraken task KR1; plan 4.4, U-KR-27 and KC6), given
+    only on the account of a venue whose wallet reports them (``wallet_modes_of``: KRAKEN), None on
+    every other account and then left out of the dump (LEGACY BYTES, module docstring):
+    ``unified_wallet`` is True on the venue's opt-in unified wallet, where every spot stablecoin
+    balance would become collateral, so an ENTRY is refused while it is True or not known (None:
+    the field absent from the venue's feed, refused until his one-time recorded confirmation makes
+    it False; a later True latches the refusal in the adapter); protection, reductions and
+    cancellations stay allowed. ``pnl_usd_symbols`` are the symbols whose effective PnL currency is
+    USD (the symbol's preference, else the account-wide one): an entry on any other symbol is
+    refused until mode_setup has written and read back USD for it; None is not known.
+    ``of_collateral_wallet`` builds the modes of such an account.
     """
 
     one_way: StrictBool | None
     single_asset_ok: StrictBool | None
     trading_locked: StrictBool | None
+    unified_wallet: StrictBool | None = Field(default=None, exclude_if=_absent)
+    pnl_usd_symbols: (
+        Annotated[tuple[Symbol, ...], AfterValidator(_distinct_symbols)] | None
+    ) = Field(default=None, exclude_if=_absent)
+
+    @classmethod
+    def of_collateral_wallet(
+        cls,
+        *,
+        collateral_assets: Iterable[str] | None,
+        unified_wallet: bool | None,
+        general_permission: str | None,
+        pnl_usd_symbols: Iterable[str] | None,
+    ) -> Self:
+        """The modes of a multi-collateral wallet account (Kraken task KR1, plan 4.4).
+
+        Net only, so ``one_way`` is True (DOC S-FAQ). ``single_asset_ok`` is True only when every
+        asset that holds collateral (``collateral_assets``, those with a balance) is USD or USDT
+        (``COLLATERAL_WALLET_ASSETS``), else None, which refuses an entry with
+        ``RISK.ACCOUNT_MODE_UNSUPPORTED`` and ``COLLATERAL_FIX_LINE``; None too when the assets are
+        not known. ``trading_locked`` is True unless the key's general permission is
+        ``FULL_ACCESS`` (None when not known). The two wallet modes as given.
+        """
+        assets = None if collateral_assets is None else frozenset(collateral_assets)
+        return cls(
+            one_way=True,
+            single_asset_ok=(
+                True if assets is not None and assets <= COLLATERAL_WALLET_ASSETS else None
+            ),
+            trading_locked=(
+                None if general_permission is None else general_permission != FULL_ACCESS
+            ),
+            unified_wallet=unified_wallet,
+            pnl_usd_symbols=None if pnl_usd_symbols is None else tuple(pnl_usd_symbols),
+        )
 
     @classmethod
     def of_flags(
@@ -1012,6 +1118,20 @@ class AccountModes(_Input):
             single_asset_ok=None if multi_assets_margin is None else not multi_assets_margin,
             trading_locked=api_trading_locked,
         )
+
+
+_WALLET_MODES: Final = MappingProxyType(
+    {VenueId.BINANCE: False, VenueId.BYBIT: False, VenueId.OKX: False, VenueId.KRAKEN: True}
+)
+"""Per venue: whether its account reports the two modes of a multi-collateral wallet
+(``AccountModes.unified_wallet`` and ``.pnl_usd_symbols``; Kraken task KR1)."""
+
+
+def wallet_modes_of(venue: VenueId) -> bool:
+    """True when the account of ``venue`` reports the wallet modes (``_WALLET_MODES``). A venue
+    without a row (one appended later) counts as reporting them, so an entry there is refused
+    until its adapter does (fail closed)."""
+    return _WALLET_MODES.get(venue, True)
 
 
 class AccountState(_Input):
@@ -1074,6 +1194,16 @@ class AccountState(_Input):
         rows += [entry.venue for entry in self.working_entries]
         if any(segment not in own for segment in rows):
             raise ValueError("a pool, position or entry belongs to another venue's segment")
+        for pool in self.pools:
+            rule = _SEGMENT_RULES.get(pool.venue)
+            if rule is None or (pool.asset == SettlementAsset.USD.value) != rule.usd_settled:
+                raise ValueError(
+                    "a USD pool belongs to a USD-settled segment, which holds no other pool"
+                )
+        if not wallet_modes_of(self.venue_id) and (
+            self.modes.unified_wallet is not None or self.modes.pnl_usd_symbols is not None
+        ):
+            raise ValueError("only a multi-collateral wallet account reports its wallet modes")
         _distinct(((pool.venue, pool.asset) for pool in self.pools), "a margin pool")
         _distinct((position.key for position in self.positions), "a position instrument")
         _distinct((entry.client_order_id for entry in self.working_entries), "a client order id")
@@ -1089,6 +1219,28 @@ class AccountState(_Input):
         return next(
             (item for item in self.pools if item.venue is venue and item.asset == asset), None
         )
+
+    def modes_supported(self, key: InstrumentKey, *, entry: bool) -> bool:
+        """True when the account's modes allow a risk-increasing intent on ``key``.
+
+        One-way and single-asset, both known (decision D-10, ``RISK.ACCOUNT_MODE_UNSUPPORTED``
+        otherwise). For an ENTRY (``entry``: an entry action; a protection move is not one) on the
+        account of a venue that reports the wallet modes (``wallet_modes_of``), also not a unified
+        wallet (False, never None) and ``key``'s symbol among ``pnl_usd_symbols`` (Kraken task KR1,
+        plan 4.4 and KC6).
+
+        Raises:
+            ValueError: ``key`` is not an instrument of this account's venue.
+        """
+        if key.venue is not self.venue_id:
+            raise ValueError("the instrument belongs to another venue's account")
+        modes = self.modes
+        if modes.one_way is not True or modes.single_asset_ok is not True:
+            return False
+        if not entry or not wallet_modes_of(self.venue_id):
+            return True
+        symbols = modes.pnl_usd_symbols
+        return modes.unified_wallet is False and symbols is not None and key.symbol in symbols
 
 
 class ReconciliationStatus(StrEnum):
@@ -1790,6 +1942,11 @@ class RiskInputs(_Input):
     instrument of the book, keyed by ``InstrumentKey`` (one each per instrument, one bracket table
     per instrument and source); an instrument with no entry is not known (the engine rejects an
     entry that needs it). The closed bars go to the statistics stage separately (plan section 2).
+    ``settlement`` is the price of one USDT in USD as last read and ``basis`` the basis state the
+    composition root holds for it (``settlement.basis_state``; Kraken task KR1): both None on a
+    book without a USD-settled venue (LEGACY BYTES, module docstring); without a quote the basis
+    is UNKNOWN or None, and a quote comes with its basis. ``settlement_basis`` reads None as
+    UNKNOWN.
     """
 
     book: RiskBook
@@ -1809,6 +1966,8 @@ class RiskInputs(_Input):
     # Every input is explicit: an empty projection means UNKNOWN, never ACTIVE/MATCHED.
     venue_activations: tuple[VenueActivationFacts, ...]
     coin_mappings: tuple[CoinMappingFacts, ...]
+    settlement: SettlementQuote | None = Field(default=None, exclude_if=_absent)
+    basis: BasisState | None = Field(default=None, exclude_if=_absent)
 
     @field_serializer(
         "accounts",
@@ -1903,6 +2062,19 @@ class RiskInputs(_Input):
         if any(item.book is not self.book for item in self.outcomes):
             raise ValueError("every outcome belongs to the book of the inputs")
         return self
+
+    @model_validator(mode="after")
+    def _basis_of_the_quote(self) -> Self:
+        if self.settlement is None and self.basis not in {None, BasisState.UNKNOWN}:
+            raise ValueError("without a settlement quote the basis is UNKNOWN or not given")
+        if self.settlement is not None and self.basis is None:
+            raise ValueError("a settlement quote comes with its basis state")
+        return self
+
+    @property
+    def settlement_basis(self) -> BasisState:
+        """The basis state; UNKNOWN when none was given (never OK by default)."""
+        return BasisState.UNKNOWN if self.basis is None else self.basis
 
     def account(self, venue: VenueId) -> AccountState | None:
         """The account of ``venue``, or None when it could not be read (or is not connected)."""

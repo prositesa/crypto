@@ -1,0 +1,86 @@
+{
+  "recorded_at_utc": "2026-10-23T23:32:37.456102+00:00",
+  "status": "WINDOWS_NATIVE_PROBES_GREEN_CANONICAL_LINUX_RETRY_PENDING",
+  "source_frozen": true,
+  "files": [
+    {
+      "path": "tests/unit/ctl/risk_support.py",
+      "sha256": "c45cd102a0c9c6e521b78a3916af7f5c87d575c50222a9d69051db295939c43f"
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "sha256": "a1e9eef28f04025796c9af9670babdbdddad5078c31874cced747f4fd3f11bfc"
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_wiring.py",
+      "sha256": "9799ca8b87f3c2cef01e573977073d759ac56f240dffcd35ecf9b6157f8cb67b"
+    }
+  ],
+  "prior_linux": {
+    "source": "28f6db052",
+    "passed": 291,
+    "failed": 5,
+    "evidence": "../linux-archives/R12-FOCUSED/run.log",
+    "successful_cohort_repeated": false
+  },
+  "repairs": [
+    "Three strict-parser assertions compare Decimal(1000), matching the actual strict model result.",
+    "Read identical saved public rest_data bytes locally instead of importing rest_support and its signed test rigs.",
+    "Positive fake catalog schedule is explicitly zero latency; paginated history still yields for native stream producers.",
+    "Queue/Event control holds genuine risk reads across an actual native service.refresh_once root publication.",
+    "Parent owns production bounded fresh-read repair in risk_wiring; no native completion/fence authority is replaced."
+  ],
+  "static_final": {
+    "ruff": "PASS 2 files",
+    "format": "PASS 2 files",
+    "mypy": "PASS 2 files"
+  },
+  "windows_native": {
+    "passed": 4,
+    "seconds": 27.25,
+    "cases": [
+      {
+        "name": "test_native_retry_control[1-False-True]",
+        "seconds": "6.267",
+        "passed": true
+      },
+      {
+        "name": "test_native_retry_control[3-False-False]",
+        "seconds": "6.362",
+        "passed": true
+      },
+      {
+        "name": "test_native_retry_control[0-True-False]",
+        "seconds": "6.555",
+        "passed": true
+      },
+      {
+        "name": "test_previously_failed_simulation_native",
+        "seconds": "6.685",
+        "passed": true
+      }
+    ],
+    "junit": "retry-controls-windows.xml",
+    "raw": "retry-controls-windows.txt",
+    "canonical_command_module_acceptance": false
+  },
+  "observed_read_counts": {
+    "one_clock_winner_then_recovery": 2,
+    "every_attempt_conflicts": 3,
+    "real_missing_row": 1
+  },
+  "numeric_cases_reused": {
+    "passed": 3,
+    "evidence": "catalog-control-windows.txt"
+  },
+  "diagnostics_preserved": [
+    "simulation-failure-diagnostic-windows.txt",
+    "simulation-publication-diagnostic-windows.txt"
+  ],
+  "diagnostic_limit": "Global profiler probe observed STALE expected_root mismatch then caused clock expiry; it remains RED diagnostic evidence, never acceptance.",
+  "open_limits": [
+    "Parent canonical Linux retry/cold probe acceptance pending",
+    "Production rolling volume/last trade/independent funding availability remains open",
+    "Persistent concurrent publication may still refuse honestly under existing deadline/budget; no broad real-network reliability claim"
+  ]
+}

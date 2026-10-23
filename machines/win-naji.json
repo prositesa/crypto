@@ -6,8 +6,8 @@
   "sync-backup/win-naji/prositesa-verbose-fiesta"
  ],
  "branch": "claude/project-status-remaining-dd262f",
- "busy_reason": "modified tracked files",
- "commit": "c9748db4d6ffeab12ee184776aff5c76770dd210",
+ "busy_reason": "",
+ "commit": "8b4fe8e755b6d104036a1b319c3979f3f7e39ca4",
  "conflicts": [],
  "dirty": true,
  "format": 1,
@@ -5141,9 +5141,19 @@
    "reason": "excluded directory"
   },
   {
+   "bytes": 0,
+   "path": "cache/continuation-20261024/linux-archives/KR5-FOCUSED/gate-KR5.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 7412218,
    "path": "cache/continuation-20261024/linux-archives/KR5-FOCUSED/source.zip",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/continuation-20261024/linux-archives/KR5-FOCUSED/source/.cache/linux-gate/KR5/run-0001/tools.log",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,
@@ -5798,6 +5808,141 @@
   {
    "bytes": 7211,
    "path": "cache/continuation-20261024/linux-archives/R12-FOCUSED/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 7436183,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 38066,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31101,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9018,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 72950,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18773,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/R12-REPAIRED/source/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -37936,11 +38081,6 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 72950,
-   "path": "wip/claude/project-status-remaining-dd262f/tests/unit/ctl/test_risk_command.py",
-   "reason": "possible secret (private key)"
-  },
-  {
    "bytes": 0,
    "path": "wip/project-status-remaining-dd262f/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
    "reason": "excluded suffix"
@@ -37978,7 +38118,7 @@
  "worktrees": [
   {
    "branch": "claude/project-status-remaining-dd262f",
-   "commit": "c9748db4d6ffeab12ee184776aff5c76770dd210",
+   "commit": "8b4fe8e755b6d104036a1b319c3979f3f7e39ca4",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },

@@ -752,3 +752,6 @@ open, the user answered «انا موافق اعتمدها». So:
   forbids plain grants; KR7 also lists GET self-trade-strategy;
 - (b) the five Kraken spot-margin kernel names of FV2 (risk_cash.py) are ratified as written
   (ALLOWED_KRAKEN_KERNELS in tests/architecture/test_venue_static.py).
+Owner's follow-up the same day: «مايحتاج ول تخليهم يتدخلون انا وافقت خلاص ينمسح كل طلب معلق عندهم انا المالك».
+As the owner his approval is final for this change: the two other-vendor reviews are NOT needed
+for it, and every pending review request to Codex or Kimi is CANCELLED (none is to be acted on).

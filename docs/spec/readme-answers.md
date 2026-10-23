@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 > **PRECEDENCE (2026-10-10):** `docs/spec/master-prompt.md` (M§1-M§87) is the SOLE product specification. Anything in this file that conflicts with it, or adds a product rule beyond it, is VOID. See `docs/spec/RULES-PRECEDENCE.md`.
 
 # User answers to the README open questions (RD-Q-nn)
@@ -752,3 +753,6 @@ at the same time). Codex learns this from AGENTS.md, this row and the shared mem
   guidelines exclude unattended automation on a personal subscription (account risk accepted by
   him). Its terms gate no longer blocks it; it is built completely in its brain phase (B14) and
   then enabled by his switch like every provider.
+=======
+LOADING_FROM_DISK_FAILED_USE_CREATE
+>>>>>>> origin/main

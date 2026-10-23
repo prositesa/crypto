@@ -1,8 +1,21 @@
-"""Pure replayable risk decisions (P4 R9, amendments 8 and 9).
+"""Pure replayable risk decisions (P4 R9, amendments 8 and 9; multi-venue task MV14b).
 
 All clocks, closed bars, working limits and guard snapshots are supplied by the caller.
 Reductions deliberately precede every statistical, market and guard dependency. Application
 reservation/audit/state persistence belongs to R11; this module never performs I/O.
+
+The aggregate layer (multi-venue plan 4.4 and task MV14; P4 AMENDMENTS 5 and 7): with an
+``AggregateContext`` a risk-increasing intent on venue v is judged by two layers and the approved
+quantity is the minimum over both. The VENUE layer is the P4 decision on v's own account with
+``E_v``. The AGGREGATE layer judges the union of every connected venue: the P4 portfolio caps on
+``E_agg`` (the sum of ``E_v`` over the fresh venues, rule MV-0: a stale venue contributes 0 and its
+exposure counts in full, its unverifiable stops at ``|N| x s``), the one-bet rule, the manual
+lock, his venue switch, the FAST budget across venues, the AGGREGATE state and every stop whose
+scope covers v (a per-venue trip stops its own venue only, AMENDMENT 7), and the C26 pause of
+the other venues on a withdraw permission, which his one tap clears. Sizing stays on ``E_v`` of
+the venue that pays; nothing gives hedge credit across venues. ``LimitUse.binding_scope`` and
+``RiskVerdict.binding_scope`` name the layer of the cap (VENUE wins a tie). Without a context
+(one connected venue) every answer is the P4 answer byte for byte.
 """
 
 from collections.abc import Mapping
@@ -25,12 +38,29 @@ from trader_domain.paper_config import (
     copy_paper_fee_selection,
     paper_fee_model_record,
 )
+from trader_domain.risk_aggregate import (
+    AggregateError,
+    AggregatePolicy,
+    CoinHolding,
+    FastBudget,
+    FastUse,
+    aggregate_equity,
+    aggregate_refusals,
+    candidate_of,
+    refusal_codes,
+    venue_standings,
+)
 from trader_domain.risk_book import (
+    POOL_AVAILABLE_KEY,
     BookError,
+    BookMetrics,
     BookTerms,
+    CapCandidate,
     CapHeadroom,
+    Exposure,
     ExposureKind,
     RiskScope,
+    ScopeKind,
     base_equity,
     book_exposures,
     book_metrics,
@@ -86,7 +116,13 @@ from trader_domain.risk_intent import (
     WorkingType,
     authority_ref_valid,
 )
-from trader_domain.risk_limits import RiskLimitSet, RiskMethod
+from trader_domain.risk_limits import (
+    LIMIT_PREFIX,
+    MANUAL_LOCK_SCOPE_KEY,
+    LockScope,
+    RiskLimitSet,
+    RiskMethod,
+)
 from trader_domain.risk_money import (
     MONEY_QUANTUM,
     CostTerms,
@@ -102,7 +138,7 @@ from trader_domain.risk_money import (
     stop_toward_entry,
 )
 from trader_domain.risk_ports import GateAnswer
-from trader_domain.risk_records import content_hash
+from trader_domain.risk_records import JsonObject, content_hash, plain_object
 from trader_domain.risk_sizing import (
     add_on_loss_side,
     day_multiplier,
@@ -154,7 +190,7 @@ from trader_domain.risk_verdict import (
     VerdictDecision,
 )
 from trader_domain.venue_liquidation import VenueMarginTerms
-from trader_domain.venues import InstrumentKey, MarginModel, venue_of
+from trader_domain.venues import InstrumentKey, MarginModel, VenueId, venue_of
 
 _CTX = Context(prec=400)
 _ZERO = Decimal(0)
@@ -423,6 +459,207 @@ class EvaluationPolicy:
         )
 
 
+_VENUE_INDEX = MappingProxyType({venue: index for index, venue in enumerate(VenueId)})
+_VENUE_ONLY_CAPS = frozenset(
+    {
+        LIMIT_PREFIX + "max_position_notional_fraction",
+        LIMIT_PREFIX + "max_position_stress_fraction",
+        POOL_AVAILABLE_KEY,
+    }
+)
+"""The caps of one instrument or one margin pool: the venue layer's alone (margin cannot move
+between venues), so the AGGREGATE layer judges every other cap of ``cap_headroom``."""
+_TRIP_CODES = MappingProxyType(
+    {
+        TripKind.DAILY_LOSS: RiskCode.LIMIT_DAILY_LOSS,
+        TripKind.DRAWDOWN: RiskCode.LIMIT_DRAWDOWN,
+        TripKind.LOSS_VELOCITY: RiskCode.LIMIT_LOSS_VELOCITY,
+        TripKind.CONSECUTIVE_LOSSES: RiskCode.LIMIT_CONSECUTIVE_LOSSES,
+    }
+)
+_NO_FAST = FastBudget(
+    max_trades=1, daily_loss_fraction=_ONE, day_start_equity_usd=_ZERO, uses=()
+)
+"""The budget handed to ``aggregate_refusals`` for an intent that is not a fast entry: that
+function reads a budget only for a fast candidate, so this one is never judged."""
+
+
+def _scope_order(scope: RiskScope) -> tuple[int, int]:
+    return (0, 0) if scope.venue is None else (1, _VENUE_INDEX[scope.venue])
+
+
+def _venues_of(values: object, what: str) -> tuple[VenueId, ...]:
+    if type(values) is not tuple or any(type(item) is not VenueId for item in values):
+        raise TypeError(f"{what} are a tuple of VenueId")
+    if len(set(values)) != len(values):
+        raise ValueError(f"{what} name each venue once")
+    return tuple(sorted(values, key=_VENUE_INDEX.__getitem__))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AggregateContext:
+    """The AGGREGATE scope of one decision (multi-venue plan 4.4, task MV14b), assembled by the
+    collector from every connected venue and bound by the engine to its own book.
+
+    ``policy`` holds the aggregate keys (``risk_aggregate.AggregatePolicy``); ``venues`` are the
+    venues the book is connected to (each must have an account in the inputs, else the entry is
+    refused NTC.VENUE_STATE_UNKNOWN: what an unread venue holds is unknown); ``states`` are every
+    risk-state slot of the book (the AGGREGATE slot and each venue's, the repository's copies);
+    ``manual`` are his manual positions and orders on every venue (Phase 5's manual intake marks
+    them); ``fast`` is the FAST budget across venues (None: unknown, a fast entry is refused);
+    ``withdraw_cleared`` are the venues whose withdraw-permission event he cleared for the other
+    venues with his one tap "the other exchanges are fine" (rule C26; the venue itself stays
+    refused while its own facts show the permission). Sets are kept in ``VenueId`` and scope
+    order, so the same facts in another order are the same context.
+
+    Raises (on construction):
+        TypeError: a field of another type.
+        ValueError: no venue, a repeated venue, scope or holding, states of two books, or a
+            cleared venue that is not connected.
+    """
+
+    policy: AggregatePolicy
+    venues: tuple[VenueId, ...]
+    states: tuple[RiskState, ...]
+    manual: tuple[CoinHolding, ...] = ()
+    fast: FastBudget | None = None
+    withdraw_cleared: tuple[VenueId, ...] = ()
+
+    def __post_init__(self) -> None:
+        """Check the exact types and keep every set in its canonical order."""
+        if type(self.policy) is not AggregatePolicy:
+            raise TypeError("the aggregate policy is an AggregatePolicy")
+        venues = _venues_of(self.venues, "the connected venues")
+        if not venues:
+            raise ValueError("an aggregate scope has at least one connected venue")
+        states: object = self.states
+        if type(states) is not tuple or any(type(item) is not RiskState for item in states):
+            raise TypeError("the states are a tuple of RiskState")
+        if len({item.scope for item in self.states}) != len(self.states) or (
+            len({item.book for item in self.states}) > 1
+        ):
+            raise ValueError("the states are one slot per scope of one book")
+        manual: object = self.manual
+        if type(manual) is not tuple or any(type(item) is not CoinHolding for item in manual):
+            raise TypeError("his manual trades are a tuple of CoinHolding")
+        if len(set(self.manual)) != len(self.manual):
+            raise ValueError("a manual holding is listed once")
+        if self.fast is not None and type(self.fast) is not FastBudget:
+            raise TypeError("the fast budget is a FastBudget or unknown")
+        cleared = _venues_of(self.withdraw_cleared, "the cleared venues")
+        if not set(cleared) <= set(venues):
+            raise ValueError("only a connected venue is cleared")
+        object.__setattr__(self, "venues", venues)
+        object.__setattr__(
+            self, "states", tuple(sorted(self.states, key=lambda item: _scope_order(item.scope)))
+        )
+        object.__setattr__(
+            self,
+            "manual",
+            tuple(
+                sorted(
+                    self.manual,
+                    key=lambda item: (_VENUE_INDEX[item.venue], item.key.text, item.coin),
+                )
+            ),
+        )
+        object.__setattr__(self, "withdraw_cleared", cleared)
+
+    def state_of(self, scope: RiskScope) -> RiskState | None:
+        """The state slot of ``scope``, or None when the book has none."""
+        return next((item for item in self.states if item.scope == scope), None)
+
+    def with_states(self, states: tuple[RiskState, ...]) -> "AggregateContext":
+        """This context with ``states`` (the engine binds the repository's own slots)."""
+        return replace(self, states=states)
+
+    def to_record(self) -> JsonObject:
+        """The plain JSON form of every fact (``from_record`` reads it back exactly)."""
+        fast = self.fast
+        return plain_object(
+            {
+                "policy": self.policy.to_values(),
+                "venues": [venue.value for venue in self.venues],
+                "states": [item.model_dump() for item in self.states],
+                "manual": [[item.key.text, item.coin] for item in self.manual],
+                "fast": None
+                if fast is None
+                else {
+                    "max_trades": fast.max_trades,
+                    "daily_loss_fraction": fast.daily_loss_fraction,
+                    "day_start_equity_usd": fast.day_start_equity_usd,
+                    "uses": [
+                        [use.venue.value, use.trades, use.day_loss_usd]
+                        for use in sorted(fast.uses, key=lambda use: _VENUE_INDEX[use.venue])
+                    ],
+                },
+                "withdraw_cleared": [venue.value for venue in self.withdraw_cleared],
+            }
+        )
+
+    @classmethod
+    def from_record(cls, record: Mapping[str, object]) -> "AggregateContext":
+        """Read a context back from ``to_record`` (every check runs again).
+
+        Raises:
+            TypeError, ValueError, KeyError: a record that is not of that form.
+        """
+        values = record["policy"]
+        venues, states, manual = record["venues"], record["states"], record["manual"]
+        fast, cleared = record["fast"], record["withdraw_cleared"]
+        if not (
+            isinstance(values, Mapping)
+            and isinstance(venues, list)
+            and isinstance(states, list)
+            and isinstance(manual, list)
+            and isinstance(cleared, list)
+            and (fast is None or isinstance(fast, Mapping))
+        ):
+            raise TypeError("an aggregate record has its own form")
+        policy = {
+            key: LockScope(value) if key == MANUAL_LOCK_SCOPE_KEY else value
+            for key, value in values.items()
+        }
+        budget = None
+        if isinstance(fast, Mapping):
+            uses = fast["uses"]
+            if not isinstance(uses, list):
+                raise TypeError("the fast uses are a list")
+            budget = FastBudget(
+                max_trades=fast["max_trades"],
+                daily_loss_fraction=Decimal(fast["daily_loss_fraction"]),
+                day_start_equity_usd=Decimal(fast["day_start_equity_usd"]),
+                uses=tuple(
+                    FastUse(venue=VenueId(row[0]), trades=row[1], day_loss_usd=Decimal(row[2]))
+                    for row in uses
+                ),
+            )
+        return cls(
+            policy=AggregatePolicy.from_values(policy),
+            venues=tuple(VenueId(item) for item in venues),
+            states=tuple(RiskState.model_validate(item) for item in states),
+            manual=tuple(
+                CoinHolding(InstrumentKey.parse(item[0]), item[1]) for item in manual
+            ),
+            fast=budget,
+            withdraw_cleared=tuple(VenueId(item) for item in cleared),
+        )
+
+    @property
+    def content_hash(self) -> str:
+        """The SHA-256 of ``to_record``: what a verdict's ``policy_hash`` binds of this scope."""
+        return content_hash(self.to_record())
+
+
+def decision_policy_hash(policy: EvaluationPolicy, aggregate: AggregateContext | None) -> str:
+    """The ``policy_hash`` a verdict carries: the policy's own hash, or with an aggregate scope
+    the hash of the policy hash and the scope's ``content_hash`` together, so a verdict names the
+    AGGREGATE facts it was judged on (and one judged without them differs)."""
+    if aggregate is None:
+        return policy.policy_hash
+    return content_hash({"policy_hash": policy.policy_hash, "aggregate": aggregate.content_hash})
+
+
 def _mapped_stage_a_key(value: InstrumentKey) -> InstrumentKey:
     """Validate an explicit association before equality can erase enum types."""
     if (
@@ -623,6 +860,7 @@ def _verdict(
     codes: tuple[RiskCode, ...],
     policy: EvaluationPolicy | None,
     derived: DerivedInputs | None = None,
+    aggregate: AggregateContext | None = None,
     **sized: object,
 ) -> RiskVerdict:
     fault_hash = sized.pop("fault_inputs_hash", None)
@@ -672,7 +910,7 @@ def _verdict(
             }
         ),
         "derived_hash": None if derived is None else derived.derived_hash,
-        "policy_hash": policy.policy_hash
+        "policy_hash": decision_policy_hash(policy, aggregate)
         if effect is IntentEffect.RISK_INCREASING and policy is not None
         else None,
         "engine_version": "p4-r9" if policy is None else policy.engine_version,
@@ -692,8 +930,13 @@ def evaluate(
     policy: EvaluationPolicy | None,
     *,
     prior: GateAnswer | None = None,
+    aggregate: AggregateContext | None = None,
 ) -> GateAnswer:
-    """Stage B; every entry exception fails closed while reductions need no entry facts."""
+    """Stage B; every entry exception fails closed while reductions need no entry facts.
+
+    ``aggregate`` adds the AGGREGATE layer (module docstring): a risk-increasing intent is
+    approved only within both layers. A reduction never reads it (INV-20).
+    """
     effect = classify_effect(intent, inputs)
     if effect is IntentEffect.RISK_REDUCING:
         codes = () if reduce_only_valid(intent, inputs) else (RiskCode.REDUCE_ONLY_REQUIRED,)
@@ -705,7 +948,9 @@ def evaluate(
         inputs = inputs.canonical_snapshot()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
         return _invalid_snapshot_answer(intent, inputs)
-    return _evaluate_increasing(intent, inputs, limits, state, derived, policy, prior=prior)
+    return _evaluate_increasing(
+        intent, inputs, limits, state, derived, policy, prior=prior, aggregate=aggregate
+    )
 
 
 def evaluate_minimum(
@@ -715,12 +960,15 @@ def evaluate_minimum(
     state: RiskState | None,
     derived: DerivedInputs | None,
     policy: EvaluationPolicy | None,
+    *,
+    aggregate: AggregateContext | None = None,
 ) -> GateAnswer:
     """Historical ENTER minimum query, always stripped; the original size is no demand.
 
     Only this distinct query uses the configured hard risk request, retaining all
     ordinary working/Kelly/brake/reentry and pointwise financial constraints.
     It never returns an executable candidate, regardless of supplied policy flags.
+    With ``aggregate`` the minimum must also fit the AGGREGATE layer.
     """
     try:
         inputs = inputs.canonical_snapshot()
@@ -740,11 +988,14 @@ def evaluate_minimum(
                     effect=IntentEffect.RISK_INCREASING,
                     codes=(RiskCode.CALC_FAILURE,),
                     policy=policy,
+                    aggregate=aggregate,
                 ),
                 approval=None,
             )
         else:
-            answer = _minimum_increasing(intent, inputs, limits, state, derived, policy)
+            answer = _minimum_increasing(
+                intent, inputs, limits, state, derived, policy, aggregate=aggregate
+            )
     return GateAnswer(
         verdict=RiskVerdict.model_validate(
             {
@@ -765,11 +1016,13 @@ def _minimum_increasing(
     state: RiskState | None,
     derived: DerivedInputs | None,
     policy: EvaluationPolicy | None,
+    *,
+    aggregate: AggregateContext | None = None,
 ) -> GateAnswer:
     gates: GateReport | None = None
     try:
         limits, state, policy = _present(limits), _present(state), _present(policy)
-        gates = evaluate_gates(intent, inputs, limits, state, policy)
+        gates = evaluate_gates(intent, inputs, limits, state, policy, aggregate=aggregate)
         codes = (
             gates.codes if not gates.open else _early_codes(intent, inputs, limits, state, policy)
         )
@@ -783,14 +1036,17 @@ def _minimum_increasing(
                     codes=codes,
                     policy=policy,
                     derived=derived,
+                    aggregate=aggregate,
                     gates=gates,
                 ),
                 approval=None,
             )
         derived = _present(derived)
-        case = _MinimumEntryCase(intent, inputs, limits, state, derived, policy, gates)
+        case = _MinimumEntryCase(
+            intent, inputs, limits, state, derived, policy, gates, aggregate=aggregate
+        )
         return case.answer(case.minimum())
-    except (_RefusedError, BookError, StatsError) as error:
+    except (_RefusedError, BookError, StatsError, AggregateError) as error:
         return GateAnswer(
             verdict=_verdict(
                 intent,
@@ -800,6 +1056,7 @@ def _minimum_increasing(
                 codes=(error.code,),
                 policy=policy,
                 derived=derived,
+                aggregate=aggregate,
                 gates=gates,
             ),
             approval=None,
@@ -828,13 +1085,14 @@ def _evaluate_increasing(
     policy: EvaluationPolicy | None,
     *,
     prior: GateAnswer | None,
+    aggregate: AggregateContext | None = None,
 ) -> GateAnswer:
     effect = IntentEffect.RISK_INCREASING
     try:
         limits = _present(limits)
         state = _present(state)
         policy = _present(policy)
-        gates = evaluate_gates(intent, inputs, limits, state, policy)
+        gates = evaluate_gates(intent, inputs, limits, state, policy, aggregate=aggregate)
         if not gates.open:
             return GateAnswer(
                 verdict=_verdict(
@@ -845,6 +1103,7 @@ def _evaluate_increasing(
                     codes=gates.codes,
                     policy=policy,
                     derived=derived,
+                    aggregate=aggregate,
                     gates=gates,
                 ),
                 approval=None,
@@ -873,14 +1132,16 @@ def _evaluate_increasing(
     ):
         from trader_domain.risk_verify import verify_approval  # noqa: PLC0415
 
-        if verify_approval(intent, inputs, limits, state, derived, policy, prior):
+        if verify_approval(
+            intent, inputs, limits, state, derived, policy, prior, aggregate=aggregate
+        ):
             return prior
     try:
         limits = _present(limits)
         state = _present(state)
         derived = _present(derived)
         policy = _present(policy)
-        return _entry(intent, inputs, limits, state, derived, policy, gates)
+        return _entry(intent, inputs, limits, state, derived, policy, gates, aggregate=aggregate)
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
         return GateAnswer(
             verdict=_verdict(
@@ -937,9 +1198,11 @@ class _GateRun:
         limits: RiskLimitSet,
         state: RiskState,
         policy: EvaluationPolicy,
+        aggregate: AggregateContext | None = None,
     ) -> None:
         self.intent, self.inputs, self.limits = intent, inputs, limits
         self.state, self.policy = state, policy
+        self.scope = aggregate
         self.settings = _present(policy.gate_policy)
         self.venue = venue_of(intent.venue)
         self.spec = inputs.instrument(intent.instrument_key)
@@ -990,10 +1253,13 @@ class _GateRun:
             (facts.malformed_ai_response is False, RiskCode.MALFORMED_AI_RESPONSE),
         ):
             self.require(allowed, code)
+        rows = self.inputs.venue_operating
+        if self.scope is not None:
+            # Rule C26: the pause of the other venues belongs to the AGGREGATE layer, which his
+            # one tap clears (aggregate below); this venue's own permission stays refused here.
+            rows = tuple(row for row in rows if row.venue_id is self.venue)
         self.require(
-            not any(
-                row.withdrawal_permission_detected is True for row in self.inputs.venue_operating
-            ),
+            not any(row.withdrawal_permission_detected is True for row in rows),
             RiskCode.WITHDRAWAL_PERMISSION_DETECTED,
         )
 
@@ -1373,6 +1639,73 @@ class _GateRun:
             self.notes.add("withdrawal exception: UNKNOWN current permission generation")
         self.codes.add(RiskCode.GUARD_BLOCKED)
 
+    def aggregate_layer(self) -> None:
+        """The refusals of the AGGREGATE layer (module docstring), from raw facts only: the scope
+        itself, every connected venue read, the AGGREGATE state and every stop that covers this
+        venue (a VENUE stop of another venue does not, AMENDMENT 7), the C26 pause of the other
+        venues, then his switch, the one-bet rule, the manual lock and the FAST budget."""
+        context, inputs, venue = self.scope, self.inputs, self.venue
+        if context is None:
+            return
+        if (
+            type(context) is not AggregateContext
+            or self.state.scope != RiskScope.of_venue(venue)
+            or venue not in context.venues
+            or any(item.book is not self.intent.book for item in context.states)
+        ):
+            self.codes.add(RiskCode.CALC_FAILURE)
+            self.notes.add("aggregate scope: INVALID")
+            return
+        read = {account.venue_id for account in inputs.accounts}
+        self.require(read <= set(context.venues), RiskCode.CALC_FAILURE)
+        self.require(set(context.venues) <= read, RiskCode.VENUE_STATE_UNKNOWN)
+        whole = context.state_of(RiskScope.aggregate())
+        if whole is None or whole.status is StateStatus.UNRESTORED:
+            self.codes.add(RiskCode.STATE_NOT_RESTORED)
+        elif whole.day.latched:
+            self.codes.add(RiskCode.LIMIT_DAILY_LOSS)
+        for state in context.states:
+            for trip in state.trips:
+                if trip.scope.covers(venue):
+                    self.codes.add(RiskCode.KILL_SWITCH_ACTIVE)
+                    code = _TRIP_CODES.get(trip.kind)
+                    if code is not None:
+                        self.codes.add(code)
+        cleared = set(context.withdraw_cleared)
+        self.require(
+            not any(
+                row.withdrawal_permission_detected is True
+                and row.venue_id is not venue
+                and row.venue_id not in cleared
+                for row in inputs.venue_operating
+            ),
+            RiskCode.WITHDRAWAL_PERMISSION_DETECTED,
+        )
+        try:
+            candidate = _present(
+                candidate_of(
+                    self.intent,
+                    inputs,
+                    effect=IntentEffect.RISK_INCREASING,
+                    fast=self.policy.fast,
+                )
+            )
+            if candidate.fast and context.fast is None:
+                self.codes.add(RiskCode.CALC_FAILURE)
+                self.notes.add("aggregate fast budget: UNKNOWN")
+                return
+            refusals = aggregate_refusals(
+                candidate,
+                policy=context.policy,
+                holdings=_coin_holdings(inputs),
+                manual=context.manual,
+                fast=_NO_FAST if context.fast is None else context.fast,
+            )
+        except (AggregateError, BookError):
+            self.codes.add(RiskCode.CALC_FAILURE)
+            return
+        self.codes.update(refusal_codes(refusals))
+
     def run(self) -> GateReport:
         self.codes.update(
             _early_codes(self.intent, self.inputs, self.limits, self.state, self.policy)
@@ -1393,7 +1726,29 @@ class _GateRun:
         self.integrity()
         self.guard()
         self.authority()
+        self.aggregate_layer()
         return GateReport(codes=catalogue_order(self.codes), notes=tuple(sorted(self.notes)))
+
+
+def _coin_holdings(inputs: RiskInputs) -> tuple[CoinHolding, ...]:
+    """The bets of the book on EVERY venue of the inputs (rule C8): each position, working entry
+    (an UNKNOWN one included) and reservation, by its instrument and its confirmed coin, read from
+    the raw rows (no statistics), a stale venue's at its last reconciled snapshot.
+
+    Raises:
+        AggregateError: a row whose instrument the inputs do not hold.
+        BookError: CALC_FAILURE for a row without a confirmed coin (``instrument_coin``).
+    """
+    keys = {row.key for account in inputs.accounts for row in account.positions}
+    keys.update(row.key for account in inputs.accounts for row in account.working_entries)
+    keys.update(row.key for row in inputs.reservations)
+    holdings: list[CoinHolding] = []
+    for key in sorted(keys):
+        spec = inputs.instrument(key)
+        if spec is None:
+            raise AggregateError("a holding of the book has no instrument facts")
+        holdings.append(CoinHolding(key, instrument_coin(inputs, spec)))
+    return tuple(holdings)
 
 
 def evaluate_gates(
@@ -1402,8 +1757,11 @@ def evaluate_gates(
     limits: RiskLimitSet,
     state: RiskState,
     policy: EvaluationPolicy,
+    *,
+    aggregate: AggregateContext | None = None,
 ) -> GateReport:
-    """Recompute every entry gate from one immutable snapshot; reductions bypass all facts."""
+    """Recompute every entry gate from one immutable snapshot; reductions bypass all facts.
+    ``aggregate`` adds the raw refusals of the AGGREGATE layer."""
     if classify_effect(intent, inputs) is IntentEffect.RISK_REDUCING:
         return GateReport(codes=(), notes=())
     if policy.gate_policy is None:
@@ -1413,7 +1771,7 @@ def evaluate_gates(
         )
     try:
         inputs = inputs.canonical_snapshot()
-        return _GateRun(intent, inputs, limits, state, policy).run()
+        return _GateRun(intent, inputs, limits, state, policy, aggregate).run()
     except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):
         return GateReport(
             codes=catalogue_order((*policy.gate_codes, RiskCode.CALC_FAILURE)),
@@ -1430,8 +1788,13 @@ def decide(
     policy: EvaluationPolicy | None,
     *,
     prior: GateAnswer | None = None,
+    aggregate: AggregateContext | None = None,
 ) -> GateAnswer:
-    return evaluate(intent, inputs, limits, state, derived, policy, prior=prior)
+    """decide = min(VENUE layer on ``E_v``, AGGREGATE layer on ``E_agg``) when ``aggregate`` is
+    given (multi-venue plan 4.4, task MV14b); the P4 decision of the venue alone otherwise."""
+    return evaluate(
+        intent, inputs, limits, state, derived, policy, prior=prior, aggregate=aggregate
+    )
 
 
 class _RefusedError(ValueError):
@@ -1660,6 +2023,30 @@ class _Sized:
     requirement: Decimal
     caps: tuple[CapHeadroom, ...]
     binding: RiskCode | None
+    scope: ScopeKind = ScopeKind.VENUE
+    aggregate: tuple[CapHeadroom, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class _Capped:
+    """The caps of one leverage: the VENUE caps, the largest quantity both layers allow, the
+    code that bounds it and the layer of that code (VENUE wins a tie), and the AGGREGATE caps."""
+
+    caps: tuple[CapHeadroom, ...]
+    quantity: Decimal
+    binding: RiskCode | None
+    scope: ScopeKind
+    aggregate: tuple[CapHeadroom, ...]
+
+
+def _unverified_risk(row: Exposure, terms: BookTerms) -> Exposure:
+    """Rule MV-0 on a stale venue's own row (a position or a working entry of its last
+    reconciled snapshot): its stop cannot be verified, so its risk is at least ``|N| x s``."""
+    if row.kind not in {ExposureKind.POSITION, ExposureKind.WORKING_ENTRY}:
+        return row
+    move = Fraction(terms.stress_move(row.underlying, row.side))
+    floor = _up(abs(Fraction(row.notional)) * move)
+    return row if row.risk >= floor else replace(row, risk=floor)
 
 
 class _EntryCase:
@@ -1676,10 +2063,13 @@ class _EntryCase:
         derived: DerivedInputs,
         policy: EvaluationPolicy,
         gates: GateReport,
+        *,
+        aggregate: AggregateContext | None = None,
     ) -> None:
         self.intent, self.inputs, self.limits = intent, inputs, limits
         self.state, self.derived, self.policy = state, derived, policy
         self.gates = gates
+        self.aggregate = aggregate
         self.management = intent.action is IntentAction.MOVE_PROTECTION
         self._instrument_context()
         self._statistics_context()
@@ -1912,6 +2302,35 @@ class _EntryCase:
             scope=state.scope,
             equity=self.scope_equity,
             exposures=ordinary,
+        )
+        self.aggregate_metrics: BookMetrics | None = None
+        self.aggregate_collateral: tuple[Exposure, ...] = ()
+        if self.aggregate is not None:
+            self._aggregate_context(exposures, ordinary)
+
+    def _aggregate_context(
+        self, exposures: tuple[Exposure, ...], ordinary: tuple[Exposure, ...]
+    ) -> None:
+        """The AGGREGATE book (rule MV-0): ``E_agg`` over the fresh venues only; every venue's
+        rows counted, a stale venue's own rows at no less than ``|N| x s``. The candidate's own
+        venue is fresh (its venue layer refuses otherwise)."""
+        terms = self.policy.book_terms
+        settings = _present(self.policy.gate_policy)
+        standings = venue_standings(
+            self.inputs, terms, max_state_age_ns=_present(settings.operating_max_age_ns)
+        )
+        whole = aggregate_equity(standings)
+        _require(self.spec.venue_id in whole.fresh)
+        stale = set(whole.stale)
+        self.aggregate_metrics = book_metrics(
+            scope=RiskScope.aggregate(),
+            equity=whole.value,
+            exposures=tuple(
+                _unverified_risk(row, terms) if row.venue in stale else row for row in ordinary
+            ),
+        )
+        self.aggregate_collateral = tuple(
+            row for row in exposures if row.kind is ExposureKind.COLLATERAL
         )
 
     def _cost_context(self) -> None:

@@ -69,6 +69,7 @@ from trader_domain.risk_intent import OrderKind
 from trader_domain.risk_money import (
     MAX_TIER_ITERATIONS,
     MONEY_QUANTUM,
+    PLACEHOLDER_ROWS,
     VENUE_ROWS,
     CostTerms,
     CrossPool,
@@ -1655,6 +1656,24 @@ CONTRACT_ARGUMENTS: Final[dict[MarginModel, tuple[Decimal | None, Decimal | None
 def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
     model: MarginModel,
 ) -> None:
+    if model in PLACEHOLDER_ROWS:
+        # Kraken task KR0 (.cache/kr-design/PLAN.md): a row with no formula until task KR1, so
+        # its funding is refused whatever the contract terms, never computed as another row's
+        assert model is MarginModel.KRAKEN_PF
+        assert model not in CONTRACT_ARGUMENTS
+        for size, value in ((None, None), (Decimal(10), None), (None, Decimal(1))):
+            with pytest.raises(ValueError, match="no funding row for KRAKEN_PF"):
+                funding_estimate(
+                    model=model,
+                    side=SHORT,
+                    quantity=Decimal(1),
+                    mark_price=Decimal(100),
+                    rate=Decimal("-0.0001"),
+                    intervals=1,
+                    contract_size=size,
+                    contract_value=value,
+                )
+        return
     cs, cv = CONTRACT_ARGUMENTS[model]
 
     def funding(size: Decimal | None, value: Decimal | None) -> Decimal:

@@ -18,7 +18,7 @@ import inspect
 from collections.abc import Awaitable, Callable
 from decimal import ROUND_UP, Context, Decimal, localcontext
 from fractions import Fraction
-from itertools import pairwise
+from itertools import pairwise, permutations
 from typing import Any, Final
 
 import pytest
@@ -400,6 +400,30 @@ def test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie() -> N
     bybit = _table(BracketSource.SIGNED_READ, 1, "BTCUSDT", ContractVenue.BYBIT_LINEAR)
     with pytest.raises(ValueError, match="one instrument"):
         best_bracket_table(RiskBook.PAPER, [read, bybit])
+
+
+def test_public_bracket_reads_keep_truthful_provenance_and_a_real_read_time() -> None:
+    table = _table(BracketSource.VENUE_PUBLIC_READ, NOW_UTC_NS, venue=ContractVenue.BYBIT_LINEAR)
+    assert table.model_dump(mode="json")["source"] == "VENUE_PUBLIC_READ"
+    assert table.source is not BracketSource.SIGNED_READ
+    assert BracketTable.model_validate_json(table.model_dump_json()) == table
+    with pytest.raises(ValidationError, match="only the synthetic table"):
+        _table(BracketSource.VENUE_PUBLIC_READ, None, venue=ContractVenue.BYBIT_LINEAR)
+
+
+@pytest.mark.parametrize("book", list(RiskBook))
+def test_public_bracket_selection_is_newest_then_signed_public_push(book: RiskBook) -> None:
+    signed = _table(BracketSource.SIGNED_READ, NOW_UTC_NS)
+    public = _table(BracketSource.VENUE_PUBLIC_READ, NOW_UTC_NS)
+    push = _table(BracketSource.CONTRACT_INFO_PUSH, NOW_UTC_NS)
+    for rows in permutations((signed, public, push)):
+        assert best_bracket_table(book, rows) == signed
+    assert best_bracket_table(book, (push, public)) == public
+    assert best_bracket_table(book, (public, push)) == public
+    newer_public = _table(BracketSource.VENUE_PUBLIC_READ, NOW_UTC_NS + 1)
+    newer_push = _table(BracketSource.CONTRACT_INFO_PUSH, NOW_UTC_NS + 2)
+    assert best_bracket_table(book, (signed, newer_public, push)) == newer_public
+    assert best_bracket_table(book, (signed, newer_public, newer_push)) == newer_push
 
 
 TIER_ARGUMENTS: Final = ("floor", "cap", "maint_margin_ratio", "cum", "max_leverage")

@@ -133,6 +133,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~08:10 local, Claude 85437152: FV start-now tasks DONE (wf_9acb8185-468, reports in
+  .cache/claude-85437152/fv/). LA-FV1: the FV section 9.2 amendment texts and the 9.1 futures
+  hand-offs H-FV1, H-FV3..H-FV9 appended verbatim (append-only, byte-verified, independent review
+  PASS) to .cache/{mv,kr,p4,p5,si,brain,p17,linux}-design/PLAN.md and ROADMAP.md; ROADMAP's Arabic
+  key bullet corrected (options permission stays as he decided). NOTICE to the SAFE BOX claimant
+  (board row "Linux SAFE BOX foundation", Codex 01a16039): read "SI AMENDMENT FV 2026-10-23" at the
+  end of .cache/si-design/PLAN.md before SI6/SI7/SI8 work. LA-FV3: keyless public fixtures of the
+  four venues in .cache/fv-fixtures/ (22 product files, provenance with URL/time/sha256). FV2:
+  src/trader_domain/risk_cash.py + tests (Linux 2,780 passed). FV3: src/trader_domain/risk_options.py
+  + tests/unit/risk/test_fv_options.py (Linux 972 passed with determinism + architecture; only the
+  ledger IMP-3 failure). FV3 found a plan defect: the legging reserve under-reserved an iron condor
+  (8 vs 10); correction appended to .cache/fv-design/PLAN.md ("FV PLAN CORRECTION 2026-10-23").
+  Both kernels are uncommitted in the worktree and gate with R11 batch 3.
+
 - 2026-10-23 ~07:20 local, Claude 85437152: FV PLAN DONE (wf_57ef5d2e-f88: four venue researchers
   from official docs, internal change map, architect, safety/facts/consistency reviewers, reviser
   applied all 41 findings). .cache/fv-design/PLAN.md (2,322 lines; research/ beside it) copied to

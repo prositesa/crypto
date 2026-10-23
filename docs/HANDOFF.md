@@ -132,6 +132,14 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+
+- 2026-10-23 ~05:05 local, Claude 85437152: gate P4-R11-B2 run-0001 GREEN on 75946797 (R11 batch 2:
+  F1, P9, AMD3, R13, C5, C6+K8, C7 evaluate): ledger-exact (16 pytest, 4 mypy, 2 skip entries);
+  each leg 25,643 passed (+397 over P4-R11-B1), 5 failed, 3 collect, 115 skipped (known debts);
+  tools: only the 6 known mypy errors; image b04f04597a1f, baseline 41f3dfa9; pytest-A 3,365 s,
+  pytest-B 3,350 s. Run from the session worktree (head "unknown" and the LF ledger hash in
+  summary.json, as for P4-R11-B1). Batch 2 ACCEPTED on the PR #4 branch; the user merges PR #4.
+  Batch 3 (wf_bfb265a1-009) still running.
 - 2026-10-23 ~04:10 local, Claude 85437152, POINTER: the current R11 state lives on the PR #4 branch
   claude/project-status-remaining-dd262f (docs/HANDOFF.md there, first entries). Batch 2 committed
   there (8d0976a0, 75946797); gate P4-R11-B2 running on it; batch 3 (G1+G2 paper production

@@ -412,10 +412,19 @@ def test_the_venues_join_the_bucket_in_the_aggregate_and_stay_apart_per_venue() 
     # One OKX contract is 0.01 BTC: 1,000 USD, as the 0.01 BTC on Binance and on Bybit.
     assert aggregate.underlyings["BTC"].gross == Decimal(3_000)
     assert aggregate.position_count == 3
+    # the three venues that hold a position here; Kraken (task KR0 of .cache/kr-design/PLAN.md, a
+    # member of VenueId with no account in these inputs) holds nothing and is in no bucket
+    held_venues = (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
+    assert set(VenueId) - set(held_venues) == {VenueId.KRAKEN}
     for venue in VenueId:
         alone = book_metrics(scope=RiskScope.of_venue(venue), equity=EQUITY, exposures=exposures)
-        assert alone.underlyings["BTC"].gross == Decimal(1_000)
-        assert {row.venue for row in alone.exposures} == {venue}
+        if venue in held_venues:
+            assert alone.underlyings["BTC"].gross == Decimal(1_000)
+            assert {row.venue for row in alone.exposures} == {venue}
+        else:
+            assert alone.underlyings == {}
+            assert alone.exposures == ()
+            assert alone.position_count == 0
 
 
 # ---------------------------------------------------------------------------------------------

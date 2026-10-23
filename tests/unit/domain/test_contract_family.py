@@ -410,13 +410,15 @@ def test_the_family_enum_has_exactly_the_six_members_of_the_plan() -> None:
         "UNKNOWN",
     ]
     # the listing segments: the two Binance hosts, then (multi-venue task MV0, appended)
-    # Bybit linear and OKX swap
+    # Bybit linear and OKX swap, then (Kraken task KR0, appended) Kraken PF
     assert [member.name for member in ContractVenue] == [
         "USD_M",
         "COIN_M",
         "BYBIT_LINEAR",
         "OKX_SWAP",
+        "KRAKEN_PF",
     ]
+    assert all(member.name == member.value for member in ContractVenue)
     assert [member.name for member in SessionGroup] == [
         "EQUITY",
         "COMMODITY",

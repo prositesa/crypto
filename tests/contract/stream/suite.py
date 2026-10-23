@@ -316,6 +316,37 @@ class StreamTransportSuite(ABC):
 
         self.run_scenario(scenario)
 
+    def test_send_control_puts_the_kraken_dialect_on_the_wire(self) -> None:
+        """Kraken plan KR4: a Kraken control goes out in its own dialect, one feed and its
+        products per frame, no request id (DOC "Subscribe request"; the frames the keyless probe
+        of 2026-10-16 sent). Kraken has no PING message: its Ping frames are the library's."""
+        controls = [
+            StreamControl(ControlMethod.SUBSCRIBE, ("heartbeat",), 1, ControlDialect.KRAKEN),
+            StreamControl(
+                ControlMethod.SUBSCRIBE,
+                ("book:PF_XBTUSD", "book:PF_ETHUSD"),
+                2,
+                ControlDialect.KRAKEN,
+            ),
+            StreamControl(
+                ControlMethod.UNSUBSCRIBE, ("ticker_lite:PF_ALGOUSD",), 3, ControlDialect.KRAKEN
+            ),
+        ]
+
+        async def scenario(world: StreamWorld) -> None:
+            session = await connect(world)
+            for control in controls:
+                await session.send_control(control)
+            received = await world.received_controls(len(controls))
+            assert received == [encode_control(control) for control in controls]
+            assert received == [
+                '{"event":"subscribe","feed":"heartbeat"}',
+                '{"event":"subscribe","feed":"book","product_ids":["PF_XBTUSD","PF_ETHUSD"]}',
+                '{"event":"unsubscribe","feed":"ticker_lite","product_ids":["PF_ALGOUSD"]}',
+            ]
+
+        self.run_scenario(scenario)
+
     def test_the_fifth_control_in_one_second_is_refused_sends_nothing_and_the_window_reopens(
         self,
     ) -> None:

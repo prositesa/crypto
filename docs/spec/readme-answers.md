@@ -645,3 +645,35 @@ default. Every other product (spot, margin, options, ...) is built and stays OFF
 turns a product on or off per exchange in the portal (a HUMAN switch the AI can never change). The
 bot trades only what he has switched on, and only after that product's own checks pass.
 The user also states (same day) that all four exchanges are allowed for him in Saudi Arabia, so no availability research is needed («مسموح بالسعوديه»).
+
+## 2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)
+
+The full-venue products plan .cache/fv-design/PLAN.md (program FV: LA-FV1..4, FV0..FV32, drills,
+campaigns, hardening HX-FV1..7 and verifier rows; written by four venue researchers from official
+docs, an internal change map, an architect, three independent reviewers and a reviser who applied
+all 41 findings) is taken with its recommended defaults under the user's standing rule (take the
+recommended defaults; he may change any). The main ones:
+- Q-FV-1/2: futures ON on every connected venue; new futures kinds (Bybit/OKX dated and inverse,
+  Bybit USDC perpetuals, Kraken fixed-maturity) count as futures and are ON, but each trades only
+  after its own drill, hardening, verifier and the safe-box licence he approves.
+- Q-FV-3/30: TradFi (including OKX stock/commodity X-Perps and Bybit tokenized gold XAUT/PAXG) and
+  pre-market contracts are built and OFF; Binance TradFi stays as decided.
+- Q-FV-4/14/32: the program makes no transfer between his wallets; his own coins are never sold or
+  pledged; he designates the bot's part of each shared wallet on the safe-box page.
+- Q-FV-5: margin is isolated per pair only (maximum leverage 3), cross refused.
+- Q-FV-6/7: options are buy-only (maximum loss = premium + fees) plus defined-risk spreads after
+  their legging drill; short options without a defined maximum loss stay refused by a separate
+  setting even when options are ON.
+- Q-FV-8: Bybit options only in a separate options-only sub-account in cross margin (one stated
+  exception to "never cross margin"); Q-FV-31: Kraken options only in a separate derivatives
+  sub-account; never enable options on his main Kraken futures account.
+- Q-FV-19: portfolio/unified margin refused on every account that holds futures.
+- Q-FV-22: no spot entry without a stop; Q-FV-23: dated futures may be held to cash settlement, no
+  automatic roll; Q-FV-33: Binance margin stays NOT_READY until its permission is shown not to allow
+  transfers.
+- Q-FV-29 (timing): default A, his rule "everything is built before GO LIVE" (readme :163/:157):
+  every product is built (still OFF) before GO LIVE, without waiting for drills of OFF products or
+  for options history; estimated +1 to 3 weeks. Alternative B: futures first. Asked again on
+  2026-10-23; A applies unless he chooses B.
+Every other question takes the default written in PLAN section 14.
+

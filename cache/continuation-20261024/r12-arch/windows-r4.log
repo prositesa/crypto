@@ -1,0 +1,18 @@
+F...........................                                             [100%]
+================================== FAILURES ===================================
+________ test_risk_ctl_has_no_direct_credential_import_or_signed_read _________
+
+    def test_risk_ctl_has_no_direct_credential_import_or_signed_read() -> None:
+        sources = _sources()
+        roots = sorted(name for name in sources if name.startswith(f"{CTL}.risk"))
+>       assert set(roots) >= RISK_MODULES, "all three R12 modules must be covered"
+E       AssertionError: all three R12 modules must be covered
+E       assert {'trader.admi....risk_render'} >= frozenset({'t...risk_wiring'})
+E         
+E         Extra items in the right set:
+E         'trader.admin.ctl.risk_wiring'
+
+tests\architecture\test_ctl_risk_scope.py:246: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_ctl_risk_scope.py::test_risk_ctl_has_no_direct_credential_import_or_signed_read
+1 failed, 27 passed in 1.07s

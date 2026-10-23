@@ -1,0 +1,99 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> src\trader\admin\ctl\risk.py:54:1
+    |
+ 52 |   """
+ 53 |
+ 54 | / import json
+ 55 | | import re
+ 56 | | import sys
+ 57 | | from collections.abc import Callable, Mapping, Sequence
+ 58 | | from dataclasses import dataclass
+ 59 | | from decimal import Decimal
+ 60 | | from fractions import Fraction
+ 61 | | from pathlib import Path
+ 62 | | from types import MappingProxyType
+ 63 | | from typing import Final, Never, Protocol
+ 64 | |
+ 65 | | from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_UNVERIFIED, EXIT_USAGE
+ 66 | | from trader.admin.ctl.output import LineSink as LineSink, StreamSink as StreamSink
+ 67 | | from trader.admin.ctl.risk_render import limits_json, limits_lines, refusal_lines
+ 68 | | from trader.config.consistency import check_consistency
+ 69 | | from trader.config.errors import ConfigError, ConfigIssue, IssueKind, single_issue
+ 70 | | from trader.config.keys import default_registry
+ 71 | | from trader.config.registry import AnyKey, DefaultKind, Registry
+ 72 | | from trader_domain.contract_family import ContractFamily
+ 73 | | from trader_domain.exchange_models import MarginType
+ 74 | | from trader_domain.guard_wire import (
+ 75 | |     B3Steps,
+ 76 | |     BandToleranceRule,
+ 77 | |     CeilingKey,
+ 78 | |     CeilingView,
+ 79 | |     GlobalSteps,
+ 80 | |     LiquidityLimits,
+ 81 | |     MarginMode,
+ 82 | |     StepsPending,
+ 83 | |     VenueSteps,
+ 84 | | )
+ 85 | | from trader_domain.risk_ceilings import PaperSteps
+ 86 | | from trader_domain.risk_intent import RiskBook
+ 87 | | from trader_domain.risk_limits import (
+ 88 | |     LIMIT_DIRECTIONS,
+ 89 | |     LIMIT_FAMILIES,
+ 90 | |     LIMIT_KEYS,
+ 91 | |     LIMIT_PREFIX,
+ 92 | |     LimitDirection,
+ 93 | |     LimitSetStatus,
+ 94 | |     RiskLimitSet,
+ 95 | |     family_key,
+ 96 | | )
+ 97 | | from trader_domain.risk_ports import GuardUnavailable
+ 98 | | from trader_domain.risk_records import content_hash
+ 99 | | from trader_domain.venues import VenueId
+    | |________________________________________^
+100 |
+101 |   GROUP: Final = "risk"
+    |
+help: Organize imports
+   |
+65 | from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_UNVERIFIED, EXIT_USAGE
+   - from trader.admin.ctl.output import LineSink as LineSink, StreamSink as StreamSink
+66 + from trader.admin.ctl.output import LineSink as LineSink
+67 + from trader.admin.ctl.output import StreamSink as StreamSink
+68 | from trader.admin.ctl.risk_render import limits_json, limits_lines, refusal_lines
+   |
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader\admin\ctl\risk.py:66:37
+   |
+65 | from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_UNVERIFIED, EXIT_USAGE
+66 | from trader.admin.ctl.output import LineSink as LineSink, StreamSink as StreamSink
+   |                                     ^^^^^^^^^^^^^^^^^^^^
+67 | from trader.admin.ctl.risk_render import limits_json, limits_lines, refusal_lines
+68 | from trader.config.consistency import check_consistency
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader\admin\ctl\risk.py:66:59
+   |
+65 | from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_UNVERIFIED, EXIT_USAGE
+66 | from trader.admin.ctl.output import LineSink as LineSink, StreamSink as StreamSink
+   |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^
+67 | from trader.admin.ctl.risk_render import limits_json, limits_lines, refusal_lines
+68 | from trader.config.consistency import check_consistency
+   |
+help: Remove import alias
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\risk\engine.py:1573:15
+     |
+1571 |     # --- previews ---------------------------------------------------------------------------
+1572 |
+1573 |     async def _preview(
+     |               ^^^^^^^^
+1574 |         self,
+1575 |         intent: TradeIntent,
+     |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,15 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_book_contract_sizes_candles_confirmation_and_trade_order_are_not_lost __
+
+    def test_book_contract_sizes_candles_confirmation_and_trade_order_are_not_lost() -> None:
+        book = parse_orderbook(payload("books_btc_sz50.json"), requested_limit=50)
+        raw = payload("books_btc_sz50.json")["data"][0]
+>       assert book.bids[0][1] == Decimal(raw["bids"][0][1])
+E       AssertionError: assert Decimal('7.5611') == Decimal('756.11')
+E        +  where Decimal('756.11') = Decimal('756.11')
+
+tests\unit\adapters\okx\test_public_reads.py:174: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_book_contract_sizes_candles_confirmation_and_trade_order_are_not_lost
+1 failed in 0.63s

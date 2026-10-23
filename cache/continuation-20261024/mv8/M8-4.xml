@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.655" timestamp="2026-10-24T01:49:14.960603+03:00" hostname="NAJI"><testcase classname="tests.unit.adapters.okx.test_public_reads" name="test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals" time="0.004"><failure message="assert {28800000} &gt;= {7200000, 14400000, 28800000}&#10;  &#10;  Extra items in the right set:&#10;  14400000&#10;  7200000">def test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals() -&gt; None:
+        result = parse_funding(payload("funding_rate_any_selected.json"))
+        assert result.rejected &gt; 0
+&gt;       assert {row.interval_ms for row in result.value} &gt;= {2 * 3600_000, 4 * 3600_000, 8 * 3600_000}
+E       assert {28800000} &gt;= {7200000, 14400000, 28800000}
+E         
+E         Extra items in the right set:
+E         14400000
+E         7200000
+
+tests\unit\adapters\okx\test_public_reads.py:161: AssertionError</failure></testcase></testsuite></testsuites>

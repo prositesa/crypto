@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.703" timestamp="2026-10-24T01:49:10.860615+03:00" hostname="NAJI"><testcase classname="tests.unit.adapters.okx.test_public_reads" name="test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families" time="0.008"><failure message="AssertionError: assert 489 == 485&#10; +  where 489 = len([{'instId': 'BTC-USDT-SWAP', 'settleCcy': 'USDT', 'ctType': 'linear', 'state': 'live', ...}, {'instId': 'ETH-USDT-SWAP...'state': 'live', ...}, {'instId': 'XRP-USDT-SWAP', 'settleCcy': 'USDT', 'ctType': 'linear', 'state': 'live', ...}, ...])">def test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families() -&gt; None:
+        raw = capture("instruments_swap_all_rules.json")
+        rows = [dict(zip(raw["columns"], values, strict=True)) for values in raw["rows"]]
+        admitted = [row for row in rows if admission(row) is None]
+        assert len(rows) == 505
+&gt;       assert len(admitted) == 485
+E       AssertionError: assert 489 == 485
+E        +  where 489 = len([{'instId': 'BTC-USDT-SWAP', 'settleCcy': 'USDT', 'ctType': 'linear', 'state': 'live', ...}, {'instId': 'ETH-USDT-SWAP...'state': 'live', ...}, {'instId': 'XRP-USDT-SWAP', 'settleCcy': 'USDT', 'ctType': 'linear', 'state': 'live', ...}, ...])
+
+tests\unit\adapters\okx\test_public_reads.py:62: AssertionError</failure></testcase></testsuite></testsuites>

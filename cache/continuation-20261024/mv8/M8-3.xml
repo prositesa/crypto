@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.647" timestamp="2026-10-24T01:49:12.919341+03:00" hostname="NAJI"><testcase classname="tests.unit.adapters.okx.test_public_reads" name="test_settings_pin_443_public_business_and_finite_native_deadlines" time="0.004"><failure message="AssertionError: assert False&#10; +  where False = &lt;built-in method endswith of str object at 0x000002041460C570&gt;(':443')&#10; +    where &lt;built-in method endswith of str object at 0x000002041460C570&gt; = 'wss://ws.okx.com:8443'.endswith&#10; +      where 'wss://ws.okx.com:8443' = OkxReadSettings(rest_origin='https://openapi.okx.com', stream_origin='wss://ws.okx.com:8443', inst_type=&lt;OkxInstrument...t_ms=5000, write_ms=10000, read_ms=10000, total_ms=30000, max_response_bytes=1048576, bulk_max_response_bytes=16777216).stream_origin">def test_settings_pin_443_public_business_and_finite_native_deadlines() -&gt; None:
+        settings = OkxReadSettings()
+        assert settings.rest_origin == "https://openapi.okx.com"
+        assert settings.stream_target().route is StreamRoute.OKX_PUBLIC
+        assert settings.stream_target(business=True).route is StreamRoute.OKX_BUSINESS
+&gt;       assert settings.stream_origin.endswith(":443")
+E       AssertionError: assert False
+E        +  where False = &lt;built-in method endswith of str object at 0x000002041460C570&gt;(':443')
+E        +    where &lt;built-in method endswith of str object at 0x000002041460C570&gt; = 'wss://ws.okx.com:8443'.endswith
+E        +      where 'wss://ws.okx.com:8443' = OkxReadSettings(rest_origin='https://openapi.okx.com', stream_origin='wss://ws.okx.com:8443', inst_type=&lt;OkxInstrument...t_ms=5000, write_ms=10000, read_ms=10000, total_ms=30000, max_response_bytes=1048576, bulk_max_response_bytes=16777216).stream_origin
+
+tests\unit\adapters\okx\test_public_reads.py:242: AssertionError</failure></testcase></testsuite></testsuites>

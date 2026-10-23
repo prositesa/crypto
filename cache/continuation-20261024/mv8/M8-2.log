@@ -1,0 +1,17 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families _
+
+    def test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families() -> None:
+        raw = capture("instruments_swap_all_rules.json")
+        rows = [dict(zip(raw["columns"], values, strict=True)) for values in raw["rows"]]
+        admitted = [row for row in rows if admission(row) is None]
+        assert len(rows) == 505
+>       assert len(admitted) == 485
+E       AssertionError: assert 489 == 485
+E        +  where 489 = len([{'instId': 'BTC-USDT-SWAP', 'settleCcy': 'USDT', 'ctType': 'linear', 'state': 'live', ...}, {'instId': 'ETH-USDT-SWAP...'state': 'live', ...}, {'instId': 'XRP-USDT-SWAP', 'settleCcy': 'USDT', 'ctType': 'linear', 'state': 'live', ...}, ...])
+
+tests\unit\adapters\okx\test_public_reads.py:62: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families
+1 failed in 0.70s

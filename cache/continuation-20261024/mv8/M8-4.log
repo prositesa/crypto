@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals ___
+
+    def test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals() -> None:
+        result = parse_funding(payload("funding_rate_any_selected.json"))
+        assert result.rejected > 0
+>       assert {row.interval_ms for row in result.value} >= {2 * 3600_000, 4 * 3600_000, 8 * 3600_000}
+E       assert {28800000} >= {7200000, 14400000, 28800000}
+E         
+E         Extra items in the right set:
+E         14400000
+E         7200000
+
+tests\unit\adapters\okx\test_public_reads.py:161: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals
+1 failed in 0.66s

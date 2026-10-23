@@ -1,0 +1,19 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_settings_pin_443_public_business_and_finite_native_deadlines ______
+
+    def test_settings_pin_443_public_business_and_finite_native_deadlines() -> None:
+        settings = OkxReadSettings()
+        assert settings.rest_origin == "https://openapi.okx.com"
+        assert settings.stream_target().route is StreamRoute.OKX_PUBLIC
+        assert settings.stream_target(business=True).route is StreamRoute.OKX_BUSINESS
+>       assert settings.stream_origin.endswith(":443")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x000002041460C570>(':443')
+E        +    where <built-in method endswith of str object at 0x000002041460C570> = 'wss://ws.okx.com:8443'.endswith
+E        +      where 'wss://ws.okx.com:8443' = OkxReadSettings(rest_origin='https://openapi.okx.com', stream_origin='wss://ws.okx.com:8443', inst_type=<OkxInstrument...t_ms=5000, write_ms=10000, read_ms=10000, total_ms=30000, max_response_bytes=1048576, bulk_max_response_bytes=16777216).stream_origin
+
+tests\unit\adapters\okx\test_public_reads.py:242: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_settings_pin_443_public_business_and_finite_native_deadlines
+1 failed in 0.65s

@@ -14,7 +14,7 @@ paths=['src/trader_domain/ws_book.py',
        'tests/unit/domain/test_kraken_ws_book.py',
        'tests/unit/domain/test_kraken_ws_book_properties.py',
        'tests/unit/domain/test_kraken_ws_book_replay.py',
-       'tests/unit/domain/data/ws_book/kraken_sol_sample.json',
+       'tests/unit/domain/data/ws_book/kraken/sol_sample.json',
        'tests/unit/domain/data/ws_book/README.md']
 def pins():
     return {name:hashlib.sha256((tree/name).read_bytes()).hexdigest() for name in paths}

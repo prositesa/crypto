@@ -1,0 +1,26 @@
+...F                                                                     [100%]
+================================== FAILURES ===================================
+______ test_settings_pin_443_public_business_and_finite_native_deadlines ______
+
+    def test_settings_pin_443_public_business_and_finite_native_deadlines() -> None:
+        settings = OkxReadSettings()
+        assert settings.rest_origin == "https://openapi.okx.com"
+        assert settings.stream_target().route is StreamRoute.OKX_PUBLIC
+        assert settings.stream_target(business=True).route is StreamRoute.OKX_BUSINESS
+        assert settings.stream_origin.endswith(":443")
+        assert (
+            settings.stream_target().origin == "wss://ws.okx.com"
+        )  # native default-port normalization
+        for overrides in (
+            {"stream_origin": "wss://ws.okx.com:8443"},
+            {"total_ms": 120001},
+            {"connect_ms": True},
+        ):
+>           with pytest.raises(ValidationError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValidationError
+
+tests\unit\adapters\okx\test_public_reads.py:246: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_settings_pin_443_public_business_and_finite_native_deadlines
+1 failed, 3 passed in 0.74s

@@ -20,7 +20,7 @@ import subprocess
 import sys
 import threading
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -64,6 +64,12 @@ TIMEOUT_S = 60
 SCRIPT = PROJECT_ROOT / "scripts" / "sync_state.py"
 HOOK_SCRIPT = PROJECT_ROOT / "scripts" / "sync_hook.sh"
 FAKE_TOOLS = frozenset({"ssh", "scp", "schtasks", "tasklist", "cmd"})
+
+
+def _tool(program: str) -> str:
+    """The tool a child runs: ``ssh`` both for ``ssh`` and for a full path to ``ssh.exe``."""
+    return Path(program).name.lower().removesuffix(".exe")
+
 
 pytestmark = pytest.mark.skipif(GIT is None, reason="git is needed for the sync tests")
 
@@ -131,13 +137,13 @@ class FakeRunner:
             answer = self.instead(argv)
             if answer is not None:
                 return answer
-        if Path(argv[0]).name in FAKE_TOOLS:
+        if _tool(argv[0]) in FAKE_TOOLS:
             return self.answers(argv)
         return run_process(argv, cwd=cwd, env=env, stdin=stdin, timeout=timeout)
 
     def tool_calls(self, tool: str) -> list[list[str]]:
         """The recorded calls of one faked tool."""
-        return [call for call in self.calls if Path(call[0]).name == tool]
+        return [call for call in self.calls if _tool(call[0]) == tool]
 
 
 @dataclass
@@ -1871,6 +1877,42 @@ def test_a_host_or_roots_that_steer_ssh_are_refused(tmp_path: Path) -> None:
     manifest = parse_manifest(_manifest([]), tmp_path)
     argv = sync.ssh_argv(manifest, tmp_path, "true")
     assert argv[-3:] == ["--", "trader@172.31.0.2", "true"]
+
+
+def test_windows_takes_ssh_and_scp_from_system32_openssh(tmp_path: Path) -> None:
+    """S9b: on Windows only the System32 OpenSSH build reaches the ssh-agent service that holds the
+    router key, and Git Bash puts Git's own ssh first on PATH, so that build is named in full."""
+    root = tmp_path / "Windows"
+    openssh = root / "System32" / "OpenSSH"
+    openssh.mkdir(parents=True)
+    (openssh / "ssh.exe").write_bytes(b"")
+    windows = replace(_context(tmp_path, system="Windows"), env={"SYSTEMROOT": str(root)})
+    assert sync.openssh_tool(windows, "ssh") == str(openssh / "ssh.exe")
+    assert sync.openssh_tool(replace(windows, env={"SystemRoot": str(root)}), "ssh") == str(
+        openssh / "ssh.exe"
+    )
+    # a tool missing there, no SystemRoot, or another system: the bare name, found on PATH
+    assert sync.openssh_tool(windows, "scp") == "scp"
+    assert sync.openssh_tool(replace(windows, env={}), "ssh") == "ssh"
+    assert sync.openssh_tool(replace(windows, system="Linux"), "ssh") == "ssh"
+    (openssh / "scp.exe").write_bytes(b"")
+    manifest = parse_manifest(_manifest([]), tmp_path)
+    key = sync.identity_path(manifest, windows.home)
+    key.parent.mkdir(parents=True)
+    key.write_bytes(b"")
+    recorder = FakeRunner(answers=lambda _argv: Done(0, b""))
+    sync.router_call(replace(windows, runner=recorder), manifest, "true")
+    assert recorder.calls == [
+        sync.ssh_argv(manifest, windows.home, "true", str(openssh / "ssh.exe"))
+    ]
+    deployed = parse_manifest(_manifest([ENTRY]), tmp_path)
+    ok, line = sync.deploy_entry(replace(windows, runner=recorder), deployed, deployed.entries[0])
+    assert ok, line
+    assert recorder.calls[1][0] == str(openssh / "scp.exe")
+    assert {call[0] for call in recorder.calls[2:]} == {str(openssh / "ssh.exe")}
+    linux = replace(windows, system="Linux", runner=recorder)
+    sync.router_call(linux, manifest, "true")
+    assert recorder.calls[-1][0] == "ssh"
 
 
 def test_the_hook_runs_within_a_time_budget(world: World) -> None:

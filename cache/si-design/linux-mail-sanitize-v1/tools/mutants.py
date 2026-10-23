@@ -123,7 +123,7 @@ MUTANTS = [
     ("M30-approval-field-names-allowed", TEMPLATES,
      "        or name in APPROVAL_TABLE_FIELDS", "        or False",
      ["test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused"]),
-    ("M31-link-to-another-host-allowed", TEMPLATES,
+    ("M31-link-off-the-origin-page-allowed", TEMPLATES,
      "    if not url.startswith(prefix):", "    if False:",
      ["test_a_table_that_breaks_a_rule_is_refused"]),
     ("M32-marker-in-core-constants-allowed", TEMPLATES,

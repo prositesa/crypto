@@ -1,0 +1,39 @@
+{
+ "scope": "independent reviewer mutants; Windows venv; candidate brain_records.py",
+ "tests": [
+  "tests/unit/brain/test_records.py",
+  "tests/unit/brain/test_records_review_additions.py"
+ ],
+ "baseline_exit": 0,
+ "survived": [
+  "RM25",
+  "RM26"
+ ],
+ "killed": [],
+ "results": [
+  {
+   "id": "RM00",
+   "breaks": "unmutated candidate",
+   "exit": 0,
+   "summary": "170 passed in 5.00s",
+   "failed": [],
+   "verdict": "BASELINE"
+  },
+  {
+   "id": "RM25",
+   "breaks": "a LOCAL_REFUSAL presence check ignores the handoff",
+   "exit": 0,
+   "summary": "170 passed in 4.45s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM26",
+   "breaks": "a LOCAL_REFUSAL with no handoff passes the handoff rule",
+   "exit": 0,
+   "summary": "170 passed in 4.08s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  }
+ ]
+}

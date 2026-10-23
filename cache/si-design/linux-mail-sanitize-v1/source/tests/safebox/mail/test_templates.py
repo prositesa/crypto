@@ -669,6 +669,9 @@ REFUSED_TABLES: dict[str, bytes] = {
         BASE, ("https://172.31.0.2:8443/x/{symbol}", "https://evil.example/x/{symbol}")
     ),
     "a dot in a link path": edit(BASE, ("/x/{symbol}", "/../{symbol}")),
+    "a relative link without the portal page": edit(
+        BASE, ("https://172.31.0.2:8443/x/{symbol}", "brains/{symbol}")
+    ),
     "an sbox link to the portal": edit(
         BASE,
         ('origin = "CORE"', 'origin = "SBOX"'),

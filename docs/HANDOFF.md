@@ -138,6 +138,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~18:10 local, Claude 85437152, AFTER THE USAGE-LIMIT PAUSE (~17:00-17:40, many agents
+  stopped mid-task): (1) the worktree's 68 in-flight files were set aside as commit 732734a8
+  (refs/wip/claude-85437152-20261023-1745, also pushed as
+  sync-wip/win-naji/claude-85437152-inflight-20261023), main merged into the PR #4 branch (conflicts in
+  HANDOFF/readme-answers resolved keeping both sides; PR MERGEABLE/CLEAN at 20591a97), and the WIP
+  re-applied without conflict. (2) main's readme-answers.md had been overwritten by a placeholder
+  (21ff382a..b81a274b, prositesa via the API); restored on main 8adacde9 (full 1ef78134 body + the
+  user's Gemini decision section). (3) MV14a's key registration patch applied by the lead
+  (.cache/claude-85437152/mut/P4-17/registration.patch, 7 files, ruff clean). (4) RESUMED with
+  cached completed steps: wf_06a21247-e3c (MV14b, MV14c, R12-1/2/3; MV14b had left a partial
+  risk_evaluate.py edit, R12-1 partial ctl risk.py/risk_render.py/exit_codes.py), wf_2c186454-679
+  (fix:MV6), wf_9660af13-d7b (fix:DQ-PAIRED-EVAL), wf_36683fe2-ad0 (DS-REMOVE had left partial
+  keys.py/brain_catalog.py edits; then MV2, MV3). Still open for the lead: MV5's non-owned changes
+  (scope grant for '/ws/v5/business' and test_stream_names; tested in
+  .cache/claude-85437152/mut/MV5/verify), KR1 after MV14b, the R11 mutation survivors after the
+  clean rerun (WMI processes, logs rest-run.log in each mutroot).
+
 - 2026-10-23 ~17:55 local, Claude 85437152 -> Kimi Code: P5-P1 and P5-P2 are ALREADY DONE (Claude lane B,
   wf_2c186454-679, 13:40-16:30, each with an independent review and a fix round): 27 verification files
   with INDEX.md now in .cache/p5-design/verify/ and 11 table files in .cache/p5-design/tables/ (copied

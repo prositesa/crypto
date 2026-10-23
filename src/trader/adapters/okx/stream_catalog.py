@@ -49,7 +49,10 @@ class OkxTopic:
                 raise ValueError("liquidations subscribe to SWAP, not an instrument selector")
         elif (
             self.channel in PUBLIC_CHANNELS
-            or self.channel.removeprefix("candle") in TIMEFRAME_OF_INTERVAL
+            or (
+                self.channel.startswith("candle")
+                and self.channel.removeprefix("candle") in TIMEFRAME_OF_INTERVAL
+            )
         ):
             check_symbol(self.symbol)
         else:
@@ -79,7 +82,11 @@ class OkxTopic:
     @property
     def timeframe(self) -> Timeframe | None:
         """A known candle interval, else None."""
-        return TIMEFRAME_OF_INTERVAL.get(self.channel.removeprefix("candle"))
+        return (
+            TIMEFRAME_OF_INTERVAL.get(self.channel.removeprefix("candle"))
+            if self.channel.startswith("candle")
+            else None
+        )
 
     @classmethod
     def parse(cls, name: str) -> Self:

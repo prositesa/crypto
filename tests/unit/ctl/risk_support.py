@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any, overload
 
 from tests.contract.stream.fakes import FakeStreamTransport
-from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.binance_read.scripted import query_of, response
 from tests.unit.config.support import valid_bootstrap
 from tests.unit.domain.quality_support import make_global, symbol_verdict
@@ -53,6 +52,12 @@ from trader_domain.risk_intent import TradeIntent, parse_intent_json
 from trader_domain.venues import InstrumentKey, VenueId
 
 DATA = Path(__file__).resolve().parents[2] / "integration" / "risk" / "data"
+_REST_DATA = Path(__file__).resolve().parents[1] / "binance_market" / "rest_data"
+
+
+def _raw_body(name: str) -> bytes:
+    """Read the same captured public bytes without importing signed test-client rigs."""
+    return (_REST_DATA / name).read_bytes()
 
 
 @dataclass
@@ -80,14 +85,14 @@ class PublicScenarioHttp:
             return response({"serverTime": now_ms})
         label = "dapi" if path.startswith("/dapi/") else "fapi"
         if path.endswith("/exchangeInfo"):
-            document = json.loads(raw_body(f"exchange_info_{label}.json"))
+            document = json.loads(_raw_body(f"exchange_info_{label}.json"))
             wanted = (
                 {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
             )
             document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
             return response(document)
         if path.endswith("/tradingSchedule"):
-            return response(raw_body("trading_schedule.json"))
+            return response(_raw_body("trading_schedule.json"))
         symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
         if path.endswith("/premiumIndex"):
             return response(

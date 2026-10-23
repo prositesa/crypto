@@ -138,6 +138,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: R14 missing deliverables implemented and reviewed,
+  acceptance still OPEN. Phase4exitnames registered without rows/defaults/approval;10targeted
+  phase4/loader/ARM-path controls PASS, strictmypy3files PASS. Ruff/format3files PASS after
+  wrapping one line; test AST unchanged, original10passes reused. Added exactly3existing ARM
+  risk paths, all original paths/ledger/timeouts/skip/floor/resource bounds unchanged. Peer
+  exact-diff review CLOSED. R14profile helper fixes thorough only: actual5collected decorators
+ 2500->10000, dev25/ci125/gate125 unchanged,0property examples executed; Ruff/format/mypy1PASS.
+  Metadata evidence r14-registration/{result,format-repair-result}.json and
+  r14-profile/verification.json. Added14missing glossary lines preserving prior text and NEW
+  docs/evidence/phase-4/report.md with actual shipped limits, commands, guard split/Phase5H5
+  handoff and all debts. Reused P9/Fraction/properties/goldens/determinism; no reconstruction.
+  NEXT immutable combined source for required R14fullgate/ARM/thorough (6slots already busy
+  with KR1/MV8/KR5; queue, never expand). AMD8frozen guard path remains absent until existing
+  SI1partial is reviewed/adopted, no fabricated replacement. H1-H4/V/actualpublicusercheck/
+  production3input availability remain OPEN. This checkpoint records no phase acceptance.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: R12 Linux repaired pin8b4fe8e75 GREEN8PASS/
  0fail/0skip, all1184sourcefiles unchanged. Union with original291validpasses is299distinct
   native command/preview/architecture cases; original5failures kept, no291case rerun. Actual

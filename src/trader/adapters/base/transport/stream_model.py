@@ -5,7 +5,8 @@ Owner document: ARCHITECTURE.md AR-D-06 (the seam), AR-T-05 (the WebSocket libra
     and BX-ENV (hosts); the Phase 3 design of 2026-10-10 (decisions D3, D5, D6, D8, D17).
 Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. The settings name PUBLIC stream origins only; there
     is no field for a path, a query, a header, a sub-protocol or a proxy, so none of them can be
-    configured.
+    configured. Kraken plan task KR4 (.cache/kr-design/PLAN.md) adds the interval of the WebSocket
+    protocol Ping frames of a dialect that pings at the protocol level (Kraken).
 
 ``StreamSettings`` is the stream twin of ``TransportSettings``: a frozen, strict model that holds
 the allow-list of origins, the plaintext-loopback switch for tests, the trust anchor, the user
@@ -28,9 +29,13 @@ from trader.adapters.base.transport.constants import (
     DEFAULT_USER_AGENT,
     LOOPBACK_HOSTS,
     MAX_HEADER_VALUE_CHARS,
+    MS_PER_S,
 )
 from trader_domain.stream_seam import (
     CONTROL_FRAMES_PER_SECOND,
+    KRAKEN_PING_INTERVAL_MS,
+    MAX_KRAKEN_PING_INTERVAL_MS,
+    MIN_PING_INTERVAL_MS,
     STREAM_SCHEME_WS,
     normalize_stream_origin,
 )
@@ -55,6 +60,14 @@ MAX_SESSIONS_CEILING: Final = 8
 """Engineering bound, no document id: connections one transport holds at once. The market data
 hub needs four (two hosts, two routes each); a larger number is a leak, not a plan."""
 
+DEFAULT_PROTOCOL_PING_S: Final = KRAKEN_PING_INTERVAL_MS // MS_PER_S
+"""Kraken plan KR4: the default of the class C key ``venue.kraken.ws_ping_s`` (30 s)."""
+MIN_PROTOCOL_PING_S: Final = MIN_PING_INTERVAL_MS // MS_PER_S
+MAX_PROTOCOL_PING_S: Final = MAX_KRAKEN_PING_INTERVAL_MS // MS_PER_S
+"""The bounds of ``protocol_ping_s``: 1 s (more often is a flood) to 50 s, strictly below the 60 s
+after which Kraken closes a connection that sent no ping (``KRAKEN_SERVER_PING_LIMIT_MS`` less the
+margin ``KRAKEN_PING_MARGIN_MS``; mutation K4-2)."""
+
 
 def origin_host(origin: str) -> str:
     """The host of a canonical stream origin; an IPv6 literal keeps its brackets."""
@@ -76,7 +89,11 @@ class StreamSettings(BaseModel):
     LIVE 2026-10-10); ``max_frame_bytes`` bounds the INFLATED size, so a compressed bomb is
     refused at the cap. ``max_sessions`` is the ceiling of connections that are open or being
     opened. ``control_rate_per_second`` is the limiter of control messages per session (engineering
-    bound 4, below the 10 of BX-RL-06).
+    bound 4, below the 10 of BX-RL-06). ``protocol_ping_s`` (KR4) is the interval, in whole
+    seconds, of the empty WebSocket Ping frames that the library sends on a connection whose
+    route's dialect pings at the protocol level (``PingTrigger.PROTOCOL``: Kraken); the
+    composition root fills it from ``venue.kraken.ws_ping_s``. Every other connection sends no
+    Ping frame of its own.
     """
 
     model_config = _STRICT
@@ -92,6 +109,9 @@ class StreamSettings(BaseModel):
     max_sessions: int = Field(default=MAX_SESSIONS_CEILING, gt=0, le=MAX_SESSIONS_CEILING)
     control_rate_per_second: int = Field(
         default=CONTROL_FRAMES_PER_SECOND, ge=1, le=CONTROL_FRAMES_PER_SECOND
+    )
+    protocol_ping_s: int = Field(
+        default=DEFAULT_PROTOCOL_PING_S, ge=MIN_PROTOCOL_PING_S, le=MAX_PROTOCOL_PING_S
     )
 
     @field_validator("allowed_origins")

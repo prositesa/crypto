@@ -17,8 +17,11 @@ from trader.adapters.base.transport.constants import DEFAULT_USER_AGENT
 from trader.adapters.base.transport.faults import classify_stream_open_error, is_peer_reset
 from trader.adapters.base.transport.stream_model import (
     DEFAULT_MAX_FRAME_BYTES,
+    DEFAULT_PROTOCOL_PING_S,
     MAX_FRAME_BYTES_CEILING,
+    MAX_PROTOCOL_PING_S,
     MAX_SESSIONS_CEILING,
+    MIN_PROTOCOL_PING_S,
     origin_host,
 )
 from trader.adapters.base.transport.stream_policy import (
@@ -31,11 +34,17 @@ from trader.adapters.base.transport.stream_policy import (
     check_session_ceiling,
     check_target,
     is_secure,
+    keepalive_interval_s,
     parse_retry_after,
     require_control,
 )
 from trader_domain.stream_seam import (
     CONTROL_FRAMES_PER_SECOND,
+    KRAKEN_MAX_CONNECTIONS,
+    KRAKEN_MAX_REQUESTS_PER_SECOND,
+    KRAKEN_PING_MARGIN_MS,
+    KRAKEN_SERVER_PING_LIMIT_MS,
+    MAX_CONTROL_FRAMES_PER_SECOND,
     REFUSED_ORIGIN,
     REFUSED_SESSION_CEILING,
     ControlDialect,
@@ -74,6 +83,7 @@ def test_the_defaults_refuse_everything_and_use_the_engineering_bounds() -> None
     assert MAX_FRAME_BYTES_CEILING == 8 * 1024 * 1024
     assert default.max_sessions == MAX_SESSIONS_CEILING == 8
     assert default.control_rate_per_second == CONTROL_FRAMES_PER_SECOND == 4
+    assert default.protocol_ping_s == DEFAULT_PROTOCOL_PING_S == 30  # venue.kraken.ws_ping_s (KR4)
 
 
 def test_the_settings_have_no_field_for_a_path_query_header_proxy_or_sub_protocol() -> None:
@@ -86,6 +96,7 @@ def test_the_settings_have_no_field_for_a_path_query_header_proxy_or_sub_protoco
         "max_frame_bytes",
         "max_sessions",
         "control_rate_per_second",
+        "protocol_ping_s",
     }
 
 
@@ -156,6 +167,11 @@ def test_the_switch_does_not_make_a_tls_origin_plaintext() -> None:
         {"user_agent": "café"},
         {"user_agent": "two\nlines"},
         {"compression": "yes"},
+        {"protocol_ping_s": 0},
+        {"protocol_ping_s": MAX_PROTOCOL_PING_S + 1},  # mutation K4-2: into Kraken's margin
+        {"protocol_ping_s": 60},  # Kraken's own limit: no room for any delay
+        {"protocol_ping_s": 30.0},
+        {"protocol_ping_s": True},
         {"unknown_field": 1},
     ],
 )
@@ -170,9 +186,33 @@ def test_the_bounds_themselves_are_allowed() -> None:
         max_sessions=1,
         control_rate_per_second=1,
         max_frame_bytes=MAX_FRAME_BYTES_CEILING,
+        protocol_ping_s=MAX_PROTOCOL_PING_S,
     )
     assert (edge.max_sessions, edge.control_rate_per_second) == (1, 1)
     assert edge.max_frame_bytes == MAX_FRAME_BYTES_CEILING
+    assert edge.protocol_ping_s == 50
+    assert settings(FSTREAM, protocol_ping_s=MIN_PROTOCOL_PING_S).protocol_ping_s == 1
+
+
+def test_the_protocol_ping_stays_well_below_the_60_seconds_of_kraken() -> None:
+    """Mutation K4-2 (a ping interval above 60 s): Kraken closes a connection that sent no ping for
+    60 s (DOC). The library sleeps the interval and then waits for its send lock and the event
+    loop, so the settings keep a margin of 10 s (review of KR4): 50 s is the longest interval,
+    60 s and anything above 50 s are refused, and the default keeps half of the venue's limit."""
+    assert (MIN_PROTOCOL_PING_S, MAX_PROTOCOL_PING_S) == (1, 50)
+    assert MAX_PROTOCOL_PING_S * 1_000 + KRAKEN_PING_MARGIN_MS == KRAKEN_SERVER_PING_LIMIT_MS
+    assert MAX_PROTOCOL_PING_S * 1_000 < KRAKEN_SERVER_PING_LIMIT_MS
+    assert DEFAULT_PROTOCOL_PING_S * 2 * 1_000 == KRAKEN_SERVER_PING_LIMIT_MS
+    for seconds in (51, 59, 60, 61):
+        with pytest.raises(ValidationError, match="less than or equal to 50"):
+            settings(FSTREAM, protocol_ping_s=seconds)
+
+
+def test_the_transport_bounds_keep_within_the_kraken_connection_limits() -> None:
+    """DOC "Websocket Limits": 100 connections and 100 requests a second per connection. One
+    transport holds at most 8 sessions, each sending at most 10 control messages a second."""
+    assert MAX_SESSIONS_CEILING < KRAKEN_MAX_CONNECTIONS
+    assert MAX_CONTROL_FRAMES_PER_SECOND < KRAKEN_MAX_REQUESTS_PER_SECOND
 
 
 def test_the_settings_are_frozen() -> None:
@@ -327,6 +367,10 @@ DIALECT_CONTROLS = [
     StreamControl(ControlMethod.PING, (), 3, ControlDialect.BYBIT),
     StreamControl(ControlMethod.SUBSCRIBE, ("tickers:BTC-USDT-SWAP",), 4, ControlDialect.OKX),
     StreamControl(ControlMethod.PING, (), 5, ControlDialect.OKX),
+    StreamControl(
+        ControlMethod.SUBSCRIBE, ("book:PF_XBTUSD", "book:PF_ETHUSD"), 6, ControlDialect.KRAKEN
+    ),
+    StreamControl(ControlMethod.UNSUBSCRIBE, ("heartbeat",), 7, ControlDialect.KRAKEN),
 ]
 
 
@@ -341,6 +385,40 @@ def test_the_rebuilt_control_keeps_its_dialect(control: StreamControl) -> None:
     assert checked is not control
     assert checked.dialect is control.dialect
     assert encode_control(checked) == encode_control(control)
+
+
+def test_a_kraken_control_forged_around_its_constructor_is_refused() -> None:
+    """KR4: a private feed or two feeds written into a Kraken control after construction never
+    reach the wire: the rebuilt control runs the Kraken frame rules again."""
+    for params in (("fills:PF_XBTUSD",), ("book:PF_XBTUSD", "trade:PF_XBTUSD"), ("heartbeat",) * 2):
+        control = StreamControl(
+            ControlMethod.SUBSCRIBE, ("book:PF_XBTUSD",), 1, ControlDialect.KRAKEN
+        )
+        object.__setattr__(control, "params", params)
+        with pytest.raises(StreamRefusedError) as caught:
+            require_control(control)
+        assert caught.value.rule == REFUSED_CONTROL_VALUE
+
+
+# --- the protocol ping of a connection (KR4) -----------------------------------------------------
+
+
+@pytest.mark.parametrize("route", list(StreamRoute))
+def test_only_a_kraken_connection_sends_protocol_pings_of_its_own(route: StreamRoute) -> None:
+    """KR4: a WebSocket protocol ping every venue.kraken.ws_ping_s on Kraken; every other route
+    keeps the library keepalive off (Binance pings itself, Bybit and OKX ping with a control
+    message of the seam; decision D6)."""
+    expected = 30.0 if route is StreamRoute.KRAKEN_PUBLIC else None
+    assert keepalive_interval_s(target(FSTREAM, route), settings(FSTREAM)) == expected
+
+
+@pytest.mark.parametrize("seconds", [1, 17, 50])
+def test_the_kraken_ping_interval_is_the_setting(seconds: int) -> None:
+    value = settings(FSTREAM, protocol_ping_s=seconds)
+    interval = keepalive_interval_s(target(FSTREAM, StreamRoute.KRAKEN_PUBLIC), value)
+    assert interval == float(seconds)
+    assert type(interval) is float
+    assert keepalive_interval_s(target(FSTREAM, StreamRoute.PUBLIC), value) is None
 
 
 class ForgedTarget(StreamTarget):

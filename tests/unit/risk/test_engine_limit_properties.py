@@ -1,4 +1,14 @@
-"""Independent Fraction inequalities over R9 outputs (Phase 4 property file two)."""
+"""Independent Fraction inequalities over R9 outputs (Phase 4 property file two).
+
+Multi-venue task MV14c appends the properties of the AGGREGATE layer across venues
+(.cache/mv-design/PLAN.md task MV14; P4 AMENDMENTS 5 and 7): MVP-1 (no AGGREGATE or VENUE cap is
+ever exceeded by splitting a book across venues), MVP-2 (split invariance) and MVP-4 (an unknown
+venue only shrinks an approval, and an estimated equity never flattens or trips the total-loss
+stop). Their books are built by construction on one to three venues (``strategies.mv_draws``: E_v
+of 10 to 1,000,000 USD, a multiplier coin, stale venues) and judged against the Fraction oracle
+of ``strategies.oracle_rows`` (P4 R7 rows from the raw facts); no engine helper supplies an
+expected value. The RK-T06 variant on three venues is in test_engine_evaluate.py.
+"""
 
 import hashlib
 import math
@@ -7,7 +17,7 @@ from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, Decimal
 from fractions import Fraction
 
 import pytest
-from hypothesis import example, given
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from tests.safebox import samples

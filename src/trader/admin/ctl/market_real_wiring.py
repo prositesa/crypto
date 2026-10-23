@@ -14,7 +14,7 @@ builds its own composition root and keeps the hub for the life of the program):
 
 * the HTTP transport (``create_transport``) for the REST reads of both hosts (``fapi`` and
   ``dapi``), allowed to name those two origins only (the origins are imported from
-  ``real_wiring``, not repeated here);
+  ``public_settings``, not repeated here);
 * the WebSocket transport (``create_stream_transport``), allowed to name the two stream origins
   below only, with permessage-deflate as ``stream.compression`` says (decision D5);
 * ONE set of weight budgets (``default_budgets``): the REST client and the stream handshake refusals
@@ -57,12 +57,13 @@ from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.admin.ctl.clock_service import BinanceClockBundle, effective_binance_clock_settings
 from trader.admin.ctl.market_source import build_binance_market_source
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
-from trader.admin.ctl.real_wiring import (
-    PRODUCTION_COIN_M_ORIGIN,
-    PRODUCTION_FUTURES_ORIGIN,
-    ConfigValues,
-    RegistryDefaults,
-    read_settings,
+from trader.admin.ctl.public_settings import (
+    PRODUCTION_COIN_M_ORIGIN as PRODUCTION_COIN_M_ORIGIN,
+    PRODUCTION_FUTURES_ORIGIN as PRODUCTION_FUTURES_ORIGIN,
+    ConfigValues as ConfigValues,
+    RegistryDefaults as RegistryDefaults,
+    production_read_settings as production_read_settings,
+    read_settings as read_settings,
 )
 from trader.config.keys import PHASE_3_HISTORY_KEYS, PHASE_3_HUB_KEYS, PHASE_3_KEYS
 from trader.marketdata.health import RestPoolHealth
@@ -100,23 +101,6 @@ def market_values(config: ConfigValues) -> dict[str, object]:
         key.name: config.get(key)
         for key in (*PHASE_3_KEYS, *PHASE_3_HUB_KEYS, *PHASE_3_HISTORY_KEYS)
     }
-
-
-def production_read_settings(config: ConfigValues | None = None) -> BinanceReadSettings:
-    """The REST settings of the market group: the two futures hosts, no spot host, ``time.*``.
-
-    ``sync_clock_on_connect`` is off: the hub measures the clock offset itself.
-
-    Raises:
-        ConfigError: a key has no value.
-    """
-    return read_settings(
-        RegistryDefaults() if config is None else config,
-        futures_origin=PRODUCTION_FUTURES_ORIGIN,
-        spot_origin=None,
-        coin_m_origin=PRODUCTION_COIN_M_ORIGIN,
-        sync_clock_on_connect=False,
-    )
 
 
 def market_config(config: ConfigValues, read: BinanceReadSettings) -> MarketConfig:

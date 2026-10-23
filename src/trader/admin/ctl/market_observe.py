@@ -47,7 +47,7 @@ from trader.admin.ctl.market_render_observe import (
 )
 from trader.admin.ctl.market_wiring import MarketRuntime
 from trader.admin.ctl.render import finish
-from trader.admin.vault.scrub import Emitter
+from trader.admin.ctl.output import LineSink
 from trader.marketdata.session import MarketHub
 from trader.sys.marketcheck import CheckPlan, evaluate_market_check
 from trader.sys.marketcheck.runner import (
@@ -140,7 +140,7 @@ def take_sample(runtime: MarketRuntime, started_mono_ns: int) -> WatchSample:
 
 
 async def _blocks_until_deadline(
-    out: Emitter, runtime: MarketRuntime, observation: Observation, arguments: WatchArguments
+    out: LineSink, runtime: MarketRuntime, observation: Observation, arguments: WatchArguments
 ) -> None:
     """Print a block every interval until the window ends (the end itself prints no block)."""
     clock, waiter = runtime.clock, runtime.waiter
@@ -162,7 +162,7 @@ async def _blocks_until_deadline(
 
 
 async def _window(
-    out: Emitter, runtime: MarketRuntime, observation: Observation, arguments: WatchArguments
+    out: LineSink, runtime: MarketRuntime, observation: Observation, arguments: WatchArguments
 ) -> tuple[CrossCheckReads, bool]:
     """The reads of the check and the blocks; the reads and True when Ctrl+C ended the window."""
     reads: CrossCheckReads | None = None
@@ -182,7 +182,7 @@ async def _window(
     return reads, False
 
 
-async def run_watch(out: Emitter, runtime: MarketRuntime, arguments: WatchArguments) -> int:
+async def run_watch(out: LineSink, runtime: MarketRuntime, arguments: WatchArguments) -> int:
     """Run ``market watch``; return its exit code (the code of the final verdict)."""
     plan = CheckPlan(symbols=arguments.symbols, families=arguments.families)
     code: int | None = None
@@ -214,7 +214,7 @@ def book_title_line(utc_ns: int) -> str:
 
 
 async def run_book(
-    out: Emitter, runtime: MarketRuntime, arguments: BookArguments, *, snapshot_limit: int
+    out: LineSink, runtime: MarketRuntime, arguments: BookArguments, *, snapshot_limit: int
 ) -> int:
     """Run ``market book``; return its exit code (0 clean, 1 a check failed, 3 not verified)."""
     plan = CheckPlan(symbols=(arguments.symbol,))

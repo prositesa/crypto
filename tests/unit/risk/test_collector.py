@@ -15,7 +15,7 @@ factory imports fcntl, so that one test runs on Linux only (no platform skip hid
 import asyncio
 import inspect
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from decimal import Decimal
 from types import MappingProxyType
 from typing import Any, cast
@@ -93,7 +93,7 @@ from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRep
 from trader.risk.paper_config import PaperConfigurationOwner
 from trader.risk.paper_guard import PaperGuardOwner
 from trader.risk.virtual_account import VirtualAccount
-from trader_domain.candles import parse_timeframe
+from trader_domain.candles import Timeframe, parse_timeframe
 from trader_domain.clock import ClockOffsetPolicy
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.guard_wire import CeilingKey
@@ -105,7 +105,7 @@ from trader_domain.paper_config import (
     PaperConfigView,
     PaperFeeSelection,
 )
-from trader_domain.risk_book import RiskScope, equity_for_sizing
+from trader_domain.risk_book import BookTerms, RiskScope, equity_for_sizing
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy
 from trader_domain.risk_inputs import (
@@ -383,8 +383,10 @@ def _collector(  # noqa: PLR0913 - one fixture rig with its optional replacement
     authorization: FakeLiveAuthorization | None = None,
     terms: PolicyTerms | None = None,
     outcomes: OutcomeReader | None = None,
+    book_stage_a: Callable[[RiskBook], NativeStageA] | None = None,
 ) -> RiskCollector:
-    """The collector over the ports that answer ``case``'s facts."""
+    """The collector over the ports that answer ``case``'s facts (``book_stage_a``: the
+    statistics producer of collect_book, none unless given)."""
     inputs, policy = case[1], case[5]
     return RiskCollector(
         repository,
@@ -399,6 +401,7 @@ def _collector(  # noqa: PLR0913 - one fixture rig with its optional replacement
         stage_a=_stage_a(case) if stage_a is None else stage_a,
         outcomes=outcomes,
         authorization=authorization,
+        book_stage_a=book_stage_a,
     )
 
 
@@ -1605,51 +1608,255 @@ def test_a_virtual_book_never_reads_the_live_switches() -> None:
 # --- collect_book (for Portfolio, task R11-C9) ------------------------------------------------
 
 
-def test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits(
-    spies: Spies,
+@dataclass
+class FixedBookStageA:
+    """A Stage A producer of a whole book (no candidate): the given derived graph and coin
+    mappings at its own owned-clock moment (a reading of ``clock`` when one is given). It logs
+    its calls and the books it was asked for."""
+
+    derived: DerivedInputs
+    mappings: tuple[CoinMappingFacts, ...]
+    method: RiskMethod
+    now_utc_ns: int
+    log: list[str] = field(default_factory=list)
+    books: list[RiskBook] = field(default_factory=list)
+    clock: DecisionClock | None = None
+    unavailable: bool = False
+
+    def __call__(self, book: RiskBook) -> NativeStageA:
+        self.log.append("book-stage-a")
+        self.books.append(book)
+        if self.unavailable:
+            raise NativeStageAUnavailable("the fixture producer is unavailable")
+        now = self.now_utc_ns
+        if self.clock is not None:
+            read = self.clock.now_utc_ns()
+            assert read is not None
+            now = read
+        return NativeStageA(
+            series=(),
+            decision_bars=(),
+            instrument_references=(),
+            mappings=self.mappings,
+            bar_clock=BarClock(exchange_now_ms=now // 1_000_000, uncertainty_ms=0),
+            timeframe=Timeframe.H1,
+            method=self.method,
+            derived=self.derived,
+            now_utc_ns=now,
+        )
+
+
+def _book_stage_a(case: FamilyCase, **changes: Any) -> FixedBookStageA:
+    """The whole-book producer of ``case``: its derived graph and coin mappings at its moment."""
+    supplied: dict[str, Any] = {
+        "derived": case[4],
+        "mappings": case[1].coin_mappings,
+        "method": case[5].method,
+        "now_utc_ns": case[1].now_utc_ns,
+    }
+    supplied.update(changes)
+    return FixedBookStageA(**supplied)
+
+
+def _book_graph(case: FamilyCase) -> DerivedInputs:
+    """``case``'s derived graph with statistics of its own: a stress move of 0.25 for every coin
+    and side (the fixture terms say 0.3) and ETH and SOL fully correlated (one cluster)."""
+    derived = case[4]
+    matrix = derived.cvar_model.matrix
+    values = {pair: D(1) if pair == ("ETH", "SOL") else rho for pair, rho in matrix.values.items()}
+    model = replace(derived.cvar_model, matrix=replace(matrix, values=values))
+    moves = dict.fromkeys(derived.stress_moves, D(".25"))
+    return replace(derived, cvar_model=model, stress_moves=moves)
+
+
+@pytest.mark.parametrize("configured", ["none", "other"])
+def test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry(
+    spies: Spies, configured: str
 ) -> None:
+    """Every instrument of the book is read without a candidate, guard or limits, and the book
+    terms carry the statistics of the book's own Stage A graph: its stress moves (0.25) and its
+    clusters at the method's cluster_rho (ETH with SOL), with the configured ages. The
+    configured statistics (none, as the composition root configures them, or other ones) are
+    never returned; an entry collected over the same graph carries the same book terms."""
     case, ledger = _held_case()
     repository = _repository(case, ledger=ledger)
+    base = case[5].book_terms
+    statistics = replace(base, stress_moves={}, clusters=())
+    if configured == "other":
+        everything = (("BTC", "ETH", "SOL", "XRP"),)
+        statistics = replace(base, stress_moves=dict.fromkeys(base.stress_moves, D(".9")))
+        statistics = replace(statistics, clusters=everything)
+    graph = _book_graph(case)
     clock = FixedClock((NOW_UTC_NS,))
-    stage = _stage_a(case)
-    collector = _collector(repository, case, clock=clock, stage_a=stage)
+    entry = FixedStageA(
+        derived=graph,
+        mappings=case[1].coin_mappings,
+        method=case[5].method,
+        now_utc_ns=case[1].now_utc_ns,
+    )
+    stage = _book_stage_a(case, derived=graph)
+    collector = _collector(
+        repository,
+        case,
+        clock=clock,
+        stage_a=entry,
+        terms=_terms(replace(case[5], book_terms=statistics)),
+        book_stage_a=stage,
+    )
     snapshot = repository.read(RiskBook.PAPER)
     assert snapshot is not None
     inputs, terms = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
-    assert terms is case[5].book_terms
+    assert terms == BookTerms(
+        max_account_age_ns=base.max_account_age_ns,
+        max_price_age_ns=base.max_price_age_ns,
+        stress_moves=dict.fromkeys(base.stress_moves, D(".25")),
+        clusters=(("BTC",), ("ETH", "SOL"), ("XRP",)),
+    )
+    assert len(terms.stress_moves) == 8  # BTC, ETH, SOL and XRP, each side
     assert sorted(row.key for row in inputs.markets) == [ETH, SOL, XRP]
+    # The coin mappings are Stage A's own, as on an entry (the fixture maps every instrument).
     assert inputs == case[1].model_copy(
         update={
             "instruments": tuple(row for row in case[1].instruments if row.key != BTC),
             "brackets": tuple(row for row in case[1].brackets if row.key != BTC),
             "fees": tuple(row for row in case[1].fees if row.key != BTC),
             "markets": tuple(row for row in case[1].markets if row.key != BTC),
-            "coin_mappings": (),
         }
     )
-    assert (clock.reads, stage.log, spies.calls) == (1, [], [])
+    assert inputs.coin_mappings == case[1].coin_mappings != ()
+    assert (clock.reads, entry.log, stage.books, spies.calls) == (0, [], [RiskBook.PAPER], [])
+    packet = _collect(repository, collector, case[0])
+    assert packet.policy is not None
+    assert packet.policy.book_terms == terms
 
 
-def test_collect_book_pins_after_its_reads_and_refuses_a_moved_book() -> None:
-    """The moment of collect_book is one owned-clock read after the awaited depth read of each
-    book instrument with a quote (ETH, SOL, XRP); a stamp the book has moved past is refused."""
+def test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book() -> None:
+    """The statistics are read after the awaited depth read of each book instrument with a
+    quote (ETH, SOL, XRP), and their own owned-clock reading pins the moment, as on an entry:
+    the decision clock is not read. A stamp the book has moved past is refused before any
+    read."""
     case, ledger = _held_case()
     repository = _repository(case, ledger=ledger)
     log: list[str] = []
     later = NOW_UTC_NS + 1_000_000_000
+    clock = FixedClock((NOW_UTC_NS,))
+    stage = _book_stage_a(case, log=log, clock=LoggedClock(log, (later,)))
     collector = _collector(
-        repository, case, venues={BINANCE: _logged(case, log)}, clock=LoggedClock(log, (later,))
+        repository, case, venues={BINANCE: _logged(case, log)}, clock=clock, book_stage_a=stage
     )
     snapshot = repository.read(RiskBook.PAPER)
     assert snapshot is not None
     inputs, _terms_of_book = asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
-    assert log == ["depth", "depth", "depth", "pin"]
-    assert inputs.now_utc_ns == later
+    read = ["depth", "depth", "depth", "book-stage-a", "pin"]
+    assert log == read
+    assert (inputs.now_utc_ns, clock.reads) == (later, 0)
     stamp = snapshot.stamp
     moved = AdmissionStamp(RiskBook.PAPER, stamp.revision + 1, stamp.audit_head)
     with pytest.raises(CollectorUnavailable, match="moved"):
         asyncio.run(collector.collect_book(RiskBook.PAPER, moved))
-    assert log == ["depth", "depth", "depth", "pin"]
+    assert log == read
+
+
+def _expiring(case: FamilyCase, repository: MemoryRiskRepository, log: list[str]) -> VenueSources:
+    """``_logged`` ports whose first awaited depth read lets the held ETH reservation reach its
+    TTL: the repository's own expiry tombstones it and moves the book by one revision."""
+    sources = _logged(case, log)
+    depth = sources.depth
+    expiries: list[object] = []
+
+    class ExpiringDepth:
+        async def depth(self, key: InstrumentKey) -> Any:
+            if not expiries:
+                expiries.append(repository.expire_due(RiskBook.PAPER, NOW_UTC_NS + 1_000_000_000))
+                assert expiries[0] is not None
+            return await depth.depth(key)
+
+    return replace(sources, depth=ExpiringDepth())
+
+
+def test_collect_book_refuses_a_book_that_moves_during_its_reads() -> None:
+    """The ledger and the accounts are read at the stamp before the awaited reads; when the
+    book moves during them (the ETH reservation expires) the collection is refused after every
+    read, never answered with the older ledger joined to the later facts and statistics.
+    Collected again at the new stamp, the book no longer holds the reservation."""
+    case, ledger = _held_case()
+    repository = _repository(case, ledger=ledger)
+    log: list[str] = []
+    stage = _book_stage_a(case, log=log)
+    venues = {BINANCE: _expiring(case, repository, log)}
+    collector = _collector(repository, case, venues=venues, book_stage_a=stage)
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    with pytest.raises(CollectorUnavailable, match="moved during the collection"):
+        asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+    assert log == ["depth", "depth", "depth", "book-stage-a"]
+    moved = repository.read(RiskBook.PAPER)
+    assert moved is not None
+    assert moved.stamp.revision == snapshot.stamp.revision + 1
+    inputs, _terms_of_book = asyncio.run(collector.collect_book(RiskBook.PAPER, moved.stamp))
+    assert inputs.reservations == ()
+    assert sorted(row.key for row in inputs.markets) == [SOL, XRP]
+
+
+class _LookalikeStageA:
+    """Every attribute of a retained Stage A, but not the exact record."""
+
+    def __init__(self, retained: NativeStageA) -> None:
+        for item in fields(retained):
+            setattr(self, item.name, getattr(retained, item.name))
+
+
+_BOOK_STATISTICS_FAULTS = {
+    "no-source": "no statistics source",
+    "unavailable": "statistics of the book are unavailable",
+    "other-method": "statistics are of another method",
+    "other-graph-method": "statistics graph is of another method",
+    "lookalike": "another type",
+}
+
+
+@pytest.mark.parametrize("fault", sorted(_BOOK_STATISTICS_FAULTS))
+def test_collect_book_refuses_a_book_without_its_own_statistics(fault: str) -> None:
+    """No producer of the book's statistics (none is wired yet), an unavailable one, a record
+    of another method, a graph built under another method while its record names the
+    configured one (its clusters would be cut at another cluster_rho; L0 refuses that graph on
+    an entry) or a record that only looks like Stage A: the collection is refused, never
+    answered with the configured terms. Without a producer nothing is read at all."""
+    case, ledger = _held_case()
+    repository = _repository(case, ledger=ledger)
+    log: list[str] = []
+    stage = _book_stage_a(case, unavailable=fault == "unavailable")
+    producer: Callable[[RiskBook], NativeStageA] | None = stage
+    other = case[5].method.model_copy(update={"cluster_rho": D("0.95")})
+    assert other != case[5].method == case[4].cvar_model.method
+    if fault == "no-source":
+        producer = None
+    elif fault == "other-method":
+        producer = _book_stage_a(case, method=other)
+    elif fault == "other-graph-method":
+        graph = replace(case[4], cvar_model=replace(case[4].cvar_model, method=other))
+        producer = _book_stage_a(case, derived=graph)
+    elif fault == "lookalike":
+
+        def lookalike(book: RiskBook) -> NativeStageA:
+            return cast("NativeStageA", _LookalikeStageA(stage(book)))
+
+        producer = lookalike
+    collector = _collector(
+        repository, case, venues={BINANCE: _logged(case, log)}, book_stage_a=producer
+    )
+    snapshot = repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    with pytest.raises(CollectorUnavailable, match=_BOOK_STATISTICS_FAULTS[fault]):
+        asyncio.run(collector.collect_book(RiskBook.PAPER, snapshot.stamp))
+    assert log == ([] if fault == "no-source" else ["depth", "depth", "depth"])
+
+
+def test_the_book_statistics_producer_is_callable_or_absent() -> None:
+    case = entry_case()
+    repository = _repository(case)
+    with pytest.raises(TypeError, match="read ports"):
+        _collector(repository, case, book_stage_a=cast("Any", "stage-a"))
 
 
 # --- the owned projections --------------------------------------------------------------------

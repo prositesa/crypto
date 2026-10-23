@@ -120,5 +120,35 @@
     "tests/safebox/mail/test_sanitize.py": "376e23aea9d1dcc7b3f2a6ba6bfde3034031125231c940ef76324e8c1a3c49ce",
     "tests/safebox/mail/test_templates.py": "86009de5af3ce9c82f047db768d020612703b1bff4b128feb5fc8f1674fc4039"
   },
-  "unchanged": true
+  "unchanged": true,
+  "recount": {
+    "B": {
+      "passed_lines": 898,
+      "unique_passed": 898,
+      "passed_by_file": {
+        "tests/safebox/approve/test_fingerprints.py": 65,
+        "tests/safebox/frozen/test_boundary.py": 14,
+        "tests/safebox/mail/test_core_budget.py": 55,
+        "tests/safebox/mail/test_sanitize.py": 288,
+        "tests/safebox/mail/test_templates.py": 196,
+        "tests/safebox/test_wire_codec.py": 240,
+        "tests/safebox/test_wire_parity.py": 40
+      }
+    },
+    "A": {
+      "passed_lines": 898,
+      "unique_passed": 898,
+      "passed_by_file": {
+        "tests/safebox/approve/test_fingerprints.py": 65,
+        "tests/safebox/frozen/test_boundary.py": 14,
+        "tests/safebox/mail/test_core_budget.py": 55,
+        "tests/safebox/mail/test_sanitize.py": 288,
+        "tests/safebox/mail/test_templates.py": 196,
+        "tests/safebox/test_wire_codec.py": 240,
+        "tests/safebox/test_wire_parity.py": 40
+      }
+    },
+    "same_passed_ids_both_legs": true,
+    "why": "the first count used ^PASSED (\\S+); ids with spaces collapsed"
+  }
 }

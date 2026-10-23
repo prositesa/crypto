@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 PYTHON = "C:/Python314/python.exe"
-PASSED = re.compile(r"^PASSED (\S+)", re.MULTILINE)
+PASSED = re.compile(r"^PASSED (.+?)\s*$", re.MULTILINE)  # node ids may hold spaces
 
 
 def pins(packet: Path, tree: Path) -> dict[str, str]:

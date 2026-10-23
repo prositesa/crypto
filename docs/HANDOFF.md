@@ -133,6 +133,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~15:35 local, Claude 85437152: Docker slots were the bottleneck (about twenty parallel
+  tracks on SLOT_COUNT 3; MV14 finished one step in 2.5 h). scripts/linux_gate.py SLOT_COUNT 3 -> 6
+  on the PR #4 branch (a0d682ef; the laptop's Docker has 20 CPUs and 16.6 GB; verdict-neutral; Linux
+  leg B of test_linux_gate.py GREEN; its two Windows-only failures, file modes and the resource
+  module, are pre-existing) and in both mutation copies. R11 mutation second pass so far: a 40
+  killed / 6 survived / 2 infra, b 17 / 6 / 3 (survivors are C8 recheck mutants C8-D10,
+  C8-REDUCTION-UNDER, C8-INSTRUMENT, C8-ALWAYS, C8-NOT-EXECUTABLE, C8-NO-LOCK and more; the INFRA
+  rows name test ids renamed by later fix rounds, "not found"). NEXT when both runs end: one
+  survivor round (re-anchor stale test ids; add killing tests or prove equivalence), then gate P4-R11.
+
 - 2026-10-23 ~15:20 local, Claude 85437152: lane D review corrections DONE (wf_d8ef3078-475): 19 real
   corrections, 3 rejected with reasons, appended as "VERIFICATION 2026-10-23 (lane D) — review
   corrections" to the plans (byte-checked) and fixed in .cache/verify-20261023/ (originals in

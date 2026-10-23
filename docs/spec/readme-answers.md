@@ -711,3 +711,15 @@ at the same time). Codex learns this from AGENTS.md, this row and the shared mem
   guidelines exclude unattended automation on a personal subscription (account risk accepted by
   him). Its terms gate no longer blocks it; it is built completely in its brain phase (B14) and
   then enabled by his switch like every provider.
+
+
+## 2026-10-23 — Kimi Code joins the balance as a third assistant
+
+المستخدم: «حدث الذاكرة وعلمهم انك بتنطلق معهم وانطلق»، بعد أن سأل هل يقدر Kimi أن يكون «وحشاً»
+مثل Claude وCodex ويعمل معهما «بالتوازن والتوازي والتناسق» على نفس الذاكرة ونفس GitHub وتوزيع
+المهام بينهم. So the AGENTS.md section 3 balance now has THREE assistants: Claude, Codex and
+Kimi Code. Kimi Code uses the SAME shared memory files, the SAME GitHub repository, the SAME
+HANDOFF work board and claims (assistant + session + machine; the 6-hour idle rule), the SAME
+PR rule and the SAME cross-memory reading rule; no separate memory, checkout, branch policy or
+lane is created for it. Its first claimed lane is on the HANDOFF board: FV wave-0 close-out
+(LA-FV2's HANDOFF and ROADMAP rows) then the S0 no-gate scratch tasks (P5-P1, P5-P2).

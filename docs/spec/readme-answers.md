@@ -821,3 +821,16 @@ change either.
   of the limit set in force (the file's when one is given), as paper_guard repeats configured_limits,
   so offline only the ten fixed ceilings bound a file. D-R12-2 applied: `python -m trader.admin.ctl
   risk ...` goes straight to trader.admin.ctl.risk.main and loads no Vault, store, signing or adapter.
+
+## 2026-10-24 — Continue parallel task branches without repeating finished work
+
+User: «تاكد انك مخلص كل شئ بدون ماتعيد الشغل تاكد ميه بالمهي», then «كمل الى ان ينتهي رصيد صلاحيتك انجز شوي»,
+then clarified «مو نفس الفرع كل الفروع اشتغل بالتوازي مثل ماكان كلاودي يشتغل».
+Continue useful implementation and verification throughout the available session, on multiple
+claimed independent branches in parallel. Preserve the unfinished current PR first; reuse valid
+completed work and saved verification, rerunning only changed, failed or concretely unresolved
+scope. This supersedes the earlier single-branch/single-checkout continuation restriction for
+these parallel task branches. The original CRYPTO checkout still owns coordination, sync/cache
+and the SAME shared Claude memory; temporary isolated task worktrees do not become new projects
+or memories. Keep disjoint file ownership, exact recovery/handoffs and review PRs; the user
+still merges into main. Never present focused passes or missing evidence as 100% completion.

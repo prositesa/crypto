@@ -138,6 +138,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
+  TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;
+  do not move or discard them. Additional claimed review branches from0d3f753f:
+  codex/kr1-risk-recovery (saved KR1 partial review/integration) and codex/mv8-public-read
+  (OKX public adapter, independent new package files). Temporary worktrees under the original
+  .cache/continuation-20261024/branches/ are isolated review copies, not new active memories.
+  Gate slots stay coordinated by root; each task remains INCOMPLETE until its own acceptance.
+  KR1 must reconcile newer public-bracket changes, not overwrite old domain files wholesale;
+  MV8 must reuse saved fixtures/plans and preserve native transport identities. No main merge.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: original final R11 gate TERMINATED RED, NOT accepted.
   Exact evidence: stopped worktree gate-root-P4-R11-r2/.cache/linux-gate/P4-R11/run-0001.
   LegA31413 PASS/6failed; legB31412 PASS/7failed; both3collect/115skip. Known5 failures remain

@@ -130,9 +130,9 @@ How to read it:
 | 10 | P4-R7 | P4 | Book metrics and cap headroom | M | R6 | main tree |  |
 | 11 | OPE-6 | P10 | Lane E: L0 part of OP6 (trigger vocabulary, armings, evaluator; no ParamSpec binding) | M | none (new files); B2 vocabulary handed over | worktree (new files only) |  |
 | 11+1 | SI0 | SI | SAFE BOX guardrails, skeleton and wire types (gate a) | S | none; slot NOW, before P4-R8 (#12) and P5-E0 (#67) | main tree | done: commit f5e474cf (2026-10-18); gate SI0 run-0001 GREEN at 1651e230, 21,076 passed per leg; 10 of 10 mutations killed (.cache/p4-impl/SI0/mutation-results.json) |
-| 11+2 | SI1 | SI | Guard kernel GR-1, pure, with an independent oracle (gates a, b; SI AMENDMENT FV seams) | M | SI0 (done); must land before SI6 | worktree (new files only) |  |
-| 11+3 | SI2 | SI | Allow-list and canonical request builders for four venues (gate a; SI AMENDMENT FV seams) | M | SI0 (done) | worktree-eligible |  |
-| 11+4 | SI11 | SI | SI L0 vocabulary (gate a) | M | SI0 (done) | worktree-eligible |  |
+| 11+2 | SI1 | SI | Guard kernel GR-1, pure, with an independent oracle (gates a, b; SI AMENDMENT FV seams) | M | SI0 (done); must land before SI6 | worktree-eligible (new files only), merged by the lead before SI5 |  |
+| 11+3 | SI2 | SI | Allow-list and canonical request builders for four venues (gate a; SI AMENDMENT FV seams) | M | SI0 (done) | worktree-eligible, merged by the lead before SI5 |  |
+| 11+4 | SI11 | SI | SI L0 vocabulary (gate a) | M | SI0 (done) | worktree-eligible, merged by the lead before SI12 |  |
 | 12 | P4-R8 | P4 | Risk state and kill switch (+AMENDMENT 4 automatic resume, 30% total-loss stop) | M | R7 | main tree |  |
 | 13 | OPE-7 | P10 | Lane E: L0 part of OP7 (scan features, BTC state, surges, regime v1, ranking) | M | none (new files) | worktree (new files only) |  |
 | 14 | P4-R9 | P4 | decide(): sizing chain, caps, leverage, verifier (+liquidity caps, authority gate) | L | R8; P12 hand-offs H-1/H-5 received | main tree |  |
@@ -188,7 +188,7 @@ How to read it:
 | 46 | BR-B6 | BR | Runner in the brain container + Claude/Gemini provider modules | L | LX-V | main tree |  |
 | 47 | BR-B7 | BR | Core side 1: link server, provider book, budgets, journal, admin verbs | L | B6, L8 | main tree |  |
 | 48 | BR-B8 | BR | Core side 2: cycle, pack, prompts (charter), routing, scores, BrainProject | L | B7 | main tree |  |
-| 48+1 | BR-AUTH | BR (si 6.C) | Brain AMENDMENT 6 (CA-19): DecisionV1 gains the required authority sub-object typed by the guard_wire mirror of AuthorityStatementV1; the B2 validator refuses a FINAL answer without it or disagreeing with the plan fields; never touches CRYPTO-brain | S | after MERGE-A #26 and SI0, with BR-B8 #48, in the same change as the AMENDMENT 5 exclude_venues and TWO_LEG appends; before KR25 | main tree |  |
+| 48+1 | BR-AUTH | BR (si 6.C) | Brain AMENDMENT 6 (CA-19): DecisionV1 gains the required authority sub-object typed by the guard_wire mirror of AuthorityStatementV1; the B2 validator refuses a FINAL answer without it or disagreeing with the plan fields; never touches CRYPTO-brain; it rides BR-B8's change and gate run, so it adds no gate slot | S | after MERGE-A #26 and SI0, with BR-B8 #48, in the same change as the AMENDMENT 5 exclude_venues and TWO_LEG appends; before KR25 | main tree |  |
 | 49 | LE-3 | LE | Brain weights and calibration under governance (freeze, change log) | M | B3, B4, B7, B8, LE1, LE2 | main tree |  |
 | 50 | BR-B9 | BR | Discussion rounds (the brains talk to each other) | M | B8 | main tree |  |
 | 51 | BR-B10 | BR | Image 0.2.1 ROLE=brain, container checks C8-C14, CLI bundles | L | B9; P0 probe result; Q6 download approvals | main tree |  |
@@ -229,7 +229,6 @@ How to read it:
 | 75 | P5-E7 | P5 | Transport write path | M | E6, U1 | main tree |  |
 | 75+1 | SI6 | SI | Guard view, permissions, backstops B1-B4 and canary (gates a, b; SI AMENDMENT FV seams; H-FV1 Special funding in G6F) | L | SI5, the MV11 and MV16 fakes; before P5-E8 (#76) | main tree |  |
 | 75+2 | SI6A | SI | attestd and the attested authority (gates a, b, c; SAFE_BOX plus an IMAGE part) | M | SI6, BR-B10 (#51); before SI9; brain hand-off BR-AUTH (48+1) | main tree |  |
-| 75+3 | SI7 | SI | Ceilings, consent, approvals and the notary; P17 FN12's sender is built here (gate a; SI AMENDMENT FV: the product_switch record) | M | SI6; FV1 before the product_switch record (SI AMENDMENT FV) | main tree | a pure mail budget policy (mail/core_budget.py) in .cache only, not adopted (HANDOFF board row "Linux SAFE BOX foundation") |
 | 76 | P5-E8 | P5 | Binance trade face, recon reads, endpoint table, live-lock licence | L | E7 | main tree |  |
 | 77 | P5-E9 | P5 | Private user-data streams | M | E8 | main tree |  |
 | 78 | P5-E10 | P5 | VenueCore and SimExchange | L | E9 | main tree |  |
@@ -242,6 +241,7 @@ How to read it:
 | 85 | P5-E15 | P5 | PaperVenue v1 | L | E14 | main tree |  |
 | 86 | BT-10 | P12 | FM2 in VenueCore, LabVenue | L | E10, E15 | main tree |  |
 | 87 | BT-11 | P12 | Replay loop, ReplayMarketFacts, look-ahead guards | L | BT3, BT6, BT10 | main tree |  |
+| 87+1 | SI7 | SI | Ceilings, consent, approvals and the notary; P17 FN12's sender is built here (gate a; SI AMENDMENT FV: the product_switch record) | M | SI6; FV1 before the product_switch record (SI AMENDMENT FV); placed around P5-E16 (#88) as P5 AMENDMENT 5 orders | main tree | a pure mail budget policy (mail/core_budget.py) in .cache only, not adopted (HANDOFF board row "Linux SAFE BOX foundation") |
 | 88 | P5-E16 | P5 | Sys control: authority, LiveGate, GO LIVE package (one press), STOP LIVE | L | E15 | main tree |  |
 | 88+1 | SI8 | SI | The safe-box page, sbweb on tcp/844 (gates a, c; SI AMENDMENT FV: the read-only product matrix) | M | SI7, P5-E16 (#88, the GO LIVE package), the LX-L12 light style (#43) | main tree |  |
 | 89 | P5-E17 | P5 | AdminApi on core.sock, service composition, portal wiring, manual intake | L | E16 | main tree |  |
@@ -366,7 +366,7 @@ How to read it:
 | 163+14 | SI25 | SI | Repository of record and laptop sync (gate a) | S | SI22 | main tree |  |
 | 163+15 | SI26 | SI | Nightly (gate a) | S | SI14, SI15 | main tree |  |
 | 163+16 | SI27 | SI | The pipeline's own learning loop (gate a) | S | SI23 | main tree |  |
-| 163+17 | SI28 | SI | Dress rehearsal and router drills, SI28-F and SI28-R (gates a, b, c, r) | M | SI0-SI27; together with or right after P17 FN35; before the hardening round and GO LIVE | main tree + router (gate r) |  |
+| 163+17 | SI28 | SI | Dress rehearsal and router drills, SI28-F and SI28-R (gates a, b, c, r) | M | SI0-SI27; together with or right after P17 FN35; before the hardening round and GO LIVE | main tree |  |
 | 163+18 | SI-V | SI | SAFE BOX and SI verifier: the gate twice, every listed mutation twice, the container checks, the router results, the exit report | V | SI28 | main tree |  |
 | 163+19 | HSI1 | SI | Hardening: key isolation (gates a, c) | M | SI28; with or after the P17 section-7 round | main tree |  |
 | 163+20 | HSI2 | SI | Hardening: gate and guard bypass (gates a, b) | M | SI28; with or after the P17 section-7 round | main tree |  |

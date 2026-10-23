@@ -1,5 +1,6 @@
 {
  "scope": "Windows-only finite causal observation of the candidate tests; not Linux authority",
+ "pytest_x": true,
  "baseline_green": true,
  "mutants": 14,
  "killed": 14,
@@ -9,16 +10,16 @@
    "id": "CM00",
    "breaks": "unmutated candidate",
    "exit": 0,
-   "summary": "162 passed in 4.69s",
-   "first_failed": [],
+   "summary": "162 passed in 5.03s",
+   "failed": [],
    "verdict": "BASELINE"
   },
   {
    "id": "CM01",
    "breaks": "an EXCHANGE refusal reads as not sent",
    "exit": 1,
-   "summary": "1 failed, 89 passed in 2.56s",
-   "first_failed": [
+   "summary": "1 failed, 89 passed in 2.70s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_the_attempt_vocabulary_is_closed_and_pinned"
    ],
    "verdict": "KILLED"
@@ -27,8 +28,8 @@
    "id": "CM02",
    "breaks": "a BEGIN left open reads as not sent",
    "exit": 1,
-   "summary": "1 failed, 133 passed in 2.23s",
-   "first_failed": [
+   "summary": "1 failed, 133 passed in 2.85s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[crash-after-begin]"
    ],
    "verdict": "KILLED"
@@ -37,8 +38,8 @@
    "id": "CM03",
    "breaks": "an open BEGIN counts among the not-sent states",
    "exit": 1,
-   "summary": "1 failed, 144 passed in 2.36s",
-   "first_failed": [
+   "summary": "1 failed, 144 passed in 3.17s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_a_begin_left_open_is_maybe_sent_and_never_not_sent"
    ],
    "verdict": "KILLED"
@@ -47,8 +48,8 @@
    "id": "CM04",
    "breaks": "the closing AI_CALL's prompt hash is not compared",
    "exit": 1,
-   "summary": "1 failed, 132 passed in 2.27s",
-   "first_failed": [
+   "summary": "1 failed, 132 passed in 3.01s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_a_real_ai_call_closes_its_begin"
    ],
    "verdict": "KILLED"
@@ -57,8 +58,8 @@
    "id": "CM05",
    "breaks": "a late or second result reopens a closed attempt",
    "exit": 1,
-   "summary": "1 failed, 151 passed in 2.88s",
-   "first_failed": [
+   "summary": "1 failed, 151 passed in 3.53s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[second-result]"
    ],
    "verdict": "KILLED"
@@ -67,8 +68,8 @@
    "id": "CM06",
    "breaks": "the frame hash leaves out the 4-byte header",
    "exit": 1,
-   "summary": "1 failed, 82 passed in 1.97s",
-   "first_failed": [
+   "summary": "1 failed, 82 passed in 3.35s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
    ],
    "verdict": "KILLED"
@@ -77,8 +78,8 @@
    "id": "CM07",
    "breaks": "the full-pack hash is the market hash",
    "exit": 1,
-   "summary": "1 failed, 82 passed in 1.93s",
-   "first_failed": [
+   "summary": "1 failed, 82 passed in 3.49s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
    ],
    "verdict": "KILLED"
@@ -87,8 +88,8 @@
    "id": "CM08",
    "breaks": "the text pair is normalised before hashing",
    "exit": 1,
-   "summary": "1 failed, 82 passed in 2.05s",
-   "first_failed": [
+   "summary": "1 failed, 82 passed in 3.97s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
    ],
    "verdict": "KILLED"
@@ -97,8 +98,8 @@
    "id": "CM09",
    "breaks": "a refusal may name a reason of another stage",
    "exit": 1,
-   "summary": "1 failed, 91 passed in 2.48s",
-   "first_failed": [
+   "summary": "1 failed, 91 passed in 3.50s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_a_refusal_names_a_reason_of_its_stage_and_the_handoff_it_implies[DUPLICATE_REQUEST-PRE_HANDOFF]"
    ],
    "verdict": "KILLED"
@@ -107,8 +108,8 @@
    "id": "CM10",
    "breaks": "the first vocabulary includes CALL_ATTEMPT",
    "exit": 1,
-   "summary": "1 failed, 82 passed in 2.91s",
-   "first_failed": [
+   "summary": "1 failed, 82 passed in 3.13s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip"
    ],
    "verdict": "KILLED"
@@ -117,8 +118,8 @@
    "id": "CM11",
    "breaks": "a BEGIN may carry a response hash",
    "exit": 1,
-   "summary": "1 failed, 130 passed in 3.25s",
-   "first_failed": [
+   "summary": "1 failed, 130 passed in 3.44s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields"
    ],
    "verdict": "KILLED"
@@ -127,8 +128,8 @@
    "id": "CM12",
    "breaks": "a refusal is not checked against its BEGIN's binding",
    "exit": 1,
-   "summary": "1 failed, 156 passed in 3.11s",
-   "first_failed": [
+   "summary": "1 failed, 156 passed in 3.54s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[other-binding]"
    ],
    "verdict": "KILLED"
@@ -137,8 +138,8 @@
    "id": "CM13",
    "breaks": "any ADMISSION refusal may follow a used request id",
    "exit": 1,
-   "summary": "1 failed, 148 passed in 3.40s",
-   "first_failed": [
+   "summary": "1 failed, 148 passed in 3.23s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[admission-after-begin]"
    ],
    "verdict": "KILLED"
@@ -147,8 +148,8 @@
    "id": "CM14",
    "breaks": "the binding takes a frame that is not the request's",
    "exit": 1,
-   "summary": "1 failed, 86 passed in 3.30s",
-   "first_failed": [
+   "summary": "1 failed, 86 passed in 2.94s",
+   "failed": [
     "tests/unit/brain/test_records.py::test_a_binding_is_computed_from_the_request_its_frame_and_its_pack"
    ],
    "verdict": "KILLED"

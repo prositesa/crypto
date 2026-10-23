@@ -51,7 +51,7 @@ from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle
-from trader.admin.ctl.market_real_wiring import production_read_settings
+from trader.admin.ctl.public_settings import production_read_settings
 from trader.config.bootstrap import (
     BootstrapConfig,
     DashboardSection,
@@ -217,6 +217,7 @@ from trader_domain.venues import VenueId
 from trader_domain.virtual_account import (
     VirtualAccountConfig,
     VirtualSeedOrigin,
+    VirtualStaticPosition,
     copy_virtual_account_config,
 )
 
@@ -336,7 +337,10 @@ def _copy_row(original: ConfigRow) -> ConfigRow:
 
 
 def _seed_config(
-    settings: Settings, rows: tuple[ConfigRow, ...], book: RiskBook
+    settings: Settings,
+    rows: tuple[ConfigRow, ...],
+    book: RiskBook,
+    static_positions: tuple[VirtualStaticPosition, ...] = (),
 ) -> VirtualAccountConfig:
     """Retain the actual loader's selected nonsecret scalar/version association."""
     name = PAPER_STARTING_EQUITY_USD.name
@@ -371,7 +375,9 @@ def _seed_config(
             actor_kind=row.actor.kind.value,
         )
     return copy_virtual_account_config(
-        VirtualAccountConfig(book=book, starting_equity_usd=capital, origin=origin)
+        VirtualAccountConfig(
+            book=book, starting_equity_usd=capital, origin=origin, static_positions=static_positions
+        )
     )
 
 
@@ -2050,7 +2056,11 @@ class _NativePaperConfiguration:
     """One original load and its own native bundle/probe/genesis invocation."""
 
     def __init__(
-        self, bootstrap: BootstrapConfig, rows: tuple[ConfigRow, ...], book: RiskBook
+        self,
+        bootstrap: BootstrapConfig,
+        rows: tuple[ConfigRow, ...],
+        book: RiskBook,
+        static_positions: tuple[VirtualStaticPosition, ...] = (),
     ) -> None:
         if type(self) is not _NativePaperConfiguration or hasattr(self, "invocation"):
             raise RuntimeError("native configured model invocation cannot be reinitialized")
@@ -2059,6 +2069,8 @@ class _NativePaperConfiguration:
             raise ValueError("native configured model supports PAPER and SIMULATION only")
         if type(rows) is not tuple:
             raise TypeError("original configuration rows must be a native tuple")
+        if type(static_positions) is not tuple:
+            raise TypeError("static positions must be a native tuple")
         # This invocation exists BEFORE the actual copies and loader call. No
         # constructor or completion operation accepts Settings as authority.
         self.invocation = object()
@@ -2077,6 +2089,7 @@ class _NativePaperConfiguration:
         self.settings = loaded
         self.rows = copied_rows
         self.book = book
+        self.static_positions = static_positions
         self.selection = _fee_selection(self.settings, copied_rows, book)
         self.risk_selection = project_risk(self.settings, copied_rows, book)
         self.bundle: BinanceClockBundle | None = None
@@ -2097,7 +2110,8 @@ class _NativePaperConfiguration:
         if not self.alive or self.stage != "LOADED" or self.bundle is not None:
             raise PaperConfigurationUnavailable("native configuration bundle stage is one-shot")
         self.stage = "BUILDING"
-        config = _seed_config(self.settings, self.rows, self.book)
+        config = _seed_config(self.settings, self.rows, self.book, self.static_positions)
+        self.static_positions = config.static_positions
         bundle = BinanceClockBundle(
             settings=production_read_settings(self.settings),
             transport=transport,
@@ -2154,6 +2168,7 @@ class _NativePaperConfiguration:
             "settings",
             "rows",
             "book",
+            "static_positions",
             "selection",
             "risk_selection",
             "graph",
@@ -2637,9 +2652,12 @@ async def build_virtual_account_runtime(
     clock: Clock,
     budgets: Mapping[HostKind, WeightBudget],
     book: RiskBook,
+    static_positions: tuple[VirtualStaticPosition, ...] = (),
 ) -> VirtualAccountRuntime:
     """Load full native settings, seed one book and retain configured-model custody.
 
+    Static positions are native construction data validated by VirtualAccountConfig before
+    bundle construction and genesis; the empty default keeps the original flat account.
     This retains one initial local guard profile, with no fee-tier,
     full RiskConfiguration or ENTRY claim.
     The borrowed transport/clock/budgets remain caller-owned on every failure.
@@ -2648,6 +2666,8 @@ async def build_virtual_account_runtime(
         raise ValueError("native flat genesis supports PAPER and SIMULATION only")
     if type(rows) is not tuple:
         raise TypeError("original configuration rows must be a native tuple")
+    if type(static_positions) is not tuple:
+        raise TypeError("static positions must be a native tuple")
     register_native = _REGISTER_PAPER_NATIVE
     activate_native = _ACTIVATE_PAPER_NATIVE
     validate_native = _NATIVE_COMPOSITION.validate
@@ -2655,7 +2675,7 @@ async def build_virtual_account_runtime(
     register_guard, activate_guard = _REGISTER_GUARD_NATIVE, _ACTIVATE_GUARD_NATIVE
     capture_guard, bind_guard = _CAPTURE_GUARD_NATIVE, _BIND_GUARD_NATIVE
     validate_guard = _NATIVE_GUARD_COMPOSITION.validate
-    source = _NativePaperConfiguration(bootstrap, rows, book)
+    source = _NativePaperConfiguration(bootstrap, rows, book, static_positions)
     finish_native = bind_finalizer(source)
     try:
         await source._materialize(transport, clock, budgets)  # noqa: SLF001 - fixed native custody operation

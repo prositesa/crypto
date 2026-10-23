@@ -138,6 +138,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji / agent handoff_audit: CLAIM MV8 on
+  codex/mv8-public-read, isolated review worktree inside the canonical project's cache.
+  Implement the existing MV8 public OKX read plan using saved vendor captures/fixtures;
+  inspect for prior partials before writing. Scope: src/trader/adapters/okx/* NEW public
+  modules, tests/unit/adapters/okx/* and tests/fixtures/okx/*; exact OKX settings URL grant
+  rows in tests/architecture/rules/scope.py and their owner/negative pins. Report additional
+  shared paths before editing. Preserve native transport identities, all financial decimals,
+  explicit unknown/refusal states, budget/source provenance and no signed/write endpoint.
+  Finish current canonical public-composition tests and hand off those stable files BEFORE
+  entering this worktree. No other active writer owns these files in THIS worktree. Evidence
+  goes in the canonical cache. No main merge, credentials or live exchange probe.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;
   do not move or discard them. Additional claimed review branches from0d3f753f:

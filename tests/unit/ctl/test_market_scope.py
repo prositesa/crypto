@@ -198,11 +198,11 @@ def test_a_market_module_never_names_the_vault_a_key_or_the_exchange_commands(na
         assert forbidden not in modules
 
 
-def test_the_composition_root_takes_only_hosts_and_helpers_from_the_exchange_wiring() -> None:
+def test_the_composition_root_takes_only_hosts_and_helpers_from_public_settings() -> None:
     names = {
         alias.name
         for node in ast.walk(ast.parse(source_of("market_real_wiring")))
-        if isinstance(node, ast.ImportFrom) and node.module == "trader.admin.ctl.real_wiring"
+        if isinstance(node, ast.ImportFrom) and node.module == "trader.admin.ctl.public_settings"
         for alias in node.names
     }
     assert names == {
@@ -210,6 +210,7 @@ def test_the_composition_root_takes_only_hosts_and_helpers_from_the_exchange_wir
         "PRODUCTION_FUTURES_ORIGIN",
         "ConfigValues",
         "RegistryDefaults",
+        "production_read_settings",
         "read_settings",
     }
     assert "trader.admin.vault" not in " ".join(imported("market_real_wiring"))

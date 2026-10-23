@@ -138,6 +138,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji ROOT CLAIM: risk_wiring.py only for R12 native
+  risk-listing readiness repair. Two read-only reviewers confirm returned parsed filters can
+  survive a STALE consumed publication while OwnedInstruments correctly answers None. Keep
+  original root fence; add at most3fresh reads/segment only when required parsed rows exist
+  but native owned rows do not, within the original bootstrap deadline/shared request pool.
+  Missing row or persistent conflict remains refusal; no donated/rebased/historical data.
+  kr4_review owns only risk_support.py/test_risk_command.py for transient/persistent/missing
+  causal controls and the3numeric expectations. Root's cold probe stays strict; proven helper
+  import chain (risk_support->rest_support->rig) is removed using SAME public fixture bytes.
+  Existing291Linux passes are reused; next tests are the5failed +3newcausal cases only.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: focused R12 Linux on28f6db052 completed RED:
   291 PASS/5 FAIL/0skip. Keep291valid passes; only the5failed nodes/affected dependencies are
   next: SIMULATION native scenario,3fixtures expecting strings instead of parsed Decimal,

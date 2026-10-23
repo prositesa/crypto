@@ -1,8 +1,16 @@
-"""Independent, fail-closed approval checks (P4 R9 and amendments 8/9).
+"""Independent, fail-closed approval checks (P4 R9 and amendments 8/9; multi-venue MV14b).
 
 This module reads raw account snapshots and the recorded statistics. It does not call the
 engine's sizing, exposure, cap, liquidation, CVaR or fence implementations. Fractions are used
 for all comparisons; the only shared executable utility is canonical serialization.
+
+With an AGGREGATE scope (``risk_evaluate.AggregateContext``) an approval must also hold in the
+AGGREGATE layer, checked here again from the raw facts: every connected venue read, the
+AGGREGATE slot restored and no stop that covers the venue, the C26 pause of the other venues,
+his switch, the one-bet rule, the manual lock and the FAST budget, then the P4 portfolio caps
+over every venue's rows on ``E_agg`` (the fresh venues' equity; a stale venue's positions and
+working entries at no less than ``|N| x s``, rule MV-0). The caps of one instrument or one
+margin pool stay the venue's alone.
 """
 
 from __future__ import annotations
@@ -58,7 +66,8 @@ from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venues import MarginModel, venue_of
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Collection, Mapping, Sequence
+    from enum import Enum
 
     from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy
     from trader_domain.risk_inputs import MarketFacts

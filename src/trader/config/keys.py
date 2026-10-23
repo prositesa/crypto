@@ -302,7 +302,8 @@ def _never_true(reason: str) -> ValueCheck:
 _API_RESERVED: Final = "API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)"
 # The providers added on 2026-10-15 (trader_domain.brain_catalog) cannot be enabled before the task
 # that builds their adapter, which removes its own check (brain plan B13, B14), or before the
-# user's opt-in (B15: Mistral stores a vendor-generated API key, DeepSeek is prepaid).
+# user's opt-in (B15: Mistral stores a vendor-generated API key). Kimi, approved by the user on
+# 2026-10-23 with its account risk accepted, waits only for its adapter (B14); then his switch.
 _ADAPTER_IN_B13: Final = "the adapter of this provider arrives in task B13 of the brain plan"
 _ADAPTER_IN_B14: Final = "the adapter of this provider arrives in task B14 of the brain plan"
 _USER_DECISION_B15: Final = "user decision pending (B15 of the brain plan): not enabled before it"
@@ -405,7 +406,6 @@ _PROVIDER_ENABLE_CHECKS: Final = MappingProxyType(
         ProviderId.COPILOT_CLI: _never_true(_ADAPTER_IN_B13),
         ProviderId.KIMI_CLI: _never_true(_ADAPTER_IN_B14),
         ProviderId.VIBE_CLI: _never_true(_USER_DECISION_B15),
-        ProviderId.DSH_CLI: _never_true(_USER_DECISION_B15),
     }
 )
 

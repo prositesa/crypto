@@ -636,3 +636,18 @@ two lead decisions found in batch 1 review:
   bounds, it never raises a working cap (also used by R13's `exchange status` leverage check).
 - D12 a ceiling above a working cap keeps the working cap and never makes a LIVE entry fail.
 D11 and D12 affect LIVE only (not reachable before GO LIVE). The user may change any of them.
+
+
+## 2026-10-23 — Every product on Binance, Bybit, OKX and Kraken
+
+المستخدم: «نعدل الخطة رسميًا ونضيف مراحل/مهام خاصة بـ OKX وكراكن وBybit وبايننس، كامل الخيارات فيهم،
+ضيفهم كل هالاربع منصات تكون مضافه بشكل كامل بكل الخيارات مو بس فيوتشر كل شي، لان البوت يمكن يقرر يلعب اوبشن وكذا».
+Decision: the plan is formally amended. All four exchanges are added COMPLETELY, with every trading
+product each offers (spot, margin, perpetual and dated futures, linear and inverse, options and
+any other trading product), not only futures, because the bot may choose options and others.
+This supersedes "no spot trading and no margin trading" (row "Scope"), "Still out of scope: SPOT
+trading" (RULES-PRECEDENCE, exchange-scope amendment) and the multi-venue law "no spot orders,
+ever". Unchanged: one Risk Engine and his SAFE BOX ceilings over everything, nothing trades without
+the brains, every phase gate, withdrawals stay HUMAN, no DeFi/MEV. The phases, tasks, order and
+safety defaults (for example how short options and margin borrowing are bounded) are written in
+.cache/fv-design/PLAN.md and listed here when it is accepted; he may change any default.

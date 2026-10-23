@@ -567,8 +567,9 @@ def test_a_row_can_neither_pass_nor_fail_a_phase_gate(value: str) -> None:
 
 
 def test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row() -> None:
-    """The API-key adapters stay reserved; the five providers of 2026-10-15 wait for their task
-    (B13, B14) or the user's opt-in (B15) of the brain plan."""
+    """The API-key adapters stay reserved; the providers of 2026-10-15 wait for their task (B13,
+    B14; Kimi is approved by the user since 2026-10-23 but its adapter is B14) or the user's
+    opt-in (B15) of the brain plan."""
     for name in (
         "gemini_api",
         "anthropic_api",
@@ -577,10 +578,17 @@ def test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row() ->
         "copilot_cli",
         "kimi_cli",
         "vibe_cli",
-        "dsh_cli",
     ):
         key = default_registry().resolve(f"provider.{name}.enabled")
         assert refused([row(key, "true")]).kinds == {IssueKind.INVALID_VALUE}, name
+
+
+@pytest.mark.parametrize("value", ["true", "false"])
+def test_a_row_of_the_removed_deepseek_switch_names_no_key(value: str) -> None:
+    """The user removed DeepSeek completely on 2026-10-23 (readme-answers): its switch is no
+    longer a key, so a stored row of it fails closed like any unknown name, in either direction."""
+    removed = raw_row("provider.dsh_cli.enabled", value, key_class=KeyClass.H, type_name="bool")
+    assert refused([removed]).kinds == {IssueKind.UNKNOWN_KEY}
 
 
 def test_a_human_row_enables_gemini() -> None:

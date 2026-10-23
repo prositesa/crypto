@@ -90,6 +90,7 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.recv_window_ms",  # BX-CFG-02, BX-TIME-01 (milliseconds)
     "time.offset_alarm_ms",  # BX-CFG-03 (milliseconds)
     "time.resync_interval_s",  # BX-CFG-03 (seconds)
+    "venue.kraken.ws_ping_s",  # Kraken plan KR4: WebSocket protocol ping interval (seconds)
     "data.max_age_ms.book_top",  # Phase 3 data quality thresholds (MARKET_INTELLIGENCE section 11)
     "data.max_age_ms.book_top_throttled",
     "data.max_age_ms.mark",

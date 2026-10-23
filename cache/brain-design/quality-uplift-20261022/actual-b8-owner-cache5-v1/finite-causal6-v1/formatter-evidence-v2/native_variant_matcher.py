@@ -727,6 +727,33 @@ def _official_contract(plan: dict[str, object], case_id: str) -> dict[str, objec
     return None
 
 
+def _plan_contract_agrees(
+    official: dict[str, object] | None, contract: OracleContract
+) -> bool | None:
+    """A runtime plan's own source contract, when it has one, must name exactly this oracle."""
+    if official is None:
+        return None
+    declared = (
+        official.get("path"),
+        official.get("sha256"),
+        official.get("line"),
+        official.get("statement"),
+    )
+    if declared != (contract.test_path, contract.test_sha256, contract.line, contract.statement):
+        _refuse()
+    return True
+
+
+def _check_control(
+    control_pins: dict[str, object], contract: OracleContract, module_sha256: str | None
+) -> None:
+    """The bundle's own source pins name the test file (and, for raises, the module) read here."""
+    if control_pins.get(contract.test_path) != contract.test_sha256:
+        _refuse()
+    if module_sha256 is not None and control_pins.get(_RAISES_MODULE_PATH) != module_sha256:
+        _refuse()
+
+
 def _official_facts(
     terminal: dict[str, object], files: _CaseFiles, case_id: str
 ) -> tuple[str, bool]:
@@ -768,6 +795,11 @@ def _contract(
     return contract, source
 
 
+def _raised_module(reader: _Reader, pins: dict[str, object], case_id: str) -> bytes:
+    module_rel = f"mutants/{case_id}/source/{_RAISES_MODULE_PATH}"
+    return reader.raw(module_rel, _text(pins.get(module_rel)))
+
+
 def _classify_case(
     reader: _Reader,
     pins: dict[str, object],
@@ -786,39 +818,29 @@ def _classify_case(
     if len(chosen) != 1:
         _refuse()
     files = _case_files(reader, epoch, chosen[0], nodeid)
+    module = _raised_module(reader, pins, case_id) if contract.family == RAISES else None
     control = f"{epoch.directory}/{case_id}/control/"
-    control_pins = reader.document(
-        control + "source-pins.json", reader.reads[control + "source-pins.json"]
-    )
-    if (
-        reader.reads[control + "case.json"] != pins.get(case_rel)
-        or control_pins.get(contract.test_path) != contract.test_sha256
-    ):
+    if reader.reads[control + "case.json"] != pins.get(case_rel):
         _refuse()
+    _check_control(
+        reader.document(control + "source-pins.json", reader.reads[control + "source-pins.json"]),
+        contract,
+        None if module is None else sha256_hex(module),
+    )
     verdict = match_native_first_oracle(
         contract, source, files.longrepr, files.xml_text, files.xml_message
     )
-    if contract.family == RAISES:
-        module_rel = f"mutants/{case_id}/source/src/trader_domain/brain_grounding.py"
-        if not _defines_class(reader.raw(module_rel, _text(pins.get(module_rel))), _RAISES_CLASS):
-            verdict = NativeVerdict(matched=False, reason="RAISED_CLASS_NOT_DEFINED", variant="")
-    official = _official_contract(plan, case_id)
-    if official is not None and (
-        official.get("path"),
-        official.get("sha256"),
-        official.get("line"),
-        official.get("statement"),
-    ) != (contract.test_path, contract.test_sha256, contract.line, contract.statement):
-        _refuse()
+    if module is not None and not _defines_class(module, _RAISES_CLASS):
+        verdict = NativeVerdict(matched=False, reason="RAISED_CLASS_NOT_DEFINED", variant="")
+    plan_agrees = _plan_contract_agrees(_official_contract(plan, case_id), contract)
     classification, official_kill = _official_facts(terminal, files, case_id)
     rules = {key: _text(value) for key, value in _obj(case.get("first_oracle_rules")).items()}
     rejected = legacy_rejections(epoch.legacy_rule, rules, files.longrepr, files.xml_message)
-    structure_ok = verdict.matched or verdict.reason in _FORMAT_REASONS
     row = project_row(
         case_id=case_id,
         official_classification=classification,
         official_kill=official_kill,
-        legacy_kill=not rejected and (epoch.legacy_rule != LEGACY_V3 or structure_ok),
+        legacy_kill=legacy_replay_kill(epoch.legacy_rule, rejected, verdict),
         verdict=verdict,
     )
     row.update(
@@ -830,7 +852,7 @@ def _classify_case(
             "legacy_rule": epoch.legacy_rule,
             "legacy_rejected_by": rejected,
             "official_receipt_sha256": files.receipt_sha256,
-            "official_plan_contract_agrees": None if official is None else True,
+            "official_plan_contract_agrees": plan_agrees,
             "pytest_version_in_raw_stdout": PYTEST_VERSION,
             "xml_message_first_line_head": (files.xml_message.splitlines() or [""])[0][:60],
             "xml_message_sha256": sha256_hex(files.xml_message.encode()),
@@ -861,27 +883,45 @@ def _totals(rows: list[dict[str, object]], phases: list[dict[str, object]]) -> d
     }
 
 
-def classify_archive(root: Path) -> dict[str, object]:
-    """Read the six pinned raw bundles below ``root`` (finite-causal6-v1); build the receipt."""
-    reader = _Reader(root)
-    aggregate = reader.document(*_AGGREGATE)
-    pins = reader.document(*_EVIDENCE_PINS)
+def _check_aggregate(aggregate: dict[str, object]) -> dict[str, object]:
+    """The aggregate keeps the official credited/zero split exactly; returns its terminal pins."""
     if (
         _texts(aggregate.get("official_credited_kills")) != list(OFFICIAL_CREDITED)
         or _texts(aggregate.get("official_zero_credit_retained")) != list(OFFICIAL_ZERO)
         or _texts(aggregate.get("executed_once_only_cases")) != sorted(FINITE_LAYOUT)
     ):
         _refuse()
-    terminal_pins = _obj(aggregate.get("terminal_pins"))
+    return _obj(aggregate.get("terminal_pins"))
+
+
+def _check_terminal_pin(terminal_pins: dict[str, object], directory: str, sha: str) -> None:
+    """The aggregate pins each epoch's terminal under its Windows-style relative path."""
+    if terminal_pins.get(directory.replace("/", "\\") + "\\terminal.json") != sha:
+        _refuse()
+
+
+def classify_archive(
+    root: Path,
+    *,
+    aggregate: tuple[str, str] = _AGGREGATE,
+    evidence_pins: tuple[str, str] = _EVIDENCE_PINS,
+    epochs: tuple[_Epoch, ...] = _EPOCHS,
+) -> dict[str, object]:
+    """Read the pinned raw bundles below ``root`` (finite-causal6-v1); build the receipt.
+
+    The anchors default to the pins of the real archive (the CLI never changes them); the unit
+    tests pass the pins of a synthetic archive to reach every check end to end.
+    """
+    reader = _Reader(root)
+    terminal_pins = _check_aggregate(reader.document(*aggregate))
+    pins = reader.document(*evidence_pins)
     rows: list[dict[str, object]] = []
     phases: list[dict[str, object]] = []
     anchors: list[dict[str, object]] = []
-    for epoch in _EPOCHS:
+    for epoch in epochs:
         peer = reader.document(epoch.peer, epoch.peer_sha256)
         terminal_sha = _text(peer.get("root_announced_terminal_sha256"))
-        windows_key = epoch.directory.replace("/", "\\") + "\\terminal.json"
-        if terminal_pins.get(windows_key) != terminal_sha:
-            _refuse()
+        _check_terminal_pin(terminal_pins, epoch.directory, terminal_sha)
         terminal = reader.document(f"{epoch.directory}/terminal.json", terminal_sha)
         plan_sha = _text(peer.get("plan_sha256"))
         plan = reader.document(f"{epoch.directory}/runtime-plan.json", plan_sha)
@@ -906,8 +946,8 @@ def classify_archive(root: Path) -> dict[str, object]:
     return {
         "kind": "ARTIFACT_ONLY_NATIVE_VARIANT_CLASSIFICATION_NOT_OFFICIAL_CREDIT",
         "task": "DQ-FINITE6-MATCHER",
-        "aggregate": {"path": _AGGREGATE[0], "sha256": _AGGREGATE[1]},
-        "evidence_pins": {"path": _EVIDENCE_PINS[0], "sha256": _EVIDENCE_PINS[1]},
+        "aggregate": {"path": aggregate[0], "sha256": aggregate[1]},
+        "evidence_pins": {"path": evidence_pins[0], "sha256": evidence_pins[1]},
         "epochs": anchors,
         "rows": rows,
         "phase_report_pins": phases,

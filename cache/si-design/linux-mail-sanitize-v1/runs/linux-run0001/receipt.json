@@ -1,0 +1,124 @@
+{
+  "tool": "scripts/linux_gate.py pytest (single leg, no ledger verdict), run from the tree",
+  "tree": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\si7cache\\lin1",
+  "pytest_args": [
+    "-rA",
+    "tests/safebox"
+  ],
+  "legs": {
+    "B": {
+      "command": [
+        "C:/Python314/python.exe",
+        "-I",
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "B",
+        "--label",
+        "SB-SI7-CACHE",
+        "--",
+        "-rA",
+        "tests/safebox"
+      ],
+      "host_exit": 0,
+      "verdict": "GREEN",
+      "findings": [],
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "step_exit": 0,
+      "seconds": 7.7,
+      "outcomes": {
+        "passed": 898
+      },
+      "deselected": 0,
+      "skips": {},
+      "unique_passed": 857,
+      "passed_by_file": {
+        "tests/safebox/approve/test_fingerprints.py": 65,
+        "tests/safebox/frozen/test_boundary.py": 14,
+        "tests/safebox/mail/test_core_budget.py": 55,
+        "tests/safebox/mail/test_sanitize.py": 287,
+        "tests/safebox/mail/test_templates.py": 156,
+        "tests/safebox/test_wire_codec.py": 240,
+        "tests/safebox/test_wire_parity.py": 40
+      },
+      "source_run_folder": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\si7cache\\lin1\\.cache\\linux-gate\\SB-SI7-CACHE\\run-0001",
+      "summary_sha256": "6ee1ca37463f6b5a552c365265d5e295b3cce5fabfa2cec88e6260060911eed3",
+      "log_sha256": "dbf60fec79f8d312e4d403d073a308c82e0837af68a6a71eb4fbeee487081416"
+    },
+    "A": {
+      "command": [
+        "C:/Python314/python.exe",
+        "-I",
+        "scripts/linux_gate.py",
+        "pytest",
+        "--leg",
+        "A",
+        "--label",
+        "SB-SI7-CACHE",
+        "--",
+        "-rA",
+        "tests/safebox"
+      ],
+      "host_exit": 0,
+      "verdict": "GREEN",
+      "findings": [],
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "step_exit": 0,
+      "seconds": 6.9,
+      "outcomes": {
+        "passed": 898
+      },
+      "deselected": 0,
+      "skips": {},
+      "unique_passed": 857,
+      "passed_by_file": {
+        "tests/safebox/approve/test_fingerprints.py": 65,
+        "tests/safebox/frozen/test_boundary.py": 14,
+        "tests/safebox/mail/test_core_budget.py": 55,
+        "tests/safebox/mail/test_sanitize.py": 287,
+        "tests/safebox/mail/test_templates.py": 156,
+        "tests/safebox/test_wire_codec.py": 240,
+        "tests/safebox/test_wire_parity.py": 40
+      },
+      "source_run_folder": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\si7cache\\lin1\\.cache\\linux-gate\\SB-SI7-CACHE\\run-0002",
+      "summary_sha256": "d92109c02c540eab6881afb12d5c508efd0f5ab5e385720dbfd3617b2db1a429",
+      "log_sha256": "7c015b445ab12010f3a46b69926c5e5a9d8316ee7e03e6656b9523317cbf5517"
+    }
+  },
+  "same_passed_ids_both_legs": true,
+  "sources_in_tree_before": {
+    "src/trader_safebox/approve/__init__.py": "2f5d7d24e9feec1db15aa71a38e1c968f44058a0c63a46b195b38125ec859fb2",
+    "src/trader_safebox/approve/fingerprints.py": "c7a1176a75c9e6d210ce19cea23d413793bbd671196c27526e31c1150df120bd",
+    "src/trader_safebox/mail/__init__.py": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+    "src/trader_safebox/mail/core_budget.py": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+    "src/trader_safebox/mail/data/__init__.py": "ad918e7dc1be1519909399cd2d98e2e4a6537c7607ac9fa7e1730757a83d153d",
+    "src/trader_safebox/mail/data/templates.toml": "accd1ec69614111e3c15793f75caadf49d9c0fb0618c5ecc6f7437e40aec4674",
+    "src/trader_safebox/mail/sanitize.py": "f0dbac101ceb8c942f63cf2633d64c31b470e647197ce6e7fe0a604d0d4011ad",
+    "src/trader_safebox/mail/templates.py": "0cdc41b543519edded9704c5a1ab916ea2913d6cbb19ee5a752ec2863496f140",
+    "tests/safebox/approve/__init__.py": "770ba8798b81a6f13185d1537504e207ed75d842b8a764f37e9c73a64be517fb",
+    "tests/safebox/approve/test_fingerprints.py": "db51028d66553f8b89e1c4b53fa60d9f055181cd4e7a41d6db654afbc4bfbc9e",
+    "tests/safebox/mail/__init__.py": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+    "tests/safebox/mail/test_core_budget.py": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e",
+    "tests/safebox/mail/test_sanitize.py": "376e23aea9d1dcc7b3f2a6ba6bfde3034031125231c940ef76324e8c1a3c49ce",
+    "tests/safebox/mail/test_templates.py": "86009de5af3ce9c82f047db768d020612703b1bff4b128feb5fc8f1674fc4039"
+  },
+  "sources_in_tree_after": {
+    "src/trader_safebox/approve/__init__.py": "2f5d7d24e9feec1db15aa71a38e1c968f44058a0c63a46b195b38125ec859fb2",
+    "src/trader_safebox/approve/fingerprints.py": "c7a1176a75c9e6d210ce19cea23d413793bbd671196c27526e31c1150df120bd",
+    "src/trader_safebox/mail/__init__.py": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+    "src/trader_safebox/mail/core_budget.py": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+    "src/trader_safebox/mail/data/__init__.py": "ad918e7dc1be1519909399cd2d98e2e4a6537c7607ac9fa7e1730757a83d153d",
+    "src/trader_safebox/mail/data/templates.toml": "accd1ec69614111e3c15793f75caadf49d9c0fb0618c5ecc6f7437e40aec4674",
+    "src/trader_safebox/mail/sanitize.py": "f0dbac101ceb8c942f63cf2633d64c31b470e647197ce6e7fe0a604d0d4011ad",
+    "src/trader_safebox/mail/templates.py": "0cdc41b543519edded9704c5a1ab916ea2913d6cbb19ee5a752ec2863496f140",
+    "tests/safebox/approve/__init__.py": "770ba8798b81a6f13185d1537504e207ed75d842b8a764f37e9c73a64be517fb",
+    "tests/safebox/approve/test_fingerprints.py": "db51028d66553f8b89e1c4b53fa60d9f055181cd4e7a41d6db654afbc4bfbc9e",
+    "tests/safebox/mail/__init__.py": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+    "tests/safebox/mail/test_core_budget.py": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e",
+    "tests/safebox/mail/test_sanitize.py": "376e23aea9d1dcc7b3f2a6ba6bfde3034031125231c940ef76324e8c1a3c49ce",
+    "tests/safebox/mail/test_templates.py": "86009de5af3ce9c82f047db768d020612703b1bff4b128feb5fc8f1674fc4039"
+  },
+  "unchanged": true
+}

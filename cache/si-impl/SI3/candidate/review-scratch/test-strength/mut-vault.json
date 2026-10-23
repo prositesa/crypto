@@ -1,0 +1,335 @@
+{
+ "module": "src/trader_safebox/vault/vault.py",
+ "tests": [
+  "tests/safebox/vault/test_vault_contract.py",
+  "tests/safebox/vault/test_portable_contract.py",
+  "tests/safebox/vault/test_names.py",
+  "tests/safebox/vault/test_entry_payload.py",
+  "tests/safebox/vault/test_index_codec.py",
+  "tests/safebox/vault/test_composition.py"
+ ],
+ "candidate_sha256": "c2f02997325d0965aceb7d4c10cf2240cd4c9b989cd6b3abdfe6c865b770e175",
+ "baseline_unparsed": {
+  "exit": 0,
+  "tail": "........................................................................ [ 91%] | ......................................                                   [100%] | 470 passed, 2 deselected in 3.98s",
+  "seconds": 5.0
+ },
+ "mutants": [
+  {
+   "mutant": "L27 regex '^[a-z][a-z0-9_]{1,40}$' drop $",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_portable_contract.py::test_own_entry_pattern_preserves_the_original_literal_contract | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 35 passed, 2 deselected in 1.53s",
+   "diff": [
+    [
+     "ENTRY_NAME_PATTERN: Final = '^[a-z][a-z0-9_]{1,40}$'",
+     "ENTRY_NAME_PATTERN: Final = '^[a-z][a-z0-9_]{1,40}'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L27 regex '^[a-z][a-z0-9_]{1,40}$' upper 40->41",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_every_operation_refuses_a_bad_name[memory-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 30 passed, 2 deselected in 1.26s",
+   "diff": [
+    [
+     "ENTRY_NAME_PATTERN: Final = '^[a-z][a-z0-9_]{1,40}$'",
+     "ENTRY_NAME_PATTERN: Final = '^[a-z][a-z0-9_]{1,41}$'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L27 regex '^[a-z][a-z0-9_]{1,40}$' lower 1->2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_portable_contract.py::test_own_entry_pattern_preserves_the_original_literal_contract | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 35 passed, 2 deselected in 1.27s",
+   "diff": [
+    [
+     "ENTRY_NAME_PATTERN: Final = '^[a-z][a-z0-9_]{1,40}$'",
+     "ENTRY_NAME_PATTERN: Final = '^[a-z][a-z0-9_]{2,40}$'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L30 regex '^[a-z0-9_]{0,41}$' drop $",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "PREFIX_PATTERN: Final = '^[a-z0-9_]{0,41}$'",
+     "PREFIX_PATTERN: Final = '^[a-z0-9_]{0,41}'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L30 regex '^[a-z0-9_]{0,41}$' upper 41->42",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_names_refuses_a_prefix_that_is_not_the_start_of_a_name[memory-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 19 passed, 2 deselected in 1.30s",
+   "diff": [
+    [
+     "PREFIX_PATTERN: Final = '^[a-z0-9_]{0,41}$'",
+     "PREFIX_PATTERN: Final = '^[a-z0-9_]{0,42}$'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L30 regex '^[a-z0-9_]{0,41}$' lower 0->1",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_store_replaces_an_existing_entry[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 8 passed, 2 deselected in 1.09s",
+   "diff": [
+    [
+     "PREFIX_PATTERN: Final = '^[a-z0-9_]{0,41}$'",
+     "PREFIX_PATTERN: Final = '^[a-z0-9_]{1,41}$'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L34 regex '^[a-z][a-z0-9_.-]{2,63}$' drop $",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "NAMESPACE_PATTERN: Final = '^[a-z][a-z0-9_.-]{2,63}$'",
+     "NAMESPACE_PATTERN: Final = '^[a-z][a-z0-9_.-]{2,63}'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L34 regex '^[a-z][a-z0-9_.-]{2,63}$' upper 63->64",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_names.py::test_invalid_namespaces_are_refused[ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 80 passed, 2 deselected in 1.31s",
+   "diff": [
+    [
+     "NAMESPACE_PATTERN: Final = '^[a-z][a-z0-9_.-]{2,63}$'",
+     "NAMESPACE_PATTERN: Final = '^[a-z][a-z0-9_.-]{2,64}$'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L34 regex '^[a-z][a-z0-9_.-]{2,63}$' lower 2->3",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_names.py::test_valid_namespaces_are_accepted[abc] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 72 passed, 2 deselected in 1.41s",
+   "diff": [
+    [
+     "NAMESPACE_PATTERN: Final = '^[a-z][a-z0-9_.-]{2,63}$'",
+     "NAMESPACE_PATTERN: Final = '^[a-z][a-z0-9_.-]{3,63}$'"
+    ]
+   ]
+  },
+  {
+   "mutant": "L43 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "ERROR tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 2 deselected, 1 error in 1.30s",
+   "diff": [
+    [
+     "    return isinstance(value, str) and re.fullmatch(pattern, value) is not None",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L52 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.38s",
+   "diff": [
+    [
+     "    if not fits_pattern(ENTRY_NAME_PATTERN, name):",
+     "    if not not fits_pattern(ENTRY_NAME_PATTERN, name):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L57 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 31 passed, 2 deselected in 1.33s",
+   "diff": [
+    [
+     "    return name",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L67 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_store_replaces_an_existing_entry[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 8 passed, 2 deselected in 1.34s",
+   "diff": [
+    [
+     "    if not fits_pattern(PREFIX_PATTERN, prefix):",
+     "    if not not fits_pattern(PREFIX_PATTERN, prefix):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L69 return -> None",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    return prefix",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L78 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "ERROR tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 2 deselected, 1 error in 1.34s",
+   "diff": [
+    [
+     "    if not fits_pattern(NAMESPACE_PATTERN, namespace):",
+     "    if not not fits_pattern(NAMESPACE_PATTERN, namespace):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L83 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 31 passed, 2 deselected in 1.24s",
+   "diff": [
+    [
+     "    return namespace",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L88 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_every_operation_refuses_a_bad_name[memory-] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 24 passed, 2 deselected in 1.27s",
+   "diff": [
+    [
+     "    return f'{validate_namespace(namespace)}{TARGET_SEPARATOR}{validate_entry_name(name)}'",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L93 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_missing_entry_is_a_named_refusal[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 10 passed, 2 deselected in 1.25s",
+   "diff": [
+    [
+     "    return redact_name(name)",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L43 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_names_refuses_a_prefix_that_is_not_the_start_of_a_name[memory-*] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 13 passed, 2 deselected in 1.17s",
+   "diff": [
+    [
+     "    return isinstance(value, str) and re.fullmatch(pattern, value) is not None",
+     "    return isinstance(value, str) or re.fullmatch(pattern, value) is not None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L52 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.01s",
+   "diff": [
+    [
+     "    if not fits_pattern(ENTRY_NAME_PATTERN, name):",
+     "    if fits_pattern(ENTRY_NAME_PATTERN, name):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L53 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_every_operation_refuses_a_bad_name[memory-] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 24 passed, 2 deselected in 1.31s",
+   "diff": [
+    [
+     "        raise InvalidNameError('invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, starting with a letter')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L67 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_store_replaces_an_existing_entry[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 8 passed, 2 deselected in 1.44s",
+   "diff": [
+    [
+     "    if not fits_pattern(PREFIX_PATTERN, prefix):",
+     "    if fits_pattern(PREFIX_PATTERN, prefix):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L68 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_names_refuses_a_prefix_that_is_not_the_start_of_a_name[memory-*] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 13 passed, 2 deselected in 1.15s",
+   "diff": [
+    [
+     "        raise InvalidNameError('invalid prefix: use a-z 0-9 and underscore only')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L78 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "ERROR tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 2 deselected, 1 error in 1.19s",
+   "diff": [
+    [
+     "    if not fits_pattern(NAMESPACE_PATTERN, namespace):",
+     "    if fits_pattern(NAMESPACE_PATTERN, namespace):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L79 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_portable_contract.py::test_namespace_and_prefix_refuse_nontext_without_echo[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 36 passed, 2 deselected in 1.19s",
+   "diff": [
+    [
+     "        raise InvalidNameError('invalid namespace: use 3 to 64 characters, a-z 0-9 underscore hyphen and dot, starting with a letter')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L43 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "ERROR tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 2 deselected, 1 error in 1.27s",
+   "diff": [
+    [
+     "    return isinstance(value, str) and re.fullmatch(pattern, value) is not None",
+     "    return isinstance(value, str) and re.fullmatch(pattern, value) is None"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "KILLED": 23,
+  "SURVIVED": 3
+ }
+}

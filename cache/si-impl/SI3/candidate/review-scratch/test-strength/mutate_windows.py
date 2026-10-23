@@ -62,8 +62,12 @@ def env() -> dict:
 
 
 def run(tests: list[str]) -> tuple[int, str]:
+    # Windows-only setup errors (environment variable > 32767 chars from NUL-byte ids, see the
+    # engineer's windows-pytest receipt): the sealed-* cases of these two tests are deselected.
+    kexpr = ("not (test_tampered_stored_record_corrupt_before_private_open and sealed) and "
+             "not (test_encode_revalidates_tampered_frozen_record and sealed)")
     cmd = [str(PY), "-m", "pytest", "-p", "no:cacheprovider", "-x", "-q", "--no-header",
-           *tests, *[f"--deselect={d}" for d in DESELECT]]
+           "-k", kexpr, *tests, *[f"--deselect={d}" for d in DESELECT]]
     done = subprocess.run(cmd, cwd=WORK, env=env(), capture_output=True, timeout=600, check=False)
     out = done.stdout.decode("utf-8", "replace")
     tail = [line for line in out.splitlines() if line.strip()][-3:]

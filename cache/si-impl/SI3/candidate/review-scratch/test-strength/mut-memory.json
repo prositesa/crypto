@@ -1,0 +1,223 @@
+{
+ "module": "src/trader_safebox/vault/memory.py",
+ "tests": [
+  "tests/safebox/vault/test_vault_contract.py",
+  "tests/safebox/vault/test_portable_contract.py",
+  "tests/safebox/vault/test_names.py"
+ ],
+ "candidate_sha256": "bbb5faa68b24df5c1f45dfdce89217054801f01253cfb171c8d1d1fb1d95aab3",
+ "baseline_unparsed": {
+  "exit": 0,
+  "tail": "........................................................................ [ 83%] | ..............                                                           [100%] | 86 passed in 3.71s",
+  "seconds": 5.3
+ },
+ "mutants": [
+  {
+   "mutant": "L40 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 31 passed in 1.31s",
+   "diff": [
+    [
+     "        return self._namespace",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L44 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_every_operation_refuses_a_bad_name[memory-] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 24 passed in 1.18s",
+   "diff": [
+    [
+     "        return target_name(self._namespace, name)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L48 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_every_operation_refuses_a_bad_name[memory-] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 24 passed in 0.97s",
+   "diff": [
+    [
+     "        validate_entry_name(name)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L55 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_every_operation_refuses_a_bad_name[memory-] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 24 passed in 1.20s",
+   "diff": [
+    [
+     "        validate_entry_name(name)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L58 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.24s",
+   "diff": [
+    [
+     "        if value is None:",
+     "        if not value is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L60 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.05s",
+   "diff": [
+    [
+     "        return Secret(value)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L64 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_every_operation_refuses_a_bad_name[memory-] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 24 passed in 0.98s",
+   "diff": [
+    [
+     "        validate_entry_name(name)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L70 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_every_operation_refuses_a_bad_name[memory-] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 24 passed in 1.00s",
+   "diff": [
+    [
+     "        validate_entry_name(name)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L76 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_names_refuses_a_prefix_that_is_not_the_start_of_a_name[memory-*] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 13 passed in 1.11s",
+   "diff": [
+    [
+     "        validate_prefix(prefix)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L84 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 32 passed in 1.00s",
+   "diff": [
+    [
+     "        return f'InMemoryVault(namespace={self._namespace!r}, entries={count})'",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L58 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_stored_value_comes_back_unchanged[memory-one-byte] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 0.96s",
+   "diff": [
+    [
+     "        if value is None:",
+     "        if value is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_missing_entry_is_a_named_refusal[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 10 passed in 1.06s",
+   "diff": [
+    [
+     "            raise SecretNotFoundError(f'no entry named {printable_name(name)}')",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L66 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_missing_entry_is_a_named_refusal[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 10 passed in 0.98s",
+   "diff": [
+    [
+     "            return name in self._entries",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L72 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_missing_entry_is_a_named_refusal[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 10 passed in 1.08s",
+   "diff": [
+    [
+     "            return self._entries.pop(name, None) is not None",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L78 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_store_replaces_an_existing_entry[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 8 passed in 0.79s",
+   "diff": [
+    [
+     "            return tuple(sorted((name for name in self._entries if name.startswith(prefix))))",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L66 compare In->NotIn",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_missing_entry_is_a_named_refusal[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 10 passed in 0.81s",
+   "diff": [
+    [
+     "            return name in self._entries",
+     "            return name not in self._entries"
+    ]
+   ]
+  },
+  {
+   "mutant": "L72 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_vault_contract.py::test_a_missing_entry_is_a_named_refusal[memory] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 10 passed in 0.77s",
+   "diff": [
+    [
+     "            return self._entries.pop(name, None) is not None",
+     "            return self._entries.pop(name, None) is None"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "KILLED": 17
+ }
+}

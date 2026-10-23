@@ -1,0 +1,395 @@
+2675: Get instruments | GET /api/v5/account/instruments | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID + Instrument Type
+2908: Get balance | GET /api/v5/account/balance | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+3301: Get positions | GET /api/v5/account/positions | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+3570: Get positions history | GET /api/v5/account/positions-history | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+3713: Get account and position risk | GET /api/v5/account/account-position-risk | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+3833: Get bills details (last 7 days) | GET /api/v5/account/bills | Rate Limit: 5 requests per second | Rate limit rule: User ID
+4013: Get bills details (last 3 months) | GET /api/v5/account/bills-archive | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+4193: Apply bills details (since 2021) | POST /api/v5/account/bills-history-archive | Rate Limit: 1 request per 10 seconds | Rate limit rule: User ID
+4257: Get bills details (since 2021) | GET /api/v5/account/bills-history-archive | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+4369: Get bill types | GET /api/v5/account/subtypes | Rate limit: 20 requests per 2 seconds | Rate limit rule: UserId
+4428: Get account configuration | GET /api/v5/account/config | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+4567: Set position mode | POST /api/v5/account/set-position-mode | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+4654: Set leverage | POST /api/v5/account/set-leverage | Rate limit: 20 requests per 2 seconds | Rate limit rule: User ID
+4835: Get maximum order quantity | GET /api/v5/account/max-size | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+4912: Get maximum available balance/equity | GET /api/v5/account/max-avail-size | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+4994: Increase/decrease margin | POST /api/v5/account/position/margin-balance | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+5084: Get leverage | GET /api/v5/account/leverage-info | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+5162: Get leverage estimated info | GET /api/v5/account/adjust-leverage-info | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+5237: Get the maximum loan of instrument | GET /api/v5/account/max-loan | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+5338: Get fee rates | GET /api/v5/account/trade-fee | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+5484: Get interest accrued data | GET /api/v5/account/interest-accrued | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+5588: Get interest rate | GET /api/v5/account/interest-rate | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+5650: Set fee type | POST /api/v5/account/set-fee-type | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+5694: Set greeks (PA/BS) | POST /api/v5/account/set-greeks | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+5751: Isolated margin trading settings | POST /api/v5/account/set-isolated-mode | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+5826: Get maximum withdrawals | GET /api/v5/account/max-withdrawal | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+5899: Get account risk state | GET /api/v5/account/risk-state | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+5955: Get borrow interest and limit | GET /api/v5/account/interest-limits | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+6077: Manual borrow / repay | POST /api/v5/account/spot-manual-borrow-repay | Rate Limit: 1 request per 3 seconds | Rate limit rule: Master Account User ID
+6146: Set auto repay | POST /api/v5/account/set-auto-repay | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+6203: Get borrow/repay history | GET /api/v5/account/spot-borrow-repay-history | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+6278: Position builder (new) | POST /api/v5/account/position-builder | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+6783: Position builder trend graph | POST /api/v5/account/position-builder-graph | Rate limit: 1 request per 5 seconds | Rate limit rule: User ID
+6895: Set risk offset amount | POST /api/v5/account/set-riskOffset-amt | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+6946: Get Greeks | GET /api/v5/account/greeks | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+7032: Get PM position limitation | GET /api/v5/account/position-tiers | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+7100: Activate option | POST /api/v5/account/activate-option | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7136: Activate feature | POST /api/v5/account/activate-feature | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7174: Set auto loan | POST /api/v5/account/set-auto-loan | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7218: Preset account mode switch | POST /api/v5/account/account-level-switch-preset | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7317: Precheck account mode switch | GET /api/v5/account/set-account-switch-precheck | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7521: Set account mode | POST /api/v5/account/set-account-level | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7563: Set collateral assets | POST /api/v5/account/set-collateral-assets | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7626: Get collateral assets | GET /api/v5/account/collateral-assets | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7679: Reset MMP Status | POST /api/v5/account/mmp-reset | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7738: Set MMP | POST /api/v5/account/mmp-config | Rate Limit: 2 requests per 10 seconds | Rate limit rule: User ID
+7802: GET MMP Config | GET /api/v5/account/mmp-config | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+7859: Move positions | POST /api/v5/account/move-positions | Rate limit: 1 request per second | Rate limit rule: Master account User ID
+8114: Get move positions history | GET /api/v5/account/move-positions-history | Rate limit: 2 requests per 2 seconds | Rate limit rule: Master account UserID
+8247: Set auto earn | POST /api/v5/account/set-auto-earn | Rate limit: 2 requests per 2 seconds | Rate limit rule: User ID
+8307: Set settle currency | POST /api/v5/account/set-settle-currency | Rate limit: 20 times per 2 seconds | Rate limit rule: User ID
+8349: Set trading config | POST /api/v5/account/set-trading-config | Rate limit: 1 request per 2 seconds | Rate limit rule: User ID
+8397: Precheck set delta neutral | GET /api/v5/account/precheck-set-delta-neutral | Rate limit: 1 request per 2 seconds | Rate limit rule: User ID
+8462: Adjust demo account balance | POST /api/v5/account/demo-adjust-balance | Rate Limit: Increase — 3 requests per user per day (resets at UTC 0:00). Reduce — no limit. | Rate limit rule: User ID
+8537: GET / Get GLP today performance | GET /api/v5/users/glp/todayperformance | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+8671: GET / Get GLP historical performance | GET /api/v5/users/glp/historicalperformance | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+8761: GET / Get GLP v2 overview | GET /api/v5/users/glp/v2/overview | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+8868: GET / Get GLP v2 assessment details | GET /api/v5/users/glp/v2/details | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+8957: GET / Get GLP v2 performance history | GET /api/v5/users/glp/v2/history/performance | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+10727: POST / Place order | POST /api/v5/trade/order | Rate Limit: 60 requests per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+11119: POST / Place multiple orders | POST /api/v5/trade/batch-orders | Rate Limit: 300 orders per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+11326: POST / Cancel order | POST /api/v5/trade/cancel-order | Rate Limit: 60 requests per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+11420: POST / Cancel multiple orders | POST /api/v5/trade/cancel-batch-orders | Rate Limit: 300 orders per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+11532: POST / Amend order | POST /api/v5/trade/amend-order | Rate Limit: 60 requests per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+11699: POST / Amend multiple orders | POST /api/v5/trade/amend-batch-orders | Rate Limit: 300 orders per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+11875: POST / Close positions | POST /api/v5/trade/close-position | Rate Limit: 20 requests per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+11963: GET / Order details | GET /api/v5/trade/order | Rate Limit: 60 requests per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+12220: GET / Order List | GET /api/v5/trade/orders-pending | Rate Limit: 60 requests per 2 seconds | Rate limit rule: User ID
+12489: GET / Order history (last 7 days) | GET /api/v5/trade/orders-history | Rate Limit: 40 requests per 2 seconds | Rate limit rule: User ID
+12763: GET / Order history (last 3 months) | GET /api/v5/trade/orders-history-archive | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+13040: GET / Transaction details (last 3 days) | GET /api/v5/trade/fills | Rate Limit: 60 requests per 2 seconds | Rate limit rule: User ID
+13200: GET / Transaction details (last 3 months) | GET /api/v5/trade/fills-history | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+13364: GET / Easy convert currency list | GET /api/v5/trade/easy-convert-currency-list | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+13440: POST / Place easy convert | POST /api/v5/trade/easy-convert | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+13530: GET / Easy convert history | GET /api/v5/trade/easy-convert-history | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+13616: GET / One-click repay currency list | GET /api/v5/trade/one-click-repay-currency-list | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+13701: POST / Trade one-click repay | POST /api/v5/trade/one-click-repay | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+13789: GET / One-click repay history | GET /api/v5/trade/one-click-repay-history | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+13863: GET / One-click repay currency list (New) | GET /api/v5/trade/one-click-repay-currency-list-v2 | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+13946: POST / Trade one-click repay (New) | POST /api/v5/trade/one-click-repay-v2 | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+14014: GET / One-click repay history (New) | GET /api/v5/trade/one-click-repay-history-v2 | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+14146: POST / Mass cancel order | POST /api/v5/trade/mass-cancel | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+14195: POST / Cancel All After | POST /api/v5/trade/cancel-all-after | Rate Limit: 1 request per second | Rate limit rule: User ID + tag
+14274: GET / Account rate limit | GET /api/v5/trade/account-rate-limit | Rate Limit: 1 request per second | Rate limit rule: User ID
+14327: POST / Order precheck | POST /api/v5/trade/order-precheck | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+16541: POST / Place algo order | POST /api/v5/trade/order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+16903: POST / Cancel algo order | POST /api/v5/trade/cancel-algos | Rate Limit: 20 orders per 2 seconds | Rate limit rule (Options only): User ID + Instrument Family
+16993: POST / Amend algo order | POST /api/v5/trade/amend-algos | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID + Instrument ID
+17115: GET / Algo order details | GET /api/v5/trade/order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+17361: GET / Algo order list | GET /api/v5/trade/orders-algo-pending | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+17654: GET / Algo order history | GET /api/v5/trade/orders-algo-history | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+18686: POST / Place grid algo order | POST /api/v5/tradingBot/grid/order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID + Instrument ID
+18851: POST / Amend grid algo order basic param | POST /api/v5/tradingBot/grid/amend-algo-basic-param | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+18925: POST / Amend grid algo order | POST /api/v5/tradingBot/grid/amend-order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+19034: POST / Stop grid algo order | POST /api/v5/tradingBot/grid/stop-order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+19101: POST / Close position for contract grid | POST /api/v5/tradingBot/grid/close-position | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+19159: POST / Cancel close position order for contract grid | POST /api/v5/tradingBot/grid/cancel-close-order | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+19213: POST / Instant trigger grid algo order | POST /api/v5/tradingBot/grid/order-instant-trigger | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID + Instrument ID
+19260: GET / Grid algo order list | GET /api/v5/tradingBot/grid/orders-algo-pending | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+19488: GET / Grid algo order history | GET /api/v5/tradingBot/grid/orders-algo-history | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+19719: GET / Grid algo order details | GET /api/v5/tradingBot/grid/orders-algo-details | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+19981: GET / Grid algo sub orders | GET /api/v5/tradingBot/grid/sub-orders | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+20109: GET / Grid algo order positions | GET /api/v5/tradingBot/grid/positions | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+20212: POST / Spot grid withdraw income | POST /api/v5/tradingBot/grid/withdraw-income | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+20260: POST / Compute margin balance | POST /api/v5/tradingBot/grid/compute-margin-balance | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+20310: POST / Adjust margin balance | POST /api/v5/tradingBot/grid/margin-balance | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+20364: POST / Add investment | POST /api/v5/tradingBot/grid/adjust-investment | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+20413: GET / Grid AI parameter (public) | GET /api/v5/tradingBot/grid/ai-param | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+20504: POST / Compute min investment (public) | POST /api/v5/tradingBot/grid/min-investment | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+20607: GET / RSI back testing (public) | GET /api/v5/tradingBot/public/rsi-back-testing | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+20659: GET / Max grid quantity (public) | GET /api/v5/tradingBot/grid/grid-quantity | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+20707: POST / Copy grid algo order | POST /api/v5/tradingBot/grid/copy-order-algo | Rate Limit: 20 requests per 2 seconds | 
+21861: POST / Place dca algo order | POST /api/v5/tradingBot/dca/create | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID + Instrument ID
+21983: POST / Amend spot dca basic param | POST /api/v5/tradingBot/dca/amend-order-algo | Rate Limit: 20 requests per 2 seconds | 
+22081: POST / Stop dca algo order | POST /api/v5/tradingBot/dca/stop | Rate Limit: 20 requests per 2 seconds | 
+22139: GET / DCA algo order details | GET /api/v5/tradingBot/dca/ongoing-list | Rate Limit: 20 requests per 2 seconds | 
+22291: GET / DCA algo order history | GET /api/v5/tradingBot/dca/history-list | Rate Limit: 20 requests per 2 seconds | 
+22445: GET / DCA sub orders | GET /api/v5/tradingBot/dca/orders | Rate Limit: 20 requests per 2 seconds | 
+22550: POST / Add investment | POST /api/v5/tradingBot/dca/orders/manual-buy | Rate Limit: 20 requests per 2 seconds | 
+22623: POST / Amend dca reinvestment | POST /api/v5/tradingBot/dca/settings/reinvestment | Rate Limit: 20 requests per 2 seconds | 
+22680: POST / Amend dca take profit settings | POST /api/v5/tradingBot/dca/settings/take-profit | Rate Limit: 20 requests per 2 seconds | 
+22737: Get / DCA algo order position details | GET /api/v5/tradingBot/dca/position-details | Rate Limit: 20 requests per 2 seconds | 
+22837: GET / DCA cycle list | GET /api/v5/tradingBot/dca/cycle-list | Rate Limit: 20 requests per 2 seconds | 
+22912: POST / Add dca margin | POST /api/v5/tradingBot/dca/margin/add | Rate Limit: 20 requests per 2 seconds | 
+22966: POST / Reduce dca margin | POST /api/v5/tradingBot/dca/margin/reduce | Rate Limit: 20 requests per 2 seconds | 
+23024: POST / Create signal | POST /api/v5/tradingBot/signal/create-signal | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23073: GET / Signals | GET /api/v5/tradingBot/signal/signals | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23131: POST / Create signal bot | POST /api/v5/tradingBot/signal/order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23234: POST / Cancel signal bots | POST /api/v5/tradingBot/signal/stop-order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23287: POST / Adjust margin balance | POST /api/v5/tradingBot/signal/margin-balance | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23337: POST / Amend TPSL | POST /api/v5/tradingBot/signal/amendTPSL | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23392: POST / Set instruments | POST /api/v5/tradingBot/signal/set-instruments | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23442: GET / Signal bot order details | GET /api/v5/tradingBot/signal/orders-algo-details | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23580: GET / Active signal bot | GET /api/v5/tradingBot/signal/orders-algo-pending | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23724: GET / Signal bot history | GET /api/v5/tradingBot/signal/orders-algo-history | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23868: GET / Signal bot order positions | GET /api/v5/tradingBot/signal/positions | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+23973: GET / Position history | GET /api/v5/tradingBot/signal/positions-history | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+24051: POST / Close position | POST /api/v5/tradingBot/signal/close-position | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24098: POST / Place sub order | POST /api/v5/tradingBot/signal/sub-order | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24176: POST / Cancel sub order | POST /api/v5/tradingBot/signal/cancel-sub-order | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24238: GET / Signal bot sub orders | GET /api/v5/tradingBot/signal/sub-orders | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24372: GET / Signal bot event history | GET /api/v5/tradingBot/signal/event-history | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24453: POST / Place recurring buy order | POST /api/v5/tradingBot/recurring/order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24560: POST / Amend recurring buy order | POST /api/v5/tradingBot/recurring/amend-order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24616: POST / Stop recurring buy order | POST /api/v5/tradingBot/recurring/stop-order-algo | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24672: GET / Recurring buy order list | GET /api/v5/tradingBot/recurring/orders-algo-pending | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24815: GET / Recurring buy order history | GET /api/v5/tradingBot/recurring/orders-algo-history | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+24955: GET / Recurring buy order details | GET /api/v5/tradingBot/recurring/orders-algo-details | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+25111: GET / Recurring buy sub orders | GET /api/v5/tradingBot/recurring/sub-orders | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+25487: POST / Amend recurring buy time | POST /api/v5/tradingBot/recurring/amend-recurring-time | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+25552: POST / Amend recurring buy amount | POST /api/v5/tradingBot/recurring/amend-recurring-amount | Rate Limit: 20 requests per 2 seconds | 
+25603: POST / Add investment | POST /api/v5/tradingBot/recurring/add-investment | Rate Limit: 20 requests per 2 seconds | 
+25654: POST / Pause recurring buy | POST /api/v5/tradingBot/recurring/pause | Rate Limit: 20 requests per 2 seconds | 
+25702: POST / Restart recurring buy | POST /api/v5/tradingBot/recurring/restart | Rate Limit: 20 requests per 2 seconds | 
+25750: POST / Amend price range | POST /api/v5/tradingBot/recurring/amend-price-range | Rate Limit: 20 requests per 2 seconds | 
+25857: GET / Existing lead positions | GET /api/v5/copytrading/current-subpositions | Rate limit: 20 requests per 2 seconds | Rate limit rule: User ID
+25994: GET / Lead position history | GET /api/v5/copytrading/subpositions-history | Rate limit: 20 requests per 2 seconds | Rate limit rule: User ID
+26125: POST / Place lead stop order | POST /api/v5/copytrading/algo-order | Rate limit: 20 requests per 2 seconds | Rate limit rule: User ID
+26191: POST / Close lead position | POST /api/v5/copytrading/close-subposition | Rate limit: 20 requests per 2 seconds | Rate limit rule: User ID
+26247: GET / Leading instruments | GET /api/v5/copytrading/instruments | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26300: POST / Amend leading instruments | POST /api/v5/copytrading/set-instruments | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26355: GET / Profit sharing details | GET /api/v5/copytrading/profit-sharing-details | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26428: GET / Total profit sharing | GET /api/v5/copytrading/total-profit-sharing | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26476: GET / Unrealized profit sharing details | GET /api/v5/copytrading/unrealized-profit-sharing-details | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26539: GET / Total unrealized profit sharing | GET /api/v5/copytrading/total-unrealized-profit-sharing | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26582: POST / Amend profit sharing ratio | POST /api/v5/copytrading/amend-profit-sharing-ratio | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26629: GET / Account configuration | GET /api/v5/copytrading/config | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26701: POST / First copy settings | POST /api/v5/copytrading/first-copy-settings | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26778: POST / Amend copy settings | POST /api/v5/copytrading/amend-copy-settings | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26855: POST / Stop copying | POST /api/v5/copytrading/stop-copy-trading | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26905: GET / Copy settings | GET /api/v5/copytrading/copy-settings | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+26999: GET / My lead traders | GET /api/v5/copytrading/current-lead-traders | Rate limit: 5 requests per 2 seconds | Rate limit rule: User ID
+27072: GET / Copy trading configuration | GET /api/v5/copytrading/public-config | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27130: GET / Lead trader ranks | GET /api/v5/copytrading/public-lead-traders | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27261: GET / Lead trader weekly pnl | GET /api/v5/copytrading/public-weekly-pnl | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27314: GET / Lead trader daily pnl | GET /api/v5/copytrading/public-pnl | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27369: GET / Lead trader stats | GET /api/v5/copytrading/public-stats | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27431: GET / Lead trader currency preferences | GET /api/v5/copytrading/public-preference-currency | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27484: GET / Lead trader current lead positions | GET /api/v5/copytrading/public-current-subpositions | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27576: GET / Lead trader lead position history | GET /api/v5/copytrading/public-subpositions-history | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27669: GET / Copy traders | GET /api/v5/copytrading/public-copy-traders | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP
+27918: GET / Tickers | GET /api/v5/market/tickers | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+28035: GET / Ticker | GET /api/v5/market/ticker | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+28134: GET / Order book | GET /api/v5/market/books | Rate Limit: 40 requests per 2 seconds | Rate limit rule: IP
+28225: GET / RPI order book | GET /api/v5/market/books-rpi | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+28330: GET / Full order book | GET /api/v5/market/books-full | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+28400: GET / Candlesticks | GET /api/v5/market/candles | Rate Limit: 40 requests per 2 seconds | Rate limit rule: IP
+28505: GET / Candlesticks history | GET /api/v5/market/history-candles | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+28608: GET / Trades | GET /api/v5/market/trades | Rate Limit: 100 requests per 2 seconds | Rate limit rule: IP
+28691: GET / Trades history | GET /api/v5/market/history-trades | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+28778: GET / Option trades by instrument family | GET /api/v5/market/option/instrument-family-trades | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+28875: GET / Option trades | GET /api/v5/public/option-trades | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+28952: GET / 24H total volume | GET /api/v5/market/platform-24-volume | Rate Limit: 2 requests per 2 seconds | Rate limit rule: IP
+29002: GET / Call auction details | GET /api/v5/market/call-auction-details | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+30554: SBE Order book | GET /api/v5/market/books-sbe | Rate Limit: 10 requests per 10 seconds | Rate limit rule: IP + instIdCode
+30674: Get Counterparties | GET /api/v5/rfq/counterparties | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+30739: Create RFQ | POST /api/v5/rfq/create-rfq | Rate Limit: 5 requests per 2 seconds; 80 requests per 12 hours | Rate limit rule: User ID
+31027: Cancel RFQ | POST /api/v5/rfq/cancel-rfq | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+31106: Cancel multiple RFQs | POST /api/v5/rfq/cancel-batch-rfqs | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+31267: Cancel all RFQs | POST /api/v5/rfq/cancel-all-rfqs | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+31326: Execute Quote | POST /api/v5/rfq/execute-quote | Rate Limit: 2 requests per 3 seconds | Rate limit rule: User ID
+31502: Get Quote products | GET /api/v5/rfq/maker-instrument-settings | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+31613: Set Quote products | POST /api/v5/rfq/maker-instrument-settings | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+31756: Reset MMP status | POST /api/v5/rfq/mmp-reset | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+31815: Set MMP | POST /api/v5/rfq/mmp-config | Rate Limit: 1 request per 10 seconds | Rate limit rule: User ID
+31875: Get MMP Config | GET /api/v5/rfq/mmp-config | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+31927: Create Quote | POST /api/v5/rfq/create-quote | Rate Limit: 50 requests per 2 seconds | Rate limit rule: User ID
+32137: Cancel Quote | POST /api/v5/rfq/cancel-quote | Rate Limit: 50 requests per 2 seconds | Rate limit rule: User ID
+32218: Cancel multiple Quotes | POST /api/v5/rfq/cancel-batch-quotes | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+32363: Cancel all Quotes | POST /api/v5/rfq/cancel-all-quotes | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+32422: Cancel All After | POST /api/v5/rfq/cancel-all-after | Rate Limit: 1 request per second | Rate limit rule: User ID
+32471: Get rfqs | GET /api/v5/rfq/rfqs | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+32666: Get quotes | GET /api/v5/rfq/quotes | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+32817: Get trades | GET /api/v5/rfq/trades | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+33021: Get block tickers | GET /api/v5/market/block-tickers | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+33094: Get block ticker | GET /api/v5/market/block-ticker | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+33158: Get public multi-leg transactions of block trades | GET /api/v5/rfq/public-trades | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+33308: Get public single-leg transactions of block trades | GET /api/v5/public/block-trades | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+34692: Place order | POST /api/v5/sprd/order | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+34801: Cancel order | POST /api/v5/sprd/cancel-order | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+34873: Cancel All orders | POST /api/v5/sprd/mass-cancel | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+34934: Amend order | POST /api/v5/sprd/amend-order | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+35007: Get order details | GET /api/v5/sprd/order | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+35123: Get active orders | GET /api/v5/sprd/orders-pending | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+35245: Get orders (last 21 days) | GET /api/v5/sprd/orders-history | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+35371: Get orders history (last 3 months) | GET /api/v5/sprd/orders-history-archive | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+35486: Get trades (last 7 days) | GET /api/v5/sprd/trades | Rate Limit: 20 requests per 2 seconds | Rate limit rule: User ID
+35635: Get Spreads (Public) | GET /api/v5/sprd/spreads | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+35789: Get order book (Public) | GET /api/v5/sprd/books | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+35872: Get ticker (Public) | GET /api/v5/market/sprd-ticker | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+35945: Get public trades (Public) | GET /api/v5/sprd/public-trades | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+36015: Get candlesticks | GET /api/v5/market/sprd-candles | Rate Limit: 40 requests per 2 seconds | Rate limit rule: IP
+36094: Get candlesticks history | GET /api/v5/market/sprd-history-candles | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+36171: Cancel All After | POST /api/v5/sprd/cancel-all-after | Rate Limit: 1 request per second | Rate limit rule: User ID
+37924: Get instruments | GET /api/v5/public/instruments | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP + Instrument Type
+38154: Get series | GET /api/v5/public/event-contract/series | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+38219: Get events | GET /api/v5/public/event-contract/events | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+38280: Get markets | GET /api/v5/public/event-contract/markets | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+38368: Get estimated delivery/exercise price | GET /api/v5/public/estimated-price | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+38429: Get delivery/exercise history | GET /api/v5/public/delivery-exercise-history | Rate Limit: 40 requests per 2 seconds | Rate limit rule: IP + (Instrument Type + instFamily)
+38520: Get estimated future settlement price | GET /api/v5/public/estimated-settlement-info | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+38569: Get futures settlement history | GET /api/v5/public/settlement-history | Rate Limit: 40 requests per 2 seconds | Rate limit rule: IP + (Instrument Family)
+38636: Get funding rate | GET /api/v5/public/funding-rate | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+38735: Get funding rate history | GET /api/v5/public/funding-rate-history | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+38822: Get open interest | GET /api/v5/public/open-interest | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+38893: Get limit price | GET /api/v5/public/price-limit | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+38960: Get option market data | GET /api/v5/public/opt-summary | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP + instFamily
+39093: Get discount rate and interest-free quota | GET /api/v5/public/discount-rate-interest-free-quota | Rate Limit: 2 requests per 2 seconds | Rate limit rule: IP
+39191: Get system time | GET /api/v5/public/time | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+39237: Get mark price | GET /api/v5/public/mark-price | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+39302: Get position tiers | GET /api/v5/public/position-tiers | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+39399: Get interest rate and loan quota | GET /api/v5/public/interest-rate-loan-quota | Rate Limit: 2 requests per 2 seconds | Rate limit rule: IP
+39536: Get underlying | GET /api/v5/public/underlying | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+39590: Get security fund | GET /api/v5/public/insurance-fund | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+39695: Unit convert | GET /api/v5/public/convert-contract-coin | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+39771: Get instrument tick bands | GET /api/v5/public/instrument-tick-bands | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+39884: Get premium history | GET /api/v5/public/premium-history | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+39936: Get index tickers | GET /api/v5/market/index-tickers | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+40011: Get index candlesticks | GET /api/v5/market/index-candles | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+40098: Get index candlesticks history | GET /api/v5/market/history-index-candles | Rate Limit: 10 requests per 2 seconds | Rate limit rule: IP
+40171: Get mark price candlesticks | GET /api/v5/market/mark-price-candles | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+40258: Get mark price candlesticks history | GET /api/v5/market/history-mark-price-candles | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+40331: Get exchange rate | GET /api/v5/market/exchange-rate | Rate Limit: 1 request per 2 seconds | Rate limit rule: IP
+40375: Get index components | GET /api/v5/market/index-components | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+40475: Get economic calendar data | GET /api/v5/public/economic-calendar | Rate Limit: 1 request per 5 seconds | Rate limit rule: IP
+40577: Get historical market data | GET /api/v5/public/market-data-history | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+40710: Get MM instrument types | GET /api/v5/public/mm-instrument-types | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+40780: Get Delta hedge currencies | GET /api/v5/public/delta-hedge-currencies | Rate Limit: 20 requests per 2 seconds | Rate limit rule: IP
+43100: Get support coin | GET /api/v5/rubik/stat/trading-data/support-coin | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+43158: Get contract open interest history | GET /api/v5/rubik/stat/contracts/open-interest-history | Rate limit: 10 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+43236: Get taker volume | GET /api/v5/rubik/stat/taker-volume | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+43312: Get contract taker volume | GET /api/v5/rubik/stat/taker-volume-contract | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+43388: Get margin long/short ratio | GET /api/v5/rubik/stat/margin/loan-ratio | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+43455: Get top traders contract long/short ratio | GET /api/v5/rubik/stat/contracts/long-short-account-ratio-contract-top-trader | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+43525: Get top traders contract long/short ratio (by position) | GET /api/v5/rubik/stat/contracts/long-short-position-ratio-contract-top-trader | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+43597: Get contract long/short ratio | GET /api/v5/rubik/stat/contracts/long-short-account-ratio-contract | Rate limit: 5 requests per 2 seconds | Rate limit rule: IP + Instrument ID
+43667: Get long/short ratio | GET /api/v5/rubik/stat/contracts/long-short-account-ratio | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+43730: Get contracts open interest and volume | GET /api/v5/rubik/stat/contracts/open-interest-volume | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+43796: Get options open interest and volume | GET /api/v5/rubik/stat/option/open-interest-volume | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+43858: Get put/call ratio | GET /api/v5/rubik/stat/option/open-interest-volume-ratio | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+43925: Get open interest and volume (expiry) | GET /api/v5/rubik/stat/option/open-interest-volume-expiry | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+44004: Get open interest and volume (strike) | GET /api/v5/rubik/stat/option/open-interest-volume-strike | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+44086: Get taker flow | GET /api/v5/rubik/stat/option/taker-block-volume | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+44164: Get currencies | GET /api/v5/asset/currencies | Rate Limit: 6 requests per second | Rate limit rule: User ID
+44308: Get balance | GET /api/v5/asset/balances | Rate Limit: 6 requests per second | Rate limit rule: User ID
+44372: Get non-tradable assets | GET /api/v5/asset/non-tradable-assets | Rate Limit: 6 requests per second | Rate limit rule: User ID
+44481: Get account asset valuation | GET /api/v5/asset/asset-valuation | Rate Limit: 1 request per second | Rate limit rule: User ID
+44561: Funds transfer | POST /api/v5/asset/transfer | Rate Limit: 2 requests per second | Rate limit rule: User ID + Currency
+44686: Get funds transfer state | GET /api/v5/asset/transfer-state | Rate Limit: 10 requests per second | Rate limit rule: User ID
+44778: Asset bills details | GET /api/v5/asset/bills | Rate Limit: 6 Requests per second | Rate limit rule: User ID
+44866: Asset bills history | GET /api/v5/asset/bills-history | Rate Limit: 1 Requests per second | Rate limit rule: User ID
+44954: Get deposit address | GET /api/v5/asset/deposit-address | Rate Limit: 6 requests per second | Rate limit rule: User ID
+45057: Get deposit history | GET /api/v5/asset/deposit-history | Rate Limit: 6 requests per second | Rate limit rule: User ID
+45190: Withdrawal | POST /api/v5/asset/withdrawal | Rate Limit: 6 requests per second | Rate limit rule: User ID
+45816: Cancel withdrawal | POST /api/v5/asset/cancel-withdrawal | Rate Limit: 6 requests per second | Rate limit rule: User ID
+45880: Get withdrawal history | GET /api/v5/asset/withdrawal-history | Rate Limit: 6 requests per second | Rate limit rule: User ID
+45995: Get deposit withdraw status | GET /api/v5/asset/deposit-withdraw-status | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+46076: Get exchange list (public) | GET /api/v5/asset/exchange-list | Rate Limit: 6 requests per second | Rate limit rule: IP
+46117: Apply for monthly statement (last year) | POST /api/v5/asset/monthly-statement | Rate Limit: 20 requests per month | Rate limit rule: User ID
+46161: Get monthly statement (last year) | GET /api/v5/asset/monthly-statement | Rate Limit: 10 requests per 2 seconds | Rate limit rule: User ID
+46205: Get convert currencies | GET /api/v5/asset/convert/currencies | Rate Limit: 6 requests per second | Rate limit rule: User ID
+46252: Get convert currency pair | GET /api/v5/asset/convert/currency-pair | Rate Limit: 6 requests per second | Rate limit rule: User ID
+46316: Estimate quote | POST /api/v5/asset/convert/estimate-quote | Rate Limit: 1 request per 5 seconds | Rate limit rule: Instrument ID
+46418: Convert trade | POST /api/v5/asset/convert/trade | Rate Limit: 10 requests per second | Rate limit rule: User ID
+46514: Get convert history | GET /api/v5/asset/convert/history | Rate Limit: 6 requests per second | Rate limit rule: User ID
+46592: Get deposit payment methods | GET /api/v5/fiat/deposit-payment-methods | Rate Limit: 3 requests per second | Rate limit rule: User ID
+46708: Get withdrawal payment methods | GET /api/v5/fiat/withdrawal-payment-methods | Rate Limit: 3 requests per second | Rate limit rule: User ID
+46822: Create withdrawal order | POST /api/v5/fiat/create-withdrawal | Rate Limit: 3 requests per second | Rate limit rule: User ID
+46905: Cancel withdrawal order | POST /api/v5/fiat/cancel-withdrawal | Rate Limit: 3 requests per second | Rate limit rule: User ID
+46952: Get withdrawal order history | GET /api/v5/fiat/withdrawal-order-history | Rate Limit: 3 requests per second | Rate limit rule: User ID
+47041: Get withdrawal order detail | GET /api/v5/fiat/withdrawal | Rate Limit: 3 requests per second | Rate limit rule: User ID
+47112: Get deposit order history | GET /api/v5/fiat/deposit-order-history | Rate Limit: 3 requests per second | Rate limit rule: User ID
+47201: Get deposit order detail | GET /api/v5/fiat/deposit | Rate Limit: 3 requests per second | Rate limit rule: User ID
+47270: Get buy/sell currencies | GET /api/v5/fiat/buy-sell/currencies | Rate Limit: 6 requests per second | Rate limit rule: User ID
+47324: Get buy/sell currency pair | GET /api/v5/fiat/buy-sell/currency-pair | Rate Limit: 6 requests per second | Rate limit rule: User ID
+47408: Get buy/sell quote | POST /api/v5/fiat/buy-sell/quote | Rate Limit: 1 request per 5 seconds | Rate limit rule: Instrument ID
+47530: Buy/sell trade | POST /api/v5/fiat/buy-sell/trade | Rate Limit: 1 request per 5 seconds | Rate limit rule: User ID
+47634: Get buy/sell trade history | GET /api/v5/fiat/buy-sell/history | Rate Limit: 6 requests per second | Rate limit rule: User ID
+48120: Get sub-account list | GET /api/v5/users/subaccount/list |  | Rate limit rule: User ID
+48220: Create sub-account | POST /api/v5/users/subaccount/create-subaccount |  | Rate limit rule: User ID
+48300: Create an API Key for a sub-account | POST /api/v5/users/subaccount/apikey |  | Rate limit rule: User ID
+48374: Query the API Key of a sub-account | GET /api/v5/users/subaccount/apikey |  | Rate limit rule: User ID
+48435: Reset the API Key of a sub-account | POST /api/v5/users/subaccount/modify-apikey |  | Rate limit rule: User ID
+48521: Delete the API Key of sub-accounts | POST /api/v5/users/subaccount/delete-apikey |  | Rate limit rule: User ID
+48566: Get sub-account trading balance | GET /api/v5/account/subaccount/balances |  | Rate limit rule: User ID
+48829: Get sub-account funding balance | GET /api/v5/asset/subaccount/balances |  | Rate limit rule: User ID
+48896: Get sub-account maximum withdrawals | GET /api/v5/account/subaccount/max-withdrawal | Rate limit: 20 requests per 2 seconds | Rate limit rule: User ID
+48964: Get history of sub-account transfer | GET /api/v5/asset/subaccount/bills |  | Rate limit rule: User ID
+49044: Get history of managed sub-account transfer | GET /api/v5/asset/subaccount/managed-subaccount-bills |  | Rate limit rule: User ID
+49114: Master accounts manage the transfers between sub-accounts | POST /api/v5/asset/subaccount/transfer |  | Rate limit rule: User ID
+49199: Set permission of transfer out | POST /api/v5/users/subaccount/set-transfer-out | Rate Limit: 1 request per second | Rate limit rule: User ID
+49271: Get custody trading sub-account list | GET /api/v5/users/entrust-subaccount-list |  | Rate limit rule: User ID
+49333: GET / Offers | GET /api/v5/finance/staking-defi/offers | Rate Limit: 3 requests per second | Rate limit rule: User ID
+49449: POST / Purchase | POST /api/v5/finance/staking-defi/purchase | Rate Limit: 2 requests per second | Rate limit rule: User ID
+49532: POST / Redeem | POST /api/v5/finance/staking-defi/redeem | Rate Limit: 2 requests per second | Rate limit rule: User ID
+49603: POST / Cancel purchases/redemptions | POST /api/v5/finance/staking-defi/cancel | Rate Limit: 2 requests per second | Rate limit rule: User ID
+49668: GET / Active orders | GET /api/v5/finance/staking-defi/orders-active | Rate Limit: 3 requests per second | Rate limit rule: User ID
+49859: GET / Order history | GET /api/v5/finance/staking-defi/orders-history | Rate Limit: 3 requests per second | Rate limit rule: User ID
+49986: GET / Product info | GET /api/v5/finance/staking-defi/eth/product-info | Rate Limit: 3 requests per second | Rate limit rule: User ID
+50045: POST / Purchase | POST /api/v5/finance/staking-defi/eth/purchase | Rate Limit: 2 requests per second | Rate limit rule: User ID
+50098: POST / Redeem | POST /api/v5/finance/staking-defi/eth/redeem | Rate Limit: 2 requests per second | Rate limit rule: User ID
+50149: POST / Cancel redeem | POST /api/v5/finance/staking-defi/eth/cancel-redeem | Rate Limit: 2 requests per second | Rate limit rule: User ID
+50193: GET / Balance | GET /api/v5/finance/staking-defi/eth/balance | Rate Limit: 6 requests per second | Rate limit rule: User ID
+50255: GET / Purchase&Redeem history | GET /api/v5/finance/staking-defi/eth/purchase-redeem-history | Rate Limit: 6 requests per second | Rate limit rule: User ID
+50337: GET / APY history (Public) | GET /api/v5/finance/staking-defi/eth/apy-history | Rate Limit: 6 requests per second | Rate limit rule: IP
+50399: GET / Product info | GET /api/v5/finance/staking-defi/sol/product-info | Rate Limit: 3 requests per second | Rate limit rule: User ID
+50445: POST / Purchase | POST /api/v5/finance/staking-defi/sol/purchase | Rate Limit: 2 requests per second | Rate limit rule: User ID
+50498: POST / Redeem | POST /api/v5/finance/staking-defi/sol/redeem | Rate Limit: 2 requests per second | Rate limit rule: User ID
+50551: GET / Balance | GET /api/v5/finance/staking-defi/sol/balance | Rate Limit: 6 requests per second | Rate limit rule: User ID
+50610: GET / Purchase&Redeem history | GET /api/v5/finance/staking-defi/sol/purchase-redeem-history | Rate Limit: 6 requests per second | Rate limit rule: User ID
+50690: GET / APY history (Public) | GET /api/v5/finance/staking-defi/sol/apy-history | Rate Limit: 6 requests per second | Rate limit rule: IP
+50756: GET / Product info | GET /api/v5/finance/stable-rewards/product-info | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+50840: GET / Balance | GET /api/v5/finance/stable-rewards/balance | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+50898: GET / APY history | GET /api/v5/finance/stable-rewards/apy-history | Rate Limit: 6 requests per second | Rate limit rule: IP
+50949: GET / OKUSD limits | GET /api/v5/finance/okusd/limits | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+51044: POST / Subscribe OKUSD | POST /api/v5/finance/okusd/subscribe | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+51109: POST / Redeem OKUSD | POST /api/v5/finance/okusd/redeem | Rate Limit: 1 request per 2 seconds | Rate limit rule: User ID
+51207: GET / Get OKUSD Account | GET /api/v5/finance/okusd/account | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+51254: GET / Get Subscription History | GET /api/v5/finance/okusd/subscribe/history | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+51319: GET / Get Redemption History | GET /api/v5/finance/okusd/redeem/history | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+51395: GET / Get Rewards History | GET /api/v5/finance/okusd/rewards/history | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+51451: GET / Get APR History | GET /api/v5/finance/okusd/rate/history | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+51498: GET / Saving balance | GET /api/v5/finance/savings/balance | Rate Limit: 6 requests per second | Rate limit rule: User ID
+51570: POST / Savings purchase/redemption | POST /api/v5/finance/savings/purchase-redempt | Rate Limit: 6 requests per second | Rate limit rule: User ID
+51646: GET / Lending history | GET /api/v5/finance/savings/lending-history | Rate Limit: 6 requests per second | Rate limit rule: User ID
+51724: GET / Public borrow info (public) | GET /api/v5/finance/savings/lending-rate-summary | Rate Limit: 6 requests per second | Rate limit rule: IP
+51788: GET / Public borrow history (public) | GET /api/v5/finance/savings/lending-rate-history | Rate Limit: 6 requests per second | Rate limit rule: IP
+51857: GET / Borrowable currencies | GET /api/v5/finance/flexible-loan/borrow-currencies | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+51907: GET / Collateral assets | GET /api/v5/finance/flexible-loan/collateral-assets | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+51982: POST / Maximum loan amount | POST /api/v5/finance/flexible-loan/max-loan | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+52055: GET / Maximum collateral redeem amount | GET /api/v5/finance/flexible-loan/max-collateral-redeem-amount | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+52111: POST / Adjust collateral | POST /api/v5/finance/flexible-loan/adjust-collateral | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+52172: POST / Borrow | POST /api/v5/finance/flexible-loan/borrow | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+52237: POST / Repay | POST /api/v5/finance/flexible-loan/repay | Rate Limit: 2 requests per 2 seconds | Rate limit rule: User ID
+52294: GET / E-Mode info | GET /api/v5/finance/flexible-loan/emode-info | Rate Limit: 5 requests per 2 seconds | Rate limit rule: IP
+52333: GET / Loan info | GET /api/v5/finance/flexible-loan/loan-info | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+52445: GET / Loan history | GET /api/v5/finance/flexible-loan/loan-history | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+52518: GET / Accrued interest | GET /api/v5/finance/flexible-loan/interest-accrued | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID
+52596: GET / Currency pairs | GET /api/v5/finance/sfp/dcd/currency-pair | Rate Limit: 1 request per second | Rate limit rule: User ID
+52643: GET / Product info | GET /api/v5/finance/sfp/dcd/products | Rate Limit: 1 request per second | Rate limit rule: User ID
+52741: POST / Request for quote | POST /api/v5/finance/sfp/dcd/quote | Rate Limit: 10 requests per 60 seconds | Rate limit rule: User ID
+52815: POST / Trade | POST /api/v5/finance/sfp/dcd/trade | Rate Limit: 2 requests per 60 seconds | Rate limit rule: User ID
+52865: POST / Request for redeem quote | POST /api/v5/finance/sfp/dcd/redeem-quote | Rate Limit: 10 requests per 60 seconds | Rate limit rule: User ID
+52924: POST / Redeem | POST /api/v5/finance/sfp/dcd/redeem | Rate Limit: 2 requests per 60 seconds | Rate limit rule: User ID
+52974: GET / Order state | GET /api/v5/finance/sfp/dcd/order-status | Rate Limit: 3 requests per second | Rate limit rule: User ID
+53017: GET / Order history | GET /api/v5/finance/sfp/dcd/order-history | Rate Limit: 1 request per second | Rate limit rule: User ID
+53146: Get performance summary | GET /api/v5/affiliate/performance/summary | Rate Limit: 3 requests per second | Rate limit rule: User ID
+53235: Get the invitee's detail | GET /api/v5/affiliate/invitee/detail | Rate Limit: 3 requests per second | Rate limit rule: User ID
+53319: Get invitee list | GET /api/v5/affiliate/invitee/list | Rate Limit: 3 requests per second | Rate limit rule: User ID
+53433: Get link list | GET /api/v5/affiliate/link/list | Rate Limit: 3 requests per second | Rate limit rule: User ID
+53521: Get co-inviter link list | GET /api/v5/affiliate/co-inviter/list | Rate Limit: 3 requests per second | Rate limit rule: User ID
+53630: Get sub-affiliate list | GET /api/v5/affiliate/sub-affiliate/list | Rate Limit: 3 requests per second | Rate limit rule: User ID
+53722: Get sub-affiliate list | GET /api/v5/system/status | Rate Limit: 1 request per 5 seconds | Rate limit rule: User ID
+53974: Get sub-affiliate list | GET /api/v5/support/announcements | Rate Limit: 5 requests per 2 seconds | Rate limit rule: User ID(Private) or IP(Public)
+54046: Get sub-affiliate list | GET /api/v5/support/announcement-types | Rate Limit: 1 request per 2 seconds | Rate limit rule: IP

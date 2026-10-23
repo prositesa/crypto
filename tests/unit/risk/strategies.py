@@ -18,6 +18,8 @@ exact decimals on chosen grids, every value in its legal range by construction, 
 that install them on a fixture record.
 """
 
+import math
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal
 from fractions import Fraction
@@ -26,9 +28,31 @@ from typing import Final
 
 from hypothesis import strategies as st
 
-from tests.unit.risk.support import LIMIT_VALUES
-from trader_domain.contract_family import ContractFamily
-from trader_domain.exchange_models import PositionDirection
+from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.family_support import flat_table
+from tests.unit.risk.input_support import (
+    NOW_UTC_NS,
+    make_account,
+    make_bybit_spec,
+    make_fees,
+    make_inputs,
+    make_liquidity,
+    make_mark,
+    make_market,
+    make_okx_spec,
+    make_pool,
+    make_position,
+    make_reservation,
+    make_spec,
+    make_top,
+    make_venue_operating,
+    make_working_entry,
+)
+from tests.unit.risk.support import LIMIT_VALUES, make_intent
+from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import NS_PER_S
+from trader_domain.contract_family import ContractFamily, ContractVenue, UnderlyingKind
+from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.guard_wire import (
     CanaryFacts,
     CeilingKey,
@@ -38,23 +62,56 @@ from trader_domain.guard_wire import (
     MarginMode,
     VenueSteps,
 )
+from trader_domain.risk_aggregate import AggregatePolicy
+from trader_domain.risk_book import BookTerms, ExposureKind, RiskScope
 from trader_domain.risk_ceilings import (
     FenceLeg,
     PaperAccount,
     PaperPendingEntry,
     PaperPool,
+    PaperPosition,
     PaperSteps,
     PaperVenueAccount,
+    paper_guard_snapshot,
 )
-from trader_domain.risk_inputs import CanaryOtherVenues
-from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST, RiskBook
+from trader_domain.risk_evaluate import (
+    AggregateContext,
+    DerivedInputs,
+    EvaluationPolicy,
+    InstrumentDerived,
+)
+from trader_domain.risk_inputs import (
+    BracketBasis,
+    CanaryOtherVenues,
+    CanarySource,
+    CoinMappingFacts,
+    CoinMatch,
+    FundingSample,
+    GuardLeverageBound,
+    HeldPosition,
+    InstrumentRiskSpec,
+    ReservationView,
+    RiskInputs,
+    WorkingEntry,
+)
+from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
     LIMIT_FAMILIES,
     LimitSetStatus,
     RiskLimitSet,
     family_key,
 )
-from trader_domain.venues import VenueId
+from trader_domain.risk_state import RiskState
+from trader_domain.risk_stats import (
+    AtrEstimate,
+    CorrelationMatrix,
+    CvarModel,
+    ScenarioSet,
+    VolEstimate,
+    VolQuality,
+)
+from trader_domain.venue_liquidation import VenueMarginTerms
+from trader_domain.venues import InstrumentKey, VenueId
 
 PERCENT: Final = 100
 BASIS_POINTS: Final = 10_000

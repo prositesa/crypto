@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\ctl\test_public_composition.py:121:101
+    |
+119 |         "credentials=ReadCredentials(signing_key=CallbackKey(),api_key=Secret('SYNTHETIC-KEY'))\n"
+120 |         "client=rig.bundle.new_signed_read_client(credentials=credentials)\n"
+121 |         "print(json.dumps([type(client._signer) is original,foreign,len(rig.transport.requests)]))\n"
+    |                                                                                                     ^
+122 |     )
+123 |     assert result == [True, [], 0]
+    |
+
+Found 1 error.

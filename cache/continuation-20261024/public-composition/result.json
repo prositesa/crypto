@@ -1,0 +1,68 @@
+{
+  "observed_utc": "2026-10-23T22:13:29.631337+00:00",
+  "status": "FOCUSED_WINDOWS_GREEN_LINUX_PENDING_ROOT_COORDINATION",
+  "canonical_root": "C:\\Users\\NSDAA\\CRYPTO",
+  "scope_claims": [
+    "4c245aedc",
+    "0d3f753f"
+  ],
+  "changes": [
+    "Neutral ctl/public_settings.py owns the same three REST hosts, configuration protocol, registry defaults, read settings and public factory. Existing real/market roots reexport the same objects.",
+    "Neutral ctl/output.py provides the former risk LineSink/StreamSink behavior; market users use structural LineSink. risk.py migration belongs exclusively to R12 owner.",
+    "Exactly three existing SCOPE-URL grants move from real_wiring.py to public_settings.py; details and permission breadth unchanged; two exact-owner tests updated.",
+    "Transport signing names remain in __all__ and are lazy. Signing module captures original exports in an immutable closure capsule at first import. Held typed resolver functions protect native class identity after public export swaps.",
+    "ReadClient keeps exact signer-class and time-source checks, loading signing only for a non-None signer; optional signed factory anchors original constructor before credential/key callbacks.",
+    "Native virtual account factory retains six required original inputs plus static_positions: tuple[VirtualStaticPosition,...]=(). Native VirtualAccountConfig validates/copies rows before bundle/probe/genesis. No donor account/config/root parameter added; copied positions are retained in native identity links."
+  ],
+  "tests": {
+    "windows_r1": "No tests ran: preexisting app/render -> store.writer_lock -> fcntl prevents collection of test_market_real_wiring.py and test_market_scope.py on Windows. Original log preserved.",
+    "windows_r2": "69 passed /1 failed /4 deselected. Only failure was a new test using nonexistent require_native_bindings instead of existing require_clock_binding.",
+    "windows_r3": "Only that failed test rerun after correction:1 passed. Product sources unchanged.",
+    "distinct_cases_passed": 70,
+    "fresh_public_modules": "public_settings, market_wiring, market_real_wiring, clock_service each load zero vault/signing/cryptography/safebox modules in separate interpreters.",
+    "cold_adversarial_controls": "Foreign public signing class replaced before first native lookup is refused without callback; key callback replacing both module/package exports cannot replace signed-factory original constructor.",
+    "regression_scope": "Existing clock hooks, actual distinct signed-client composition, signing tests, request-signer protocol tests and exact relocated URL owner pin.",
+    "ruff": "Final18files clean;18already formatted. One test string wrapping correction is AST-identical and recorded separately.",
+    "mypy": "Scoped18files pass with --follow-imports=silent; unchanged strict types and imported owner checks remain parent responsibility.",
+    "linux": "Not run by this agent until root allocates a slot; required native static-book/legacy root settings cases remain explicit debt."
+  },
+  "linux_requested_scope": [
+    "tests/unit/ctl/test_public_composition.py (native-static3cases and legacy-root1case remain unrun)",
+    "tests/unit/ctl/test_virtual_account_wiring.py (existing native custody and updated signature pin)",
+    "tests/unit/ctl/test_market_real_wiring.py selected4settings/clock-policy cases listed in windows-focused-r1 evidence",
+    "tests/unit/ctl/test_market_scope.py::test_the_composition_root_takes_only_hosts_and_helpers_from_public_settings"
+  ],
+  "final_hashes": {
+    "src/trader/admin/ctl/public_settings.py": "29b394a036d13689e766fa7586325a85b9f8ba6f082b8bf3bb1b6235d00822b9",
+    "src/trader/admin/ctl/output.py": "7d4123b84c87c1bc9ee733ead6b3ca45df9a511dfe49db4caa5dc30d695c00ce",
+    "src/trader/admin/ctl/real_wiring.py": "b9128ea68df4cadbf88794c359f146b527efc669acc2cff860aa18eafaf51b17",
+    "src/trader/admin/ctl/market_real_wiring.py": "537914746bf38b931b621020a13f7018850ddba9369b22ffd32ae8f0a477c34e",
+    "src/trader/admin/ctl/market_wiring.py": "2ce2c325f961217707b88ffae691f2d69beceadbbd55f9d05e4a2f87c7f36805",
+    "src/trader/admin/ctl/market_observe.py": "d9c65ed684431f114b1989932edf26aa91a3b947d54c4347a7725e6c03684e81",
+    "src/trader/admin/ctl/market_history.py": "6b2e48f4fc33ce9068ab917b8bf48becebddf2b9f4105903a8d2af8bcfef1135",
+    "src/trader/admin/ctl/market_render_history.py": "e350edfafca35e920255b66619b78c994d292d32aad427058fbaddf9a7ba0f42",
+    "src/trader/admin/ctl/clock_service.py": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57",
+    "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+    "src/trader/adapters/base/transport/__init__.py": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661",
+    "src/trader/adapters/base/transport/signing.py": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+    "src/trader/adapters/binance/adapter.py": "bcf2189c55e3ceae34711653d0599d78e7f3c1d48c0af7ac8f722e56d58a16d3",
+    "src/trader/adapters/binance/client.py": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/unit/boundary/test_scope_rule.py": "67f694052645f13091abf4190e4da1097a68b860d3e1856533a50ace87a302ab",
+    "tests/unit/ctl/test_market_scope.py": "addca9afca148469ba904b5f5b4ea1b6527364a6f97eb66b4702b0bed2478ea9",
+    "tests/unit/ctl/test_public_composition.py": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "59e74fe8cdab140741257ff4a5cf86c46cdfcaedb97b27afb78cfd7be02cc3a1",
+    "scripts/linux_ledger.json": "0e2b85488931d7e807baaccea0b5aee5a41385072fa241c0f6e15efbd2ef59aa"
+  },
+  "all14_product_source_hashes_match_69_pass_run": true,
+  "ledger_unchanged": true,
+  "test_formatting_ast_equivalent": {
+    "file": "tests\\unit\\ctl\\test_public_composition.py",
+    "before_sha256": "e526073152f050fbc0bae613b71e75a648d4e454ba0479a7489526c9f6f15672",
+    "after_sha256": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b",
+    "ast_equal": true,
+    "ast_sha256": "d532bb59f0a95ccb3809381666da1c4b853f7f78a3931187c07337432577cf6f"
+  },
+  "guardrails": "No app/entry/Vault source edit; no ledger change; no git, HANDOFF or sync mutation by this agent; no Linux stubs/skips and no native class split.",
+  "remaining": "Coordinated Linux validation plus root/R12 owner full-check-route integration and architecture review. This does not claim R12 or full MV7 acceptance."
+}

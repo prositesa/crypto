@@ -1,0 +1,57 @@
+.....F................................................................   [100%]
+================================== FAILURES ===================================
+___ test_late_public_signer_replacement_never_receives_native_client_trust ____
+
+    def test_late_public_signer_replacement_never_receives_native_client_trust() -> None:
+>       result = _fresh(
+            "import json\n"
+            "import trader.adapters.base.transport as t\n"
+            "import trader.adapters.base.transport.signing as signing\n"
+            "from trader.adapters.binance.client import ReadClient\n"
+            "from trader.adapters.binance.settings import BinanceReadSettings\n"
+            "calls=[]\n"
+            "class Foreign:\n"
+            " def require_time_source(self,source): calls.append('foreign')\n"
+            "signing.RequestSigner=Foreign\n"
+            "t.RequestSigner=Foreign\n"
+            "settings=BinanceReadSettings(futures_origin='https://fixture.example.invalid')\n"
+            "transport=object()\n"
+            "handler=lambda:None\n"
+            "client=ReadClient(settings=settings,transport=transport,budgets={},"
+            "signer=Foreign(),on_clock_refused=handler)\n"
+            "try:\n"
+            " client.require_native_bindings(settings=settings,transport=transport,"
+            "on_clock_refused=handler,time_source=object())\n"
+            "except TypeError: rejected=True\n"
+            "else: rejected=False\n"
+            "print(json.dumps([rejected,calls]))\n"
+        )
+
+tests\unit\ctl\test_public_composition.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+code = 'import json\nimport trader.adapters.base.transport as t\nimport trader.adapters.base.transport.signing as signing\nfr...er,time_source=object())\nexcept TypeError: rejected=True\nelse: rejected=False\nprint(json.dumps([rejected,calls]))\n'
+
+    def _fresh(code: str) -> Any:
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", code],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+>       assert result.returncode == 0, result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 16, in <module>
+E             client.require_native_bindings(settings=settings,transport=transport,on_clock_refused=handler,time_source=object())
+E             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AttributeError: 'ReadClient' object has no attribute 'require_native_bindings'. Did you mean: 'require_clock_binding'?
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe', '-I', '-c', "import json\nimport trader...Error: \'ReadClient\' object has no attribute \'require_native_bindings\'. Did you mean: \'require_clock_binding\'?\n').returncode
+
+tests\unit\ctl\test_public_composition.py:31: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/ctl/test_public_composition.py::test_late_public_signer_replacement_never_receives_native_client_trust
+1 failed, 69 passed, 4 deselected in 6.15s

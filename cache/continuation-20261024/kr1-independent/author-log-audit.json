@@ -1,0 +1,256 @@
+{
+  "status": "AUTHOR_LOGS_CAUSALLY_CONSISTENT_NOT_SECOND_VERIFICATION",
+  "count": 20,
+  "records": [
+    {
+      "id": "K1-1",
+      "target": "tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E           AssertionError: assert Fraction(10, 9) == Fraction(1, 1)",
+        "E            +  where Fraction(10, 9) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EQUITY: 'EQUITY'>, SettlementQuote(usdt_usd=Decimal('0.900000'), source='recorded.index', as_of_ms=0), None, 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+        "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD"
+      ],
+      "author_source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    {
+      "id": "K1-2",
+      "target": "tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E           AssertionError: assert Fraction(1, 1) == Fraction(10, 9)",
+        "E            +  where Fraction(1, 1) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EXPOSURE: 'EXPOSURE'>, SettlementQuote(usdt_usd=Decimal('0.900000'), source='recorded.index', as_of_ms=0), None, 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+        "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD"
+      ],
+      "author_source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    {
+      "id": "K1-3",
+      "target": "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E           AssertionError: assert Fraction(1, 1) == Fraction(50, 51)",
+        "E            +  where Fraction(1, 1) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EQUITY: 'EQUITY'>, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 120001, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+        "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD"
+      ],
+      "author_source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    {
+      "id": "K1-4",
+      "target": "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       AssertionError: assert <BasisState.OK: 'OK'> is <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'>",
+        "E        +  where <BasisState.OK: 'OK'> = <function test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary.<locals>.read at 0x000001AEF6C06DA0>('0.99')",
+        "E        +  and   <BasisState.TWO_LEG_BLOCKED: 'TWO_LEG_BLOCKED'> = BasisState.TWO_LEG_BLOCKED"
+      ],
+      "author_source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    {
+      "id": "K1-5",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       assert False"
+      ],
+      "author_source_sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    {
+      "id": "K1-6",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       AssertionError: assert <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> is <LiquidationStatus.PRICE: 'PRICE'>",
+        "E        +  where <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> = LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=None, iterations=0).status",
+        "E        +  and   <LiquidationStatus.PRICE: 'PRICE'> = LiquidationStatus.PRICE"
+      ],
+      "author_source_sha256": "b9cf368ac0fdadc6a250ff76401845e46a36fbb108698121e514eb023dc78665"
+    },
+    {
+      "id": "K1-7",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       assert (True is True) == False",
+        "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok",
+        "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok"
+      ],
+      "author_source_sha256": "3883c8c696d6e15b739664e500c7e0e586d4cc391dbfd3951bf690c00a1f3cb2"
+    },
+    {
+      "id": "K1-8",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_continuous_funding_prorates_partial_hours_without_a_payment_timestamp",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       AssertionError: assert Decimal('0.00062500') == Decimal('0.00500000')",
+        "E        +  where Decimal('0.00062500') = funding_estimate(intervals=Decimal('0.25'), **{'model': <MarginModel.KRAKEN_PF: 'KRAKEN_PF'>, 'side': <PositionDirection.LONG: 'LONG'>, 'quantity': Decimal('2'), 'mark_price': Decimal('100'), ...})",
+        "E        +    where Decimal('0.25') = D('0.25')"
+      ],
+      "author_source_sha256": "b9cf368ac0fdadc6a250ff76401845e46a36fbb108698121e514eb023dc78665"
+    },
+    {
+      "id": "K1-9",
+      "target": "tests/architecture/test_risk_static.py::test_set_1_catches_a_mixed_sum_including_through_a_helper",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       AssertionError: assert set() == {'SET-1'}",
+        "E",
+        "E         Extra items in the right set:"
+      ],
+      "author_source_sha256": "750c1f7a85d5062884dbb077b807df24ebc36944c5e30030428f3a6fcdb44798"
+    },
+    {
+      "id": "K1-10",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       AssertionError: assert (<RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> in (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUID... <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>)) == True",
+        "E        +  where <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> = RiskCode.ACCOUNT_MODE_UNSUPPORTED",
+        "E        +  and   (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUID... <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>) = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,...=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes"
+      ],
+      "author_source_sha256": "3883c8c696d6e15b739664e500c7e0e586d4cc391dbfd3951bf690c00a1f3cb2"
+    },
+    {
+      "id": "K1-11",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))",
+        "E        +  where Fraction(103, 100) = Fraction(Decimal('1.03'))",
+        "E        +  and   Fraction(1, 10000) = Fraction('0.0001')"
+      ],
+      "author_source_sha256": "b9cf368ac0fdadc6a250ff76401845e46a36fbb108698121e514eb023dc78665"
+    },
+    {
+      "id": "K1-12",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       assert (True is True) == False",
+        "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=None, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok",
+        "E        +  where True = AccountModes(one_way=True, single_asset_ok=True, trading_locked=True, unified_wallet=None, pnl_usd_symbols=None).single_asset_ok"
+      ],
+      "author_source_sha256": "3883c8c696d6e15b739664e500c7e0e586d4cc391dbfd3951bf690c00a1f3cb2"
+    },
+    {
+      "id": "K1-13",
+      "target": "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E           AssertionError: assert Fraction(50, 49) == Fraction(20, 19)",
+        "E            +  where Fraction(50, 49) = fx_factor(<SettlementAsset.USD: 'USD'>, <FxRole.EXPOSURE: 'EXPOSURE'>, SettlementQuote(usdt_usd=Decimal('1'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 120001, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+        "E            +    where <SettlementAsset.USD: 'USD'> = SettlementAsset.USD"
+      ],
+      "author_source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    {
+      "id": "K1-14",
+      "target": "tests/unit/risk/test_settlement.py::test_flow_and_reference_have_the_equity_factor_not_the_loss_factor",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E           AssertionError: assert Decimal('105.26315790') == Decimal('100.00000000')",
+        "E            +  where Decimal('105.26315790') = to_aggregate_unit(*(Decimal('100'), <SettlementAsset.USD: 'USD'>), <FxRole.FLOW: 'FLOW'>, SettlementQuote(usdt_usd=Decimal('0.95'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))",
+        "E            +    where <FxRole.FLOW: 'FLOW'> = FxRole.FLOW"
+      ],
+      "author_source_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    {
+      "id": "K1-15",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_relative_xbt_reserve_ignores_absolute_funding_and_caps_are_per_instrument",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       AssertionError: assert Decimal('5.88000000') == Decimal('0.02246160')",
+        "E        +  where Decimal('5.88000000') = hourly_funding_reserve(side=<PositionDirection.LONG: 'LONG'>, funding=HourlyFunding(relative_rate=Decimal('0.00001'), relative_prediction=Decimal('0.0000191'), absolute_rate=Decimal('99999'), absolute_prediction=Decimal('1.5668')), caps=FundingCaps(max_rate=Decimal('0.005'), min_rate=None), mark_notional=Decimal('49'), hours=24)",
+        "E        +    where Decimal('49') = D(49)"
+      ],
+      "author_source_sha256": "b9cf368ac0fdadc6a250ff76401845e46a36fbb108698121e514eb023dc78665"
+    },
+    {
+      "id": "K1-16",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_the_actual_entry_gate_consumes_wallet_and_per_symbol_pnl_modes",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "assertion",
+      "sample_diagnostics": [
+        "E       AssertionError: assert (<RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> in (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUID... <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>)) == True",
+        "E        +  where <RiskCode.ACCOUNT_MODE_UNSUPPORTED: 'RISK.ACCOUNT_MODE_UNSUPPORTED'> = RiskCode.ACCOUNT_MODE_UNSUPPORTED",
+        "E        +  and   (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUID... <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>) = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,...=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).codes"
+      ],
+      "author_source_sha256": "3883c8c696d6e15b739664e500c7e0e586d4cc391dbfd3951bf690c00a1f3cb2"
+    },
+    {
+      "id": "CTX-1",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "decimal.Inexact",
+      "sample_diagnostics": [
+        "E       decimal.Inexact: [<class 'decimal.Inexact'>]"
+      ],
+      "author_source_sha256": "b9cf368ac0fdadc6a250ff76401845e46a36fbb108698121e514eb023dc78665"
+    },
+    {
+      "id": "CTX-2",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "decimal.Inexact",
+      "sample_diagnostics": [
+        "E   decimal.Inexact: [<class 'decimal.Inexact'>]"
+      ],
+      "author_source_sha256": "b9cf368ac0fdadc6a250ff76401845e46a36fbb108698121e514eb023dc78665"
+    },
+    {
+      "id": "CTX-3",
+      "target": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "decimal.Inexact",
+      "sample_diagnostics": [
+        "E           decimal.Inexact: [<class 'decimal.Inexact'>]"
+      ],
+      "author_source_sha256": "b9cf368ac0fdadc6a250ff76401845e46a36fbb108698121e514eb023dc78665"
+    },
+    {
+      "id": "CTX-4",
+      "target": "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context",
+      "target_failure_present": true,
+      "no_import_or_collection_failure": true,
+      "causal_kind": "decimal.Inexact",
+      "sample_diagnostics": [
+        "E       decimal.Inexact: [<class 'decimal.Inexact'>]"
+      ],
+      "author_source_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae"
+    }
+  ]
+}

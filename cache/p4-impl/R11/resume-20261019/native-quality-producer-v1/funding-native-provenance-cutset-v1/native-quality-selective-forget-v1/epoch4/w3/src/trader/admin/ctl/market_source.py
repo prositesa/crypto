@@ -856,6 +856,7 @@ class BinanceMarketSource:
                 control,
                 native_history_block=invocation.callsite
                 in {"VerdictPublisher.reset", "VerdictPublisher.forget"},
+                native_forget=invocation if invocation.callsite == "VerdictPublisher.forget" else None,
             )
             if invocation.family is _SourceFamily.RISK_LISTING:
                 self._check_risk_client()
@@ -867,7 +868,11 @@ class BinanceMarketSource:
             return
         self._registered(invocation)
         kind = self._controls.get(id(invocation)) or MarketControlKind.SOURCE_REPLACED
-        self._controller._close(self, invocation.family, invocation.key, kind)  # noqa: SLF001 - fixed native producer/controller private protocol
+        self._controller._close(  # noqa: SLF001 - fixed native producer/controller private protocol
+            self, invocation.family, invocation.key, kind,
+            native_history_block=invocation.callsite == "VerdictPublisher.forget",
+            native_forget_abort=invocation if invocation.callsite == "VerdictPublisher.forget" else None,
+        )
 
     def _listing_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
         if type(invocation.owner) is UniverseTracker:
@@ -1183,6 +1188,70 @@ class BinanceMarketSource:
             and candidate[0] is invocation
             and candidate[1] is update
         )
+
+    def _complete_native_forget(
+        self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+        _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
+        _read_native: Callable[[], object] = _READ_NATIVE_QUALITY_OPERATIONS,
+    ) -> MarketSourcePublishStatus:
+        metadata = cast("tuple[Any, Any, Any, _NativeQualityLease]", _read_native())
+        make_lease = metadata[3]
+        lease = make_lease(self, invocation, None, None)
+        if lease is None or not lease[_NQ_L_CURRENT]():
+            return MarketSourcePublishStatus.STALE
+        candidate: tuple[object, ...] | None = None
+        expanded: tuple[object, ...] | None = None
+        storage: dict[str, Any] | None = None
+        accepted = False
+        unwinding = False
+        try:
+            own = _nq_values(self, BinanceMarketSource)
+            raw = _NQ_CAPTURE(self)
+            if not lease[_NQ_L_CURRENT]():
+                return MarketSourcePublishStatus.STALE
+            present = tuple(row.snapshot.record.symbol for row in raw.symbols)
+            publisher = _nq_values(own["_hub"], MarketHub)["_publisher"]
+            candidate = _nq_values(publisher, VerdictPublisher).get("_native_forget_candidate")
+            if type(candidate) is not tuple or len(candidate) != 3 or candidate[1] is not gone:
+                return MarketSourcePublishStatus.STALE
+            expanded = (*candidate, present)
+            storage = _NQ_PUBLISHER_DICT.__get__(publisher, VerdictPublisher)
+            storage["_native_forget_candidate"] = expanded
+            operations = _nq_values(invocation, _ProducerInvocation)["operations"]
+            if _NQ_STAGE(operations, invocation, ()) is None:
+                return MarketSourcePublishStatus.STALE
+            completed = _NQ_CLAIM(operations, _SourceFamily.QUALITY, ("PASS",))
+            if completed is None:
+                return MarketSourcePublishStatus.STALE
+            final = make_lease(self, invocation, completed, (gone, present))
+            if final is None or not final[_NQ_L_CLAIMED]():
+                return MarketSourcePublishStatus.STALE
+            result = _publish(
+                own["_controller"], self,
+                _nq_values(invocation, _ProducerInvocation)["expected_root"],
+                completed, gone, present,
+            )
+            if result is MarketSourcePublishStatus.PUBLISHED:
+                # Root/history already won: later slot cleanup cannot undo that fact.
+                accepted = True
+                final[_NQ_L_SUCCESS]()
+            return result
+        except BaseException:
+            unwinding = True
+            raise
+        finally:
+            try:
+                if not accepted:
+                    lease[_NQ_L_ABORT]()
+            except BaseException:
+                if not unwinding:
+                    raise
+            finally:
+                if (
+                    storage is not None and all(type(key) is str for key in storage)
+                    and storage.get("_native_forget_candidate") is expanded
+                ):
+                    storage["_native_forget_candidate"] = candidate
 
     def _complete_native_quality(
         self, invocation: _ProducerInvocation
@@ -2114,6 +2183,9 @@ def _nq_rtts(value: object) -> tuple[tuple[str, tuple[tuple[int, float], ...]], 
 
 
 _NQ_ENTRY = VerdictPublisher._produce_native_quality  # noqa: SLF001 - fixed native capture or detached mathematical scratch
+_NQ_FORGET = vars(BinanceMarketSource)["_complete_native_forget"]
+_NQ_FORGET_PUBLISH = vars(OwnedMarketController)["_publish_native_forget"]
+_NQ_PUBLISHER_DICT = vars(VerdictPublisher)["__dict__"]
 _NQ_RUN = BinanceMarketSource._run_native_quality  # noqa: SLF001 - fixed native capture or detached mathematical scratch
 _NQ_CAPTURE = BinanceMarketSource._capture_native_quality_raw  # noqa: SLF001 - fixed native capture or detached mathematical scratch
 _NQ_VALIDATE = BinanceMarketSource._validate_native_quality_update  # noqa: SLF001 - fixed native capture or detached mathematical scratch
@@ -2128,6 +2200,7 @@ _NQ_METHODS = tuple(
                 "_run_native_quality",
                 "_capture_native_quality_raw",
                 "_complete_native_quality",
+                "_complete_native_forget",
                 "_validate_native_quality_update",
                 "_check_links",
                 "_hub_required",
@@ -2140,6 +2213,7 @@ _NQ_METHODS = tuple(
             VerdictPublisher,
             (
                 "_produce_native_quality",
+                "forget",
                 "_show",
                 "_show_all",
                 "_inputs",
@@ -2557,6 +2631,7 @@ def _nq_lease(
     invocation: _ProducerInvocation,
     completed: _ProducerCompletion | None = None,
     updates: object = None,
+    forget_original: Callable[..., MarketSourcePublishStatus] | None = None,
 ) -> _NativeOperationLease | None:
     if type(invocation) is not _ProducerInvocation:
         return None
@@ -2566,6 +2641,8 @@ def _nq_lease(
     if raw is None or raw["_sink"] is not source or fields["owner"] is not raw["_owner"]:
         return None
     key, revision = fields["key"], fields["revision"]
+    if type(fields["callsite"]) is str and fields["callsite"] == "VerdictPublisher.forget":
+        return _nq_forget_lease(source, invocation, completed, updates, forget_original)
     if (
         fields["family"] is not _SourceFamily.QUALITY
         or type(key) is not tuple
@@ -2596,6 +2673,100 @@ def _nq_lease(
         _nq_success_action(slot),
         context[0],
         context[1],
+    )
+
+
+def _nq_forget_lease(
+    source: "BinanceMarketSource", invocation: _ProducerInvocation,
+    completed: _ProducerCompletion | None, updates: object,
+    forget_original: Callable[..., MarketSourcePublishStatus] | None,
+) -> _NativeOperationLease | None:
+    if any(vars(kind).get(name) is not method for kind, name, method in _NQ_METHODS):
+        return None
+    source_values = _nq_values(source, BinanceMarketSource)
+    publisher = _nq_values(source_values["_hub"], MarketHub)["_publisher"]
+    own = _nq_values(publisher, VerdictPublisher)
+    fields = _nq_values(invocation, _ProducerInvocation)
+    operations = fields["operations"]
+    raw = _nq_operation_data(operations)
+    candidate = own.get("_native_forget_candidate")
+    if (
+        raw is None or raw["_sink"] is not source or raw["_owner"] is not publisher
+        or fields["owner"] is not publisher or operations is not own["_source_operations"]
+        or fields["family"] is not _SourceFamily.QUALITY
+        or type(fields["key"]) is not tuple
+        or any(type(part) is not str for part in fields["key"])
+        or type(fields["callsite"]) is not str
+        or type(fields["revision"]) is not int
+        or fields["key"] != ("PASS",) or fields["callsite"] != "VerdictPublisher.forget"
+        or type(candidate) is not tuple or len(candidate) not in (3, 4)
+        or candidate[0] is not invocation or candidate[2] is not forget_original
+        or type(candidate[1]) is not tuple or any(type(symbol) is not str for symbol in candidate[1])
+        or (completed is None and updates is not None and updates is not candidate)
+    ):
+        return None
+    completion_updates = None
+    if completed is not None:
+        if (
+            len(candidate) != 4 or type(updates) is not tuple or len(updates) != 2
+            or updates[0] is not candidate[1] or updates[1] is not candidate[3]
+            or type(candidate[3]) is not tuple
+            or any(type(symbol) is not str for symbol in candidate[3])
+            or type(completed) is not _ProducerCompletion
+        ):
+            return None
+        completion_updates = _nq_values(completed, _ProducerCompletion)["updates"]
+        if type(completion_updates) is not tuple or completion_updates:
+            return None
+    context = _nq_root_context(source, operations)
+    slots = _nq_scope_slots(raw["_slots"])
+    slot = None if slots is None else slots.get((_SourceFamily.QUALITY, ("PASS",)))
+    if context is None or slots is None or type(slot) is not _ProducerSlot:
+        return None
+    current_header = _nq_current_predicate(
+        operations, raw, slots, invocation, slot, fields["revision"], context[2]
+    )
+    storage = _NQ_PUBLISHER_DICT.__get__(publisher, VerdictPublisher)
+    publisher_shape = _nq_descriptors(VerdictPublisher)
+    inv, put_inv = _nq_readers(_ProducerInvocation), _nq_writers(_ProducerInvocation)
+    cell, put_cell = _nq_readers(_ProducerSlot), _nq_writers(_ProducerSlot)
+    complete = _nq_readers(_ProducerCompletion)
+    complete_shape = _nq_descriptors(_ProducerCompletion)
+
+    def current() -> bool:
+        return bool(
+            current_header() and _nq_descriptors_current(publisher_shape)
+            and all(vars(kind).get(name) is method for kind, name, method in _NQ_METHODS)
+            and _NQ_PUBLISHER_DICT.__get__(publisher, VerdictPublisher) is storage
+            and all(type(key) is str for key in storage)
+            and storage.get("_native_forget_candidate") is candidate
+        )
+
+    def claimed() -> bool:
+        return bool(
+            current() and completed is not None and type(completed) is _ProducerCompletion
+            and _nq_descriptors_current(complete_shape)
+            and cell["pending"](slot, _ProducerSlot) is completed
+            and complete["invocation"](completed, _ProducerCompletion) is invocation
+            and complete["updates"](completed, _ProducerCompletion) is completion_updates
+            and complete["claimed"](completed, _ProducerCompletion) is True
+        )
+
+    def abort() -> None:
+        if _nq_cleanup_fields(raw, slots):
+            put_inv["aborted"](invocation, True)
+            put_cell["closed"](slot, True)
+            put_cell["pending"](slot, None)
+        if context[2]():
+            _NQ_CONTROLLER_CLOSE(
+                source_values["_controller"], source, _SourceFamily.QUALITY, ("PASS",),
+                MarketControlKind.QUALITY_CLOSED, native_history_block=True,
+                native_forget_abort=invocation,
+            )
+
+    return (
+        current, claimed, abort, _nq_end_action(raw, slots, invocation, slot),
+        _nq_discard_action(slot, completed), _nq_success_action(slot), context[0], context[1],
     )
 
 
@@ -2632,4 +2803,19 @@ def _nq_checked_lease(
         return None
 
 
-_NQ_LEASE = _nq_checked_lease
+def _make_forget_checked_lease(
+    original_forget: Callable[..., MarketSourcePublishStatus],
+) -> _NativeQualityLease:
+    """Retain defining callback identity in the already approved runtime metadata cell."""
+    def checked(
+        source: object, invocation: _ProducerInvocation,
+        completed: _ProducerCompletion | None = None, updates: object = None,
+    ) -> _NativeOperationLease | None:
+        try:
+            return _nq_lease(cast("BinanceMarketSource", source), invocation, completed, updates, original_forget)
+        except NativeQualityUnavailableError:
+            return None
+    return checked
+
+
+_NQ_LEASE = _make_forget_checked_lease(_NQ_FORGET)

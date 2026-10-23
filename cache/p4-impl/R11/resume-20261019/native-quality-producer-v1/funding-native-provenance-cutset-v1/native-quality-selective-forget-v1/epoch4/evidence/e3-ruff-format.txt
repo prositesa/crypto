@@ -1,0 +1,310 @@
+--- src\trader\admin\ctl\market_source.py
++++ src\trader\admin\ctl\market_source.py
+@@ -856,7 +856,9 @@
+                 control,
+                 native_history_block=invocation.callsite
+                 in {"VerdictPublisher.reset", "VerdictPublisher.forget"},
+-                native_forget=invocation if invocation.callsite == "VerdictPublisher.forget" else None,
++                native_forget=invocation
++                if invocation.callsite == "VerdictPublisher.forget"
++                else None,
+             )
+             if invocation.family is _SourceFamily.RISK_LISTING:
+                 self._check_risk_client()
+@@ -869,9 +871,14 @@
+         self._registered(invocation)
+         kind = self._controls.get(id(invocation)) or MarketControlKind.SOURCE_REPLACED
+         self._controller._close(  # noqa: SLF001 - fixed native producer/controller private protocol
+-            self, invocation.family, invocation.key, kind,
++            self,
++            invocation.family,
++            invocation.key,
++            kind,
+             native_history_block=invocation.callsite == "VerdictPublisher.forget",
+-            native_forget_abort=invocation if invocation.callsite == "VerdictPublisher.forget" else None,
++            native_forget_abort=invocation
++            if invocation.callsite == "VerdictPublisher.forget"
++            else None,
+         )
+ 
+     def _listing_updates(self, invocation: _ProducerInvocation) -> tuple[_MarketUpdate, ...]:
+@@ -1190,8 +1197,12 @@
+         )
+ 
+     def _complete_native_forget(
+-        self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+-        _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
++        self,
++        invocation: _ProducerInvocation,
++        gone: tuple[str, ...],
++        _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)[
++            "_publish_native_forget"
++        ],
+         _read_native: Callable[[], object] = _READ_NATIVE_QUALITY_OPERATIONS,
+     ) -> MarketSourcePublishStatus:
+         metadata = cast("tuple[Any, Any, Any, _NativeQualityLease]", _read_native())
+@@ -1227,9 +1238,12 @@
+             if final is None or not final[_NQ_L_CLAIMED]():
+                 return MarketSourcePublishStatus.STALE
+             result = _publish(
+-                own["_controller"], self,
++                own["_controller"],
++                self,
+                 _nq_values(invocation, _ProducerInvocation)["expected_root"],
+-                completed, gone, present,
++                completed,
++                gone,
++                present,
+             )
+             if result is MarketSourcePublishStatus.PUBLISHED:
+                 # Root/history already won: later slot cleanup cannot undo that fact.
+@@ -1248,7 +1262,8 @@
+                     raise
+             finally:
+                 if (
+-                    storage is not None and all(type(key) is str for key in storage)
++                    storage is not None
++                    and all(type(key) is str for key in storage)
+                     and storage.get("_native_forget_candidate") is expanded
+                 ):
+                     storage["_native_forget_candidate"] = candidate
+@@ -2677,8 +2692,10 @@
+ 
+ 
+ def _nq_forget_lease(
+-    source: "BinanceMarketSource", invocation: _ProducerInvocation,
+-    completed: _ProducerCompletion | None, updates: object,
++    source: "BinanceMarketSource",
++    invocation: _ProducerInvocation,
++    completed: _ProducerCompletion | None,
++    updates: object,
+     forget_original: Callable[..., MarketSourcePublishStatus] | None,
+ ) -> _NativeOperationLease | None:
+     if any(vars(kind).get(name) is not method for kind, name, method in _NQ_METHODS):
+@@ -2691,25 +2708,35 @@
+     raw = _nq_operation_data(operations)
+     candidate = own.get("_native_forget_candidate")
+     if (
+-        raw is None or raw["_sink"] is not source or raw["_owner"] is not publisher
+-        or fields["owner"] is not publisher or operations is not own["_source_operations"]
++        raw is None
++        or raw["_sink"] is not source
++        or raw["_owner"] is not publisher
++        or fields["owner"] is not publisher
++        or operations is not own["_source_operations"]
+         or fields["family"] is not _SourceFamily.QUALITY
+         or type(fields["key"]) is not tuple
+         or any(type(part) is not str for part in fields["key"])
+         or type(fields["callsite"]) is not str
+         or type(fields["revision"]) is not int
+-        or fields["key"] != ("PASS",) or fields["callsite"] != "VerdictPublisher.forget"
+-        or type(candidate) is not tuple or len(candidate) not in (3, 4)
+-        or candidate[0] is not invocation or candidate[2] is not forget_original
+-        or type(candidate[1]) is not tuple or any(type(symbol) is not str for symbol in candidate[1])
++        or fields["key"] != ("PASS",)
++        or fields["callsite"] != "VerdictPublisher.forget"
++        or type(candidate) is not tuple
++        or len(candidate) not in (3, 4)
++        or candidate[0] is not invocation
++        or candidate[2] is not forget_original
++        or type(candidate[1]) is not tuple
++        or any(type(symbol) is not str for symbol in candidate[1])
+         or (completed is None and updates is not None and updates is not candidate)
+     ):
+         return None
+     completion_updates = None
+     if completed is not None:
+         if (
+-            len(candidate) != 4 or type(updates) is not tuple or len(updates) != 2
+-            or updates[0] is not candidate[1] or updates[1] is not candidate[3]
++            len(candidate) != 4
++            or type(updates) is not tuple
++            or len(updates) != 2
++            or updates[0] is not candidate[1]
++            or updates[1] is not candidate[3]
+             or type(candidate[3]) is not tuple
+             or any(type(symbol) is not str for symbol in candidate[3])
+             or type(completed) is not _ProducerCompletion
+@@ -2735,7 +2762,8 @@
+ 
+     def current() -> bool:
+         return bool(
+-            current_header() and _nq_descriptors_current(publisher_shape)
++            current_header()
++            and _nq_descriptors_current(publisher_shape)
+             and all(vars(kind).get(name) is method for kind, name, method in _NQ_METHODS)
+             and _NQ_PUBLISHER_DICT.__get__(publisher, VerdictPublisher) is storage
+             and all(type(key) is str for key in storage)
+@@ -2744,7 +2772,9 @@
+ 
+     def claimed() -> bool:
+         return bool(
+-            current() and completed is not None and type(completed) is _ProducerCompletion
++            current()
++            and completed is not None
++            and type(completed) is _ProducerCompletion
+             and _nq_descriptors_current(complete_shape)
+             and cell["pending"](slot, _ProducerSlot) is completed
+             and complete["invocation"](completed, _ProducerCompletion) is invocation
+@@ -2759,14 +2789,24 @@
+             put_cell["pending"](slot, None)
+         if context[2]():
+             _NQ_CONTROLLER_CLOSE(
+-                source_values["_controller"], source, _SourceFamily.QUALITY, ("PASS",),
+-                MarketControlKind.QUALITY_CLOSED, native_history_block=True,
++                source_values["_controller"],
++                source,
++                _SourceFamily.QUALITY,
++                ("PASS",),
++                MarketControlKind.QUALITY_CLOSED,
++                native_history_block=True,
+                 native_forget_abort=invocation,
+             )
+ 
+     return (
+-        current, claimed, abort, _nq_end_action(raw, slots, invocation, slot),
+-        _nq_discard_action(slot, completed), _nq_success_action(slot), context[0], context[1],
++        current,
++        claimed,
++        abort,
++        _nq_end_action(raw, slots, invocation, slot),
++        _nq_discard_action(slot, completed),
++        _nq_success_action(slot),
++        context[0],
++        context[1],
+     )
+ 
+ 
+@@ -2807,14 +2847,20 @@
+     original_forget: Callable[..., MarketSourcePublishStatus],
+ ) -> _NativeQualityLease:
+     """Retain defining callback identity in the already approved runtime metadata cell."""
++
+     def checked(
+-        source: object, invocation: _ProducerInvocation,
+-        completed: _ProducerCompletion | None = None, updates: object = None,
++        source: object,
++        invocation: _ProducerInvocation,
++        completed: _ProducerCompletion | None = None,
++        updates: object = None,
+     ) -> _NativeOperationLease | None:
+         try:
+-            return _nq_lease(cast("BinanceMarketSource", source), invocation, completed, updates, original_forget)
++            return _nq_lease(
++                cast("BinanceMarketSource", source), invocation, completed, updates, original_forget
++            )
+         except NativeQualityUnavailableError:
+             return None
++
+     return checked
+ 
+ 
+
+--- src\trader\risk\market_source.py
++++ src\trader\risk\market_source.py
+@@ -570,10 +570,14 @@
+         native = None if market is None else market.native_quality
+         pending = None if native is None else native.pending_forget
+         if (
+-            market is None or native is None or native.continuation is not None
+-            or type(pending) is not tuple or len(pending) != 2
++            market is None
++            or native is None
++            or native.continuation is not None
++            or type(pending) is not tuple
++            or len(pending) != 2
+             or pending[0] is not invocation
+-            or type(gone) is not tuple or type(present) is not tuple
++            or type(gone) is not tuple
++            or type(present) is not tuple
+             or any(type(value) is not str for value in (*gone, *present))
+             or _market_blocked(market, _SourceFamily.QUALITY, ("*",))
+         ):
+@@ -589,20 +593,29 @@
+             history = _NativeQualityHistory(
+                 tuple(row for row in copied.tracks if row[0] not in removed),
+                 tuple(row for row in copied.seen if row[0] not in removed),
+-                copied.backward_steps, copied.resume_epoch, copied.resume_since_ns,
++                copied.backward_steps,
++                copied.resume_epoch,
++                copied.resume_since_ns,
+                 tuple(symbol for symbol in copied.symbols if symbol not in removed),
+             )
+         candidate = _Root(
+-            expected_root.head, expected_root.books, expected_root.receipts,
+-            expected_root.contexts, expected_root.records, expected_root.clock,
+-            _OwnedMarket(object(), market.observations, market.fences,
+-                         _NativeQualityState(native.last_winner, history)),
++            expected_root.head,
++            expected_root.books,
++            expected_root.receipts,
++            expected_root.contexts,
++            expected_root.records,
++            expected_root.clock,
++            _OwnedMarket(
++                object(),
++                market.observations,
++                market.fences,
++                _NativeQualityState(native.last_winner, history),
++            ),
+         )
+         # The same original lease rechecks candidate/slot/header under the Root CAS.
+         result = _store_native_candidate(lease, expected_root, candidate, (True, lease[1]))
+         _discard_native_attempt(lease)
+         return result
+-
+ 
+     def _publish_native(
+         self,
+
+--- tests\unit\ctl\test_native_quality_selective_forget.py
++++ tests\unit\ctl\test_native_quality_selective_forget.py
+@@ -57,8 +57,12 @@
+     assert after.continuation is not None
+     assert after.continuation is not before
+     assert after.continuation.symbols == (prior.ETH.symbol,)
+-    assert after.continuation.tracks == tuple(row for row in before.tracks if row[0] != prior.BTC.symbol)
+-    assert after.continuation.seen == tuple(row for row in before.seen if row[0] != prior.BTC.symbol)
++    assert after.continuation.tracks == tuple(
++        row for row in before.tracks if row[0] != prior.BTC.symbol
++    )
++    assert after.continuation.seen == tuple(
++        row for row in before.seen if row[0] != prior.BTC.symbol
++    )
+     assert after.continuation.resume_epoch == before.resume_epoch
+     assert after.continuation.resume_since_ns == before.resume_since_ns
+     assert after.continuation.backward_steps == before.backward_steps
+@@ -174,14 +178,18 @@
+     assert len(invocations) == 1
+     assert invocations[0].ended
+     before = world.repository._capture_root()
+-    assert bridge._NQ_FORGET(world.source, invocations[0], (prior.BTC.symbol,)) is MarketSourcePublishStatus.STALE
++    assert (
++        bridge._NQ_FORGET(world.source, invocations[0], (prior.BTC.symbol,))
++        is MarketSourcePublishStatus.STALE
++    )
+     assert world.repository._capture_root() is before
+     assert _native(world).pending_forget is None
+ 
+ 
+ @pytest.mark.parametrize("descriptor", [False, True])
+ def test_callback_donation_is_refused_before_any_foreign_dispatch(
+-    monkeypatch: pytest.MonkeyPatch, descriptor: bool,
++    monkeypatch: pytest.MonkeyPatch,
++    descriptor: bool,
+ ) -> None:
+     world = _world()
+     _remove_original_snapshot(world)
+@@ -197,7 +205,9 @@
+             called.append("descriptor")
+             return donor
+ 
+-    monkeypatch.setattr(bridge.BinanceMarketSource, "_complete_native_forget", Descriptor() if descriptor else donor)
++    monkeypatch.setattr(
++        bridge.BinanceMarketSource, "_complete_native_forget", Descriptor() if descriptor else donor
++    )
+     world.hub._publisher.forget((prior.BTC.symbol,))
+     assert called == []
+     assert _native(world).continuation is None
+
+3 files would be reformatted, 1 file already formatted

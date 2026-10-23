@@ -1,0 +1,264 @@
+line-too-long: Line too long (103 > 100)
+   --> src\trader\admin\ctl\market_source.py:859:101
+    |
+857 |                 native_history_block=invocation.callsite
+858 |                 in {"VerdictPublisher.reset", "VerdictPublisher.forget"},
+859 |                 native_forget=invocation if invocation.callsite == "VerdictPublisher.forget" else None,
+    |                                                                                                     ^^^
+860 |             )
+861 |             if invocation.family is _SourceFamily.RISK_LISTING:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\admin\ctl\market_source.py:874:101
+    |
+872 |             self, invocation.family, invocation.key, kind,
+873 |             native_history_block=invocation.callsite == "VerdictPublisher.forget",
+874 |             native_forget_abort=invocation if invocation.callsite == "VerdictPublisher.forget" else None,
+    |                                                                                                     ^^^^^
+875 |         )
+    |
+
+complex-structure: `_complete_native_forget` is too complex (13 > 12)
+    --> src\trader\admin\ctl\market_source.py:1192:9
+     |
+1190 |         )
+1191 |
+1192 |     def _complete_native_forget(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^
+1193 |         self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+1194 |         _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
+     |
+
+too-many-return-statements: Too many return statements (7 > 6)
+    --> src\trader\admin\ctl\market_source.py:1192:9
+     |
+1190 |         )
+1191 |
+1192 |     def _complete_native_forget(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^
+1193 |         self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+1194 |         _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
+     |
+
+too-many-branches: Too many branches (14 > 12)
+    --> src\trader\admin\ctl\market_source.py:1192:9
+     |
+1190 |         )
+1191 |
+1192 |     def _complete_native_forget(
+     |         ^^^^^^^^^^^^^^^^^^^^^^^
+1193 |         self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+1194 |         _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
+     |
+
+function-call-in-default-argument: Do not perform function call `vars` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+    --> src\trader\admin\ctl\market_source.py:1194:62
+     |
+1192 |     def _complete_native_forget(
+1193 |         self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+1194 |         _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
+     |                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1195 |         _read_native: Callable[[], object] = _READ_NATIVE_QUALITY_OPERATIONS,
+1196 |     ) -> MarketSourcePublishStatus:
+     |
+
+line-too-long: Line too long (115 > 100)
+    --> src\trader\admin\ctl\market_source.py:1194:101
+     |
+1192 |     def _complete_native_forget(
+1193 |         self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+1194 |         _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
+     |                                                                                                     ^^^^^^^^^^^^^^^
+1195 |         _read_native: Callable[[], object] = _READ_NATIVE_QUALITY_OPERATIONS,
+1196 |     ) -> MarketSourcePublishStatus:
+     |
+
+undefined-name: Undefined name `_READ_NATIVE_QUALITY_OPERATIONS`
+    --> src\trader\admin\ctl\market_source.py:1195:46
+     |
+1193 |         self, invocation: _ProducerInvocation, gone: tuple[str, ...],
+1194 |         _publish: Callable[..., MarketSourcePublishStatus] = vars(OwnedMarketController)["_publish_native_forget"],
+1195 |         _read_native: Callable[[], object] = _READ_NATIVE_QUALITY_OPERATIONS,
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1196 |     ) -> MarketSourcePublishStatus:
+1197 |         metadata = cast("tuple[Any, Any, Any, _NativeQualityLease]", _read_native())
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+    --> src\trader\admin\ctl\market_source.py:1215:66
+     |
+1213 |             publisher = _nq_values(own["_hub"], MarketHub)["_publisher"]
+1214 |             candidate = _nq_values(publisher, VerdictPublisher).get("_native_forget_candidate")
+1215 |             if type(candidate) is not tuple or len(candidate) != 3 or candidate[1] is not gone:
+     |                                                                  ^
+1216 |                 return MarketSourcePublishStatus.STALE
+1217 |             expanded = (*candidate, present)
+     |
+
+try-consider-else: Consider moving this statement to an `else` block
+    --> src\trader\admin\ctl\market_source.py:1238:13
+     |
+1236 |                 accepted = True
+1237 |                 final[_NQ_L_SUCCESS]()
+1238 |             return result
+     |             ^^^^^^^^^^^^^
+1239 |         except BaseException:
+1240 |             unwinding = True
+     |
+
+too-many-return-statements: Too many return statements (7 > 6)
+    --> src\trader\admin\ctl\market_source.py:2629:5
+     |
+2629 | def _nq_lease(
+     |     ^^^^^^^^^
+2630 |     source: "BinanceMarketSource",
+2631 |     invocation: _ProducerInvocation,
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> src\trader\admin\ctl\market_source.py:2704:101
+     |
+2702 |         or type(candidate) is not tuple or len(candidate) not in (3, 4)
+2703 |         or candidate[0] is not invocation or candidate[2] is not forget_original
+2704 |         or type(candidate[1]) is not tuple or any(type(symbol) is not str for symbol in candidate[1])
+     |                                                                                                     ^
+2705 |         or (completed is None and updates is not None and updates is not candidate)
+2706 |     ):
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `4` with a constant variable
+    --> src\trader\admin\ctl\market_source.py:2711:31
+     |
+2709 |     if completed is not None:
+2710 |         if (
+2711 |             len(candidate) != 4 or type(updates) is not tuple or len(updates) != 2
+     |                               ^
+2712 |             or updates[0] is not candidate[1] or updates[1] is not candidate[3]
+2713 |             or type(candidate[3]) is not tuple
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+    --> src\trader\admin\ctl\market_source.py:2711:82
+     |
+2709 |     if completed is not None:
+2710 |         if (
+2711 |             len(candidate) != 4 or type(updates) is not tuple or len(updates) != 2
+     |                                                                                  ^
+2712 |             or updates[0] is not candidate[1] or updates[1] is not candidate[3]
+2713 |             or type(candidate[3]) is not tuple
+     |
+
+unused-variable: Local variable `inv` is assigned to but never used
+    --> src\trader\admin\ctl\market_source.py:2731:5
+     |
+2729 |     storage = _NQ_PUBLISHER_DICT.__get__(publisher, VerdictPublisher)
+2730 |     publisher_shape = _nq_descriptors(VerdictPublisher)
+2731 |     inv, put_inv = _nq_readers(_ProducerInvocation), _nq_writers(_ProducerInvocation)
+     |     ^^^
+2732 |     cell, put_cell = _nq_readers(_ProducerSlot), _nq_writers(_ProducerSlot)
+2733 |     complete = _nq_readers(_ProducerCompletion)
+     |
+help: Remove assignment to unused variable `inv`
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> src\trader\admin\ctl\market_source.py:2757:44
+     |
+2755 |     def abort() -> None:
+2756 |         if _nq_cleanup_fields(raw, slots):
+2757 |             put_inv["aborted"](invocation, True)
+     |                                            ^^^^
+2758 |             put_cell["closed"](slot, True)
+2759 |             put_cell["pending"](slot, None)
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> src\trader\admin\ctl\market_source.py:2758:38
+     |
+2756 |         if _nq_cleanup_fields(raw, slots):
+2757 |             put_inv["aborted"](invocation, True)
+2758 |             put_cell["closed"](slot, True)
+     |                                      ^^^^
+2759 |             put_cell["pending"](slot, None)
+2760 |         if context[2]():
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> src\trader\admin\ctl\market_source.py:2815:101
+     |
+2813 |     ) -> _NativeOperationLease | None:
+2814 |         try:
+2815 |             return _nq_lease(cast("BinanceMarketSource", source), invocation, completed, updates, original_forget)
+     |                                                                                                     ^^^^^^^^^^^^^^
+2816 |         except NativeQualityUnavailableError:
+2817 |             return None
+     |
+
+line-too-long: Line too long (126 > 100)
+   --> src\trader\marketdata\publisher.py:410:101
+    |
+408 | …                     if lease is not None and lease[0]():
+409 | …                         dispatch = cast(
+410 | …                             "Callable[[object, _ProducerInvocation, tuple[str, ...]], MarketSourcePublishStatus]",
+    |                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+411 | …                             handler,
+412 | …                         )
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\risk\market_source.py:574:62
+    |
+572 |         if (
+573 |             market is None or native is None or native.continuation is not None
+574 |             or type(pending) is not tuple or len(pending) != 2
+    |                                                              ^
+575 |             or pending[0] is not invocation
+576 |             or type(gone) is not tuple or type(present) is not tuple
+    |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\unit\ctl\test_native_quality_selective_forget.py:60:101
+   |
+58 |     assert after.continuation is not before
+59 |     assert after.continuation.symbols == (prior.ETH.symbol,)
+60 |     assert after.continuation.tracks == tuple(row for row in before.tracks if row[0] != prior.BTC.symbol)
+   |                                                                                                     ^^^^^
+61 |     assert after.continuation.seen == tuple(row for row in before.seen if row[0] != prior.BTC.symbol)
+62 |     assert after.continuation.resume_epoch == before.resume_epoch
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\ctl\test_native_quality_selective_forget.py:61:101
+   |
+59 |     assert after.continuation.symbols == (prior.ETH.symbol,)
+60 |     assert after.continuation.tracks == tuple(row for row in before.tracks if row[0] != prior.BTC.symbol)
+61 |     assert after.continuation.seen == tuple(row for row in before.seen if row[0] != prior.BTC.symbol)
+   |                                                                                                     ^
+62 |     assert after.continuation.resume_epoch == before.resume_epoch
+63 |     assert after.continuation.resume_since_ns == before.resume_since_ns
+   |
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\ctl\test_native_quality_selective_forget.py:177:101
+    |
+175 |     assert invocations[0].ended
+176 |     before = world.repository._capture_root()
+177 |     assert bridge._NQ_FORGET(world.source, invocations[0], (prior.BTC.symbol,)) is MarketSourcePublishStatus.STALE
+    |                                                                                                     ^^^^^^^^^^^^^^
+178 |     assert world.repository._capture_root() is before
+179 |     assert _native(world).pending_forget is None
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\unit\ctl\test_native_quality_selective_forget.py:200:101
+    |
+198 |             return donor
+199 |
+200 |     monkeypatch.setattr(bridge.BinanceMarketSource, "_complete_native_forget", Descriptor() if descriptor else donor)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+201 |     world.hub._publisher.forget((prior.BTC.symbol,))
+202 |     assert called == []
+    |
+
+Found 24 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

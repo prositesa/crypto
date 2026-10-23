@@ -52,18 +52,36 @@ do not recreate completed adapters or claims, do not merge to main without the u
 2026-10-24, latest user override: parallel task BRANCHES, like Claude, explicitly requested.
 AGENTS section3/readme-answers2026-10-24 supersede earlier single-checkout continuation only
 for claimed isolated tasks. Original CRYPTO still owns coordination/cache/sync/shared memory.
-Current canonical PR4 remains claude/project-status-remaining-dd262f; uncommitted R12 command
-and preview work remains IN PLACE there. Temporary review copies are under original
-.claude/worktrees/codex-{kr1-risk,mv8-public,kr5-book}, NOT a second memory or canonical project.
-Branches codex/kr1-risk-recovery, codex/mv8-public-read, codex/kr5-book-sync are all published.
-KR5 draft PR5 is open into main and depends on PR4, which the user merges first. No main merge.
-KR5 focused174 Windows+174Linux B,3mutants killed, independent source review passed; full gate,
-ARM and missing original46960raw messages remain OPEN. Public extraction b043d54b6 has47Linux
-focused passes. KR1 saved partial is recovered and extended (915614ab6/68bdaa5a7);20mutants
-killed,545additional tests; root found typed branch-alias escape in SET-1 and requested fix
-BEFORE its full gate. MV8 has active implementation, own finite128tier capacity, focused
-REST/WS tests and4mutation kills; final review/Linux pending. R12 actual native calibration
-is still RED from fixture data/alignment, not accepted; original failures retained.
-The2old cache/.git memo entries were archived/removed locally under sync lock; worktrees moved
-intact out of mirrored cache. Normal sync then EXIT0, no guard/filter/history weakening,
-no allow-deletions. Read newest HANDOFF Now before taking over; don't recreate successful work.
+Canonical PR4 remains claude/project-status-remaining-dd262f; R12 source28f6db052 and docs
+7c4ac0515 are published there, remaining exact5Linuxfailure repairs continue IN PLACE.
+Temporary review copies under .claude/worktrees/codex-{kr1-risk,mv8-public,kr5-book} share
+this SAME memory; none is a second canonical project. All branches published, user merges main.
+
+PR5 KR5: sourcebf377c03f,174Windows+174Linux B PASS,3mutants killed and source review closed;
+full gate/ARM/original46960raw-frame replay remain OPEN, no captured whole replay credit.
+PR6 MV8: sourcec41430baf, closed sole peerfinding (bare interval without candle prefix).
+Before8FAIL/after36Windows+36LinuxPASS,139distinctOKXcases union, originalLinux1199PASS on
+deb3ae4bd reused as bounded evidence. Old gate deliberately stopped afterfinding (143/INFRA3);
+repaired immutable gate RUNNING PID21556/exec31832 in linux-archives/MV8-REPAIRED.
+PR7 KR1: source336f8432f, financial review closed, six typed-flow scanner repairs proven.
+First20mutants +second independent20causal kills complete; second220baseline and1091file
+identity proof. Empty aggregate-manifest report was corrected WITHOUT rerunning tests and
+original retained. Full gate RUNNING PID46756/launcher37648/exec69186, gate-336f8432f.
+PR5/6/7 dependPR4 and targetmain; none merged. Do not launch duplicate running gates.
+
+R12 actual native PAPER/SIMULATION Windows approvals and4position collector exercised.
+Linux on28f6db052 RED291PASS5FAIL: SIMULATIONmissingnativespec,3wrongstring-vsDecimal
+fixture assertions, cold probe imports signing through HEAVY TEST helper rest_support->rig.
+Root proved this testfixture import chain; kr4_review owns risk_support/test_risk_command
+repairs, root owns architecturefile and any nativewiring fix. Publication concurrency finding:
+RISK_LISTING root changes across HTTPawait, publicationSTALE; realHTTPalsoyields, so do not
+silently hide it by making all fake calls atomic. Causal reviewer investigating exact native
+retry/adoption contract; production availability debt stays open until addressed. Preserve
+the291passes; next Linux only failed/affectednodes, not fullrepeat. Production3missing public
+observations (24hvolume,lasttrade,independentfunding) remainUNKNOWN. Actualsuccessfulweight178,
+not <40 claim. Public extractionb043d54b6 has47focusedLinux passes. OriginalR11RED preserved.
+
+User questioned slow/repeated work. Existing ROADMAP top now has dated2026-10-24 status and
+marks old2026-10-15R2/5%/ETA/single-lane figures HISTORICAL. No new ETA/percentage inferred.
+Do not rebuild accepted stages or repeat known successful campaigns on assistant takeover.
+No allow-deletions. Read newest HANDOFF Now before taking over; don't recreate successful work.

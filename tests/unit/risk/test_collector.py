@@ -58,6 +58,10 @@ from tests.unit.risk.input_support import (
 )
 from tests.unit.risk.state_support import guard as quiet_guard
 from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID, make_intent
+from tests.unit.risk.test_engine_aggregate import agg_policy as aggregate_policy
+from tests.unit.risk.test_engine_aggregate import btc_long as aggregate_btc_long
+from tests.unit.risk.test_engine_aggregate import slot as aggregate_slot
+from tests.unit.risk.test_engine_aggregate import world as aggregate_world
 from tests.unit.risk.test_engine_app import Source, _preview, _world
 from tests.unit.risk.test_engine_rules import protective
 from tests.unit.risk.test_guard_selection import STEPS, _account, _active_canary, _live
@@ -69,6 +73,7 @@ from trader.admin.ctl.clock_service import BinanceClockBundle
 from trader.risk import inputs as collector_module
 from trader.risk.engine import PreviewPacket, PreviewSource, RiskEngine
 from trader.risk.inputs import (
+    AggregateFactsReader,
     CollectorUnavailable,
     DecisionClock,
     FundingReader,
@@ -105,9 +110,10 @@ from trader_domain.paper_config import (
     PaperConfigView,
     PaperFeeSelection,
 )
+from trader_domain.risk_aggregate import AggregatePolicy, CoinHolding, FastBudget, FastUse
 from trader_domain.risk_book import BookTerms, RiskScope, equity_for_sizing
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy
+from trader_domain.risk_evaluate import AggregateContext, DerivedInputs, EvaluationPolicy
 from trader_domain.risk_inputs import (
     AccountState,
     CanaryOtherVenues,
@@ -2121,3 +2127,199 @@ def test_dry_run_on_the_native_simulation_runtime_binds_its_own_guard_and_config
     monkeypatch.setattr(repository, "paper_configuration", lambda _book: None)
     unbound = asyncio.run(RiskEngine(repository, collector).dry_run(intent))
     assert unbound.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+
+
+# --- the AGGREGATE scope of every connected venue (task MV14b) ---------------------------------
+
+
+@dataclass
+class FixedAggregateFacts:
+    """An AggregateFactsReader answering fixed facts, logging each read."""
+
+    holdings: tuple[CoinHolding, ...] = ()
+    budget: FastBudget | None = None
+    cleared: tuple[VenueId, ...] = ()
+    log: list[str] = field(default_factory=list)
+
+    def manual(self, book: RiskBook) -> tuple[CoinHolding, ...]:
+        self.log.append(f"manual {book.value}")
+        return self.holdings
+
+    def fast_budget(self, book: RiskBook) -> FastBudget | None:
+        self.log.append(f"fast {book.value}")
+        return self.budget
+
+    def pause_cleared(self, book: RiskBook) -> tuple[VenueId, ...]:
+        self.log.append(f"cleared {book.value}")
+        return self.cleared
+
+
+def _two_venues(case: FamilyCase) -> dict[VenueId, VenueSources]:
+    """Binance and Bybit connected, each answering its own part of ``case``."""
+    inputs, funding = case[1], case[5].funding
+    return {
+        BINANCE: venue_sources_of(inputs, BINANCE, funding),
+        BYBIT: venue_sources_of(inputs, BYBIT, funding),
+    }
+
+
+def _scoped(
+    repository: MemoryRiskRepository,
+    case: FamilyCase,
+    *,
+    venues: Mapping[VenueId, VenueSources],
+    aggregate: AggregatePolicy | None,
+    facts: FixedAggregateFacts | None = None,
+) -> RiskCollector:
+    """The rig's collector over ``venues``, with the aggregate keys and their facts reader."""
+    inputs, policy = case[1], case[5]
+    return RiskCollector(
+        repository,
+        venues=venues,
+        operating=FakeOperatingReader(inputs.operating, inputs.global_quality),
+        clock=FixedClock((inputs.now_utc_ns,)),
+        terms=_terms(policy),
+        offline_limits=case[2],
+        guards=_guards(case),
+        stage_a=_stage_a(case),
+        aggregate=aggregate,
+        aggregate_facts=facts,
+    )
+
+
+def _aggregate_world(**changes: Any) -> tuple[FamilyCase, MemoryRiskRepository]:
+    """A Binance entry beside a connected Bybit (``aggregate_world``), in a repository holding
+    the Binance, Bybit and AGGREGATE state slots."""
+    case = aggregate_world(**changes)
+    slots = (
+        case[3],
+        aggregate_slot(case, BYBIT, D(1_000)),
+        aggregate_slot(case, None, D(11_000)),
+    )
+    return case, _world(case, states=slots)[0]
+
+
+def test_with_one_connected_venue_the_aggregate_keys_add_no_scope() -> None:
+    """Binance alone: no scope, so the packet and the answer are the P4 ones byte for byte."""
+    case = _referenced(entry_case())
+    repository = _repository(case)
+    facts = FixedAggregateFacts()
+    venues = {BINANCE: venue_sources_of(case[1], BINANCE, case[5].funding)}
+    scoped = _scoped(repository, case, venues=venues, aggregate=aggregate_policy(), facts=facts)
+    packet = _collect(repository, scoped, case[0])
+    assert packet.aggregate is None
+    assert facts.log == []
+    plain = _collector(repository, case)
+    assert packet == _collect(repository, plain, case[0])
+    assert _preview(repository, scoped, case[0]) == _preview(repository, plain, case[0])
+
+
+def test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry() -> None:
+    case, repository = _aggregate_world()
+    holdings = (CoinHolding(InstrumentKey(ContractVenue.BYBIT_LINEAR, "ETHUSDT"), "ETH"),)
+    budget = FastBudget(
+        max_trades=2,
+        daily_loss_fraction=D("0.02"),
+        day_start_equity_usd=D(11_000),
+        uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D(1)),),
+    )
+    facts = FixedAggregateFacts(holdings, budget, (BYBIT,))
+    policy = aggregate_policy()
+    collector = _scoped(repository, case, venues=_two_venues(case), aggregate=policy, facts=facts)
+    packet = _collect(repository, collector, case[0])
+    snapshot = repository.read(case[0].book)
+    assert snapshot is not None
+    assert packet.aggregate == AggregateContext(
+        policy=policy,
+        venues=(BINANCE, BYBIT),
+        states=snapshot.states,
+        manual=holdings,
+        fast=budget,
+        pause_cleared=(BYBIT,),
+    )
+    assert facts.log == ["manual PAPER", "fast PAPER", "cleared PAPER"]
+    assert {account.venue_id for account in packet.inputs.accounts} == {BINANCE, BYBIT}
+    # Without a facts reader: no manual trade, an unknown FAST budget, nothing cleared.
+    bare = _scoped(repository, case, venues=_two_venues(case), aggregate=policy)
+    scope_of_bare = _collect(repository, bare, case[0]).aggregate
+    assert scope_of_bare is not None
+    assert (scope_of_bare.manual, scope_of_bare.fast, scope_of_bare.pause_cleared) == (
+        (),
+        None,
+        (),
+    )
+    # Without the aggregate keys: no scope, whatever is connected.
+    unkeyed = _scoped(repository, case, venues=_two_venues(case), aggregate=None, facts=facts)
+    assert _collect(repository, unkeyed, case[0]).aggregate is None
+
+
+def test_the_collector_decides_both_layers_through_the_engine() -> None:
+    """RiskEngine.dry_run end to end with the RiskCollector on two venues: Bybit holds BTC, so
+    the scoped collector's Binance BTC entry is refused by the one-bet rule; without the
+    aggregate keys it is the venue's own P4 approval."""
+    case, repository = _aggregate_world(held=(aggregate_btc_long(D(1)),))
+    venues = _two_venues(case)
+    refused = _preview(
+        repository, _scoped(repository, case, venues=venues, aggregate=aggregate_policy()), case[0]
+    )
+    assert refused.verdict.decision is VerdictDecision.REJECTED
+    assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+    alone = _preview(repository, _scoped(repository, case, venues=venues, aggregate=None), case[0])
+    assert alone.verdict.decision in APPROVED
+
+
+def test_a_reduction_reads_no_aggregate_fact_and_carries_no_scope() -> None:
+    case = _close_case(RiskBook.PAPER)
+    repository = _repository(case)
+    facts = FixedAggregateFacts()
+    venues = {
+        BINANCE: venue_sources_of(case[1], BINANCE, case[5].funding),
+        BYBIT: _bybit(_bybit_account(NOW_UTC_NS)),
+    }
+    collector = _scoped(repository, case, venues=venues, aggregate=aggregate_policy(), facts=facts)
+    close = protective("CLOSE")
+    packet = _collect(repository, collector, close)
+    assert packet.aggregate is None
+    assert facts.log == []
+
+
+@pytest.mark.parametrize(
+    "facts",
+    [
+        FixedAggregateFacts(cleared=(VenueId.OKX,)),
+        FixedAggregateFacts(holdings=cast("Any", ("BTC",))),
+        FixedAggregateFacts(budget=cast("Any", D(2))),
+        FixedAggregateFacts(cleared=cast("Any", [BYBIT])),
+    ],
+    ids=["unconnected-venue-cleared", "holding-not-a-coin-holding", "budget-of-a-type", "list"],
+)
+def test_aggregate_facts_that_do_not_form_a_scope_fail_the_collection(
+    facts: FixedAggregateFacts,
+) -> None:
+    case, repository = _aggregate_world()
+    collector = _scoped(
+        repository, case, venues=_two_venues(case), aggregate=aggregate_policy(), facts=facts
+    )
+    snapshot = repository.read(case[0].book)
+    assert snapshot is not None
+    with pytest.raises(CollectorUnavailable):
+        asyncio.run(collector.collect(case[0], snapshot.stamp))
+    answer = asyncio.run(RiskEngine(repository, collector).dry_run(case[0]))
+    assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+    assert _notes(answer) == ("DRY_RUN_FAULT/collection: fault identity hash, not source evidence",)
+
+
+def test_the_collector_refuses_aggregate_ports_of_another_type() -> None:
+    case, repository = _aggregate_world()
+    venues = _two_venues(case)
+    with pytest.raises(TypeError, match="read ports their slots name"):
+        _scoped(repository, case, venues=venues, aggregate=cast("Any", {"one": True}))
+    with pytest.raises(TypeError, match="read ports their slots name"):
+        _scoped(
+            repository,
+            case,
+            venues=venues,
+            aggregate=aggregate_policy(),
+            facts=cast("Any", object()),
+        )
+    assert isinstance(FixedAggregateFacts(), AggregateFactsReader)

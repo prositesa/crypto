@@ -141,7 +141,7 @@ commit. History stays in git; this file says only what is true now.
 - 2026-10-24, Codex 01a16a93 / win-naji / agent mv14c_review: CLAIM KR1 on
   codex/kr1-risk-recovery, isolated review worktree under canonical .claude/worktrees/.
   Recover and REVIEW saved .cache/claude-85437152/kr1/{base,tree} partial changes; root's
-  partial-work-inventory.json identifies12 paths, not an acceptance. Scope: config
+  partial-work-inventory.json identifies 14 KR1 delta paths, not an acceptance. Scope: config
   {consistency,keys,registry,settings}.py; domain {risk_codes,risk_evaluate,risk_inputs,
   risk_limits,risk_money,settlement,venue_liquidation}.py; architecture/test_venue_static.py,
   unit/domain/test_venues.py, unit/risk/test_risk_math_golden.py; NEW focused KR1 regression
@@ -149,10 +149,31 @@ commit. History stays in git; this file says only what is true now.
   config/settings/defaults.export.toml (verified actual export path),
   tests/unit/config/test_kraken_keys.py (new focused config tests), and
   tests/architecture/test_risk_static.py (required SET-1 guard and seeded controls).
+  Existing config coverage tables test_defaults.py and test_properties.py receive only
+  references to the new independent KR1 defaults table, preserving their complete-key checks;
+  separately cited missing KR4 ws_ping_s default/type rows repair inherited coverage debt.
+  Additional catalogue scope authorized by root 2026-10-24 before editing:
+  tests/unit/risk/test_reason_codes.py and docs/GLOSSARY.md, append-only KR1 meanings/pin.
   Reconcile the newer public-bracket enum/rank; no old whole-file
   overwrite. Read the full KR1 amendments before coding and report any additional path first.
   No other active writer owns these files in THIS worktree. Preserve every original partial,
   record checks/pins and incomplete Linux/ARM acceptance. No main merge or router action.
+
+- 2026-10-24, KR1 CHECKPOINT (Codex 01a16a93 / agent mv14c_review): all 14 saved partial
+  deltas recovered by patch, never by overwriting old whole existing files. Original base/tree
+  untouched; canonical evidence .cache/continuation-20261024/kr1/recovery-pins.json.
+  Newer public bracket source/rank and KR4 ping key preserved. Added FX Fraction/hysteresis,
+  account truth-table plus actual gate, hourly relative funding/loss/reserve, cap and config tests;
+  fixed partial-hour funding and global Decimal-context leaks. SET-1 checks explicit typed
+  settlement-unit helpers through local aliases/calls; unknown runtime units remain outside proof.
+  Windows new cohort: 496 passed/1 test assertion failed, then affected repair 40 passed;
+  integration: 1023 passed/5 failed (3 inherited KR4 table nodes now repaired: 4 targeted passed;
+  2 Windows fcntl import failures reserved for Linux). Ruff PASS; mypy 20 files PASS.
+  Legacy pristine input hash 9750aeb4b32c8fde936d09e8ebbddc1b2257afe0c9c1cc9116619b3af1cc5753
+  unchanged. Acceptance INCOMPLETE: catalogue docs/pin, K1 mutation campaign, independent review,
+  Linux/full gate still pending. Hourly kernels still need KR6/KR9/R9 collector adoption;
+  guard basis publication remains KR15's gap and aggregate conversion remains KR12's task.
+  NEXT: append code catalogue safely, mutation campaign on a disposable copy, then root Linux slot.
 
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;

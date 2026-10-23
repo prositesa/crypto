@@ -559,3 +559,5 @@ Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), block "ROADMAP c
 
 **ROADMAP correction (LA-FV1).** Human step 3 reads: "the new router key: Reading + Futures, withdrawals OFF. Add Spot or Options
 permissions only when you switch that product ON (the safe-box page tells you which). Your laptop key keeps what readme :103 says."
+
+Scope (added 2026-10-23 on review of LA-FV1): human step 3 appears in two places above and this correction applies to both: the Arabic summary at the top of this file, item 13, third bullet (line 28 when written: "إطفاء Vanilla Options وFIX API (المفتاح الجديد: قراءة + عقود فقط، والسحب مقفل)"), and act 3 of section 6 ("Binance key: Vanilla Options and FIX API OFF"); FV conflict C-FV5 cites both. Wherever either says to turn Vanilla Options and FIX API OFF, read the correction above instead. LA-FV1 only appends to this file; a pointer at that bullet or in section 0 is left to LA-FV2, which owns the ROADMAP FV rows.

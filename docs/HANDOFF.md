@@ -138,6 +138,28 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji, bounded parallel close-out:
+  MV8 source deb3ae4bd is published in DRAFT PR6 (https://github.com/prositesa/crypto/pull/6),
+  dependent on PR4; user merges main. Root independent source review found no concrete extra
+  defect in endpoint windows/refunds, contract values, tiers, timestamps or stream routing.
+  Linux B1199 PASS/0fail/0skip on the same immutable1233-file source, source hashes unchanged.
+  Two earlier selections named nonexistent test files and ran ZERO tests; RED logs retained,
+  zero credit, corrected runner now validates selected paths before starting. Existing successful
+  Windows checks remain reused; no source reconstruction. Full unchanged MV8 gate started on
+  deb3ae4bd: PID24844, exec30726, tools+pytestA/B, labelMV8/run-0001. Logs/manifests under
+  continuation-20261024/linux-archives/MV8-FOCUSED-r2; stdout inside cache only. Gate still RUNNING;
+  ARM and later verifier campaigns remain OPEN. Rich union adoption belongs to MV12.
+  KR1 gate deliberately NOT started on bfd937098: independent review found typed-flow SET-1
+  omissions (try/match/destructuring/nested helpers/sum start/known outer aliases); owner fixes
+  only this declared contract before final pin + independent required mutants. Financial source
+  review found no concrete new arithmetic defect. Old archives untouched, no duplicate full gate.
+  R12 real native command now has PAPER and SIMULATION approval plus actual4-position refusal
+  on measured offline fixtures. Production missing24h volume/last trade/independent funding stays
+  UNKNOWN and refuses honestly; final scoped checks/source freeze and Linux are next.
+  User asked why progress was slow/repeated: ROADMAP's old2026-10-15 R2/5%/ETA/single-lane summary
+  is historical, not current acceptance. Close these existing slices before opening further work;
+  reuse valid saved evidence, rerun only affected source/new failures or explicit verifier rows.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: parallel work is real and published, not new
   handover lanes. KR1 source915614ab6/catalogue68bdaa5a7, upstream merge5d09ebaba;
   20mutants killed and545 additional cases PASS. Root review found SET-1 lost typed alias

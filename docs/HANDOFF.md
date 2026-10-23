@@ -137,7 +137,10 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin/main
 - 2026-10-23 ~23:25 local, Claude 85437152 (user: fix router access for every assistant): ROUTER SSH FIXED.
   Cause: the key ~/.ssh/trader_vps_ed25519 is passphrase-protected and held by the Windows ssh-agent
   service (Automatic); the router accepts it, but a sync run from Git Bash used Git's own ssh, which
@@ -147,6 +150,7 @@ commit. History stays in git; this file says only what is true now.
   copy). Checks: Linux 197 passed; `sync_state.py router inventory` from Git Bash: reachable, drift 5
   files (not deployed; router files change only through deploy). Two independent reviews: no findings.
 
+<<<<<<< HEAD
 - 2026-10-23 ~23:00 local, Claude 85437152: STARTED in parallel, each in its own scratch copy of bb5d6a6f7
   so no shared file is edited twice: KR1 -> KR2 (wf_6b241e45-565; tree .cache/claude-85437152/kr1/tree,
   pristine .cache/claude-85437152/kr1/base) and the Phase 4 hardening adversaries H1, H2 (with the
@@ -198,6 +202,8 @@ commit. History stays in git; this file says only what is true now.
   started with CREATE_NO_WINDOW (no console at all); a 5-minute stall monitor runs. Logs:
   rest-run.part1.log and rest-run.log in each mutroot. INFRA rows (stale test ids) are re-anchored after.
 
+=======
+>>>>>>> origin/main
 - 2026-10-23 ~23:10 local, Claude 85437152: POINTER - work is on the PR #4 branch claude/project-status-remaining-dd262f (bb5d6a6f7): keys/venues/MV14a/b/R12-1 committed (7942bc07f), gate budget 7200 s (26e5f6157), final gate P4-R11 rerunning; full entry in that branch's HANDOFF "Now".
 
 - 2026-10-23 ~20:25 local, Claude 85437152: Q-SI3-1 ANSWERED by the user = 1 (program-side vault until SI9, no lock

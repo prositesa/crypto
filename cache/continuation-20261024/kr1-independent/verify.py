@@ -51,6 +51,24 @@ def cases_from_author():
     return cases
 
 
+def final_cases(cases, baseline):
+    """Keep the named K1-9 defect when the repaired scanner adds an explicit None guard."""
+    rows, adaptations = [], []
+    for row in cases:
+        name, path, function, before, after, test = row
+        if name == "K1-9":
+            source = (baseline / path).read_text(encoding="utf-8")
+            if before not in source:
+                replacement = "if name is not None and name in self.functions and name not in stack:"
+                assert source.count(replacement) == 1, "K1-9 helper resolution needs explicit review"
+                adaptations.append({"id": name, "original_anchor": before,
+                                    "final_anchor": replacement,
+                                    "reason": "same helper-propagation branch, repaired optional resolver type guard"})
+                before = replacement
+        rows.append((name, path, function, before, after, test))
+    return rows, adaptations
+
+
 def git(*args):
     return subprocess.run(["git", *args], cwd=BRANCH, capture_output=True, check=True).stdout.decode("utf-8").strip()
 
@@ -112,9 +130,12 @@ def main():
     assert active_before == immutable_pins
     env = os.environ.copy()
     env.update(PYTHONPATH=str(work / "src") + os.pathsep + str(work), PYTHONDONTWRITEBYTECODE="1",
-               PYTHONIOENCODING="utf-8", HYPOTHESIS_PROFILE="ci", TEMP=str(folder / "temp"), TMP=str(folder / "temp"))
+               PYTHONIOENCODING="utf-8", HYPOTHESIS_PROFILE="ci",
+               HYPOTHESIS_STORAGE_DIRECTORY=str(folder / "hypothesis"),
+               TEMP=str(folder / "temp"), TMP=str(folder / "temp"))
     (folder / "temp").mkdir()
-    cases = cases_from_author()
+    cases, adaptations = final_cases(cases_from_author(), baseline)
+    (folder / "payload-adaptations.json").write_text(json.dumps(adaptations, indent=2), encoding="utf-8")
     # Validate every anchor before testing; a changed contract cannot silently mutate another function.
     for _, path, function, before, after, _ in cases:
         scoped_mutation((baseline / path).read_text(encoding="utf-8"), function, before, after)
@@ -193,6 +214,7 @@ def main():
     assert active_after == active_before
     assert file_pins(baseline) == immutable_pins
     report = {"status": "SECOND_INDEPENDENT_MUTATION_VERIFICATION_GREEN", "head": head,
+              "payload_adaptations": adaptations,
               "baseline_named_functions": baseline_nodes, "baseline_cases_passed": len(baseline_cases),
               "baseline_command": command, "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
               "immutable_snapshot_pins": immutable_pins, "active_worktree_unchanged": active_after == active_before,

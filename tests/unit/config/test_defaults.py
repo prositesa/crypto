@@ -97,6 +97,7 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     # DP section 6 setup context
     "setup.complete": (False, "DP section 6, AR-M-06"),
     "setup.step": (0, "DP section 6"),
+    "venue.kraken.ws_ping_s": (30, "Kraken plan KR4: WebSocket protocol ping interval"),
 }
 
 # SECURITY.md SC-14.2, typed in again.

@@ -1,0 +1,361 @@
+"""R12's full native pipeline over public wire fakes and explicit measured scenario inputs.
+
+The actual factory, account, clock bundle, market producers, Stage A and RiskEngine remain real.
+These inputs are synthetic observations; they do not claim production volume/funding availability.
+"""
+
+import asyncio
+import io
+import json
+from collections.abc import AsyncIterator, Sequence
+from contextlib import asynccontextmanager, suppress
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, overload
+
+from tests.contract.stream.fakes import FakeStreamTransport
+from tests.unit.binance_market.rest_support import raw_body
+from tests.unit.binance_read.scripted import query_of, response
+from tests.unit.config.support import valid_bootstrap
+from tests.unit.domain.quality_support import make_global, symbol_verdict
+from tests.unit.marketdata.candlekit import make_history_settings
+from tests.unit.marketdata.hubkit import ALL_KEYS, ORIGINS, FixedJitter, target_of
+from tests.unit.marketdata.support import make_policy, make_settings
+from trader.adapters.base.transport import Deadlines, HttpRequest, HttpResponse
+from trader.adapters.binance import BinanceReadSettings
+from trader.adapters.binance.adapter import default_budgets
+from trader.admin.ctl.market_real_wiring import AsyncioWaiter
+from trader.admin.ctl.market_wiring import MarketConfig
+from trader.admin.ctl.risk import (
+    CheckRequest,
+    OfflineLimitsWiring,
+    StreamConsole,
+    StreamSink,
+    run_risk,
+)
+from trader.admin.ctl.risk_wiring import CheckResources, CheckResult, HubRiskInputs, R12CheckWiring
+from trader.admin.ctl.virtual_account import VirtualAccountRuntime
+from trader.marketdata.session import MarketHub
+from trader.risk.inputs import MarketQuote
+from trader_domain.candles import Timeframe
+from trader_domain.clock import NS_PER_MS, Clock, SystemClock
+from trader_domain.market_models import StreamHost
+from trader_domain.risk_inputs import (
+    FundingSample,
+    GlobalQuality,
+    OperatingFacts,
+    SymbolQuality,
+    VenueOperatingFacts,
+    VolumeSample,
+)
+from trader_domain.risk_intent import TradeIntent, parse_intent_json
+from trader_domain.venues import InstrumentKey, VenueId
+
+DATA = Path(__file__).resolve().parents[2] / "integration" / "risk" / "data"
+
+
+@dataclass
+class PublicScenarioHttp:
+    """Captured listings plus explicit synthetic public price/depth/bar wire observations."""
+
+    clock: SystemClock
+    requests: list[HttpRequest] = field(default_factory=list)
+    depth_ids: dict[str, int] = field(default_factory=dict)
+    closed: bool = False
+
+    async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
+        del deadlines
+        # Real HTTP yields while in flight. Without this, a synchronous history fake can run
+        # every bootstrap page before the stream reader/pump ever gets an event-loop turn.
+        await asyncio.sleep(0)
+        assert request.method == "GET"
+        assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
+        assert not {"signature", "timestamp", "recvWindow"} & set(query_of(request))
+        self.requests.append(request)
+        path = request.path
+        now_ms = self.clock.now_utc_ns() // NS_PER_MS
+        if path == "/fapi/v1/time":
+            return response({"serverTime": now_ms})
+        label = "dapi" if path.startswith("/dapi/") else "fapi"
+        if path.endswith("/exchangeInfo"):
+            document = json.loads(raw_body(f"exchange_info_{label}.json"))
+            wanted = (
+                {"BTCUSD_PERP"} if label == "dapi" else {"BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"}
+            )
+            document["symbols"] = [row for row in document["symbols"] if row["symbol"] in wanted]
+            return response(document)
+        if path.endswith("/tradingSchedule"):
+            return response(raw_body("trading_schedule.json"))
+        symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
+        if path.endswith("/premiumIndex"):
+            return response(
+                [
+                    {
+                        "symbol": symbol,
+                        "markPrice": "100",
+                        "indexPrice": "100",
+                        "estimatedSettlePrice": "100",
+                        "lastFundingRate": "0.0001",
+                        "interestRate": "0.0001",
+                        "nextFundingTime": now_ms + 28_800_000,
+                        "time": now_ms,
+                    }
+                    for symbol in symbols
+                ]
+            )
+        if path.endswith("/ticker/bookTicker"):
+            return response(
+                [
+                    {
+                        "symbol": symbol,
+                        "bidPrice": "99.99",
+                        "bidQty": "10000",
+                        "askPrice": "100.01",
+                        "askQty": "10000",
+                        "lastUpdateId": 1,
+                        "time": now_ms,
+                    }
+                    for symbol in symbols
+                ]
+            )
+        if path.endswith("/depth"):
+            return response(
+                {
+                    "lastUpdateId": self.depth_ids.get(query_of(request)["symbol"], 1),
+                    "E": now_ms,
+                    "T": now_ms,
+                    "bids": [["99.99", "10000"], ["99.4", "10000"]],
+                    "asks": [["100.01", "10000"], ["100.6", "10000"]],
+                }
+            )
+        assert path.endswith("/klines"), path
+        query = query_of(request)
+        frame = Timeframe(query["interval"])
+        step = frame.milliseconds
+        end = int(query.get("endTime", str(now_ms)))
+        last = min((end + 1) // step * step - step, now_ms // step * step - step)
+        # Retain full native H1/D1 statistics. Other decision frames are not requested by this
+        # H1 scenario and have explicitly short listed histories, rather than 2160 unused bars.
+        count = 400 if frame is Timeframe.D1 else 2160 if frame is Timeframe.H1 else 2
+        oldest = now_ms // step * step - count * step
+        first = max(oldest, last - (int(query["limit"]) - 1) * step)
+        rows = []
+        for opened in range(first, last + step, step):
+            sequence = opened // step
+            price = Decimal(100)
+            close = price + Decimal((0, 1, -1, 2)[sequence % 4]) / 100
+            opening = price + Decimal((0, 1, -1, 2)[(sequence - 1) % 4]) / 100
+            rows.append(
+                [
+                    opened,
+                    str(opening),
+                    str(max(opening, close) + Decimal(".01")),
+                    str(min(opening, close) - Decimal(".01")),
+                    str(close),
+                    "10000",
+                    opened + step - 1,
+                    "1000000",
+                    100,
+                    "5000",
+                    "500000",
+                    "0",
+                ]
+            )
+        return response(rows)
+
+    async def aclose(self) -> None:
+        self.closed = True
+
+
+class MeasuredScenarioInputs(HubRiskInputs):
+    """Explicit fresh observed market facts; actual bars/specs/account and Stage A are retained."""
+
+    public_data_gaps = ()
+
+    def quote(self, key: InstrumentKey) -> MarketQuote | None:
+        observed = super().quote(key)
+        if observed is None:
+            return None
+        now = self.now()
+        snapshot = self.hub.view.symbol(key.symbol)
+        assert snapshot is not None
+        quality = symbol_verdict(snapshot.record, global_verdict=make_global())
+        return replace(
+            observed,
+            quality=SymbolQuality.of(quality, venue=key.segment, as_of_utc_ns=now),
+            volume=VolumeSample(quote_volume_24h=Decimal(1000000000), as_of_utc_ns=now),
+        )
+
+    def funding(self, key: InstrumentKey) -> FundingSample:
+        return FundingSample(
+            symbol=key.symbol,
+            venue=key.segment,
+            predicted_rate=Decimal("0.0001"),
+            last_rate=Decimal("0.0002"),
+            as_of_utc_ns=self.now(),
+        )
+
+    @overload
+    def operating(self) -> OperatingFacts: ...
+
+    @overload
+    def operating(self, venue: VenueId) -> VenueOperatingFacts: ...
+
+    def operating(self, venue: VenueId | None = None) -> OperatingFacts | VenueOperatingFacts:
+        if venue is None:
+            return super().operating().model_copy(update={"ai_available": True})
+        return (
+            super()
+            .operating(venue)
+            .model_copy(
+                update={
+                    "exchange_degraded": False,
+                    "exchange_inconsistent": False,
+                    "withdrawal_permission_detected": False,
+                }
+            )
+        )
+
+    def global_quality(self) -> GlobalQuality:
+        return GlobalQuality.of(make_global(), as_of_utc_ns=self.now())
+
+
+@dataclass
+class ScenarioRiskWiring(OfflineLimitsWiring):
+    """Run the real R12 wiring with controlled public resources, recording original objects."""
+
+    measured: bool = True
+    opened: int = 0
+    http: PublicScenarioHttp | None = None
+    streams: FakeStreamTransport | None = None
+    runtime: VirtualAccountRuntime | None = None
+    hub: MarketHub | None = None
+    results: list[CheckResult] = field(default_factory=list)
+
+    async def pump(self, clock: Clock, streams: FakeStreamTransport) -> None:
+        """Exchange-shaped frames cross the original stream decoder/state/book producers."""
+        sequences: dict[tuple[int, str, str], int] = {}
+        while True:
+            now_ms = clock.now_utc_ns() // NS_PER_MS
+            for session in streams.live_sessions:
+                peer = session.peer
+                inverse = peer.endpoint.target.url.startswith(ORIGINS[StreamHost.DSTREAM])
+                symbols = ("BTCUSD_PERP",) if inverse else ("BTCUSDT", "ETHUSDT")
+                for stream in tuple(peer.subscriptions):
+                    selected = (
+                        symbols
+                        if stream.startswith("!")
+                        else tuple(
+                            symbol
+                            for symbol in symbols
+                            if stream.lower().startswith(symbol.lower())
+                        )
+                    )
+                    for symbol in selected:
+                        token = (id(peer), stream, symbol)
+                        update = sequences.get(token, 1) + 1
+                        sequences[token] = update
+                        if "bookTicker" in stream:
+                            data: object = {
+                                "e": "bookTicker",
+                                "u": update,
+                                "s": symbol,
+                                "b": "99.99",
+                                "B": "10000",
+                                "a": "100.01",
+                                "A": "10000",
+                                "T": now_ms,
+                                "E": now_ms,
+                            }
+                        elif "markPrice" in stream:
+                            row = {
+                                "e": "markPriceUpdate",
+                                "E": now_ms,
+                                "s": symbol,
+                                "p": "100",
+                                "i": "100",
+                                "r": "0.0001",
+                                "T": now_ms + 28_800_000,
+                            }
+                            data = [row] if stream.startswith("!") else row
+                        elif "depth" in stream:
+                            data = {
+                                "e": "depthUpdate",
+                                "E": now_ms,
+                                "T": now_ms,
+                                "s": symbol,
+                                "U": update,
+                                "u": update,
+                                "pu": update - 1,
+                                "b": [["99.99", "10000"]],
+                                "a": [["100.01", "10000"]],
+                            }
+                            assert self.http is not None
+                            self.http.depth_ids[symbol] = update
+                        else:
+                            continue
+                        peer.push_text(json.dumps({"stream": stream, "data": data}))
+            await asyncio.sleep(0.1)
+
+    @asynccontextmanager
+    async def resources(self) -> AsyncIterator[CheckResources]:
+        self.opened += 1
+        clock = SystemClock()
+        self.http = PublicScenarioHttp(clock)
+        self.streams = FakeStreamTransport(clock)
+        for key in ALL_KEYS:
+            self.streams.endpoint(target_of(key)).silent_accept()
+        read = BinanceReadSettings(
+            futures_origin="https://risk-offline.example.invalid",
+            coin_m_origin="https://risk-coin-offline.example.invalid",
+        )
+        resources = CheckResources(
+            bootstrap=valid_bootstrap(),
+            http=self.http,
+            streams=self.streams,
+            clock=clock,
+            budgets=default_budgets(read, clock),
+            market=MarketConfig(
+                settings=make_settings(),
+                policy=make_policy(),
+                history=make_history_settings(min_days=90),
+                clock_policy=read.clock_policy,
+            ),
+            waiter=AsyncioWaiter(clock),
+            jitter=FixedJitter(),
+            stream_origins=ORIGINS,
+        )
+        pump = asyncio.create_task(self.pump(clock, self.streams))
+        try:
+            yield resources
+        finally:
+            pump.cancel()
+            with suppress(asyncio.CancelledError):
+                await pump
+            try:
+                await self.streams.aclose()
+            finally:
+                await self.http.aclose()
+
+    def inputs(self, runtime: VirtualAccountRuntime, hub: MarketHub, clock: Clock) -> HubRiskInputs:
+        self.runtime, self.hub = runtime, hub
+        cls = MeasuredScenarioInputs if self.measured else HubRiskInputs
+        return cls(runtime, hub, clock)
+
+    async def check(self, request: CheckRequest) -> CheckResult:
+        result = await R12CheckWiring(self.resources, self.inputs).check(request)
+        self.results.append(result)
+        return result
+
+
+def scenario_intent(filename: str = "intent_btc_long.json") -> TradeIntent:
+    raw: dict[str, Any] = json.loads((DATA / filename).read_text(encoding="utf-8"))
+    raw["created_utc_ns"] = SystemClock().now_utc_ns()
+    return parse_intent_json(json.dumps(raw))
+
+
+def run_risk_check(wiring: ScenarioRiskWiring, args: Sequence[str]) -> tuple[int, str, str]:
+    stdout, stderr = io.StringIO(), io.StringIO()
+    code = run_risk(StreamConsole(out=StreamSink(stdout), err=StreamSink(stderr)), wiring, args)
+    return code, stdout.getvalue(), stderr.getvalue()

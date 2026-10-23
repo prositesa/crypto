@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\config\\test_posture_and_phase_gate.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/config/keys.py",
+        "scripts/linux_gate.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\config\\test_posture_and_phase_gate.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/config/keys.py",
+        "scripts/linux_gate.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\config\\test_posture_and_phase_gate.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "test_ast_unchanged": true,
+  "reuse": "10pytestcases and mypy3files PASS from result.json; no successful tests repeated",
+  "files": {
+    "src/trader/config/keys.py": "1b935809df96600535a16af26b3c0f4228b330e96aa0054f42c8ad390e1ec9d7",
+    "scripts/linux_gate.py": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95",
+    "tests/unit/config/test_posture_and_phase_gate.py": "feb796aaed972afd97883675f91a3ae3836e59125040cce56aaf3471ca3802ae"
+  }
+}

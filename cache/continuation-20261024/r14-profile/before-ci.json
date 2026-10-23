@@ -1,0 +1,16 @@
+{
+  "phase": "before",
+  "profile": "ci",
+  "default_max_examples": 500,
+  "actual_collected_decorators": {
+    "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues": 125,
+    "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes": 125,
+    "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting": 125,
+    "tests/unit/risk/test_engine_limit_properties.py::test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split": 125,
+    "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval": 125
+  },
+  "collected": 5,
+  "property_examples_executed": 0,
+  "strategy_sha256": "46c8dd06dd46c3bb34ea6faeb77799b0ebe7f22a00b1c5ce6e4c34fc9c004856",
+  "unchanged_profile_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+}

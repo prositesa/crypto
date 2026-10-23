@@ -1,0 +1,62 @@
+{
+  "commands": {
+    "ruff-check": {
+      "exit": 1,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader/config/keys.py",
+        "scripts/linux_gate.py",
+        "tests/unit/config/test_posture_and_phase_gate.py"
+      ],
+      "log_sha256": "7ff310902b3ec7767ee00d83fa515ccc9ab1f8d7055289349773b93e01141b54"
+    },
+    "ruff-format": {
+      "exit": 1,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader/config/keys.py",
+        "scripts/linux_gate.py",
+        "tests/unit/config/test_posture_and_phase_gate.py"
+      ],
+      "log_sha256": "c62b5c69956c5fd5ad9a52b729f31bb1b33be84147706d70ad69fc0f7ada9cbc"
+    },
+    "mypy": {
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--strict",
+        "src/trader/config/keys.py",
+        "scripts/linux_gate.py",
+        "tests/unit/config/test_posture_and_phase_gate.py"
+      ],
+      "log_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    "pytest": {
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/unit/config/test_posture_and_phase_gate.py::test_phase_4_registration_requires_evidence_and_does_not_record_acceptance",
+        "tests/unit/config/test_posture_and_phase_gate.py::test_no_phase_4_evidence_or_human_approval_can_be_omitted",
+        "tests/unit/config/test_posture_and_phase_gate.py::test_phase_4_example_count_is_evidence_for_a_result_not_a_truthy_gate_value",
+        "tests/unit/config/test_loader_fail_closed.py::test_a_row_can_neither_pass_nor_fail_a_phase_gate",
+        "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+        "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r14-registration\\temp",
+        "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r14-registration\\pytest.xml"
+      ],
+      "log_sha256": "c66306ab5742afca8e96c76df639732e6d86e502ba3bab9cff826a547b96de83"
+    }
+  },
+  "files": {
+    "src/trader/config/keys.py": "1b935809df96600535a16af26b3c0f4228b330e96aa0054f42c8ad390e1ec9d7",
+    "scripts/linux_gate.py": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95",
+    "tests/unit/config/test_posture_and_phase_gate.py": "a5519a26dec7938ce4328bc6e31a2fa469cc9d0a927467aa874df12e3c9ab822"
+  },
+  "phase4_acceptance_recorded": false
+}

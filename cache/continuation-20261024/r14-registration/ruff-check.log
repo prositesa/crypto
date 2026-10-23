@@ -1,0 +1,11 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\config\test_posture_and_phase_gate.py:133:101
+    |
+132 | def test_phase_4_example_count_is_evidence_for_a_result_not_a_truthy_gate_value() -> None:
+133 |     verdict = evaluate_phase_exit(4, {**dict.fromkeys(PHASE_4_NAMES, True), "property_cases": 10000})
+    |                                                                                                     ^
+134 |     assert not verdict.passed
+135 |     assert verdict.failed == ("property_cases",)
+    |
+
+Found 1 error.

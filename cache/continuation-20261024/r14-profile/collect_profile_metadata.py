@@ -12,7 +12,6 @@ phase, profile = sys.argv[1:]
 os.environ["HYPOTHESIS_PROFILE"] = profile
 
 import pytest
-from hypothesis import settings
 
 NODES = (
     "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues",
@@ -25,6 +24,7 @@ NODES = (
 
 class Metadata:
     def pytest_collection_finish(self, session):
+        from hypothesis import settings
         actual = {
             item.nodeid: getattr(item.obj, "_hypothesis_internal_use_settings").max_examples
             for item in session.items

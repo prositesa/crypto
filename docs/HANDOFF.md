@@ -133,6 +133,27 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~16:30 local, Claude 85437152:
+  (1) R11 MUTATION RESULTS PARTLY INVALID: the first-round mutate processes were NOT killed when the
+  session stopped their shells; they ran on until 15:46 (a) / 15:35 (b) CONCURRENTLY with the
+  detached resume in the same copies, so two mutants could sit in one tree. Valid: the first 131 (a)
+  and 135 (b) results (one process, before 13:59; .cache/p4-impl/R11/clean-first-pass.log in each
+  copy) and R13 22/22 KILLED (ran after the old process ended). Both copies were re-checked equal to
+  git archive d7309f26 (only the intended SLOT_COUNT 6 differs). Contaminated logs renamed
+  rest-run.CONTAMINATED.log. CLEAN RERUN of the other 103 (a) + 99 (b) started 16:2x via WMI
+  Win32_Process.Create (parent WmiPrvSE, independent of any session; pids 40380 / 24688), log
+  .cache/p4-impl/rest-run.log in each copy. Survivors seen so far (to re-confirm cleanly): C8 recheck
+  mutants (D10, REDUCTION-UNDER, INSTRUMENT, ALWAYS, NOT-EXECUTABLE, NO-LOCK, NOT-DUE, LOCKFREE-UNDER,
+  KEPT-ALL, GUARD-REST-RAW, GUARD-EVERY-VENUE, GUARD-AGE); INFRA = stale test ids (C4-M06, M22, M24,
+  RV-M08, C5-M06). LESSON: a session-killed shell may leave its python child alive; check with
+  Get-CimInstance Win32_Process before resuming any run.
+  (2) USER: DeepSeek removed completely; Kimi approved (readme-answers on main ccd3c9c6; brain plan
+  amendment appended). Done: 4 DeepSeek entries removed from .cache/sync-router/manifest.json
+  (backup .cache/claude-85437152/manifest.before-deepseek-removal.json). NEXT: when MV14a frees
+  keys.py, remove DSH_CLI/DEEPSEEK/provider.dsh_cli.enabled/uid 1108 from code, settings, tests;
+  lift Kimi's terms gate (enable stays his switch, adapter in B14); router files
+  /home/trader/ai-setup/*deepseek*/*dsh* are deleted at the next router visit.
+
 - 2026-10-23 ~15:35 local, Claude 85437152: Docker slots were the bottleneck (about twenty parallel
   tracks on SLOT_COUNT 3; MV14 finished one step in 2.5 h). scripts/linux_gate.py SLOT_COUNT 3 -> 6
   on the PR #4 branch (a0d682ef; the laptop's Docker has 20 CPUs and 16.6 GB; verdict-neutral; Linux

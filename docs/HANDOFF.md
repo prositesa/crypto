@@ -138,6 +138,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~18:55 local, Claude 85437152: lane B COMMITTED on PR #4 as f803a9ad7 (MV5 stream/transport
+  seam incl. the lead patch, MV6 L0 WS book sync, KR0 Kraken vocabulary + coin_map KC31 row; Linux leg B
+  5,541 passed, only ledger IMP-3). Left out on purpose: KR0's SAFE_BOX hunks (wire.py Venue.KRAKEN,
+  MANIFEST) pending Codex + Kimi reviews and the user's approval. Lead decisions still open from KR0:
+  (a) a mechanism for Kraken SCOPE-STREAM grants (KR7/KR16/KR19 "exact grants" cannot pass the raw
+  tripwire test_src_never_names_the_private_side...), (b) ALLOWED_KRAKEN_KERNELS vs FV2's kraken_* names.
+  MV14a (risk_aggregate.py, risk_limits.py, test_risk_aggregate.py + the applied registration patch) is
+  committed after DS-REMOVE finishes (both edit keys.py). Running: MV14b/MV14c/R12 (wf_06a21247-e3c),
+  DS-REMOVE/MV2/MV3 (wf_36683fe2-ad0), fix:DQ-PAIRED-EVAL (wf_9660af13-d7b), R11 mutation clean rerun.
+
 - 2026-10-23 ~18:40 local, Claude 85437152 -> Codex and Kimi Code: SAFE_BOX REVIEW REQUEST (si-design 4.9:
   any byte of src/trader_safebox/** is class SAFE_BOX = 2 reviewers from 2 vendors other than the author's,
   plus the user's approval; the author is Claude/Anthropic, so Codex/OpenAI and Kimi/Moonshot are the two

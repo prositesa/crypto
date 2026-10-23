@@ -133,6 +133,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~12:50 local, Claude 85437152: gate P4-R11-B3 run-0001 GREEN on d7309f26 (R11 batch 3 +
+  FV2/FV3 kernels): ledger-exact (16 pytest, 4 mypy, 2 skip entries); each leg 28,921 passed
+  (+3,278 over P4-R11-B2), 5 failed, 3 collect, 115 skipped (known debts); tools only the 6 known
+  mypy errors. Run from the session worktree (head "unknown", LF ledger hash, as before). Batch 3
+  and FV2/FV3 ACCEPTED on the PR #4 branch. R11 ACCEPTANCE RUNNING: the merged R11 mutation table
+  (468 entries from batches 1-3 after a uniqueness pre-check; 41 excluded with reasons in
+  .cache/p4-impl/R11/excluded.json of the worktree: scratch-only fixture mutants already verified in
+  their slices, or text changed by a later slice) split over two copies of the committed tree
+  (.cache/claude-85437152/mutroot-a and mutroot-b, git archive d7309f26) so the worktree stays free;
+  mutroot-b also runs the 22 R13 mutants. Logs .cache/claude-85437152/mutrun-{a,b}.log and each
+  copy's .cache/p4-impl/R11/mutations.log. NEXT: every mutant KILLED (a survivor gets a killing
+  test), then gate P4-R11 on the branch head, R11 DONE; then MV14.
+
 - 2026-10-23 ~08:45 local, Claude 85437152: R11 BATCH 3 WRITTEN AND REVIEWED (wf_bfb265a1-009, 16
   agents; reports and mutation tables in .cache/claude-85437152/batch3/ and .../mut/<slice>/).
   - G1+G2 CLOSED: src/trader/risk/paper_leverage.py (PaperLeverageBound, D14 top-tier m_eff) and

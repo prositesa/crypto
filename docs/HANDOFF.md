@@ -138,6 +138,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: R12-2/3 implementation FROZEN for focused
+  Linux validation, not full phase acceptance. The native public graph computes PAPER and
+  SIMULATION approvals; actual4-position book/collector and production missing-data refusal
+  were exercised. Native fixtures now use real feed sequencing,100levels/side, original min
+  levels/tick/quality gates, complete closed-bar coverage and explicitly measured offline last
+  trade/funding/volume. No donor verdict, invented production value or gate/default relaxation.
+  Windows20 distinct offline-preview cases plus native command cases PASS; Ruff/format/mypy
+ 8owned Python files PASS. Root's new architecture file static checks PASS, positive cold probe
+  uses the same calibrated10s scenario readiness window. Exact12file pins in
+  continuation-20261024/r12-check/final-source-manifest.json. Canonical source commit + immutable
+  archive + focused Linux (native CLI, preview seam, architecture/coldload) are NEXT.
+  Production rolling24h volume, last trade and independent funding pair remain UNKNOWN;
+  explicit public input gaps are reported, not accepted as production availability. Initial
+  failed calibration and weight154 retained; successful SIMULATION observed weight178 (not
+  claimed <40). R11 historical RED still open pending coherent integrated full gate.
+  KR1 fixes336f8432f independently reviewed, full gate NOW RUNNING PID46756/exec69186,
+  1180file archive gate-336f8432f,3slots; independent20-mutant second campaign separate.
+  MV8 gate PID24844/exec30726 also running3slots; don't launch duplicate broad checks.
+
 - 2026-10-24, Codex 01a16a93 / win-naji, bounded parallel close-out:
   MV8 source deb3ae4bd is published in DRAFT PR6 (https://github.com/prositesa/crypto/pull/6),
   dependent on PR4; user merges main. Root independent source review found no concrete extra

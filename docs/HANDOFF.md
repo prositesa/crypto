@@ -188,6 +188,9 @@ commit. History stays in git; this file says only what is true now.
   concurrency fault). Remaining 78 + 75 restarted 20:32 with pythonw.exe via WMI and mutate.py's runner
   started with CREATE_NO_WINDOW (no console at all); a 5-minute stall monitor runs. Logs:
   rest-run.part1.log and rest-run.log in each mutroot. INFRA rows (stale test ids) are re-anchored after.
+
+- 2026-10-23 ~23:10 local, Claude 85437152: POINTER - work is on the PR #4 branch claude/project-status-remaining-dd262f (bb5d6a6f7): keys/venues/MV14a/b/R12-1 committed (7942bc07f), gate budget 7200 s (26e5f6157), final gate P4-R11 rerunning; full entry in that branch's HANDOFF "Now".
+
 - 2026-10-23 ~20:25 local, Claude 85437152: Q-SI3-1 ANSWERED by the user = 1 (program-side vault until SI9, no lock
   opened; readme-answers). SI3/L6 work follows option A3 of .cache/si-impl/SI3/decisions.md.
 

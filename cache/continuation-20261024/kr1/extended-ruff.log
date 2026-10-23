@@ -1,0 +1,166 @@
+too-many-branches: Too many branches (14 > 12)
+   --> tests\architecture\test_risk_static.py:661:9
+    |
+659 |             )
+660 |
+661 |     def expression(  # noqa: C901, PLR0911 - one result per AST expression kind
+    |         ^^^^^^^^^^
+662 |         self,
+663 |         node: ast.expr | None,
+    |
+
+line-too-long: Line too long (116 > 100)
+    --> tests\architecture\test_risk_static.py:1047:101
+     |
+1045 |     "body",
+1046 |     [
+1047 |         "def f(a: Dollars, b: Tokens):\n    try:\n        return a + b\n    except ValueError:\n        return a\n",
+     |                                                                                                     ^^^^^^^^^^^^^^^^
+1048 |         "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except ValueError:\n        return a + b\n",
+1049 |         "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    finally:\n        x = a + b\n",
+     |
+
+line-too-long: Line too long (114 > 100)
+    --> tests\architecture\test_risk_static.py:1048:101
+     |
+1046 |     [
+1047 |         "def f(a: Dollars, b: Tokens):\n    try:\n        return a + b\n    except ValueError:\n        return a\n",
+1048 |         "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except ValueError:\n        return a + b\n",
+     |                                                                                                     ^^^^^^^^^^^^^^
+1049 |         "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    finally:\n        x = a + b\n",
+1050 |         "def f(a: Dollars, b: Tokens):\n    x = a\n    try:\n        x = b\n        call()\n        x = a\n    except ValueError:\n …
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> tests\architecture\test_risk_static.py:1049:101
+     |
+1047 | …     "def f(a: Dollars, b: Tokens):\n    try:\n        return a + b\n    except ValueError:\n        return a\n",
+1048 | …     "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except ValueError:\n        return a + b\n",
+1049 | …     "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    finally:\n        x = a + b\n",
+     |                                                                                                   ^
+1050 | …     "def f(a: Dollars, b: Tokens):\n    x = a\n    try:\n        x = b\n        call()\n        x = a\n    except ValueError:\n   …
+1051 | …     "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except* ValueError:\n        x = a + b\n",
+     |
+
+line-too-long: Line too long (165 > 100)
+    --> tests\architecture\test_risk_static.py:1050:101
+     |
+1048 | …   except ValueError:\n        return a + b\n",
+1049 | …   finally:\n        x = a + b\n",
+1050 | …  x = b\n        call()\n        x = a\n    except ValueError:\n        pass\n    return x + a\n",
+     |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1051 | …   except* ValueError:\n        x = a + b\n",
+1052 | …    case True:\n            return a + b\n",
+     |
+
+line-too-long: Line too long (112 > 100)
+    --> tests\architecture\test_risk_static.py:1051:101
+     |
+1049 | …     "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    finally:\n        x = a + b\n",
+1050 | …     "def f(a: Dollars, b: Tokens):\n    x = a\n    try:\n        x = b\n        call()\n        x = a\n    except ValueError:\n   …
+1051 | …     "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except* ValueError:\n        x = a + b\n",
+     |                                                                                                   ^^^^^^^^^^^^
+1052 | …     "def f(a: Dollars, b: Tokens, flag):\n    match flag:\n        case True:\n            return a + b\n",
+1053 | …     "def f(a: Dollars, b: Tokens, flag):\n    x = a\n    match flag:\n        case True:\n            x = b\n    return x + a\n",
+     |
+
+line-too-long: Line too long (111 > 100)
+    --> tests\architecture\test_risk_static.py:1052:101
+     |
+1050 | …     "def f(a: Dollars, b: Tokens):\n    x = a\n    try:\n        x = b\n        call()\n        x = a\n    except ValueError:\n   …
+1051 | …     "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except* ValueError:\n        x = a + b\n",
+1052 | …     "def f(a: Dollars, b: Tokens, flag):\n    match flag:\n        case True:\n            return a + b\n",
+     |                                                                                                   ^^^^^^^^^^^
+1053 | …     "def f(a: Dollars, b: Tokens, flag):\n    x = a\n    match flag:\n        case True:\n            x = b\n    return x + a\n",
+1054 | …     "def f(a: Dollars, b: Tokens):\n    return sum([b], start=a)\n",
+     |
+
+line-too-long: Line too long (133 > 100)
+    --> tests\architecture\test_risk_static.py:1053:101
+     |
+1051 |         "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except* ValueError:\n        x = a + b\n",
+1052 |         "def f(a: Dollars, b: Tokens, flag):\n    match flag:\n        case True:\n            return a + b\n",
+1053 |         "def f(a: Dollars, b: Tokens, flag):\n    x = a\n    match flag:\n        case True:\n            x = b\n    return x + a\n",
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1054 |         "def f(a: Dollars, b: Tokens):\n    return sum([b], start=a)\n",
+1055 |         "def f(a: Dollars, b: Tokens):\n    left, right = (a, b)\n    return left + right\n",
+     |
+
+line-too-long: Line too long (119 > 100)
+    --> tests\architecture\test_risk_static.py:1056:101
+     |
+1054 |         "def f(a: Dollars, b: Tokens):\n    return sum([b], start=a)\n",
+1055 |         "def f(a: Dollars, b: Tokens):\n    left, right = (a, b)\n    return left + right\n",
+1056 |         "def f(a: Dollars, b: Tokens):\n    def g(x: Dollars, y: Tokens):\n        return x + y\n    return g(a, b)\n",
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+1057 |         "def f(a: Dollars, b: Tokens):\n    def g():\n        return a + b\n    return g()\n",
+1058 |         "def f(a: Dollars, b: Tokens):\n    def g(x, y):\n        return x + y\n    return g(a, b)\n",
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> tests\architecture\test_risk_static.py:1058:101
+     |
+1056 |         "def f(a: Dollars, b: Tokens):\n    def g(x: Dollars, y: Tokens):\n        return x + y\n    return g(a, b)\n",
+1057 |         "def f(a: Dollars, b: Tokens):\n    def g():\n        return a + b\n    return g()\n",
+1058 |         "def f(a: Dollars, b: Tokens):\n    def g(x, y):\n        return x + y\n    return g(a, b)\n",
+     |                                                                                                     ^^
+1059 |         "class Helpers:\n    @staticmethod\n    def f(a: Dollars, b: Tokens):\n        return a + b\n",
+1060 |         "def f(a: Dollars, b: Tokens):\n    (alias := a)\n    return alias + b\n",
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> tests\architecture\test_risk_static.py:1059:101
+     |
+1057 |         "def f(a: Dollars, b: Tokens):\n    def g():\n        return a + b\n    return g()\n",
+1058 |         "def f(a: Dollars, b: Tokens):\n    def g(x, y):\n        return x + y\n    return g(a, b)\n",
+1059 |         "class Helpers:\n    @staticmethod\n    def f(a: Dollars, b: Tokens):\n        return a + b\n",
+     |                                                                                                     ^^^
+1060 |         "def f(a: Dollars, b: Tokens):\n    (alias := a)\n    return alias + b\n",
+1061 |         "d: Dollars\nt: Tokens\ndef f():\n    return d + t\n",
+     |
+
+line-too-long: Line too long (117 > 100)
+    --> tests\architecture\test_risk_static.py:1071:101
+     |
+1069 |     "body",
+1070 |     [
+1071 |         "def f(a: Dollars, c: Dollars):\n    try:\n        return a + c\n    except ValueError:\n        return a\n",
+     |                                                                                                     ^^^^^^^^^^^^^^^^^
+1072 |         "def f(a: Dollars, b: Tokens):\n    x = a\n    try:\n        x = convert(a, Asset.USD)\n    except ValueError:\n        x = …
+1073 |         "def f(a: Dollars, b: Tokens, flag):\n    x = a\n    match flag:\n        case True:\n            x = convert(a, Asset.USD)\…
+     |
+
+line-too-long: Line too long (196 > 100)
+    --> tests\architecture\test_risk_static.py:1072:101
+     |
+1070 | …
+1071 | … ValueError:\n        return a\n",
+1072 | … Asset.USD)\n    except ValueError:\n        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1073 | …ase True:\n            x = convert(a, Asset.USD)\n        case _:\n            x = convert(b, Asset.USDT)\n    return x + convert(a…
+1074 | … a\n",
+     |
+
+line-too-long: Line too long (230 > 100)
+    --> tests\architecture\test_risk_static.py:1073:101
+     |
+1071 | …\n        return a\n",
+1072 | …n    except ValueError:\n        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+1073 | …           x = convert(a, Asset.USD)\n        case _:\n            x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1074 | …
+1075 | …
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\architecture\test_risk_static.py:1076:101
+     |
+1074 |         "def f(a: Dollars, b: Tokens):\n    left, right = (a, b)\n    return left + a\n",
+1075 |         "def f(a: Dollars, c: Dollars):\n    return sum([c], start=a)\n",
+1076 |         "class Helpers:\n    @staticmethod\n    def f(a: Dollars, c: Dollars):\n        return a + c\n",
+     |                                                                                                     ^^^^
+1077 |         "def f(a: Dollars, c: Dollars):\n    (alias := a)\n    return alias + c\n",
+1078 |     ],
+     |
+
+Found 15 errors.

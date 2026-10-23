@@ -24,7 +24,7 @@ from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, replace
 from typing import Protocol, Self, TextIO
 
-from trader.admin.vault.scrub import Emitter, Masker
+from trader.admin.ctl.output import LineSink, StreamSink
 from trader.marketdata.history import HistorySettings
 from trader.marketdata.session import MarketHub
 from trader.marketdata.settings import MarketSettings
@@ -44,14 +44,13 @@ class MarketContext:
     """
 
     clock: Clock
-    out: Emitter
-    err: Emitter
+    out: LineSink
+    err: LineSink
 
     @classmethod
     def create(cls, clock: Clock, stdout: TextIO, stderr: TextIO) -> "MarketContext":
         """A context over two text streams, with one (empty) masker for both."""
-        masker = Masker()
-        return cls(clock=clock, out=Emitter(stdout, masker), err=Emitter(stderr, masker))
+        return cls(clock=clock, out=StreamSink(stdout), err=StreamSink(stderr))
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

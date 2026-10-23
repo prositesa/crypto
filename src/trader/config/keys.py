@@ -23,7 +23,11 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     their documented defaults. The early brain (brain plan task B0, 2026-10-15) added the
     ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
     adapter task or the user's opt-in, and let ``agy_cli`` be enabled. Multi-venue task MV2 added
-    ``MV_KEYS``: four class C ``map.*`` values (AI reach NEVER). A later phase adds the keys it
+    ``MV_KEYS``: four class C ``map.*`` values (AI reach NEVER). Multi-venue task MV14 added
+    ``AGGREGATE_LAYER_KEYS``: the one-bet rule ``risk.limits.agg.one_venue_per_underlying`` (a hard
+    limit held outside the hashed limit set), ``exec.manual.lock_scope`` and the user's switch of
+    each venue ``venue.<venue>.trading_enabled`` (the new GL 2.14 row ``venue.*``), all class H with
+    AI reach NEVER. A later phase adds the keys it
     owns here and nowhere else (GL 4.1 single-definition rule), and removes their rows from
     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
@@ -76,7 +80,14 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.market_models import StreamHost
-from trader_domain.risk_limits import DrawdownAction
+from trader_domain.risk_limits import (
+    MANUAL_LOCK_SCOPE_KEY,
+    ONE_VENUE_PER_UNDERLYING_KEY,
+    DrawdownAction,
+    LockScope,
+    venue_switch_key,
+)
+from trader_domain.venues import VenueId
 
 # --- shared bounds ---------------------------------------------------------------------------
 # The largest integer every JSON implementation reads back exactly (I-JSON, RFC 7493). GL 0.5 keeps
@@ -302,7 +313,8 @@ def _never_true(reason: str) -> ValueCheck:
 _API_RESERVED: Final = "API-key adapters are reserved and not built in v1 (GL 2.5, D-05, UD-02)"
 # The providers added on 2026-10-15 (trader_domain.brain_catalog) cannot be enabled before the task
 # that builds their adapter, which removes its own check (brain plan B13, B14), or before the
-# user's opt-in (B15: Mistral stores a vendor-generated API key, DeepSeek is prepaid).
+# user's opt-in (B15: Mistral stores a vendor-generated API key). Kimi, approved by the user on
+# 2026-10-23 with its account risk accepted, waits only for its adapter (B14); then his switch.
 _ADAPTER_IN_B13: Final = "the adapter of this provider arrives in task B13 of the brain plan"
 _ADAPTER_IN_B14: Final = "the adapter of this provider arrives in task B14 of the brain plan"
 _USER_DECISION_B15: Final = "user decision pending (B15 of the brain plan): not enabled before it"
@@ -405,7 +417,6 @@ _PROVIDER_ENABLE_CHECKS: Final = MappingProxyType(
         ProviderId.COPILOT_CLI: _never_true(_ADAPTER_IN_B13),
         ProviderId.KIMI_CLI: _never_true(_ADAPTER_IN_B14),
         ProviderId.VIBE_CLI: _never_true(_USER_DECISION_B15),
-        ProviderId.DSH_CLI: _never_true(_USER_DECISION_B15),
     }
 )
 
@@ -2204,6 +2215,56 @@ MV_KEYS: Final[tuple[AnyKey, ...]] = (
     MAP_ALIAS_RHO,
 )
 
+
+# --- the aggregate layer across venues (.cache/mv-design/PLAN.md, task MV14) ---------------------
+# The values of ``trader_domain.risk_aggregate.AggregatePolicy``, which reads each by its exact
+# name; the names and their tighter directions are defined in ``trader_domain.risk_limits``
+# (``AGGREGATE_KEYS``, ``AGGREGATE_DIRECTIONS``). The one-bet rule is the user's hard limit (GL 2.14
+# row ``risk.limits.*``: HUMAN rows only) held OUTSIDE the hashed limit set, so the limit set's hash
+# and the Phase 4 goldens stay as they were. The escalation and contagion keys of the task are not
+# registered: P4 AMENDMENT 7 removed those rules (each exchange stops alone).
+_AGG_LABEL: Final = (
+    "proposed default, not financial advice, to be calibrated (multi-venue task MV14)"
+)
+RISK_AGG_ONE_VENUE_PER_UNDERLYING: Final = bool_key(
+    ONE_VENUE_PER_UNDERLYING_KEY,
+    default=True,
+    source=(
+        f"{_AGG_LABEL}. One bet per coin across the venues (plan conflict C8, question Q10): a "
+        "position, entry or reservation of a coin on one venue refuses an entry on that coin on "
+        "any other venue, whatever its side; true is tighter"
+    ),
+)
+EXEC_MANUAL_LOCK_SCOPE: Final = enum_key(
+    MANUAL_LOCK_SCOPE_KEY,
+    LockScope,
+    default=LockScope.UNDERLYING,
+    source=(
+        f"{_AGG_LABEL}. What a manual trade of the user locks for the bot (question Q11): "
+        "UNDERLYING, the tighter, locks its coin on every venue; SYMBOL its instrument only"
+    ),
+)
+VENUE_SWITCH_KEYS: Final[tuple[Key[bool], ...]] = tuple(
+    bool_key(
+        venue_switch_key(venue),
+        default=True,
+        source=(
+            f"{_AGG_LABEL}. The user's switch of the venue {venue.value} (the portal's TRADING "
+            "switch, plan section 4.4): OFF stops new entries on that venue only, its positions "
+            "stay protected and managed; a venue that is not connected and active never trades "
+            "whatever the switch; false is tighter"
+        ),
+    )
+    for venue in VenueId
+)
+"""One switch per ``VenueId`` member, in member order (a venue appended to ``VenueId`` gets its
+switch here and its direction row in ``risk_limits.AGGREGATE_DIRECTIONS``)."""
+AGGREGATE_LAYER_KEYS: Final[tuple[AnyKey, ...]] = (
+    RISK_AGG_ONE_VENUE_PER_UNDERLYING,
+    EXEC_MANUAL_LOCK_SCOPE,
+    *VENUE_SWITCH_KEYS,
+)
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2212,6 +2273,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_3_HISTORY_KEYS,
     *PHASE_4_KEYS,
     *MV_KEYS,
+    *AGGREGATE_LAYER_KEYS,
 )
 
 

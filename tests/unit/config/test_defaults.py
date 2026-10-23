@@ -11,24 +11,26 @@ import pytest
 
 from tests.unit.config.support import valid_bootstrap
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
-from tests.unit.config.test_risk_keys import PHASE_4_DEFAULTS
+from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
 from trader.config import ConfigError, IssueKind, Settings, build_settings, default_registry
 from trader.config import keys as k
 from trader.config.posture import CODE_CONSTANTS, START_POSTURE
 from trader.config.registry import DefaultKind
 from trader.config.vocab import (
+    AiReach,
     BookSnapshotLimit,
     ConfirmPolicy,
     DepthSpeed,
     ExchangeEnv,
     IsolationLevel,
+    KeyClass,
     MarkPriceSpeed,
     PlanClass,
     PositionPolicy,
     ProviderId,
     Rung,
 )
-from trader_domain.brain_catalog import PLANS_OF, TermsStatus, terms_of
+from trader_domain.brain_catalog import PLANS_OF, TermsStatus, VendorPlan, terms_of
 from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.market_models import StreamHost
 
@@ -53,8 +55,9 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     # RD-Q-21: data minimisation toward external providers
     "privacy.external_absolute_values": (False, "RD-Q-21, SC 12"),
     # Every provider starts DISABLED (GL 2.5) until the user enables it. Gemini may be enabled since
-    # the user's amendment of M§4 and M§80 (2026-10-15; RD-Q-24 superseded); the five providers
-    # added that day stay refused as true until their adapter task or his opt-in (brain plan B0).
+    # the user's amendment of M§4 and M§80 (2026-10-15; RD-Q-24 superseded); the providers added
+    # that day stay refused as true until their adapter task or his opt-in (brain plan B0). DeepSeek
+    # was removed completely by his decision of 2026-10-23 (readme-answers), key and all.
     "provider.agy_cli.enabled": (False, "GL 2.5; user amendment of M§4 and M§80, 2026-10-15"),
     "provider.gemini_api.enabled": (False, "GL 2.5: reserved"),
     "provider.anthropic_api.enabled": (False, "GL 2.5: reserved"),
@@ -66,7 +69,6 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     "provider.copilot_cli.enabled": (False, "brain plan B0: adapter in task B13"),
     "provider.kimi_cli.enabled": (False, "brain plan B0: adapter in task B14"),
     "provider.vibe_cli.enabled": (False, "brain plan B0: user decision pending, B15"),
-    "provider.dsh_cli.enabled": (False, "brain plan B0: user decision pending, B15"),
     # RD-Q-25: Claude Max is the HIGH class, ChatGPT Plus the ENTRY class
     "ai.plan_class.claude_cli": (PlanClass.HIGH, "RD-Q-25"),
     "ai.plan_class.codex_cli": (PlanClass.ENTRY, "RD-Q-25"),
@@ -280,6 +282,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(MARKET_HISTORY_DEFAULTS)
     covered |= set(PHASE_4_DEFAULTS)  # Phase 4 task R1: typed in from the plan in test_risk_keys.py
     covered |= set(MAP_DEFAULTS)  # multi-venue task MV2: typed in in test_map_keys.py
+    covered |= set(AGGREGATE_DEFAULTS)  # multi-venue task MV14: typed in in test_risk_keys.py
     covered |= {  # operational numbers of other documents, checked in test_other_defaults
         k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
         k.RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES.name,
@@ -426,7 +429,6 @@ ENABLE_OUTCOME: Mapping[ProviderId, str | None] = {
     ProviderId.COPILOT_CLI: "arrives in task B13",
     ProviderId.KIMI_CLI: "arrives in task B14",
     ProviderId.VIBE_CLI: "user decision pending (B15",
-    ProviderId.DSH_CLI: "user decision pending (B15",
 }
 
 
@@ -473,6 +475,31 @@ def test_a_provider_that_can_be_enabled_has_a_terms_chip_that_is_not_unavailable
             reg.parse_value(key, "true")
     if ENABLE_OUTCOME[provider] is None:
         assert statuses - {TermsStatus.UNAVAILABLE}, provider
+
+
+def test_kimi_is_approved_by_the_user_and_waits_only_for_its_adapter() -> None:
+    """The user approved Kimi on 2026-10-23 with its account risk accepted (readme-answers).
+
+    Its terms chip carries the approval and is not UNAVAILABLE; ``true`` stays refused with the
+    one reason of the B14 adapter gate (never a terms or user-decision reason) until that task
+    builds the adapter, and the key stays the user's switch (class H, no AI reach).
+    """
+    record = terms_of(ProviderId.KIMI_CLI, VendorPlan.KIMI_PLUS)
+    assert record is not None
+    assert record.status is not TermsStatus.UNAVAILABLE
+    assert record.reason.startswith("approved by the user 2026-10-23, account risk accepted")
+    reg = default_registry()
+    key = reg.resolve("provider.kimi_cli.enabled")
+    rule = reg.rule_for(key.name)
+    assert rule is not None
+    assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+    with pytest.raises(ConfigError) as caught:
+        reg.parse_value(key, "true")
+    details = [issue.detail for issue in caught.value.issues]
+    assert len(details) == 1
+    assert "arrives in task B14" in details[0]
+    assert "decision" not in details[0]
+    assert "terms" not in details[0]
 
 
 def test_the_settings_carry_the_start_posture_and_the_code_constants(settings: Settings) -> None:

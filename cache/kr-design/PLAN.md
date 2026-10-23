@@ -3221,3 +3221,15 @@ REAL corrections:
   21, 25, 27, 28 and 29 as web-checkable; U-KR-8 (key expiry or inactivity deletion) has priority given the Binance finding in the
   MV plan. They stay as written in section 10; a follow-up lane D pass over them is open.
 REJECTED findings for this plan: none.
+
+========================================================================
+KR AMENDMENT 2026-10-23 (the user): KR0 SAFE BOX ROW AND TWO KR0 DECISIONS
+========================================================================
+Source: docs/spec/readme-answers.md "2026-10-23 — Kraken in the SAFE BOX wire and the KR0 decisions approved".
+- KR0's file list left out three rows; now done: coin_map.py KRAKEN_PF reference row (KC31 placeholder until
+  KR3), src/trader_safebox/wire.py Venue.KRAKEN with its MANIFEST sha (user-approved; Codex/Kimi reviews
+  requested), guard_wire.py docstring.
+- KR7, KR16, KR19: Kraken private-path exceptions use a pinned, identity-checked exact SCOPE-STREAM grant table
+  (the raw tripwire test_src_never_names_the_private_side... forbids plain grants). KR7 adds GET self-trade-strategy.
+- ALLOWED_KRAKEN_KERNELS ratifies the five FV2 kraken_* spot-margin kernel names.
+

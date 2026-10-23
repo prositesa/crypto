@@ -158,7 +158,7 @@ commit. History stays in git; this file says only what is true now.
   then the R11 acceptance step (every R11 mutation through mutate.py with ROOT = the worktree,
   gate P4-R11), then MV14.
 
-- 2026-10-23 ~08:00 local, Claude 85437152, R11 BATCH 2 WRITTEN AND REVIEWED (wf_f90d2246-09a, 28
+- 2026-10-23 ~03:00 local, Claude 85437152, R11 BATCH 2 WRITTEN AND REVIEWED (wf_f90d2246-09a, 28
   agents; reports + 128 drafted mutations in .cache/claude-85437152/batch2/). On the PR #4 branch:
   part 1 8d0976a0 (F1, P9, AMD3, R13) and part 2 (C5 collector, C6 build_risk_engine + K8, C7
   RiskEngine.evaluate, the lead's D8 wiring: build_risk_engine passes release_sha256=

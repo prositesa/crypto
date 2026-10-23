@@ -145,7 +145,11 @@ commit. History stays in git; this file says only what is true now.
   {consistency,keys,registry,settings}.py; domain {risk_codes,risk_evaluate,risk_inputs,
   risk_limits,risk_money,settlement,venue_liquidation}.py; architecture/test_venue_static.py,
   unit/domain/test_venues.py, unit/risk/test_risk_math_golden.py; NEW focused KR1 regression
-  tests only as needed. Reconcile the newer public-bracket enum/rank; no old whole-file
+  tests only as needed. Scope expanded after read-only review (root authorization 2026-10-24):
+  config/settings/defaults.export.toml (verified actual export path),
+  tests/unit/config/test_kraken_keys.py (new focused config tests), and
+  tests/architecture/test_risk_static.py (required SET-1 guard and seeded controls).
+  Reconcile the newer public-bracket enum/rank; no old whole-file
   overwrite. Read the full KR1 amendments before coding and report any additional path first.
   No other active writer owns these files in THIS worktree. Preserve every original partial,
   record checks/pins and incomplete Linux/ARM acceptance. No main merge or router action.

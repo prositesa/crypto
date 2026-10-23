@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.117" timestamp="2026-10-24T01:43:09.560049+03:00" hostname="NAJI"><testcase classname="tests.unit.domain.test_kraken_ws_book" name="test_buy_sell_zero_delete_and_snapshot_replace_never_accumulate_old_levels" time="0.001"><failure message="AssertionError: assert ((Decimal('10...Decimal('3'))) == ((Decimal('99...ecimal('3')),)&#10;  &#10;  At index 0 diff: (Decimal('100'), Decimal('2')) != (Decimal('99'), Decimal('3'))&#10;  Left contains one more item: (Decimal('99'), Decimal('3'))&#10;  Use -v to get more diff">def test_buy_sell_zero_delete_and_snapshot_replace_never_accumulate_old_levels() -&gt; None:
+        sync = KrakenBookSync("PF_XBTUSD")
+        sync.apply(snapshot())
+        assert isinstance(sync.apply(delta(11, qty="0")), BookView)
+        view = sync.apply(delta(12, buy=False, price="101", qty="0", ts=1002))
+        assert isinstance(view, BookView)
+&gt;       assert view.bids == ((D("99"), D("3")),)
+E       AssertionError: assert ((Decimal('10...Decimal('3'))) == ((Decimal('99...ecimal('3')),)
+E         
+E         At index 0 diff: (Decimal('100'), Decimal('2')) != (Decimal('99'), Decimal('3'))
+E         Left contains one more item: (Decimal('99'), Decimal('3'))
+E         Use -v to get more diff
+
+tests\unit\domain\test_kraken_ws_book.py:72: AssertionError</failure></testcase></testsuite></testsuites>

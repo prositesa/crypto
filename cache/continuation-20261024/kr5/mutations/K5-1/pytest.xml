@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.118" timestamp="2026-10-24T01:43:08.238745+03:00" hostname="NAJI"><testcase classname="tests.unit.domain.test_kraken_ws_book" name="test_gap_duplicate_and_old_frame_withdraw_until_snapshot[12-SEQUENCE_GAP]" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = isinstance(BookView(symbol='PF_XBTUSD', version=2, last_update_id=12, state=&lt;BookState.SYNCED: 'SYNCED'&gt;, bids=((Decimal('100'), ...tier=None, ask_frontier=None, known_depth_bps_bid=None, known_depth_bps_ask=None, complete_bid=True, complete_ask=True), Resync)">seq = 12, reason = &lt;ResyncReason.SEQUENCE_GAP: 'SEQUENCE_GAP'&gt;
+
+    @pytest.mark.parametrize(
+        ("seq", "reason"),
+        [
+            (12, ResyncReason.SEQUENCE_GAP),
+            (10, ResyncReason.NOT_INCREASING),
+            (9, ResyncReason.NOT_INCREASING),
+        ],
+    )
+    def test_gap_duplicate_and_old_frame_withdraw_until_snapshot(
+        seq: int, reason: ResyncReason
+    ) -&gt; None:
+        sync = KrakenBookSync("PF_XBTUSD")
+        sync.apply(snapshot())
+        result = sync.apply(delta(seq))
+&gt;       assert isinstance(result, Resync)
+E       AssertionError: assert False
+E        +  where False = isinstance(BookView(symbol='PF_XBTUSD', version=2, last_update_id=12, state=&lt;BookState.SYNCED: 'SYNCED'&gt;, bids=((Decimal('100'), ...tier=None, ask_frontier=None, known_depth_bps_bid=None, known_depth_bps_ask=None, complete_bid=True, complete_ask=True), Resync)
+
+tests\unit\domain\test_kraken_ws_book.py:99: AssertionError</failure></testcase><testcase classname="tests.unit.domain.test_kraken_ws_book" name="test_gap_duplicate_and_old_frame_withdraw_until_snapshot[10-NOT_INCREASING]" time="0.001" /><testcase classname="tests.unit.domain.test_kraken_ws_book" name="test_gap_duplicate_and_old_frame_withdraw_until_snapshot[9-NOT_INCREASING]" time="0.001" /></testsuite></testsuites>

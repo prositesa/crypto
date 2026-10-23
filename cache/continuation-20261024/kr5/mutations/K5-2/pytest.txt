@@ -1,0 +1,22 @@
+MUTANT_SOURCE C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\kr5\mutations\K5-2\src\trader_domain\ws_book.py
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_buy_sell_zero_delete_and_snapshot_replace_never_accumulate_old_levels __
+
+    def test_buy_sell_zero_delete_and_snapshot_replace_never_accumulate_old_levels() -> None:
+        sync = KrakenBookSync("PF_XBTUSD")
+        sync.apply(snapshot())
+        assert isinstance(sync.apply(delta(11, qty="0")), BookView)
+        view = sync.apply(delta(12, buy=False, price="101", qty="0", ts=1002))
+        assert isinstance(view, BookView)
+>       assert view.bids == ((D("99"), D("3")),)
+E       AssertionError: assert ((Decimal('10...Decimal('3'))) == ((Decimal('99...ecimal('3')),)
+E         
+E         At index 0 diff: (Decimal('100'), Decimal('2')) != (Decimal('99'), Decimal('3'))
+E         Left contains one more item: (Decimal('99'), Decimal('3'))
+E         Use -v to get more diff
+
+tests\unit\domain\test_kraken_ws_book.py:72: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_kraken_ws_book.py::test_buy_sell_zero_delete_and_snapshot_replace_never_accumulate_old_levels
+1 failed in 0.12s

@@ -1,0 +1,45 @@
+{
+  "baseline_source_sha256": "c66161006db8d09f0b942c57b14dc5300c1f3a0e47641bf7a60b055b068424e8",
+  "working_source_unchanged": true,
+  "probes": [
+    {
+      "mutation": "K5-1",
+      "test": "tests/unit/domain/test_kraken_ws_book.py::test_gap_duplicate_and_old_frame_withdraw_until_snapshot",
+      "exit": 1,
+      "counts": {
+        "tests": 3,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "killed": true,
+      "mutated_source_sha256": "500759fce20b95b5f74a944666fbc87351755a27b333fb3ba29d39e5bf5acddf"
+    },
+    {
+      "mutation": "K5-2",
+      "test": "tests/unit/domain/test_kraken_ws_book.py::test_buy_sell_zero_delete_and_snapshot_replace_never_accumulate_old_levels",
+      "exit": 1,
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "killed": true,
+      "mutated_source_sha256": "e92f27806e9295827b3c3d1018e24cbadb49bbd68c51fa9852c661410eda690b"
+    },
+    {
+      "mutation": "K5-3",
+      "test": "tests/unit/domain/test_kraken_ws_book.py::test_interleaved_products_keep_independent_sequence_and_absolute_quantities",
+      "exit": 1,
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "killed": true,
+      "mutated_source_sha256": "bbd6da6520454f0b88edf5cb3987ba2e4d4e46ee20d884b1eb94585e49a05706"
+    }
+  ]
+}

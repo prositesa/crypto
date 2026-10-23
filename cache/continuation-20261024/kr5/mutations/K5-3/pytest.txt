@@ -1,0 +1,25 @@
+MUTANT_SOURCE C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\kr5\mutations\K5-3\src\trader_domain\ws_book.py
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_interleaved_products_keep_independent_sequence_and_absolute_quantities _
+
+    def test_interleaved_products_keep_independent_sequence_and_absolute_quantities() -> None:
+        bitcoin, ether = KrakenBookSync("PF_XBTUSD"), KrakenBookSync("PF_ETHUSD")
+        assert isinstance(bitcoin.apply(snapshot()), BookView)
+        assert isinstance(ether.apply(snapshot("PF_ETHUSD", 800)), BookView)
+        for sync, frame in (
+            (bitcoin, delta(11)),
+            (ether, delta(801, product="PF_ETHUSD")),
+            (bitcoin, delta(12, qty="8")),
+            (ether, delta(802, product="PF_ETHUSD", qty="9")),
+        ):
+>           assert isinstance(sync.apply(frame), BookView)
+E           AssertionError: assert False
+E            +  where False = isinstance(Resync(reason=<ResyncReason.NOT_INCREASING: 'NOT_INCREASING'>, state=<BookSyncState.GAP: 'GAP'>, resubscribe=True, detail='book seq did not increase'), BookView)
+E            +    where Resync(reason=<ResyncReason.NOT_INCREASING: 'NOT_INCREASING'>, state=<BookSyncState.GAP: 'GAP'>, resubscribe=True, detail='book seq did not increase') = apply(KrakenBookFrame(product_id='PF_XBTUSD', kind=<KrakenFrameKind.DELTA: 'book'>, seq=11, ts_ms=1001, bids=((Decimal('100'), Decimal('6')),), asks=()))
+E            +      where apply = <trader_domain.ws_book.KrakenBookSync object at 0x000002825B7992B0>.apply
+
+tests\unit\domain\test_kraken_ws_book.py:55: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_kraken_ws_book.py::test_interleaved_products_keep_independent_sequence_and_absolute_quantities
+1 failed in 0.11s

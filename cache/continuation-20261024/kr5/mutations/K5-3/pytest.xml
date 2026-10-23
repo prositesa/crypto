@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.116" timestamp="2026-10-24T01:43:10.855275+03:00" hostname="NAJI"><testcase classname="tests.unit.domain.test_kraken_ws_book" name="test_interleaved_products_keep_independent_sequence_and_absolute_quantities" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = isinstance(Resync(reason=&lt;ResyncReason.NOT_INCREASING: 'NOT_INCREASING'&gt;, state=&lt;BookSyncState.GAP: 'GAP'&gt;, resubscribe=True, detail='book seq did not increase'), BookView)&#10; +    where Resync(reason=&lt;ResyncReason.NOT_INCREASING: 'NOT_INCREASING'&gt;, state=&lt;BookSyncState.GAP: 'GAP'&gt;, resubscribe=True, detail='book seq did not increase') = apply(KrakenBookFrame(product_id='PF_XBTUSD', kind=&lt;KrakenFrameKind.DELTA: 'book'&gt;, seq=11, ts_ms=1001, bids=((Decimal('100'), Decimal('6')),), asks=()))&#10; +      where apply = &lt;trader_domain.ws_book.KrakenBookSync object at 0x000002825B7992B0&gt;.apply">def test_interleaved_products_keep_independent_sequence_and_absolute_quantities() -&gt; None:
+        bitcoin, ether = KrakenBookSync("PF_XBTUSD"), KrakenBookSync("PF_ETHUSD")
+        assert isinstance(bitcoin.apply(snapshot()), BookView)
+        assert isinstance(ether.apply(snapshot("PF_ETHUSD", 800)), BookView)
+        for sync, frame in (
+            (bitcoin, delta(11)),
+            (ether, delta(801, product="PF_ETHUSD")),
+            (bitcoin, delta(12, qty="8")),
+            (ether, delta(802, product="PF_ETHUSD", qty="9")),
+        ):
+&gt;           assert isinstance(sync.apply(frame), BookView)
+E           AssertionError: assert False
+E            +  where False = isinstance(Resync(reason=&lt;ResyncReason.NOT_INCREASING: 'NOT_INCREASING'&gt;, state=&lt;BookSyncState.GAP: 'GAP'&gt;, resubscribe=True, detail='book seq did not increase'), BookView)
+E            +    where Resync(reason=&lt;ResyncReason.NOT_INCREASING: 'NOT_INCREASING'&gt;, state=&lt;BookSyncState.GAP: 'GAP'&gt;, resubscribe=True, detail='book seq did not increase') = apply(KrakenBookFrame(product_id='PF_XBTUSD', kind=&lt;KrakenFrameKind.DELTA: 'book'&gt;, seq=11, ts_ms=1001, bids=((Decimal('100'), Decimal('6')),), asks=()))
+E            +      where apply = &lt;trader_domain.ws_book.KrakenBookSync object at 0x000002825B7992B0&gt;.apply
+
+tests\unit\domain\test_kraken_ws_book.py:55: AssertionError</failure></testcase></testsuite></testsuites>

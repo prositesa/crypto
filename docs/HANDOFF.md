@@ -206,6 +206,15 @@ commit. History stays in git; this file says only what is true now.
   12 sync-router manifest files MATCH the router - nothing pending (auto_deploy=true).
   NEXT (claim change, board row updated): verify the 28 STILL UNVERIFIED facts in
   .cache/verify-20261023/ (Claude's hand-off offer, 17:55), no gate, cache/docs only.
+  PROGRESS 2026-10-23 ~23:55: F29/F30 settled with ACTUAL archive samples - the evidence type
+  lane D could not use (the user's archive-download approval covers it): downloaded 3 small
+  official data.binance.vision files, read the headers, deleted them. F30 VERIFIED: the UM
+  daily aggTrades file has NO nq column. F29: metrics and bookDepth columns VERIFIED (actual
+  headers recorded); create_time start/end STILL UNVERIFIED, the +900 s rule stays. Evidence:
+  .cache/verify-20261023/p10-p12/KIMI-archive-sample-F29-F30.md; group INDEX updated. Most of
+  the 28 are documented as not web-verifiable or source-conflicted; next spot-checks: F32
+  (COIN-M liquidation formula), MV-11 (Bybit batch size), MV-04 (OKX cancel-all-after algo
+  scope).
 
 - 2026-10-23 ~04:10 local, Claude 85437152, POINTER: the current R11 state lives on the PR #4 branch
   claude/project-status-remaining-dd262f (docs/HANDOFF.md there, first entries). Batch 2 committed

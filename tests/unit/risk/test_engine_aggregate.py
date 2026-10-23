@@ -1,0 +1,1302 @@
+"""decide = min(VENUE layer, AGGREGATE layer) across venues (multi-venue task MV14, slice MV14b).
+
+What is pinned here (.cache/mv-design/PLAN.md 4.4 and MV14; P4 AMENDMENTS 5 and 7), in L0
+(``risk_evaluate.evaluate`` with an ``AggregateContext``), in its independent verifier
+(``risk_verify.verify_approval``) and in the application (``RiskEngine``):
+
+* the approved quantity is the minimum over both layers: a cap of the AGGREGATE layer (the P4
+  portfolio caps on ``E_agg``, the sum of the fresh venues' equity) binds only when strictly
+  tighter; at the exact boundary (a tie) the VENUE layer names the binding cap, one quantity step
+  tighter the AGGREGATE layer does, and ``binding_scope`` says so in the verdict and in each
+  ``LimitUse``. The oracle is written here in Fraction from the limit values and the held rows;
+  no engine or kernel helper supplies an expected value;
+* rule MV-0: a stale venue adds nothing to ``E_agg`` while what it holds counts (the one-bet
+  rule refuses BTC everywhere while a stale Bybit holds BTC and allows ETH); another venue's
+  reservation counts in the AGGREGATE layer;
+* each exchange stops alone (AMENDMENT 7): a venue's daily latch and loss trips, engaged exactly
+  at their boundary, leave the other venue's entries approved; an AGGREGATE-scoped stop (the
+  total-loss stop exactly at 60 percent of the reference capital, a HUMAN-only stop engaged on any
+  venue's slot) refuses every venue, and one quantum before its boundary it does not;
+* rule C26: a withdraw permission found on another venue pauses entries everywhere until his one
+  tap clears that venue; the venue itself stays refused; his switch, the manual lock and the
+  FAST budget across venues;
+* a risk-reducing intent is never refused by the AGGREGATE layer (INV-20);
+* the verifier checks the AGGREGATE layer again from raw facts: an approval is refused when it is
+  checked without its scope or with other AGGREGATE facts;
+* the engine binds the scope to its own book's state slots, keeps ONE admission lock per book
+  (two venues' entries of one book are decided one at a time) and, until the stored decision
+  context carries the AGGREGATE facts (hand-off to risk_replay.py), refuses to commit an
+  executable answer it could not replay.
+
+Every case is built fresh by its test (the cases are plain frozen data; no runtime is shared).
+With Binance alone nothing here applies: the P4 goldens (test_determinism.py and the golden
+files) are run unchanged beside this file.
+"""
+
+import asyncio
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from fractions import Fraction
+from typing import Any, Final
+
+import pytest
+
+from tests.unit.risk.engine_support import registered_for
+from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
+from tests.unit.risk.input_support import (
+    NOW_UTC_NS,
+    make_account,
+    make_bybit_spec,
+    make_pool,
+    make_position,
+    make_reservation,
+    make_venue_operating,
+)
+from tests.unit.risk.support import DECISION_ID, LIMIT_VALUES, TRADE_ID, ULID_B, ULID_C
+from tests.unit.risk.test_engine_evaluate import _clock_config
+from tests.unit.risk.test_engine_rules import protective
+from trader.risk.engine import PreviewPacket, RiskEngine
+from trader.risk.memory_store import AdmissionStamp, EvaluationRequest, MemoryRiskRepository
+from trader_domain.clock import NS_PER_S
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.exchange_models import PositionDirection
+from trader_domain.risk_aggregate import AggregatePolicy, CoinHolding, FastBudget, FastUse
+from trader_domain.risk_book import RiskScope, ScopeKind
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_evaluate import (
+    AggregateContext,
+    decide,
+    decision_policy_hash,
+    evaluate,
+    evaluate_minimum,
+)
+from trader_domain.risk_inputs import HeldPosition, ReservationView, RiskInputs
+from trader_domain.risk_intent import IntentEffect, TradeIntent
+from trader_domain.risk_limits import LockScope
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import content_hash, plain_object
+from trader_domain.risk_reservations import empty_ledger, reservation_views
+from trader_domain.risk_state import (
+    RiskObservation,
+    RiskPolicy,
+    RiskState,
+    StateStatus,
+    TripKind,
+    TripSource,
+    evaluate_trips,
+)
+from trader_domain.risk_stats import ScenarioSet
+from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.risk_verify import verify_approval
+from trader_domain.venues import VenueId
+
+D = Decimal
+BINANCE, BYBIT, OKX = VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX
+LINEAR: Final = ContractVenue.BYBIT_LINEAR
+CRYPTO: Final = ContractFamily.CRYPTO_PERPETUAL
+LONG, SHORT = PositionDirection.LONG, PositionDirection.SHORT
+APPROVED: Final = {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+BYBIT_BTC: Final = make_bybit_spec()
+BYBIT_ETH: Final = make_bybit_spec(symbol="ETHUSDT", base_asset="ETH")
+PRICE: Final = D(100)
+"""Every coin of these cases is priced 100 USD: a BTC long from 100 with its stop at 99 risks
+exactly 1 USD per unit (no fee, funding or slippage in ``family_case``)."""
+BINANCE_EQUITY: Final = Fraction(10_000)
+BYBIT_EQUITY: Final = D(1_000)
+OKX_EQUITY: Final = D(5_000)
+STEP: Final = Fraction(1, 1000)
+"""The quantity step of the synthetic USD-M candidate (``family_spec``)."""
+STALE_UTC_NS: Final = NOW_UTC_NS - 60 * NS_PER_S
+"""An account read a minute ago: older than the cases' 10 s account age (rule MV-0)."""
+TIE_SHORT: Final = D(15)
+"""The Bybit ETH short whose risk (10 USD per ETH to its stop at 110) leaves the AGGREGATE layer
+room for exactly the 15 units the VENUE layer allows (``test_..._exact_boundary``)."""
+TIGHTER_SHORT: Final = D("15.0001")
+"""One step of BTC risk (0.001 USD) more: the AGGREGATE room is one quantity step less."""
+SHORT_STOP: Final = D(110)
+VALID_UNTIL: Final = NOW_UTC_NS + 3600 * NS_PER_S
+
+
+def _limit(name: str) -> Fraction:
+    value = LIMIT_VALUES[f"risk.limits.{name}"]
+    assert isinstance(value, Decimal)
+    return Fraction(value)
+
+
+def eth_short(quantity: Decimal) -> HeldPosition:
+    """An isolated Bybit ETH short from 100 at leverage 2, its stop at 110 (10 USD of risk per
+    ETH)."""
+    return make_position(
+        symbol="ETHUSDT",
+        venue=LINEAR,
+        direction=SHORT,
+        quantity=quantity,
+        entry_price=PRICE,
+        stop_price=SHORT_STOP,
+        isolated_wallet=quantity * PRICE / 2,
+        leverage=2,
+        liquidation_price=D(150),
+        trade_ref=f"trd_{ULID_B}",
+    )
+
+
+def btc_long(quantity: Decimal) -> HeldPosition:
+    """An isolated Bybit BTC long from 100 at leverage 1, its stop at 99."""
+    return make_position(
+        symbol="BTCUSDT",
+        venue=LINEAR,
+        quantity=quantity,
+        entry_price=PRICE,
+        stop_price=D(99),
+        isolated_wallet=quantity * PRICE,
+        leverage=1,
+        liquidation_price=D(1),
+        trade_ref=f"trd_{ULID_C}",
+    )
+
+
+def world(  # noqa: PLR0913 - the explicit facts of each venue of one case
+    coin: str = "BTC",
+    *,
+    held: tuple[HeldPosition, ...] = (),
+    bybit_as_of: int = NOW_UTC_NS,
+    reservations: tuple[ReservationView, ...] = (),
+    okx_as_of: int | None = None,
+    bybit_permission: bool = False,
+    binance_permission: bool = False,
+    own: tuple[HeldPosition, ...] = (),
+) -> FamilyCase:
+    """A PAPER entry on Binance in ``coin`` at 100 (the BTC one asks 2,500 USD, which the VENUE
+    layer clips to 15 units by its position stress cap) on a 10,000 USD account holding ``own``,
+    beside a 1,000 USD Bybit account holding ``held`` (read at ``bybit_as_of``), Bybit's
+    ``reservations`` and, with ``okx_as_of``, a flat 5,000 USD OKX account read then."""
+    spec = family_spec(coin, CRYPTO)
+    other = "ETH" if coin == "BTC" else "BTC"
+    intent, inputs, limits, state, derived, policy = family_case(
+        spec,
+        price=PRICE,
+        notional=D(2_500) if coin == "BTC" else D(100),
+        extra_specs=(BYBIT_BTC, BYBIT_ETH),
+        prices={other: PRICE},
+        positions=own,
+    )
+    bybit = make_account(
+        venue_id=BYBIT,
+        as_of_utc_ns=bybit_as_of,
+        pools=(
+            make_pool(
+                venue=LINEAR,
+                wallet_balance=BYBIT_EQUITY,
+                margin_balance=BYBIT_EQUITY,
+                available_balance=BYBIT_EQUITY,
+            ),
+        ),
+        positions=held,
+    )
+    accounts = [*inputs.accounts, bybit]
+    if okx_as_of is not None:
+        accounts.append(
+            make_account(
+                venue_id=OKX,
+                as_of_utc_ns=okx_as_of,
+                pools=(
+                    make_pool(
+                        venue=ContractVenue.OKX_SWAP,
+                        wallet_balance=OKX_EQUITY,
+                        margin_balance=OKX_EQUITY,
+                        available_balance=OKX_EQUITY,
+                    ),
+                ),
+            )
+        )
+    operating = (
+        inputs.venue_operating[0].model_copy(
+            update={"withdrawal_permission_detected": binance_permission}
+        ),
+        make_venue_operating(venue_id=BYBIT, withdrawal_permission_detected=bybit_permission),
+        *(() if okx_as_of is None else (make_venue_operating(venue_id=OKX),)),
+    )
+    inputs = inputs.model_copy(
+        update={
+            "accounts": tuple(accounts),
+            "venue_operating": operating,
+            "reservations": reservations,
+        }
+    ).canonical_snapshot()
+    return intent, inputs, limits, state, derived, policy
+
+
+def slot(case: FamilyCase, venue: VenueId | None, equity: Decimal) -> RiskState:
+    """A fresh state slot of the case's book: of ``venue``, or the AGGREGATE slot (None)."""
+    return RiskState.start(
+        book=case[0].book,
+        scope=RiskScope.aggregate() if venue is None else RiskScope.of_venue(venue),
+        equity=equity,
+        durable=False,
+        now_ns=NOW_UTC_NS,
+    )
+
+
+def agg_policy(**changes: Any) -> AggregatePolicy:
+    """The plan's defaults: one bet per coin, the coin lock, every switch ON."""
+    fields: dict[str, Any] = {
+        "one_venue_per_underlying": True,
+        "lock_scope": LockScope.UNDERLYING,
+        "trading_enabled": dict.fromkeys(VenueId, True),
+    }
+    fields.update(changes)
+    return AggregatePolicy(**fields)
+
+
+def scope(case: FamilyCase, **changes: Any) -> AggregateContext:
+    """The AGGREGATE scope of ``case``: every venue with an account connected, the case's own
+    Binance slot, a fresh slot of each other venue and of AGGREGATE, then ``changes``."""
+    venues = tuple(account.venue_id for account in case[1].accounts)
+    states = (
+        case[3],
+        *(slot(case, venue, D(1_000)) for venue in venues if venue is not BINANCE),
+        slot(case, None, D(11_000)),
+    )
+    fields: dict[str, Any] = {"policy": agg_policy(), "venues": venues, "states": states}
+    fields.update(changes)
+    return AggregateContext(**fields)
+
+
+def with_slot(context: AggregateContext, state: RiskState) -> AggregateContext:
+    """``context`` with ``state`` in place of the slot of its scope."""
+    kept = tuple(item for item in context.states if item.scope != state.scope)
+    return context.with_states((*kept, state))
+
+
+def judged(case: FamilyCase, context: AggregateContext | None) -> GateAnswer:
+    return evaluate(*case, aggregate=context)
+
+
+def codes(answer: GateAnswer) -> tuple[RiskCode, ...]:
+    return answer.verdict.reason_codes
+
+
+def verified(case: FamilyCase, answer: GateAnswer, context: AggregateContext | None) -> bool:
+    return verify_approval(*case, answer, aggregate=context)
+
+
+# --- decide = min over both layers, at the exact boundary --------------------------------------
+
+
+def _aggregate_room(short: Decimal) -> Fraction:
+    """The largest BTC quantity the AGGREGATE layer allows beside a Bybit ETH short of ``short``,
+    on E_agg = 10,000 + 1,000: the family-risk and open-risk caps (1 USD of risk per unit, the
+    short risks 10 x ``short`` USD) and the gross cap (100 USD a unit, the short is 100 x
+    ``short``), each floored to the step. Every other AGGREGATE cap is looser in these cases."""
+    equity = BINANCE_EQUITY + Fraction(BYBIT_EQUITY)
+    family = _limit("family.crypto_perpetual.max_risk_fraction")
+    risk = Fraction(short) * (Fraction(SHORT_STOP) - Fraction(PRICE))
+    rooms = (
+        family * equity - risk,
+        _limit("max_open_risk_fraction") * equity - risk,
+        (_limit("max_gross_exposure_fraction") * equity - 100 * Fraction(short)) / 100,
+    )
+    return min((room // STEP) * STEP for room in rooms)
+
+
+@pytest.mark.parametrize("short", [TIE_SHORT, TIGHTER_SHORT], ids=["tie", "tighter"])
+def test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary(short: Decimal) -> None:
+    case = world(held=(eth_short(short),))
+    alone = judged(case, None)
+    assert alone.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+    assert alone.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+    assert alone.verdict.binding_scope is ScopeKind.VENUE
+    venue_q = Fraction(alone.verdict.approved_quantity or 0)
+    room = _aggregate_room(short)
+    assert room == (venue_q if short == TIE_SHORT else venue_q - STEP)
+    context = scope(case)
+    answer = judged(case, context)
+    verdict = answer.verdict
+    assert verdict.decision is VerdictDecision.APPROVED_CLIPPED
+    assert Fraction(verdict.approved_quantity or 0) == min(venue_q, room)
+    if room < venue_q:
+        # one step tighter: the AGGREGATE layer binds, the first of its caps in the cap order
+        assert verdict.binding_scope is ScopeKind.AGGREGATE
+        assert verdict.binding_constraint is RiskCode.LIMIT_FAMILY
+        assert codes(answer) == (RiskCode.SIZE_CLIPPED, RiskCode.LIMIT_FAMILY)
+    else:
+        # the tie names the VENUE layer and its own cap
+        assert verdict.binding_scope is ScopeKind.VENUE
+        assert verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+    layers = {use.binding_scope for use in verdict.utilization}
+    assert layers == {ScopeKind.VENUE, ScopeKind.AGGREGATE}
+    venue_rows = [use for use in verdict.utilization if use.binding_scope is ScopeKind.VENUE]
+    if room >= venue_q:
+        # the same quantity: the VENUE rows are the venue's own answer's rows
+        assert venue_rows == list(alone.verdict.utilization)
+    family = next(
+        use
+        for use in verdict.utilization
+        if use.binding_scope is ScopeKind.AGGREGATE and use.code is RiskCode.LIMIT_FAMILY
+    )
+    equity = BINANCE_EQUITY + Fraction(BYBIT_EQUITY)
+    limit = _limit("family.crypto_perpetual.max_risk_fraction")
+    assert Fraction(family.limit) == limit * equity
+    risk = Fraction(short) * (Fraction(SHORT_STOP) - Fraction(PRICE))
+    assert Fraction(family.used) == risk + Fraction(verdict.approved_quantity or 0)
+    assert 0 <= Fraction(family.headroom_after) < STEP
+    assert verified(case, answer, context)
+    # The verdict names its AGGREGATE facts: checked without them, or on others, it fails.
+    assert not verified(case, answer, None)
+    assert not verified(
+        case, answer, scope(case, policy=agg_policy(one_venue_per_underlying=False))
+    )
+    assert verdict.policy_hash == decision_policy_hash(case[5], context)
+
+
+def test_the_policy_hash_names_the_scope_as_the_verifier_reads_it() -> None:
+    case = world(held=(eth_short(TIE_SHORT),))
+    context = scope(case)
+    policy = case[5]
+    expected = content_hash({"policy_hash": policy.policy_hash, "aggregate": context.content_hash})
+    assert decision_policy_hash(policy, context) == expected
+    assert decision_policy_hash(policy, None) == policy.policy_hash
+    assert context.content_hash == content_hash(context.to_record())
+
+
+def test_without_a_scope_a_two_venue_case_is_the_venue_layer_alone() -> None:
+    """No context, no AGGREGATE layer: the P4 answer of the venue (byte for byte), whatever the
+    other venues hold; decide is evaluate."""
+    case = world(held=(btc_long(D(1)), eth_short(TIE_SHORT + 5)))
+    answer = judged(case, None)
+    assert answer == evaluate(*case) == decide(*case)
+    assert answer.verdict.decision in APPROVED
+    assert {use.binding_scope for use in answer.verdict.utilization} == {ScopeKind.VENUE}
+    assert verified(case, answer, None)
+
+
+# --- rule MV-0 and the one-bet rule ------------------------------------------------------------
+
+
+@pytest.mark.parametrize("as_of", [NOW_UTC_NS, STALE_UTC_NS], ids=["fresh", "stale"])
+def test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth(as_of: int) -> None:
+    """The golden of the plan at decide: one venue (fresh, or stale: it still holds BTC at its
+    last reconciled snapshot) holding BTC refuses BTC on Binance (RISK.UNDERLYING_HELD_ON_OTHER
+    _VENUE) and allows ETH; without the scope the BTC entry is the venue's P4 approval."""
+    held = (btc_long(D(1)),)
+    btc = world(held=held, bybit_as_of=as_of)
+    assert judged(btc, None).verdict.decision in APPROVED
+    refused = judged(btc, scope(btc))
+    assert refused.verdict.decision is VerdictDecision.REJECTED
+    assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+    assert refused.approval is None
+    allowed = scope(btc, policy=agg_policy(one_venue_per_underlying=False))
+    assert judged(btc, allowed).verdict.decision in APPROVED
+    eth = world("ETH", held=held, bybit_as_of=as_of)
+    approved = judged(eth, scope(eth))
+    assert approved.verdict.decision in APPROVED
+    assert verified(eth, approved, scope(eth))
+
+
+def test_a_stale_venue_adds_no_equity_to_the_aggregate_caps() -> None:
+    """A flat OKX account of 5,000 USD read now raises E_agg so far that the VENUE cap binds;
+    the same account read a minute ago adds nothing (rule MV-0), so the AGGREGATE cap binds at
+    the oracle's room on 10,000 + 1,000."""
+    short = TIGHTER_SHORT
+    fresh = world(held=(eth_short(short),), okx_as_of=NOW_UTC_NS)
+    stale = world(held=(eth_short(short),), okx_as_of=STALE_UTC_NS)
+    venue_q = Fraction(judged(fresh, None).verdict.approved_quantity or 0)
+    both = judged(fresh, scope(fresh)).verdict
+    assert both.binding_scope is ScopeKind.VENUE
+    assert Fraction(both.approved_quantity or 0) == venue_q
+    alone = judged(stale, scope(stale))
+    assert alone.verdict.binding_scope is ScopeKind.AGGREGATE
+    assert Fraction(alone.verdict.approved_quantity or 0) == _aggregate_room(short) < venue_q
+    assert verified(stale, alone, scope(stale))
+
+
+SMALL_SHORT: Final = D(5)
+"""A Bybit ETH short whose stop risks 50 USD but whose stress move is 500 x 0.3 = 150 USD: the
+whole AGGREGATE family-risk cap on 10,000 when its stop cannot be verified (rule MV-0)."""
+
+
+def test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move() -> None:
+    """A Bybit ETH short read a minute ago: its equity adds nothing and its stop cannot be
+    verified, so its risk is |N| x s (500 x 0.3 = 150), the whole AGGREGATE family-risk cap on
+    10,000: the Binance entry is refused. Read now, its stop risk (50) leaves the room the VENUE
+    layer uses, and on its stop risk alone (150 - 50) a stale one would too."""
+    fresh = world(held=(eth_short(SMALL_SHORT),))
+    stale = world(held=(eth_short(SMALL_SHORT),), bybit_as_of=STALE_UTC_NS)
+    venue = judged(fresh, None).verdict
+    both = judged(fresh, scope(fresh)).verdict
+    assert both.binding_scope is ScopeKind.VENUE
+    assert both.approved_quantity == venue.approved_quantity
+    family = _limit("family.crypto_perpetual.max_risk_fraction")
+    floor = Fraction(SMALL_SHORT) * Fraction(PRICE) * Fraction(D("0.3"))
+    stop_risk = Fraction(SMALL_SHORT) * (Fraction(SHORT_STOP) - Fraction(PRICE))
+    assert family * BINANCE_EQUITY - floor == 0 < family * BINANCE_EQUITY - stop_risk
+    refused = judged(stale, scope(stale))
+    assert refused.verdict.decision is VerdictDecision.REJECTED
+    assert refused.verdict.reason_codes == (RiskCode.LIMIT_FAMILY,)
+
+
+def test_another_venues_reservation_counts_in_the_aggregate_layer() -> None:
+    """A dispatched Bybit reservation of the tighter short holds the AGGREGATE room as the short
+    itself does; the VENUE layer of Binance never counts it."""
+    short = TIGHTER_SHORT
+    reservation = make_reservation(
+        symbol="ETHUSDT",
+        venue=LINEAR,
+        direction=SHORT,
+        quantity=short,
+        entry_price=PRICE,
+        stop_price=SHORT_STOP,
+        margin=short * PRICE / 2,
+        dispatched=True,
+        trade_ref=None,
+    )
+    case = world(reservations=(reservation,))
+    venue_q = Fraction(judged(case, None).verdict.approved_quantity or 0)
+    answer = judged(case, scope(case))
+    assert answer.verdict.binding_scope is ScopeKind.AGGREGATE
+    assert Fraction(answer.verdict.approved_quantity or 0) == _aggregate_room(short) < venue_q
+    assert verified(case, answer, scope(case))
+
+
+def test_an_unread_connected_venue_holds_what_is_unknown() -> None:
+    """A connected venue without an account in the inputs: what it holds is unknown, so the
+    entry is refused NTC.VENUE_STATE_UNKNOWN (never sized as if it were flat)."""
+    case = world()
+    context = scope(case, venues=(BINANCE, BYBIT, OKX))
+    answer = judged(case, context)
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert codes(answer) == (RiskCode.VENUE_STATE_UNKNOWN,)
+
+
+# --- each exchange stops alone (AMENDMENT 7) ---------------------------------------------------
+
+
+def _observed(state: RiskState, equity: Decimal) -> RiskState:
+    return evaluate_trips(
+        state, RiskObservation(now_ns=NOW_UTC_NS, equity=equity), RiskPolicy()
+    ).state
+
+
+def test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved() -> None:
+    """Bybit loses exactly its daily limit (10 percent of 1,000): its daily latch and its loss
+    trips engage on its own slot, scoped to Bybit alone, and the Binance entry keeps its whole
+    answer (each exchange stops alone)."""
+    case = world()
+    context = scope(case)
+    bybit = slot(case, BYBIT, D(1_000))
+    tripped = _observed(bybit, D(1_000) * (1 - bybit.working.daily_loss))
+    assert tripped.day.latched
+    assert tripped.trips
+    assert {trip.scope for trip in tripped.trips} == {RiskScope.of_venue(BYBIT)}
+    assert {trip.kind for trip in tripped.trips} >= {TripKind.DAILY_LOSS}
+    clean = judged(case, context)
+    latched_context = with_slot(context, tripped)
+    answer = judged(case, latched_context)
+    assert answer.verdict.decision in APPROVED
+    size_fields = ("decision", "approved_quantity", "binding_constraint", "utilization")
+    assert all(
+        getattr(answer.verdict, name) == getattr(clean.verdict, name) for name in size_fields
+    )
+    assert verified(case, answer, latched_context)
+    # The same latch on the Binance slot stops Binance (the venue layer's own state).
+    own = _observed(case[3], D(9_000))
+    assert own.day.latched
+    stopped = judged((*case[:3], own, *case[4:]), with_slot(context, own))
+    assert stopped.verdict.decision is VerdictDecision.REJECTED
+    assert RiskCode.LIMIT_DAILY_LOSS in codes(stopped)
+
+
+@pytest.mark.parametrize("cents", [0, 1], ids=["at-the-boundary", "one-cent-above"])
+def test_the_total_loss_stop_of_the_aggregate_slot_stops_every_venue_at_its_boundary(
+    cents: int,
+) -> None:
+    """The AGGREGATE slot (reference capital 11,000) marked at exactly 60 percent of it engages
+    the total-loss stop, an AGGREGATE-scoped HUMAN-only trip: the Binance entry is refused
+    RISK.KILL_SWITCH_ACTIVE. One cent above the boundary nothing engages and it is approved."""
+    case = world()
+    context = scope(case)
+    whole = slot(case, None, D(11_000))
+    total = Fraction(RiskPolicy().total_loss_fraction)
+    boundary = Fraction(11_000) * (1 - total)
+    marked = _observed(whole, D(boundary.numerator) / D(boundary.denominator) + D(cents) / 100)
+    answer = judged(case, with_slot(context, marked))
+    if cents:
+        assert not marked.trips
+        assert answer.verdict.decision in APPROVED
+    else:
+        assert [trip.kind for trip in marked.trips] == [TripKind.TOTAL_LOSS]
+        assert marked.trips[0].scope == RiskScope.aggregate()
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert codes(answer) == (RiskCode.KILL_SWITCH_ACTIVE,)
+
+
+@pytest.mark.parametrize(
+    ("kind", "stops"),
+    [
+        (TripKind.WITHDRAWALS_ENABLED, True),
+        (TripKind.USER_STOP, True),
+        (TripKind.DATA_OUTAGE, False),
+        (TripKind.EXCHANGE_FAULT, False),
+    ],
+)
+def test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it(
+    kind: TripKind, stops: bool
+) -> None:
+    """A HUMAN-only stop engaged on the Bybit slot is AGGREGATE-scoped and stops every venue; a
+    Bybit outage or exchange fault is scoped to Bybit and leaves Binance approved."""
+    case = world()
+    context = scope(case)
+    observation = RiskObservation(
+        now_ns=NOW_UTC_NS,
+        equity=D(1_000),
+        active_conditions=(kind,),
+    )
+    tripped = evaluate_trips(slot(case, BYBIT, D(1_000)), observation, RiskPolicy()).state
+    trip = tripped.trip(kind, TripSource.ENGINE)
+    assert trip is not None
+    assert (trip.scope == RiskScope.aggregate()) is stops
+    answer = judged(case, with_slot(context, tripped))
+    if stops:
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert codes(answer) == (RiskCode.KILL_SWITCH_ACTIVE,)
+    else:
+        assert answer.verdict.decision in APPROVED
+        assert verified(case, answer, with_slot(context, tripped))
+
+
+def test_an_unrestored_or_missing_aggregate_slot_refuses_the_entry() -> None:
+    case = world()
+    context = scope(case)
+    without = context.with_states(tuple(s for s in context.states if s.scope.venue is not None))
+    for broken in (
+        without,
+        with_slot(
+            context,
+            slot(case, None, D(11_000)).model_copy(update={"status": StateStatus.UNRESTORED}),
+        ),
+    ):
+        answer = judged(case, broken)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert codes(answer) == (RiskCode.STATE_NOT_RESTORED,)
+
+
+# --- rule C26, his switch, the manual lock and the FAST budget ---------------------------------
+
+
+def test_a_withdraw_permission_on_another_venue_pauses_entries_until_his_tap() -> None:
+    case = world(bybit_permission=True)
+    paused = judged(case, scope(case))
+    assert paused.verdict.decision is VerdictDecision.REJECTED
+    assert codes(paused) == (RiskCode.WITHDRAWAL_PERMISSION_DETECTED,)
+    # P4 without the scope: any venue's permission refuses, as before.
+    assert codes(judged(case, None)) == (RiskCode.WITHDRAWAL_PERMISSION_DETECTED,)
+    cleared = scope(case, pause_cleared=(BYBIT,))
+    answer = judged(case, cleared)
+    assert answer.verdict.decision in APPROVED
+    assert verified(case, answer, cleared)
+    assert not verified(case, answer, scope(case))
+    # The venue itself stays refused, whatever he cleared.
+    own = world(binance_permission=True)
+    for context in (scope(own), scope(own, pause_cleared=(BINANCE,))):
+        refused = judged(own, context)
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+        assert RiskCode.WITHDRAWAL_PERMISSION_DETECTED in codes(refused)
+
+
+def test_his_switch_stops_new_entries_on_its_own_venue_only() -> None:
+    case = world()
+    off = dict.fromkeys(VenueId, True)
+    off[BINANCE] = False
+    refused = judged(case, scope(case, policy=agg_policy(trading_enabled=off)))
+    assert codes(refused) == (RiskCode.VENUE_NOT_ACTIVE,)
+    other = dict.fromkeys(VenueId, True)
+    other[BYBIT] = False
+    context = scope(case, policy=agg_policy(trading_enabled=other))
+    answer = judged(case, context)
+    assert answer.verdict.decision in APPROVED
+    assert verified(case, answer, context)
+
+
+def _ai(case: FamilyCase) -> FamilyCase:
+    """``case``'s entry as an AI intent under a registered brain PLAN."""
+    intent, inputs, limits, state, derived, policy = case
+    document = intent.model_dump(mode="json") | {
+        "origin": "AI",
+        "authority_ref": DECISION_ID,
+        "authority_kind": "PLAN",
+        "authority_valid_until_utc_ns": VALID_UNTIL,
+        "authority_scope": {
+            "symbols": [intent.reference_symbol],
+            "clusters": [],
+            "families": [],
+            "excluded_symbols": [],
+            "sides": [LONG.value],
+        },
+    }
+    changed = TradeIntent.model_validate(document)
+    assert policy.guard is not None
+    guard = replace(policy.guard, registered_authorities={DECISION_ID: registered_for(changed)})
+    return changed, inputs, limits, state, derived, replace(policy, guard=guard)
+
+
+@pytest.mark.parametrize("lock", list(LockScope))
+def test_his_manual_trade_locks_the_coin_on_every_venue_for_the_program(lock: LockScope) -> None:
+    case = world()
+    ai = _ai(case)
+    free = scope(ai, policy=agg_policy(lock_scope=lock))
+    assert judged(ai, free).verdict.decision in APPROVED
+    bybit_btc = CoinHolding(BYBIT_BTC.key, "BTC")
+    locked = scope(ai, policy=agg_policy(lock_scope=lock), manual=(bybit_btc,))
+    answer = judged(ai, locked)
+    if lock is LockScope.UNDERLYING:
+        assert codes(answer) == (RiskCode.POSITION_CONFLICT,)
+    else:
+        # the SYMBOL scope locks his own instrument only
+        assert answer.verdict.decision in APPROVED
+        assert verified(ai, answer, locked)
+    own = CoinHolding(ai[0].instrument_key, "BTC")
+    symbol = scope(ai, policy=agg_policy(lock_scope=lock), manual=(own,))
+    assert codes(judged(ai, symbol)) == (RiskCode.POSITION_CONFLICT,)
+    # His own MANUAL order is never locked by his manual trades.
+    assert judged(case, scope(case, manual=(own, bybit_btc))).verdict.decision in APPROVED
+
+
+def _fast(case: FamilyCase) -> FamilyCase:
+    return (*case[:5], replace(case[5], fast=True))
+
+
+def test_a_fast_entry_needs_room_in_the_fast_budget_across_venues() -> None:
+    case = _fast(world())
+    unknown = judged(case, scope(case))
+    assert codes(unknown) == (RiskCode.CALC_FAILURE,)
+    full = FastBudget(
+        max_trades=2,
+        daily_loss_fraction=D("0.02"),
+        day_start_equity_usd=D(11_000),
+        uses=(FastUse(venue=BYBIT, trades=2, day_loss_usd=D(0)),),
+    )
+    assert codes(judged(case, scope(case, fast=full))) == (RiskCode.LIMIT_OPEN_POSITIONS,)
+    lost = replace(full, uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D(220)),))
+    assert codes(judged(case, scope(case, fast=lost))) == (RiskCode.LIMIT_DAILY_LOSS,)
+    room = replace(full, uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D("219.99")),))
+    context = scope(case, fast=room)
+    answer = judged(case, context)
+    assert answer.verdict.decision in APPROVED
+    assert verified(case, answer, context)
+
+
+# --- INV-20 and the minimum query --------------------------------------------------------------
+
+
+def test_a_reduction_is_never_refused_by_the_aggregate_layer() -> None:
+    """A CLOSE of the held Binance BTC long under a scope that refuses every entry (all switches
+    OFF, a HUMAN-only stop, an unread venue, a withdraw permission, BTC held on Bybit) is
+    approved exactly as without it."""
+    held = make_position(
+        symbol="BTCUSDT", quantity=D(1), entry_price=PRICE, stop_price=D(99), leverage=1,
+        isolated_wallet=PRICE, liquidation_price=D(1),
+    )  # fmt: skip
+    case = world(held=(btc_long(D(1)),), bybit_permission=True)
+    account = case[1].accounts[0].model_copy(update={"positions": (held,)})
+    inputs = case[1].model_copy(update={"accounts": (account, *case[1].accounts[1:])})
+    close = protective("CLOSE", trade_ref=TRADE_ID, book=case[0].book.value)
+    stop = evaluate_trips(
+        slot(case, BYBIT, D(1_000)),
+        RiskObservation(
+            now_ns=NOW_UTC_NS, equity=D(1_000), active_conditions=(TripKind.USER_STOP,)
+        ),
+        RiskPolicy(),
+    ).state
+    hostile = with_slot(
+        scope(
+            case,
+            policy=agg_policy(trading_enabled=dict.fromkeys(VenueId, False)),
+            venues=(BINANCE, BYBIT, OKX),
+        ),
+        stop,
+    )
+    plain = evaluate(close, inputs, *case[2:])
+    answer = evaluate(close, inputs, *case[2:], aggregate=hostile)
+    assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer == plain
+
+
+def test_the_minimum_query_must_fit_the_aggregate_layer() -> None:
+    held = (btc_long(D(1)),)
+    case = world(held=held)
+    assert evaluate_minimum(*case).verdict.decision in APPROVED
+    refused = evaluate_minimum(*case, aggregate=scope(case))
+    assert refused.verdict.decision is VerdictDecision.REJECTED
+    assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+    eth = world("ETH", held=held)
+    answer = evaluate_minimum(*eth, aggregate=scope(eth))
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer.verdict.dry_run
+    assert answer.approval is None
+
+
+# --- the scope itself ---------------------------------------------------------------------------
+
+
+def test_the_scope_is_a_canonical_record_that_reads_back_exactly() -> None:
+    case = world(held=(eth_short(TIE_SHORT),))
+    context = scope(
+        case,
+        manual=(CoinHolding(BYBIT_ETH.key, "ETH"), CoinHolding(BYBIT_BTC.key, "BTC")),
+        fast=FastBudget(
+            max_trades=2,
+            daily_loss_fraction=D("0.02"),
+            day_start_equity_usd=D(11_000),
+            uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D("3.5")),),
+        ),
+        pause_cleared=(BYBIT,),
+        policy=agg_policy(lock_scope=LockScope.SYMBOL),
+    )
+    record = plain_object(context.to_record())
+    again = AggregateContext.from_record(record, states=context.states)
+    assert again == context
+    assert again.content_hash == context.content_hash
+    with pytest.raises(ValueError, match="state slots differ"):
+        AggregateContext.from_record(record, states=context.states[1:])
+    reordered = AggregateContext(
+        policy=context.policy,
+        venues=tuple(reversed(context.venues)),
+        states=tuple(reversed(context.states)),
+        manual=tuple(reversed(context.manual)),
+        fast=context.fast,
+        pause_cleared=context.pause_cleared,
+    )
+    assert reordered == context
+    with pytest.raises(ValueError, match="only a connected venue is cleared"):
+        scope(case, pause_cleared=(OKX,))
+    with pytest.raises(ValueError, match="one slot per scope"):
+        scope(case, states=(case[3], case[3]))
+    with pytest.raises(TypeError):
+        scope(case, venues=("BINANCE",))
+
+
+def test_a_scope_that_does_not_hold_the_decisions_own_slot_is_refused() -> None:
+    case = world()
+    context = scope(case)
+    other = case[3].model_copy(update={"consecutive_losses": 1})
+    for broken in (with_slot(context, other), scope(case, venues=(BYBIT,))):
+        answer = judged(case, broken)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert codes(answer) == (RiskCode.CALC_FAILURE,)
+
+
+# --- the independent verifier of the AGGREGATE layer --------------------------------------------
+
+
+def rebound(
+    case: FamilyCase, answer: GateAnswer, context: AggregateContext, inputs: RiskInputs
+) -> GateAnswer:
+    """``answer``'s approval (of an entry or of a protection move), re-sealed as if it had been
+    judged on ``inputs`` and ``context`` (its policy hash names that scope, its inputs hash those
+    inputs): only the verifier's own AGGREGATE checks can then refuse it."""
+    inputs_hash = content_hash(inputs.canonical_snapshot())
+    verdict = answer.verdict.model_copy(
+        update={
+            "policy_hash": decision_policy_hash(case[5], context),
+            "inputs_hash": inputs_hash,
+        }
+    )
+    update = {"verdict_hash": verdict.verdict_hash, "inputs_hash": inputs_hash}
+    if answer.protection_approval is not None:
+        moved = answer.protection_approval.model_copy(update=update).sealed()
+        return GateAnswer(verdict=verdict, approval=None, protection_approval=moved)
+    approval = answer.approval
+    assert approval is not None
+    return GateAnswer(verdict=verdict, approval=approval.model_copy(update=update).sealed())
+
+
+def _tighter_inputs(case: FamilyCase) -> RiskInputs:
+    """The Bybit ETH short one step larger: the AGGREGATE layer's room is one step less."""
+    bybit = case[1].accounts[1].model_copy(update={"positions": (eth_short(TIGHTER_SHORT),)})
+    return case[1].model_copy(update={"accounts": (case[1].accounts[0], bybit)})
+
+
+def _flaws(case: FamilyCase) -> dict[str, tuple[AggregateContext, RiskInputs]]:
+    """Each AGGREGATE fact the tie approval would be refused on, with the inputs it holds."""
+    context, inputs = scope(case), case[1]
+    off = dict.fromkeys(VenueId, True)
+    off[BINANCE] = False
+    stop = evaluate_trips(
+        slot(case, BYBIT, D(1_000)),
+        RiskObservation(
+            now_ns=NOW_UTC_NS, equity=D(1_000), active_conditions=(TripKind.USER_STOP,)
+        ),
+        RiskPolicy(),
+    ).state
+    unrestored = slot(case, None, D(11_000)).model_copy(update={"status": StateStatus.UNRESTORED})
+    btc = (
+        case[1]
+        .accounts[1]
+        .model_copy(update={"positions": (*case[1].accounts[1].positions, btc_long(D("0.001")))})
+    )
+    stale = case[1].accounts[1].model_copy(update={"as_of_utc_ns": STALE_UTC_NS})
+    permission = make_venue_operating(venue_id=BYBIT, withdrawal_permission_detected=True)
+    reservation = make_reservation(
+        symbol="ETHUSDT",
+        venue=LINEAR,
+        direction=SHORT,
+        quantity=D("0.0001"),
+        entry_price=PRICE,
+        stop_price=SHORT_STOP,
+        margin=D("0.005"),
+        dispatched=True,
+        trade_ref=None,
+    )
+    return {
+        "switch-off": (scope(case, policy=agg_policy(trading_enabled=off)), inputs),
+        "human-stop-on-bybit": (with_slot(context, stop), inputs),
+        "aggregate-slot-unrestored": (with_slot(context, unrestored), inputs),
+        "unread-venue": (scope(case, venues=(BINANCE, BYBIT, OKX)), inputs),
+        "btc-held-on-bybit": (
+            context,
+            inputs.model_copy(update={"accounts": (inputs.accounts[0], btc)}),
+        ),
+        "bybit-withdraw-permission": (
+            context,
+            inputs.model_copy(update={"venue_operating": (inputs.venue_operating[0], permission)}),
+        ),
+        "bybit-stale": (
+            context,
+            inputs.model_copy(update={"accounts": (inputs.accounts[0], stale)}),
+        ),
+        "aggregate-cap-one-step-tighter": (context, _tighter_inputs(case)),
+        "bybit-reservation": (context, inputs.model_copy(update={"reservations": (reservation,)})),
+    }
+
+
+@pytest.mark.parametrize(
+    "flaw",
+    [
+        "switch-off",
+        "human-stop-on-bybit",
+        "aggregate-slot-unrestored",
+        "unread-venue",
+        "btc-held-on-bybit",
+        "bybit-withdraw-permission",
+        "bybit-stale",
+        "aggregate-cap-one-step-tighter",
+        "bybit-reservation",
+    ],
+)
+def test_the_verifier_refuses_an_approval_the_aggregate_layer_refuses(flaw: str) -> None:
+    case = world(held=(eth_short(TIE_SHORT),))
+    context = scope(case)
+    answer = judged(case, context)
+    assert answer.verdict.decision in APPROVED
+    # The control: re-sealed on its own facts, it verifies.
+    assert verified(case, rebound(case, answer, context, case[1]), context)
+    forged_context, forged_inputs = _flaws(case)[flaw]
+    forged = rebound(case, answer, forged_context, forged_inputs)
+    forged_case = (case[0], forged_inputs, *case[2:])
+    assert not verified(forged_case, forged, forged_context)
+    # L0 itself refuses or clips the same facts (the verifier agrees with the decision).
+    decided = judged(forged_case, forged_context)
+    assert decided.verdict.decision is VerdictDecision.REJECTED or (
+        Fraction(decided.verdict.approved_quantity or 0)
+        < Fraction(answer.verdict.approved_quantity or 0)
+    )
+
+
+@pytest.mark.parametrize("flaw", ["okx-stale", "bybit-small-short-stale"])
+def test_the_verifier_counts_no_stale_equity_and_floors_a_stale_venues_risk(flaw: str) -> None:
+    """Rule MV-0 in the verifier: an approval decided while OKX (5,000 USD) and Bybit were fresh
+    is refused once re-sealed to the same facts with OKX stale (its equity no longer pays for
+    the AGGREGATE room), or with a small Bybit short stale (its unverifiable stop is |N| x s)."""
+    if flaw == "okx-stale":
+        case = world(held=(eth_short(TIGHTER_SHORT),), okx_as_of=NOW_UTC_NS)
+        accounts = case[1].accounts
+        stale_okx = accounts[2].model_copy(update={"as_of_utc_ns": STALE_UTC_NS})
+        forged = case[1].model_copy(update={"accounts": (*accounts[:2], stale_okx)})
+    else:
+        case = world(held=(eth_short(SMALL_SHORT),))
+        accounts = case[1].accounts
+        stale_bybit = accounts[1].model_copy(update={"as_of_utc_ns": STALE_UTC_NS})
+        forged = case[1].model_copy(update={"accounts": (accounts[0], stale_bybit)})
+    context = scope(case)
+    answer = judged(case, context)
+    assert answer.verdict.binding_scope is ScopeKind.VENUE
+    assert verified(case, rebound(case, answer, context, case[1]), context)
+    forged_case = (case[0], forged, *case[2:])
+    assert not verified(forged_case, rebound(case, answer, context, forged), context)
+
+
+def test_the_verifier_refuses_a_second_bet_on_a_coin_held_on_another_venue() -> None:
+    """An approval made while Bybit held nothing, re-sealed to Bybit holding a little BTC: with
+    one bet per coin the verifier refuses it; with the key off the same holding refuses nothing
+    (the AGGREGATE caps have room for it)."""
+    case = world()
+    held = case[1].accounts[1].model_copy(update={"positions": (btc_long(D("0.001")),)})
+    forged = case[1].model_copy(update={"accounts": (case[1].accounts[0], held)})
+    forged_case = (case[0], forged, *case[2:])
+    for one_bet in (True, False):
+        context = scope(case, policy=agg_policy(one_venue_per_underlying=one_bet))
+        answer = judged(case, context)
+        assert answer.verdict.decision in APPROVED
+        assert verified(forged_case, rebound(case, answer, context, forged), context) is not one_bet
+
+
+def test_the_verifier_refuses_a_locked_coin_and_an_exhausted_fast_budget() -> None:
+    """The manual lock (for an AI entry) and the FAST budget (for a fast entry), checked again by
+    the verifier on an approval re-sealed to the refusing scope."""
+    ai = _ai(world())
+    free = scope(ai)
+    answer = judged(ai, free)
+    assert answer.verdict.decision in APPROVED
+    locked = replace(free, manual=(CoinHolding(BYBIT_BTC.key, "BTC"),))
+    assert not verified(ai, rebound(ai, answer, locked, ai[1]), locked)
+    assert verified(ai, rebound(ai, answer, free, ai[1]), free)
+    fast = _fast(world())
+    budget = FastBudget(
+        max_trades=2,
+        daily_loss_fraction=D("0.02"),
+        day_start_equity_usd=D(11_000),
+        uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D(0)),),
+    )
+    room = scope(fast, fast=budget)
+    approved = judged(fast, room)
+    assert approved.verdict.decision in APPROVED
+    assert verified(fast, rebound(fast, approved, room, fast[1]), room)
+    for refusing in (
+        replace(room, fast=None),
+        replace(
+            room, fast=replace(budget, uses=(FastUse(venue=BYBIT, trades=2, day_loss_usd=D(0)),))
+        ),
+        replace(
+            room, fast=replace(budget, uses=(FastUse(venue=OKX, trades=0, day_loss_usd=D(220)),))
+        ),
+    ):
+        assert not verified(fast, rebound(fast, approved, refusing, fast[1]), refusing)
+
+
+# --- the application: the engine binds the scope, one lock per book ----------------------------
+
+RELEASE: Final = "e" * 64  # Synthetic explicit release reference, not a measured release.
+
+
+@dataclass
+class ScopedSource:
+    """A declared read-only provider of one case for every intent, serving the stored ledger's
+    own reservations and ``aggregate`` (the provider's copy of the scope). Each collection logs
+    its start and its end around two yields, so gathered evaluations interleave unless a lock
+    keeps them apart."""
+
+    case: FamilyCase
+    repository: MemoryRiskRepository
+    aggregate: AggregateContext | None
+    log: list[str] = field(default_factory=list)
+
+    async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+        self.log.append(f"start {intent.venue.value}")
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        self.log.append(f"end {intent.venue.value}")
+        snapshot = self.repository.read(intent.book)
+        assert snapshot is not None
+        _, inputs, limits, _, derived, policy = self.case
+        return PreviewPacket(
+            intent=intent,
+            expected=expected,
+            inputs=inputs.model_copy(
+                update={"reservations": reservation_views(snapshot.ledger).views}
+            ),
+            limits=limits,
+            policy=policy,
+            derived=derived,
+            stage_a=None,
+            aggregate=self.aggregate,
+        )
+
+
+def _engine(
+    case: FamilyCase, slots: tuple[RiskState, ...], aggregate: AggregateContext | None
+) -> tuple[RiskEngine, ScopedSource, MemoryRiskRepository]:
+    repository = MemoryRiskRepository(
+        states=slots, ledgers=(empty_ledger(case[0].book),), clock_config=_clock_config()
+    )
+    source = ScopedSource(case, repository, aggregate)
+    return RiskEngine(repository, source, release_sha256=RELEASE), source, repository
+
+
+def _slots(case: FamilyCase, bybit: RiskState | None = None) -> tuple[RiskState, ...]:
+    return (case[3], bybit or slot(case, BYBIT, D(1_000)), slot(case, None, D(11_000)))
+
+
+def _stopped_bybit(case: FamilyCase) -> RiskState:
+    """The Bybit slot with his STOP: a HUMAN-only stop, AGGREGATE-scoped."""
+    return evaluate_trips(
+        slot(case, BYBIT, D(1_000)),
+        RiskObservation(
+            now_ns=NOW_UTC_NS, equity=D(1_000), active_conditions=(TripKind.USER_STOP,)
+        ),
+        RiskPolicy(),
+    ).state
+
+
+def test_the_engine_judges_on_its_own_book_slots_never_the_providers() -> None:
+    """dry_run binds the packet's scope to the repository's state slots: his STOP on the stored
+    Bybit slot refuses the entry although the provider's copy is clean, and a forged STOP in
+    the provider's copy refuses nothing when the stored slots are clean. The preview equals L0
+    on the bound scope."""
+    case = world()
+    clean = scope(case)
+    stopped = _stopped_bybit(case)
+    engine, _, repository = _engine(case, _slots(case, stopped), clean)
+    refused = asyncio.run(engine.dry_run(case[0]))
+    assert refused.verdict.decision is VerdictDecision.REJECTED
+    assert codes(refused) == (RiskCode.KILL_SWITCH_ACTIVE,)
+    engine, _, repository = _engine(case, _slots(case), with_slot(clean, stopped))
+    preview = asyncio.run(engine.dry_run(case[0]))
+    snapshot = repository.read(case[0].book)
+    assert snapshot is not None
+    expected = judged(case, clean.with_states(snapshot.states))
+    assert preview.verdict.decision in APPROVED
+    assert preview.verdict.model_dump(exclude={"dry_run"}) == expected.verdict.model_dump(
+        exclude={"dry_run"}
+    )
+    assert preview.approval is None
+
+
+def test_the_engine_previews_the_minimum_on_the_scope() -> None:
+    case = world(held=(btc_long(D(1)),))
+    engine, _, _ = _engine(case, _slots(case), scope(case))
+    assert codes(asyncio.run(engine.dry_run(case[0]))) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+    assert not asyncio.run(engine.feasibility(case[0])).feasible
+    engine, _, _ = _engine(case, _slots(case), None)
+    assert asyncio.run(engine.feasibility(case[0])).feasible
+
+
+def test_evaluate_records_a_scoped_refusal_and_commits_nothing_it_could_not_replay() -> None:
+    """A refusal of the AGGREGATE layer is committed with its record. An approval on a scope
+    cannot be bound to a replayable decision context yet (the stored context has no AGGREGATE
+    facts: hand-off of task MV14b to risk_replay.py), so it is refused CALC_FAILURE, recorded,
+    and no reservation is made: nothing is approved that a replay could not give again."""
+    refusing = world(held=(btc_long(D(1)),))
+    engine, _, repository = _engine(refusing, _slots(refusing), scope(refusing))
+    refused = asyncio.run(engine.evaluate(refusing[0]))
+    assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+    receipt = repository.lookup(EvaluationRequest(refusing[0]))
+    assert receipt is not None
+    assert receipt.answer == refused
+    case = world()
+    engine, _, repository = _engine(case, _slots(case), scope(case))
+    answer = asyncio.run(engine.evaluate(case[0]))
+    assert answer.verdict.decision is VerdictDecision.REJECTED
+    assert codes(answer) == (RiskCode.CALC_FAILURE,)
+    assert answer.approval is None
+    snapshot = repository.read(case[0].book)
+    assert snapshot is not None
+    assert snapshot.ledger.items == ()
+    stored = repository.lookup(EvaluationRequest(case[0]))
+    assert stored is not None
+    assert stored.answer == answer
+    # Without the scope the same engine commits the venue's P4 approval with its reservation.
+    engine, _, repository = _engine(case, _slots(case), None)
+    approved = asyncio.run(engine.evaluate(case[0]))
+    assert approved.approval is not None
+    snapshot = repository.read(case[0].book)
+    assert snapshot is not None
+    assert len(snapshot.ledger.items) == 1
+
+
+def _bybit_entry(case: FamilyCase) -> TradeIntent:
+    """An entry of the same book on Bybit BTCUSDT."""
+    document = case[0].model_dump(mode="json") | {
+        "venue": LINEAR.value,
+        "symbol": BYBIT_BTC.symbol,
+    }
+    entry = TradeIntent.model_validate(document)
+    assert entry.intent_id != case[0].intent_id
+    return entry
+
+
+def test_one_admission_lock_per_book_serializes_the_entries_of_every_venue() -> None:
+    """Two entries of one book on two venues, gathered: the second is collected only after the
+    first is decided and committed (RK-12 with the AGGREGATE layer: the lock is the book's,
+    never one per venue of the book)."""
+    case = world()
+    engine, source, repository = _engine(case, _slots(case), scope(case))
+    binance, bybit = case[0], _bybit_entry(case)
+
+    async def run() -> tuple[GateAnswer, GateAnswer]:
+        return await asyncio.gather(engine.evaluate(binance), engine.evaluate(bybit))
+
+    answers = asyncio.run(run())
+    assert source.log == ["start USD_M", "end USD_M", "start BYBIT_LINEAR", "end BYBIT_LINEAR"]
+    for intent, answer in zip((binance, bybit), answers, strict=True):
+        receipt = repository.lookup(EvaluationRequest(intent))
+        assert receipt is not None
+        assert receipt.answer == answer
+
+
+def test_a_recheck_decides_again_when_the_aggregate_scope_moved() -> None:
+    """An approval made with Binance alone is kept by a recheck while nothing moved; once the
+    provider names the AGGREGATE scope (Bybit connected, holding BTC) the governing inputs moved
+    and the intent is decided again on both layers, and its reservation is released."""
+    case = world(held=(btc_long(D(1)),))
+    engine, source, repository = _engine(case, _slots(case), None)
+    prior = asyncio.run(engine.evaluate(case[0]))
+    assert prior.approval is not None
+    assert asyncio.run(engine.recheck(case[0], prior)) == prior
+    source.aggregate = scope(case)
+    again = asyncio.run(engine.recheck(case[0], prior))
+    assert again.verdict.decision is VerdictDecision.REJECTED
+    assert codes(again) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+    snapshot = repository.read(case[0].book)
+    assert snapshot is not None
+    assert reservation_views(snapshot.ledger).views == ()
+
+
+# --- the portfolio CVaR on the AGGREGATE book ---------------------------------------------------
+
+VOLATILE_ETH: Final = D("0.03")
+"""An ETH scenario sigma six times BTC's, so the ETH short dominates the AGGREGATE CVaR."""
+CVAR_SHORT: Final = D("44.8")
+"""A Bybit ETH short (4,480 USD, stop at 101) whose CVaR leaves the AGGREGATE book little room."""
+
+
+def _volatile(case: FamilyCase) -> FamilyCase:
+    """``case`` with ETH's scenario sigma at ``VOLATILE_ETH``."""
+    derived = case[4]
+    model = derived.cvar_model
+    old = model.scenarios
+    scenarios = ScenarioSet(
+        coins=old.coins,
+        days=old.days,
+        moves=old.moves,
+        sigmas={**old.sigmas, "ETH": VOLATILE_ETH},
+        short_history=old.short_history,
+    )
+    changed = replace(
+        derived,
+        cvar_model=replace(model, scenarios=scenarios),
+        scenario_set_hash=scenarios.scenario_set_hash,
+    )
+    return (*case[:4], changed, case[5])
+
+
+def _cvar_short(quantity: Decimal) -> HeldPosition:
+    return make_position(
+        symbol="ETHUSDT",
+        venue=LINEAR,
+        direction=SHORT,
+        quantity=quantity,
+        entry_price=PRICE,
+        stop_price=D(101),
+        isolated_wallet=quantity * PRICE / 20,
+        leverage=20,
+        liquidation_price=D(104),
+        trade_ref=f"trd_{ULID_B}",
+    )
+
+
+def _cvar_fits(short: Decimal, quantity: Fraction) -> bool:
+    """The oracle: the parametric CVaR of the AGGREGATE book (1.4 x 2.3378 x sigma_p, sigma_p
+    over the absolute notionals at rho 0: the ETH short and ``quantity`` BTC at 100) within 4
+    percent of 11,000, compared in squares (no root is taken). The scenario tail of these two
+    days is far below it."""
+    multiplier = Fraction(14, 10) * Fraction(23378, 10_000)
+    budget = _limit("max_portfolio_cvar_fraction") * (BINANCE_EQUITY + Fraction(BYBIT_EQUITY))
+    eth = Fraction(VOLATILE_ETH) * Fraction(short) * Fraction(PRICE)
+    btc = Fraction(D("0.005")) * quantity * Fraction(PRICE)
+    return multiplier**2 * (eth**2 + btc**2) <= budget**2
+
+
+def test_the_portfolio_cvar_binds_on_the_aggregate_book() -> None:
+    case = _volatile(world(held=(_cvar_short(CVAR_SHORT),)))
+    venue = judged(case, None).verdict
+    context = scope(case)
+    answer = judged(case, context)
+    verdict = answer.verdict
+    quantity = Fraction(verdict.approved_quantity or 0)
+    assert quantity < Fraction(venue.approved_quantity or 0)
+    assert verdict.binding_scope is ScopeKind.AGGREGATE
+    assert verdict.binding_constraint is RiskCode.LIMIT_CVAR
+    assert _cvar_fits(CVAR_SHORT, quantity)
+    assert not _cvar_fits(CVAR_SHORT, quantity + STEP)
+    assert verified(case, answer, context)
+    # A short 0.1 ETH larger and the same approval no longer fits (the verifier's own CVaR).
+    larger = _volatile(world(held=(_cvar_short(CVAR_SHORT + D("0.1")),)))
+    assert not _cvar_fits(CVAR_SHORT + D("0.1"), quantity)
+    assert not verified(larger, rebound(case, answer, context, larger[1]), context)
+
+
+# --- a protection widening is judged on both layers --------------------------------------------
+
+
+def _widening(**changes: Any) -> FamilyCase:
+    """His held Binance BTC long (0.01 at 100, stop at 99) with a MOVE_PROTECTION that widens
+    its stop to 98.5: a risk-increasing management action, beside the Bybit facts of
+    ``changes``."""
+    held = make_position(
+        symbol="BTCUSDT",
+        quantity=D("0.01"),
+        entry_price=PRICE,
+        stop_price=D(99),
+        leverage=1,
+        isolated_wallet=D(1),
+        liquidation_price=D("0.5"),
+    )
+    case = world(own=(held,), **changes)
+    document = case[0].model_dump(mode="json") | {
+        "action": "MOVE_PROTECTION",
+        "trade_ref": TRADE_ID,
+        "leg": 1,
+        "order_kind": None,
+        "entry_price": None,
+        "time_in_force": None,
+        "sizing": None,
+        "invalidation_price": None,
+        "leverage_request": None,
+        "margin_type_pref": None,
+        "protection": {
+            "stop": {"trigger_price": "98.5", "working_type": "MARK_PRICE"},
+            "take_profits": [],
+            "trailing": None,
+        },
+    }
+    return (TradeIntent.model_validate(document), *case[1:])
+
+
+def test_a_protection_widening_is_judged_on_both_layers() -> None:
+    case = _widening()
+    assert judged(case, None).protection_approval is not None
+    context = scope(case)
+    answer = judged(case, context)
+    assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+    assert answer.protection_approval is not None
+    assert answer.verdict.management_action is not None
+    assert verified(case, answer, context)
+    assert not verified(case, answer, None)
+    stopped = judged(case, with_slot(context, _stopped_bybit(case)))
+    assert stopped.verdict.decision is VerdictDecision.REJECTED
+    assert codes(stopped) == (RiskCode.KILL_SWITCH_ACTIVE,)
+    # A stale Bybit short at |N| x s fills the AGGREGATE family-risk cap: the widening, which
+    # adds risk, is refused, as an entry would be.
+    stale = _widening(held=(eth_short(SMALL_SHORT),), bybit_as_of=STALE_UTC_NS)
+    assert judged(stale, None).protection_approval is not None
+    refused = judged(stale, scope(stale))
+    assert refused.verdict.decision is VerdictDecision.REJECTED
+    assert codes(refused) == (RiskCode.LIMIT_FAMILY,)
+    # The verifier judges the AGGREGATE layer of a protection move again: the approval made
+    # while that short was fresh is refused once re-sealed to the same short read stale.
+    fresh = _widening(held=(eth_short(SMALL_SHORT),))
+    moved = judged(fresh, scope(fresh))
+    assert moved.protection_approval is not None
+    assert verified(fresh, rebound(fresh, moved, scope(fresh), fresh[1]), scope(fresh))
+    assert not verified(stale, rebound(fresh, moved, scope(fresh), stale[1]), scope(fresh))
+    # A Bybit short that leaves the AGGREGATE family-risk cap 0.02 USD of room: the widening's
+    # whole-position risk (0.01 x 1.5 = 0.015) fits once, without the held position counted
+    # again beside it (0.01 more), in L0 and in its verifier.
+    tight_short = (
+        _limit("family.crypto_perpetual.max_risk_fraction") * 11_000 - Fraction(2, 100)
+    ) / 10
+    tight = _widening(held=(eth_short(D(tight_short.numerator) / D(tight_short.denominator)),))
+    approved = judged(tight, scope(tight))
+    assert approved.protection_approval is not None
+    assert verified(tight, approved, scope(tight))

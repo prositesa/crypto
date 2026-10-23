@@ -512,3 +512,5 @@
 "venue.okx.trading_enabled" = true
 # venue.kraken.trading_enabled: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV14). The user's switch of the venue KRAKEN (the portal's TRADING switch, plan section 4.4): OFF stops new entries on that venue only, its positions stay protected and managed; a venue that is not connected and active never trades whatever the switch; false is tighter
 "venue.kraken.trading_enabled" = true
+# venue.kraken.ws_ping_s: class C, AI reach NEVER; Kraken plan KR4: seconds between the WebSocket protocol Ping frames of a Kraken Derivatives stream connection (StreamSettings.protocol_ping_s); 1 to 50 seconds leaves a 10-second margin before Kraken's 60-second disconnect limit
+"venue.kraken.ws_ping_s" = 30

@@ -1,0 +1,868 @@
+{
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "si7-cache-b0a8e78038d0",
+    "--label",
+    "trader.task=SB-SI7-CACHE",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "2g",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=1073741824",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\si7cache\\lin2,target=/tree,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-mail-sanitize-v1\\runs\\mutation-run0002,target=/control,readonly",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "/control/container_inner.py",
+    "mutations"
+  ],
+  "exit": 0,
+  "network": "none",
+  "stdout_sha256": "9a953b0c97cca06f603ede4e60b5362ef6cae828b80a9f04e36d9ff608bac95c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "inner_sha256": "160026797c3007f7971ec0e78e13eea3d05a4181d7a45c60b991a4a4e0f18a8d",
+  "result": {
+    "baseline": {
+      "command": [
+        "/opt/venv/bin/python",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-q",
+        "-rf",
+        "tests/safebox/mail/test_sanitize.py",
+        "tests/safebox/mail/test_templates.py",
+        "tests/safebox/approve/test_fingerprints.py"
+      ],
+      "exit": 0,
+      "failed": [],
+      "stdout_sha256": "ce706d1e52a9bb85354310024d7456cd5cbb52de1155604bd4355fe99d37509d",
+      "summary": [
+        "550 passed in 2.67s"
+      ]
+    },
+    "exit": 0,
+    "killed": 32,
+    "kind": "mutations",
+    "machine": "x86_64",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "rows": [
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[172.31.2.2-URL]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[HTTP",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0632\\u0631",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0661\\u0667\\u0662.\\u0663\\u0661.\\u0662.\\u0662-URL]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[evil.com-URL]",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[www.evil.com-URL]"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M01-sanitizer-lets-a-url-through",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[172.31.2.2-URL]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[HTTP",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0632\\u0631",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0661\\u0667\\u0662.\\u0663\\u0661.\\u0662.\\u0662-URL]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[evil.com-URL]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "6 failed, 544 passed in 2.66s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[(\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u0640\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u06ba\\u062f\\u0648\\u0642]-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u06ba\\u062f\\u0648\\u0642]-SI_WEEKLY_REPORT]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\u0639\\u0628\\u0627\\u0631\\u062a\\u0643",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_WEEKLY_REPORT]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[]\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[sandooq.home.arpa-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[sandooq.home.arpa-SI_WEEKLY_REPORT]"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M02-marker-allowed-through-mail-send",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[(\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u0640\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u06ba\\u062f\\u0648\\u0642]-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u06ba\\u062f\\u0648\\u0642]-SI_WEEKLY_REPORT]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\u0639\\u0628\\u0627\\u0631\\u062a\\u0643",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_WEEKLY_REPORT]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[]\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[sandooq.home.arpa-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[sandooq.home.arpa-SI_WEEKLY_REPORT]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "16 failed, 534 passed in 2.32s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_content_swapped_approval_is_refused"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M03-approval-not-bound-to-content",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_content_swapped_approval_is_refused"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "1 failed, 549 passed in 2.29s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_fingerprint_mismatch_is_refused[APPROVE]",
+          "tests/safebox/approve/test_fingerprints.py::test_a_fingerprint_mismatch_is_refused[REJECT]",
+          "tests/safebox/approve/test_fingerprints.py::test_a_presented_display_prefix_is_not_enough"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M04-presented-fingerprint-not-compared",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_fingerprint_mismatch_is_refused[APPROVE]",
+          "tests/safebox/approve/test_fingerprints.py::test_a_fingerprint_mismatch_is_refused[REJECT]",
+          "tests/safebox/approve/test_fingerprints.py::test_a_presented_display_prefix_is_not_enough"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "3 failed, 547 passed in 2.74s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_content_swapped_approval_is_refused",
+          "tests/safebox/approve/test_fingerprints.py::test_a_fingerprint_mismatch_is_refused[APPROVE]",
+          "tests/safebox/approve/test_fingerprints.py::test_a_fingerprint_mismatch_is_refused[REJECT]",
+          "tests/safebox/approve/test_fingerprints.py::test_content_that_is_not_canonical_is_refused[content10]",
+          "tests/safebox/approve/test_fingerprints.py::test_every_one_value_change_changes_the_fingerprint",
+          "tests/safebox/approve/test_fingerprints.py::test_the_canonical_bytes_golden"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M05-fingerprint-ignores-the-content",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_fingerprint_mismatch_is_refused[APPROVE]",
+          "tests/safebox/approve/test_fingerprints.py::test_a_fingerprint_mismatch_is_refused[REJECT]",
+          "tests/safebox/approve/test_fingerprints.py::test_every_one_value_change_changes_the_fingerprint",
+          "tests/safebox/approve/test_fingerprints.py::test_the_canonical_bytes_golden"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "6 failed, 544 passed in 2.55s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[172.31.2.2:844]",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0627\\u0641\\u062a\\u062d",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0661\\u0667\\u0662.\\u0663\\u0661.\\u0662.\\u0662]"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M06-safebox-link-allowed-through-mail-send",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[172.31.2.2:844]",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0627\\u0641\\u062a\\u062d",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0661\\u0667\\u0662.\\u0663\\u0661.\\u0662.\\u0662]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "3 failed, 547 passed in 2.91s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[172.31.2.2:844]",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0627\\u0641\\u062a\\u062d",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0661\\u0667\\u0662.\\u0663\\u0661.\\u0662.\\u0662]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[(\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u0640\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u06ba\\u062f\\u0648\\u0642]-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u06ba\\u062f\\u0648\\u0642]-SI_WEEKLY_REPORT]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_WEEKLY_REPORT]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[]\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[sandooq.home.arpa-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[sandooq.home.arpa-SI_WEEKLY_REPORT]"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M07-raw-ai-text-not-checked",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[172.31.2.2:844]",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0627\\u0641\\u062a\\u062d",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0661\\u0667\\u0662.\\u0663\\u0661.\\u0662.\\u0662]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[(\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u0640\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u06ba\\u062f\\u0648\\u0642]-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u06ba\\u062f\\u0648\\u0642]-SI_WEEKLY_REPORT]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_WEEKLY_REPORT]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[]\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[sandooq.home.arpa-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[sandooq.home.arpa-SI_WEEKLY_REPORT]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "17 failed, 533 passed in 3.17s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[[\\u0627\\u0644\\u0635\\u0646\\u0640\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\u0639\\u0628\\u0627\\u0631\\u062a\\u0640\\u0643]",
+          "tests/safebox/mail/test_sanitize.py::test_mentions_of_the_safe_box[\\u0635\\u0641\\u062d\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_the_strict_fold[codes0-]",
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[a",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u0640\\u062f\\u0648\\u0642"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M08-tatweel-kept-by-the-strict-fold",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[[\\u0627\\u0644\\u0635\\u0646\\u0640\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\u0639\\u0628\\u0627\\u0631\\u062a\\u0640\\u0643]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[[\\u0627\\u0644\\u0635\\u0646\\u0640\\u062f\\u0648\\u0642"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "7 failed, 543 passed in 2.75s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_links_to_the_safe_box_page_are_found[\\uff11\\uff17\\uff12\\uff0e\\uff13\\uff11\\uff0e\\uff12\\uff0e\\uff12]",
+          "tests/safebox/mail/test_sanitize.py::test_links_to_the_safe_box_page_are_found[\\uff1a844]",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[(\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\ufecb\\ufe92\\ufe8e\\ufeae\\ufe97\\ufeda]",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\uff3b\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_a_link_to_the_safe_box_page_refuses_mail_send[\\u0627\\u0641\\u062a\\u062d",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[\\uff3b\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5\\uff3d-SI_WEEKLY_REPORT]"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M09-no-compatibility-fold-for-homoglyphs",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_links_to_the_safe_box_page_are_found[\\uff11\\uff17\\uff12\\uff0e\\uff13\\uff11\\uff0e\\uff12\\uff0e\\uff12]",
+          "tests/safebox/mail/test_sanitize.py::test_links_to_the_safe_box_page_are_found[\\uff1a844]",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[(\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\ufecb\\ufe92\\ufe8e\\ufeae\\ufe97\\ufeda]",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\uff3b\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "8 failed, 542 passed in 2.78s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_links_to_the_safe_box_page_are_found[172\\u066b31\\u066b2\\u066b2]",
+          "tests/safebox/mail/test_sanitize.py::test_links_to_the_safe_box_page_are_found[\\u2236844]",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[(\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[(\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[[\\u0455afe",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\u3010\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\xab\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_the_strict_fold[codes3-[]",
+          "tests/safebox/mail/test_sanitize.py::test_the_strict_fold[codes5-s]",
+          "tests/safebox/mail/test_sanitize.py::test_the_strict_fold[codes6-.]",
+          "tests/safebox/mail/test_sanitize.py::test_the_strict_fold[codes7-:]",
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[the",
+          "tests/safebox/mail/test_templates.py::test_the_safe_box_marker_in_any_spelling_refuses_mail_send[(\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M10-brackets-dots-colons-latin-not-folded",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_links_to_the_safe_box_page_are_found[172\\u066b31\\u066b2\\u066b2]",
+          "tests/safebox/mail/test_sanitize.py::test_links_to_the_safe_box_page_are_found[\\u2236844]",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[(\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[(\\ufe8d\\ufedf\\ufebc\\ufee8\\ufeaa\\ufeed\\ufed5",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[[\\u0455afe",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\u3010\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_sanitize.py::test_marker_variants_are_found[\\xab\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "15 failed, 535 passed in 2.37s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0628\\u0630\\u0631\\u0629-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0639\\u0628\\u0627\\u0631\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0643\\u0644\\u0645\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0643\\u0644\\u0645\\u0629\\u0627\\u0644\\u0645\\u0631\\u0648\\u0631-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_the_fold_of_4_17[codes2-folded2]",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0643\\u0644\\u0645\\u0629"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M11-teh-marbuta-not-folded",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0628\\u0630\\u0631\\u0629-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0639\\u0628\\u0627\\u0631\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0643\\u0644\\u0645\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0643\\u0644\\u0645\\u0629\\u0627\\u0644\\u0645\\u0631\\u0648\\u0631-CREDENTIAL_WORD]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "6 failed, 544 passed in 2.06s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0635\\u0646\\u0627\\u062f\\u0649\\u0642-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_the_fold_of_4_17[codes1-folded1]"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M12-alef-maksura-not-folded",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0635\\u0646\\u0627\\u062f\\u0649\\u0642-SAFEBOX_WORD]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "2 failed, 548 passed in 2.04s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_every_excluded_code_point_is_refused[0x640]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0645\\u0648\\u0627\\u0641\\u0640\\u0642-CODE_POINT]"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M13-allow-list-admits-tatweel",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_every_excluded_code_point_is_refused[0x640]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "2 failed, 548 passed in 2.57s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[48",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[482",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[ABC-123-CODE_RUN]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[XK9P2Q-CODE_RUN]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0631\\u0642\\u0645",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0664\\u0668\\u0662\\u0669\\u0661\\u0663-CODE_RUN]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[aBcdef-CODE_RUN]",
+          "tests/safebox/mail/test_sanitize.py::test_the_code_run_boundary_is_six",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[482913-CODE_RUN]"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M14-code-run-of-seven",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[48",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[482",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[ABC-123-CODE_RUN]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[XK9P2Q-CODE_RUN]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0631\\u0642\\u0645",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0664\\u0668\\u0662\\u0669\\u0661\\u0663-CODE_RUN]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[aBcdef-CODE_RUN]",
+          "tests/safebox/mail/test_sanitize.py::test_the_code_run_boundary_is_six"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "9 failed, 541 passed in 2.49s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[Secret-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[TOKEN-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0628\\u0630\\u0631\\u0629-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0639\\u0628\\u0627\\u0631\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0643\\u0644\\u0645\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0643\\u0644\\u0645\\u0629\\u0627\\u0644\\u0645\\u0631\\u0648\\u0631-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0645\\u0641\\u062a\\u0627\\u062d-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0647\\u0630\\u0627",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0648\\u0633\\u0631\\u064a-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[api",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[otp-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[password-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[seed-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0643\\u0644\\u0645\\u0629"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M15-secret-words-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[Secret-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[TOKEN-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0628\\u0630\\u0631\\u0629-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0639\\u0628\\u0627\\u0631\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0643\\u0644\\u0645\\u0629",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0643\\u0644\\u0645\\u0629\\u0627\\u0644\\u0645\\u0631\\u0648\\u0631-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0645\\u0641\\u062a\\u0627\\u062d-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0647\\u0630\\u0627",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0648\\u0633\\u0631\\u064a-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[api",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[otp-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[password-CREDENTIAL_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[seed-CREDENTIAL_WORD]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "15 failed, 535 passed in 2.52s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0623\\u0631\\u0633\\u0644-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u062a\\u0635\\u0644",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0631\\u062f-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u062a\\u0648\\u0627\\u0635\\u0644",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0631\\u062f",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0648\\u0631\\u062f\\u0643-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[email-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[reply-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[send-REPLY_REQUEST]",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0631\\u062f"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M16-reply-requests-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0623\\u0631\\u0633\\u0644-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u062a\\u0635\\u0644",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0631\\u062f-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u062a\\u0648\\u0627\\u0635\\u0644",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0631\\u062f",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0648\\u0631\\u062f\\u0643-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[email-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[reply-REPLY_REQUEST]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[send-REPLY_REQUEST]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "10 failed, 540 passed in 2.15s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[Code-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[Safe-Box-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0623\\u0636\\u063a\\u0637-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0625\\u0636\\u063a\\u0637",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0631\\u0627\\u0628\\u0637-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0631\\u0645\\u0632-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0646\\u0642\\u0631",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0635\\u0646\\u0627\\u062f\\u0649\\u0642-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0635\\u0646\\u0627\\u062f\\u064a\\u0642-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0645\\u0648\\u0627\\u0641\\u0642\\u062a\\u0643",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[approve-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[click-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[link-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[safe",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0645\\u0648\\u0627\\u0641\\u0642\\u062a\\u0643"
+        ],
+        "file": "src/trader_safebox/mail/sanitize.py",
+        "id": "M17-safebox-words-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[Code-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[Safe-Box-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0623\\u0636\\u063a\\u0637-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0625\\u0636\\u063a\\u0637",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0631\\u0627\\u0628\\u0637-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0631\\u0645\\u0632-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0627\\u0646\\u0642\\u0631",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0635\\u0646\\u0627\\u062f\\u0649\\u0642-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0635\\u0646\\u0627\\u062f\\u064a\\u0642-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[\\u0645\\u0648\\u0627\\u0641\\u0642\\u062a\\u0643",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[approve-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[click-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[link-SAFEBOX_WORD]",
+          "tests/safebox/mail/test_sanitize.py::test_refused_text_reads_the_fallback_with_its_reason[safe"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "16 failed, 534 passed in 2.58s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[host-smtp.evil.example]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[link-https://172.31.2.2:844/]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[note-\\u0646\\u0635",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[recipient-him@example.org]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[reply_to-x@example.org]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[subject-[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[to-him@example.org]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[urgency-URGENT]",
+          "tests/safebox/mail/test_templates.py::test_the_refusal_names_no_offered_value"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M18-extra-field-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[host-smtp.evil.example]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[link-https://172.31.2.2:844/]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[note-\\u0646\\u0635",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[recipient-him@example.org]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[reply_to-x@example.org]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[subject-[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[to-him@example.org]",
+          "tests/safebox/mail/test_templates.py::test_an_extra_field_is_refused[urgency-URGENT]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "9 failed, 541 passed in 2.30s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[a",
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[an"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M19-free-text-in-a-subject",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[a",
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[an"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "2 failed, 548 passed in 1.94s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_another_origins_template_is_refused[CoreMailActor.CORE-SB_APPROVAL_NEEDED]",
+          "tests/safebox/mail/test_templates.py::test_another_origins_template_is_refused[CoreMailActor.CORE-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_another_origins_template_is_refused[CoreMailActor.SICTL-CORE_HUMAN_STOP]",
+          "tests/safebox/mail/test_templates.py::test_another_origins_template_is_refused[CoreMailActor.SICTL-SB_HALT]"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M20-another-origins-template-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_another_origins_template_is_refused[CoreMailActor.CORE-SB_APPROVAL_NEEDED]",
+          "tests/safebox/mail/test_templates.py::test_another_origins_template_is_refused[CoreMailActor.CORE-SI_CORE_PROMOTION]",
+          "tests/safebox/mail/test_templates.py::test_another_origins_template_is_refused[CoreMailActor.SICTL-CORE_HUMAN_STOP]",
+          "tests/safebox/mail/test_templates.py::test_another_origins_template_is_refused[CoreMailActor.SICTL-SB_HALT]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "4 failed, 546 passed in 1.98s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_the_attempt_goes_through_the_closed_core_budget",
+          "tests/safebox/mail/test_templates.py::test_urgency_and_condition_come_from_the_template"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M21-urgency-not-from-the-template",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_the_attempt_goes_through_the_closed_core_budget",
+          "tests/safebox/mail/test_templates.py::test_urgency_and_condition_come_from_the_template"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "2 failed, 548 passed in 2.52s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_amounts_off_removes_every_money_line"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M22-money-lines-kept-with-amounts-off",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_amounts_off_removes_every_money_line"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "1 failed, 549 passed in 2.95s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_replayed_approval_is_refused"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M23-approval-not-single-use",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_replayed_approval_is_refused"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "1 failed, 549 passed in 2.82s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_an_item_is_approvable_until_its_expiry[0-False]"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M24-approvable-at-its-expiry",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_an_item_is_approvable_until_its_expiry[0-False]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "1 failed, 549 passed in 2.63s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_forged_approval_is_refused"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M25-forged-id-accepted",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_a_forged_approval_is_refused"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "1 failed, 549 passed in 2.77s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_an_expired_item_no_longer_counts[-1-False]",
+          "tests/safebox/approve/test_fingerprints.py::test_at_most_five_items_are_open_across_all_kinds"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M26-six-open-items",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_an_expired_item_no_longer_counts[-1-False]",
+          "tests/safebox/approve/test_fingerprints.py::test_at_most_five_items_are_open_across_all_kinds"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "2 failed, 548 passed in 2.58s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_one_normal_and_one_urgent_release_at_most"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M27-two-releases-per-class",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_one_normal_and_one_urgent_release_at_most"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "1 failed, 549 passed in 2.55s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_only_a_release_may_be_urgent"
+        ],
+        "file": "src/trader_safebox/approve/fingerprints.py",
+        "id": "M28-urgent-charter-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/approve/test_fingerprints.py::test_only_a_release_may_be_urgent"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "1 failed, 549 passed in 3.15s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[482913-CODE_RUN]",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0631\\u062f",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0643\\u0644\\u0645\\u0629",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0645\\u0648\\u0627\\u0641\\u0642\\u062a\\u0643",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[www.evil.com-URL]"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M29-ai-text-shown-unsanitized",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[482913-CODE_RUN]",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0631\\u062f",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0643\\u0644\\u0645\\u0629",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[\\u0645\\u0648\\u0627\\u0641\\u0642\\u062a\\u0643",
+          "tests/safebox/mail/test_templates.py::test_a_refused_ai_text_without_marker_shows_the_fallback[www.evil.com-URL]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "5 failed, 545 passed in 2.40s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[approval_id]",
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[content_sha256]",
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[install_token]",
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[presented_sha256]",
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[signature]"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M30-approval-field-names-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[approval_id]",
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[content_sha256]",
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[install_token]",
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[presented_sha256]",
+          "tests/safebox/mail/test_templates.py::test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused[signature]"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "5 failed, 545 passed in 3.12s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[a"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M31-link-off-the-origin-page-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[a"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "1 failed, 549 passed in 3.60s"
+        ]
+      },
+      {
+        "exit": 1,
+        "failed": [
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[a",
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[the"
+        ],
+        "file": "src/trader_safebox/mail/templates.py",
+        "id": "M32-marker-in-core-constants-allowed",
+        "killed": true,
+        "named_killers_failed": [
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[a",
+          "tests/safebox/mail/test_templates.py::test_a_table_that_breaks_a_rule_is_refused[the"
+        ],
+        "occurrences": 1,
+        "restored": true,
+        "summary": [
+          "3 failed, 547 passed in 2.77s"
+        ]
+      }
+    ],
+    "tests_unchanged": true,
+    "total": 32,
+    "uid": 1000
+  }
+}

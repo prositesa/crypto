@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CAND = HERE.parents[1]
 TREE = CAND / "tree"
-WORK = HERE / "mut-work"
+WORK = HERE / ("mut-work-" + (sys.argv[1] if len(sys.argv) > 1 else "x"))
 PY = Path("C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe")
 WT = "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f"
 V = "tests/safebox/vault/"
@@ -40,6 +40,16 @@ TARGETS = {
                [V + "test_secret.py", V + "test_scrub.py", V + "test_masker_floor.py",
                 V + "test_vault_contract.py", V + "test_entry_payload.py"]),
 }
+# The union suite as far as it runs on Windows: every module except the FIFO intake
+# (test_key_intake, WinError 6) and the three Linux-only file-I/O modules (fcntl/O_NOFOLLOW).
+UNION_WIN = [V + m for m in (
+    "test_authenticated_payload.py", "test_composition.py", "test_entry_payload.py",
+    "test_file_header.py", "test_index_codec.py", "test_masker_floor.py", "test_names.py",
+    "test_portable_contract.py", "test_scrub.py", "test_secret.py", "test_secret_scan.py",
+    "test_subkeys.py", "test_vault_contract.py", "test_vault_key.py")]
+for _name in ("fileformat", "envelope", "entry_payload", "index_codec", "composition", "subkeys",
+              "vaultkey", "errors"):
+    TARGETS[_name] = (f"src/trader_safebox/vault/{_name}.py", UNION_WIN)
 DESELECT: list[str] = []
 
 

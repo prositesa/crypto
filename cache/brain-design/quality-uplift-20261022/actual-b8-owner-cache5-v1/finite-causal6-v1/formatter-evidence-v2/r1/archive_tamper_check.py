@@ -30,6 +30,9 @@ from tools import native_variant_matcher as m
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+# The real archive's anchors, read on purpose by this check of the same author.
+REAL_AGGREGATE: Final = m._AGGREGATE  # noqa: SLF001
+REAL_EPOCHS: Final = m._EPOCHS  # noqa: SLF001
 V3_INDEX: Final = 2
 ZERO_SHA: Final = "0" * 64
 ARGUMENTS: Final = 4
@@ -64,17 +67,15 @@ def _dump(path: Path, value: object) -> str:
     return _sha(data)
 
 
-def _receipt_sha(
-    copy: Path, aggregate: tuple[str, str], epochs: tuple[m._Epoch, ...]
-) -> str:
+def _receipt_sha(copy: Path, aggregate: tuple[str, str], epochs: tuple[m._Epoch, ...]) -> str:
     receipt = m.classify_archive(copy, aggregate=aggregate, epochs=epochs)
     return _sha((json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode())
 
 
 def _outcome(
     copy: Path,
-    aggregate: tuple[str, str] = m._AGGREGATE,
-    epochs: tuple[m._Epoch, ...] = m._EPOCHS,
+    aggregate: tuple[str, str] = REAL_AGGREGATE,
+    epochs: tuple[m._Epoch, ...] = REAL_EPOCHS,
 ) -> str:
     try:
         return "ACCEPTED:" + _receipt_sha(copy, aggregate, epochs)
@@ -97,13 +98,13 @@ def _fresh_copy(archive: Path, copy: Path, pins: dict[str, str]) -> None:
 
 def _repin_v3_peer(copy: Path, edit: Callable[[dict[str, object]], None]) -> tuple[m._Epoch, ...]:
     """Apply ``edit`` to the v3 peer, store it, and return epochs that pin the new peer."""
-    epoch = m._EPOCHS[V3_INDEX]
+    epoch = REAL_EPOCHS[V3_INDEX]
     peer = _load(copy / epoch.peer)
     edit(peer)
     sha = _dump(copy / epoch.peer, peer)
     return tuple(
         replace(item, peer_sha256=sha) if index == V3_INDEX else item
-        for index, item in enumerate(m._EPOCHS)
+        for index, item in enumerate(REAL_EPOCHS)
     )
 
 
@@ -115,24 +116,26 @@ def _set_artifact(peer: dict[str, object], case_id: str, name: str, sha: str) ->
 
 
 def _aggregate_tamper(copy: Path, edit: Callable[[dict[str, object]], None]) -> str:
-    path = copy / m._AGGREGATE[0]
+    path = copy / REAL_AGGREGATE[0]
     value = _load(path)
     edit(value)
-    return _outcome(copy, aggregate=(m._AGGREGATE[0], _dump(path, value)))
+    return _outcome(copy, aggregate=(REAL_AGGREGATE[0], _dump(path, value)))
 
 
 def _control_tamper(copy: Path, case_id: str, edit: Callable[[dict[str, object]], None]) -> str:
-    epoch = m._EPOCHS[V3_INDEX]
+    epoch = REAL_EPOCHS[V3_INDEX]
     path = copy / epoch.directory / case_id / "control" / "source-pins.json"
     value = _load(path)
     edit(value)
     sha = _dump(path, value)
-    epochs = _repin_v3_peer(copy, lambda peer: _set_artifact(peer, case_id, "control/source-pins.json", sha))
+    epochs = _repin_v3_peer(
+        copy, lambda peer: _set_artifact(peer, case_id, "control/source-pins.json", sha)
+    )
     return _outcome(copy, epochs=epochs)
 
 
 def _semantic(archive: Path, copy: Path, pins: dict[str, str]) -> dict[str, str]:
-    epoch = m._EPOCHS[V3_INDEX]
+    epoch = REAL_EPOCHS[V3_INDEX]
     terminal_key = epoch.directory.replace("/", "\\") + "\\terminal.json"
     results: dict[str, str] = {}
 

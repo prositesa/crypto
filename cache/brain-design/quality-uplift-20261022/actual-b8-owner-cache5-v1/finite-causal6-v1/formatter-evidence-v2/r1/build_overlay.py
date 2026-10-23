@@ -79,7 +79,7 @@ def build(worktree: Path, sources: Path, target: Path) -> dict[str, object]:
         "mapped": dict(sorted(mapped.items())),
         "overlay_files": len(files),
         "inventory_digest_sha256": hashlib.sha256(listing.encode()).hexdigest(),
-        "excluded_top": sorted(EXCLUDED_TOP) + ["tmp*"],
+        "excluded_top": [*sorted(EXCLUDED_TOP), "tmp*"],
         "excluded_anywhere": sorted(EXCLUDED_ANYWHERE),
     }
 

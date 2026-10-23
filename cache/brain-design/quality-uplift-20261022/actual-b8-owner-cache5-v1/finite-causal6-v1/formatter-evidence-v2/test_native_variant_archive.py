@@ -115,7 +115,8 @@ def bc04(tamper: str) -> Spec:
     return Spec(
         case_id="BC04",
         source=raises_module(),
-        module=GROUNDING + (b"GroundingContractError = ValueError\n" if tamper == "rebind" else b""),
+        module=GROUNDING
+        + (b"GroundingContractError = ValueError\n" if tamper == "rebind" else b""),
         longrepr=RAISES_TRACE,
         message=NATIVE_RAISES,
         rules={

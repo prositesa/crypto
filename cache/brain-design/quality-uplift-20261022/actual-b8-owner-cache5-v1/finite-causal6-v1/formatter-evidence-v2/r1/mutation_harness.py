@@ -176,7 +176,8 @@ MUTANTS: Final = (
     Mutant(
         "R09_invalid_source_not_caught",
         "review",
-        '    except (UnicodeDecodeError, SyntaxError, ValueError):\n        _fail("INVALID_SOURCE")',
+        "    except (UnicodeDecodeError, SyntaxError, ValueError):\n"
+        '        _fail("INVALID_SOURCE")',
         '    except UnicodeDecodeError:\n        _fail("INVALID_SOURCE")',
     ),
     Mutant(
@@ -672,9 +673,7 @@ def main(argv: Sequence[str]) -> int:
             if count == 1:
                 target.write_bytes(text.replace(mutant.old, mutant.new).encode())
                 row.update(
-                    _measure(
-                        overlay, archive, receipt, scratch, archive_level=mutant.archive_level
-                    )
+                    _measure(overlay, archive, receipt, scratch, archive_level=mutant.archive_level)
                 )
                 row["unit_killed"] = row["unit_exit"] != 0
                 row["receipt_changed"] = row["receipt"] != base_receipt

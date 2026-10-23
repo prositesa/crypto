@@ -1762,7 +1762,7 @@ def _after_admission(
         return AttemptState.REFUSED_BEFORE_BEGIN
     if record.reason is AttemptReason.DUPLICATE_REQUEST:
         return state
-    return AttemptFault.ADMISSION_AFTER_USE
+    return state
 
 
 def _after_refusal(

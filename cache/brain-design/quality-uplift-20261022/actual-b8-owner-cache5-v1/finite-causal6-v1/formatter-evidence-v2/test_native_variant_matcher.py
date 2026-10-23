@@ -508,7 +508,11 @@ def test_legacy_v3_raises_needs_every_conjunct() -> None:
 
 @pytest.mark.parametrize(
     "reason",
-    ["RAISES_MESSAGE_NOT_NATIVE", "ASSERT_MESSAGE_NOT_NATIVE", "ASSERT_PREFIX_CONTRADICTS_REPR_RULE"],
+    [
+        "RAISES_MESSAGE_NOT_NATIVE",
+        "ASSERT_MESSAGE_NOT_NATIVE",
+        "ASSERT_PREFIX_CONTRADICTS_REPR_RULE",
+    ],
 )
 def test_legacy_replay_kill_v3_tolerates_format_reasons_only(reason: str) -> None:
     format_only = NativeVerdict(matched=False, reason=reason, variant="")

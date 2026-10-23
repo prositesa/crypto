@@ -18,7 +18,13 @@ platform: kernel 6.6, CPython 3.14.8, the default selector loop, in the x86_64 r
   sub-protocol; ``compression`` follows the settings; ``ping_interval=None`` and
   ``ping_timeout=None`` because the library closes with 1011 when OUR consumer is slow and does not
   count data as a pong (decision D6): a silent peer is found by the canary watchdog of the market
-  data hub, not here; ``max_size`` bounds the inflated message (a zip bomb ends the session);
+  data hub, not here. The one exception is a route whose dialect pings at the WebSocket protocol
+  level (Kraken plan KR4: Kraken closes a connection that sent no ping for 60 s):
+  ``ping_interval`` is then ``stream_policy.keepalive_interval_s`` (the settings'
+  ``protocol_ping_s``, 30 s by default), so the library's keepalive sends an empty Ping frame at
+  that interval, and ``ping_timeout`` stays None, so a slow consumer or a late Pong never closes
+  the connection (the Kraken heartbeat feed proves it alive, for the hub's watchdog). No method
+  of a session sends a Ping; ``max_size`` bounds the inflated message (a zip bomb ends the session);
   ``max_queue`` is bounded (a stalled consumer buffered 100 MB in a second with ``None``; with
   ``MAX_QUEUE_HIGH`` the library stops reading at 65 to 74 queued 16 KiB messages on Linux);
   ``happy_eyeballs_delay=None``: the addresses of a name are tried one after the other, never
@@ -108,6 +114,7 @@ from trader.adapters.base.transport.stream_policy import (
     check_session_ceiling,
     check_target,
     is_secure,
+    keepalive_interval_s,
     parse_retry_after,
     require_control,
 )
@@ -636,7 +643,7 @@ class WebSocketStreamTransport:
                 user_agent_header=settings.user_agent,
                 proxy=None,
                 open_timeout=deadlines.connect_ms / MS_PER_S,
-                ping_interval=None,
+                ping_interval=keepalive_interval_s(target, settings),  # None but on Kraken (KR4)
                 ping_timeout=None,
                 close_timeout=deadlines.close_ms / MS_PER_S,
                 max_size=settings.max_frame_bytes,

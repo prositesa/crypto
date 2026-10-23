@@ -1,0 +1,39 @@
+{
+  "verdict": "RED",
+  "summary_head_unknown_resolved_by_blob_audit": "26e5f6157566922f3b392c45cfe5b5e8803263f8",
+  "tracked_files_checked": 1110,
+  "missing": [],
+  "mismatched": [],
+  "raw_evidence_sha256": {
+    "failures.json": "346e7dc9e393bd1b216584233957d287596568e5f29bad6651294f0f11c89558",
+    "observed-ledger.json": "fb46bbdf8be23d9eff4e774b754d0d7eb15baf54a97a08ab4029baf4f7a377f2",
+    "pytest-A.log": "be8afd0c78cca9bb49094f2f55d8e98291fcf40e40af23824f702a905781e087",
+    "pytest-B.log": "673b13638d2b2aff7a88ed5b73e2425756561e9951baeb28099b0117250277e7",
+    "summary.json": "16baedbf69bade1db110c3caa9b4bb426a930c72dbc3d6a86b1ff1989d0ee6cc",
+    "tools.log": "232d69f2940f769f1b9d9b82a0954076d4d452b91bcc4d4342d54273b871e3f0",
+    "gate-run.log": "706578687cf86e0af14a6d9801d051f54d1621c8584761ace2ee22a50810363e"
+  },
+  "originals_preserved": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\gate-root-P4-R11-r2\\.cache\\linux-gate\\P4-R11\\run-0001",
+  "findings": [
+    "new pytest failed in leg B: tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+    "new pytest failed in leg A: tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree",
+    "new pytest failed in leg B: tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree"
+  ],
+  "counts": {
+    "pytest-B": {
+      "collect": 3,
+      "failed": 7,
+      "passed": 31412,
+      "skipped": 115
+    },
+    "pytest-A": {
+      "collect": 3,
+      "failed": 6,
+      "passed": 31413,
+      "skipped": 115
+    }
+  },
+  "focused_diagnostic": "Canonical failed-only Linux legB:2passed; original RED not waived",
+  "layout_cause": "gate-run.log placed in snapshot top-level by previous launcher",
+  "loopback_cause": "unresolved; extra legal public path attempt, isolated test passes"
+}

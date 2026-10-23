@@ -1,0 +1,77 @@
+{
+ "label": "P4-R11",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-23T19:50:17.938084+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 293604,
+   "durations": {
+    "snapshot": 19.7,
+    "install": 3.9,
+    "ruff-check": 0.2,
+    "ruff-format": 0.2,
+    "mypy": 23.6,
+    "lint-imports": 0.6,
+    "lock-verify": 0.4
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-23T19:50:18.012269+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 933716,
+   "durations": {
+    "snapshot": 19.7,
+    "install": 3.9,
+    "pytest-B": 5994.9
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-23T19:50:18.256450+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 934292,
+   "durations": {
+    "snapshot": 19.4,
+    "install": 3.9,
+    "pytest-A": 6064.1
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "collect": 3,
+   "failed": 7,
+   "passed": 31412,
+   "skipped": 115
+  },
+  "pytest-A": {
+   "collect": 3,
+   "failed": 6,
+   "passed": 31413,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg B: tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind",
+  "new pytest failed in leg A: tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree",
+  "new pytest failed in leg B: tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree"
+ ],
+ "notes": [
+  "owner order not checked: 'P4-R11' is not a task label (L<n>)"
+ ]
+}

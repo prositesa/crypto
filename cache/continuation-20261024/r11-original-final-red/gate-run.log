@@ -1,0 +1,12 @@
+﻿== gate P4-R11 on 26e5f6157 (R11 + keys/venues/MV14a/b/R12-1), started 2026-10-23 23:05 local
+gate P4-R11: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/P4-R11/run-0001
+started tools
+started pytest-A
+started pytest-B
+  note: owner order not checked: 'P4-R11' is not a task label (L<n>)
+  - new pytest failed in leg B: tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind
+  - new pytest failed in leg A: tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree
+  - new pytest failed in leg B: tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree
+RED P4-R11: 3 finding(s) against the ledger; pytest-B {'collect': 3, 'failed': 7, 'passed': 31412, 'skipped': 115}; pytest-A {'collect': 3, 'failed': 6, 'passed': 31413, 'skipped': 115}; .cache/linux-gate/P4-R11/run-0001
+
+== gate finished with exit 1

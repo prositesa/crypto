@@ -155,6 +155,15 @@ commit. History stays in git; this file says only what is true now.
   source or completed review to restore. Reuse the 40 LA-MV1 captures and saved official
   documentation; no recapture. Preserve status cadence 1/5s, other endpoint windows and
   the public/business stream route split. Canonical public extraction is handed off.
+  Engineering scope extension authorized by root 2026-10-24: this branch ONLY may raise
+  src/trader_domain/risk_inputs.py MAX_BRACKET_TIERS from64 to128, a finite resource
+  capacity (saved OKX BTC has99 tiers), with dedicated99/128/129 controls. No financial
+  ceiling, value or ledger rule changes. Preserve all raw tiers; validate the actual
+  instrument quantity step at inclusive minSz boundaries and project conservatively to
+  native half-open tiers (MM nondecreasing and leverage nonincreasing). MV12 receives raw
+  limits, source and read time. First Windows focused run:1113pass/4fail in rest-r1.xml;
+  three incorrect new test expectations and one real64-tier capacity/inclusive seam.
+  Correct four failed nodes first; do not repeat successful shared boundary tests.
 
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;

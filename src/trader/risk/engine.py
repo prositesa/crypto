@@ -7,6 +7,13 @@ on an approved entry, the reservation in the same memory unit. RiskEngine.rechec
 H5-02, task R11-C8) judges an approval again before dispatch when a governing input moved,
 replacing its reservation in one unit. dry_run and feasibility preview with no effect.
 
+Across venues (multi-venue task MV14b): a packet with the AGGREGATE scope of the collector is
+decided by min(VENUE layer, AGGREGATE layer) in L0 and verified with it; the engine binds the
+scope to its own book (every state slot from its repository, never the provider's). The
+admission lock stays ONE per BOOK, never one per (book, venue): an entry on one venue changes
+what the AGGREGATE layer allows on every other, so increases of one book on any venue are
+decided and committed one at a time.
+
 The injected provider is declared read-only, not authenticated or isolated.
 Packets and previews establish no native ENTRY, current fee/source evidence,
 temporal admission, lifecycle execution or durable authority. The repository and
@@ -45,9 +52,11 @@ from trader_domain.guard_wire import encode
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import (
+    AggregateContext,
     DerivedInputs,
     EvaluationPolicy,
     classify_effect,
+    decision_policy_hash,
     evaluate,
     evaluate_minimum,
 )
@@ -143,7 +152,12 @@ _ENGINE_LABEL: Final[TypeAdapter[str]] = TypeAdapter(
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PreviewPacket:
-    """Detached historical inputs; no approval, donated state or source grant."""
+    """Detached historical inputs; no approval, donated state or source grant.
+
+    ``aggregate`` is the AGGREGATE scope of an entry on a book connected to more than one
+    venue (the collector's, task MV14b; None otherwise and for every reduction). Its state slots
+    are the provider's copies: the engine replaces them with its repository's own.
+    """
 
     intent: TradeIntent
     expected: AdmissionStamp
@@ -152,6 +166,7 @@ class PreviewPacket:
     policy: EvaluationPolicy | None
     derived: DerivedInputs | None
     stage_a: NativeStageA | None
+    aggregate: AggregateContext | None = None
 
 
 class PreviewSource(Protocol):
@@ -294,7 +309,8 @@ class _Under:
 @dataclass(frozen=True, slots=True)
 class _View:
     """The operands of one increase, bound to the private book at the decision's stamp;
-    ``ledger`` is the one the decision builds on (a recheck's prior revoked)."""
+    ``ledger`` is the one the decision builds on (a recheck's prior revoked); ``aggregate`` the
+    AGGREGATE scope bound to the book's own state slots (None without one)."""
 
     snapshot: BookSnapshot
     inputs: RiskInputs
@@ -302,6 +318,7 @@ class _View:
     state: RiskState | None
     policy: EvaluationPolicy | None
     ledger: ReservationLedger
+    aggregate: AggregateContext | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -427,7 +444,38 @@ def _increase_view(
     limits = packet.limits
     if limits is not None:
         limits = _model(RiskLimitSet, limits)
-    return _View(snapshot, inputs, limits, state, packet.policy, ledger)
+    return _View(
+        snapshot, inputs, limits, state, packet.policy, ledger, _bound_scope(packet, snapshot)
+    )
+
+
+def _bound_scope(packet: PreviewPacket, snapshot: BookSnapshot) -> AggregateContext | None:
+    """The packet's AGGREGATE scope with every state slot of the book taken from the private
+    book (``read`` copies each), never the provider's copies; None without a scope."""
+    scope = packet.aggregate
+    if scope is None:
+        return None
+    _require(type(scope) is AggregateContext)
+    book = snapshot.stamp.book
+    return scope.with_states(tuple(item for item in snapshot.states if item.book is book))
+
+
+def _verified(
+    original: TradeIntent,
+    view: _View,
+    limits: RiskLimitSet,
+    state: RiskState,
+    derived: DerivedInputs,
+    policy: EvaluationPolicy,
+    answer: GateAnswer,
+) -> bool:
+    """verify_approval on the view's operands, with its AGGREGATE scope when it has one (the
+    verifier then checks both layers); without one the call is the P4 call as it always was."""
+    if view.aggregate is None:
+        return verify_approval(original, view.inputs, limits, state, derived, policy, answer)
+    return verify_approval(
+        original, view.inputs, limits, state, derived, policy, answer, aggregate=view.aggregate
+    )
 
 
 def _public(answer: GateAnswer) -> GateAnswer:
@@ -711,9 +759,12 @@ def _moved(
     stamp and the repository's state slot of the intent's venue scope. They are: the validity
     (now >= valid_until), the limit set (its hash, the composition's gate codes and the scope's
     working limits), the scope's kill state (the state slot's and the guard's), the intent
-    instrument's position, the ceiling set and the guard steps, and the symbol's state. A fact
-    missing now, or guard facts too old now, differ from the prior's, which an approval always
-    had, so they count as moved.
+    instrument's position, the ceiling set and the guard steps, the symbol's state, and the
+    AGGREGATE scope (task MV14b: the prior's verdict names its scope through its policy hash, so
+    the prior's policy with the scope bound now must name the same hash; a scope that appeared,
+    went or changed in any fact, another venue's stop included, has moved). A fact missing now,
+    or guard facts too old now, differ from the prior's, which an approval always had, so they
+    count as moved.
     """
     valid_until = prior.answer.verdict.valid_until_utc_ns
     inputs = packet.inputs.canonical_snapshot()
@@ -738,6 +789,8 @@ def _moved(
     return (
         state is None
         or limits.content_hash != prior.answer.verdict.limit_set_hash
+        or decision_policy_hash(then_policy, _bound_scope(packet, snapshot))
+        != prior.answer.verdict.policy_hash
         or policy.gate_codes != then_policy.gate_codes
         or state.working != then.pre_state.working
         or _kill_state(state) != _kill_state(then.pre_state)
@@ -1194,7 +1247,14 @@ class RiskEngine:
                     reservation_id=self._reservation_id(original, expected),
                 )
             answer = evaluate(
-                original, view.inputs, view.limits, view.state, derived, policy, prior=None
+                original,
+                view.inputs,
+                view.limits,
+                view.state,
+                derived,
+                policy,
+                prior=None,
+                aggregate=view.aggregate,
             )
             stage = "record"
             return self._unit(original, view, derived, policy, answer, expected, under)
@@ -1238,9 +1298,7 @@ class RiskEngine:
                 or state is None
                 or derived is None
                 or checked is None
-                or not verify_approval(
-                    original, view.inputs, limits, state, derived, checked, answer
-                )
+                or not _verified(original, view, limits, state, derived, checked, answer)
             ):
                 return _Plain(_refused(answer, RiskCode.CALC_FAILURE), at, cited, under)
         final, binding = self._record_of(original, view, derived, policy, answer, expected)
@@ -1273,7 +1331,12 @@ class RiskEngine:
     ) -> tuple[RiskCheckRecord, ContextBinding | None]:
         """The check record of one full decision and, with complete originals and a release,
         its v2 context binding (replayable, citing the context's references). An executable
-        answer needs both; a rejection falls back to a plain record with the same citations."""
+        answer needs both; a rejection falls back to a plain record with the same citations.
+
+        A decision on an AGGREGATE scope has no v2 context yet: the stored context holds no
+        AGGREGATE facts, so its replay could not give the same answer (hand-off of task MV14b
+        to risk_replay.py). Such an executable answer is refused (CALC_FAILURE) and such a
+        rejection is recorded plain, so nothing is approved that cannot be replayed."""
         limits, state, release = view.limits, view.state, self._release
         executable = answer.approval is not None or answer.protection_approval is not None
         at = view.inputs.now_utc_ns
@@ -1283,6 +1346,7 @@ class RiskEngine:
             and derived is not None
             and policy is not None
             and release is not None
+            and view.aggregate is None
         ):
             try:
                 context = DecisionContextV2.capture(
@@ -1556,6 +1620,7 @@ class RiskEngine:
                         state,
                         _derived(packet, view.inputs),
                         policy,
+                        aggregate=view.aggregate,
                     )
                 else:
                     answer = evaluate(
@@ -1566,6 +1631,7 @@ class RiskEngine:
                         _derived(packet, view.inputs),
                         policy,
                         prior=None,
+                        aggregate=view.aggregate,
                     )
             stage = "result"
             result = _public(answer)

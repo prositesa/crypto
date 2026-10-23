@@ -30,6 +30,7 @@ from tools.native_variant_matcher import (
     canonical_sha256,
     classify_archive,
     legacy_rejections,
+    legacy_replay_kill,
     main,
     match_native_first_oracle,
     predicted_assert_variant,
@@ -45,6 +46,8 @@ TEST_PATH = "tests/unit/brain/test_case.py"
 RAISES_STATEMENT = "with pytest.raises(GroundingContractError) as caught:"
 QUALIFIED = "Failed: DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>"
 NATIVE_RAISES = "Failed: DID NOT RAISE GroundingContractError"
+CARET = "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+PREFIXED = "AssertionError: assert SystemExit('a') is SystemExit('b')"
 V1_RULES = {
     "source_location_fragment": "test_case.py:154:",
     "statement_fragment": "assert first != second",
@@ -60,29 +63,47 @@ V2_RULES = {
 }
 
 
-def assert_source(line: int, statement: str, *, holder: str = "test_pair") -> bytes:
-    """A module whose function ``holder`` holds ``statement`` at ``line``; test_pair exists."""
+def assert_source(
+    line: int, statement: str, *, holder: str = "test_pair", extra_assert: bool = False
+) -> bytes:
+    """A module whose function ``holder`` holds ``statement`` at ``line``; test_pair exists.
+
+    With ``extra_assert`` the same function holds a second, earlier assert one line above.
+    """
     other = [] if holder == "test_pair" else ["def test_pair() -> None:", "    pass", "", ""]
-    tail = [f"def {holder}() -> None:", "    first, second = 1, 1", "    " + statement, ""]
-    filler = ["# filler"] * (line - len(other) - 3)
-    return "\n".join(other + filler + tail).encode()
+    before = [f"def {holder}() -> None:", "    first, second = 1, 1"]
+    if extra_assert:
+        before.append("    assert first == second")
+    filler = ["# filler"] * (line - 1 - len(other) - len(before))
+    return "\n".join([*other, *filler, *before, "    " + statement, ""]).encode()
 
 
-def raises_source(*, call_helper: bool = True, alias: str = "") -> bytes:
-    """A module whose ``refused`` helper opens ``pytest.raises`` exactly at line 207."""
+def raises_source(
+    *,
+    call_helper: bool = True,
+    alias: str = "",
+    with_line: int = 207,
+    with_body: tuple[str, ...] = ("action()",),
+    pytest_import: str = "import pytest",
+    first_statement: str = "",
+) -> bytes:
+    """A module whose ``refused`` helper opens ``pytest.raises`` at ``with_line`` (207)."""
     imported = "GroundingContractError" + (f" as {alias}" if alias else "")
-    head = ["import pytest", "", f"from trader_domain.brain_grounding import {imported}", ""]
+    head = [pytest_import, "", f"from trader_domain.brain_grounding import {imported}", ""]
+    before = ["def refused(action: object) -> object:"]
+    if first_statement:
+        before.append("    " + first_statement)
     helper = [
-        "def refused(action: object) -> object:",
+        *before,
         "    " + RAISES_STATEMENT,
-        "        action()",
+        *("        " + line for line in with_body),
         "    return caught.value",
         "",
         "",
     ]
     body = "    refused(lambda: None)" if call_helper else "    pass"
     test = ["def test_pair() -> None:", body, ""]
-    filler = ["# filler"] * (207 - len(head) - 2)
+    filler = ["# filler"] * (with_line - 1 - len(head) - len(before))
     return "\n".join(head + filler + helper + test).encode()
 
 
@@ -108,14 +129,16 @@ def assert_trace(line: int, statement: str, message: str) -> str:
     return "\n".join(head + ["E   " + part for part in message.split("\n")])
 
 
-def raises_trace(message: str) -> str:
+def raises_trace(
+    message: str, *, statement: str = RAISES_STATEMENT, carets: tuple[str, ...] = (CARET,)
+) -> str:
     return "\n".join(
         [
             f"{TEST_PATH}:212: in test_pair",
             "    refused(lambda: None)",
             f"{TEST_PATH}:207: in refused",
-            f"    {RAISES_STATEMENT}",
-            "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+            f"    {statement}",
+            *carets,
             "E   " + message,
         ]
     )
@@ -138,6 +161,12 @@ def bc02(message: str) -> tuple[OracleContract, bytes, str]:
         source,
         raises_trace(message),
     )
+
+
+def raises_verdict(source: bytes, *, statement: str = RAISES_STATEMENT) -> NativeVerdict:
+    contract = contract_for("BC02", RAISES, 207, statement, source)
+    trace = raises_trace(NATIVE_RAISES, statement=statement)
+    return match_native_first_oracle(contract, source, trace, trace, NATIVE_RAISES)
 
 
 # --- the native renderings, checked against the running pytest -----------------------------
@@ -227,6 +256,7 @@ def test_raises_short_class_name_matches(case_id: str) -> None:
         ("KeyError: 'x'", "ASSERT_MESSAGE_NOT_NATIVE"),
         ("AssertionError: boom", "ASSERT_MESSAGE_NOT_NATIVE"),
         ("Failed: DID NOT RAISE GroundingContractError", "ASSERT_MESSAGE_NOT_NATIVE"),
+        ("assertion failed", "ASSERT_MESSAGE_NOT_NATIVE"),
     ],
 )
 def test_assert_format_refusals(message: str, reason: str) -> None:
@@ -273,6 +303,45 @@ def test_trace_structure_refusals() -> None:
         assert verdict == NativeVerdict(matched=False, reason=reason, variant="")
 
 
+def test_truncated_traces_are_verdicts_not_crashes() -> None:
+    contract, source, _ = bc06(PREFIXED)
+    frame = f"{TEST_PATH}:485: in test_pair"
+    cases = [
+        ("E   " + PREFIXED, PREFIXED, "FINAL_FRAME_MISMATCH"),
+        (frame, PREFIXED, "TRACE_STATEMENT_MISMATCH"),
+        (frame + "\n    " + contract.statement, "", "ERROR_BLOCK_MISMATCH"),
+    ]
+    for trace, message, reason in cases:
+        verdict = match_native_first_oracle(contract, source, trace, trace, message)
+        assert verdict == NativeVerdict(matched=False, reason=reason, variant="")
+
+
+@pytest.mark.parametrize(
+    ("carets", "matched"),
+    [
+        ((), True),
+        ((CARET,), True),
+        (("     ^",), True),
+        (("         ~~~~~~~~~^^^^^^^^",), False),
+        ((CARET, "         ^^^^"), False),
+        (("    ^^^^",), False),
+        (("         ^^^^ ",), False),
+    ],
+)
+def test_caret_line_is_the_single_pytest_highlight_only(
+    carets: tuple[str, ...], *, matched: bool
+) -> None:
+    contract, source, _ = bc02(NATIVE_RAISES)
+    trace = raises_trace(NATIVE_RAISES, carets=carets)
+    verdict = match_native_first_oracle(contract, source, trace, trace, NATIVE_RAISES)
+    expected = (
+        NativeVerdict(matched=True, reason=MATCHED, variant=RAISES_SHORT_NAME)
+        if matched
+        else NativeVerdict(matched=False, reason="ERROR_BLOCK_MISMATCH", variant="")
+    )
+    assert verdict == expected
+
+
 def test_source_refusals() -> None:
     message = "AssertionError: assert SystemExit('a') is SystemExit('b')"
     contract, source, trace = bc06(message)
@@ -290,19 +359,59 @@ def test_source_refusals() -> None:
         assert verdict == NativeVerdict(matched=False, reason=reason, variant="")
 
 
+def test_oracle_line_selects_one_assert_among_several() -> None:
+    statement = "assert caught.value is original"
+    source = assert_source(485, statement, extra_assert=True)
+    contract = contract_for("BC06", ASSERT, 485, statement, source)
+    trace = assert_trace(485, statement, PREFIXED)
+    verdict = match_native_first_oracle(contract, source, trace, trace, PREFIXED)
+    assert verdict == NativeVerdict(matched=True, reason=MATCHED, variant=ASSERT_CLASS_PREFIXED)
+    shifted = assert_source(486, statement)
+    shifted_contract = contract_for("BC06", ASSERT, 485, statement, shifted)
+    verdict = match_native_first_oracle(shifted_contract, shifted, trace, trace, PREFIXED)
+    assert verdict == NativeVerdict(matched=False, reason="ASSERT_LINE_MISMATCH", variant="")
+
+
 def test_raises_source_refusals() -> None:
-    trace = bc02(NATIVE_RAISES)[2]
-    no_call = raises_source(call_helper=False)
-    aliased = raises_source(alias="Other")
-    cases = [
-        (contract_for("BC02", RAISES, 207, RAISES_STATEMENT, no_call), no_call),
-        (contract_for("BC02", RAISES, 207, RAISES_STATEMENT, aliased), aliased),
-    ]
-    reasons = [
-        match_native_first_oracle(candidate, data, trace, trace, NATIVE_RAISES).reason
-        for candidate, data in cases
-    ]
-    assert reasons == ["SELECTED_TEST_SKIPS_HELPER", "RAISES_IMPORT_MISMATCH"]
+    sources = {
+        "SELECTED_TEST_SKIPS_HELPER": raises_source(call_helper=False),
+        "RAISES_IMPORT_MISMATCH": raises_source(alias="Other"),
+    }
+    for reason, source in sources.items():
+        assert raises_verdict(source) == NativeVerdict(matched=False, reason=reason, variant="")
+
+
+@pytest.mark.parametrize(
+    ("source", "reason"),
+    [
+        (raises_source(with_line=208), "RAISES_WITH_MISMATCH"),
+        (raises_source(with_body=("action()", "action()")), "RAISES_WITH_MISMATCH"),
+        (raises_source(first_statement='"""Doc."""'), "RAISES_WITH_MISMATCH"),
+        (raises_source(pytest_import="import pytest as pt"), "RAISES_IMPORT_MISMATCH"),
+        (raises_source(pytest_import="import os"), "RAISES_IMPORT_MISMATCH"),
+    ],
+)
+def test_raises_helper_with_and_import_refusals(source: bytes, reason: str) -> None:
+    assert raises_verdict(source) == NativeVerdict(matched=False, reason=reason, variant="")
+
+
+def test_raises_helper_must_exist() -> None:
+    source = raises_source().replace(b"def refused(", b"def declined(")
+    assert raises_verdict(source).reason == "RAISES_HELPER_MISSING"
+
+
+def test_raises_contract_statement_must_be_the_source_header() -> None:
+    other = "with pytest.raises(GroundingContractError) as other:"
+    verdict = raises_verdict(raises_source(), statement=other)
+    assert verdict == NativeVerdict(matched=False, reason="RAISES_STATEMENT_MISMATCH", variant="")
+
+
+@pytest.mark.parametrize("source", [b"def broken(:\n", b"\xff\xfe"])
+def test_unparsable_source_is_a_verdict_not_a_crash(source: bytes) -> None:
+    contract, _, trace = bc06(PREFIXED)
+    contract = replace(contract, test_sha256=sha256_hex(source))
+    verdict = match_native_first_oracle(contract, source, trace, trace, PREFIXED)
+    assert verdict == NativeVerdict(matched=False, reason="INVALID_SOURCE", variant="")
 
 
 def test_unknown_contract_and_invalid_input_are_refused() -> None:
@@ -324,6 +433,18 @@ def test_unknown_contract_and_invalid_input_are_refused() -> None:
     assert (invalid.reason, boolean_line.reason) == ("INVALID_INPUT", "INVALID_INPUT")
 
 
+def test_each_non_text_input_alone_is_invalid_input() -> None:
+    contract, source, trace = bc06(PREFIXED)
+    calls = [
+        (cast("bytes", source.decode()), trace, trace, PREFIXED),
+        (source, trace, cast("str", trace.encode()), PREFIXED),
+        (source, trace, trace, cast("str", PREFIXED.encode())),
+    ]
+    for data, longrepr, xml_text, xml_message in calls:
+        verdict = match_native_first_oracle(contract, data, longrepr, xml_text, xml_message)
+        assert verdict == NativeVerdict(matched=False, reason="INVALID_INPUT", variant="")
+
+
 # --- the legacy replay reproduces the three original zeros --------------------------------
 
 
@@ -334,12 +455,29 @@ def test_legacy_v1_needs_the_class_literal_that_bare_assert_text_lacks() -> None
     assert legacy_rejections(LEGACY_V1, V1_RULES, literal, "") == []
 
 
+def test_legacy_v1_rejections_are_sorted() -> None:
+    rules = {"statement_fragment": "absent one", "class_fragment": "absent two"}
+    assert legacy_rejections(LEGACY_V1, rules, "trace", "") == [
+        "class_fragment",
+        "statement_fragment",
+    ]
+
+
 def test_legacy_v2_needs_the_qualified_repr_that_pytest_9_omits() -> None:
     short = raises_trace(NATIVE_RAISES)
     assert legacy_rejections(LEGACY_V2, V2_RULES, short, NATIVE_RAISES) == [
         "required_message_fragment"
     ]
     assert legacy_rejections(LEGACY_V2, V2_RULES, raises_trace(QUALIFIED), QUALIFIED) == []
+
+
+def test_legacy_v2_assert_branch_is_refused_not_replayed() -> None:
+    """v2 judged AssertionError cases by its declared-assertion matcher, not by fragments."""
+    bare = assert_trace(154, "assert first != second", "assert 1 != 1")
+    literal = bare + "\nE   AssertionError"
+    for longrepr in (bare, literal):
+        with pytest.raises(EvidenceError):
+            legacy_rejections(LEGACY_V2, V1_RULES, longrepr, "assert 1 != 1")
 
 
 def test_legacy_v3_prefix_rule() -> None:
@@ -353,6 +491,41 @@ def test_legacy_v3_prefix_rule() -> None:
     assert legacy_rejections(LEGACY_V3, {}, native, NATIVE_RAISES) == ["native_exact_message"]
     with pytest.raises(EvidenceError):
         legacy_rejections("V9", rules, "", "")
+
+
+def test_legacy_v3_raises_needs_every_conjunct() -> None:
+    """host_runner.py v3 lines 121-129: exact message, last E line, class fragment present."""
+    rules = {"class_fragment": "Failed: DID NOT RAISE"}
+    rejected = ["native_exact_message"]
+    assert legacy_rejections(LEGACY_V3, rules, raises_trace(QUALIFIED), QUALIFIED) == rejected
+    trailing = raises_trace(NATIVE_RAISES) + "\nE   extra"
+    assert legacy_rejections(LEGACY_V3, rules, trailing, NATIVE_RAISES) == rejected
+    absent = {"class_fragment": "Failed: DID NOT RAISE <class"}
+    native = raises_trace(NATIVE_RAISES)
+    assert legacy_rejections(LEGACY_V3, absent, native, NATIVE_RAISES) == rejected
+    assert legacy_rejections(LEGACY_V3, rules, "", NATIVE_RAISES) == rejected
+
+
+@pytest.mark.parametrize(
+    "reason",
+    ["RAISES_MESSAGE_NOT_NATIVE", "ASSERT_MESSAGE_NOT_NATIVE", "ASSERT_PREFIX_CONTRADICTS_REPR_RULE"],
+)
+def test_legacy_replay_kill_v3_tolerates_format_reasons_only(reason: str) -> None:
+    format_only = NativeVerdict(matched=False, reason=reason, variant="")
+    assert legacy_replay_kill(LEGACY_V3, [], format_only) is True
+
+
+def test_legacy_replay_kill_needs_v3_structure_and_no_rejection() -> None:
+    structure = NativeVerdict(matched=False, reason="FINAL_FRAME_MISMATCH", variant="")
+    undefined = NativeVerdict(matched=False, reason="RAISED_CLASS_NOT_DEFINED", variant="")
+    matched = NativeVerdict(matched=True, reason=MATCHED, variant=ASSERT_BARE)
+    assert legacy_replay_kill(LEGACY_V3, [], structure) is False
+    assert legacy_replay_kill(LEGACY_V3, [], undefined) is False
+    assert legacy_replay_kill(LEGACY_V3, [], matched) is True
+    assert legacy_replay_kill(LEGACY_V1, [], structure) is True
+    assert legacy_replay_kill(LEGACY_V2, [], structure) is True
+    for rule in (LEGACY_V1, LEGACY_V2, LEGACY_V3):
+        assert legacy_replay_kill(rule, ["class_fragment"], matched) is False
 
 
 # --- the receipt never relabels an official zero -------------------------------------------
@@ -396,19 +569,29 @@ def test_project_row_for_credited_and_unverified_cases() -> None:
     assert unverified["legacy_replay_reproduces_official"] is False
 
 
+GOOD_TOTALS = {
+    "executed_once_only_cases": 6,
+    "phase_reports_pinned": 18,
+    "official_credited_kill_count": 3,
+    "artifact_only_native_matches": 6,
+    "legacy_replay_reproduces_official": 6,
+}
+
+
 def test_receipt_complete_needs_every_count() -> None:
-    totals = {
-        "executed_once_only_cases": 6,
-        "phase_reports_pinned": 18,
-        "official_credited_kill_count": 3,
-        "artifact_only_native_matches": 6,
-        "legacy_replay_reproduces_official": 6,
-    }
-    good = {"totals": totals, "original_artifacts_unchanged_after_pass": True}
+    good = {"totals": GOOD_TOTALS, "original_artifacts_unchanged_after_pass": True}
     assert receipt_complete(good)
     assert not receipt_complete({**good, "original_artifacts_unchanged_after_pass": False})
-    assert not receipt_complete({**good, "totals": {**totals, "official_credited_kill_count": 6}})
-    assert not receipt_complete({**good, "totals": {**totals, "phase_reports_pinned": 17}})
+    assert not receipt_complete(
+        {**good, "totals": {**GOOD_TOTALS, "official_credited_kill_count": 6}}
+    )
+    assert not receipt_complete({**good, "totals": {**GOOD_TOTALS, "phase_reports_pinned": 17}})
+
+
+@pytest.mark.parametrize("key", sorted(GOOD_TOTALS))
+def test_receipt_complete_needs_each_count_exactly(key: str) -> None:
+    good = {"totals": GOOD_TOTALS, "original_artifacts_unchanged_after_pass": True}
+    assert not receipt_complete({**good, "totals": {**GOOD_TOTALS, key: GOOD_TOTALS[key] - 1}})
 
 
 def test_canonical_sha256_ignores_key_order() -> None:

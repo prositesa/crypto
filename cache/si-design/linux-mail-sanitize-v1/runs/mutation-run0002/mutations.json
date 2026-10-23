@@ -1,0 +1,302 @@
+{
+  "mutants": [
+    {
+      "id": "M01-sanitizer-lets-a-url-through",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "    return _URL.search(view.lowered) is not None",
+      "after": "    return False",
+      "killers": [
+        "test_refused_text_reads_the_fallback_with_its_reason"
+      ]
+    },
+    {
+      "id": "M02-marker-allowed-through-mail-send",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "    if any(has_safebox_marker(text) for text in texts):",
+      "after": "    if False:",
+      "killers": [
+        "test_the_safe_box_marker_in_any_spelling_refuses_mail_send"
+      ]
+    },
+    {
+      "id": "M03-approval-not-bound-to-content",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "    if act.decision is ActDecision.APPROVE and current != item.content_sha256:",
+      "after": "    if False:",
+      "killers": [
+        "test_a_content_swapped_approval_is_refused"
+      ]
+    },
+    {
+      "id": "M04-presented-fingerprint-not-compared",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "        (act.presented_sha256 != item.content_sha256, ApprovalRefusal.FINGERPRINT_MISMATCH),",
+      "after": "        (False, ApprovalRefusal.FINGERPRINT_MISMATCH),",
+      "killers": [
+        "test_a_fingerprint_mismatch_is_refused",
+        "test_a_presented_display_prefix_is_not_enough"
+      ]
+    },
+    {
+      "id": "M05-fingerprint-ignores-the-content",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "    body = json.dumps(content, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=True)",
+      "after": "    body = \"{}\"",
+      "killers": [
+        "test_the_canonical_bytes_golden",
+        "test_every_one_value_change_changes_the_fingerprint",
+        "test_a_fingerprint_mismatch_is_refused"
+      ]
+    },
+    {
+      "id": "M06-safebox-link-allowed-through-mail-send",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "    if any(has_safebox_link(text) for text in texts):",
+      "after": "    if False:",
+      "killers": [
+        "test_a_link_to_the_safe_box_page_refuses_mail_send"
+      ]
+    },
+    {
+      "id": "M07-raw-ai-text-not-checked",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "    texts = (raw_text, whole_text(mail))",
+      "after": "    texts = (whole_text(mail),)",
+      "killers": [
+        "test_the_safe_box_marker_in_any_spelling_refuses_mail_send",
+        "test_a_link_to_the_safe_box_page_refuses_mail_send"
+      ]
+    },
+    {
+      "id": "M08-tatweel-kept-by-the-strict-fold",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "_STRICT_DROPPED: Final = frozenset({\"\\u0640\", \"\\u0674\"})",
+      "after": "_STRICT_DROPPED: Final = frozenset({\"\\u0674\"})",
+      "killers": [
+        "test_marker_variants_are_found",
+        "test_the_safe_box_marker_in_any_spelling"
+      ]
+    },
+    {
+      "id": "M09-no-compatibility-fold-for-homoglyphs",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "    decomposed = unicodedata.normalize(\"NFKD\", text).casefold()",
+      "after": "    decomposed = text.casefold()",
+      "killers": [
+        "test_marker_variants_are_found",
+        "test_links_to_the_safe_box_page_are_found"
+      ]
+    },
+    {
+      "id": "M10-brackets-dots-colons-latin-not-folded",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "    {source: target for target, sources in _LOOKALIKES for source in sources}",
+      "after": "    {source: target for target, sources in _LOOKALIKES[:14] for source in sources}",
+      "killers": [
+        "test_marker_variants_are_found",
+        "test_links_to_the_safe_box_page_are_found"
+      ]
+    },
+    {
+      "id": "M11-teh-marbuta-not-folded",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "        \"\\u0629\": \"\\u0647\",\n",
+      "after": "",
+      "killers": [
+        "test_refused_text_reads_the_fallback_with_its_reason"
+      ]
+    },
+    {
+      "id": "M12-alef-maksura-not-folded",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "        \"\\u0649\": \"\\u064a\",\n",
+      "after": "",
+      "killers": [
+        "test_refused_text_reads_the_fallback_with_its_reason"
+      ]
+    },
+    {
+      "id": "M13-allow-list-admits-tatweel",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "_ARABIC_RANGES: Final = ((0x0621, 0x063A), (0x0641, 0x064A), (0x0660, 0x0669))",
+      "after": "_ARABIC_RANGES: Final = ((0x0621, 0x064A), (0x0660, 0x0669))",
+      "killers": [
+        "test_every_excluded_code_point_is_refused"
+      ]
+    },
+    {
+      "id": "M14-code-run-of-seven",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "CODE_RUN_MIN: Final = 6",
+      "after": "CODE_RUN_MIN: Final = 7",
+      "killers": [
+        "test_the_code_run_boundary_is_six",
+        "test_refused_text_reads_the_fallback"
+      ]
+    },
+    {
+      "id": "M15-secret-words-allowed",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "    (Refusal.CREDENTIAL_WORD, _secret_word),\n",
+      "after": "",
+      "killers": [
+        "test_refused_text_reads_the_fallback_with_its_reason"
+      ]
+    },
+    {
+      "id": "M16-reply-requests-allowed",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "    (Refusal.REPLY_REQUEST, _reply_request),\n",
+      "after": "",
+      "killers": [
+        "test_refused_text_reads_the_fallback_with_its_reason"
+      ]
+    },
+    {
+      "id": "M17-safebox-words-allowed",
+      "file": "src/trader_safebox/mail/sanitize.py",
+      "before": "    (Refusal.SAFEBOX_WORD, _safebox_word),\n",
+      "after": "",
+      "killers": [
+        "test_refused_text_reads_the_fallback_with_its_reason"
+      ]
+    },
+    {
+      "id": "M18-extra-field-allowed",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "    if set(fields) - set(spec.fields):",
+      "after": "    if False:",
+      "killers": [
+        "test_an_extra_field_is_refused"
+      ]
+    },
+    {
+      "id": "M19-free-text-in-a-subject",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "        if field is None or field.kind is not FieldKind.ENUM:",
+      "after": "        if field is None:",
+      "killers": [
+        "test_a_table_that_breaks_a_rule_is_refused"
+      ]
+    },
+    {
+      "id": "M20-another-origins-template-allowed",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "    if spec.origin is not _ORIGIN_OF_ACTOR[actor]:",
+      "after": "    if False:",
+      "killers": [
+        "test_another_origins_template_is_refused"
+      ]
+    },
+    {
+      "id": "M21-urgency-not-from-the-template",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "        urgent=spec.urgency is Urgency.URGENT,",
+      "after": "        urgent=False,",
+      "killers": [
+        "test_urgency_and_condition_come_from_the_template",
+        "test_the_attempt_goes_through_the_closed_core_budget"
+      ]
+    },
+    {
+      "id": "M22-money-lines-kept-with-amounts-off",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "        line for line in spec.lines if include_amounts or all(p.field not in money for p in line)",
+      "after": "        line for line in spec.lines",
+      "killers": [
+        "test_amounts_off_removes_every_money_line"
+      ]
+    },
+    {
+      "id": "M23-approval-not-single-use",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "        (act.approval_id in consumed, ApprovalRefusal.REPLAYED),",
+      "after": "        (False, ApprovalRefusal.REPLAYED),",
+      "killers": [
+        "test_a_replayed_approval_is_refused"
+      ]
+    },
+    {
+      "id": "M24-approvable-at-its-expiry",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "        (now_utc_ms >= item.expires_utc_ms, ApprovalRefusal.EXPIRED),",
+      "after": "        (now_utc_ms > item.expires_utc_ms, ApprovalRefusal.EXPIRED),",
+      "killers": [
+        "test_an_item_is_approvable_until_its_expiry"
+      ]
+    },
+    {
+      "id": "M25-forged-id-accepted",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "        (item.approval_id != act.approval_id, ApprovalRefusal.FORGED),",
+      "after": "        (False, ApprovalRefusal.FORGED),",
+      "killers": [
+        "test_a_forged_approval_is_refused"
+      ]
+    },
+    {
+      "id": "M26-six-open-items",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "MAX_OPEN: Final = 5",
+      "after": "MAX_OPEN: Final = 6",
+      "killers": [
+        "test_at_most_five_items_are_open_across_all_kinds",
+        "test_an_expired_item_no_longer"
+      ]
+    },
+    {
+      "id": "M27-two-releases-per-class",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "MAX_OPEN_RELEASES_PER_CLASS: Final = 1",
+      "after": "MAX_OPEN_RELEASES_PER_CLASS: Final = 2",
+      "killers": [
+        "test_one_normal_and_one_urgent_release_at_most"
+      ]
+    },
+    {
+      "id": "M28-urgent-charter-allowed",
+      "file": "src/trader_safebox/approve/fingerprints.py",
+      "before": "    if urgent and kind is not ApprovalKind.SAFEBOX_RELEASE:",
+      "after": "    if False:",
+      "killers": [
+        "test_only_a_release_may_be_urgent"
+      ]
+    },
+    {
+      "id": "M29-ai-text-shown-unsanitized",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "            shown[name] = sanitized.text",
+      "after": "            shown[name] = values[name]",
+      "killers": [
+        "test_a_refused_ai_text_without_marker_shows_the_fallback"
+      ]
+    },
+    {
+      "id": "M30-approval-field-names-allowed",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "        or name in APPROVAL_TABLE_FIELDS",
+      "after": "        or False",
+      "killers": [
+        "test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused"
+      ]
+    },
+    {
+      "id": "M31-link-off-the-origin-page-allowed",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "    if not url.startswith(prefix):",
+      "after": "    if False:",
+      "killers": [
+        "test_a_table_that_breaks_a_rule_is_refused"
+      ]
+    },
+    {
+      "id": "M32-marker-in-core-constants-allowed",
+      "file": "src/trader_safebox/mail/templates.py",
+      "before": "    if origin is not Origin.SBOX and (has_safebox_marker(text) or has_safebox_link(text)):",
+      "after": "    if False:",
+      "killers": [
+        "test_a_table_that_breaks_a_rule_is_refused"
+      ]
+    }
+  ]
+}

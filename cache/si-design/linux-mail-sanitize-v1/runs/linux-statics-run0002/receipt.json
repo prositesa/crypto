@@ -1,0 +1,98 @@
+{
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--pull=never",
+    "--name",
+    "si7-cache-c034deed0c77",
+    "--label",
+    "trader.task=SB-SI7-CACHE",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "2g",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--tmpfs",
+    "/tmp:rw,exec,mode=1777,size=1073741824",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\si7cache\\lin2,target=/tree,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\linux-mail-sanitize-v1\\runs\\linux-statics-run0002,target=/control,readonly",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "-I",
+    "/control/container_inner.py",
+    "statics"
+  ],
+  "exit": 0,
+  "network": "none",
+  "stdout_sha256": "c8ce4e761480a5b225ccb1083e1b31a3e6140337a5bc6d125a13cbbc86663959",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "inner_sha256": "160026797c3007f7971ec0e78e13eea3d05a4181d7a45c60b991a4a4e0f18a8d",
+  "result": {
+    "exit": 0,
+    "kind": "statics",
+    "machine": "x86_64",
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "tests_unchanged": true,
+    "tools": [
+      {
+        "command": [
+          "/opt/venv/bin/ruff",
+          "check",
+          "--no-cache",
+          "src/trader_safebox/mail",
+          "src/trader_safebox/approve",
+          "tests/safebox/mail",
+          "tests/safebox/approve"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "All checks passed!\n"
+      },
+      {
+        "command": [
+          "/opt/venv/bin/ruff",
+          "format",
+          "--check",
+          "--no-cache",
+          "src/trader_safebox/mail",
+          "src/trader_safebox/approve",
+          "tests/safebox/mail",
+          "tests/safebox/approve"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "13 files already formatted\n"
+      },
+      {
+        "command": [
+          "/opt/venv/bin/mypy",
+          "--strict",
+          "--no-incremental",
+          "--cache-dir=/tmp/mypy",
+          "src/trader_safebox/mail",
+          "src/trader_safebox/approve",
+          "tests/safebox/mail",
+          "tests/safebox/approve"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Success: no issues found in 13 source files\n"
+      }
+    ],
+    "uid": 1000
+  }
+}

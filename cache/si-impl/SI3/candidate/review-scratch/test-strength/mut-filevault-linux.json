@@ -1,0 +1,590 @@
+{
+ "module": "src/trader_safebox/vault/filevault.py",
+ "candidate_sha256": "333ecd0ca6f3ae08f86a02894ff002abfffd3a09d6131bb686f6ab1aad9f0396",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "tests": [
+  "tests/safebox/vault/test_held_index_auth.py",
+  "tests/safebox/vault/test_file_vault_read.py",
+  "tests/safebox/vault/test_atomic_file_replace.py"
+ ],
+ "container_exit": 0,
+ "counts": {
+  "BASELINE_GREEN": 2,
+  "KILLED": 48,
+  "SURVIVED": 2
+ },
+ "results": [
+  {
+   "id": "M000-BASELINE-original",
+   "exit": 0,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "151 passed in 2.24s"
+   ],
+   "first_failure": "",
+   "mutant": "unmodified candidate bytes",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M001-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 21 passed in 1.93s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_after_open_enoent_is_not_absent_and_fd_cleanup_remains_callers[2-STORAGE]",
+   "mutant": "H1 _open_authenticated_at: drop 'primary = False' (post-open OSError mapped as primary)",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M002-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 21 passed in 2.15s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_after_open_enoent_is_not_absent_and_fd_cleanup_remains_callers[2-STORAGE]",
+   "mutant": "H2 OSError branch returns fd None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M003-hand",
+   "exit": 0,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "151 passed in 2.17s"
+   ],
+   "first_failure": "",
+   "mutant": "H3 Exception branch returns fd None",
+   "outcome": "SURVIVED"
+  },
+  {
+   "id": "M004-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 23 passed in 1.45s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_registration_failure_closes_unregistered_fd_once_without_closing_parent[False]",
+   "mutant": "H4 Exception branch reason UNAVAILABLE",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M005-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 24 passed in 1.51s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_registration_failure_closes_unregistered_fd_once_without_closing_parent[True]",
+   "mutant": "H5 Exception branch widened to BaseException (swallows active controls)",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M006-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.63s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "H6 open primary relative to cwd instead of the held parent (dir_fd=None)",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M007-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 8 passed in 1.92s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd[in-place]",
+   "mutant": "H7 snapshot comparison dropped",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M008-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 7 passed in 1.61s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd[short-eof]",
+   "mutant": "H8 size comparison dropped",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M009-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 4 passed in 1.52s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_short_reads_join_once_for_original_authentication",
+   "mutant": "H9 read request without +1 (cannot see growth past the bound)",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M010-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 29 passed in 1.63s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+   "mutant": "H10 _perform ignores the helper's reason",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M011-hand",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 8 passed in 1.24s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd[in-place]",
+   "mutant": "H11 second fstat taken before the read loop (stale after-snapshot)",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M100-BASELINE-unparsed",
+   "exit": 0,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "151 passed in 1.69s"
+   ],
+   "first_failure": "",
+   "mutant": "ast.unparse of the candidate (baseline for AST mutants)",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M101-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.30s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L172 negate if",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M102-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.30s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L174 negate if",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M103-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.97s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L187 negate if",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M104-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 2.09s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L189 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M105-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 26 passed in 1.98s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_public_reader_still_closes_all_retained_descriptors_once",
+   "mutant": "L242 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M106-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.62s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L172 drop not",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M107-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 17 passed in 1.83s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_primary_open_metadata_and_absence_keep_exact_owned_fd_status[fifo]",
+   "mutant": "L173 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M108-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 5 passed in 1.68s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd[oversize-before-read]",
+   "mutant": "L174 boolop Or swap",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M109-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 5 passed in 1.57s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd[oversize-before-read]",
+   "mutant": "L175 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M110-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.61s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L177 int 0->1",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M111-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.73s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L180 negate if",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M112-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.71s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L183 negate if",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M113-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.76s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L185 drop call statement",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M114-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 7 passed in 1.75s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd[short-eof]",
+   "mutant": "L187 boolop Or swap",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M115-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 1 passed in 1.72s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_borrowed_read_neither_registers_closes_seeks_nor_reopens",
+   "mutant": "L188 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M116-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 2.24s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L218 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M117-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 26 passed in 2.12s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_public_reader_still_closes_all_retained_descriptors_once",
+   "mutant": "L231 negate if",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M118-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 64 passed in 2.31s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_all_bounded_complete_bad_files_reach_original_parser_once[0]",
+   "mutant": "L174 compare Lt->LtE",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M119-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 67 passed in 1.83s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_all_bounded_complete_bad_files_reach_original_parser_once[1048576]",
+   "mutant": "L174 compare Gt->GtE",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M120-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.60s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L180 drop not",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M121-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 67 passed in 1.81s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_all_bounded_complete_bad_files_reach_original_parser_once[1048576]",
+   "mutant": "L183 compare Gt->GtE",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M122-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 6 passed in 1.89s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_bounds_and_snapshot_refusals_precede_authentication_and_keep_owned_fd[grow-on-read]",
+   "mutant": "L184 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M123-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.77s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L187 compare NotEq->Eq",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M124-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed in 1.59s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_open_authenticates_the_actual_retained_descriptor_without_closing_it",
+   "mutant": "L187 compare NotEq->Eq",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M125-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 15 passed in 1.90s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_primary_open_metadata_and_absence_keep_exact_owned_fd_status[absent]",
+   "mutant": "L214 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M126-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 23 passed in 1.45s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_registration_failure_closes_unregistered_fd_once_without_closing_parent[False]",
+   "mutant": "L216 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M127-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 26 passed in 1.94s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_public_reader_still_closes_all_retained_descriptors_once",
+   "mutant": "L231 drop not",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M128-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 60 passed in 1.74s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_controlled_stat_owner_device_faults_are_not_native_privilege_claims[root_uid]",
+   "mutant": "L232 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M129-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 26 passed in 1.51s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_public_reader_still_closes_all_retained_descriptors_once",
+   "mutant": "L235 negate if",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M130-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 50 passed in 1.89s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_real_writable_ancestor_and_final_symlink_refused",
+   "mutant": "L238 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M131-ast",
+   "exit": 0,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "151 passed in 2.34s"
+   ],
+   "first_failure": "",
+   "mutant": "L240 return -> None",
+   "outcome": "SURVIVED"
+  },
+  {
+   "id": "M132-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 64 passed in 1.90s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_all_bounded_complete_bad_files_reach_original_parser_once[0]",
+   "mutant": "L174 int 0->1",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M133-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 26 passed in 1.68s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_public_reader_still_closes_all_retained_descriptors_once",
+   "mutant": "L235 drop not",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M134-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 46 passed in 1.58s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_real_final_directory_mode_and_special_bits[488]",
+   "mutant": "L236 return -> None",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M135-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 4 passed in 1.46s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_short_reads_join_once_for_original_authentication",
+   "mutant": "L179 int 1->2",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M136-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 4 passed in 1.67s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_held_index_auth.py::test_short_reads_join_once_for_original_authentication",
+   "mutant": "L179 int 1->0",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M137-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 46 passed in 2.07s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_real_final_directory_mode_and_special_bits[488]",
+   "mutant": "L235 compare Eq->NotEq",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M138-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 46 passed in 1.96s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_real_final_directory_mode_and_special_bits[488]",
+   "mutant": "L235 int 1->2",
+   "outcome": "KILLED"
+  },
+  {
+   "id": "M139-ast",
+   "exit": 1,
+   "where": "/tmp/source/src/trader_safebox/vault/filevault.py",
+   "tail": [
+    "1 failed, 46 passed in 1.81s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_real_final_directory_mode_and_special_bits[488]",
+   "mutant": "L235 int 1->0",
+   "outcome": "KILLED"
+  }
+ ]
+}

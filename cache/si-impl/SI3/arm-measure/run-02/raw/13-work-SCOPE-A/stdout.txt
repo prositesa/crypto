@@ -1,0 +1,14 @@
+SBARM_FENCE {"leg": "A", "ns": 14739284345391, "stage": "INNER_START", "variant": "work"}
+SBARM_FENCE {"files": 1110, "leg": "A", "ns": 15016725634530, "stage": "COPY_VERIFIED", "variant": "work"}
+SBARM_FENCE {"leg": "A", "ns": 15019540813919, "stage": "PYTEST_ENTER", "variant": "work"}
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /tmp/source
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 1 item
+SBARM_FENCE {"count": 1, "leg": "A", "ns": 15030932281044, "stage": "COLLECTED", "variant": "work"}
+
+tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src SBARM_FENCE {"duration_s": 0.0008829100006551016, "leg": "A", "ns": 15030934900016, "outcome": "passed", "stage": "PHASE_SETUP", "variant": "work"}

@@ -1,0 +1,135 @@
+{
+ "answer_x64_time_current_scope_py": {
+  "scope_py_sha256": "a8ad7f61601db25efa1d4c98eeef64f96fe091839524c3c8c738c2b09b98c4cd (PR #4 HEAD 0e11b73aa, committed in f803a9ad7; the worktree copy is identical: no uncommitted scope.py or test_tripwires.py edit at measurement)",
+  "tripwires_sha256": "c273e5db53065e97bb4cf0a7f9befd16868ec6cf042c158fb6af3101c21cec7f",
+  "x64_call_seconds_head_tree_legA_run01": [
+   20.649,
+   20.871,
+   36.739
+  ],
+  "x64_call_seconds_head_tree_legB_run01": [
+   20.834
+  ],
+  "x64_call_seconds_head_tree_legA_run02": [
+   34.551
+  ],
+  "x64_call_seconds_working_tree_legA_run01": [
+   25.727,
+   25.988,
+   30.508
+  ],
+  "x64_call_seconds_working_tree_legB_run01": [
+   30.784
+  ],
+  "same_run_reference_red981_legA_run01": [
+   17.026,
+   17.982,
+   23.797
+  ],
+  "same_run_reference_red981_legA_run02": [
+   14.734,
+   31.382
+  ],
+  "x64_reference_red981_2026_10_22_47_session_A_B": [
+   7.26,
+   6.911
+  ],
+  "relative_cost_vs_red_tree_run01_min_median": {
+   "head": [
+    1.213,
+    1.161
+   ],
+   "working_tree": [
+    1.511,
+    1.445
+   ]
+  },
+  "relative_cost_vs_red_tree_run01_per_round_pairs": {
+   "head": [
+    1.148,
+    1.226,
+    1.544
+   ],
+   "working_tree": [
+    1.431,
+    1.526,
+    1.282
+   ]
+  },
+  "lowest_relative_estimate_check": "Even the lowest single same-round factor (head 1.148) gives 1.148 x 6.911 s x 27.126 = 215.2 s for the ARM case and 215.2 + 1.9 + 105.0 = 322.1 s for the cohort under M1, above 300 s.",
+  "x64_guard_kills": "run-02 runs 05 (work, during pin check and copy), 12 (head, during pin check and copy) and 13 (work, during the call) hit the 300 s x64 kill guard while 7-8 containers shared the Docker host; they are kept as raw data and carry no timing of the case",
+  "reading": "With the current scope.py the x64 case costs about 1.16-1.21x the RED tree's case on the committed HEAD tree and about 1.45-1.51x on the working tree with the other lanes' pending files (interleaved runs, same host, same day). Absolute x64 seconds of 2026-10-23 are 2.2-2.7x those of 2026-10-22 for the same red981 cases (shared host busy; CPU time equals wall time, so the core itself ran slower), which is why only same-run relative factors and same-day ratios are used for the ARM projection."
+ },
+ "arm_projection": {
+  "method": "Arithmetic on observed numbers; no ARM job. M1-REL: ARM isolated case / x64 47-session case of the same day 2026-10-22 (CLOCK, HYG, SUPPRESS on both legs: 27.13-29.29, n=6) x the RED tree's x64 scope case of that session (6.911-7.26 s) x the same-run relative cost of the variant. M2-DAY: ARM case / x64 isolated case of the same red981 cohorts in the same run, applied to the variant's x64 number of that run. Cohort host time adds the ARM harness overhead observed in the six closed tripwire cohorts (host minus suite 105.0-133.4 s, upper end scaled by file count) and suite minus case (1.9-2.6 s).",
+  "calibration": "The same M1 arithmetic predicts 294.4-348.6 s for the RED tree's cohort; both observed ARM SCOPE runs were killed at the 300 s budget (301.385 s after the call had printed PASSED; 303.059 s). The model is consistent with the observed RED.",
+  "head_tree_primary_M1_REL_run01": {
+   "arm_case_s": [
+    217.6,
+    257.9
+   ],
+   "arm_cohort_host_s": [
+    324.5,
+    408.9
+   ]
+  },
+  "head_tree_envelope_all_models_run01": {
+   "arm_case_s": [
+    159.6,
+    260.8
+   ],
+   "arm_cohort_host_s": [
+    266.6,
+    411.9
+   ]
+  },
+  "head_tree_envelope_all_models_run02_noisy": {
+   "arm_cohort_host_s": [
+    305.9,
+    753.6
+   ]
+  },
+  "working_tree_primary_M1_REL_run01": {
+   "arm_case_s": [
+    270.9,
+    321.2
+   ],
+   "arm_cohort_host_s": [
+    377.9,
+    474.7
+   ]
+  },
+  "working_tree_envelope_all_models_run01": {
+   "arm_case_s": [
+    198.8,
+    324.8
+   ],
+   "arm_cohort_host_s": [
+    305.7,
+    478.3
+   ]
+  },
+  "budget_arithmetic": "To fit 300 s with the worst observed ARM overhead (133.4 s x 1.113 file scale) the ARM case must stay under about 149 s, i.e. at most about 0.70x the RED tree's case; to be 'well under' (read here as at most 240 s, 20 % headroom) it must stay under about 89 s, about 0.42x. The current scope.py costs 1.16-1.21x on the committed tree and 1.45-1.51x on the working tree.",
+  "verdict": "NOT well under 300 s. On the primary model the projected ARM SCOPE cohort exceeds 300 s for the committed HEAD tree (324-409 s) and for the working tree (378-475 s); only the most favourable cross-model bound for HEAD (267 s) lies under 300 s and none lies under 240 s. Every src module that the MV, KR, FV and SI lanes add grows the scan, so the margin shrinks over time.",
+  "scanner_note": "The accepted bypass 55a36c95 versus its preimage 0b271d39 on the same 984-file tree: run-01 minimum 11.38 s vs 13.37 s and median 14.91 s vs 20.40 s; run-02 17.12/24.38 s vs 19.23/44.06 s. The bypass reads faster, but the noise is too large for a precise factor, and the later Kraken scanner rules plus the larger tree more than offset it."
+ },
+ "recommendation": {
+  "choice": "OPTION 2: judge SI3's ARM evidence by plan gate (b) - C:/Python314/python.exe -I scripts/linux_gate.py arm64 --label SI3 with ARM64_SPOT_TESTS plus tests/safebox/test_duration.py - and cover the static scope-law tripwire by gate (a) on x64 (legs A and B, ledger-exact), as a reviewed, recorded selection decision.",
+  "why": [
+   "Option 1 (one fresh ARM SCOPE-stage run, same 300 s, same selection) is projected RED on the current source: it would spend a separate harness review, a fresh guard and a root release on a predicted timeout, and no lawful lever exists afterwards (no budget raise, no retry of an unchanged source).",
+   "The scope-law case is a pure static ast scan of src/ by the test's own stdlib code: no native code, clock, socket, crypto or process behaviour. Its verdict does not depend on the CPU architecture, and gate (a) already runs it on every gate in both legs.",
+   "Plan 5.2 (b) reserves arm64 for crypto, timing, sockets and process code and extends ARM64_SPOT_TESTS where the task says so; for SI3 the timing-relevant file is tests/safebox/test_duration.py, which is exactly what option 2 adds.",
+   "Nothing is relaxed: the 300 s cohort budget and the product 5 s flock budget stay unchanged, the RED records stay RED, and no 47-of-47 or partial credit is claimed."
+  ],
+  "conditions": [
+   "An independent reviewer checks this report (raw hashes, arithmetic, trees, the not-done list) before the root records the selection.",
+   "The selection is written down where the RED is recorded (native-duration-prerequisite-v1) and on the HANDOFF board; it is an engineering selection under plan 5.2, not a user decision, unless the reviewer finds that it touches a LOCKED or user-owned item.",
+   "The ARM64_SPOT_TESTS extension (adding tests/safebox/test_duration.py) is made by the owner of scripts/linux_gate.py when SI3 is adopted (slot #34, after P4-V); this task does not edit linux_gate.py.",
+   "The existing ARM evidence is cited as it is: 46 complete cases per ARM leg (test_duration.py 16, test_clock_rule.py 26, four tripwire cases), A-SCOPE and the scope-stage run CLOSED RED, B-SCOPE not run.",
+   "Gate (a) for SI3 must contain tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src passing in legs A and B."
+  ],
+  "if_option_1_is_still_wanted": "Only after a separate, reviewed scanner performance task (tests/architecture/rules/scope.py is owned by the MV chain this round) brings the x64 relative cost of the case to at most about 0.70x the RED tree's case (0.42x for 240 s), re-measured on x64 the same way; and then one run on a frozen, published source, same 300 s, same selection, unchanged product 5 s, with its own reviewed harness, fresh guard and explicit root release. A leaner ARM harness (copying the tree once instead of hashing it four times over the 9p mount) would cut part of the 105-133 s overhead, but on the primary model the HEAD case alone (218-258 s) already leaves no headroom."
+ },
+ "review_request": "Independent reviewer (not the author): verify MANIFEST.sha256.json against the files; recompute analysis-run-01.json and analysis-run-02.json from the raw stdout (scripts/analyze.py); check that each tree's scope.py sha256 matches trees/trees-summary.json and that red981 equals runtime-source981-pins.json; confirm that no ARM container was started (every receipt says linux/amd64 and the x64 image) and that no tracked file, budget or product value changed.",
+ "live_tree_finding_for_the_lead": "The official-tool cross-check (linux_gate.py pytest --leg B on the live worktree at ~22:05, HEAD 2d28a5767) FAILED this case: src/trader/adapters/bybit/settings.py:43-45 carries three SCOPE-URL literals (https://api.bybit.com, https://api.bytick.com, wss://stream.bybit.com) that no grant covers yet. The file is unfinished MV7 work (untracked); the grant belongs in tests/architecture/rules/scope_mv.py (MV chain) or the literals move behind an existing granted seam. SB-ARM changed nothing there. The snapshots measured above (head 0e11b73aa and the working tree of ~20:45) passed the case."
+}

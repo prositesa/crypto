@@ -1,0 +1,19 @@
+{
+ "command": "C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B --label SB-ARM-x64 -- tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src -p no:cacheprovider --durations=0 -vv",
+ "tree": "the LIVE PR #4 worktree at ~22:05 local (HEAD 2d28a5767b0607d9e5df7d71216e100c23620938, 81 uncommitted paths of several lanes); snapshot files 1195",
+ "image": "trader-linux-test:c4c2f8cdce5c (b04f04597a1f), network none, one shared slot",
+ "outcome": "RED: the case FAILED on the live tree (3 SCOPE-URL findings in src/trader/adapters/bybit/settings.py lines 43-45: https://api.bybit.com, https://api.bytick.com, wss://stream.bybit.com), an unfinished file of the MV7 Bybit lane that is not yet granted in scope_mv.py. This is not an SB-ARM change and SB-ARM did not touch it; it is reported to the lead.",
+ "x64_call_seconds": 76.16,
+ "step_seconds": {
+  "snapshot": 60.2,
+  "install": 17.3,
+  "pytest-B": 86.9
+ },
+ "load_note": "measured while the P4-R11 final gate (2 slots), a DQ mutation run, an SI3 reviewer mutation container and another adhoc leg shared the host; 76 s for the call shows how strongly the host load inflates x64 wall time at that moment; it is not used in the projection",
+ "files_sha256": {
+  "official.console.txt": "d98c5c9cb920f8f8bbee9abdf7f9451743af7e68766714cb7d588d7e5d4a081d",
+  "official-run/pytest-B.log": "cf3419d8e4eccfaef4a44fc61d58f5db612e0864d716295f65c8e1f1fd879649",
+  "official-run/summary.json": "fbe9d02b4c59cfa18861f1c129454cb0f006624d50e639d16c725fdbfa735c92"
+ },
+ "gate_log_directory": ".cache/linux-gate/SB-ARM-x64/run-0001 in the worktree (copied to official-run/)"
+}

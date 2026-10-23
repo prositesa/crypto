@@ -1,0 +1,24 @@
+SBARM_FENCE {"leg": "A", "ns": 12379729055970, "stage": "INNER_START", "variant": "red981"}
+SBARM_FENCE {"files": 981, "leg": "A", "ns": 12408147800456, "stage": "COPY_VERIFIED", "variant": "red981"}
+SBARM_FENCE {"leg": "A", "ns": 12408613372968, "stage": "PYTEST_ENTER", "variant": "red981"}
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /tmp/source
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 1 item
+SBARM_FENCE {"count": 1, "leg": "A", "ns": 12410404729516, "stage": "COLLECTED", "variant": "red981"}
+
+tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src SBARM_FENCE {"duration_s": 0.0009658950002631173, "leg": "A", "ns": 12410406705841, "outcome": "passed", "stage": "PHASE_SETUP", "variant": "red981"}
+PASSED [100%]SBARM_FENCE {"duration_s": 0.5901394030006486, "leg": "A", "ns": 12411003438598, "outcome": "passed", "stage": "PHASE_CALL", "variant": "red981"}
+SBARM_FENCE {"duration_s": 0.00025332200129923876, "leg": "A", "ns": 12411004204752, "outcome": "passed", "stage": "PHASE_TEARDOWN", "variant": "red981"}
+
+
+--------------------- generated xml file: /tmp/report.xml ----------------------
+============================== 1 passed in 0.72s ===============================
+SBARM_FENCE {"leg": "A", "ns": 12411064640067, "pytest_exit": 0, "stage": "PYTEST_RETURNED", "variant": "red981"}
+SBARM_FENCE {"leg": "A", "ns": 12411096185369, "stage": "POST_HASH_DONE", "variant": "red981"}
+SBARM_X64_RESULT {"addopts": ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not probes and not soak"], "collected": ["tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"], "collection_errors": [], "deselected": [], "junit_raw_base64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48dGVzdHN1aXRlcyBuYW1lPSJweXRlc3QgdGVzdHMiPjx0ZXN0c3VpdGUgbmFtZT0icHl0ZXN0IiBlcnJvcnM9IjAiIGZhaWx1cmVzPSIwIiBza2lwcGVkPSIwIiB0ZXN0cz0iMSIgdGltZT0iMC43MjYiIHRpbWVzdGFtcD0iMjAyNi0xMC0yM1QxODoyMDoxMi4wMTI1NDIrMDA6MDAiIGhvc3RuYW1lPSI1YzEzYTRhNzI0MzYiPjx0ZXN0Y2FzZSBjbGFzc25hbWU9InRlc3RzLmFyY2hpdGVjdHVyZS50ZXN0X3RyaXB3aXJlcyIgbmFtZT0idGVzdF9ub19jb2RlX3J1bGVfaXNfc2lsZW5jZWRfd2l0aF9ub3FhX2luX3NyYyIgdGltZT0iMC41OTEiIC8+PC90ZXN0c3VpdGU+PC90ZXN0c3VpdGVzPg==", "junit_raw_sha256": "fe2a824b38e8a41f81ef541dac4f5666bd23b4aa8e928f6a89742171c2f4f9ae", "leg": "A", "machine": "x86_64", "network_interfaces": ["lo"], "node": "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src", "phases": [{"duration_s": 0.0009658950002631173, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src", "outcome": "passed", "when": "setup"}, {"duration_s": 0.5901394030006486, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src", "outcome": "passed", "when": "call"}, {"duration_s": 0.00025332200129923876, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src", "outcome": "passed", "when": "teardown"}], "pins_count": 981, "pytest_exit": 0, "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]", "requested": ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not probes and not soak", "--rootdir=/tmp/source", "-c", "/tmp/source/pyproject.toml", "-vv", "--tb=short", "--junitxml=/tmp/report.xml", "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"], "security_status": {"CapEff": "0000000000000000", "NoNewPrivs": "1"}, "sound_single_case_pass": true, "variant": "red981"}
+SBARM_FENCE {"leg": "A", "ns": 12411096391054, "stage": "RESULT_EMITTED", "variant": "red981"}

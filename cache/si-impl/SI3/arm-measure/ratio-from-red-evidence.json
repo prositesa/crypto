@@ -1,0 +1,144 @@
+{
+ "inputs": {
+  "focused-runtime/epoch-1792650016893644400/amd64-A/report.xml": "81ba3b260b1852bb2e496bafcb46c8a35b8a66932b9fec0c30a8ad385265c859",
+  "focused-runtime/epoch-1792650016893644400/amd64-B/report.xml": "19c6845e320a20480ad677ee5ff1b02a59b58f0e11030ff45692d50efe6b4d72",
+  "arm-single-runtime/epoch-1792654839615281300/arm64-A-CLOCK/report.xml": "060b4a105cd01f7aefeefb33eb0ba27f1f51c60c01b7b498de881e18be697f6d",
+  "arm-single-runtime/epoch-1792654839615281300/arm64-A-HYG/report.xml": "f0a7afffdcd2f48f6e3e607a6b0ace8c65b9e598628d6985d8a27662fea9b7ea",
+  "arm-single-runtime/epoch-1792654839615281300/arm64-A-SUPPRESS/report.xml": "1bc6149259f8c630a2258bbdaa03d8f534fe6f0879ac3ae85a0e6c612b86c388",
+  "arm-single-runtime/epoch-1792654839615281300/arm64-B-CLOCK/report.xml": "3378444bb844d6cef26b1b0de786a56d202b1c322b5b6aa970e53b00854b3fc4",
+  "arm-single-runtime/epoch-1792654839615281300/arm64-B-HYG/report.xml": "375f8974a1af68c1286b8265fff91506ec53322eaa575e75806a853a9e23f86d",
+  "arm-single-runtime/epoch-1792654839615281300/arm64-B-NEW43/report.xml": "b43a9bb1f30d360ddfa59a088cde94e5291834124a86361f8229ef50fe25167f",
+  "arm-single-runtime/epoch-1792654839615281300/arm64-B-SUPPRESS/report.xml": "bdacde4953b71a6497e22eb14839f4e4a4a182450992be013fcc9d56487b617a",
+  "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/report.xml": "0f4f20f96f2d77d7bd20298d5e53bc9040e991f4502bef337136b6cb87fea106"
+ },
+ "x64_A_suite": {
+  "name": "pytest",
+  "errors": "0",
+  "failures": "0",
+  "skipped": "0",
+  "tests": "47",
+  "time": "14.833",
+  "timestamp": "2026-10-22T06:20:45.417213+00:00",
+  "hostname": "5deafaee565d"
+ },
+ "x64_A_scope_case_seconds": 7.26,
+ "x64_B_suite": {
+  "name": "pytest",
+  "errors": "0",
+  "failures": "0",
+  "skipped": "0",
+  "tests": "47",
+  "time": "14.151",
+  "timestamp": "2026-10-22T06:21:50.649271+00:00",
+  "hostname": "cd3205246b92"
+ },
+ "x64_B_scope_case_seconds": 6.911,
+ "arm_cohorts": {
+  "arm-single-runtime/epoch-1792654839615281300/arm64-A-CLOCK/report.xml": {
+   "tests": "1",
+   "suite_time": "125.716",
+   "case_sum": 123.534
+  },
+  "arm-single-runtime/epoch-1792654839615281300/arm64-A-HYG/report.xml": {
+   "tests": "1",
+   "suite_time": "69.150",
+   "case_sum": 66.577
+  },
+  "arm-single-runtime/epoch-1792654839615281300/arm64-A-SUPPRESS/report.xml": {
+   "tests": "1",
+   "suite_time": "12.339",
+   "case_sum": 10.289
+  },
+  "arm-single-runtime/epoch-1792654839615281300/arm64-B-CLOCK/report.xml": {
+   "tests": "1",
+   "suite_time": "123.352",
+   "case_sum": 121.249
+  },
+  "arm-single-runtime/epoch-1792654839615281300/arm64-B-HYG/report.xml": {
+   "tests": "1",
+   "suite_time": "67.631",
+   "case_sum": 65.719
+  },
+  "arm-single-runtime/epoch-1792654839615281300/arm64-B-NEW43/report.xml": {
+   "tests": "43",
+   "suite_time": "3.702",
+   "case_sum": 0.669
+  },
+  "arm-single-runtime/epoch-1792654839615281300/arm64-B-SUPPRESS/report.xml": {
+   "tests": "1",
+   "suite_time": "12.573",
+   "case_sum": 10.572
+  },
+  "arm-split-runtime/epoch-1792653792425973900/arm64-A-NEW43/report.xml": {
+   "tests": "43",
+   "suite_time": "3.419",
+   "case_sum": 0.668
+  }
+ },
+ "per_leg": {
+  "A": {
+   "arm_distinct_cases": 46,
+   "scope_case_in_arm_reports": false,
+   "heavy_cases_x64_ge_0p3s": [
+    {
+     "case": "tests.architecture.test_tripwires::test_no_host_clock_read_outside_the_clock_module",
+     "cohort": "arm64-A-CLOCK",
+     "arm_s": 123.534,
+     "x64_s": 4.554,
+     "ratio": 27.13
+    },
+    {
+     "case": "tests.architecture.test_tripwires::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+     "cohort": "arm64-A-HYG",
+     "arm_s": 66.577,
+     "x64_s": 2.437,
+     "ratio": 27.32
+    },
+    {
+     "case": "tests.architecture.test_tripwires::test_no_code_rule_is_silenced_with_noqa_in_src",
+     "cohort": "arm64-A-SUPPRESS",
+     "arm_s": 10.289,
+     "x64_s": 0.378,
+     "ratio": 27.22
+    }
+   ],
+   "ratio_min": 27.13,
+   "ratio_median": 27.22,
+   "ratio_max": 27.32,
+   "sum_arm_heavy": 200.4,
+   "sum_x64_heavy": 7.369
+  },
+  "B": {
+   "arm_distinct_cases": 46,
+   "scope_case_in_arm_reports": false,
+   "heavy_cases_x64_ge_0p3s": [
+    {
+     "case": "tests.architecture.test_tripwires::test_no_host_clock_read_outside_the_clock_module",
+     "cohort": "arm64-B-CLOCK",
+     "arm_s": 121.249,
+     "x64_s": 4.373,
+     "ratio": 27.73
+    },
+    {
+     "case": "tests.architecture.test_tripwires::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+     "cohort": "arm64-B-HYG",
+     "arm_s": 65.719,
+     "x64_s": 2.321,
+     "ratio": 28.31
+    },
+    {
+     "case": "tests.architecture.test_tripwires::test_no_code_rule_is_silenced_with_noqa_in_src",
+     "cohort": "arm64-B-SUPPRESS",
+     "arm_s": 10.572,
+     "x64_s": 0.361,
+     "ratio": 29.29
+    }
+   ],
+   "ratio_min": 27.73,
+   "ratio_median": 28.31,
+   "ratio_max": 29.29,
+   "sum_arm_heavy": 197.54,
+   "sum_x64_heavy": 7.055
+  }
+ }
+}

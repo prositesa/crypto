@@ -1,0 +1,20 @@
+{
+ "note": "run-02 runner (PID 34808) stopped by the author after run 13 of 24: the shared Docker host carried 7-8 containers (other lanes gates, mutation drivers, SI3 reviewer containers) and runs 05, 12 and 13 hit the 300 s x64 kill guard (05 and 12 inside the pin check and copy over the 9p bind mount before pytest started; 13 inside the call). Further timings would only measure host contention, and the slot was needed by other lanes. receipts.json was assembled afterwards from the 13 per-run receipt.json files; run 14 directory was created empty by the runner and removed (no container was created: docker ps -a showed none with label sbarm.task).",
+ "completed_runs": [
+  1,
+  2,
+  3,
+  4,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "killed_by_x64_guard": [
+  5,
+  12,
+  13
+ ]
+}

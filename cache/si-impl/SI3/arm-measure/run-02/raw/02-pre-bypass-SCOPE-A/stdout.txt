@@ -1,0 +1,24 @@
+SBARM_FENCE {"leg": "A", "ns": 12680099114823, "stage": "INNER_START", "variant": "pre-bypass"}
+SBARM_FENCE {"files": 984, "leg": "A", "ns": 12740678545327, "stage": "COPY_VERIFIED", "variant": "pre-bypass"}
+SBARM_FENCE {"leg": "A", "ns": 12741342626856, "stage": "PYTEST_ENTER", "variant": "pre-bypass"}
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /tmp/source
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 1 item
+SBARM_FENCE {"count": 1, "leg": "A", "ns": 12743616185593, "stage": "COLLECTED", "variant": "pre-bypass"}
+
+tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src SBARM_FENCE {"duration_s": 0.0029901199995947536, "leg": "A", "ns": 12743620640979, "outcome": "passed", "stage": "PHASE_SETUP", "variant": "pre-bypass"}
+PASSED [100%]SBARM_FENCE {"duration_s": 19.23290079599974, "leg": "A", "ns": 12762862130112, "outcome": "passed", "stage": "PHASE_CALL", "variant": "pre-bypass"}
+SBARM_FENCE {"duration_s": 0.0004414850009197835, "leg": "A", "ns": 12762863158972, "outcome": "passed", "stage": "PHASE_TEARDOWN", "variant": "pre-bypass"}
+
+
+--------------------- generated xml file: /tmp/report.xml ----------------------
+============================== 1 passed in 19.50s ==============================
+SBARM_FENCE {"leg": "A", "ns": 12762931725009, "pytest_exit": 0, "stage": "PYTEST_RETURNED", "variant": "pre-bypass"}
+SBARM_FENCE {"leg": "A", "ns": 12762985670302, "stage": "POST_HASH_DONE", "variant": "pre-bypass"}
+SBARM_X64_RESULT {"addopts": ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not probes and not soak"], "call_cpu_s": 19.230341, "collected": ["tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"], "collection_errors": [], "cpu_count_visible": 20, "deselected": [], "junit_raw_base64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48dGVzdHN1aXRlcyBuYW1lPSJweXRlc3QgdGVzdHMiPjx0ZXN0c3VpdGUgbmFtZT0icHl0ZXN0IiBlcnJvcnM9IjAiIGZhaWx1cmVzPSIwIiBza2lwcGVkPSIwIiB0ZXN0cz0iMSIgdGltZT0iMTkuNTAzIiB0aW1lc3RhbXA9IjIwMjYtMTAtMjNUMTg6MjU6NDUuMDI5NzA1KzAwOjAwIiBob3N0bmFtZT0iZDQwNTYxYzg5YTZlIj48dGVzdGNhc2UgY2xhc3NuYW1lPSJ0ZXN0cy5hcmNoaXRlY3R1cmUudGVzdF90cmlwd2lyZXMiIG5hbWU9InRlc3Rfc3RlcF8xYl9zY29wZV9sYXdfaG9sZHNfaW5fc3JjIiB0aW1lPSIxOS4yMzYiIC8+PC90ZXN0c3VpdGU+PC90ZXN0c3VpdGVzPg==", "junit_raw_sha256": "538c8170561b74d35d2177790cb63009ad068b8f9c93201dd8cd993254968ad6", "leg": "A", "loadavg": {"after_call": "5.21 4.58 4.17 5/505 7", "before_call": "5.20 4.53 4.14 5/503 7"}, "machine": "x86_64", "network_interfaces": ["lo"], "node": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "phases": [{"duration_s": 0.0029901199995947536, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "setup"}, {"duration_s": 19.23290079599974, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "call"}, {"duration_s": 0.0004414850009197835, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "teardown"}], "pins_count": 984, "pytest_exit": 0, "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]", "requested": ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not probes and not soak", "--rootdir=/tmp/source", "-c", "/tmp/source/pyproject.toml", "-vv", "--tb=short", "--junitxml=/tmp/report.xml", "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"], "security_status": {"CapEff": "0000000000000000", "NoNewPrivs": "1"}, "sound_single_case_pass": true, "variant": "pre-bypass"}
+SBARM_FENCE {"leg": "A", "ns": 12762986051962, "stage": "RESULT_EMITTED", "variant": "pre-bypass"}

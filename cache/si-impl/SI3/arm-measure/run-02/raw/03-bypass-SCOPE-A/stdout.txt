@@ -1,0 +1,24 @@
+SBARM_FENCE {"leg": "A", "ns": 12766580545878, "stage": "INNER_START", "variant": "bypass"}
+SBARM_FENCE {"files": 984, "leg": "A", "ns": 12835969110029, "stage": "COPY_VERIFIED", "variant": "bypass"}
+SBARM_FENCE {"leg": "A", "ns": 12836699944602, "stage": "PYTEST_ENTER", "variant": "bypass"}
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /tmp/source
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 1 item
+SBARM_FENCE {"count": 1, "leg": "A", "ns": 12839379669619, "stage": "COLLECTED", "variant": "bypass"}
+
+tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src SBARM_FENCE {"duration_s": 0.0008078309983829968, "leg": "A", "ns": 12839381804960, "outcome": "passed", "stage": "PHASE_SETUP", "variant": "bypass"}
+PASSED [100%]SBARM_FENCE {"duration_s": 17.117415390001042, "leg": "A", "ns": 12856507051997, "outcome": "passed", "stage": "PHASE_CALL", "variant": "bypass"}
+SBARM_FENCE {"duration_s": 0.0002590650001366157, "leg": "A", "ns": 12856507833525, "outcome": "passed", "stage": "PHASE_TEARDOWN", "variant": "bypass"}
+
+
+--------------------- generated xml file: /tmp/report.xml ----------------------
+============================== 1 passed in 17.32s ==============================
+SBARM_FENCE {"leg": "A", "ns": 12856561886944, "pytest_exit": 0, "stage": "PYTEST_RETURNED", "variant": "bypass"}
+SBARM_FENCE {"leg": "A", "ns": 12856599286694, "stage": "POST_HASH_DONE", "variant": "bypass"}
+SBARM_X64_RESULT {"addopts": ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not probes and not soak"], "call_cpu_s": 17.114604999999997, "collected": ["tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"], "collection_errors": [], "cpu_count_visible": 20, "deselected": [], "junit_raw_base64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48dGVzdHN1aXRlcyBuYW1lPSJweXRlc3QgdGVzdHMiPjx0ZXN0c3VpdGUgbmFtZT0icHl0ZXN0IiBlcnJvcnM9IjAiIGZhaWx1cmVzPSIwIiBza2lwcGVkPSIwIiB0ZXN0cz0iMSIgdGltZT0iMTcuMzE5IiB0aW1lc3RhbXA9IjIwMjYtMTAtMjNUMTg6Mjc6MjAuODQ4NjgwKzAwOjAwIiBob3N0bmFtZT0iN2JkODU3NjkyYjc3Ij48dGVzdGNhc2UgY2xhc3NuYW1lPSJ0ZXN0cy5hcmNoaXRlY3R1cmUudGVzdF90cmlwd2lyZXMiIG5hbWU9InRlc3Rfc3RlcF8xYl9zY29wZV9sYXdfaG9sZHNfaW5fc3JjIiB0aW1lPSIxNy4xMTgiIC8+PC90ZXN0c3VpdGU+PC90ZXN0c3VpdGVzPg==", "junit_raw_sha256": "2f71f1ddcf27af9099c6e48c27e8726067b8c800d10d31dcc0f8f2da5723372e", "leg": "A", "loadavg": {"after_call": "5.04 4.73 4.27 4/492 7", "before_call": "5.35 4.76 4.27 5/493 7"}, "machine": "x86_64", "network_interfaces": ["lo"], "node": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "phases": [{"duration_s": 0.0008078309983829968, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "setup"}, {"duration_s": 17.117415390001042, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "call"}, {"duration_s": 0.0002590650001366157, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "teardown"}], "pins_count": 984, "pytest_exit": 0, "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]", "requested": ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not probes and not soak", "--rootdir=/tmp/source", "-c", "/tmp/source/pyproject.toml", "-vv", "--tb=short", "--junitxml=/tmp/report.xml", "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"], "security_status": {"CapEff": "0000000000000000", "NoNewPrivs": "1"}, "sound_single_case_pass": true, "variant": "bypass"}
+SBARM_FENCE {"leg": "A", "ns": 12856599660039, "stage": "RESULT_EMITTED", "variant": "bypass"}

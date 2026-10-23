@@ -1,0 +1,24 @@
+SBARM_FENCE {"leg": "A", "ns": 13749867649457, "stage": "INNER_START", "variant": "red981"}
+SBARM_FENCE {"files": 981, "leg": "A", "ns": 13857083405355, "stage": "COPY_VERIFIED", "variant": "red981"}
+SBARM_FENCE {"leg": "A", "ns": 13859393248498, "stage": "PYTEST_ENTER", "variant": "red981"}
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'gate' -> database=None, deadline=None, print_blob=True, max_examples=500, derandomize=True, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /tmp/source
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 1 item
+SBARM_FENCE {"count": 1, "leg": "A", "ns": 13869104944660, "stage": "COLLECTED", "variant": "red981"}
+
+tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src SBARM_FENCE {"duration_s": 0.0007981709986779606, "leg": "A", "ns": 13869107096595, "outcome": "passed", "stage": "PHASE_SETUP", "variant": "red981"}
+PASSED [100%]SBARM_FENCE {"duration_s": 31.382078057999024, "leg": "A", "ns": 13900510128143, "outcome": "passed", "stage": "PHASE_CALL", "variant": "red981"}
+SBARM_FENCE {"duration_s": 0.0003634589993453119, "leg": "A", "ns": 13900510989076, "outcome": "passed", "stage": "PHASE_TEARDOWN", "variant": "red981"}
+
+
+--------------------- generated xml file: /tmp/report.xml ----------------------
+============================== 1 passed in 31.70s ==============================
+SBARM_FENCE {"leg": "A", "ns": 13900579562066, "pytest_exit": 0, "stage": "PYTEST_RETURNED", "variant": "red981"}
+SBARM_FENCE {"leg": "A", "ns": 13900630615486, "stage": "POST_HASH_DONE", "variant": "red981"}
+SBARM_X64_RESULT {"addopts": ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not probes and not soak"], "call_cpu_s": 31.353766999999998, "collected": ["tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"], "collection_errors": [], "cpu_count_visible": 20, "deselected": [], "junit_raw_base64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz48dGVzdHN1aXRlcyBuYW1lPSJweXRlc3QgdGVzdHMiPjx0ZXN0c3VpdGUgbmFtZT0icHl0ZXN0IiBlcnJvcnM9IjAiIGZhaWx1cmVzPSIwIiBza2lwcGVkPSIwIiB0ZXN0cz0iMSIgdGltZT0iMzEuNzA1IiB0aW1lc3RhbXA9IjIwMjYtMTAtMjNUMTg6NDQ6MjkuMjEwNjU2KzAwOjAwIiBob3N0bmFtZT0iZmY5ZDUyYWUzOTg1Ij48dGVzdGNhc2UgY2xhc3NuYW1lPSJ0ZXN0cy5hcmNoaXRlY3R1cmUudGVzdF90cmlwd2lyZXMiIG5hbWU9InRlc3Rfc3RlcF8xYl9zY29wZV9sYXdfaG9sZHNfaW5fc3JjIiB0aW1lPSIzMS4zODMiIC8+PC90ZXN0c3VpdGU+PC90ZXN0c3VpdGVzPg==", "junit_raw_sha256": "4b112ba30f6c939a3a6223931603819c44257910f17858df60cf6154e2ade545", "leg": "A", "loadavg": {"after_call": "11.73 10.53 7.86 9/559 7", "before_call": "11.30 10.32 7.70 10/556 7"}, "machine": "x86_64", "network_interfaces": ["lo"], "node": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "phases": [{"duration_s": 0.0007981709986779606, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "setup"}, {"duration_s": 31.382078057999024, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "call"}, {"duration_s": 0.0003634589993453119, "longrepr": null, "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "outcome": "passed", "when": "teardown"}], "pins_count": 981, "pytest_exit": 0, "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]", "requested": ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not probes and not soak", "--rootdir=/tmp/source", "-c", "/tmp/source/pyproject.toml", "-vv", "--tb=short", "--junitxml=/tmp/report.xml", "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"], "security_status": {"CapEff": "0000000000000000", "NoNewPrivs": "1"}, "sound_single_case_pass": true, "variant": "red981"}
+SBARM_FENCE {"leg": "A", "ns": 13900631821673, "stage": "RESULT_EMITTED", "variant": "red981"}

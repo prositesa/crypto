@@ -1,0 +1,65 @@
+{
+ "label": "SB-ARM-x64",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+ ],
+ "started_utc": "2026-10-23T19:05:43.281804+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 73796,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 60.2,
+   "tail": "{\"files\": 1195, \"directories\": 178, \"skipped\": 0}",
+   "files": 1195,
+   "directories": 178,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 17.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 86.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "85626f10e8a021712c25a16e1da7b56563ba91697afe573d49d99ca18619e16b",
+      "lines": [
+       "E       assert [\"src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal 'https://api.bybit.com'\", \"src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal 'https://api.bytick.com'\", \"src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal 'wss://stream.bybit.com'\"] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: \"src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal 'https://api.bybit.com'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal '",
+       "E         +     \"'https://api.bybit.com'\",",
+       "E         +     'src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal '",
+       "E         +     \"'https://api.bytick.com'\",",
+       "E         +     'src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal '",
+       "E         +     \"'wss://stream.bybit.com'\",",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

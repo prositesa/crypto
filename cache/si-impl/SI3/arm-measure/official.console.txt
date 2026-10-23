@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src -p no:cacheprovider --durations=0 -vv
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.1.1, pluggy-1.6.0 -- /opt/venv/bin/python
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: /work
+configfile: pyproject.toml
+plugins: cov-7.1.0, hypothesis-6.168.5, anyio-4.15.1
+collecting ... collected 1 item
+
+tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src FAILED [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       assert ["src/trader/adapters/bybit/settings.py:43 [SCOPE-URL] literal 'https://api.bybit.com'", "src/trader/adapters/bybit/settings.py:44 [SCOPE-URL] literal 'https://api.bytick.com'", "src/trader/adapters/bybit/settings.py:45 [SCOPE-URL] literal 'wss://stream.bybit.com'"] == []
+E         
+E         Left contains 3 more items, first extra item: "src/trader/adapters/bybit/settings.py:43 [SCOPE-URL] literal 'https://api.bybit.com'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/adapters/bybit/settings.py:43 [SCOPE-URL] literal '
+E         +     "'https://api.bybit.com'",
+E         +     'src/trader/adapters/bybit/settings.py:44 [SCOPE-URL] literal '
+E         +     "'https://api.bytick.com'",
+E         +     'src/trader/adapters/bybit/settings.py:45 [SCOPE-URL] literal '
+E         +     "'wss://stream.bybit.com'",
+E         + ]
+
+tests/architecture/test_tripwires.py:166: AssertionError
+============================== slowest durations ===============================
+76.16s call     tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+========================= 1 failed in 77.04s (0:01:17) =========================
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T19:05:43.281804+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 73796, "steps": {"snapshot": {"exit": 0, "seconds": 60.2, "tail": "{\"files\": 1195, \"directories\": 178, \"skipped\": 0}", "files": 1195, "directories": 178, "skipped": 0}, "install": {"exit": 0, "seconds": 17.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 86.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "85626f10e8a021712c25a16e1da7b56563ba91697afe573d49d99ca18619e16b", "lines": ["E       assert [\"src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal 'https://api.bybit.com'\", \"src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal 'https://api.bytick.com'\", \"src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal 'wss://stream.bybit.com'\"] == []", "E", "E         Left contains 3 more items, first extra item: \"src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal 'https://api.bybit.com'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal '", "E         +     \"'https://api.bybit.com'\",", "E         +     'src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal '", "E         +     \"'https://api.bytick.com'\",", "E         +     'src/trader/adapters/bybit/settings.py:N [SCOPE-URL] literal '", "E         +     \"'wss://stream.bybit.com'\",", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+RED SB-ARM-x64: pytest-B: 3 finding(s)
+exit=1

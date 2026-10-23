@@ -1,0 +1,212 @@
+{
+ "duration": {
+  "module": "src/trader_safebox/_duration.py",
+  "windows_sweep": {
+   "KILLED": 17
+  },
+  "linux_recheck_of_survivors": {},
+  "union_survivors": []
+ },
+ "memory": {
+  "module": "src/trader_safebox/vault/memory.py",
+  "windows_sweep": {
+   "KILLED": 17
+  },
+  "linux_recheck_of_survivors": {},
+  "union_survivors": []
+ },
+ "vault": {
+  "module": "src/trader_safebox/vault/vault.py",
+  "windows_sweep": {
+   "KILLED": 23,
+   "SURVIVED": 3
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "SURVIVED_ON_LINUX": 3
+  },
+  "union_survivors": [
+   "L30 regex '^[a-z0-9_]{0,41}$' drop $",
+   "L34 regex '^[a-z][a-z0-9_.-]{2,63}$' drop $",
+   "L69 return -> None"
+  ]
+ },
+ "secret_scan": {
+  "module": "src/trader_safebox/vault/secret_scan.py",
+  "windows_sweep": {
+   "SURVIVED": 2,
+   "KILLED": 21
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "KILLED_ON_LINUX": 1,
+   "SURVIVED_ON_LINUX": 1
+  },
+  "union_survivors": [
+   "L40 int 40->39"
+  ]
+ },
+ "scrub": {
+  "module": "src/trader_safebox/vault/scrub.py",
+  "windows_sweep": {
+   "KILLED": 17,
+   "SURVIVED": 6
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "SURVIVED_ON_LINUX": 5
+  },
+  "union_survivors": [
+   "L46 int 8->7",
+   "L56 int 2->3",
+   "L56 int 2->1",
+   "L63 int 1->2",
+   "L63 int 1->0"
+  ]
+ },
+ "secret": {
+  "module": "src/trader_safebox/vault/secret.py",
+  "windows_sweep": {
+   "KILLED": 32,
+   "SURVIVED": 3
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "SURVIVED_ON_LINUX": 3
+  },
+  "union_survivors": [
+   "L119 raise -> pass",
+   "L111 return -> None",
+   "L113 return -> None"
+  ]
+ },
+ "fileformat": {
+  "module": "src/trader_safebox/vault/fileformat.py",
+  "windows_sweep": {
+   "KILLED": 33
+  },
+  "linux_recheck_of_survivors": {},
+  "union_survivors": []
+ },
+ "envelope": {
+  "module": "src/trader_safebox/vault/envelope.py",
+  "windows_sweep": {
+   "KILLED": 55,
+   "SURVIVED": 4
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "SURVIVED_ON_LINUX": 4
+  },
+  "union_survivors": [
+   "L44 int 1->0",
+   "L44 int 2->3",
+   "L44 int 64->65",
+   "L122 boolop And swap"
+  ]
+ },
+ "entry_payload": {
+  "module": "src/trader_safebox/vault/entry_payload.py",
+  "windows_sweep": {
+   "KILLED": 85,
+   "SURVIVED": 2
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "SURVIVED_ON_LINUX": 2
+  },
+  "union_survivors": [
+   "L107 boolop And swap",
+   "L172 boolop And swap"
+  ]
+ },
+ "index_codec": {
+  "module": "src/trader_safebox/vault/index_codec.py",
+  "windows_sweep": {
+   "KILLED": 213,
+   "SURVIVED": 10
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "SURVIVED_ON_LINUX": 10
+  },
+  "union_survivors": [
+   "L109 return -> None",
+   "L119 return -> None",
+   "L375 boolop Or swap",
+   "L386 boolop Or swap",
+   "L92 drop call statement",
+   "L104 drop call statement",
+   "L113 return -> None",
+   "L123 return -> None",
+   "L326 compare Lt->LtE",
+   "L360 boolop And swap"
+  ]
+ },
+ "composition": {
+  "module": "src/trader_safebox/vault/composition.py",
+  "windows_sweep": {
+   "KILLED": 70,
+   "SURVIVED": 3
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "SURVIVED_ON_LINUX": 3
+  },
+  "union_survivors": [
+   "L112 boolop And swap",
+   "L175 boolop And swap",
+   "L210 drop call statement"
+  ]
+ },
+ "subkeys": {
+  "module": "src/trader_safebox/vault/subkeys.py",
+  "windows_sweep": {
+   "KILLED": 29,
+   "SURVIVED": 3
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "SURVIVED_ON_LINUX": 3
+  },
+  "union_survivors": [
+   "L61 raise -> pass",
+   "L42 boolop Or swap",
+   "L48 raise -> pass"
+  ]
+ },
+ "vaultkey": {
+  "module": "src/trader_safebox/vault/vaultkey.py",
+  "windows_sweep": {
+   "KILLED": 87,
+   "SURVIVED": 66
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "KILLED_ON_LINUX": 57,
+   "SURVIVED_ON_LINUX": 8
+  },
+  "union_survivors": [
+   "L86 return -> None",
+   "L87 boolop Or swap",
+   "L231 raise -> pass",
+   "L103 return -> None",
+   "L133 drop call statement",
+   "L151 raise -> pass",
+   "L213 return -> None",
+   "L298 drop call statement"
+  ]
+ },
+ "errors": {
+  "module": "src/trader_safebox/vault/errors.py",
+  "windows_sweep": {
+   "KILLED": 4,
+   "SURVIVED": 3
+  },
+  "linux_recheck_of_survivors": {
+   "BASELINE_GREEN": 1,
+   "KILLED_ON_LINUX": 3
+  },
+  "union_survivors": []
+ }
+}

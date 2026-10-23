@@ -4,6 +4,7 @@ no network, uid 1000, the parts' /vault-test tmpfs). A Windows survivor counts a
 the union only if it also survives here.
 Usage: python -I recheck_survivors_linux.py <module-key> <out.json>"""
 import ast
+import os
 import importlib.util
 import json
 import shutil
@@ -49,7 +50,7 @@ def main() -> int:
     rel = mw.TARGETS[key][0]
     survivors = [r["mutant"] for r in json.loads((HERE / f"mut-{key}.json").read_bytes())["mutants"]
                  if r["outcome"] == "SURVIVED"]
-    work = HERE / f"linux-recheck-{key}"
+    work = HERE / (f"linux-recheck-{key}" + ("-only" if os.environ.get("RECHECK_ONLY") else ""))
     if work.exists():
         shutil.rmtree(work)
     (work / "mutants").mkdir(parents=True)
@@ -63,8 +64,11 @@ def main() -> int:
     (work / "mutants" / "M000-BASELINE-unparsed.py").write_text(ast.unparse(tree) + "\n", encoding="utf-8")
     catalog = {"M000-BASELINE-unparsed": "baseline"}
     n = 0
+    only = os.environ.get("RECHECK_ONLY")
     for desc, idx, how in mw.sites(tree):
-        if desc in survivors and desc not in catalog.values():
+        if only and desc != only:
+            continue
+        if desc in survivors and (only or desc not in catalog.values()):
             n += 1
             name = f"M{n:03d}"
             (work / "mutants" / f"{name}.py").write_text(ast.unparse(mw.apply(tree, idx, how)) + "\n", encoding="utf-8")

@@ -1,0 +1,624 @@
+"""Goldens and named sequences of the trigger evaluator (plan 6.6 tests, task OP6 lane E).
+
+Expected decisions come from the Fraction oracle only (plan L10): ``data/goldens.json`` is its
+output (rebuilt and compared byte for byte below), and every named case here runs the oracle and
+the product on the same stream and asks both for the expected decisions. During every replay the
+host clock (``SystemClock``) raises (L10).
+
+* G-T01 on CAPTURED BTCUSDT (FX-1): PRICE_CROSS with VOLUME_RATIO fires once; the volume condition
+  flips at the 18:53 bar's close, so one plan fires before it and the other only after it.
+* G-T02..G-T08, G-T09 (a calm 20,000-event window with 50 plans gives exactly the oracle's 23
+  fires) and the FX-3 pump shapes (step, ramp, spike-and-revert cold and hot, thin book, wide
+  book, BTC shock, a step inside the warm-up).
+* T-SEQ-05 (a backward clock step after expiry), T-SEQ-06 (an unknown clock offset), T-SEQ-07
+  (invalidation beats entry on one event), T-SEQ-09 (an OFF cell, stamped), T-SEQ-11 is in
+  test_plan_vocab.py.
+* The product's fail-closed decisions where the oracle is lenient: a missing cost, a missing
+  timeframe or liquidity verdict, a stale bar series, a fact in another unit.
+G-T10 (the Phase 3 weekend.json.gz through the real Replay) needs the core's TriggerEngine wiring
+(task OP11) and is not part of lane E.
+"""
+
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import replace
+from decimal import Decimal
+from functools import cache
+from typing import Final
+
+import pytest
+
+from tests.conftest import PROJECT_ROOT
+from tests.unit.trigger.oracles import fraction_eval as oracle
+from tests.unit.trigger.support.bridge import (
+    PASSING_COST,
+    BothRuns,
+    World,
+    context_for,
+    kinds_of,
+    paired,
+    product_event,
+    product_run,
+    run_both,
+)
+from tests.unit.trigger.support.events import Stream
+from tests.unit.trigger.support.goldens import (
+    FX3_WORLD,
+    GOLDENS_PATH,
+    calm_plans,
+    calm_stream,
+    goldens_text,
+    gt01_plans,
+    gt01_stream,
+)
+from tests.unit.trigger.support.plans import SYMBOL, T0, ocross, oplan
+from tests.unit.trigger.support.streams import EPOCH, SHAPES, expand, reference_plans
+from trader_domain import clock
+from trader_domain.plan_eval import (
+    CellState,
+    CostFacts,
+    Decision,
+    DecisionKind,
+    PlanContext,
+    TriggerParams,
+    decisions_digest,
+    run_plans,
+)
+
+U: Final = T0 + 10_000
+"""The short plans' valid_until (the oracle self-test's U)."""
+GT01_CLOSE_E: Final = 1_792_090_440_124
+"""The E of the captured close of the 18:53 BTCUSDT bar."""
+
+
+@pytest.fixture(autouse=True)
+def _host_clock_raises(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    def refuse(*_args: object, **_kwargs: object) -> int:
+        raise AssertionError("a golden replay read the host clock")
+
+    for name in ("now_utc_ns", "now_utc", "monotonic_ns"):
+        monkeypatch.setattr(clock.SystemClock, name, refuse)
+    yield
+
+
+@cache
+def goldens() -> dict[str, object]:
+    loaded: dict[str, object] = json.loads(GOLDENS_PATH.read_text(encoding="utf-8"))
+    return loaded
+
+
+def stored(*path: str) -> object:
+    node: object = goldens()
+    for key in path:
+        assert isinstance(node, dict)
+        node = node[key]
+    return node
+
+
+def check(
+    plans: Sequence[oracle.Plan],
+    events: Sequence[oracle.Event],
+    expected: dict[str, list[str]],
+    world: World = World(),  # noqa: B008 - a frozen value
+) -> BothRuns:
+    """Both evaluators give the same rows, and each named plan the expected decisions."""
+    both = run_both(plans, events, world)
+    assert both.product_rows == both.oracle_rows
+    assert both.product_hash == both.oracle_hash
+    ids = {plan.plan_id: paired(plan)[0].plan_id for plan in plans}
+    for name, kinds in expected.items():
+        assert kinds_of(both.product_rows, ids[name]) == kinds, name
+    return both
+
+
+# --- the oracle's own output --------------------------------------------------------------------
+
+
+def test_the_goldens_file_is_the_oracles_output_byte_for_byte() -> None:
+    assert GOLDENS_PATH.read_text(encoding="utf-8") == goldens_text()
+
+
+# --- G-T01 on captured BTCUSDT ------------------------------------------------------------------
+
+
+def test_g_t01_price_cross_with_volume_ratio_on_captured_btc_fires_once() -> None:
+    events = gt01_stream()
+    low, high = gt01_plans()
+    decisions = product_run([low, high], events, World())
+    rows = [decision.row() for decision in decisions]
+    assert rows == stored("gt01", "decisions")
+    assert decisions_digest(decisions) == stored("gt01", "decision_hash")
+    fired = {row[1]: events[int(str(row[0])) - 1] for row in rows}
+    assert {pid: event.E - GT01_CLOSE_E for pid, event in fired.items()} == {
+        high.plan_id: -12_372,
+        low.plan_id: 1_567,
+    }
+    assert {event.p for event in fired.values()} == {"82332.10"}
+
+
+def test_g_t01_the_cross_after_the_close_does_not_fire_a_plan_twice() -> None:
+    """VR_GE fired before the close; its level is crossed again at +1567 ms: max_entries 1."""
+    events = gt01_stream()
+    _, high = gt01_plans()
+    both = check([high], events, {high.plan_id: ["FIRE"]})
+    assert len(both.product_rows) == 1
+
+
+# --- FX-3 pump shapes and G-T09 ---------------------------------------------------------------------
+
+
+def _fx3_kind(rows: list[list[object]], plan_id: str) -> tuple[str, int | None]:
+    mine = [row for row in rows if row[1] == plan_id and row[2] in {"FIRE", "SKIP"}]
+    if not mine:
+        return "NONE", None
+    row = mine[0]
+    kind = "FIRE" if row[2] == "FIRE" else f"SKIP:{row[3]}"
+    return kind, int(str(row[0]))
+
+
+@pytest.mark.parametrize("name", list(SHAPES))
+def test_fx3_pump_shapes_give_the_oracles_decisions_and_the_hand_written_class(name: str) -> None:
+    shape = SHAPES[name]
+    events = expand(shape)
+    plans = [paired(plan)[0] for plan in reference_plans()]
+    decisions = product_run(plans, events, FX3_WORLD)
+    rows = [decision.row() for decision in decisions]
+    assert rows == stored("fx3", "shapes", name, "decisions")
+    assert decisions_digest(decisions) == stored("fx3", "shapes", name, "decision_hash")
+    names = stored("fx3", "plans")
+    assert isinstance(names, dict)
+    for plan_id, plan_name in names.items():
+        want, low, high = shape.expect[plan_name]
+        got, seq = _fx3_kind(rows, plan_id)
+        if want in {"LATE", "NO_FIRE"}:
+            assert got == "NONE", (plan_name, got)
+        else:
+            assert seq is not None
+            assert low is not None
+            assert high is not None
+            assert got == want, plan_name
+            assert low <= events[seq - 1].E - EPOCH <= high
+
+
+def test_fx3_the_order_of_the_plans_given_never_changes_the_decisions() -> None:
+    events = expand(SHAPES["BTC_SHOCK"])
+    plans = [paired(plan)[0] for plan in reference_plans()]
+    forward = product_run(plans, events, FX3_WORLD)
+    backward = product_run(plans[::-1], events, FX3_WORLD)
+    assert forward == backward
+    assert len({d.seq for d in forward}) == 1
+    assert [d.plan_id for d in forward] == sorted(d.plan_id for d in forward)
+
+
+def test_g_t09_a_calm_window_of_20k_events_and_50_plans_gives_exactly_the_oracles_fires() -> None:
+    decisions = product_run(calm_plans(), calm_stream(), World())
+    assert decisions_digest(decisions) == stored("gt09", "decision_hash")
+    assert sum(1 for d in decisions if d.kind is DecisionKind.FIRE) == stored("gt09", "fires") == 23
+    assert len(decisions) == stored("gt09", "decisions")
+
+
+_DIGEST_CODE: Final = """
+from tests.unit.trigger.support.bridge import product_run, World
+from tests.unit.trigger.support.goldens import FX3_WORLD, calm_plans, calm_stream
+from tests.unit.trigger.support.bridge import paired
+from tests.unit.trigger.support.streams import SHAPES, expand, reference_plans
+from trader_domain.plan_eval import decisions_digest
+plans = [paired(p)[0] for p in reference_plans()]
+print(decisions_digest(product_run(plans, expand(SHAPES["STEP"]), FX3_WORLD)))
+print(decisions_digest(product_run(calm_plans(), calm_stream(), World())))
+"""
+
+
+@pytest.mark.parametrize("seed", ["0", "4242"])
+def test_the_pinned_digests_hold_under_other_hash_seeds(seed: str) -> None:
+    """Plan L7: the same digests in fresh interpreters with PYTHONHASHSEED 0 and 4242."""
+    env = {key: value for key, value in os.environ.items() if not key.startswith("PYTHON")}
+    env["PYTHONHASHSEED"] = seed
+    env["PYTHONPATH"] = os.pathsep.join([str(PROJECT_ROOT / "src"), str(PROJECT_ROOT)])
+    done = subprocess.run(
+        [sys.executable, "-s", "-B", "-c", _DIGEST_CODE],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=PROJECT_ROOT,
+        env=env,
+        check=True,
+        timeout=300,
+    )
+    step = stored("fx3", "shapes", "STEP", "decision_hash")
+    assert done.stdout.split() == [step, stored("gt09", "decision_hash")]
+
+
+# --- the self-test's named cases, both evaluators -----------------------------------------------------
+
+
+def _bars_then_trades(volume: str) -> Stream:
+    s = Stream().guards(e=T0 - 1)
+    for i in range(70):
+        s.bar(T0 + (i - 70) * 60_000, "1000")
+    s.bar(T0, volume)
+    for e, p in (
+        (60_500, "2005"),
+        (61_000, "2009"),
+        (62_000, "2011"),
+        (63_000, "2008"),
+        (64_000, "2012"),
+    ):
+        s.trade(T0 + e, p)
+    return s
+
+
+def test_g_t01_synthetic_volume_ratio_5_fires_once_and_2_never() -> None:
+    plan = oplan(
+        "g01",
+        (ocross("2010"), oracle.Pred("VOLUME_RATIO", "GE", "3", "RATIO", tf="1m", window_s=60)),
+        activated=T0 + 60_000,
+    )
+    both = check([plan], _bars_then_trades("5000").events, {"g01": ["FIRE"]})
+    assert both.product_rows[0][0] == 75 + 8 - 2
+    check([plan], _bars_then_trades("2000").events, {"g01": []})
+
+
+def test_a_plan_activated_while_true_waits_for_false_first() -> None:
+    level = oracle.Pred("PRICE_LEVEL", "GE", "2010", "PRICE", source="LAST")
+    ret = oracle.Pred("RETURN", "GE", "0", "BPS", source="LAST", window_s=1)
+    plan = oplan("lvl", (level, ret), activated=T0 + 60_000)
+    s = Stream().guards()
+    for e, p in ((60_000, "2011"), (61_000, "2012"), (62_000, "2009"), (63_000, "2013")):
+        s.trade(T0 + e, p)
+    both = check([plan], s.events, {"lvl": ["FIRE"]})
+    assert both.product_rows[0][0] == s.seq
+
+
+def test_g_t02_a_btc_shock_skips_an_alt_entry_while_a_reduce_passes() -> None:
+    entry = oplan("g02e", (ocross("2010"),), activated=T0 + 1)
+    reduce_ = oplan("g02r", (ocross("2010"),), activated=T0 + 1, action="REDUCE")
+    s = Stream().guards(btc="SHOCK_DOWN").trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    check([entry, reduce_], s.events, {"g02e": ["SKIP:G6_BTC_SHOCK"], "g02r": ["FIRE"]})
+
+
+def test_g6_shock_up_vetoes_a_short_and_an_unknown_btc_state_skips() -> None:
+    short = oplan("short", (ocross("2010", "CROSS_DOWN"),), side="SHORT", activated=T0 + 1)
+    s = Stream().guards(btc="SHOCK_UP").trade(T0 + 1_000, "2020").trade(T0 + 2_000, "2005")
+    check([short], s.events, {"short": ["SKIP:G6_BTC_SHOCK"]})
+    s = Stream().guards(btc="SHOCK_UP").trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    check([oplan("long", (ocross("2010"),), activated=T0 + 1)], s.events, {"long": ["FIRE"]})
+    s = Stream().guards().state(T0, "BTC_STATE", "NORMAL")
+    s.events = [e for e in s.events if e.name != "BTC_STATE"]
+    s.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    check(
+        [oplan("blind", (ocross("2010"),), activated=T0 + 1)],
+        s.events,
+        {"blind": ["SKIP:G6_BTC_UNKNOWN"]},
+    )
+    s = Stream().guards(("BTCUSDT",), btc="SHOCK_DOWN")
+    s.trade(T0 + 1_000, "90000", symbol="BTCUSDT").trade(T0 + 2_000, "90100", symbol="BTCUSDT")
+    btc = oplan("btc", (ocross("90050"),), symbol="BTCUSDT", activated=T0 + 1)
+    check([btc], s.events, {"btc": ["FIRE"]})
+
+
+def _short_plan(name: str, **fields: object) -> oracle.Plan:
+    return oplan(name, (ocross("2010"),), activated=T0 + 1, until=U, **fields)
+
+
+def test_g_t03_a_late_arrival_expires_the_plan_and_never_fires() -> None:
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(U - 1, "2011", rx=U + 200)
+    check([_short_plan("g03")], s.events, {"g03": ["EXPIRE"]})
+
+
+def test_g_t04_clock_skew_with_e_exactly_at_valid_until_expires() -> None:
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(U, "2011", rx=U - 50)
+    check([_short_plan("g04")], s.events, {"g04": ["EXPIRE"]})
+
+
+def test_valid_until_is_exclusive_and_the_fire_margin_turns_the_edge_into_a_skip() -> None:
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(U - 1, "2011", rx=U - 1)
+    check([_short_plan("g04b")], s.events, {"g04b": ["FIRE"]})
+    check([_short_plan("g04m", fire_margin_ms=5)], s.events, {"g04m": ["SKIP:G4_MARGIN"]})
+
+
+def test_t_seq_05_a_backward_clock_step_after_expiry_keeps_the_plan_expired() -> None:
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(U + 1, "2000")
+    s.trade(U - 500, "2000", rx=U - 400).trade(U - 300, "2011", rx=U - 200)
+    check([_short_plan("s05")], s.events, {"s05": ["EXPIRE"]})
+
+
+def test_t_seq_06_an_unknown_clock_offset_gives_skip() -> None:
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011", rx=None)
+    check([_short_plan("s06")], s.events, {"s06": ["SKIP:CLOCK_UNKNOWN"]})
+
+
+def test_t_seq_07_invalidation_beats_entry_on_the_same_event_and_unknown_suspends() -> None:
+    inv = (oracle.Pred("PRICE_LEVEL", "GE", "2011", "PRICE", source="LAST"),)
+    plan = oplan("s07", (ocross("2010"),), inv=inv, activated=T0 + 1)
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2012")
+    check([plan], s.events, {"s07": ["INVALIDATE"]})
+    unknown = replace(plan, plan_id="s07u", inv=(oracle.Pred("FUNDING", "GE", "10", "BPS"),))
+    both = check([unknown], s.events, {"s07u": ["SUSPEND", "SUSPEND"]})
+    assert "FIRE" not in kinds_of(both.product_rows)
+
+
+def test_t_seq_09_an_off_cell_gives_no_intent_stamped_with_rv_and_adapt_set() -> None:
+    s = Stream().guards().guard(T0, "CELL", "OFF", symbol="lin_test")
+    s.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    plan = oplan("s09", (ocross("2010"),), activated=T0 + 1, rv="rv_X1", adapt_set_id="as_Y2")
+    both = check([plan], s.events, {"s09": ["SKIP:G5_CELL_OFF"]})
+    assert both.product_rows[0][4:] == ["rv_X1", "as_Y2"]
+
+
+@pytest.mark.parametrize(
+    ("at", "next_funding", "fires"),
+    [
+        (T0 + 1_200_000 - 300_000, T0 + 1_200_000, True),
+        (T0 + 1_200_000 - 301_000, T0 + 1_200_000, False),
+        (T0 + 1_201_000, T0 + 1_200_000 + 28_800_000, False),
+    ],
+    ids=["at T-300 s inclusive", "at T-301 s", "after the funding time"],
+)
+def test_g_t05_funding_and_time_to_funding_across_a_funding_time(
+    at: int, next_funding: int, fires: bool
+) -> None:
+    trig = (
+        ocross("2000", "CROSS_DOWN", "MARK"),
+        oracle.Pred("FUNDING", "GE", "1", "BPS"),
+        oracle.Pred("TIME_TO_FUNDING", "LE", "300", "SECONDS"),
+    )
+    plan = oplan("g05", trig, side="SHORT", until=T0 + 3_600_000)
+    s = Stream().guards().mark(at - 2_000, "2001", r="0.00012", t=next_funding)
+    s.mark(at, "1999", r="0.00012", t=next_funding)
+    check([plan], s.events, {"g05": ["FIRE"] if fires else []})
+
+
+HOUR: Final = T0 - T0 % 3_600_000 + 3_600_000
+
+
+@pytest.mark.parametrize(
+    ("offset", "fires"),
+    [(50 * 60_000, True), (58 * 60_000 + 59_999, True), (59 * 60_000, False)],
+    ids=["start inclusive", "inside", "end exclusive"],
+)
+def test_g_t06_a_time_window_with_start_inclusive_and_end_exclusive(
+    offset: int, fires: bool
+) -> None:
+    trig = (
+        oracle.Pred("RETURN", "GE", "0", "BPS", source="LAST", window_s=1),
+        oracle.Pred("MINUTE_OF_HOUR", "GE", "50", "RATIO"),
+        oracle.Pred("MINUTE_OF_HOUR", "LE", "58", "RATIO"),
+    )
+    plan = oplan("g06", trig, activated=HOUR, until=HOUR + 3_600_000)
+    s = Stream().guards(e=HOUR)
+    for delta, p in ((-2_000, "2000"), (-1_500, "1999"), (-1_000, "1999"), (0, "2001")):
+        s.trade(HOUR + offset + delta, p)
+    check([plan], s.events, {"g06": ["FIRE"] if fires else []})
+
+
+@pytest.mark.parametrize(("end", "fires"), [(T0 + 5_000, True), (T0 + 5_001, False)])
+def test_c5_event_window_end_is_exclusive(end: int, fires: bool) -> None:
+    plan = oplan("g06e", (ocross("2010"), oracle.Pred("EVENT_WINDOW", "IS", "0", "STATE")))
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(T0 + 5_000, "2011")
+    world = World(event_windows=((T0, end),))
+    check([plan], s.events, {"g06e": ["FIRE"] if fires else []}, world)
+
+
+@pytest.mark.parametrize(
+    ("bid", "strict", "fires"),
+    [("2009", False, False), ("2009", True, True), ("2008", True, False)],
+    ids=["not strict", "strict 4.98 bps", "strict 9.96 bps"],
+)
+def test_g_t07_spread_on_a_thin_pair_needs_the_strict_top(
+    bid: str, strict: bool, fires: bool
+) -> None:
+    plan = oplan("g07", (ocross("2010"), oracle.Pred("SPREAD", "LE", "5", "BPS")))
+    s = Stream().guards().book(T0 + 900, bid, "2010", strict=strict)
+    s.trade(T0 + 1_000, "2000").trade(T0 + 1_200, "2011")
+    check([plan], s.events, {"g07": ["FIRE"] if fires else []})
+
+
+def test_g_t08_a_gap_then_reconnect_gives_missed_gap_and_a_later_real_cross_fires() -> None:
+    plan = oplan("g08", (ocross("2010"),), activated=T0 + 1)
+    s = Stream().guards().trade(T0 + 1_000, "2000").gap(T0 + 1_500, "LAST")
+    s.trade(T0 + 5_000, "2015").trade(T0 + 6_000, "2016")
+    check([plan], s.events, {"g08": ["MISSED_GAP:PRICE_CROSS#a0"]})
+    s.trade(T0 + 7_000, "2005").trade(T0 + 8_000, "2012")
+    check([plan], s.events, {"g08": ["MISSED_GAP:PRICE_CROSS#a0", "FIRE"]})
+    same_side = Stream().guards().trade(T0 + 1_000, "2000").gap(T0 + 1_500, "LAST")
+    same_side.trade(T0 + 5_000, "2005").trade(T0 + 6_000, "2012")
+    check([plan], same_side.events, {"g08": ["FIRE"]})
+
+
+def test_p3_return_in_sigma_units() -> None:
+    """z = ln(P/P_ref) / (0.001 x sqrt(5/60)): 2001.7/2000 is z 2.94, 2001.8/2000 is z 3.11."""
+    plan = oplan("z1", (oracle.Pred("RETURN", "GE", "3", "SIGMA", source="LAST", window_s=5),))
+    s = Stream().guards().fact(T0, "SIGMA_60", "0.001")
+    for e, p in ((1_000, "2000"), (2_000, "2000"), (7_000, "2001.7"), (7_500, "2001.8")):
+        s.trade(T0 + e, p)
+    both = check([plan], s.events, {"z1": ["FIRE"]})
+    assert both.product_rows[0][0] == s.seq
+
+
+ARM_ID: Final = "arm_" + "7" * 26
+
+
+def _armed_plan(name: str = "tp7") -> oracle.Plan:
+    return oplan(
+        name,
+        (ocross("2010"),),
+        activated=T0 + 1,
+        origin="RULE",
+        authority="ARMING",
+        lineage="lin_pump",
+    )
+
+
+def test_no_arming_gives_skip_and_a_covering_arming_gives_fire() -> None:
+    s = Stream().guards(lineage="lin_pump").trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    catalogue = frozenset({"lin_pump"})
+    check([_armed_plan()], s.events, {"tp7": ["SKIP:G9_NOT_ARMED"]}, World(catalogue=catalogue))
+    sheet = oracle.Sheet(
+        ARM_ID, T0, (oracle.Entry("lin_pump", "GLOBAL", "ALL", size_factor="0.5"),)
+    )
+    both = check([_armed_plan()], s.events, {"tp7": ["FIRE"]}, World((sheet,), catalogue))
+    authority = both.product[0].authority
+    assert authority is not None
+    assert (authority.arm_id, authority.size_factor) == (ARM_ID, Decimal("0.5"))
+    assert authority.valid_until_ms == T0 + 3_600_000
+
+
+def test_an_arming_that_lapses_before_the_receipt_gives_skip() -> None:
+    sheet = oracle.Sheet(ARM_ID, T0, (oracle.Entry("lin_pump", "GLOBAL", "ALL", valid_minutes=5),))
+    lapse = T0 + 5 * 60_000
+    s = Stream().guards(lineage="lin_pump").trade(T0 + 1_000, "2000")
+    s.trade(lapse - 10, "2011", rx=lapse + 5)
+    world = World((sheet,), frozenset({"lin_pump"}))
+    check([_armed_plan()], s.events, {"tp7": ["SKIP:G9_ARMING_EXPIRED"]}, world)
+
+
+def test_an_unknown_lineage_or_an_exclusion_skips_with_its_reason() -> None:
+    s = Stream().guards(lineage="lin_pump").trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    excluded = oracle.Sheet(ARM_ID, T0, excluded=((SYMBOL, "NEWS"),))
+    check([_armed_plan()], s.events, {"tp7": ["SKIP:G9_UNKNOWN_LINEAGE"]}, World((excluded,)))
+    world = World((excluded,), frozenset({"lin_pump"}))
+    check([_armed_plan()], s.events, {"tp7": ["SKIP:G9_EXCLUDED"]}, world)
+
+
+def test_the_arm_window_opens_the_trigger_and_closes_it_again() -> None:
+    arm = (oracle.Pred("SURGE_ALARM", "IS", "1", "STATE"),)
+    plan = oplan("arm", (ocross("2010"),), arm=arm, arm_window_s=5, activated=T0 + 1)
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(T0 + 1_500, "2011")
+    s.state(T0 + 2_000, "SURGE_ALARM", "TRUE", symbol=SYMBOL).trade(T0 + 2_500, "2000")
+    s.state(T0 + 2_600, "SURGE_ALARM", "FALSE", symbol=SYMBOL)
+    s.trade(T0 + 8_000, "2011").trade(T0 + 9_000, "2000")
+    s.state(T0 + 9_500, "SURGE_ALARM", "TRUE", symbol=SYMBOL).trade(T0 + 10_000, "2012")
+    check([plan], s.events, {"arm": ["FIRE"]})
+    fired = run_both([plan], s.events).product
+    assert fired[0].seq == s.seq
+
+
+def test_after_a_fire_nothing_more_happens_to_the_plan() -> None:
+    """M10-09 and M10-13: max_entries 1, and an invalidation after entry is not this plan's."""
+    inv = (oracle.Pred("PRICE_LEVEL", "LE", "1990", "PRICE", source="LAST"),)
+    plan = oplan("once", (ocross("2010"),), inv=inv, activated=T0 + 1)
+    s = Stream().guards().trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    s.trade(T0 + 3_000, "2000").trade(T0 + 4_000, "2012").trade(T0 + 5_000, "1980")
+    check([plan], s.events, {"once": ["FIRE"]})
+
+
+# --- the product's fail-closed decisions ------------------------------------------------------------
+
+
+def _product_only(
+    plan: oracle.Plan,
+    events: list[oracle.Event],
+    change: Callable[[PlanContext], PlanContext] = lambda context: context,
+) -> list[str]:
+    renamed, admitted = paired(plan)
+    context = change(context_for(renamed, events, World()))
+    decisions: tuple[Decision, ...] = run_plans(
+        [admitted], [product_event(e) for e in events], {admitted.plan_id: context}
+    )
+    return kinds_of([d.row() for d in decisions])
+
+
+def _edge(
+    *, guards: dict[str, str] | None = None, drop: tuple[str, ...] = ()
+) -> list[oracle.Event]:
+    s = Stream().guards()
+    s.events = [e for e in s.events if e.name not in drop]
+    for name, value in (guards or {}).items():
+        s.guard(T0, name, value)
+    s.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+    return s.events
+
+
+ENTRY: Final = oplan("entry", (ocross("2010"),), activated=T0 + 1)
+
+
+@pytest.mark.parametrize(
+    ("cost", "kappa", "expected"),
+    [
+        (None, "3", ["SKIP:G8_COST"]),
+        (CostFacts(Decimal("0.009"), Decimal("0.003"), Decimal("0.012")), "3", ["FIRE"]),
+        (CostFacts(Decimal("0.0089"), Decimal("0.003"), Decimal("0.012")), "3", ["SKIP:G8_COST"]),
+        (CostFacts(Decimal("0.009"), Decimal("0.003"), Decimal("0.0119")), "3", ["SKIP:G8_COST"]),
+        (CostFacts(Decimal("0.009"), Decimal("0.003"), Decimal("0.012")), "4", ["SKIP:G8_COST"]),
+    ],
+    ids=["no cost", "on both bounds", "tp1 below kappa x C_rt", "C_rt above d_stop / 4", "kappa 4"],
+)
+def test_g8_the_cost_gate_fails_closed(
+    cost: CostFacts | None, kappa: str, expected: list[str]
+) -> None:
+    def change(context: PlanContext) -> PlanContext:
+        return replace(context, cost=cost, params=TriggerParams(kappa=Decimal(kappa)))
+
+    assert _product_only(ENTRY, _edge(), change) == expected
+
+
+def test_g10_and_g7_fail_closed_on_a_missing_or_false_verdict() -> None:
+    assert _product_only(ENTRY, _edge(drop=("TF_OK",))) == ["SKIP:G10_TIMEFRAME"]
+    assert _product_only(ENTRY, _edge(guards={"TF_OK": "FALSE"})) == ["SKIP:G10_TIMEFRAME"]
+    assert _product_only(ENTRY, _edge(drop=("LIQ_OK",))) == ["SKIP:G7_LIQUIDITY"]
+    assert _product_only(ENTRY, _edge(drop=("FLAT",))) == ["SKIP:G3_NOT_FLAT"]
+    assert _product_only(ENTRY, _edge(drop=("EXEC_OK",))) == ["SKIP:G2_EXEC"]
+    assert _product_only(ENTRY, _edge(guards={"DATA_OK": "FALSE"})) == ["SKIP:G1_DATA"]
+
+
+def test_a_reduce_never_waits_for_flat_btc_liquidity_cost_authority_or_timeframe() -> None:
+    reduce_ = replace(ENTRY, plan_id="reduce", action="REDUCE")
+    s = Stream().guards(btc="SHOCK_DOWN")
+    s.events = [e for e in s.events if e.name not in {"FLAT", "LIQ_OK", "TF_OK"}]
+    s.trade(T0 + 1_000, "2000").trade(T0 + 2_000, "2011")
+
+    def no_cost(context: PlanContext) -> PlanContext:
+        return replace(context, cost=None)
+
+    assert _product_only(reduce_, s.events, no_cost) == ["FIRE"]
+    off = replace(reduce_, plan_id="reduce_off")
+
+    def cell_off(context: PlanContext) -> PlanContext:
+        return replace(context, cell=replace(context.cell, state=CellState.OFF))
+
+    assert _product_only(off, s.events, cell_off) == ["SKIP:G5_CELL_OFF"]
+
+
+def _volume_plan() -> oracle.Plan:
+    vr = oracle.Pred("VOLUME_RATIO", "GE", "3", "RATIO", tf="1m", window_s=60)
+    return oplan("vr", (ocross("2010"), vr), activated=T0 + 60_000)
+
+
+def test_a_forming_bar_is_never_read() -> None:
+    s = Stream().guards(e=T0 - 1)
+    for i in range(70):
+        s.bar(T0 + (i - 70) * 60_000, "1000")
+    s.bar(T0, "1000")
+    s.bar(T0 + 60_000, "9000", closed=False)
+    s.trade(T0 + 60_500, "2005").trade(T0 + 62_000, "2011")
+    check([_volume_plan()], s.events, {"vr": []})
+
+
+def test_a_stale_bar_series_is_unknown() -> None:
+    """The oracle reads any old bar; the product wants the newest within a bar plus 10 s."""
+    events = _bars_then_trades("5000").events
+    late = [replace(e, E=e.E + 70_000, rx=e.E + 70_100) if e.type == "trade" else e for e in events]
+    plan = _volume_plan()
+    assert _product_only(plan, events) == ["FIRE"]
+    assert _product_only(plan, late) == []
+
+
+def test_a_fact_in_another_unit_is_unknown() -> None:
+    hourly = oracle.Pred("HOUR_TO_DATE", "GE", "40", "BPS")
+    plan = oplan("h2d", (ocross("2010"), hourly))
+    s = (
+        Stream()
+        .guards()
+        .fact(T0, "HOUR_TO_DATE", "50")
+        .trade(T0 + 1_000, "2000")
+        .trade(T0 + 2_000, "2011")
+    )
+    assert _product_only(plan, s.events) == ["FIRE"]
+    in_fraction = replace(
+        plan, plan_id="h2d_fraction", trig_all=(ocross("2010"), replace(hourly, unit="RATIO"))
+    )
+    assert _product_only(in_fraction, s.events) == []

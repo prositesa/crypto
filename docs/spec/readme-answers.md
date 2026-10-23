@@ -615,3 +615,33 @@ working memory: Codex's own memory DB is empty, so its context is its session tr
 reading rule (last messages only, nothing copied into tracked files, no credential files) is in
 AGENTS.md "Shared memory" and the memory note reference_codex-claude-cross-memory.md. No new
 memory store, checkout or task lane.
+
+
+## 2026-10-23 — Every product on Binance, Bybit, OKX and Kraken
+
+المستخدم: «نعدل الخطة رسميًا ونضيف مراحل/مهام خاصة بـ OKX وكراكن وBybit وبايننس، كامل الخيارات فيهم،
+ضيفهم كل هالاربع منصات تكون مضافه بشكل كامل بكل الخيارات مو بس فيوتشر كل شي، لان البوت يمكن يقرر يلعب اوبشن وكذا».
+Decision: the plan is formally amended. All four exchanges are added COMPLETELY, with every trading
+product each offers (spot, margin, perpetual and dated futures, linear and inverse, options and
+any other trading product), not only futures, because the bot may choose options and others.
+This supersedes "no spot trading and no margin trading" (row "Scope"), "Still out of scope: SPOT
+trading" (RULES-PRECEDENCE, exchange-scope amendment) and the multi-venue law "no spot orders,
+ever". Unchanged: one Risk Engine and his SAFE BOX ceilings over everything, nothing trades without
+the brains, every phase gate, withdrawals stay HUMAN, no DeFi/MEV. The phases, tasks, order and
+safety defaults (for example how short options and margin borrowing are bounded) are written in
+.cache/fv-design/PLAN.md and listed here when it is accepted; he may change any default.
+
+Clarification the same day (user): «احنا نبيه بالفيوتشر يلعب بس لكن ضيف كل المنصات بس برضو ضيف كل الخيارات،
+لكن انا اللي احدد من البوابه وش يلعب فيه يعني اطفي كذا واشغل كذا ... الفكره ضيف كل المنصات الاربع بشكل كامل».
+So: all four exchanges are BUILT completely with every product, but the bot TRADES FUTURES ONLY by
+default. Every other product (spot, margin, options, ...) is built and stays OFF; only the user
+turns a product on or off per exchange in the portal (a HUMAN switch the AI can never change). The
+bot trades only what he has switched on, and only after that product's own checks pass.
+
+Clarification the same day (user): «احنا نبيه بالفيوتشر يلعب بس لكن ضيف كل المنصات بس برضو ضيف كل الخيارات،
+لكن انا اللي احدد من البوابه وش يلعب فيه يعني اطفي كذا واشغل كذا ... الفكره ضيف كل المنصات الاربع بشكل كامل».
+So: all four exchanges are BUILT completely with every product, but the bot TRADES FUTURES ONLY by
+default. Every other product (spot, margin, options, ...) is built and stays OFF; only the user
+turns a product on or off per exchange in the portal (a HUMAN switch the AI can never change). The
+bot trades only what he has switched on, and only after that product's own checks pass.
+The user also states (same day) that all four exchanges are allowed for him in Saudi Arabia, so no availability research is needed («مسموح بالسعوديه»).

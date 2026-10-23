@@ -35,6 +35,7 @@ from trader_domain.market_models import StreamHost, StreamKind
 from trader_domain.stream_seam import (
     MAX_PARAM_CHARS,
     MAX_PARAMS_PER_FRAME,
+    ControlDialect,
     ControlMethod,
     StreamControl,
     StreamRoute,
@@ -45,6 +46,8 @@ if TYPE_CHECKING:
     from trader_domain.market_ports import StreamCatalog
 
 MODULE = Path(stream_names_module.__file__ or "")
+BINANCE_ROUTES = tuple(route for route in StreamRoute if route.dialect is ControlDialect.BINANCE)
+"""The routes of the Binance hosts (multi-venue plan MV5 appended the Bybit and OKX routes)."""
 CATALOG = BinanceStreamCatalog()
 FIVE_CHINESE_SYMBOLS = ("币安人生USDT", "我踏马来了USDT", "龙虾USDT", "牛来USDT", "哈基米USDT")
 """The five Chinese-named TRADING symbols of 2026-10-10 (they appear in the captured arrays)."""
@@ -490,7 +493,7 @@ def test_the_canary_of_each_connection_is_the_stream_that_flows_at_least_once_a_
 
 
 def test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one() -> None:
-    for route in StreamRoute:
+    for route in BINANCE_ROUTES:
         bare = CATALOG.canary_for(
             StreamHost.FSTREAM, route, None, depth_speed_ms=100, mark_speed_s=1
         )
@@ -501,7 +504,7 @@ def test_the_fstream_canaries_need_no_reference_symbol_and_ignore_one() -> None:
 
 
 def test_the_dstream_canaries_need_a_reference_symbol() -> None:
-    for route in StreamRoute:
+    for route in BINANCE_ROUTES:
         with pytest.raises(ValueError, match="reference symbol"):
             CATALOG.canary_for(StreamHost.DSTREAM, route, None, depth_speed_ms=100, mark_speed_s=1)
 
@@ -545,7 +548,8 @@ def test_the_canary_must_be_given_a_host_and_a_route_not_texts() -> None:
 
 
 def test_there_is_a_canary_for_each_of_the_four_connections_and_it_is_on_its_own_route() -> None:
-    assert set(CANARIES) == {(host, route) for host in StreamHost for route in StreamRoute}
+    assert BINANCE_ROUTES == (StreamRoute.PUBLIC, StreamRoute.MARKET)
+    assert set(CANARIES) == {(host, route) for host in StreamHost for route in BINANCE_ROUTES}
     for (host, route), rule in CANARIES.items():
         assert STREAM_ROUTES[host][rule.kind] is route, (host, route)
         assert rule.evidence

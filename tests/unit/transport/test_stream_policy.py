@@ -38,6 +38,7 @@ from trader_domain.stream_seam import (
     CONTROL_FRAMES_PER_SECOND,
     REFUSED_ORIGIN,
     REFUSED_SESSION_CEILING,
+    ControlDialect,
     ControlMethod,
     StreamControl,
     StreamFaultClass,
@@ -45,6 +46,7 @@ from trader_domain.stream_seam import (
     StreamRefusedError,
     StreamRoute,
     StreamTarget,
+    encode_control,
 )
 
 FSTREAM = "wss://fstream.binance.com"
@@ -200,7 +202,12 @@ def target(origin: str = FSTREAM, route: StreamRoute = StreamRoute.PUBLIC) -> St
     return StreamTarget(origin, route)
 
 
-@pytest.mark.parametrize("route", list(StreamRoute))
+# The two routes of the Binance hosts. MV5 appended the Bybit and OKX routes; which origin may use
+# which route is task MV12's binding, so this test does not pin a Binance origin on them.
+BINANCE_ROUTES = (StreamRoute.PUBLIC, StreamRoute.MARKET)
+
+
+@pytest.mark.parametrize("route", BINANCE_ROUTES)
 def test_a_listed_origin_is_allowed_on_both_routes(route: StreamRoute) -> None:
     allowed = target(FSTREAM, route)
     checked = check_target(allowed, settings(FSTREAM))
@@ -314,6 +321,28 @@ def test_a_stream_control_passes_and_anything_else_is_refused() -> None:
         assert caught.value.rule == REFUSED_CONTROL_TYPE
 
 
+DIALECT_CONTROLS = [
+    StreamControl(ControlMethod.SUBSCRIBE, ("btcusdt@bookTicker",), 1),
+    StreamControl(ControlMethod.SUBSCRIBE, ("tickers.BTCUSDT",), 2, ControlDialect.BYBIT),
+    StreamControl(ControlMethod.PING, (), 3, ControlDialect.BYBIT),
+    StreamControl(ControlMethod.SUBSCRIBE, ("tickers:BTC-USDT-SWAP",), 4, ControlDialect.OKX),
+    StreamControl(ControlMethod.PING, (), 5, ControlDialect.OKX),
+]
+
+
+@pytest.mark.parametrize(
+    "control", DIALECT_CONTROLS, ids=lambda c: f"{c.dialect.value}-{c.method.value}"
+)
+def test_the_rebuilt_control_keeps_its_dialect(control: StreamControl) -> None:
+    """Review of MV5: the rebuilt control lost its dialect, so the WebSocket session sent a Bybit
+    or OKX SUBSCRIBE in the Binance shape and refused their PING."""
+    checked = require_control(control)
+    assert checked == control
+    assert checked is not control
+    assert checked.dialect is control.dialect
+    assert encode_control(checked) == encode_control(control)
+
+
 class ForgedTarget(StreamTarget):
     """A subclass that answers ``url`` with a private path: the review of 2026-10-10 saw the
     loopback server receive ``/private/ws?listenKey=abc`` through exactly this."""
@@ -358,8 +387,21 @@ def test_a_subclass_of_stream_control_is_refused() -> None:
         ("request_id", 0),
         ("request_id", True),
         ("method", "SUBSCRIBE"),  # the text, not the enum member
+        ("dialect", "OKX"),  # the text, not the enum member
+        ("dialect", ControlDialect.OKX),  # a Binance name is not an OKX channel argument
     ],
-    ids=["51 names", "no names", "quote", "space", "list", "id 0", "id bool", "method text"],
+    ids=[
+        "51 names",
+        "no names",
+        "quote",
+        "space",
+        "list",
+        "id 0",
+        "id bool",
+        "method text",
+        "dialect text",
+        "binance name as okx",
+    ],
 )
 def test_a_control_forged_around_its_constructor_is_refused_with_the_value_rule(
     field: str, value: object

@@ -23,6 +23,9 @@ Binance exercise 0.015 % (cap 10 % of option value) and OKX exercise min(0.02 %,
 - URL: https://www.kraken.com/pro/options
   - Quote: "Taker fees apply at settlement and are capped at 12.5% of the option's mark price."
   - Source date / kind: official product page; accessed 2026-10-23
+- URL: https://www.kraken.com/pro/options
+  - Quote: "Taker fees are charged at settlement, not at trade entry."
+  - Source date / kind: official product page, FAQ 'How are fees calculated?' (read by the review); accessed 2026-10-23
 - URL: https://api.bybit.com/v5/market/instruments-info?category=option&baseCoin=BTC
   - Quote: "deliveryFeeRate "0.00015" (BTC, 764 rows); SOL and XAUT "0.0002""
   - Source date / kind: LIVE keyless read 2026-10-23; accessed 2026-10-23
@@ -35,3 +38,9 @@ The 0.0003 default under-reserves Kraken option settlement.
 
 - Corrected fact: Kraken options: the settlement fee is the derivatives taker rate (0.0005 at Tier 1) x notional, with no cap applied until U-FV-23a is settled; Binance 0.00015 and OKX 0.0002 are VERIFIED and below 0.0003.
 - Task text that must change: 7.5(l) settle_fee_reserve text (903: 'others UNVERIFIED, reserve 0.0003' -> Binance 0.00015, OKX 0.0002 (none for daily), Kraken 0.0005 uncapped), FV10 kernel constants and FV16 (Kraken option fee model).
+
+## Review note (2026-10-23)
+
+- Verdict CONTRADICTED confirmed (Binance 0.015 %, OKX Min(0.02 %, ...) and none for daily options, Kraken taker at settlement on notional; Bybit LIVE deliveryFeeRate 0.00015 BTC/ETH and 0.0002 SOL/XAUT, all USDT-settled). No change.
+- Note for FV16: Kraken charges its option taker fee at settlement and not at entry, so a per-leg fee_open for Kraken over-counts. That is conservative; it stays unless the owner wants it exact.
+- Pre-review copy: pre-review/X-OPT-SETTLEFEE.md.

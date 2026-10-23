@@ -2418,3 +2418,63 @@ Plan effects of VERIFIED facts (no line is wrong, but a task should use the sett
 - U-FV-30: the H-FV2 dstream check can close (dstream keeps /ws and /stream; re-read at build).
 - U-FV-01b, U-FV-11: Binance option fee cap (10 % of option value) and Bybit deliveryFeeRate values are settled for 7.4 and 7.5(l).
 Still open (verdict STILL UNVERIFIED or NOT WEB-VERIFIABLE): each keeps its conservative branch and its settling step in section 16.
+
+### VERIFICATION 2026-10-23 (lane D) — review corrections
+
+An independent review re-checked the lane-D section above. Each review finding was checked again on 2026-10-23 against
+official sources and keyless LIVE reads. The lines above, including the lane-D header and table, are not rewritten; this
+subsection corrects them. Corrected totals: CONTRADICTED 5, NOT WEB-VERIFIABLE 9, STILL UNVERIFIED 11, VERIFIED 27 (52 facts;
+X-BY-USDCPERP is VERIFIED as documented only). All six findings are REAL; none is rejected.
+
+REAL corrections:
+- Evidence location (lane-D header above): the evidence lives in the original checkout,
+  C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/fv/ (INDEX.md, the 52 fact files, backup/PLAN.md = this plan before the
+  lane-D append, backup-r2/PLAN.md = this plan before this subsection, pre-review/ = the fact files before these corrections),
+  mirrored by sync in sync-state cache/verify-20261023/fv/. That path replaces
+  '.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/' in the lane-D header (a generated worktree;
+  its copy holds only the pre-review state). The 54 copied files matched the worktree originals by sha256, and the sync-state
+  blobs match them.
+- U-FV-11 (lines 814, 2232; the U-FV-11 row of the lane-D table; the 'U-FV-01b, U-FV-11' line under 'Plan effects of
+  VERIFIED facts'): corrected verdict STILL UNVERIFIED (was VERIFIED). Official sources conflict:
+  https://www.bybit.com/en/help-center/article/FAQ-USDT-Perpetual-and-Expiry-Contracts (updated 2026-09-10): "Expiry
+  Contracts are subject to a 0.05% settlement fee when positions are automatically settled by the system on the settlement
+  date."; https://www.bybit.com/en/help-center/article/Futures-Contracts-Fees-Explained (updated 2026-08-05): "For USDT
+  Expiry Contracts, no settlement fee will be charged."; LIVE https://api.bybit.com/v5/market/instruments-info: deliveryFeeRate
+  "0" on all 40 USDT LinearFutures, "0.0005" on the 4 InverseFutures. Plan text changed: 814 'Bybit deliveryFeeRate from
+  instruments-info (...), else 0.0005' -> 'Bybit dated futures: reserve max(deliveryFeeRate, 0.0005) until the D-FUT delivery
+  record shows the fee actually charged' (a LIVE "0" is not trusted while the newer FAQ says 0.05 %). The lane-D statement
+  that Bybit deliveryFeeRate values are settled for 7.4 is withdrawn (U-FV-01b alone stays settled). 2232 (U-FV-11) stays
+  open; the D-FUT delivery record settles it.
+- X-OK-TOKSTK (line 440): verdict CONTRADICTED stands; the corrected fact is reworded. LIVE 2026-10-23
+  (https://www.okx.com/api/v5/public/instruments?instType=SPOT, https://www.okx.com/api/v5/public/delta-hedge-currencies):
+  the delta-hedge list (95 tokens, 124 pairs) is NOT a subset of the stock tokens. It is neither complete (57 of the 149
+  instCategory-3 bases are missing) nor pure (ETH->BETH and SOL->OKSOL are crypto, XAU->XAUT is gold). The 17
+  blank-category X* pairs (XWMT-USDT, XPYPL-USDT, ...) are in state 'preopen' with listTime 2026-10-26/27: not yet live, and
+  the category may be filled at listing. https://www.okx.com/docs-v5/en/ defines instCategory "1 : Crypto 3 : Stocks 4 :
+  Commodities 5 : Forex 6 : Bonds "" : Not available". Plan change kept for 440: SPOT_TOKENIZED = instCategory 3, and 4 for
+  commodity tokens; a blank instCategory (like any value other than 1, 3 or 4) fails closed to UNKNOWN, never crypto SPOT.
+  Added for FV6/FV7: a mutation where a delta-hedge crypto token such as BETH must stay crypto SPOT (besides the
+  blank-category X* mutation).
+- X-BY-USDCPERP (lines 408, 2198; the X-BY-USDCPERP row and line under 'Plan effects of VERIFIED facts'): corrected verdict
+  'VERIFIED as documented (the group covers USDC perps); whether it is required is settled by the FV14 signed read (10005)'
+  (was VERIFIED, 'USDC perps need OptionsTrade'). https://bybit-exchange.github.io/docs/v5/user/apikey-info: "Permission of
+  USDC Contract. It supports trade option and USDC perpetual." It does not say the group is required under UTA, where USDC
+  perps are category=linear and ContractTrade may cover them. Plan text: the 'needs ... the Options key group' of 408 and the
+  'Options group "OptionsTrade"' of 2198 stay open until FV14. The GUARD.SLOT_SCOPE consequence stays (if OptionsTrade is
+  ticked on MAIN, refuse category=option on MAIN); it is safe either way.
+- Source quality (U-FV-05a, U-FV-06, U-FV-29): no verdict or plan change.
+  U-FV-05a: the user-universal-transfer citation is marked 'secondary (search index), not page read' (its body still does
+  not render). Added the read page https://developers.binance.com/docs/wallet/account/api-key-permission: "Each business's
+  own transfer API rights are not affected by this authorization". The verdict stays STILL UNVERIFIED.
+  U-FV-06: the announcement was read:
+  https://www.binance.com/en/support/announcement/binance-margin-important-updates-on-cross-margin-pro-ec6e90659e9b4637bdcb72279f70b318
+  (published 2024-12-13): "From 2025-01-15 00:00 (UTC) onwards, Binance Margin will switch these Cross Margin Pro accounts to
+  Cross Margin Classic Mode." 'these' = the accounts that did not complete the updated questionnaire and Margin Terms. Pro
+  itself remains, so the lane-D row text 'Pro accounts moved to Classic 2025-01-15' is narrowed to those accounts.
+  U-FV-29: the Binance citation is now https://data.binance.vision/?prefix=data/option/daily/ (the raw S3 host listed the
+  same bucket; EOHSummary BTCUSDT ends 2023-10-23 and BVOLIndex runs to 2026-10-22).
+- X-OPT-SETTLEFEE (lines 902-903): verdict CONTRADICTED confirmed, no change. Note for FV16: https://www.kraken.com/pro/options
+  says "Taker fees are charged at settlement, not at trade entry." So a per-leg fee_open for Kraken over-counts. That is
+  conservative; it stays unless the owner wants it exact.
+
+REJECTED findings: none.

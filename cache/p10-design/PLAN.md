@@ -2519,3 +2519,52 @@ CONTRADICTED (corrected fact; task text that must change):
 Related findings on lines not tagged UNVERIFIED:
 - I2 UPDATE (exchange limit changed; the plan's clamp stays valid). PLAN:1950, 2262 (TRAILING_STOP_MARKET callbackRate maximum raised from 10 to 20): exchange max is 20 since 2026-10-23; the clamp at 10 is now a policy cap. P10 PLAN:1950 and the mutation PLAN:2262 may keep 10 as a policy cap; if the cap is meant to equal the exchange maximum, it becomes 20 (read from the docs, not inferred). URL: https://developers.binance.com/docs/derivatives/change-log
 - I3 VERIFIED. PLAN:1951 (200 conditional orders per account): confirmed by the change log 2025-12-29. None. URL: https://developers.binance.com/docs/derivatives/change-log
+
+------------------------------------------------------------------------
+VERIFICATION 2026-10-23 (lane D) — review corrections
+------------------------------------------------------------------------
+Independent review of the lane D section above (review-findings.json, group p10-p12), re-checked on official sources,
+accessed 2026-10-23; no login, key, account, router or download action. Each finding is REAL (corrected here) or
+REJECTED (with the reason). No earlier line is rewritten; where this list differs from the lane D section, this list
+wins. Corrected evidence files: C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/p10-p12/ (INDEX.md; originals in
+pre-review/); the worktree copy named in the lane D section still holds the pre-review files. Line numbers are this file's.
+REAL corrections:
+- F18 (finding HIGH). Corrected verdict: STILL UNVERIFIED (was VERIFIED). The funding FAQ cited above never names
+  isolated or cross mode. The official USD-M user-data-stream page says a FUNDING FEE in an isolated position pushes
+  ACCOUNT_UPDATE with the balance B plus the position message P of that isolated position (P carries iw, the isolated
+  wallet), and a crossed position gets no P message; that implies funding moves the isolated wallet. Changes: the F18
+  line above ('OP15 golden: drift 0 in the normal case') is withdrawn. OP15 (PLAN:2002-2003) writes no drift-0 golden
+  and keeps the conservative case (funding changes the isolated margin and so the liquidation price); PLAN:2429 stays
+  open until P5 reads positionRisk isolatedWallet / isolatedMargin just before and just after one funding time.
+  URL: https://developers.binance.com/legacy-docs/derivatives/usds-margined-futures/user-data-streams/Event-Balance-and-Position-Update
+- I1 (finding MEDIUM). Corrected verdict for this plan: VERIFIED / resolved, not CONTRADICTED. PLAN:1037 'dapi
+  equivalents | as documented | where the documentation lists them' makes no weight-0 claim; the documented value is
+  IP weight 1 per request for dapi openInterestHist, takerBuySellVol and basis, tracked from dapi's own used-weight
+  response header (the docs do not say whether dapi and fapi share one limit). The I1 entry under 'CONTRADICTED' above
+  is withdrawn for this plan; it stays CONTRADICTED in the P12 plan. Corrected-fact wording: drop 'only'; the note 'IP
+  rate limit 1000 requests/5min' appears on USD-M openInterestHist, globalLongShortAccountRatio and (legacy page)
+  takerlongshortRatio, not on basis. URL: https://developers.binance.com/docs/derivatives/coin-margined-futures/market-data/rest-api/Open-Interest-Statistics and https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Long-Short-Ratio
+- F14 (finding LOW; evidence file only). Verdict stays VERIFIED. The change log entry of 2026-08-14 fixed symbol to
+  pair on topLongShortAccountRatio only and corrected openInterestHist contractType from documented-as-required to
+  optional; takerBuySellVol and basis are not in it. No plan text changes. URL: https://developers.binance.com/docs/derivatives/change-log
+- F44 (finding LOW; evidence wording). The verdict on the design placement (PLAN:448-458, 545) stays VERIFIED (REPO).
+  Corrected repository note: plan_vocab, plan_eval, arming, scan_features, btc_state, regime_v1, surge and manage_eval
+  exist only as untracked work in progress in the worktree project-status-remaining-dd262f; rule_specs.py is not
+  written and intent_of_plan is not implemented yet (plan_eval.py defers it to OP6). No plan text changes. URL: REPO
+- F15 (finding LOW; quotation). Verdict stays STILL UNVERIFIED. The joined quotation is split into its two change log
+  entries: 2025-11-06 (untriggered conditional orders cannot be modified) and 2025-12-29 (200 conditional orders across
+  all symbols). No plan text changes. URL: https://developers.binance.com/docs/derivatives/change-log
+- F09 (finding LOW; note). Verdict stays STILL UNVERIFIED. The citation is 'change log entry 2026-04-10' with no
+  effective date: the entry's 'Effective Date: 2026-04-14' line sits above its COIN-M positionSide/dual bullet and the
+  page does not tie it to the USD-M liquidation bullet. No plan text changes. URL: https://developers.binance.com/docs/derivatives/change-log
+- I2 (finding LOW; label). The label is UPDATE, as in the I2 line above, the I2 file and INDEX.md; only the
+  researcher's returned report said CONTRADICTED. Fact reconfirmed: the change log entry of 2026-10-23 raises the
+  TRAILING_STOP_MARKET callbackRate maximum from 10 to 20. No file or plan text changes. URL: https://developers.binance.com/docs/derivatives/change-log
+- Wording (finding LOW). In the lane D section above, 'Settles PLAN:...' must be read as 'Concerns PLAN:...' for every
+  entry whose verdict is NOT WEB-VERIFIABLE or STILL UNVERIFIED (now including F18): those lines are not resolved
+  by the web check. F38's label is 'VERIFIED (exists; keyed, forward-only, no history): SL-C4 stays FORWARD_ONLY': the
+  official CMS announcement WebSocket exists with publishDate, but needs an API key and a signature and documents no
+  history, so it does not meet K32's 'official keyless sources' (PLAN:2461) or P12's SL-C4 exit condition; PLAN:376-377 and the keyless exchangeInfo-diff route of PLAN:1712 (K32) are unchanged. URL: https://developers.binance.com/docs/cms/general-info
+REJECTED findings: none (all 8 findings of the review were confirmed on the official sources above).
+Verdict counts after this correction (both plans, INDEX.md): CONTRADICTED 2, NOT WEB-VERIFIABLE 26, STILL UNVERIFIED 8,
+UPDATE 1, VERIFIED 10. F30 concerns only the P12 plan; see the same subsection there.

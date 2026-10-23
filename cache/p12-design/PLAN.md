@@ -1573,3 +1573,44 @@ NOT WEB-VERIFIABLE (needs <what>). Line numbers are this file's.
 CONTRADICTED (corrected fact; task text that must change):
 - F11 PLAN:1497, 846, 849 (The dstream legacy /ws path may be decommissioned too). Corrected fact: as documented on 2026-10-23, dstream /ws (and /stream) is NOT decommissioned: Binance's decommission notice covers fstream only, the COIN-M pages still give wss://dstream.binance.com/ws/... with no routed /public or /market path, and dstream's all-market arrays carry the same merged UM+CM content as fstream /market. Task text that must change: PLAN:1497 (this row and 'BT4 uses the routed paths'); BT4 PLAN:846 'plus the dapi liquidation stream on its routed path' (dstream has no routed path; its documented path is /ws or /stream); PLAN:849 'All-market liquidations from both hosts, deduped' (both hosts carry the same merged array, so one fstream /market subscription suffices, as in P10 PLAN:660 and P10 PLAN:431; a dstream /ws copy is only an optional redundant feed). The router tape (F08) stays the live confirmation. URL: https://developers.binance.com/docs/derivatives/coin-margined-futures/websocket-market-streams/All-Market-Liquidation-Order-Streams
 - I1 PLAN:850, 1434 (COIN-M /futures/data endpoints cost IP weight 1, not 0). Corrected fact: the COIN-M /futures/data endpoints on dapi (openInterestHist, takerBuySellVol, basis) cost IP weight 1 per request; only the USD-M ones are weight 0, and the '1000 requests/5min' note is documented for USD-M openInterestHist only. Task text that must change: PLAN:850 'Weight-0 endpoints' holds for USD-M only (COIN-M: weight 1, latest 30 days, pair + contractType parameters, takerBuySellVol instead of takerlongshortRatio); PLAN:1434 'weight 0' likewise for the COIN-M share. URL: https://developers.binance.com/docs/derivatives/coin-margined-futures/market-data/rest-api/Open-Interest-Statistics
+
+------------------------------------------------------------------------
+VERIFICATION 2026-10-23 (lane D) — review corrections
+------------------------------------------------------------------------
+Independent review of the lane D section above (review-findings.json, group p10-p12), re-checked on official sources,
+accessed 2026-10-23; no login, key, account, router or download action. Each finding is REAL (corrected here) or
+REJECTED (with the reason). No earlier line is rewritten; where this list differs from the lane D section, this list
+wins. Corrected evidence files: C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/p10-p12/ (INDEX.md; originals in
+pre-review/); the worktree copy named in the lane D section still holds the pre-review files. Line numbers are this file's.
+REAL corrections:
+- F30 (finding MEDIUM). Corrected verdict: STILL UNVERIFIED (was VERIFIED). The README's futures AggTrades section
+  says the files carry the same data as /fapi/v1/aggTrades or /dapi/v1/aggTrades, and the USD-M endpoint now
+  documents nq ('Normal quantity without the trades involving RPI orders'); the README never mentions nq and its
+  Updates list ends 2022-08-08, so its column list cannot prove the archive has no nq. Changes: the F30 line above
+  ('archive uses q (labelled) permanently') is withdrawn. PLAN:1503 'the BT5 header check; until then the archive uses
+  q, labelled' stands as written, and the BT5 header check on the first approved file decides. PLAN:456, 1050 and
+  1369 are unchanged. URL: https://github.com/binance/binance-public-data and https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Compressed-Aggregate-Trades-List
+- I1 (finding MEDIUM, part b; part a concerns the P10 plan only). Verdict for this plan stays CONTRADICTED: PLAN:850
+  'Weight-0 endpoints' and PLAN:1434 'weight 0' hold for USD-M only; COIN-M costs IP weight 1 per request. The task
+  text changes listed in the lane D section above stand. Corrected-fact wording: drop 'only'; the note 'IP rate limit
+  1000 requests/5min' appears on USD-M openInterestHist, globalLongShortAccountRatio and (legacy page)
+  takerlongshortRatio, not on basis. URL: https://developers.binance.com/docs/derivatives/coin-margined-futures/market-data/rest-api/Open-Interest-Statistics and https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Long-Short-Ratio
+- F14 (finding LOW; evidence file only). Verdict stays VERIFIED (PLAN:850, 1519). The change log entry of 2026-08-14
+  fixed symbol to pair on topLongShortAccountRatio only and corrected openInterestHist contractType from
+  documented-as-required to optional; takerBuySellVol and basis are not in it. No plan text changes. URL: https://developers.binance.com/docs/derivatives/change-log
+- F44 (finding LOW; evidence wording). Verdict stays VERIFIED (REPO) for PLAN:1520, 136, 578, 738, and the BT12 impact
+  (check available_ns and prefix invariance in code) is unchanged. Corrected repository note: the P10 L0 modules exist
+  only as untracked work in progress in the worktree project-status-remaining-dd262f; rule_specs.py is not written and
+  intent_of_plan is not implemented yet (plan_eval.py defers it to OP6). URL: REPO
+- F09 (finding LOW; note). Verdict stays STILL UNVERIFIED (PLAN:80, 1498). The citation is 'change log entry
+  2026-04-10' with no effective date: the entry's 'Effective Date: 2026-04-14' line sits above its COIN-M
+  positionSide/dual bullet and the page does not tie it to the USD-M liquidation bullet. No plan text changes.
+  URL: https://developers.binance.com/docs/derivatives/change-log
+- Wording (finding LOW). In the lane D section above, 'Settles PLAN:...' must be read as 'Concerns PLAN:...' for every
+  entry whose verdict is NOT WEB-VERIFIABLE or STILL UNVERIFIED (now including F30): those lines are not resolved
+  by the web check. F38's label is 'VERIFIED (exists; keyed, forward-only, no history): SL-C4 stays FORWARD_ONLY': the
+  official CMS announcement WebSocket exists with publishDate, but needs an API key and a signature and documents no
+  history, so it does not meet the SL-C4 exit condition of PLAN:1197 for back-testing; SL-C4 stays FORWARD_ONLY and PLAN:1197, 1478 and 1511 are unchanged. URL: https://developers.binance.com/docs/cms/general-info
+REJECTED findings: none (all 8 findings of the review were confirmed on the official sources above).
+Verdict counts after this correction (both plans, INDEX.md): CONTRADICTED 2, NOT WEB-VERIFIABLE 26, STILL UNVERIFIED 8,
+UPDATE 1, VERIFIED 10. F18, F15 and I2 concern only the P10 plan; see the same subsection there.

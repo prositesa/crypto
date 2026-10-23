@@ -20,9 +20,9 @@ Yes. OKX GET /api/v5/public/market-data-history accepts instType OPTION (trades,
 - URL: https://www.okx.com/api/v5/public/market-data-history?module=1&instType=OPTION&instFamilyList=BTC-USD&dateAggrType=daily
   - Quote: "BTC-USD-optionchain-trades-2026-10-18.zip"
   - Source date / kind: LIVE keyless read 2026-10-23; accessed 2026-10-23
-- URL: https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?prefix=data/option/daily/
+- URL: https://data.binance.vision/?prefix=data/option/daily/
   - Quote: "data/option/daily/BVOLIndex/ ... data/option/daily/EOHSummary/"
-  - Source date / kind: LIVE bucket listing 2026-10-23; accessed 2026-10-23
+  - Source date / kind: LIVE listing 2026-10-23 of Binance's public data site data.binance.vision (machine-read through its S3 listing host s3-ap-northeast-1.amazonaws.com, bucket name data.binance.vision); EOHSummary/BTCUSDT 2023-05-18 to 2023-10-23, BVOLIndex/BTCBVOLUSDT to 2026-10-22; accessed 2026-10-23
 
 ## What it changes in the plan
 
@@ -32,3 +32,8 @@ Yes. OKX GET /api/v5/public/market-data-history accepts instType OPTION (trades,
 
 - Corrected fact: OKX publishes option trade, candle and order-book history (backfill in progress); Binance has hourly option summaries only up to 2023-10-23 and a BVOL index; Bybit and Kraken: none found.
 - Task text that must change: 7.10/8.2 options-history text (1081-1082 and 1142-1143): add the OKX archive (and Binance EOHSummary 2023) as a backfill source for OKX option lineages; FV26 survey scope; RC-FV1 still records IV and greeks, which no archive provides.
+
+## Review correction (2026-10-23)
+
+- The Binance citation now names data.binance.vision instead of the raw bucket host (same bucket). Verdict (CONTRADICTED) and plan change unchanged.
+- Pre-review copy: pre-review/U-FV-29.md.

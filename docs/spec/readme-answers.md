@@ -617,6 +617,7 @@ AGENTS.md "Shared memory" and the memory note reference_codex-claude-cross-memor
 memory store, checkout or task lane.
 
 
+<<<<<<< HEAD
 ## 2026-10-23 — R11 completion defaults D1-D12 (standing rule "take the recommended defaults")
 
 Taken by Claude 85437152 under the user's standing instruction (continue without asking; take the
@@ -638,6 +639,8 @@ two lead decisions found in batch 1 review:
 D11 and D12 affect LIVE only (not reachable before GO LIVE). The user may change any of them.
 
 
+=======
+>>>>>>> origin/main
 ## 2026-10-23 — Every product on Binance, Bybit, OKX and Kraken
 
 المستخدم: «نعدل الخطة رسميًا ونضيف مراحل/مهام خاصة بـ OKX وكراكن وBybit وبايننس، كامل الخيارات فيهم،
@@ -658,4 +661,14 @@ So: all four exchanges are BUILT completely with every product, but the bot TRAD
 default. Every other product (spot, margin, options, ...) is built and stays OFF; only the user
 turns a product on or off per exchange in the portal (a HUMAN switch the AI can never change). The
 bot trades only what he has switched on, and only after that product's own checks pass.
+<<<<<<< HEAD
+=======
+
+Clarification the same day (user): «احنا نبيه بالفيوتشر يلعب بس لكن ضيف كل المنصات بس برضو ضيف كل الخيارات،
+لكن انا اللي احدد من البوابه وش يلعب فيه يعني اطفي كذا واشغل كذا ... الفكره ضيف كل المنصات الاربع بشكل كامل».
+So: all four exchanges are BUILT completely with every product, but the bot TRADES FUTURES ONLY by
+default. Every other product (spot, margin, options, ...) is built and stays OFF; only the user
+turns a product on or off per exchange in the portal (a HUMAN switch the AI can never change). The
+bot trades only what he has switched on, and only after that product's own checks pass.
+>>>>>>> origin/main
 The user also states (same day) that all four exchanges are allowed for him in Saudi Arabia, so no availability research is needed («مسموح بالسعوديه»).

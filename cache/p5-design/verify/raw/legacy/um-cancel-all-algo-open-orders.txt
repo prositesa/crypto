@@ -1,0 +1,32 @@
+SOURCE: https://developers.binance.com/legacy-docs/derivatives/usds-margined-futures/trade/rest-api/Cancel-All-Algo-Open-Orders
+
+# Cancel All Algo Open Orders (TRADE)
+
+## API Description​
+
+Cancel all open algo (conditional) orders on a symbol, including TP/SL (Take Profit / Stop Loss) and trailing stop orders on USD-M Futures.
+
+## HTTP Request​
+
+DELETE /fapi/v1/algoOpenOrders
+
+## Request Weight​
+
+1
+
+## Request Parameters​
+
+ | Name | Type | Mandatory | Description
+
+ | symbol | STRING | YES |
+
+ | recvWindow | LONG | NO |
+
+ | timestamp | LONG | YES |
+
+## Response Example​
+
+{
+	"code": 200,
+	"msg": "The operation of cancel all open order is done."
+}

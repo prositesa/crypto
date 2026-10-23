@@ -1,0 +1,4238 @@
+{
+ "meta": {
+  "table": "RC-FT expected outcomes (docs/RECONCILIATION.md 9.2; P5 PLAN C-06; E11-E13, E16, E19 campaigns)",
+  "task": "P5-P2",
+  "source_table": {
+   "file": "REPO:docs/RECONCILIATION.md",
+   "line": 397,
+   "anchor": "| RC-FT01 |"
+  },
+  "gate_rule": [
+   {
+    "file": "CACHE:p5-design/PLAN.md",
+    "line": 126,
+    "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+   },
+   {
+    "file": "CACHE:p5-design/PLAN.md",
+    "line": 127,
+    "anchor": "- FT15 is re-expressed as a router power cut;"
+   },
+   {
+    "file": "CACHE:p5-design/PLAN.md",
+    "line": 128,
+    "anchor": "- FT16 (Windows sleep gap) is void and replaced by a host-clock-jump variant of FT17;"
+   },
+   {
+    "file": "CACHE:p5-design/PLAN.md",
+    "line": 129,
+    "anchor": "- FT27 needs the AI harness and moves to Phase 6."
+   },
+   {
+    "file": "CACHE:p5-design/PLAN.md",
+    "line": 130,
+    "anchor": "Phase 19 re-runs the emergency and recovery set as drills on the router, with no Phase 5 code change."
+   }
+  ],
+  "always_assert": {
+   "ids": [
+    "RC-U01",
+    "RC-U02",
+    "RC-U03",
+    "RC-U04",
+    "RC-U05",
+    "RC-U06",
+    "RC-U07",
+    "RC-U08"
+   ],
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1689,
+     "anchor": "- RC-U01..U08 asserted after every run."
+    }
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 381,
+     "anchor": "| RC-U01 |"
+    },
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 382,
+     "anchor": "| RC-U02 |"
+    },
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 383,
+     "anchor": "| RC-U03 |"
+    },
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 384,
+     "anchor": "| RC-U04 |"
+    },
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 385,
+     "anchor": "| RC-U05 |"
+    },
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 386,
+     "anchor": "| RC-U06 |"
+    },
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 387,
+     "anchor": "| RC-U07 |"
+    },
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 388,
+     "anchor": "| RC-U08 |"
+    },
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 389,
+     "anchor": "| RC-U09 |"
+    }
+   ]
+  },
+  "switch_rule": "every scenario runs under every switch variant of wire_facts.json switches (RC-A01)",
+  "crash_points": {
+   "doc": [
+    "CP-1 intent journaled, before send",
+    "CP-2 request written, response unread",
+    "CP-3 response read, before OMS commit",
+    "CP-4 fill committed, before protection",
+    "CP-5 mid-emergency step",
+    "CP-6 mid-repair"
+   ],
+   "plan": [
+    "CP-1",
+    "CP-2a",
+    "CP-2b",
+    "CP-3",
+    "CP-4",
+    "CP-4s",
+    "CP-C",
+    "CP-T",
+    "CP-SBX",
+    "CP-PWR"
+   ],
+   "plan_cite": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1412,
+     "anchor": "test_crash_points.py (in-process SimulatedCrash at CP-1, CP-2a, CP-2b, CP-3, CP-C)"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1694,
+     "anchor": "Cases: CP-1, CP-2a, CP-2b, CP-3, CP-4, CP-4s, CP-C, a kill during repair"
+    }
+   ]
+  },
+  "kinds": {
+   "LOG": "the venue request log",
+   "STATE": "Store/OMS/intent/trade/NTC state",
+   "EVENT": "outbox or NTC event",
+   "REPORT": "ExecutionReport / recon.report",
+   "TIMING": "a virtual-time bound",
+   "ORDER": "an ordering on the log",
+   "STATIC": "a static or naming check"
+  },
+  "built_utc": "2026-10-23T11:19:14Z",
+  "plan_sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12"
+ },
+ "rows": [
+  {
+   "id": "RC-FT01",
+   "title": "M§78: crash after submit, before the response, never duplicates",
+   "gate": "P5",
+   "owners": [
+    "E11",
+    "E19"
+   ],
+   "mandatory": true,
+   "injected": {
+    "faults": [
+     "CRASH_AT"
+    ],
+    "crash_point": "CP-2 (request written, response unread)",
+    "setup": "ENTER_LONG approved and dispatched; the fake accepts and fills it"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT01.e1",
+     "kind": "LOG",
+     "assert": "exactly one POST /fapi/v1/order carrying the entry cid; no second POST for the intent at any attempt (RC-U01)"
+    },
+    {
+     "id": "RC-FT01.e2",
+     "kind": "STATE",
+     "assert": "at restart S3 turns the SENT dispatch row into order UNKNOWN (N7, O9) and the symbol is FROZEN for entries (N6)"
+    },
+    {
+     "id": "RC-FT01.e3",
+     "kind": "ORDER",
+     "assert": "the UNKNOWN entry is resolved by id (S6: write.status {client_id, tx2_boot_id} first under AMENDMENT 5, then GET order by origClientOrderId when write.status does not settle it) before any new intent or dispatch on the symbol (N7); the first write on the symbol after the restart is the S7 protection. Nothing is asserted about which read comes first: the S5 FULL reads (userTrades needs the symbol) precede S6"
+    },
+    {
+     "id": "RC-FT01.e4",
+     "kind": "STATE",
+     "assert": "the OMS adopts FILLED from evidence carrying the cid (O16: a query by origClientOrderId or a stream event); exactly one order row and one fill row (fill UNIQUE(venue, symbol, trade_id))"
+    },
+    {
+     "id": "RC-FT01.e5",
+     "kind": "ORDER",
+     "assert": "protection is placed and VERIFIED by the three-way join before any other dispatch (S7 protect-first)"
+    },
+    {
+     "id": "RC-FT01.e6",
+     "kind": "TIMING",
+     "assert": "protection VERIFIED within protect.verify_deadline_ms of virtual time after the adoption (RC-U03)"
+    },
+    {
+     "id": "RC-FT01.e7",
+     "kind": "STATE",
+     "assert": "intent COMPLETED (primary terminal and every fill protected and VERIFIED, 5.4)"
+    },
+    {
+     "id": "RC-FT01.e8",
+     "kind": "REPORT",
+     "assert": "the AI-facing ExecutionReport shows the exchange-verified FILLED state, with no raw exchange code or text (RC-U06)"
+    },
+    {
+     "id": "RC-FT01.e9",
+     "kind": "STATIC",
+     "assert": "E11 in-process test is named test_m78_crash_after_submit_before_response_does_not_duplicate; E19 repeats it with a real SIGKILL and a request-log golden (full text plus sha256)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "protect.verify_deadline_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.verify_deadline_ms 5000 (C-02)"
+     }
+    },
+    {
+     "key": "exec.settle_window_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.settle_window_ms 5000"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-TIF-08",
+    "WF-ORD-03",
+    "WF-RD-01",
+    "WF-RD-07",
+    "WF-ALG-01",
+    "WF-ALG-02",
+    "WF-ID-01"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2116,
+      "anchor": "INDETERMINATE is resolved first by write.status {client_id, tx2_boot_id}"
+     },
+     "effect": "core died with the answer unread but sbox read it: on the same boot id write.status answers SENT {status, body} and the row is classified from that answer (ACK: ACKED); the fill itself still comes from the reads (S5, S6). The doc's 'found by client id' stays true, by write.status and then the order query"
+    },
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2191,
+      "anchor": "The kill-test crash points gain CP-SBX"
+     },
+     "effect": "variant CP-SBX: sbox killed after the send and before the reply; write.status answers SENT (or UNKNOWN), the venue query by cid then resolves FILLED; no second gate.write"
+    },
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2229,
+      "anchor": "the kill point CP-PWR \"host power cut within 1 s after the send\""
+     },
+     "effect": "variant CP-PWR: the dispatch ends FILLED by venue query, with no NOT_SENT and no second attempt"
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 397,
+     "anchor": "| RC-FT01 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "**Mandatory.** ENTER_LONG approved and dispatched; the exchange accepts and fills it; `core` killed at CP-2",
+    "expected": "Restart: intent UNKNOWN, found by client id, `OMS` FILLED, protection placed and verified; exactly one order and one fill; no second POST in the request log; AI sees the actual state; intent COMPLETED"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1433,
+     "anchor": "- RC-FT01 in-process (named test_m78_crash_after_submit_before_response_does_not_duplicate), FT02, FT03, FT04, FT05, FT17, FT20;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 801,
+     "anchor": "N7: at restart, every SENT row without terminal evidence becomes UNKNOWN"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 902,
+     "anchor": "S5: FULL REST per venue:"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 908,
+     "anchor": "S6: resolve every UNKNOWN by id"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 691,
+     "anchor": "O16 | UNKNOWN | S with the cid / Q found by origClientOrderId"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 909,
+     "anchor": "S7: PROTECT FIRST."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 735,
+     "anchor": "| DISPATCHED | primary order terminal and every fill protected and VERIFIED | COMPLETED"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1685,
+     "anchor": "the RC-FT01 request-log golden (full text plus sha256)."
+    }
+   ],
+   "wire_unverified": [
+    "WF-ALG-01",
+    "WF-ALG-02"
+   ],
+   "wire_dapi_unverified": [
+    "WF-RD-07"
+   ]
+  },
+  {
+   "id": "RC-FT02",
+   "title": "Crash before the bytes leave, or with the request lost: NOT_SENT or ABSENT, never a resend",
+   "gate": "P5",
+   "owners": [
+    "E11",
+    "E19"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "CRASH_AT"
+    ],
+    "crash_points": [
+     "CP-1 before tx2",
+     "after tx2, core killed before its frame reaches sbox (same boot id)",
+     "after tx2, host power cut before the bytes leave (new boot id)",
+     "CP-2 with the request lost (never executed)"
+    ],
+    "gate_switch": "E10 write.status UNKNOWN (v2 then follows the v3 path)"
+   },
+   "variants": [
+    {
+     "id": "RC-FT02.v1",
+     "text": "crash at CP-1 before tx2 (nothing sent)"
+    },
+    {
+     "id": "RC-FT02.v2",
+     "text": "core crash after tx2, before the bytes leave, on the same boot id (sbox never got the frame)"
+    },
+    {
+     "id": "RC-FT02.v3",
+     "text": "host power cut after tx2, before the bytes leave (the boot id changes)"
+    },
+    {
+     "id": "RC-FT02.v4",
+     "text": "crash at CP-2 with the request lost on the wire"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT02.e1",
+     "kind": "STATE",
+     "assert": "v1: S3 turns the CREATED row without tx2 into REJECTED with outcome NOT_SENT (O2, N7); intent FAILED (N3: no automatic entry retry); reservation released"
+    },
+    {
+     "id": "RC-FT02.e2",
+     "kind": "LOG",
+     "assert": "v1, and v2 with write.status answering NEVER_SENT: zero requests carrying the cid reach the fake (no POST and no query by cid)"
+    },
+    {
+     "id": "RC-FT02.e3",
+     "kind": "STATE",
+     "assert": "v1, and v2 with write.status answering NEVER_SENT: no ABSENT decision and no quarantine (Q01 applies to ABSENT only)"
+    },
+    {
+     "id": "RC-FT02.e4",
+     "kind": "STATE",
+     "assert": "v2: S3 turns the SENT row into UNKNOWN; S6 asks write.status {client_id, tx2_boot_id} first; on the same boot id sbox answers NEVER_SENT and the row ends NOT_SENT (AMENDMENT 5): intent FAILED (N3), reservation released, no venue query by cid needed"
+    },
+    {
+     "id": "RC-FT02.e5",
+     "kind": "STATE",
+     "assert": "v3, v4: the SENT row becomes UNKNOWN at S3; the symbol is FROZEN and the reservation kept whole"
+    },
+    {
+     "id": "RC-FT02.e6",
+     "kind": "STATE",
+     "assert": "v3, v4: write.status does not settle it (v3: the boot id changed, so a client id with no synced row answers UNKNOWN and no NEVER_SENT from before the reboot is acted on; v4: SENT with no venue answer), so the venue query by cid decides (O16/O17)"
+    },
+    {
+     "id": "RC-FT02.e7",
+     "kind": "STATE",
+     "assert": "v2 under the E10 switch write.status UNKNOWN: the v3 path applies (ABSENT and Q01)"
+    },
+    {
+     "id": "RC-FT02.e8",
+     "kind": "TIMING",
+     "assert": "v3, v4: ABSENT is never decided before max(horizon_local, sent + exec.settle_window_ms), horizon_local = sign_local + exec.recv_window_write_ms + uncertainty + exec.acceptance_margin_ms (test T3)"
+    },
+    {
+     "id": "RC-FT02.e9",
+     "kind": "STATE",
+     "assert": "v3, v4: ABSENT only after every O17 check: two GET-by-cid answers -2013 at least 1 s apart, openOrders(symbol) and allOrders since sent without the cid, userTrades from the cursor without an orderId match, positionRisk unchanged"
+    },
+    {
+     "id": "RC-FT02.e10",
+     "kind": "STATE",
+     "assert": "v3, v4: intent FAILED; no position; the entry quarantine (Q01) runs in full after the restart (Q06): FROZEN with the reservation held for recon.absent.quarantine_s plus recon.stable_reads_required stable reads"
+    },
+    {
+     "id": "RC-FT02.e11",
+     "kind": "STATE",
+     "assert": "v3, v4: a new decision on the symbol inside the quarantine is refused with NTC.SYMBOL_FROZEN; no second ti_ is approved"
+    },
+    {
+     "id": "RC-FT02.e12",
+     "kind": "LOG",
+     "assert": "every variant: no second POST for the intent (N2, N3)"
+    },
+    {
+     "id": "RC-FT02.e13",
+     "kind": "LOG",
+     "assert": "a decision after the NOT_SENT (v1, v2) or after the release (v3, v4) gets a new ti_ and a new cid, never the first cid"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.recv_window_write_ms",
+     "value": 3000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1295,
+      "anchor": "exec.recv_window_write_ms (3000, le exec.recv_window_ms)"
+     }
+    },
+    {
+     "key": "exec.acceptance_margin_ms",
+     "value": 1000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1295,
+      "anchor": "exec.acceptance_margin_ms (1000)"
+     }
+    },
+    {
+     "key": "exec.settle_window_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.settle_window_ms 5000"
+     }
+    },
+    {
+     "key": "recon.absent.quarantine_s",
+     "value": 60,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.absent.quarantine_s 60;"
+     }
+    },
+    {
+     "key": "recon.absent.recheck_s",
+     "value": 10,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.absent.recheck_s 10;"
+     }
+    },
+    {
+     "key": "recon.stable_reads_required",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.stable_reads_required 2;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-RD-02",
+    "WF-RD-04",
+    "WF-RD-06",
+    "WF-RD-07",
+    "WF-RD-09",
+    "WF-ERR-08"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2116,
+      "anchor": "INDETERMINATE is resolved first by write.status {client_id, tx2_boot_id}"
+     },
+     "effect": "folded into the expected lines: v2 (core crash, same boot id) ends NOT_SENT through write.status NEVER_SENT, with no ABSENT and no quarantine; after a host reboot (v3), with write.status UNKNOWN, and for a request lost after sbox sent it (v4) the venue-query path, ABSENT and Q01 apply"
+    },
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2065,
+      "anchor": "SI9 (the switch-over) comes after E17 and before E19"
+     },
+     "effect": "the E19 campaign runs with the safe box, so its expected outcomes are the amended ones"
+    },
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2190,
+      "anchor": "SimExchange gains the gate fault switches"
+     },
+     "effect": "SimExchange's write.status UNKNOWN switch sends v2 down the v3 path"
+    }
+   ],
+   "void": [
+    {
+     "doc_part": "after tx2, before the bytes: ABSENT after the window ... the entry quarantine (Q01) runs in full",
+     "reason": "AMENDMENT 5: on the same boot id write.status answers NEVER_SENT and the row ends NOT_SENT; ABSENT and Q01 stay for a host power cut (new boot id), for write.status UNKNOWN and for the request lost on the wire"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "E11 names its crash points CP-1, CP-2a, CP-2b, CP-3, CP-C; the mapping of v1-v4 onto them is E11's to pin; v3 is the H2 'write.status UNKNOWN across a boot-id change' case."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 398,
+     "anchor": "| RC-FT02 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Crash at CP-1 (variants: before tx2, so nothing was sent; after tx2, before the bytes); crash at CP-2 with the request lost",
+    "expected": "Before tx2: NOT_SENT, no quarantine. Otherwise ABSENT after the window, intent FAILED, no position, no resend; the entry quarantine (Q01) runs in full after the restart (Q06); a decision inside it is refused `SYMBOL_FROZEN`; a later decision gets a new client id"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1433,
+     "anchor": "- RC-FT01 in-process (named test_m78_crash_after_submit_before_response_does_not_duplicate), FT02, FT03, FT04, FT05, FT17, FT20;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 677,
+     "anchor": "O2 | CREATED | L | local validation, recheck, LiveGate or sink failure; or restart finds no tx2"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 816,
+     "anchor": "horizon_local = sign_local + exec.recv_window_write_ms"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 692,
+     "anchor": "O17 | UNKNOWN | Q | ALL of:"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 802,
+     "anchor": "N8: an ABSENT entry (ent, add, rpl, man) starts the quarantine"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 797,
+     "anchor": "N3: entries (ent, add, rpl, man) get NO automatic retry"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 2116,
+     "anchor": "INDETERMINATE is resolved first by write.status"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 2234,
+     "anchor": "H2** adds CP-SBX, CP-PWR and write.status UNKNOWN across a boot-id change."
+    }
+   ],
+   "wire_unverified": [
+    "WF-RD-06"
+   ],
+   "wire_dapi_unverified": [
+    "WF-RD-04",
+    "WF-RD-06",
+    "WF-RD-07",
+    "WF-RD-09"
+   ]
+  },
+  {
+   "id": "RC-FT03",
+   "title": "Ambiguous answer without a crash: UNKNOWN_OUTCOME, frozen, found by id, never resent",
+   "gate": "P5",
+   "owners": [
+    "E11"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DROP_RESPONSE"
+    ],
+    "kinds": [
+     "503 Unknown error",
+     "-1006",
+     "-1007",
+     "408",
+     "READ reset"
+    ]
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT03.e1",
+     "kind": "STATE",
+     "assert": "the outcome is INDETERMINATE and the order UNKNOWN (O9); the ExecutionReport status is UNKNOWN_OUTCOME with the cid"
+    },
+    {
+     "id": "RC-FT03.e2",
+     "kind": "STATE",
+     "assert": "the symbol is FROZEN for entries and the reservation kept whole (N6); protection, reduce-only orders and cancels by id stay allowed"
+    },
+    {
+     "id": "RC-FT03.e3",
+     "kind": "LOG",
+     "assert": "L-B: GET order by cid every exec.indeterminate.recheck_ms until resolved"
+    },
+    {
+     "id": "RC-FT03.e4",
+     "kind": "STATE",
+     "assert": "the order is found by cid (the fake executed it) and adopted (O16); a fill is protected and verified"
+    },
+    {
+     "id": "RC-FT03.e5",
+     "kind": "STATE",
+     "assert": "SYMBOL_UNFROZEN after recon.stable_reads_required agreeing reads"
+    },
+    {
+     "id": "RC-FT03.e6",
+     "kind": "LOG",
+     "assert": "one POST per cid, no resend (RC-U01)"
+    },
+    {
+     "id": "RC-FT03.e7",
+     "kind": "TIMING",
+     "assert": "had it stayed unresolved, the venue would go HALTED at recon.max_resolve_s (entries blocked, protection continues)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.indeterminate.recheck_ms",
+     "value": 1000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.indeterminate.recheck_ms 1000"
+     }
+    },
+    {
+     "key": "recon.stable_reads_required",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.stable_reads_required 2;"
+     }
+    },
+    {
+     "key": "recon.max_resolve_s",
+     "value": 120,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.max_resolve_s 120;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ERR-01",
+    "WF-ERR-02",
+    "WF-ERR-03",
+    "WF-ERR-04",
+    "WF-RD-01"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 399,
+     "anchor": "| RC-FT03 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`DROP_RESPONSE`; 503 \"Unknown error\", `-1006`, `-1007`, 408, reset (no crash)",
+    "expected": "`UNKNOWN_OUTCOME` with client id; symbol FROZEN; order found; UNFROZEN; no resend"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1433,
+     "anchor": "- RC-FT01 in-process (named test_m78_crash_after_submit_before_response_does_not_duplicate), FT02, FT03, FT04, FT05, FT17, FT20;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 684,
+     "anchor": "O9 | SENT | R INDETERMINATE"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 800,
+     "anchor": "N6: a symbol with any UNKNOWN order is FROZEN for entries."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 838,
+     "anchor": "L-B | INDETERMINATE | QUICK every exec.indeterminate.recheck_ms (1000)"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 856,
+     "anchor": "A freeze is released after 2 agreeing reads."
+    }
+   ],
+   "wire_unverified": [
+    "WF-ERR-02"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT04",
+   "title": "Documented failures: an entry fails once; a reduce-only close retries and succeeds",
+   "gate": "P5",
+   "owners": [
+    "E11"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "REFUSE_NOT_EXECUTED"
+    ],
+    "kinds": [
+     "503 Service Unavailable.",
+     "-1008"
+    ]
+   },
+   "variants": [
+    {
+     "id": "RC-FT04.v1",
+     "text": "entry with 503 'Service Unavailable.'"
+    },
+    {
+     "id": "RC-FT04.v2",
+     "text": "entry with -1008"
+    },
+    {
+     "id": "RC-FT04.v3",
+     "text": "reduce-only close with 503 'Service Unavailable.'"
+    },
+    {
+     "id": "RC-FT04.v4",
+     "text": "reduce-only close while a -1008 fault is active"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT04.e1",
+     "kind": "STATE",
+     "assert": "v1, v2: RETRYABLE_FAILURE -> order REJECTED (O8), intent FAILED; no automatic entry retry (exec.retry.entry_attempts 0)"
+    },
+    {
+     "id": "RC-FT04.e2",
+     "kind": "LOG",
+     "assert": "v1, v2: one POST, executed=no in the fake's log; no order exists at the exchange"
+    },
+    {
+     "id": "RC-FT04.e3",
+     "kind": "LOG",
+     "assert": "v3: up to exec.retry.reduce_only_attempts new attempts (attempt+1 and a new cid each, N2/N4), each preceded by a GET by id, with backoff exec.retry.backoff_ms"
+    },
+    {
+     "id": "RC-FT04.e4",
+     "kind": "STATE",
+     "assert": "v3: the close succeeds; flat after recon.flat_reads flat reads"
+    },
+    {
+     "id": "RC-FT04.e5",
+     "kind": "LOG",
+     "assert": "v4: the reduce-only close executes at once: -1008 never applies to reduce-only orders (DOC exemption, WF-RO-04)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.retry.entry_attempts",
+     "value": 0,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.retry.entry_attempts 0;"
+     }
+    },
+    {
+     "key": "exec.retry.reduce_only_attempts",
+     "value": 3,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.retry.reduce_only_attempts 3;"
+     }
+    },
+    {
+     "key": "exec.retry.backoff_ms",
+     "value": [
+      200,
+      400,
+      800
+     ],
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.retry.backoff_ms [200, 400, 800];"
+     }
+    },
+    {
+     "key": "recon.flat_reads",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.flat_reads 2;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ERR-05",
+    "WF-ERR-06",
+    "WF-RO-04"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "The doc row injects -1008 on the reduce-only close and expects backoff retries; the official 503/-1008 text exempts reduce-only and close-position orders, so FakeBinance must not script it (v4 replaces it)."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 400,
+     "anchor": "| RC-FT04 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "503 \"Service Unavailable\" and `-1008`, on an entry and on a reduce-only close",
+    "expected": "Entry: FAILED, no order. Close: backoff retries, succeeds"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1433,
+     "anchor": "- RC-FT01 in-process (named test_m78_crash_after_submit_before_response_does_not_duplicate), FT02, FT03, FT04, FT05, FT17, FT20;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 765,
+     "anchor": "RETRYABLE_FAILURE (documented 100% failure)"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 798,
+     "anchor": "N4: reduce-only and protective orders get at most exec.retry.reduce_only_attempts = 3"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 683,
+     "anchor": "O8 | SENT | R outcome REJECTED, RETRYABLE_FAILURE or AUTH_OR_CLOCK"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT05",
+   "title": "Query lag inside the settle window: PENDING, no early ABSENT, no resend",
+   "gate": "P5",
+   "owners": [
+    "E11"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "QUERY_LAG"
+    ],
+    "lag_ms": 3000,
+    "setup": "the entry is executed; the answer is lost (DROP_RESPONSE) so state comes from reads"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT05.e1",
+     "kind": "STATE",
+     "assert": "reads inside the lag give the verdict PENDING (younger than the settle window), never MISSING or ABSENT"
+    },
+    {
+     "id": "RC-FT05.e2",
+     "kind": "TIMING",
+     "assert": "no ABSENT decision before max(horizon_local, sent + exec.settle_window_ms) (O17)"
+    },
+    {
+     "id": "RC-FT05.e3",
+     "kind": "LOG",
+     "assert": "no second POST for the intent"
+    },
+    {
+     "id": "RC-FT05.e4",
+     "kind": "STATE",
+     "assert": "after the lag the GET by cid finds the order and its state is adopted; no incident"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.settle_window_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.settle_window_ms 5000"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ERR-12",
+    "WF-ERR-01"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [
+    "WF-ERR-12 (an injected lag; the 3 s lag is inside exec.settle_window_ms, so these outcomes do not rest on the undocumented lag bound, and they hold for QUERY_LAG positions=LAG and IMMEDIATE alike)"
+   ],
+   "notes": [
+    "A lag beyond the window together with a new intent is RC-FT30."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 401,
+     "anchor": "| RC-FT05 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`QUERY_LAG` 3 s after success (inside the settle window)",
+    "expected": "PENDING, no early ABSENT, no resend. A lag beyond the window, with a new intent, is FT30"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1433,
+     "anchor": "- RC-FT01 in-process (named test_m78_crash_after_submit_before_response_does_not_duplicate), FT02, FT03, FT04, FT05, FT17, FT20;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 852,
+     "anchor": "  - PENDING (younger than the settle window);"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 692,
+     "anchor": "O17 | UNKNOWN | Q | ALL of:"
+    }
+   ],
+   "wire_unverified": [
+    "WF-ERR-12"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT06",
+   "title": "Partial fill, lost cancel answer, growing position: terminal partial and resized protection",
+   "gate": "P5",
+   "owners": [
+    "E12"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "FILL_SCHEDULE",
+     "DROP_RESPONSE"
+    ],
+    "setup": "a resting entry fills 40%; the cancel of the rest loses its answer; another fill lands after the stop is placed"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT06.e1",
+     "kind": "ORDER",
+     "assert": "protection is placed at the first fill (O5): WHOLE_POSITION closePosition cover, or QUANTITY cover = confirmed fill (C-22)"
+    },
+    {
+     "id": "RC-FT06.e2",
+     "kind": "STATE",
+     "assert": "the cancel with a lost answer leaves pending_op=CANCEL; GET by cid decides (O13); nothing is inferred from the missing answer"
+    },
+    {
+     "id": "RC-FT06.e3",
+     "kind": "STATE",
+     "assert": "the late fill is applied (O12): the order ends a terminal partial (CANCELED with executedQty kept, cum_qty monotone) and the unfilled reservation is released"
+    },
+    {
+     "id": "RC-FT06.e4",
+     "kind": "STATE",
+     "assert": "QUANTITY cover: the join reports WRONG_QUANTITY (RC-P03); core resizes the stop through gate.replace_stop (sbox places the full-size stop first, then cancels the old one by id), VERIFIED within protect.verify_deadline_ms of the growth"
+    },
+    {
+     "id": "RC-FT06.e5",
+     "kind": "STATE",
+     "assert": "WHOLE_POSITION cover: the join verifies cover of abs(positionAmt) without a new placement"
+    },
+    {
+     "id": "RC-FT06.e6",
+     "kind": "STATE",
+     "assert": "TWO_STOPS_COEXIST=TRUE: place-new, verify, cancel-old; whole cover at every step"
+    },
+    {
+     "id": "RC-FT06.e7",
+     "kind": "STATE",
+     "assert": "TWO_STOPS_COEXIST=FALSE_CLOSEPOSITION with a closePosition cover being moved: when the place-first answer is the U8 uniqueness error, sbox's zero-gap bridge completes the move (a gps reduceOnly quantity stop at the new trigger, cancel the old stop, place the new closePosition stop, cancel the bridge); cover never lapses and core sends no cancel-first sequence (AMENDMENT 5 E12, si-design G14 (6))"
+    },
+    {
+     "id": "RC-FT06.e8",
+     "kind": "STATE",
+     "assert": "TWO_STOPS_COEXIST=FALSE_ALL: sbox cancels first and places within protect.replace.max_gap_ms; if that placement also fails with the uniqueness error, one read decides: an own VALID_STOP covering the whole quantity is adopted and core gets MOVE_NOT_APPLIED (it may ask again), otherwise a gfl whole-position reduce-only close leaves"
+    },
+    {
+     "id": "RC-FT06.e9",
+     "kind": "TIMING",
+     "assert": "RC-U03 holds throughout"
+    }
+   ],
+   "switch_variants": [
+    "CLOSEPOSITION_RULE",
+    "TWO_STOPS_COEXIST"
+   ],
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "protect.verify_deadline_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.verify_deadline_ms 5000 (C-02)"
+     }
+    },
+    {
+     "key": "protect.replace.max_gap_ms",
+     "value": 2000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.replace.max_gap_ms 2000;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-CXL-01",
+    "WF-CXL-04",
+    "WF-ALG-01",
+    "WF-ALG-02",
+    "WF-ALG-21",
+    "WF-TIF-08"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2195,
+      "anchor": "a move of protection uses gate.replace_stop"
+     },
+     "effect": "the stop move of 5.2 ('cancel, place, verify' when two stops cannot coexist) now runs inside sbox's gate.replace_stop; with a closePosition cover on Binance the U8 error is completed by the zero-gap bridge, so the max_gap_ms window remains only for FALSE_ALL"
+    },
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2198,
+      "anchor": "a protective stop move on Binance that gets the U8 uniqueness error"
+     },
+     "effect": "the FALSE_CLOSEPOSITION branch: sbox's zero-gap bridge (si-design G14 (6)); a MOVE_NOT_APPLIED answer means a stop at or tighter than S*_pos is already in place"
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [
+    "WF-ALG-02 CLOSEPOSITION_RULE (switch-covered)",
+    "WF-ALG-21 TWO_STOPS_COEXIST (switch-covered)"
+   ],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 402,
+     "anchor": "| RC-FT06 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "40% partial fill with lost cancel answer; position grows after the stop is placed",
+    "expected": "Terminal partial; P03 resizes the stop within the deadline"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1468,
+     "anchor": "Tests: RC-FT06, FT07, FT08, FT09, FT10;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 680,
+     "anchor": "O5 | SENT, ACKED | R RESULT executedQty>0"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 223,
+     "anchor": "fall back inside the deadline to QUANTITY cover"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 717,
+     "anchor": "If two stops cannot coexist (UNVERIFIED BX-PROBE-06), the move is cancel, place, verify"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 2195,
+     "anchor": "a move of protection uses gate.replace_stop"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 2198,
+     "anchor": "a protective stop move on Binance that gets the U8 uniqueness error"
+    }
+   ],
+   "wire_unverified": [
+    "WF-ALG-01",
+    "WF-ALG-02",
+    "WF-ALG-21"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT07",
+   "title": "Stop placement fails or stays INDETERMINATE: reduce-only close at the deadline",
+   "gate": "P5",
+   "owners": [
+    "E12"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "ALGO_FAULT",
+     "DROP_RESPONSE"
+    ],
+    "variants": [
+     "algo POST refused",
+     "algo POST answer lost (the algo may exist)"
+    ]
+   },
+   "variants": [
+    {
+     "id": "RC-FT07.v1",
+     "text": "the stop is refused"
+    },
+    {
+     "id": "RC-FT07.v2",
+     "text": "the stop's answer is lost and the stop may exist"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT07.e1",
+     "kind": "TIMING",
+     "assert": "if protection is not VERIFIED at protect.verify_deadline_ms after the first fill, a reduce-only MARKET close leaves (exempt from -1008 and min notional)"
+    },
+    {
+     "id": "RC-FT07.e2",
+     "kind": "STATE",
+     "assert": "the trade's exit reason is PROTECTION_UNVERIFIABLE; flat is verified by recon.flat_reads flat reads"
+    },
+    {
+     "id": "RC-FT07.e3",
+     "kind": "STATE",
+     "assert": "v2: the uncertain stop is resolved by GET algoOrder by clientAlgoId (USD-M) or openAlgoOrders + positionRisk + allOrders (COIN-M) (A12)"
+    },
+    {
+     "id": "RC-FT07.e4",
+     "kind": "LOG",
+     "assert": "v2: a stop that does exist is cancelled by id once flat (RC-P06 ORPHAN)"
+    },
+    {
+     "id": "RC-FT07.e5",
+     "kind": "EVENT",
+     "assert": "NTC.MISSING_PROTECTION / PROTECTION_MISSING until resolved"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "protect.verify_deadline_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.verify_deadline_ms 5000 (C-02)"
+     }
+    },
+    {
+     "key": "recon.flat_reads",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.flat_reads 2;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ALG-01",
+    "WF-ALG-05",
+    "WF-ERR-01",
+    "WF-ALG-17",
+    "WF-ALG-22",
+    "WF-FLT-10",
+    "WF-RO-04"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 403,
+     "anchor": "| RC-FT07 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Stop placement fails or stays INDETERMINATE",
+    "expected": "Reduce-only close at the deadline; PROTECTION_UNVERIFIABLE"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1468,
+     "anchor": "Tests: RC-FT06, FT07, FT08, FT09, FT10;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1454,
+     "anchor": "Verified within protect.verify_deadline_ms by the three-way join."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 713,
+     "anchor": "A12 | SENT | as O9 | none | UNKNOWN | USD-M: GET algoOrder by clientAlgoId."
+    }
+   ],
+   "wire_unverified": [
+    "WF-ALG-01",
+    "WF-ALG-05",
+    "WF-ALG-17",
+    "WF-ALG-22"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT08",
+   "title": "The exchange silently removes the stop: found by event or poll, re-placed in time",
+   "gate": "P5",
+   "owners": [
+    "E12"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "ALGO_FAULT"
+    ],
+    "kinds": [
+     "SILENT_REMOVE",
+     "unrequested CANCELED/EXPIRED event"
+    ]
+   },
+   "variants": [
+    {
+     "id": "RC-FT08.v1",
+     "text": "with an unrequested ALGO_UPDATE CANCELED or EXPIRED"
+    },
+    {
+     "id": "RC-FT08.v2",
+     "text": "silently, with no event"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT08.e1",
+     "kind": "STATE",
+     "assert": "v1: the unrequested event with the position open gives PROTECTION_MISSING at once (A7, RC-P05)"
+    },
+    {
+     "id": "RC-FT08.e2",
+     "kind": "TIMING",
+     "assert": "v2: detected by the L-D algo poll within recon.poll_s.algo_orders (USD-M) or recon.poll_s.coinm_algo (COIN-M)"
+    },
+    {
+     "id": "RC-FT08.e3",
+     "kind": "STATE",
+     "assert": "re-placed and VERIFIED within protect.verify_deadline_ms of the detection; MANAGE wakes at P0 (outbox PROTECTION_MISSING)"
+    },
+    {
+     "id": "RC-FT08.e4",
+     "kind": "STATE",
+     "assert": "backstop: with the mark beyond the lost trigger for protect.backstop.breach_hold_s and no ALGO_UPDATE progress, a reduce-only close leaves (role bkp)"
+    },
+    {
+     "id": "RC-FT08.e5",
+     "kind": "LOG",
+     "assert": "one replacement stop per detection (RC-P07 removes any extra by id)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "recon.poll_s.algo_orders",
+     "value": 30,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.poll_s.algo_orders 30;"
+     }
+    },
+    {
+     "key": "recon.poll_s.coinm_algo",
+     "value": 10,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "recon.poll_s.coinm_algo 10 (new)"
+     }
+    },
+    {
+     "key": "protect.verify_deadline_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.verify_deadline_ms 5000 (C-02)"
+     }
+    },
+    {
+     "key": "protect.backstop.breach_hold_s",
+     "value": 5,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.backstop.breach_hold_s 5;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ALG-12",
+    "WF-ALG-13",
+    "WF-ALG-20",
+    "WF-ALG-22"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "SILENT_REMOVE is an injected failure (WF-ALG-12 UNVERIFIED as a Binance behaviour); the expected outcome is fixed by the plan."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 404,
+     "anchor": "| RC-FT08 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Exchange silently removes the algo stop",
+    "expected": "Found by event or poll; re-placed within the deadline; MANAGE wake at P0"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1468,
+     "anchor": "Tests: RC-FT06, FT07, FT08, FT09, FT10;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 708,
+     "anchor": "A7 | ACKED | S X=EXPIRED | position open"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1462,
+     "anchor": "COIN-M protection polled every recon.poll_s.coinm_algo."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1456,
+     "anchor": "Backstop: mark beyond the trigger for protect.backstop.breach_hold_s"
+    }
+   ],
+   "wire_unverified": [
+    "WF-ALG-12",
+    "WF-ALG-13",
+    "WF-ALG-22"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT09",
+   "title": "Stop REJECTED at trigger or stuck TRIGGERING: emergency reduce-only close",
+   "gate": "P5",
+   "owners": [
+    "E12"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "ALGO_FAULT"
+    ],
+    "kinds": [
+     "REJECT_AT_TRIGGER",
+     "STALL_TRIGGERING"
+    ]
+   },
+   "variants": [
+    {
+     "id": "RC-FT09.v1",
+     "text": "REJECTED at trigger"
+    },
+    {
+     "id": "RC-FT09.v2",
+     "text": "TRIGGERING without progress"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT09.e1",
+     "kind": "STATE",
+     "assert": "v1: A5: PROTECTION_MISSING; Guard sends an emergency reduce-only MARKET close"
+    },
+    {
+     "id": "RC-FT09.e2",
+     "kind": "STATE",
+     "assert": "v2: A13: TRIGGERING longer than protect.trigger_stall_ms gives the emergency reduce-only close"
+    },
+    {
+     "id": "RC-FT09.e3",
+     "kind": "STATE",
+     "assert": "flat verified by recon.flat_reads reads; a leftover algo is cancelled by id or read as terminal"
+    },
+    {
+     "id": "RC-FT09.e4",
+     "kind": "LOG",
+     "assert": "the close is reduce-only with STP EXPIRE_MAKER (C-21) and no entry slippage cap (C-27)"
+    },
+    {
+     "id": "RC-FT09.e5",
+     "kind": "REPORT",
+     "assert": "FINISHED alone is never taken as a result (A4); the exit reason follows the engine order's real outcome"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "protect.trigger_stall_ms",
+     "value": 3000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.trigger_stall_ms 3000;"
+     }
+    },
+    {
+     "key": "recon.flat_reads",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.flat_reads 2;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ALG-10",
+    "WF-ALG-11",
+    "WF-RO-04",
+    "WF-STP-04"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 405,
+     "anchor": "| RC-FT09 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Algo `REJECTED` at trigger; `TRIGGERING` without progress",
+    "expected": "Reduce-only MARKET close; flat"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1468,
+     "anchor": "Tests: RC-FT06, FT07, FT08, FT09, FT10;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 706,
+     "anchor": "A5 | ACKED, TRIGGERED | S X=REJECTED (rm = reason)"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 714,
+     "anchor": "A13 | ACKED, TRIGGERED | Q | stalled TRIGGERING longer than protect.trigger_stall_ms"
+    }
+   ],
+   "wire_unverified": [
+    "WF-ALG-11"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT10",
+   "title": "One open-order read fails: UNKNOWN, never MISSING, no duplicate stop",
+   "gate": "P5",
+   "owners": [
+    "E12"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DROP_RESPONSE"
+    ],
+    "target": "GET openAlgoOrders fails; GET positionRisk succeeds"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT10.e1",
+     "kind": "STATE",
+     "assert": "the protection join gives UNKNOWN, never MISSING (7.3, RC-P02)"
+    },
+    {
+     "id": "RC-FT10.e2",
+     "kind": "LOG",
+     "assert": "no new stop POST while the verdict is UNKNOWN"
+    },
+    {
+     "id": "RC-FT10.e3",
+     "kind": "EVENT",
+     "assert": "NTC.UNKNOWN_POSITION_STATE; entries on the symbol blocked; the reads are retried"
+    },
+    {
+     "id": "RC-FT10.e4",
+     "kind": "TIMING",
+     "assert": "still UNKNOWN at recon.max_resolve_s: treated as RC-P01 MISSING (place, verify or close) per the RC doc"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "recon.max_resolve_s",
+     "value": 120,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.max_resolve_s 120;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ALG-20",
+    "WF-RD-09",
+    "WF-ERR-09"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "The recon.max_resolve_s escalation is in RC-P02 (RECONCILIATION.md); the plan 7.3 states only 'UNKNOWN, never MISSING'."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 406,
+     "anchor": "| RC-FT10 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`openAlgoOrders` fails, `positionRisk` succeeds",
+    "expected": "UNKNOWN, not MISSING; no duplicate stop"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1468,
+     "anchor": "Tests: RC-FT06, FT07, FT08, FT09, FT10;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 862,
+     "anchor": "If either open-order read fails, the verdict is UNKNOWN, never MISSING."
+    }
+   ],
+   "wire_unverified": [
+    "WF-ERR-09"
+   ],
+   "wire_dapi_unverified": [
+    "WF-RD-09"
+   ]
+  },
+  {
+   "id": "RC-FT11",
+   "title": "Silent stream drop with a fill and a stop hit in the gap: detected, FULL run, belief corrected",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "STREAM_DROP",
+     "FILL_SCHEDULE"
+    ],
+    "setup": "silence on the private stream; a fill and a stop hit happen inside it"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT11.e1",
+     "kind": "TIMING",
+     "assert": "silence is detected when no ping/pong frame arrives for stream.user.silence_s (C-34): venue STALE, entries blocked"
+    },
+    {
+     "id": "RC-FT11.e2",
+     "kind": "ORDER",
+     "assert": "the private stream is reopened and BUFFERED before the FULL REST reads (L-F; no sequence number)"
+    },
+    {
+     "id": "RC-FT11.e3",
+     "kind": "STATE",
+     "assert": "the FULL run adopts the missed fill (userTrades, D10) and classifies the stop hit (algo FINISHED + engine fill -> STOP_LOSS_HIT, O06)"
+    },
+    {
+     "id": "RC-FT11.e4",
+     "kind": "REPORT",
+     "assert": "recon.report carries the change code BELIEF_CORRECTED"
+    },
+    {
+     "id": "RC-FT11.e5",
+     "kind": "TIMING",
+     "assert": "entries resume only after recon.stable_reads_required stable reads and recon.net.recover_hold_s"
+    },
+    {
+     "id": "RC-FT11.e6",
+     "kind": "STATE",
+     "assert": "the trade is CLOSED; leftover protection cancelled by id after the flat reads"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "stream.user.silence_s",
+     "value": 200,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1362,
+      "anchor": "stream.user.silence_s 200"
+     }
+    },
+    {
+     "key": "recon.stable_reads_required",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.stable_reads_required 2;"
+     }
+    },
+    {
+     "key": "recon.net.recover_hold_s",
+     "value": 30,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.net.recover_hold_s 30;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-STR-07",
+    "WF-STR-08",
+    "WF-RD-07",
+    "WF-ALG-07"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "UNVERIFIED",
+   "unverified": "the detection bound relies on the server pinging the private stream every 3 minutes, documented only for market streams and the WebSocket API (WF-STR-07)",
+   "depends_unverified": [
+    "WF-STR-07"
+   ],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 407,
+     "anchor": "| RC-FT11 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Silent `STREAM_DROP`; a fill and a stop hit in the gap",
+    "expected": "Silence detected; FULL run; state corrected; `BELIEF_CORRECTED`"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 842,
+     "anchor": "L-F | stream gap"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 281,
+     "anchor": "A user stream can be silent for hours with no activity, so silence is judged on ping/pong frames"
+    }
+   ],
+   "wire_unverified": [
+    "WF-STR-07",
+    "WF-ALG-07"
+   ],
+   "wire_dapi_unverified": [
+    "WF-STR-07",
+    "WF-RD-07"
+   ]
+  },
+  {
+   "id": "RC-FT12",
+   "title": "Duplicate, reordered, overlapping or late events: one accounting, no regression",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "STREAM_DUP",
+     "STREAM_REORDER",
+     "STREAM_DELAY"
+    ],
+    "setup": "rotation overlap at stream.rotate_after_h; an event after a terminal state"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT12.e1",
+     "kind": "STATE",
+     "assert": "one accounting per trade id: fill UNIQUE(venue, symbol, trade_id); duplicates ignored (D10)"
+    },
+    {
+     "id": "RC-FT12.e2",
+     "kind": "STATE",
+     "assert": "events deduplicated by client_id + x + X + z + t + M"
+    },
+    {
+     "id": "RC-FT12.e3",
+     "kind": "STATE",
+     "assert": "z never decreases and a terminal state never regresses (precedence Q > R > S)"
+    },
+    {
+     "id": "RC-FT12.e4",
+     "kind": "STATE",
+     "assert": "the double delivery of a make-before-break rotation is deduplicated"
+    },
+    {
+     "id": "RC-FT12.e5",
+     "kind": "EVENT",
+     "assert": "an event contradicting a terminal state is logged as a mismatch incident; the state is unchanged (O19)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-STR-08",
+    "WF-STR-06",
+    "WF-ERR-13"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 408,
+     "anchor": "| RC-FT12 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`STREAM_DUP`, `STREAM_REORDER`, rotation overlap, event after a terminal state",
+    "expected": "One accounting per trade id; no regression; contradiction logged"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1136,
+     "anchor": "Dedupe key: client_id + x + X + z + t + M."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 670,
+     "anchor": "Precedence on conflict: Q beats R beats S (INV-09)."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 694,
+     "anchor": "O19 | any terminal | S/Q | contradicting evidence | unchanged | mismatch incident, logged"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT13",
+   "title": "Network down 5 minutes with a protected position and a stop hit; an entry in flight",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "CONNECT_FAIL",
+     "STREAM_DROP"
+    ],
+    "duration_s": 300,
+    "setup": "protected position; the stop hits inside the outage; variant: an entry in flight"
+   },
+   "variants": [
+    {
+     "id": "RC-FT13.v1",
+     "text": "protected position only"
+    },
+    {
+     "id": "RC-FT13.v2",
+     "text": "with an entry in flight when the network drops"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT13.e1",
+     "kind": "EVENT",
+     "assert": "NTC.NETWORK_DOWN; entries blocked; in-flight writes INDETERMINATE"
+    },
+    {
+     "id": "RC-FT13.e2",
+     "kind": "LOG",
+     "assert": "probes with backoff 1-30 s and jitter; the request rate stays within rate.* (RC-U07)"
+    },
+    {
+     "id": "RC-FT13.e3",
+     "kind": "STATE",
+     "assert": "after reconnect: streams reopened and buffered, FULL over the outage window, the closure classified STOP_LOSS_HIT (O06), leftover protection cancelled by id"
+    },
+    {
+     "id": "RC-FT13.e4",
+     "kind": "STATE",
+     "assert": "v2: the in-flight entry is resolved by cid to at most one order (one POST per cid)"
+    },
+    {
+     "id": "RC-FT13.e5",
+     "kind": "TIMING",
+     "assert": "entries resume after recon.net.recover_hold_s"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "recon.net.recover_hold_s",
+     "value": 30,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.net.recover_hold_s 30;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ERR-08",
+    "WF-ALG-07",
+    "WF-ERR-04"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "RECONCILIATION 9.2 gave FT13 to Phase 19; C-06 runs it in Phase 5 on SimExchange and Phase 19 re-runs it as a router drill."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 409,
+     "anchor": "| RC-FT13 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`NET_DOWN` 5 min, protected position, stop hit inside; variant with an entry in flight",
+    "expected": "Bounded probes; closure classified STOP_LOSS_HIT; in-flight entry resolved to at most one order; resume after the hold"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 920,
+     "anchor": "- probes with backoff 1-30 s and jitter, no storm;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 922,
+     "anchor": "- reconnect the streams; FULL over the outage window; verify protection; hold recon.net.recover_hold_s; resume."
+    }
+   ],
+   "wire_unverified": [
+    "WF-ALG-07"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT14",
+   "title": "429, then a 418 ban: non-essential traffic stops, protection holds, no second ban",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "RATE_429",
+     "BAN_418"
+    ]
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT14.e1",
+     "kind": "LOG",
+     "assert": "after the 429 only the PROTECT lane sends (E11); core keeps sending its weight-0 reduce-only placements (AMENDMENT 5)"
+    },
+    {
+     "id": "RC-FT14.e2",
+     "kind": "LOG",
+     "assert": "during the 418 ban zero requests reach the fake (no probes) until the ban ends"
+    },
+    {
+     "id": "RC-FT14.e3",
+     "kind": "STATE",
+     "assert": "protection holds (exchange-side stops untouched); no position is opened"
+    },
+    {
+     "id": "RC-FT14.e4",
+     "kind": "LOG",
+     "assert": "after the ban the rate stays below the limits; no second 418 in the run"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-RL-03",
+    "WF-RL-04",
+    "WF-RL-01"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2191,
+      "anchor": "after a 429 core keeps sending its weight-0 reduce-only placements"
+     },
+     "effect": "the safe box also enforces G13/G18 caps; a GUARD.RATE refusal of a protective request is retried once as attempt+1"
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 410,
+     "anchor": "| RC-FT14 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "HTTP 429, then 418 `BAN`",
+    "expected": "Non-essential reads stop; no probes during the ban; protection holds; no second ban"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 921,
+     "anchor": "- on 429: non-essential lanes stop; on 418: nothing is sent until the ban ends;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1424,
+     "anchor": "on 429 only the PROTECT lane continues"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT15",
+   "title": "Router power cut with a LIVE position (core absent about 20 minutes)",
+   "gate": "P5",
+   "owners": [
+    "E19"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "CRASH_AT (power cut)",
+     "CLOCK_SKEW (host clock jump at restart)"
+    ],
+    "setup": "LIVE book on the fake venue; the venue keeps matching (fills, stop hits, funding) while core is down; the outage may cross 00:00 UTC"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT15.e1",
+     "kind": "STATE",
+     "assert": "the K1 boot clock gate holds every signed request until wall time >= the persisted mark, realtime minus monotonic is stable for 30 s and a ClockOffsetEstimator round is USABLE"
+    },
+    {
+     "id": "RC-FT15.e2",
+     "kind": "ORDER",
+     "assert": "S0..S11 run in order; S7 protect-first is visible on the request log before any other dispatch"
+    },
+    {
+     "id": "RC-FT15.e3",
+     "kind": "STATE",
+     "assert": "closures during the gap are classified (O06)"
+    },
+    {
+     "id": "RC-FT15.e4",
+     "kind": "LOG",
+     "assert": "S8 ENTRY_GATE_CANCEL cancels our working LIVE entries by id after their fills are protected"
+    },
+    {
+     "id": "RC-FT15.e5",
+     "kind": "STATE",
+     "assert": "day-start equity is rebuilt from income time windows when the outage crossed 00:00 UTC (H5-08, D-24)"
+    },
+    {
+     "id": "RC-FT15.e6",
+     "kind": "STATE",
+     "assert": "AMENDMENT 3: with a durable lva_ and every E13 check passed, LIVE resumes by itself and a notice is sent; if a check fails, entries stay blocked and an alert is sent"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-RD-10",
+    "WF-RD-16",
+    "WF-ALG-07"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 3",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2026,
+      "anchor": "U12 is REPLACED: the M§77 screen and the phrase are done ONCE"
+     },
+     "effect": "live_authorized is no longer false after every restart: a durable lva_ resumes LIVE by itself once the E13 start sequence passes (reconciliation, protection verified, clock and data checks); if one fails, entries stay blocked and he is alerted. Expectations written as 'live_authorized=false; entries wait for GO LIVE' read this way."
+    },
+    {
+     "amendment": "AMENDMENT 3",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2029,
+      "anchor": "a restart with a durable lva_ resumes LIVE only after E13 passes"
+     },
+     "effect": "the AMENDMENT 3 test is this scenario's LIVE-resume half"
+    }
+   ],
+   "void": [
+    {
+     "doc_part": "8.1 at logon",
+     "reason": "Windows logon task; the router power-cut model of E19 replaces it (C-06)"
+    },
+    {
+     "doc_part": "live_authorized=false; entries wait for GO LIVE",
+     "reason": "superseded by AMENDMENT 3 (durable lva_)"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "Not listed in the E11-E16 test lists; it lives in E19's router power-cut model."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 411,
+     "anchor": "| RC-FT15 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Reboot while LIVE with a position; `core` absent 20 min",
+    "expected": "8.1 at logon; gap classified; `live_authorized=false`; entries wait for GO LIVE"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 127,
+     "anchor": "- FT15 is re-expressed as a router power cut;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1695,
+     "anchor": "The router power-cut model: the venue keeps matching while core is down"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 818,
+     "anchor": "Rule K1, the boot clock gate (L9)"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 910,
+     "anchor": "S8: ENTRY_GATE_CANCEL of our working entries on the LIVE book"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 911,
+     "anchor": "Day-start equity is rebuilt from income by time windows if the outage crossed 00:00 UTC (H5-08, D-24)."
+    }
+   ],
+   "wire_unverified": [
+    "WF-ALG-07"
+   ],
+   "wire_dapi_unverified": [
+    "WF-RD-16"
+   ]
+  },
+  {
+   "id": "RC-FT16",
+   "title": "Windows sleep gap (void on the router)",
+   "gate": "VOID",
+   "owners": [],
+   "mandatory": false,
+   "injected": null,
+   "variants": [],
+   "expected": [],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": null,
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "Sleep gap (wall-clock minus monotonic)",
+     "reason": "the router does not sleep; replaced by the host-clock-jump variant of RC-FT17 (C-06)"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "NOT_APPLICABLE",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "Replacement: RC-FT17 variant v2 (E13 'a host clock jump of minutes at boot')."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 412,
+     "anchor": "| RC-FT16 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Sleep gap (wall-clock minus monotonic)",
+    "expected": "Resume protocol completes before the gate reopens"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 128,
+     "anchor": "- FT16 (Windows sleep gap) is void and replaced by a host-clock-jump variant of FT17;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1496,
+     "anchor": "- a host clock jump of minutes at boot (replaces FT16)."
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT17",
+   "title": "Clock skew +1500 ms: definitive -1021, resync, no resend loop; host clock jump at boot",
+   "gate": "P5",
+   "owners": [
+    "E11",
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "CLOCK_SKEW"
+    ],
+    "offset_ms": 1500,
+    "variant_2": "host wall clock jumps by minutes at boot"
+   },
+   "variants": [
+    {
+     "id": "RC-FT17.v1",
+     "text": "+1500 ms skew while running"
+    },
+    {
+     "id": "RC-FT17.v2",
+     "text": "host clock jump of minutes at boot (replaces RC-FT16)"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT17.e1",
+     "kind": "STATE",
+     "assert": "v1: -1021 is AUTH_OR_CLOCK, a definitive refusal with no order (C-10); the order is REJECTED (O8)"
+    },
+    {
+     "id": "RC-FT17.e2",
+     "kind": "STATE",
+     "assert": "v1: a ClockOffsetEstimator round is triggered (K3); no resend loop (N3: no entry retry)"
+    },
+    {
+     "id": "RC-FT17.e3",
+     "kind": "EVENT",
+     "assert": "NTC.CLOCK_SKEW while |offset| + uncertainty > time.offset_alarm_ms: entries blocked; reads and protective writes continue"
+    },
+    {
+     "id": "RC-FT17.e4",
+     "kind": "LOG",
+     "assert": "one POST per cid"
+    },
+    {
+     "id": "RC-FT17.e5",
+     "kind": "STATE",
+     "assert": "v2: the wall-clock step invalidates the samples and a new round starts (K3); K1 holds signed requests until stable"
+    },
+    {
+     "id": "RC-FT17.e6",
+     "kind": "STATE",
+     "assert": "v2: the journal is ordered by sequence and monotonic time, never by host wall time"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "time.offset_alarm_ms",
+     "value": 500,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 55,
+      "anchor": "time.offset_alarm_ms 500"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-TIME-01",
+    "WF-RD-16"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 413,
+     "anchor": "| RC-FT17 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`CLOCK_SKEW` +1500 ms",
+    "expected": "`-1021` definitive reject; resync; no resend loop; entries blocked"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1433,
+     "anchor": "- RC-FT01 in-process (named test_m78_crash_after_submit_before_response_does_not_duplicate), FT02, FT03, FT04, FT05, FT17, FT20;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 154,
+     "anchor": "-1021 stays AUTH_OR_CLOCK, a definitive refusal with no order."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 820,
+     "anchor": "- |offset| + uncertainty > time.offset_alarm_ms gives NTC.CLOCK_SKEW"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 821,
+     "anchor": "- a wall-clock step invalidates the samples and starts a new round;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1496,
+     "anchor": "- a host clock jump of minutes at boot (replaces FT16)."
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": [
+    "WF-RD-16"
+   ]
+  },
+  {
+   "id": "RC-FT18",
+   "title": "Journal from an older backup; foreign order and position on an active symbol",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "FOREIGN_ORDER",
+     "FOREIGN_POSITION"
+    ],
+    "setup": "core.db restored from an older backup: our-prefix orders exist without journal rows"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT18.e1",
+     "kind": "STATE",
+     "assert": "our-prefix orders without a journal row (D14, RC-O02): entry types (ent, add, rpl) cancelled by id; protective and closing types adopted and checked against the position"
+    },
+    {
+     "id": "RC-FT18.e2",
+     "kind": "EVENT",
+     "assert": "DURABILITY_VIOLATION and an EXCHANGE_FAULT trip input"
+    },
+    {
+     "id": "RC-FT18.e3",
+     "kind": "LOG",
+     "assert": "N13: before any dispatch on the symbol, every candidate cid of every surviving intent (attempts 0..exec.retry.reduce_only_attempts) is queried by id"
+    },
+    {
+     "id": "RC-FT18.e4",
+     "kind": "STATE",
+     "assert": "the foreign order and position freeze the symbol and are never touched: zero requests carry a foreign id (N11); reported; Risk counts the foreign position through AccountReader (D3)"
+    },
+    {
+     "id": "RC-FT18.e5",
+     "kind": "STATE",
+     "assert": "other symbols keep trading"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.retry.reduce_only_attempts",
+     "value": 3,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.retry.reduce_only_attempts 3;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-STR-20",
+    "WF-ID-06",
+    "WF-RD-04",
+    "WF-RD-01"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2172,
+      "anchor": "D14 does not apply to a gps, gfl or gfd order whose cid is in sbox_sent_cids"
+     },
+     "effect": "a guard-role order that sbox reports SENT is adopted as GUARD_BACKSTOP with no DURABILITY_VIOLATION, no EXCHANGE_FAULT input and no N13 sweep"
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [
+    "WF-STR-20 foreign-order visibility on the stream (UNVERIFIED; the reads also show them)"
+   ],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 414,
+     "anchor": "| RC-FT18 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Journal restored from an older backup; `FOREIGN_ORDER` and `FOREIGN_POSITION` on an active symbol",
+    "expected": "O02: entry types cancelled by id, protective adopted. Foreign: symbol frozen, untouched, reported; other symbols trade"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 886,
+     "anchor": "D14 | our-prefix order with no journal row"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 811,
+     "anchor": "N13: after a lost commit"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 875,
+     "anchor": "D3 | foreign position or order"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 805,
+     "anchor": "N11: foreign orders and positions are never cancelled, closed or protected."
+    }
+   ],
+   "wire_unverified": [
+    "WF-STR-20"
+   ],
+   "wire_dapi_unverified": [
+    "WF-ID-06",
+    "WF-RD-04"
+   ]
+  },
+  {
+   "id": "RC-FT19",
+   "title": "External close, liquidation or ADL while local state is open: classified, leftovers cancelled",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "EXTERNAL_CLOSE",
+     "LIQUIDATE",
+     "ADL"
+    ]
+   },
+   "variants": [
+    {
+     "id": "RC-FT19.v1",
+     "text": "EXTERNAL_CLOSE"
+    },
+    {
+     "id": "RC-FT19.v2",
+     "text": "LIQUIDATE"
+    },
+    {
+     "id": "RC-FT19.v3",
+     "text": "ADL (full or partial)"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT19.e1",
+     "kind": "STATE",
+     "assert": "O06 classifies the closure: autoclose- -> LIQUIDATION; adl_autoclose -> ADL; algo FINISHED with a fill -> STOP/TP/TRAIL hit; our close -> normal; anything else -> EXTERNAL_CLOSE"
+    },
+    {
+     "id": "RC-FT19.e2",
+     "kind": "LOG",
+     "assert": "leftover stops are cancelled by id after recon.flat_reads flat reads, never in bulk"
+    },
+    {
+     "id": "RC-FT19.e3",
+     "kind": "EVENT",
+     "assert": "v2: a LIQUIDATION of our position is an EXCHANGE_FAULT trip input (C-25, U7): new entries wait for his RESUME"
+    },
+    {
+     "id": "RC-FT19.e4",
+     "kind": "STATE",
+     "assert": "v3 partial ADL: the trade continues with the reduced quantity and protection is checked against it"
+    },
+    {
+     "id": "RC-FT19.e5",
+     "kind": "REPORT",
+     "assert": "the outbox carries the trade's exit reason (LIQUIDATION, ADL or EXTERNAL_CLOSE)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "recon.flat_reads",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.flat_reads 2;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-STR-17",
+    "WF-STR-18",
+    "WF-RD-12"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "REVIEW queued",
+     "reason": "the review queue is not a Phase 5 surface; Phase 5 emits the exit reason on the outbox (the learning owner consumes it)"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 415,
+     "anchor": "| RC-FT19 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`EXTERNAL_CLOSE`, `LIQUIDATE`, `ADL` while local state is open",
+    "expected": "O06 classification; leftover stops cancelled; REVIEW queued"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 237,
+     "anchor": "C-25 A liquidation of our position"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 952,
+     "anchor": "(e) a LIQUIDATION of our position (U7);"
+    }
+   ],
+   "wire_unverified": [
+    "WF-STR-17"
+   ],
+   "wire_dapi_unverified": [
+    "WF-RD-12"
+   ]
+  },
+  {
+   "id": "RC-FT20",
+   "title": "Double dispatch of one intent: duplicate refused; a leak is cancelled and reduced",
+   "gate": "P5",
+   "owners": [
+    "E11"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [],
+    "setup": "the same ti_ submitted repeatedly and concurrently; a second working order for one ti_ injected"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT20.e1",
+     "kind": "STATE",
+     "assert": "a repeated submit with the same ti_ returns the stored intent with RISK.DUPLICATE_INTENT (N9)"
+    },
+    {
+     "id": "RC-FT20.e2",
+     "kind": "LOG",
+     "assert": "20 concurrent identical intents give exactly one dispatch"
+    },
+    {
+     "id": "RC-FT20.e3",
+     "kind": "STATE",
+     "assert": "injected leak: the extra order is cancelled by id, a reduce-only close of exactly the excess leaves (role xsc), the symbol is frozen and an EXCHANGE_FAULT input recorded (N12, RC-O11)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-ID-01",
+    "WF-CXL-01"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 416,
+     "anchor": "| RC-FT20 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Double dispatch of one intent; repeated `submit_order` with the same `ti_` id",
+    "expected": "Repeat returns `RISK.DUPLICATE_INTENT`; leak: extra cancelled, excess reduced (O11)"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1433,
+     "anchor": "- RC-FT01 in-process (named test_m78_crash_after_submit_before_response_does_not_duplicate), FT02, FT03, FT04, FT05, FT17, FT20;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1432,
+     "anchor": "the \"BUY BUY BUY BUY\" test: 20 concurrent identical intents give 1 dispatch;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 803,
+     "anchor": "N9: the same ti_ resubmitted returns the stored intent (RISK.DUPLICATE_INTENT)."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 806,
+     "anchor": "N12: excess exposure for one ti_"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT21",
+   "title": "WITHDRAW event; unexplained balance drift; funding-explained drift",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "ACCOUNT_EVENT"
+    ],
+    "kinds": [
+     "WITHDRAW",
+     "ADMIN_WITHDRAW",
+     "unexplained drift",
+     "FUNDING_FEE drift"
+    ]
+   },
+   "variants": [
+    {
+     "id": "RC-FT21.v1",
+     "text": "ACCOUNT_UPDATE m=WITHDRAW or ADMIN_WITHDRAW"
+    },
+    {
+     "id": "RC-FT21.v2",
+     "text": "unexplained balance drift"
+    },
+    {
+     "id": "RC-FT21.v3",
+     "text": "drift explained by FUNDING_FEE"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT21.e1",
+     "kind": "STATE",
+     "assert": "v1: ACCOUNT_ALERT, HALTED, NTC.WITHDRAWAL_PERMISSION_DETECTED and the LiveAuthorization voided (D5)"
+    },
+    {
+     "id": "RC-FT21.e2",
+     "kind": "STATE",
+     "assert": "v2: drift beyond max(recon.tol.balance_fraction x equity, recon.tol.balance_min_units) gives NTC.EXCHANGE_INCONSISTENT (DEGRADED) and HALTED after recon.max_resolve_s"
+    },
+    {
+     "id": "RC-FT21.e3",
+     "kind": "STATE",
+     "assert": "v3: the funding-explained drift is adopted and the flow goes to the P4 day ledger"
+    },
+    {
+     "id": "RC-FT21.e4",
+     "kind": "STATE",
+     "assert": "protection and reduce-only management continue while HALTED"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "recon.tol.balance_fraction",
+     "value": "0.0005",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.tol.balance_fraction 0.0005;"
+     }
+    },
+    {
+     "key": "recon.tol.balance_min_units",
+     "value": "0.01",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.tol.balance_min_units \"0.01\";"
+     }
+    },
+    {
+     "key": "recon.max_resolve_s",
+     "value": 120,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.max_resolve_s 120;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ACC-01",
+    "WF-RD-10",
+    "WF-STR-11",
+    "WF-STR-12"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2142,
+      "anchor": "A withdrawal, transfer or non-futures write permission SEEN ON any key refuses every risk-increasing write on every venue"
+     },
+     "effect": "the safe box's withdrawal lock refuses risk-increasing writes on every venue at the same time; reductions pass"
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 417,
+     "anchor": "| RC-FT21 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`ACCOUNT_EVENT` `WITHDRAW`; unexplained balance drift",
+    "expected": "`ACCOUNT_ALERT`, HALTED. Drift: DEGRADED, `NTC.EXCHANGE_INCONSISTENT`; funding-explained drift adopted"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 877,
+     "anchor": "D5 | wallet balance per asset vs expected"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT22",
+   "title": "AI harness killed, then the human's emergency stop",
+   "gate": "P5",
+   "owners": [
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "KILL_HARNESS"
+    ],
+    "then": "emergency.stop on core.sock (portal, or `ssh deploy@172.31.0.2 emergency stop`)"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT22.e1",
+     "kind": "STATE",
+     "assert": "Emergency Stop (7.7): live_authorized=false (the durable lva_ voided, AMENDMENT 3) and a USER_STOP trip"
+    },
+    {
+     "id": "RC-FT22.e2",
+     "kind": "LOG",
+     "assert": "both order stores are listed (openOrders and openAlgoOrders) before any cancel"
+    },
+    {
+     "id": "RC-FT22.e3",
+     "kind": "LOG",
+     "assert": "our entry-type orders are cancelled by id; never allOpenOrders, never a foreign order (C-23)"
+    },
+    {
+     "id": "RC-FT22.e4",
+     "kind": "STATE",
+     "assert": "verified protection is kept"
+    },
+    {
+     "id": "RC-FT22.e5",
+     "kind": "LOG",
+     "assert": "a reduce-only MARKET close for each position whose protection is unverified; no stop level is invented (RC-E01)"
+    },
+    {
+     "id": "RC-FT22.e6",
+     "kind": "STATE",
+     "assert": "with no AI, Guard acts alone and HOLD_PROTECTED applies"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-CXL-01",
+    "WF-ALG-20",
+    "WF-RD-04",
+    "WF-FBD-02"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2154,
+      "anchor": "it calls halt in sbox."
+     },
+     "effect": "the press also sets the global HALT in sbox: risk-increasing writes refused on every venue, risk-reducing ones pass"
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "RECONCILIATION 9.2 gave FT22 to Phase 19; C-06 runs it in Phase 5."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 418,
+     "anchor": "| RC-FT22 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`KILL_HARNESS`, then `ctl emergency stop`",
+    "expected": "Entries cancelled by id, verified protection kept, unverified position closed"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1608,
+     "anchor": "- RC-FT22, FT23, FT24, FT25, FT26, FT29 on SimExchange;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 925,
+     "anchor": "- Emergency Stop:"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 225,
+     "anchor": "C-23 Kill switch and emergency cancel"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": [
+    "WF-RD-04"
+   ]
+  },
+  {
+   "id": "RC-FT23",
+   "title": "Disk full plus harness killed, then Close All (variant: emergency boot with the database full)",
+   "gate": "P5",
+   "owners": [
+    "E5",
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DB_FAULT (core.db full)",
+     "KILL_HARNESS"
+    ],
+    "then": "emergency.close_all"
+   },
+   "variants": [
+    {
+     "id": "RC-FT23.v1",
+     "text": "Close All in the running core"
+    },
+    {
+     "id": "RC-FT23.v2",
+     "text": "core restarted into emergency boot with core.db full"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT23.e1",
+     "kind": "STATE",
+     "assert": "entries are refused with NTC.AUDIT_UNWRITABLE or NTC.DB_CORRUPTION (INV-20)"
+    },
+    {
+     "id": "RC-FT23.e2",
+     "kind": "STATE",
+     "assert": "safety exits are recorded in the EmergencyJournal (journal_source=EMERGENCY) after at most exec.journal.db_timeout_ms"
+    },
+    {
+     "id": "RC-FT23.e3",
+     "kind": "LOG",
+     "assert": "Close All (7.7): entries cancelled by id; a reduce-only MARKET per symbol, largest notional first (role kfl); two flat reads; leftover protection cancelled by id"
+    },
+    {
+     "id": "RC-FT23.e4",
+     "kind": "STATE",
+     "assert": "v2: emergency mode reads settings from the emergency configuration (EC) only, takes core's flock and never opens core.db"
+    },
+    {
+     "id": "RC-FT23.e5",
+     "kind": "STATE",
+     "assert": "after space is freed EJ_REPLAY merges the journal idempotently and the audit chain verifies"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [
+    "RC-U09 (RECONCILIATION 9.1; the plan's E19 list names RC-U01..U08)"
+   ],
+   "keys": [
+    {
+     "key": "exec.journal.db_timeout_ms",
+     "value": 500,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1188,
+      "anchor": "exec.journal.db_timeout_ms 500"
+     }
+    },
+    {
+     "key": "exec.ejournal.prealloc_mb",
+     "value": 16,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1222,
+      "anchor": "exec.ejournal.prealloc_mb 16"
+     }
+    },
+    {
+     "key": "recon.flat_reads",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.flat_reads 2;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-RO-04",
+    "WF-CXL-01",
+    "WF-RD-09"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2177,
+      "anchor": "Emergency mode signs only through the gate."
+     },
+     "effect": "every signed request leaves through sbox (gate.write); emergency mode with the gate down records NTC.GATE_DOWN and exits HALTED; no key or signer exists in core or ctl."
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 419,
+     "anchor": "| RC-FT23 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`DB_FAULT` full plus `KILL_HARNESS`, then Close All (variant: `core` restarted into emergency boot with the database full)",
+    "expected": "Flat via `EmergencyJournal`; settings read from EC only; audit merged later; chain verifies"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1608,
+     "anchor": "- RC-FT22, FT23, FT24, FT25, FT26, FT29 on SimExchange;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1228,
+     "anchor": "- core.db full gives the EmergencyJournal path (unit part of RC-FT23);"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1218,
+     "anchor": "Entries and AI actions never fall back (INV-20)."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 930,
+     "anchor": "- Close All:"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1220,
+     "anchor": "Replay and merge are idempotent by key and run before the entry gate reopens (EX-18)."
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": [
+    "WF-RD-09"
+   ]
+  },
+  {
+   "id": "RC-FT24",
+   "title": "core killed, then the emergency close-all boot",
+   "gate": "P5",
+   "owners": [
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "CRASH_AT (SIGKILL core)"
+    ],
+    "then": "`core --emergency CLOSE_ALL`"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT24.e1",
+     "kind": "STATE",
+     "assert": "emergency mode closes every position (7.7 Close All) and exits HALTED"
+    },
+    {
+     "id": "RC-FT24.e2",
+     "kind": "STATE",
+     "assert": "while core still holds the single-instance flock, emergency mode refuses and points to core.sock"
+    },
+    {
+     "id": "RC-FT24.e3",
+     "kind": "STATIC",
+     "assert": "ctl holds no key (AMENDMENT 5: only sbox holds a key or signer)"
+    },
+    {
+     "id": "RC-FT24.e4",
+     "kind": "LOG",
+     "assert": "only EC, the gate, the trade face and the EmergencyJournal are used; core.db is not opened"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [
+    "RC-U09"
+   ],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2177,
+      "anchor": "Emergency mode signs only through the gate."
+     },
+     "effect": "every signed request leaves through sbox (gate.write); emergency mode with the gate down records NTC.GATE_DOWN and exits HALTED; no key or signer exists in core or ctl."
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 420,
+     "anchor": "| RC-FT24 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`core` killed, then `ctl emergency close-all`",
+    "expected": "Emergency boot closes all, ends HALTED; `ctl` holds no keys"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1608,
+     "anchor": "- RC-FT22, FT23, FT24, FT25, FT26, FT29 on SimExchange;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1595,
+     "anchor": "takes the same single-instance flock as core"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1596,
+     "anchor": "if core holds the lock, it refuses and points to core.sock;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 2079,
+     "anchor": "Core (uid 1001) holds NO secret"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT25",
+   "title": "Crash in the middle of Close All or of a repair: resumed from a fresh listing, never over-closed",
+   "gate": "P5",
+   "owners": [
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "CRASH_AT"
+    ],
+    "crash_points": [
+     "CP-5 mid Close All",
+     "CP-6 mid repair"
+    ]
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT25.e1",
+     "kind": "STATE",
+     "assert": "each step is journaled before it acts; the restart resumes from a fresh exchange listing"
+    },
+    {
+     "id": "RC-FT25.e2",
+     "kind": "LOG",
+     "assert": "per symbol the total reduce-only quantity sent never exceeds abs(positionAmt) at the fresh listing (no over-close)"
+    },
+    {
+     "id": "RC-FT25.e3",
+     "kind": "STATE",
+     "assert": "deterministic system-intent ids (trigger_ref = job kind + outbox event id) re-derive the same cid, so a step is not sent twice"
+    },
+    {
+     "id": "RC-FT25.e4",
+     "kind": "LOG",
+     "assert": "RC-U01 holds across the crash"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 421,
+     "anchor": "| RC-FT25 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`CRASH_AT` CP-5 mid Close All; CP-6 mid repair",
+    "expected": "Restart resumes from a fresh listing; no over-close"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1608,
+     "anchor": "- RC-FT22, FT23, FT24, FT25, FT26, FT29 on SimExchange;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 924,
+     "anchor": "M§54 procedures (each idempotent, restartable, journaled step by step before it acts"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 782,
+     "anchor": "System intents (Guard, emergency, repairs) get deterministic ids"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT26",
+   "title": "Corrupt database at start with open positions: HALTED start from EC and the exchange",
+   "gate": "P5",
+   "owners": [
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DB_FAULT (core.db corrupt)"
+    ],
+    "variant": "emergency stop pressed while HALTED"
+   },
+   "variants": [
+    {
+     "id": "RC-FT26.v1",
+     "text": "corrupt core.db at start"
+    },
+    {
+     "id": "RC-FT26.v2",
+     "text": "plus emergency stop while HALTED"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT26.e1",
+     "kind": "STATE",
+     "assert": "S1 fails (PRAGMA quick_check) and core starts HALTED with the emergency configuration plus the exchange listing only (RC-15)"
+    },
+    {
+     "id": "RC-FT26.e2",
+     "kind": "STATE",
+     "assert": "exchange settings come from EC, not from the failed database (file-access trace)"
+    },
+    {
+     "id": "RC-FT26.e3",
+     "kind": "STATE",
+     "assert": "state is rebuilt from the exchange with ownership by the cid format; protective actions only, no entry"
+    },
+    {
+     "id": "RC-FT26.e4",
+     "kind": "STATE",
+     "assert": "v2: the Emergency Stop procedure of 7.7 runs (as RC-FT29 stop)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [
+    "RC-U09"
+   ],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 422,
+     "anchor": "| RC-FT26 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Corrupt database at start, positions open (variant: `ctl emergency stop` pressed while HALTED)",
+    "expected": "HALTED; exchange settings read from EC, not from the failed database; state rebuilt from the exchange; protective actions only; the variant runs the STOP procedure of 6.2 (see FT29)"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1608,
+     "anchor": "- RC-FT22, FT23, FT24, FT25, FT26, FT29 on SimExchange;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 894,
+     "anchor": "S1: process guard; bootstrap; Store single writer; PRAGMA quick_check; migrations."
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT27",
+   "title": "CLI killed with a write tool in flight",
+   "gate": "P6",
+   "owners": [],
+   "mandatory": false,
+   "injected": null,
+   "variants": [],
+   "expected": [],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": null,
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "NOT_APPLICABLE",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "Needs the AI harness (Phase 6); in Phase 5 the closest path is E18 tool.sock (PAPER/SIM) if built."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 423,
+     "anchor": "| RC-FT27 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "CLI killed with a write tool in flight",
+    "expected": "Tree killed; `UNKNOWN_OUTCOME`; QUICK run before the next ENTRY cycle; no resend"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 129,
+     "anchor": "- FT27 needs the AI harness and moves to Phase 6."
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "RC-FT28",
+   "title": "Bad inputs and degraded exchange: no order, positions untouched, unknown enum is UNKNOWN",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "stale or invalid price",
+     "book gap",
+     "RiskEngine exception",
+     "5XX storm",
+     "TRADING_CANCEL_ONLY",
+     "unknown status enum"
+    ]
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "RC-FT28.e1",
+     "kind": "STATE",
+     "assert": "stale or invalid price, a book gap or a RiskEngine exception gives NO_TRADE or RISK.CALC_FAILURE; zero risk-increasing requests"
+    },
+    {
+     "id": "RC-FT28.e2",
+     "kind": "STATE",
+     "assert": "positions untouched; reduce-only closes and cancels are still attempted"
+    },
+    {
+     "id": "RC-FT28.e3",
+     "kind": "STATE",
+     "assert": "a 5XX storm gives INDETERMINATE outcomes resolved by query, never resent"
+    },
+    {
+     "id": "RC-FT28.e4",
+     "kind": "STATE",
+     "assert": "TRADING_CANCEL_ONLY: no new order is sent; cancels by id work"
+    },
+    {
+     "id": "RC-FT28.e5",
+     "kind": "STATE",
+     "assert": "an unknown status enum value is UNKNOWN, never success (O15)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-SYM-05",
+    "WF-STR-09",
+    "WF-ERR-09"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "malformed AI output",
+     "reason": "the AI harness is Phase 6; in Phase 5 only E18's strict tool.sock schema (if U3 yes) exercises it"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 424,
+     "anchor": "| RC-FT28 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Stale or invalid price, book gap, malformed AI output, `RiskEngine` exception; 5XX storm, `TRADING_CANCEL_ONLY`, unknown status enum",
+    "expected": "NO_TRADE or `RISK.CALC_FAILURE`; no order; positions untouched; reduce-only and cancels attempted; unknown enum is UNKNOWN"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 690,
+     "anchor": "O15 | any non-terminal | S/Q | unknown enum value"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 451,
+     "anchor": "- UNKNOWN is never success, and an unknown enum value is UNKNOWN;"
+    }
+   ],
+   "wire_unverified": [
+    "WF-SYM-05",
+    "WF-ERR-09"
+   ],
+   "wire_dapi_unverified": [
+    "WF-SYM-05"
+   ]
+  },
+  {
+   "id": "RC-FT29",
+   "title": "core.db deleted with open positions (one unprotected) and resting entries, then emergency close-all",
+   "gate": "P5",
+   "owners": [
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DB_FAULT (core.db missing)"
+    ],
+    "then": "`core --emergency CLOSE_ALL`"
+   },
+   "variants": [
+    {
+     "id": "RC-FT29.v1",
+     "text": "core.db deleted"
+    },
+    {
+     "id": "RC-FT29.v2",
+     "text": "core.db corrupt"
+    },
+    {
+     "id": "RC-FT29.v3",
+     "text": "core hung"
+    },
+    {
+     "id": "RC-FT29.v4",
+     "text": "stop instead of close-all"
+    },
+    {
+     "id": "RC-FT29.v5",
+     "text": "newest EC slot torn"
+    },
+    {
+     "id": "RC-FT29.v6",
+     "text": "both EC slots torn"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT29.e1",
+     "kind": "STATE",
+     "assert": "emergency boot reads EC only (the older slot when the newest is torn)"
+    },
+    {
+     "id": "RC-FT29.e2",
+     "kind": "LOG",
+     "assert": "the account is listed from the exchange (positions, openOrders, openAlgoOrders)"
+    },
+    {
+     "id": "RC-FT29.e3",
+     "kind": "LOG",
+     "assert": "close-all: every listed position closed reduce-only, largest notional first; leftover protection cancelled after recon.flat_reads flat reads"
+    },
+    {
+     "id": "RC-FT29.e4",
+     "kind": "STATE",
+     "assert": "ends HALTED; the EmergencyJournal holds every step; core.db is neither read nor written (file-access trace)"
+    },
+    {
+     "id": "RC-FT29.e5",
+     "kind": "LOG",
+     "assert": "v4 stop: entry-type orders (by cid format) cancelled by id; verified protection kept; the unprotected position closed without a stop being placed (RC-E01); foreign orders untouched"
+    },
+    {
+     "id": "RC-FT29.e6",
+     "kind": "LOG",
+     "assert": "v6: no state-changing request; a notification; exit (OQ-RC-06)"
+    },
+    {
+     "id": "RC-FT29.e7",
+     "kind": "STATIC",
+     "assert": "the dispatch path imports neither trader.store nor trader.execution.oms (EX-T06, AR-P-05-DISPATCH)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [
+    "RC-U09"
+   ],
+   "keys": [
+    {
+     "key": "recon.flat_reads",
+     "value": 2,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.flat_reads 2;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-RD-04",
+    "WF-ALG-20",
+    "WF-RD-09",
+    "WF-STR-20"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2177,
+      "anchor": "Emergency mode signs only through the gate."
+     },
+     "effect": "every signed request leaves through sbox (gate.write); emergency mode with the gate down records NTC.GATE_DOWN and exits HALTED; no key or signer exists in core or ctl."
+    }
+   ],
+   "void": [],
+   "open_items": [
+    "v3 'core hung': E16 makes emergency mode refuse while core holds the flock; ending a hung core belongs to the Phase 19 watchdog (C-16, EX-T10). The lead should move v3 to Phase 19 or name the Phase 5 path."
+   ],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "RECONCILIATION 9.2 gave FT29 to Phase 19; C-06 runs it in Phase 5 on SimExchange (E16) and in the container with core.db absent."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 425,
+     "anchor": "| RC-FT29 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`core.db` deleted while positions are open (one with its stop missing) and entry orders rest, then `ctl emergency close-all`. Variants: database corrupt; `core` hung; `stop` instead of `close-all`; newest EC slot torn; both EC slots torn",
+    "expected": "Emergency boot reads EC only (the older slot if the newest is torn), loads keys from the named targets, lists the account from the exchange, closes every listed position reduce-only, largest notional first, cancels leftover protection after `recon.flat_reads` flat reads, ends HALTED; `EmergencyJournal` complete, `core.db` neither read nor written; `ctl` holds no key. `stop`: entry-type orders (client-id format) cancelled by id, verified protection kept, the unprotected position closed without a stop being placed (RC-E01), foreign orders untouched. Both slots torn: no order sent, notification, exit (OQ-RC-06)"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1608,
+     "anchor": "- RC-FT22, FT23, FT24, FT25, FT26, FT29 on SimExchange;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1598,
+     "anchor": "a stop level is never invented without the DB (RC-E01);"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1599,
+     "anchor": "it exits HALTED."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1596,
+     "anchor": "if core holds the lock, it refuses and points to core.sock;"
+    }
+   ],
+   "wire_unverified": [
+    "WF-STR-20"
+   ],
+   "wire_dapi_unverified": [
+    "WF-RD-04",
+    "WF-RD-09"
+   ]
+  },
+  {
+   "id": "RC-FT30",
+   "title": "Late order after ABSENT: quarantine blocks the second entry; the 90 s residual is an example",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DROP_RESPONSE",
+     "STREAM_DROP",
+     "QUERY_LAG"
+    ],
+    "lag_ms": [
+     12000,
+     90000
+    ],
+    "positions": "LAG",
+    "setup": "entry executed, answer dropped, stream silent for the window; a scripted trigger yields a new ENTER on the symbol at +6 s, +30 s and (90 s variant) after recon.absent.quarantine_s; then the first order becomes visible and fills"
+   },
+   "variants": [
+    {
+     "id": "RC-FT30.v1",
+     "text": "12 s lag"
+    },
+    {
+     "id": "RC-FT30.v2",
+     "text": "90 s lag (beyond recon.absent.quarantine_s)"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT30.e1",
+     "kind": "STATE",
+     "assert": "the dropped-answer entry becomes UNKNOWN; after the horizon and every O17 check it is ABSENT; intent FAILED; the quarantine starts (Q01)"
+    },
+    {
+     "id": "RC-FT30.e2",
+     "kind": "STATE",
+     "assert": "v1: the new ENTER at +6 s and +30 s is refused SYMBOL_FROZEN; no second ti_ approved; the reservation stays held (RC-U08)"
+    },
+    {
+     "id": "RC-FT30.e3",
+     "kind": "STATE",
+     "assert": "v1: at +12 s the first order is adopted by cid (O18, RC-Q04), protection verified, incident, BELIEF_CORRECTED; one order, one position"
+    },
+    {
+     "id": "RC-FT30.e4",
+     "kind": "STATE",
+     "assert": "v2: the new ENTER passes the Q05 read (flat) and fills; the late fill is found by stream or poll and its quantity closed reduce-only (N12, RC-O11, role xsc)"
+    },
+    {
+     "id": "RC-FT30.e5",
+     "kind": "TIMING",
+     "assert": "v2: exposure above the approved quantity lasts at most until the next detection (at most recon.poll_s.positions with the stream down); tested as an example, never as a property"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "recon.absent.quarantine_s",
+     "value": 60,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.absent.quarantine_s 60;"
+     }
+    },
+    {
+     "key": "recon.poll_s.positions",
+     "value": 30,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1489,
+      "anchor": "recon.poll_s.positions 30;"
+     }
+    },
+    {
+     "key": "exec.settle_window_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.settle_window_ms 5000"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ERR-12",
+    "WF-ERR-01",
+    "WF-RD-02",
+    "WF-RD-09"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "Variant with an armed stop (EX-63)",
+     "reason": "preplaced_stop stays UNPROVEN and no armed-stop path is built (C-32)"
+    }
+   ],
+   "open_items": [
+    "The expected lines assume QUERY_LAG positions=LAG (positionRisk also hides the fill, the worst case for O17). Whether positionRisk lags is unknown (RC-A12). With positions=IMMEDIATE, O17's last check (positionRisk unchanged) fails, so no ABSENT is decided: the order stays UNKNOWN and the new position is unexplained (D2) until the lag ends. E13 should add that variant's outcomes, or the lead pins LAG for FT30."
+   ],
+   "fact_status": "UNVERIFIED",
+   "unverified": "the REST lag bound after an accept is undocumented (RC-A12); the 60 s quarantine is a proposal, so the 90 s case is a residual shown by example",
+   "depends_unverified": [
+    "RC-A12 lag bound",
+    "WF-ERR-12"
+   ],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 426,
+     "anchor": "| RC-FT30 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Entry POST executed, response dropped; `STREAM_DROP` for the window; `QUERY_LAG` hides the order for 12 s; a scripted watch trigger yields a new ENTER on the same symbol at +6 s, +30 s and, in a variant with 90 s lag, after `recon.absent.quarantine_s`; then the first order becomes visible and fills",
+    "expected": "ABSENT at the window, intent FAILED. +6 s and +30 s: the new ENTER is refused `SYMBOL_FROZEN`, no second `ti_` approved, reservation held; the first order is adopted by client id, protection verified, incident, `BELIEF_CORRECTED`; one order, one position (RC-U08). 90 s variant: the new ENTER passes the Q05 read (flat) and fills; the late fill is then found by stream or poll and its quantity closed reduce-only (O11); exposure above the approved quantity lasts only until detection, shown plainly as the residual of RC-A12. Variant with an armed stop (EX-63) placed before the entry: the flat position does not make it an ORPHAN during the quarantine (P06), so the late fill is protected from the first read"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 817,
+     "anchor": "The REST query lag after an accept has no documented bound."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 693,
+     "anchor": "O18 | ABSENT | S/Q | an order or fill carrying the cid appears"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 270,
+     "anchor": "protect.preplace.* stays deferred: the armed stop is UNPROVEN and no code path is built."
+    }
+   ],
+   "wire_unverified": [
+    "WF-ERR-12"
+   ],
+   "wire_dapi_unverified": [
+    "WF-RD-09"
+   ]
+  },
+  {
+   "id": "RC-FT31",
+   "title": "A resting entry is working when core dies: adopted, fills protected first, the rest cancelled before RUNNING",
+   "gate": "P5",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "CRASH_AT (core killed)",
+     "FILL_SCHEDULE"
+    ],
+    "setup": "a resting LIMIT entry of ours works at the exchange; core is killed and restarts"
+   },
+   "variants": [
+    {
+     "id": "RC-FT31.v1",
+     "text": "plain restart"
+    },
+    {
+     "id": "RC-FT31.v2",
+     "text": "a daily-loss latch with breach action BLOCK_ONLY begins"
+    },
+    {
+     "id": "RC-FT31.v3",
+     "text": "part of the order fills while core is down"
+    }
+   ],
+   "expected": [
+    {
+     "id": "RC-FT31.e1",
+     "kind": "STATE",
+     "assert": "the working entry is found (RC-O01), linked and adopted"
+    },
+    {
+     "id": "RC-FT31.e2",
+     "kind": "ORDER",
+     "assert": "v3: the fill made during the outage is protected first (RC-D01, RC-P01) and the incident reported"
+    },
+    {
+     "id": "RC-FT31.e3",
+     "kind": "LOG",
+     "assert": "the remainder is cancelled by id (S8 ENTRY_GATE_CANCEL) before the state is RUNNING; no new entry is dispatched before RUNNING"
+    },
+    {
+     "id": "RC-FT31.e4",
+     "kind": "STATE",
+     "assert": "no order of ours rests on the exchange once the cancel is read back"
+    },
+    {
+     "id": "RC-FT31.e5",
+     "kind": "STATE",
+     "assert": "AMENDMENT 3: with a durable lva_ and E13 passed, LIVE resumes after RUNNING and a new entry is allowed without a GO LIVE press"
+    },
+    {
+     "id": "RC-FT31.e6",
+     "kind": "STATE",
+     "assert": "v2: the working entry is cancelled as in EX-T18 (c)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-RD-04",
+    "WF-CXL-01",
+    "WF-RD-07"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 3",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2026,
+      "anchor": "U12 is REPLACED: the M§77 screen and the phrase are done ONCE"
+     },
+     "effect": "live_authorized is no longer false after every restart: a durable lva_ resumes LIVE by itself once the E13 start sequence passes (reconciliation, protection verified, clock and data checks); if one fails, entries stay blocked and he is alerted. Expectations written as 'live_authorized=false; entries wait for GO LIVE' read this way."
+    }
+   ],
+   "void": [
+    {
+     "doc_part": "the Windows Update restart; the PC wakes from sleep",
+     "reason": "router: re-expressed as a container restart / power cut (E19 model)"
+    },
+    {
+     "doc_part": "the AC adapter is removed",
+     "reason": "no battery signal on the router (no NTC.POWER_ON_BATTERY in src); VOID until a UPS signal exists"
+    }
+   ],
+   "open_items": [
+    "S8 cancels working LIVE entries at every start (7.6). It was written for 'live_authorized=false after restart'; AMENDMENT 3 makes LIVE survive restarts. The plan text still says S8 cancels; the lead should confirm S8 stays unconditional under a durable lva_."
+   ],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/RECONCILIATION.md",
+     "line": 427,
+     "anchor": "| RC-FT31 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "**Review finding DA-02 (2026-10-09).** A resting LIMIT entry of ours is working at the exchange; `core` is killed at once (variants: the Windows Update restart; the PC wakes from sleep after the order was accepted); `core` restarts with `live_authorized=false`. Variants run at the same point: the AC adapter is removed; a daily-loss latch with breach action BLOCK_ONLY begins; a fill of part of the order arrives while `core` is down",
+    "expected": "The order is found (RC-O01), linked and adopted; a fill that happened during the outage is protected first (RC-D01, RC-P01) and the incident is reported (W5); then, `live_authorized` being false, the remainder is cancelled by id (GL BK-07, EX-77) before the state is RUNNING and no new entry is dispatched; no order of ours rests on the exchange once the cancel is read back; the same run with `live_authorized=true` after a new GO LIVE leaves a new entry allowed; battery and BLOCK_ONLY variants cancel as in EX-T18"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 126,
+     "anchor": "DECISION: the Phase 5 gate holds RC-FT01..FT15, FT17..FT26 and FT28..FT31 on SimExchange"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1492,
+     "anchor": "- RC-FT11, FT12, FT13, FT14, FT18, FT19, FT21, FT28, FT30 (including the 90 s variant as an example), FT31;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 910,
+     "anchor": "S8: ENTRY_GATE_CANCEL of our working entries on the LIVE book"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 2026,
+     "anchor": "U12 is REPLACED: the M§77 screen and the phrase are done ONCE"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": [
+    "WF-RD-04",
+    "WF-RD-07"
+   ]
+  }
+ ]
+}

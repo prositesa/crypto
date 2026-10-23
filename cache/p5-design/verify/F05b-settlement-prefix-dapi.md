@@ -1,0 +1,24 @@
+# F05b The settlement client order id on COIN-M (dapi)
+
+- Plan lines: `.cache/p5-design/PLAN.md:790` ("settlement_autoclose-" for fapi/dapi), `:1998`, ownership regex `:786`, D15 `:887`, test fake row `:1254` ("autoclose- and adl_autoclose").
+- Question: does COIN-M mark settlement orders (delivery or delisting) with the same `settlement_autoclose-` prefix?
+- Answer: the official pages disagree for COIN-M.
+  - The COIN-M product page (Event: Order Update) documents a DIFFERENT prefix, `delivery_autoclose-`, with the same meaning ("settlement order for delisting or delivery"). The raw HTML was checked directly (curl) to rule out a rendering error: the COIN-M comment reads `delivery_autoclose-`. Re-fetched 2026-10-23: unchanged.
+  - The current COIN-M User Data Streams page names only `autoclose-` (liquidation) and `adl_autoclose` (ADL).
+  - The Portfolio-Margin page "Event: Futures Order update" (the page the plan itself cites at `:790`) covers COIN-M orders too: its field `fs` is "'UM' for USDS-M futures and 'CM' for COIN-M futures". That page documents `settlement_autoclose-` with the same meaning. Its stream is the Portfolio-Margin user stream, not the dapi stream the engine reads, but it shows that Binance's own texts use both spellings for COIN-M settlement orders.
+- Official URLs:
+  - https://developers.binance.com/legacy-docs/derivatives/coin-margined-futures/user-data-streams/Event-Order-Update (COIN-M: `delivery_autoclose-`)
+  - https://developers.binance.com/en/docs/products/derivatives-trading-coin-futures/user-data-streams (COIN-M: no settlement prefix named)
+  - https://developers.binance.com/legacy-docs/derivatives/portfolio-margin/user-data-streams/Event-Futures-Order-update (PM, `fs`=CM possible: `settlement_autoclose-`)
+- Quoted lines:
+  - `"delivery_autoclose-": settlement order for delisting or delivery` (COIN-M Event: Order Update, comment on `c`)
+  - `"settlement_autoclose-": settlement order for delisting or delivery` (Portfolio Margin Event: Futures Order update, comment on `c`)
+  - `'UM' for USDS-M futures and 'CM' for COIN-M futures` (same PM page, comment on `fs`)
+- Access date: 2026-10-23 (COIN-M page about 10:12 UTC; PM page 10:35 UTC)
+- Evidence copies: `raw/legacy/cm-event-order-update.txt` (line 127); `raw/coin-futures-user-data-streams.md`; `raw/legacy/pm-event-futures-order-update.txt` (lines 48 and 58).
+- Verdict: CONTRADICTED on the COIN-M product page (it says `delivery_autoclose-`); the Portfolio-Margin page (`fs`=CM) uses `settlement_autoclose-`. Two official pages disagree, so the COIN-M spelling the engine will see is not settled by reading.
+- Consequence for the plan (owner: P5-E1 and E3 ownership and recon; P5-P2 wire_facts rows):
+  - On DAPI, an order whose `c` starts with `delivery_autoclose-` or `settlement_autoclose-` is exchange-generated DELIVERY_SETTLEMENT, never FOREIGN.
+  - Recognise both prefixes on both venues: Binance's own docs differ by page, so a cross-venue spelling cannot be ruled out.
+  - Keep the status-plus-flat fallback.
+  - FakeBinance needs BOTH spellings on EACH venue (four rows): FAPI `settlement_autoclose-`, FAPI `delivery_autoclose-`, DAPI `delivery_autoclose-`, DAPI `settlement_autoclose-`. One row per venue would leave a DAPI `settlement_autoclose-` order untested.

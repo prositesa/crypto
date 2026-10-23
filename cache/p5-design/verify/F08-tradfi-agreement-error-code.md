@@ -1,0 +1,22 @@
+# F08 The error code when the TradFi-Perps agreement is not signed
+
+- Plan lines: `.cache/p5-design/PLAN.md:1956` ("The error code when it is unsigned is UNVERIFIED"), `:2001`.
+- Question: which error code does Binance return when an order on a TradFi perpetual (TRADIFI_PERPETUAL) is placed before the account has signed the TradFi-Perps agreement?
+- Answer: not documented.
+  - The endpoint page (Futures TradFi Perps Contract, `POST /fapi/v1/stock/contract`) gives only the following, with no notes and no error list:
+    - the description "Sign TradFi-Perps agreement contract";
+    - request weight 50 (legacy page);
+    - parameters `recvWindow` and `timestamp`;
+    - the response "SUCCESS".
+  - Neither USD-M error-code list (current and legacy) has an agreement, TradFi or "not signed" code. The only agreement codes on Binance pages belong to /sapi products (-4046 CAPITAL_AGREEMENT_NOT_CONFIRMED, -13007 BLVT), not to futures.
+  - The official Binance Academy guide to stock perpetual contracts (updated 2026-04-23) does not mention the agreement.
+- Official URLs:
+  - https://developers.binance.com/legacy-docs/derivatives/usds-margined-futures/trade/rest-api/TradFi-Perps
+  - https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/error-code
+  - https://developers.binance.com/legacy-docs/derivatives/usds-margined-futures/error-code
+  - https://www.binance.com/en/academy/articles/how-to-trade-stock-perpetual-contracts-on-binance
+- Quoted line: "Sign TradFi-Perps agreement contract" (Futures TradFi Perps Contract, description)
+- Access date: 2026-10-23 (about 10:10-10:20 UTC)
+- Evidence copies: `raw/legacy/um-tradfi-perps.txt`; `raw/legacy/um-error-code.txt`; `raw/llms-full-excerpts/usds-futures-error-code.txt`.
+- Verdict: STILL UNVERIFIED
+- Consequence for the plan: no change to the rule that he signs in the Binance app and the program never calls `/fapi/v1/stock/contract`. Keep that endpoint refused by name. Its documented weight of 50 matters only for the allow-list (never sent). An unknown reject code on a TradFi entry is INDETERMINATE under the write classifier. The first one seen should be recorded as evidence, so that the GO LIVE package can name it.

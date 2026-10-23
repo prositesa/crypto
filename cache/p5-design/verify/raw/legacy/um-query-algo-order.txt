@@ -1,0 +1,72 @@
+SOURCE: https://developers.binance.com/legacy-docs/derivatives/usds-margined-futures/trade/rest-api/Query-Algo-Order
+
+# Query Algo Order (USER_DATA)
+
+## API Description​
+
+Check the status of an algo (conditional) order, such as TP/SL (Take Profit / Stop Loss) or trailing stop orders on USD-M Futures.
+
+These orders will not be found:
+
+order status is CANCELED or EXPIRED AND order has NO filled trade AND created time + 3 days < current time
+
+order create time + 90 days < current time
+
+## HTTP Request​
+
+GET /fapi/v1/algoOrder
+
+## Request Weight​
+
+1
+
+## Request Parameters​
+
+ | Name | Type | Mandatory | Description
+
+ | algoId | LONG | NO |
+
+ | clientAlgoId | STRING | NO |
+
+ | recvWindow | LONG | NO |
+
+ | timestamp | LONG | YES |
+
+Notes:
+
+Either algoId or clientAlgoId must be sent.
+
+algoId is self-increment for each specific symbol
+
+## Response Example​
+
+{
+   "algoId": 2146760,
+   "clientAlgoId": "6B2I9XVcJpCjqPAJ4YoFX7",
+   "algoType": "CONDITIONAL",
+   "orderType": "TAKE_PROFIT",
+   "symbol": "BNBUSDT",
+   "side": "SELL",
+   "positionSide": "BOTH",
+   "timeInForce": "GTC",
+   "quantity": "0.01",
+   "algoStatus": "CANCELED",
+   "actualOrderId": "",    // "" if not triggered; orderId if triggered
+   "actualPrice": "0.00000",   // 0 if not triggered; average price if filled/partially filled
+   "actualType": "LIMIT",  // optional field only when triggered
+   "actualQty": "0.01",    // optional field only when filled/partially filled
+   "triggerPrice": "750.000",
+   "price": "750.000",
+   "icebergQuantity": null,
+   "tpOrderType": "",
+   "selfTradePreventionMode": "EXPIRE_MAKER",
+   "workingType": "CONTRACT_PRICE",
+   "priceMatch": "NONE",
+   "closePosition": false,
+   "priceProtect": false,
+   "reduceOnly": false,
+   "createTime": 1750485492076,
+   "updateTime": 1750514545091,
+   "triggerTime": 0,
+   "goodTillDate": 0
+}

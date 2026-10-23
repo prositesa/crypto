@@ -7,7 +7,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "8adacde9f916c3ccba02c3c4f6e0a3f0cf9d3b70",
+ "commit": "fb5ebd7aa95982288962576bee45da53d6a222a2",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -16,8 +16,8 @@
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "33 files",
-  "reachable": true
+  "detail": "trader@172.31.0.2: Permission denied (publickey).",
+  "reachable": false
  },
  "skipped": [
   {
@@ -24857,6 +24857,41 @@
   },
   {
    "bytes": 0,
+   "path": "cache/p5-design/tables/.ruff_cache/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 113183,
+   "path": "cache/p5-design/verify/raw/coin-futures-change-log.md",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 16925,
+   "path": "cache/p5-design/verify/raw/legacy/cm-general-info.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 647,
+   "path": "cache/p5-design/verify/raw/legacy/cm-start-user-data-stream.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 17823,
+   "path": "cache/p5-design/verify/raw/legacy/um-general-info.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 647,
+   "path": "cache/p5-design/verify/raw/legacy/um-start-user-data-stream.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 19599,
+   "path": "cache/p5-design/verify/raw/llms-full-excerpts/usds-futures-general-info.txt",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 0,
    "path": "cache/private-runtime/",
    "reason": "excluded directory"
   },
@@ -33091,18 +33126,20 @@
    "reason": "excluded directory"
   }
  ],
- "wip_refs": [],
+ "wip_refs": [
+  "sync-wip/win-naji/claude/project-status-remaining-dd262f"
+ ],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "8adacde9f916c3ccba02c3c4f6e0a3f0cf9d3b70",
+   "commit": "fb5ebd7aa95982288962576bee45da53d6a222a2",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/project-status-remaining-dd262f",
    "commit": "8099460a06c2e3bc3bba85df32dadbbd6428631e",
-   "dirty": false,
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   }
  ]

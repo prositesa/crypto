@@ -1,0 +1,1876 @@
+{
+ "meta": {
+  "table": "EX-T expected outcomes (docs/EXECUTION.md 14; P5 PLAN C-05, C-06, E5, E16, E19)",
+  "task": "P5-P2",
+  "source_table": {
+   "file": "REPO:docs/EXECUTION.md",
+   "line": 500,
+   "anchor": "| EX-T01 |"
+  },
+  "gate_rule": [
+   {
+    "file": "CACHE:p5-design/PLAN.md",
+    "line": 122,
+    "anchor": "- CP-J1..J4 and EX-T01..T05/T16 enter the gate."
+   },
+   {
+    "file": "CACHE:p5-design/PLAN.md",
+    "line": 1688,
+    "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+   },
+   {
+    "file": "CACHE:p5-design/PLAN.md",
+    "line": 1609,
+    "anchor": "- EX-T01..T05, T12, T16, T18;"
+   }
+  ],
+  "always_assert": {
+   "ids": [
+    "RC-U01",
+    "RC-U02",
+    "RC-U03",
+    "RC-U04",
+    "RC-U05",
+    "RC-U06",
+    "RC-U07",
+    "RC-U08"
+   ],
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1689,
+     "anchor": "- RC-U01..U08 asserted after every run."
+    }
+   ]
+  },
+  "crash_points": {
+   "doc": "CP-A1, CP-A2, CP-J1..CP-J4 (EXECUTION 3) extend RC's CP-1..CP-6"
+  },
+  "kinds": {
+   "LOG": "the venue request log",
+   "STATE": "Store/OMS/journal state",
+   "EVENT": "outbox or NTC event",
+   "REPORT": "report line",
+   "TIMING": "a virtual-time bound",
+   "ORDER": "an ordering",
+   "STATIC": "a static check"
+  },
+  "built_utc": "2026-10-23T11:19:14Z",
+  "plan_sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12"
+ },
+ "rows": [
+  {
+   "id": "EX-T01",
+   "title": "F-06: core.db locked and the stop silently removed: protection through the EmergencyJournal",
+   "gate": "P5",
+   "owners": [
+    "E5",
+    "E16"
+   ],
+   "mandatory": true,
+   "injected": {
+    "faults": [
+     "DB_FAULT (core.db locked)",
+     "ALGO_FAULT (SILENT_REMOVE)"
+    ]
+   },
+   "variants": [
+    {
+     "id": "EX-T01.v1",
+     "text": "A: stop placement works"
+    },
+    {
+     "id": "EX-T01.v2",
+     "text": "B: stop placement keeps failing"
+    }
+   ],
+   "expected": [
+    {
+     "id": "EX-T01.e1",
+     "kind": "STATE",
+     "assert": "A: the stop is placed through the EmergencyJournal (journal_source=EMERGENCY) after at most exec.journal.db_timeout_ms and VERIFIED within protect.verify_deadline_ms of virtual time"
+    },
+    {
+     "id": "EX-T01.e2",
+     "kind": "TIMING",
+     "assert": "B: the reduce-only close leaves inside protect.verify_deadline_ms of the detection (the fallback costs at most one exec.journal.db_timeout_ms)"
+    },
+    {
+     "id": "EX-T01.e3",
+     "kind": "STATE",
+     "assert": "B: flat verified; leftovers cancelled by id"
+    },
+    {
+     "id": "EX-T01.e4",
+     "kind": "STATE",
+     "assert": "after the lock is released EJ_REPLAY merges; every key unique; the audit chain verifies"
+    },
+    {
+     "id": "EX-T01.e5",
+     "kind": "LOG",
+     "assert": "no second request for any key in the log"
+    },
+    {
+     "id": "EX-T01.e6",
+     "kind": "STATE",
+     "assert": "entries are refused throughout (INV-20)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.journal.db_timeout_ms",
+     "value": 500,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1188,
+      "anchor": "exec.journal.db_timeout_ms 500"
+     }
+    },
+    {
+     "key": "protect.verify_deadline_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.verify_deadline_ms 5000 (C-02)"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-ALG-12",
+    "WF-ALG-01",
+    "WF-RO-04"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 500,
+     "anchor": "| EX-T01 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "**Mandatory (F-06).** `DB_FAULT` locked on `core.db`; an open position whose stop is silently removed (`ALGO_FAULT`). Variant A: stop placement works. Variant B: stop placement keeps failing",
+    "expected": "A: the stop is placed through `EmergencyJournal` (`journal_source=EMERGENCY`) and verified inside `protect.verify_deadline_ms` of virtual time. B: the reduce-only close leaves inside `protect.verify_deadline_ms` of the detection (the fallback costs at most one `exec.journal.db_timeout_ms`), flat verified, leftovers canceled by id. After the lock is released: replay merges, keys unique, no second request in the log, audit chain verifies; entries were refused throughout (INV-20)"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 122,
+     "anchor": "- CP-J1..J4 and EX-T01..T05/T16 enter the gate."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1609,
+     "anchor": "- EX-T01..T05, T12, T16, T18;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1217,
+     "anchor": "Sink chain for safety exits only"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1218,
+     "anchor": "Entries and AI actions never fall back (INV-20)."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1220,
+     "anchor": "Replay and merge are idempotent by key and run before the entry gate reopens (EX-18)."
+    }
+   ],
+   "wire_unverified": [
+    "WF-ALG-12",
+    "WF-ALG-01"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T02",
+   "title": "Disk full with a protection failure; variant: the human presses CLOSE ALL",
+   "gate": "P5",
+   "owners": [
+    "E5",
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DB_FAULT (core.db full)",
+     "ALGO_FAULT"
+    ]
+   },
+   "variants": [
+    {
+     "id": "EX-T02.v1",
+     "text": "protection failure handled by Guard"
+    },
+    {
+     "id": "EX-T02.v2",
+     "text": "CLOSE ALL pressed in the running core"
+    }
+   ],
+   "expected": [
+    {
+     "id": "EX-T02.e1",
+     "kind": "STATE",
+     "assert": "safety exits succeed through the preallocated EmergencyJournal (exec.ejournal.prealloc_mb)"
+    },
+    {
+     "id": "EX-T02.e2",
+     "kind": "LOG",
+     "assert": "v2: one reduce-only MARKET close per symbol, largest notional first; flat verified; leftover protection cancelled by id"
+    },
+    {
+     "id": "EX-T02.e3",
+     "kind": "STATE",
+     "assert": "entries end NOT_SENT"
+    },
+    {
+     "id": "EX-T02.e4",
+     "kind": "STATE",
+     "assert": "after space is freed the journal is replayed and merged"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.ejournal.prealloc_mb",
+     "value": 16,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1222,
+      "anchor": "exec.ejournal.prealloc_mb 16"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-RO-04",
+    "WF-CXL-01"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 501,
+     "anchor": "| EX-T02 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`DB_FAULT` full (disk full) with a protection failure. Variant: the human presses CLOSE ALL in the running `core` instead",
+    "expected": "Safety exits succeed through the preallocated `EmergencyJournal`; the CLOSE_ALL variant sends one reduce-only MARKET close per symbol, largest notional first, flat verified, leftover protection canceled by id (RC 6.2 E5, E7); entries end `NOT_SENT`; after space is freed the journal is replayed and merged"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 122,
+     "anchor": "- CP-J1..J4 and EX-T01..T05/T16 enter the gate."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1609,
+     "anchor": "- EX-T01..T05, T12, T16, T18;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1215,
+     "anchor": "File /data/state/emergency/<boot_id>.ejl, preallocated to exec.ejournal.prealloc_mb"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 930,
+     "anchor": "- Close All:"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T03",
+   "title": "Both journals fail with an unprotected position; killed after the close is sent",
+   "gate": "P5",
+   "owners": [
+    "E5",
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DB_FAULT (core.db)",
+     "DB_FAULT (emergency journal)",
+     "CRASH_AT after the close is sent"
+    ]
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T03.e1",
+     "kind": "STATE",
+     "assert": "the reduce-only close is dispatched through the VolatileJournal after the alert (reduce-only and protective only)"
+    },
+    {
+     "id": "EX-T03.e2",
+     "kind": "STATE",
+     "assert": "entries are refused"
+    },
+    {
+     "id": "EX-T03.e3",
+     "kind": "STATE",
+     "assert": "at restart the close is adopted by its cid prefix (RC-O02: closing types adopted)"
+    },
+    {
+     "id": "EX-T03.e4",
+     "kind": "EVENT",
+     "assert": "the close is an our-prefix order with no journal row, so D14 also applies: DURABILITY_VIOLATION and an EXCHANGE_FAULT trip input (new entries wait for his RESUME); the AMENDMENT 5 exemption covers only the gps, gfl and gfd guard roles that sbox reports SENT"
+    },
+    {
+     "id": "EX-T03.e5",
+     "kind": "LOG",
+     "assert": "N13: before any dispatch on the symbol, every candidate cid of every surviving intent (attempts 0..exec.retry.reduce_only_attempts) is queried by id"
+    },
+    {
+     "id": "EX-T03.e6",
+     "kind": "LOG",
+     "assert": "no second close is sent"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.retry.reduce_only_attempts",
+     "value": 3,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1429,
+      "anchor": "exec.retry.reduce_only_attempts 3;"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-RD-04",
+    "WF-RD-01"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [
+    "A VolatileJournal close has no durable row by design, so D14 (written for a lost commit or an old backup) reads it as a durability violation and an EXCHANGE_FAULT input. The tables follow the plan as written (fail closed). The lead should confirm this, or exempt closes the VolatileJournal sent (that needs a record of them that survives the crash)."
+   ],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 502,
+     "anchor": "| EX-T03 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Both sinks fail (`DB_FAULT` on `core.db` and on `emergency_journal`) with an unprotected position; then the process is killed after the close is sent",
+    "expected": "The reduce-only close dispatches through `VolatileJournal` after the alert (EX-19); entries are refused; at restart the close is adopted by prefix (RC-O02) and no second close is sent"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 122,
+     "anchor": "- CP-J1..J4 and EX-T01..T05/T16 enter the gate."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1609,
+     "anchor": "- EX-T01..T05, T12, T16, T18;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1217,
+     "anchor": "Sink chain for safety exits only"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1218,
+     "anchor": "Entries and AI actions never fall back (INV-20)."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 886,
+     "anchor": "D14 | our-prefix order with no journal row"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 811,
+     "anchor": "N13: after a lost commit"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 2172,
+     "anchor": "D14 does not apply to a gps, gfl or gfd order whose cid is in sbox_sent_cids"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": [
+    "WF-RD-04"
+   ]
+  },
+  {
+   "id": "EX-T04",
+   "title": "Database commit late after the fallback (CP-J1); tx1 commits and tx2 fails (CP-J4)",
+   "gate": "P5",
+   "owners": [
+    "E5",
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DB_FAULT (write exceeds the timeout)",
+     "CRASH_AT CP-J1",
+     "DB_FAULT (tx2 fails) CP-J4"
+    ]
+   },
+   "variants": [
+    {
+     "id": "EX-T04.v1",
+     "text": "CP-J1: the database commit lands after the EmergencyJournal fallback"
+    },
+    {
+     "id": "EX-T04.v2",
+     "text": "CP-J4 for a safety exit"
+    },
+    {
+     "id": "EX-T04.v3",
+     "text": "CP-J4 for an entry"
+    }
+   ],
+   "expected": [
+    {
+     "id": "EX-T04.e1",
+     "kind": "LOG",
+     "assert": "v1: one request only"
+    },
+    {
+     "id": "EX-T04.e2",
+     "kind": "STATE",
+     "assert": "v1: replay yields one row per key; the degraded-database state skips the timeout for the next safety exit"
+    },
+    {
+     "id": "EX-T04.e3",
+     "kind": "STATE",
+     "assert": "v2: the safety exit is re-recorded in full in the EmergencyJournal and sent once"
+    },
+    {
+     "id": "EX-T04.e4",
+     "kind": "STATE",
+     "assert": "v3: the entry ends NOT_SENT with its order closed NOT_SENT"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.journal.db_timeout_ms",
+     "value": 500,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1188,
+      "anchor": "exec.journal.db_timeout_ms 500"
+     }
+    }
+   ],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "'db.degraded skips the timeout' is EXECUTION.md wording; the plan's E5 states the sink chain and the db timeout only."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 503,
+     "anchor": "| EX-T04 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`core.db` write exceeds the timeout, fallback to `EmergencyJournal`, then the database commit lands late (CP-J1). Variant: tx1 commits and tx2 fails (CP-J4), once for a safety exit and once for an entry",
+    "expected": "One request only; replay yields one row per key; `db.degraded` skips the timeout for the next safety exit. CP-J4: the safety exit is re-recorded in full in `EmergencyJournal` and sent once; the entry ends `NOT_SENT` with its order closed `NOT_SENT`"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 122,
+     "anchor": "- CP-J1..J4 and EX-T01..T05/T16 enter the gate."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1609,
+     "anchor": "- EX-T01..T05, T12, T16, T18;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1217,
+     "anchor": "Sink chain for safety exits only"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 677,
+     "anchor": "O2 | CREATED | L | local validation, recheck, LiveGate or sink failure; or restart finds no tx2"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T05",
+   "title": "Torn EmergencyJournal tail; crash during replay; a hash-chain break",
+   "gate": "P5",
+   "owners": [
+    "E5",
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "torn tail record",
+     "CRASH_AT CP-J2",
+     "CRASH_AT CP-J3",
+     "hash-chain break mid-file"
+    ]
+   },
+   "variants": [
+    {
+     "id": "EX-T05.v1",
+     "text": "torn tail"
+    },
+    {
+     "id": "EX-T05.v2",
+     "text": "crash during replay (CP-J2, CP-J3)"
+    },
+    {
+     "id": "EX-T05.v3",
+     "text": "hash-chain break in the middle of a file"
+    }
+   ],
+   "expected": [
+    {
+     "id": "EX-T05.e1",
+     "kind": "STATE",
+     "assert": "the last intact record gives the stage reached"
+    },
+    {
+     "id": "EX-T05.e2",
+     "kind": "STATE",
+     "assert": "replay resumes from its checkpoint and is idempotent (twice gives the same chain)"
+    },
+    {
+     "id": "EX-T05.e3",
+     "kind": "STATE",
+     "assert": "a mark_sent without a result is UNKNOWN and resolved by query; nothing is resent"
+    },
+    {
+     "id": "EX-T05.e4",
+     "kind": "STATE",
+     "assert": "v3: EJ_CHAIN_BREAK, HALTED; rows still replayed marked UNVERIFIED; every readable key is in KEYS"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 504,
+     "anchor": "| EX-T05 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Torn tail record in `EmergencyJournal`; crash during replay (CP-J2, CP-J3). Variant: a hash-chain break in the middle of a file",
+    "expected": "The last intact record gives the stage reached; replay resumes from its checkpoint and is idempotent; a `mark_sent` without a result is UNKNOWN and resolved by query; nothing is resent. Chain break: `EJ_CHAIN_BREAK`, HALTED, rows still replayed marked `UNVERIFIED`, and every readable key is in `KEYS` (EX-17)"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 122,
+     "anchor": "- CP-J1..J4 and EX-T01..T05/T16 enter the gate."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1609,
+     "anchor": "- EX-T01..T05, T12, T16, T18;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1216,
+     "anchor": "One JSON line per step, fsync before the exchange call, its own hash chain, torn-tail detection."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1227,
+     "anchor": "- replay idempotence (twice gives the same chain);"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T06",
+   "title": "The dispatch path reaches neither Store nor OMS; emergency boot with core.db absent",
+   "gate": "P5_STATIC",
+   "owners": [
+    "E0",
+    "E11",
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "static import graph",
+     "DB_FAULT (core.db absent)"
+    ]
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T06.e1",
+     "kind": "STATIC",
+     "assert": "AR-P-05-DISPATCH: source_modules trader.execution.dispatch, trader.execution.emergency, trader.execution.ejournal, trader.execution.volatile, trader.sys.control.emergency_mode; forbidden: trader.store, trader.execution.oms, trader.bus, trader.recon, trader.risk, trader.agent, trader.tools, trader.learn, trader.admin.api, trader_dash, trader_ctl, trader_harness, trader_shim, trader_lab; allow_indirect_imports = false (copied from plan 4.1 (c))"
+    },
+    {
+     "id": "EX-T06.e2",
+     "kind": "STATE",
+     "assert": "the emergency close is sent using only EC, the gate (AMENDMENT 5), the trade face and the EmergencyJournal (as RC-FT29)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": null,
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-RD-04"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2177,
+      "anchor": "Emergency mode signs only through the gate."
+     },
+     "effect": "every signed request leaves through sbox; with the gate down emergency mode records NTC.GATE_DOWN and exits HALTED"
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "The doc's names Gateway, Scheduler and Learn map onto the plan's forbidden packages (trader.agent, trader.tools, trader.learn)."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 505,
+     "anchor": "| EX-T06 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Static import-graph test; emergency boot with `core.db` absent (RC-FT29)",
+    "expected": "`ExecEngine.dispatch` reaches neither `Store`, `OMS`, `Gateway`, `Scheduler` nor `Learn`; the close is sent from EC, `Vault`, `Adapter` and `EmergencyJournal` only"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 542,
+     "anchor": "AR-P-05-DISPATCH (EX-T06 / RC-14):"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 543,
+     "anchor": "source_modules: trader.execution.dispatch, trader.execution.emergency"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 544,
+     "anchor": "forbidden: trader.store, trader.execution.oms, trader.bus"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 553,
+     "anchor": "EX-T06/RC-14: E0 contract, proven in E11;"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": [
+    "WF-RD-04"
+   ]
+  },
+  {
+   "id": "EX-T07",
+   "title": "Kill right after the fill with preplaced_stop UNPROVEN: the unprotected window is recorded (W2)",
+   "gate": "P5",
+   "owners": [
+    "E19"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "KILL_CORE at CP-A2 right after the fill"
+    ],
+    "switch": "preplaced_stop UNPROVEN (the only value reachable)"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T07.e1",
+     "kind": "LOG",
+     "assert": "no pre-placed (armed) stop request exists before the entry fills"
+    },
+    {
+     "id": "EX-T07.e2",
+     "kind": "TIMING",
+     "assert": "the interval without protection on the simulated exchange equals the restart delay"
+    },
+    {
+     "id": "EX-T07.e3",
+     "kind": "REPORT",
+     "assert": "the report records the interval as W2 (the window is shown, not hidden)"
+    },
+    {
+     "id": "EX-T07.e4",
+     "kind": "ORDER",
+     "assert": "at restart protect-first places and verifies the stop before any other dispatch (S7)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "Switch preplaced_stop ACCEPTED (armed run)",
+     "reason": "no armed-stop code path is built in Phase 5 (C-32); E19 runs the UNPROVEN control only"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 506,
+     "anchor": "| EX-T07 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Switch `preplaced_stop` ACCEPTED; `KILL_CORE` at CP-A2 right after the fill. Control run with the switch UNPROVEN and the same kill",
+    "expected": "Armed: the restart finds the stop VERIFIED, no placement request, no interval without protection on the simulated exchange. Control: the interval equals the restart delay and the report records it as W2 (the window is shown, not hidden)"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 270,
+     "anchor": "protect.preplace.* stays deferred: the armed stop is UNPROVEN and no code path is built."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1058,
+     "anchor": "preplaced_stop = UNPROVEN"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 909,
+     "anchor": "S7: PROTECT FIRST."
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T08",
+   "title": "Armed-stop failure matrix under UNPROVEN: no armed stop is ever placed",
+   "gate": "P5",
+   "owners": [
+    "E19"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "REJECTED",
+     "EXPIRES_AT_FLAT",
+     "OPENS_EXPOSURE",
+     "TRIGGER_NOOP",
+     "KILL_CORE at CP-A1",
+     "entry ABSENT"
+    ],
+    "switch": "preplaced_stop UNPROVEN"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T08.e1",
+     "kind": "LOG",
+     "assert": "in every matrix row zero conditional orders are sent before the entry's first fill"
+    },
+    {
+     "id": "EX-T08.e2",
+     "kind": "STATE",
+     "assert": "the entry follows the normal path; protection is placed after the first fill (EX-60 path)"
+    },
+    {
+     "id": "EX-T08.e3",
+     "kind": "STATE",
+     "assert": "the ABSENT row leaves no stop to keep (none was placed); the quarantine runs as RC-Q01"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "the six armed-stop outcomes (REJECTED: no entry; EXPIRES_AT_FLAT; OPENS_EXPOSURE latch; TRIGGER_NOOP; CP-A1 cancel; ABSENT keeps the stop)",
+     "reason": "they need an armed stop, which is not built in Phase 5 (C-32); they return with protect.preplace.*"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 507,
+     "anchor": "| EX-T08 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Armed-stop failure matrix: REJECTED; EXPIRES_AT_FLAT; OPENS_EXPOSURE; TRIGGER_NOOP; `KILL_CORE` at CP-A1; entry ABSENT",
+    "expected": "REJECTED: no entry sent, intent FAILED. EXPIRES_AT_FLAT: capability falls to UNPROVEN, EX-60 path. OPENS_EXPOSURE: reduce-only close, `protect.preplace.enabled` latched false, incident. TRIGGER_NOOP: the entry fills, the join finds the stop missing, EX-60 path. CP-A1: the armed stop is canceled when the entry intent expires. ABSENT: the stop stays until the quarantine releases"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 270,
+     "anchor": "protect.preplace.* stays deferred: the armed stop is UNPROVEN and no code path is built."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1058,
+     "anchor": "preplaced_stop = UNPROVEN"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T09",
+   "title": "Process frozen between the fill and the stop under UNPROVEN: the window equals the freeze (W3)",
+   "gate": "P5",
+   "owners": [
+    "E19"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "FREEZE_PROCESS (SIGSTOP of core on the router) between the fill and the stop"
+    ],
+    "switch": "preplaced_stop UNPROVEN"
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T09.e1",
+     "kind": "TIMING",
+     "assert": "the unprotected window equals the freeze and is recorded as W3"
+    },
+    {
+     "id": "EX-T09.e2",
+     "kind": "ORDER",
+     "assert": "on resume, protect-first places and verifies the stop before the entry gate reopens"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "Armed: zero time without protection",
+     "reason": "no armed stop in Phase 5 (C-32)"
+    },
+    {
+     "doc_part": "sleep",
+     "reason": "on the router the freeze is a process stop, not a laptop sleep"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 508,
+     "anchor": "| EX-T09 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`FREEZE_PROCESS` (sleep) between the fill and the stop",
+    "expected": "Armed: zero time without protection. Unarmed: the window equals the freeze, recorded as W3; the resume protocol is protect-first before the gate reopens"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 270,
+     "anchor": "protect.preplace.* stays deferred: the armed stop is UNPROVEN and no code path is built."
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T10",
+   "title": "Dead-core sweep (watchdog)",
+   "gate": "P19",
+   "owners": [],
+   "mandatory": false,
+   "injected": null,
+   "variants": [],
+   "expected": [],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": null,
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "NOT_APPLICABLE",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "protect.watch.* stays with Phase 19 and the supervisor auto-trigger is Phase 19 (C-16); Phase 5 builds only the seams (core --emergency, heartbeat fields)."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 509,
+     "anchor": "| EX-T10 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Dead-core sweep: `KILL_CORE` with an open position and the stop removed; variants: inside the resume grace; healthy protected position; hung `core`",
+    "expected": "After `protect.watch.emergency_after_s` of virtual time the sweep verifies and places the stop or closes; inside the grace no sweep; healthy position unchanged except entry cancels; a hung `core` is ended after `recon.emergency.admin_timeout_s`"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 271,
+     "anchor": "protect.watch.* stays with Phase 19."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 187,
+     "anchor": "C-16 Supervisor crash-loop emergency sweep"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T11",
+   "title": "resting_allowed=false refuses GTC/GTX entries (setting variant)",
+   "gate": "OUTSIDE_P5_SET",
+   "owners": [],
+   "mandatory": false,
+   "injected": null,
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T11.e1",
+     "kind": "STATE",
+     "assert": "if run: with exec.entry.resting_allowed=false, GTC and GTX entries are refused before any request; IOC, FOK and a reduce-only close are accepted; no coercion"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": null,
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "TOOL.INVALID_ARGUMENT (path time_in_force)",
+     "reason": "the tool layer is Phase 6; in Phase 5 the refusal comes from the plan or intake code"
+    },
+    {
+     "doc_part": "PAPER and SHADOW behave the same / identically",
+     "reason": "SHADOW is void (RULES-PRECEDENCE void row 3); the PAPER half stays (D-37)"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "Not in the E19 gate set. The default is resting_allowed=true (EX-T17/EX-T18)."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 510,
+     "anchor": "| EX-T11 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "**USER DEPARTURE 2026-10-09 (RD-Q-33): this row tests the setting `resting_allowed=false`, which the user may still choose; the default case is EX-T17.** LIMIT entry with GTC, GTX and GTD while `resting_allowed=false`; the key flips between intake and dispatch; IOC, FOK; reduce-only GTC close",
+    "expected": "Refused at intake with `TOOL.INVALID_ARGUMENT` (path `time_in_force`) and no intent; flipped key: rejected at EX-IT-02 with the same code; IOC, FOK and the reduce-only close accepted; no coercion; identical in every book"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1861,
+     "anchor": "exec.entry.resting_allowed, exec.entry.gtd_s, exec.entry.remainder_policy;"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T12",
+   "title": "Account breach with FLATTEN and a grace; crash while running; clearing; WIND_DOWN; database locked",
+   "gate": "P5",
+   "owners": [
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "LIMIT_BREACHED (FLATTEN, grace)",
+     "CRASH_AT while RUNNING",
+     "a limit loosening attempt by the AI during the grace",
+     "LIMIT_BREACH_CLEARED before due",
+     "WIND_DOWN",
+     "DB_FAULT (core.db locked)"
+    ]
+   },
+   "variants": [
+    {
+     "id": "EX-T12.v1",
+     "text": "crash during the grace"
+    },
+    {
+     "id": "EX-T12.v2",
+     "text": "AI loosening attempt"
+    },
+    {
+     "id": "EX-T12.v3",
+     "text": "breach cleared before due"
+    },
+    {
+     "id": "EX-T12.v4",
+     "text": "WIND_DOWN"
+    },
+    {
+     "id": "EX-T12.v5",
+     "text": "core.db locked"
+    }
+   ],
+   "expected": [
+    {
+     "id": "EX-T12.e1",
+     "kind": "STATE",
+     "assert": "the restart resumes the job with the same dispatch keys; one close per symbol; flat verified; CLEANUP; exit reason ACCOUNT_BREACH"
+    },
+    {
+     "id": "EX-T12.e2",
+     "kind": "STATE",
+     "assert": "an AI attempt to loosen a limit is refused (limits are class H, HUMAN only) and the job's action is unchanged"
+    },
+    {
+     "id": "EX-T12.e3",
+     "kind": "STATE",
+     "assert": "clearing before due cancels an ARMED job"
+    },
+    {
+     "id": "EX-T12.e4",
+     "kind": "STATE",
+     "assert": "WIND_DOWN cancels entries and restricts the book to reduce-only (MODE.WIND_DOWN_REDUCE_ONLY) without a Guard close"
+    },
+    {
+     "id": "EX-T12.e5",
+     "kind": "STATE",
+     "assert": "a locked database changes nothing but the sink (EmergencyJournal for the safety exits)"
+    },
+    {
+     "id": "EX-T12.e6",
+     "kind": "STATE",
+     "assert": "the PAPER book behaves the same"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "PAPER and SHADOW behave the same / identically",
+     "reason": "SHADOW is void (RULES-PRECEDENCE void row 3); the PAPER half stays (D-37)"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "Phase 5 never flattens a book on its own: FLATTEN comes only from the Phase 4 kill command (DRAWDOWN with drawdown_breach_action = FLATTEN)."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 511,
+     "anchor": "| EX-T12 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`LIMIT_BREACHED` with FLATTEN and a grace; crash while RUNNING; the AI loosens the limit during the grace; `LIMIT_BREACH_CLEARED` before `due`; WIND_DOWN; `core.db` locked",
+    "expected": "Restart resumes the job with the same dispatch keys, one close per symbol, flat verified, CLEANUP, exit reason ACCOUNT_BREACH; the effective action is unchanged (RK-28); clearing before `due` cancels an ARMED job; WIND_DOWN cancels entries and restricts the book to reduce-only tools without a Guard close; a locked database changes nothing but the sink; PAPER and SHADOW behave the same"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1609,
+     "anchor": "- EX-T01..T05, T12, T16, T18;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 938,
+     "anchor": "KillCommand (P4): CANCEL_ENTRIES, plus FLATTEN when DRAWDOWN with drawdown_breach_action = FLATTEN."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1460,
+     "anchor": "Guard jobs: PROTECT, BACKSTOP, BREACH_ACTION, ENTRY_GATE_CANCEL"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 457,
+     "anchor": "- limit changes, RESUME and resolve are HUMAN only;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1798,
+     "anchor": "MODE.WIND_DOWN_REDUCE_ONLY"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T13",
+   "title": "Stage demotion of a strategy version",
+   "gate": "OUTSIDE_P5_SET",
+   "owners": [],
+   "mandatory": false,
+   "injected": null,
+   "variants": [],
+   "expected": [],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": null,
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "Not in the E19 gate set: stage demotion belongs to the strategy-lifecycle owner, not to Phase 5."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 512,
+     "anchor": "| EX-T13 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`STAGE_DEMOTED` for version A with MANAGE_ONLY and with FLATTEN_AFTER; version B holds an open trade; A's trade closes early in one run; A is promoted back in another",
+    "expected": "MANAGE_ONLY creates no job; FLATTEN_AFTER closes A's open trades at `due` with exit reason STAGE_DEMOTION and leaves B untouched; an early close ends the job; promotion back cancels it"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T14",
+   "title": "API permission reads: withdrawals enabled, drift, read errors, endpoint not callable",
+   "gate": "OUTSIDE_P5_SET",
+   "owners": [
+    "E13"
+   ],
+   "mandatory": false,
+   "injected": null,
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T14.e1",
+     "kind": "STATE",
+     "assert": "if run: enableWithdrawals true gives NTC.WITHDRAWAL_PERMISSION_DETECTED, HALTED and the LiveAuthorization voided; protection and reduce-only dispatch continue"
+    },
+    {
+     "id": "EX-T14.e2",
+     "kind": "STATE",
+     "assert": "if run: a read error keeps the last result and warns after exec.perm.unknown_alert_s; no gate"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": null,
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [
+    "WF-RD-17"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 5",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2141,
+      "anchor": "**Withdrawal lock.** sbox polls each key's permissions"
+     },
+     "effect": "the lock and the UNKNOWN rule move into sbox (NTC.GUARD_BLOCKED with reason PERMISSION_UNKNOWN per venue); core's own poll maps a failure to NETWORK_DOWN or EXCHANGE_DEGRADED"
+    }
+   ],
+   "void": [],
+   "open_items": [],
+   "fact_status": "UNVERIFIED",
+   "unverified": "BX-SEC-05 / BX-PROBE-15: the field semantics and whether a futures-only key may call apiRestrictions are RV",
+   "depends_unverified": [
+    "WF-RD-17"
+   ],
+   "notes": [
+    "Not in the E19 gate set; the poll keys are E13's and the lock is the safe box's."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 513,
+     "anchor": "| EX-T14 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Scripted `api_permissions`: `enableWithdrawals` true; a drift in `enableSpotAndMarginTrading`; read errors; endpoint not callable",
+    "expected": "WITHDRAWAL_PERMISSION: NTC raised, HALTED, `live_authorization` invalid, protection and reduce-only dispatch continue, `ctl resolve` clears after removal. DRIFT: alert only. UNKNOWN: last result kept, WARN after `exec.perm.unknown_alert_s`, no gate. Not callable: poll disabled and the GO LIVE line reads manual attestation"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1489,
+     "anchor": "recon.poll_s.api_permissions 900 (deferred)"
+    }
+   ],
+   "wire_unverified": [
+    "WF-RD-17"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T15",
+   "title": "Static: write method names and the single caller",
+   "gate": "P5",
+   "owners": [
+    "E0",
+    "E19"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "static AST scan"
+    ]
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T15.e1",
+     "kind": "STATIC",
+     "assert": "no adapter or port method is named place_order; the write methods are VenueWrites.submit_order, submit_algo, cancel_order, cancel_algo, amend_order, set_leverage, set_margin_type (C-19)"
+    },
+    {
+     "id": "EX-T15.e2",
+     "kind": "STATIC",
+     "assert": "only trader/execution/dispatch.py calls a VenueWrites method (INV-03)"
+    },
+    {
+     "id": "EX-T15.e3",
+     "kind": "STATIC",
+     "assert": "AMENDMENT 5: core's write path ends at SignedVenueClient over sbox.sock; no core module signs"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "the write method is submit_venue_order",
+     "reason": "renamed by the plan (C-19 port names: submit_order on VenueWrites)"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 514,
+     "anchor": "| EX-T15 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "Static: symbols and docs",
+    "expected": "No symbol named `place_order` in the adapter interface; the write method is `submit_venue_order`; no module besides `ExecEngine` calls an `Adapter` write method (INV-03)"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 559,
+     "anchor": "Only trader/execution/dispatch.py calls a VenueWrites method."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 204,
+     "anchor": "C-19 Port names"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1060,
+     "anchor": "VenueWrites: submit_order, submit_algo, cancel_order, cancel_algo, amend_order, set_leverage, set_margin_type."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 2180,
+     "anchor": "Core's write path ends at SignedVenueClient"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T16",
+   "title": "core.db locked; STOP LIVE and a WIND_DOWN job cancel entries; AI cancel and close end NOT_SENT",
+   "gate": "P5",
+   "owners": [
+    "E5",
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "faults": [
+     "DB_FAULT (core.db locked)"
+    ],
+    "actions": [
+     "STOP LIVE",
+     "WIND_DOWN breach job",
+     "an AI cancel",
+     "an AI close"
+    ]
+   },
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T16.e1",
+     "kind": "STATE",
+     "assert": "the entry cancels of STOP LIVE and WIND_DOWN leave through the EmergencyJournal (purpose CANCEL_ENTRY, safety_exit set by Sys or Guard)"
+    },
+    {
+     "id": "EX-T16.e2",
+     "kind": "STATE",
+     "assert": "the AI-requested cancel and close end NOT_SENT: the AI path has no safety_exit flag and no fallback"
+    },
+    {
+     "id": "EX-T16.e3",
+     "kind": "STATE",
+     "assert": "the protected position is untouched"
+    },
+    {
+     "id": "EX-T16.e4",
+     "kind": "STATE",
+     "assert": "replay merges one row per key"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [],
+   "wire_facts": [],
+   "bx": [],
+   "amendments": [],
+   "void": [],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "In Phase 5 the AI requests come through IntentIntake origin AI (scripted agent, or E18 tool.sock for PAPER/SIM); the tool names cancel_order/close_position are Phase 6's."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 515,
+     "anchor": "| EX-T16 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "`DB_FAULT` locked on `core.db` with working entry orders and an open protected position; STOP LIVE, then a `WIND_DOWN` breach job; an AI `cancel_order` and an AI `close_position` in the same run",
+    "expected": "The entry cancels of STOP LIVE and WIND_DOWN leave through `EmergencyJournal` (purpose CANCEL_ENTRY, `safety_exit` set by `Sys` or `Guard`); the AI-requested cancel and close end `NOT_SENT` (EX-16, Q-EX-08) because the AI path has no flag and no fallback; the protected position is untouched; replay merges one row per key"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 122,
+     "anchor": "- CP-J1..J4 and EX-T01..T05/T16 enter the gate."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1609,
+     "anchor": "- EX-T01..T05, T12, T16, T18;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1217,
+     "anchor": "Sink chain for safety exits only"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1218,
+     "anchor": "Entries and AI actions never fall back (INV-20)."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1592,
+     "anchor": "STOP LIVE: immediate; ENTRY_GATE_CANCEL on LIVE; protection stays; works with core.db unwritable (safety exit)."
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 458,
+     "anchor": "- nothing on an AI path sets safety_exit, resumes, clears an NTC or touches LIVE."
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T17",
+   "title": "Resting entries allowed (default): GTC and GTX handling, sleep gap after acceptance",
+   "gate": "OUTSIDE_P5_SET",
+   "owners": [],
+   "mandatory": false,
+   "injected": null,
+   "variants": [],
+   "expected": [
+    {
+     "id": "EX-T17.e1",
+     "kind": "STATE",
+     "assert": "if run: a USD-M GTC entry is sent as GTD with exec.entry.gtd_s (C-13)"
+    },
+    {
+     "id": "EX-T17.e2",
+     "kind": "STATE",
+     "assert": "if run: a GTX entry stays GTX with a Guard TTL of exec.entry.gtx_ttl_s, cancelled by id at expiry; never sent as GTD (C-13)"
+    },
+    {
+     "id": "EX-T17.e3",
+     "kind": "STATE",
+     "assert": "if run: COIN-M GTC and GTX entries are refused (C-12)"
+    },
+    {
+     "id": "EX-T17.e4",
+     "kind": "STATE",
+     "assert": "if run: no armed stop is placed; the gap is recorded W5; protect-first at resume"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": null,
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "exec.entry.gtx_ttl_s",
+     "value": 900,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1106,
+      "anchor": "exec.entry.gtx_ttl_s 900"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-TIF-01",
+    "WF-TIF-04",
+    "WF-TIF-03"
+   ],
+   "bx": [],
+   "amendments": [],
+   "void": [
+    {
+     "doc_part": "GTC and GTX are accepted and sent as GTD",
+     "reason": "C-13: timeInForce takes one value, so GTX cannot carry goodTillDate; GTX stays GTX with a Guard TTL"
+    },
+    {
+     "doc_part": "PAPER and SHADOW behave the same / identically",
+     "reason": "SHADOW is void (RULES-PRECEDENCE void row 3); the PAPER half stays (D-37)"
+    }
+   ],
+   "open_items": [],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [
+    "Not in the E19 gate set; the doc row conflicts with C-13 and the conflict is resolved by C-13."
+   ],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 516,
+     "anchor": "| EX-T17 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "**USER DEPARTURE 2026-10-09 (RD-Q-33, RD-Q-29), default setting `resting_allowed=true`.** LIMIT ENTER with GTC, with GTX, and with IOC and FOK; `preplaced_stop` UNPROVEN (the only value reachable); `FREEZE_PROCESS` (a sleep gap) after a resting entry is accepted and before it fills, then the entry fills during the gap; the entry-protection window line is read from the package builder; same run in PAPER and SHADOW",
+    "expected": "GTC and GTX are accepted and sent as GTD with `exec.entry.gtd_s`, the mapping is in `result.adjustments[]`, IOC and FOK are unchanged; no armed stop is placed; during the gap the position has no stop and the report records W5 with the gap length (the window is shown, not hidden); at resume protect-first places and verifies the stop before the gate reopens; the line reads OPEN; PAPER and SHADOW behave identically (D-37); the same run with the key false refuses GTC and GTX as in EX-T11"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 170,
+     "anchor": "C-13 GTX (post-only) versus GTD"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 174,
+     "anchor": "a GTX entry stays GTX, with a Guard TTL"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 168,
+     "anchor": "GTC and GTX entries on COIN-M are refused"
+    }
+   ],
+   "wire_unverified": [
+    "WF-TIF-03"
+   ],
+   "wire_dapi_unverified": []
+  },
+  {
+   "id": "EX-T18",
+   "title": "A working resting entry is cancelled by id under every gate close (DA-02, BK-07)",
+   "gate": "P5",
+   "owners": [
+    "E16"
+   ],
+   "mandatory": false,
+   "injected": {
+    "setup": "a resting LIMIT ENTER accepted and working at the exchange",
+    "faults": [
+     "(a) FREEZE_PROCESS and restart",
+     "(b) AC adapter removed",
+     "(c) daily-loss latch BLOCK_ONLY",
+     "(d) NTC.STALE_MARKET_DATA on its symbol",
+     "(e) STOP LIVE",
+     "(f) the cancel's outcome is unknown",
+     "(g) a partial fill between the trigger and the cancel"
+    ]
+   },
+   "variants": [
+    {
+     "id": "EX-T18.v1",
+     "text": "(a) restart"
+    },
+    {
+     "id": "EX-T18.v2",
+     "text": "(c) BLOCK_ONLY latch"
+    },
+    {
+     "id": "EX-T18.v3",
+     "text": "(d) stale market data"
+    },
+    {
+     "id": "EX-T18.v4",
+     "text": "(e) STOP LIVE"
+    },
+    {
+     "id": "EX-T18.v5",
+     "text": "(f) unknown cancel outcome"
+    },
+    {
+     "id": "EX-T18.v6",
+     "text": "(g) partial fill"
+    }
+   ],
+   "expected": [
+    {
+     "id": "EX-T18.e1",
+     "kind": "LOG",
+     "assert": "(a), (c)-(e): the order is cancelled by id (purpose CANCEL_ENTRY) before any new entry can be dispatched; nothing fills afterwards"
+    },
+    {
+     "id": "EX-T18.e2",
+     "kind": "STATE",
+     "assert": "the cancel is journaled as a safety exit and works with the entry gate closed"
+    },
+    {
+     "id": "EX-T18.e3",
+     "kind": "ORDER",
+     "assert": "(a): the order is adopted and its earlier fills resolved first; a fill found at adoption is protected first, then the order is cancelled"
+    },
+    {
+     "id": "EX-T18.e4",
+     "kind": "LOG",
+     "assert": "(f): the outcome is resolved by query; the cancel is not resent"
+    },
+    {
+     "id": "EX-T18.e5",
+     "kind": "ORDER",
+     "assert": "(g): the filled part is protected first (VERIFIED within protect.verify_deadline_ms), then only the remainder is cancelled"
+    },
+    {
+     "id": "EX-T18.e6",
+     "kind": "STATE",
+     "assert": "the PAPER book behaves identically (D-37)"
+    },
+    {
+     "id": "EX-T18.e7",
+     "kind": "STATE",
+     "assert": "(a) under AMENDMENT 3: the lva_ survives the restart, but S8 still cancels the working LIVE entry before RUNNING (plan 7.6 S8, unamended)"
+    }
+   ],
+   "switch_variants": "ALL (every scenario runs under every switch variant, RC-A01)",
+   "always_assert": "RC-U01..RC-U08",
+   "extra_assert": [],
+   "keys": [
+    {
+     "key": "protect.verify_deadline_ms",
+     "value": 5000,
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 1466,
+      "anchor": "protect.verify_deadline_ms 5000 (C-02)"
+     }
+    }
+   ],
+   "wire_facts": [
+    "WF-CXL-01",
+    "WF-CXL-02",
+    "WF-CXL-04",
+    "WF-ERR-01"
+   ],
+   "bx": [],
+   "amendments": [
+    {
+     "amendment": "AMENDMENT 3",
+     "plan": {
+      "file": "CACHE:p5-design/PLAN.md",
+      "line": 2026,
+      "anchor": "U12 is REPLACED: the M§77 screen and the phrase are done ONCE"
+     },
+     "effect": "(a) no longer implies live_authorized=false; the cancel comes from S8 and the closed entry gate during the start sequence"
+    }
+   ],
+   "void": [
+    {
+     "doc_part": "(b) the AC adapter is removed (NTC.POWER_ON_BATTERY)",
+     "reason": "no battery signal on the router and no NTC.POWER_ON_BATTERY in src; VOID until a UPS signal exists"
+    },
+    {
+     "doc_part": "PAPER and SHADOW behave the same / identically",
+     "reason": "SHADOW is void (RULES-PRECEDENCE void row 3); the PAPER half stays (D-37)"
+    }
+   ],
+   "open_items": [
+    "(a) relies on S8 being unconditional under a durable lva_ (see RC-FT31 open item)."
+   ],
+   "fact_status": "VERIFIED",
+   "unverified": null,
+   "depends_unverified": [],
+   "notes": [],
+   "doc": [
+    {
+     "file": "REPO:docs/EXECUTION.md",
+     "line": 517,
+     "anchor": "| EX-T18 |"
+    }
+   ],
+   "doc_text": {
+    "fault": "**Review finding DA-02 (2026-10-09), GL BK-07, default setting `resting_allowed=true`.** Each run starts with a resting LIMIT ENTER that was accepted and is working at the exchange, then: (a) `FREEZE_PROCESS` and a `core` restart, so the order is adopted by RC-O01 with `live_authorized=false`; (b) the AC adapter is removed (`NTC.POWER_ON_BATTERY`); (c) a daily-loss latch begins with breach action BLOCK_ONLY; (d) `NTC.STALE_MARKET_DATA` covers its symbol; (e) STOP LIVE; (f) the cancel returns an unknown outcome; (g) a partial fill lands between the trigger and the cancel",
+    "expected": "In (a) to (e) the order is cancelled by id (purpose CANCEL_ENTRY) before any new entry can be dispatched and nothing fills afterwards; the cancel is journaled as a safety exit and works with the entry gate closed; in (a) the order is adopted and its earlier fills resolved first, a fill found at adoption is protected first, then the order is cancelled; in (f) the outcome is resolved by query and the order is not resent; in (g) the filled part is protected first (verified within `protect.verify_deadline_ms`) and only the remainder is cancelled; PAPER and SHADOW behave identically (D-37); with `resting_allowed=false` there is no working entry to cancel"
+   },
+   "plan": [
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1609,
+     "anchor": "- EX-T01..T05, T12, T16, T18;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 1688,
+     "anchor": "- The Phase 5 gate set (C-06): RC-FT01..FT15, FT17..FT26, FT28..FT31; the clock-jump variant;"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 910,
+     "anchor": "S8: ENTRY_GATE_CANCEL of our working entries on the LIVE book"
+    },
+    {
+     "file": "CACHE:p5-design/PLAN.md",
+     "line": 946,
+     "anchor": "Auto-clearing gates: NTC.RECONCILIATION_PENDING"
+    }
+   ],
+   "wire_unverified": [],
+   "wire_dapi_unverified": []
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "meta": {
+  "task": "P5-P2 (ROADMAP P5-P2; P5 PLAN section 16 P2)",
+  "built_utc": "2026-10-23T11:19:14Z",
+  "roots": {
+   "CACHE": "C:/Users/NSDAA/CRYPTO/.cache",
+   "REPO": "C:/Users/NSDAA/CRYPTO"
+  },
+  "roots_rule": "CACHE = the first directory above the tables folder that holds p5-design/PLAN.md (directly or in its .cache); REPO = CACHE's parent. The roots above are what this build found; check_tables.py finds them again the same way and uses these only as a fallback.",
+  "rule": "a citation is {file: ROOT:path, line, anchor}; line N of that file contains anchor exactly"
+ },
+ "files": {
+  "CACHE:p5-design/PLAN.md": {
+   "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+   "lines": 2285
+  },
+  "CACHE:p5-design/binance-orders/notes.md": {
+   "sha256": "d954ad5deb99cdfe202472fa9a658d5e49712a5d252abc850ab732589d618376",
+   "lines": 106
+  },
+  "CACHE:p5-design/binance-orders/src-change-log.md": {
+   "sha256": "9a56dd06c75e298e792a51dc95d0cb901f8346b3593768c20cc997a8b1ec58f1",
+   "lines": 4011
+  },
+  "CACHE:p5-design/binance-orders/src-cm-error-code.md": {
+   "sha256": "89a36a402e170058e1d9235ca98cef206145c9b59b76411ec49d21c03f8b0a65",
+   "lines": 683
+  },
+  "CACHE:p5-design/binance-orders/src-cm-general-info.md": {
+   "sha256": "a1f5167589eb77e33a8e804c4e83fe1d5059c83ff1c38ed98f15bd0931b4a225",
+   "lines": 424
+  },
+  "CACHE:p5-design/binance-orders/src-cm-user-data-streams.md": {
+   "sha256": "f88bbebec2d8ff14f81b5f6bc5638433d818576054130039f3792cd524975980",
+   "lines": 326
+  },
+  "CACHE:p5-design/binance-orders/src-um-common-definition.md": {
+   "sha256": "52706283c94a7b6c80714aee009e4c9bf1b367979612903753e52bd935c878d1",
+   "lines": 309
+  },
+  "CACHE:p5-design/binance-orders/src-um-error-code.md": {
+   "sha256": "1e9600365347dfb8bf76faee4c7593de196c126154e17cea340ad76a621d6474",
+   "lines": 907
+  },
+  "CACHE:p5-design/binance-orders/src-um-general-info.md": {
+   "sha256": "7026aa5ae78b20df3e15349dfdb37f92866d563131cb551ff6eb538e58343a65",
+   "lines": 457
+  },
+  "CACHE:p5-design/binance-orders/src-um-stp-faq.md": {
+   "sha256": "8714c28bc4572605297c0e20c9d926a459d2ec77207b4a5cd084fecb7399e581",
+   "lines": 553
+  },
+  "CACHE:p5-design/binance-orders/src-um-user-data-streams.md": {
+   "sha256": "43331461a7ad1c7d58e0052d7145d5ed232f8f3d9efd5711befc86dfc71aa886",
+   "lines": 422
+  },
+  "REPO:docs/EXECUTION.md": {
+   "sha256": "39ede700c4b5bd678bab68833b0d6e1b282b0ebb9a26b533b928118e8630e01e",
+   "lines": 631
+  },
+  "REPO:docs/RECONCILIATION.md": {
+   "sha256": "bc1bf3f04e1dffd0fec2e5f482c7d33795631d7b3567f31209eacbe99f6b0c4e",
+   "lines": 529
+  },
+  "REPO:docs/research/binance.md": {
+   "sha256": "55f7020a8819dfda2d9a93f08a2e7a84334cb8a5669ecf58bbf0d446466d45b5",
+   "lines": 582
+  }
+ },
+ "official_sources": {
+  "S1": {
+   "title": "USD-M General Info",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/general-info.md",
+   "capture": "um-gi"
+  },
+  "S2": {
+   "title": "USD-M Error Codes",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/error-code.md",
+   "capture": "um-err"
+  },
+  "S3": {
+   "title": "USD-M Public Endpoints Info (enums, filters)",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/common-definition.md",
+   "capture": "um-def"
+  },
+  "S4": {
+   "title": "Derivatives Change Log",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/change-log.md",
+   "capture": "chg"
+  },
+  "S5": {
+   "title": "USD-M User Data Streams",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/user-data-streams.md",
+   "capture": "um-uds"
+  },
+  "S9": {
+   "title": "Important CM-UM Integration Notice",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-coin-futures/Important-CM-UM-Integration-Notice.md",
+   "capture": null,
+   "note": "no local capture; summary in notes.md lines 30-38 and BX-RL-01"
+  },
+  "S11": {
+   "title": "USD-M REST Trade endpoints",
+   "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api",
+   "capture": null,
+   "note": "FETCH class in binance.md"
+  },
+  "S12": {
+   "title": "USD-M REST Account endpoints",
+   "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/account/rest-api",
+   "capture": null,
+   "note": "FETCH class in binance.md"
+  },
+  "S13": {
+   "title": "USD-M REST Market Data endpoints",
+   "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api",
+   "capture": null,
+   "note": "FETCH class in binance.md"
+  },
+  "S14": {
+   "title": "USD-M WebSocket API Trade methods",
+   "url": "https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/websocket-api",
+   "capture": null,
+   "note": "FETCH class in binance.md"
+  },
+  "S15": {
+   "title": "USD-M WebSocket API General Info",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/websocket-api-general-info.md",
+   "capture": null,
+   "note": "RAW and FETCH in binance.md"
+  },
+  "S17": {
+   "title": "Official connector binance-connector-js (USD-M client)",
+   "url": "https://github.com/binance/binance-connector-js",
+   "capture": null,
+   "note": "CONN class in binance.md: may lag the site"
+  },
+  "S18": {
+   "title": "Get API Key Permission",
+   "url": "https://developers.binance.com/docs/wallet/account/api-key-permission",
+   "capture": null
+  },
+  "CM-ERR": {
+   "title": "COIN-M Error Codes",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-coin-futures/error-code.md",
+   "capture": "cm-err",
+   "note": "URL by the S9 URL pattern; local capture 2026-10-15"
+  },
+  "CM-GI": {
+   "title": "COIN-M General Info",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-coin-futures/general-info.md",
+   "capture": "cm-gi",
+   "note": "URL by the S9 URL pattern; local capture 2026-10-15"
+  },
+  "CM-UDS": {
+   "title": "COIN-M User Data Streams",
+   "url": "https://developers.binance.com/en/docs/products/derivatives-trading-coin-futures/user-data-streams.md",
+   "capture": "cm-uds",
+   "note": "URL by the S9 URL pattern; local capture 2026-10-15"
+  },
+  "STP-FAQ": {
+   "title": "USD-M Self Trade Prevention FAQ",
+   "url": null,
+   "capture": "stp",
+   "note": "local capture 2026-10-15; the page URL is not recorded in the capture"
+  },
+  "LIVE-2026-10-15": {
+   "title": "Public GET responses of the official API (exchangeInfo, tradingSchedule)",
+   "url": "https://fapi.binance.com/fapi/v1/exchangeInfo ; https://dapi.binance.com/dapi/v1/exchangeInfo",
+   "capture": "notes",
+   "note": "LIVE measurement by the P5 order-mechanics investigator, 2026-10-15 ~11:30 UTC (notes.md section '## LIVE')"
+  },
+  "BN-OTHER": {
+   "title": "Other official pages summarised by the P5 order-mechanics investigator on 2026-10-15: STP FAQ; USD-M forceOrders, adlQuantile, rateLimit/order, apiTradingStatus, orderAmendment and positionRisk v3 pages; Delivery, Liquidation, Rate-limit and Quant-rules FAQs",
+   "url": null,
+   "capture": "notes",
+   "note": "notes.md section '## Other docs': summary lines, not the page text"
+  }
+ }
+}

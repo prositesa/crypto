@@ -1,0 +1,614 @@
+SOURCE: https://developers.binance.com/en/docs/llms-full.txt (downloaded 2026-10-23 ~10:10 UTC, sha256 060303ca19f25df43346c5b4e6e8bb5c47aa90cab2e7eadd020cfaa7904f92fc), lines 202417-203028
+
+### Futures (COIN-M) REST API (1.0.0)
+
+Access market data, manage accounts, and trade COIN-M perpetual and delivery futures.
+
+
+#### account
+
+##### `GET /dapi/v1/account`
+
+Account Information (USER_DATA)
+
+Get current account information.
+
+Operation ID: `accountInformation`
+
+##### `GET /dapi/v1/balance`
+
+Futures Account Balance (USER_DATA)
+
+Check futures account balance
+
+Operation ID: `futuresAccountBalance`
+
+##### `GET /dapi/v1/positionSide/dual`
+
+Get Current Position Mode (USER_DATA)
+
+Get user's position mode (Hedge Mode or One-way Mode ) on ***EVERY symbol***
+
+Operation ID: `getCurrentPositionMode`
+
+##### `GET /dapi/v1/order/asyn`
+
+Get Download Id For Futures Order History (USER_DATA)
+
+Get Download Id For Futures Order History
+
+Operation ID: `getDownloadIdForFuturesOrderHistory`
+
+##### `GET /dapi/v1/trade/asyn`
+
+Get Download Id For Futures Trade History (USER_DATA)
+
+Get download id for futures trade history
+
+Operation ID: `getDownloadIdForFuturesTradeHistory`
+
+##### `GET /dapi/v1/income/asyn`
+
+Get Download Id For Futures Transaction History (USER_DATA)
+
+Get download id for futures transaction history
+
+Operation ID: `getDownloadIdForFuturesTransactionHistory`
+
+##### `GET /dapi/v1/order/asyn/id`
+
+Get Futures Order History Download Link by Id (USER_DATA)
+
+Get futures order history download link by Id
+
+Operation ID: `getFuturesOrderHistoryDownloadLinkById`
+
+##### `GET /dapi/v1/trade/asyn/id`
+
+Get Futures Trade Download Link by Id (USER_DATA)
+
+Get futures trade download link by Id
+
+Operation ID: `getFuturesTradeDownloadLinkById`
+
+##### `GET /dapi/v1/income/asyn/id`
+
+Get Futures Transaction History Download Link by Id (USER_DATA)
+
+Get futures transaction history download link by Id
+
+Operation ID: `getFuturesTransactionHistoryDownloadLinkById`
+
+##### `GET /dapi/v1/income`
+
+Get Income History (USER_DATA)
+
+Get income history
+
+Operation ID: `getIncomeHistory`
+
+##### `GET /dapi/v1/leverageBracket`
+
+Notional Bracket for Pair (USER_DATA)
+
+**Not recommended to continue using this v1 endpoint**
+
+Get the pair's default notional bracket list, may return ambiguous
+values when there have been multiple different `symbol` brackets under
+the `pair`, suggest using the following `GET /dapi/v2/leverageBracket`
+query instead to get the specific `symbol` notional bracket list.
+
+Operation ID: `notionalBracketForPair`
+
+##### `GET /dapi/v2/leverageBracket`
+
+Notional Bracket for Symbol (USER_DATA)
+
+Get the symbol's notional bracket list.
+
+Operation ID: `notionalBracketForSymbol`
+
+##### `GET /dapi/v1/commissionRate`
+
+User Commission Rate (USER_DATA)
+
+Query user commission rate
+
+Operation ID: `userCommissionRate`
+
+
+#### trade
+
+##### `POST /dapi/v1/positionSide/dual`
+
+Change Position Mode (TRADE)
+
+Change user's position mode (Hedge Mode or One-way Mode ) on ***EVERY symbol***.
+
+**After CM migration**, UM and CM share the **same** `dualSidePosition` setting. Calling this endpoint flips both UM and CM at once. If either side has any open order or open position, the change is rejected:
+- `-4067` (open orders exist)
+- `-4068` (open position exists)
+
+Operation ID: `changePositionMode`
+
+##### `GET /dapi/v1/userTrades`
+
+Account Trade List (USER_DATA)
+
+Get trades for a specific account and symbol.
+
+Operation ID: `accountTradeList`
+
+##### `GET /dapi/v1/allOrders`
+
+All Orders (USER_DATA)
+
+Get all account orders; active, canceled, or filled.
+
+* These orders will not be found:
+  * order status is CANCELED or EXPIRED AND order has NO filled trade AND created time + 3 days < current time
+  * order create time + 90 days < current time
+
+Operation ID: `allOrders`
+
+##### `POST /dapi/v1/countdownCancelAll`
+
+Auto-Cancel All Open Orders (TRADE)
+
+Cancel all open orders of the specified symbol at the end of the
+specified countdown. This rest endpoint means to ensure your open orders
+are canceled in case of an outage. The endpoint should be called
+repeatedly as heartbeats so that the existing countdown time can be
+canceled and repalced by a new one. The system will check all countdowns
+**approximately every 10 milliseconds**, so please note that sufficient
+redundancy should be considered when using this function. We do not
+recommend setting the countdown time to be too precise or too small.
+
+
+* Example usage:
+
+Call this endpoint at 30s intervals with an countdownTime of 120000
+(120s).
+
+If this endpoint is not called within 120 seconds, all your orders of
+the specified symbol will be automatically canceled.
+
+If this endpoint is called with an countdownTime of 0, the countdown
+timer will be stopped.
+
+Operation ID: `autoCancelAllOpenOrders`
+
+##### `DELETE /dapi/v1/allOpenOrders`
+
+Cancel All Open Orders (TRADE)
+
+Cancel All Open Orders
+
+Operation ID: `cancelAllOpenOrders`
+
+##### `PUT /dapi/v1/batchOrders`
+
+Modify Multiple Orders (TRADE)
+
+Modify Multiple Orders
+
+Operation ID: `modifyMultipleOrders`
+
+##### `POST /dapi/v1/batchOrders`
+
+Place Multiple Orders (TRADE)
+
+Place multiple orders
+
+* Parameter rules are same with `New Order`
+* Batch orders are processed concurrently, and the order of matching is not guaranteed.
+* The order of returned contents for batch orders is the same as the order of the order list.
+
+Operation ID: `placeMultipleOrders`
+
+##### `DELETE /dapi/v1/batchOrders`
+
+Cancel Multiple Orders (TRADE)
+
+Cancel Multiple Orders
+
+Operation ID: `cancelMultipleOrders`
+
+##### `GET /dapi/v1/order`
+
+Query Order (USER_DATA)
+
+Check an order's status.
+
+* These orders will not be found:
+  * order status is CANCELED or EXPIRED AND order has NO filled trade AND created time + 3 days < current time
+  * order create time + 90 days < current time
+
+Operation ID: `queryOrder`
+
+##### `PUT /dapi/v1/order`
+
+Modify Order (TRADE)
+
+Order modify function, currently only LIMIT order modification is supported, modified orders will be reordered in the match queue
+
+Operation ID: `modifyOrder`
+
+##### `POST /dapi/v1/order`
+
+New Order (TRADE)
+
+Send in a new order.
+
+Operation ID: `newOrder`
+
+##### `DELETE /dapi/v1/order`
+
+Cancel Order (TRADE)
+
+Cancel an active order.
+
+Operation ID: `cancelOrder`
+
+##### `POST /dapi/v1/leverage`
+
+Change Initial Leverage (TRADE)
+
+Change user's initial leverage in the specific symbol market.
+
+For Hedge Mode, LONG and SHORT positions of one symbol use the same
+initial leverage and share a total notional value.
+
+Operation ID: `changeInitialLeverage`
+
+##### `POST /dapi/v1/marginType`
+
+Change Margin Type (TRADE)
+
+Change user's margin type in the specific symbol market.For Hedge Mode,
+LONG and SHORT positions of one symbol use the same margin type.
+
+With ISOLATED margin type, margins of the LONG and SHORT positions are
+isolated from each other.
+
+Operation ID: `changeMarginType`
+
+##### `GET /dapi/v1/openOrders`
+
+Current All Open Orders (USER_DATA)
+
+Get all open orders on a symbol. **Careful** when accessing this with no symbol.
+
+Operation ID: `currentAllOpenOrders`
+
+##### `GET /dapi/v1/orderAmendment`
+
+Get Order Modify History (USER_DATA)
+
+Get order modification history
+
+Operation ID: `getOrderModifyHistory`
+
+##### `GET /dapi/v1/positionMargin/history`
+
+Get Position Margin Change History (TRADE)
+
+Get position margin change history
+
+Operation ID: `getPositionMarginChangeHistory`
+
+##### `POST /dapi/v1/positionMargin`
+
+Modify Isolated Position Margin (TRADE)
+
+Modify Isolated Position Margin
+
+Operation ID: `modifyIsolatedPositionMargin`
+
+##### `GET /dapi/v1/adlQuantile`
+
+Position ADL Quantile Estimation (USER_DATA)
+
+Query position ADL quantile estimation
+
+* Values update every 30s.
+* Values 0, 1, 2, 3, 4 shows the queue position and possibility of ADL from low to high.
+* For positions of the symbol are in One-way Mode or isolated margined in Hedge Mode, "LONG", "SHORT", and "BOTH" will be returned to show the positions' adl quantiles of different position sides.
+* If the positions of the symbol are crossed margined in Hedge Mode:
+  * "HEDGE" as a sign will be returned instead of "BOTH";
+  * A same value caculated on unrealized pnls on long and short sides' positions will be shown for "LONG" and "SHORT" when there are positions in both of long and short sides.
+
+Operation ID: `positionAdlQuantileEstimation`
+
+##### `GET /dapi/v1/positionRisk`
+
+Position Information (USER_DATA)
+
+Get current account information.
+
+Operation ID: `positionInformation`
+
+##### `GET /dapi/v1/openOrder`
+
+Query Current Open Order (USER_DATA)
+
+Query Current Open Order
+
+Operation ID: `queryCurrentOpenOrder`
+
+##### `GET /dapi/v1/forceOrders`
+
+User's Force Orders (USER_DATA)
+
+User's Force Orders
+
+Operation ID: `usersForceOrders`
+
+
+#### market-data
+
+##### `GET /futures/data/basis`
+
+Basis
+
+Query basis
+
+Operation ID: `basis`
+
+##### `GET /dapi/v1/time`
+
+Check Server time
+
+Test connectivity to the Rest API and get the current server time.
+
+Operation ID: `checkServerTime`
+
+##### `GET /dapi/v1/aggTrades`
+
+Compressed/Aggregate Trades List
+
+Get compressed, aggregate trades. Market trades that fill in 100ms with
+the same price and the same taking side will have the quantity
+aggregated.
+
+Operation ID: `compressedAggregateTradesList`
+
+##### `GET /dapi/v1/continuousKlines`
+
+Continuous Contract Kline/Candlestick Data
+
+Kline/candlestick bars for a specific contract type. Klines are uniquely identified by their open time.
+
+Operation ID: `continuousContractKlineCandlestickData`
+
+##### `GET /dapi/v1/exchangeInfo`
+
+Exchange Information
+
+Current exchange trading rules and symbol information
+
+Operation ID: `exchangeInformation`
+
+##### `GET /dapi/v1/fundingRate`
+
+Get Funding Rate History of Perpetual Futures
+
+Operation ID: `getFundingRateHistoryOfPerpetualFutures`
+
+##### `GET /dapi/v1/fundingInfo`
+
+Get Funding Rate Info
+
+Query funding rate info for symbols that had FundingRateCap/FundingRateFloor/fundingIntervalHours adjustment
+
+Operation ID: `getFundingRateInfo`
+
+##### `GET /dapi/v1/premiumIndex`
+
+Index Price and Mark Price
+
+Query index price and mark price
+
+Operation ID: `indexPriceAndMarkPrice`
+
+##### `GET /dapi/v1/indexPriceKlines`
+
+Index Price Kline/Candlestick Data
+
+Kline/candlestick bars for the index price of a pair. Klines are uniquely identified by their open time.
+
+Operation ID: `indexPriceKlineCandlestickData`
+
+##### `GET /dapi/v1/klines`
+
+Kline/Candlestick Data
+
+Kline/candlestick bars for a symbol. Klines are uniquely identified by their open time.
+
+Operation ID: `klineCandlestickData`
+
+##### `GET /futures/data/globalLongShortAccountRatio`
+
+Long/Short Ratio
+
+Query symbol Long/Short Ratio
+
+Operation ID: `longShortRatio`
+
+##### `GET /dapi/v1/markPriceKlines`
+
+Mark Price Kline/Candlestick Data
+
+Kline/candlestick bars for the mark price of a symbol. Klines are uniquely identified by their open time.
+
+Operation ID: `markPriceKlineCandlestickData`
+
+##### `GET /dapi/v1/historicalTrades`
+
+Old Trades Lookup (MARKET_DATA)
+
+Get older market historical trades.
+
+Operation ID: `oldTradesLookup`
+
+##### `GET /dapi/v1/openInterest`
+
+Open Interest
+
+Get present open interest of a specific symbol.
+
+Operation ID: `openInterest`
+
+##### `GET /futures/data/openInterestHist`
+
+Open Interest Statistics
+
+Query open interest stats
+
+Operation ID: `openInterestStatistics`
+
+##### `GET /dapi/v1/depth`
+
+Order Book
+
+Query orderbook on specific symbol
+
+Operation ID: `orderBook`
+
+##### `GET /dapi/v1/premiumIndexKlines`
+
+Premium index Kline Data
+
+Premium index kline bars of a symbol. Klines are uniquely identified by their open time.
+
+Operation ID: `premiumIndexKlineData`
+
+##### `GET /dapi/v1/constituents`
+
+Query Index Price Constituents
+
+Query index price constituents
+
+Operation ID: `queryIndexPriceConstituents`
+
+##### `GET /dapi/v1/trades`
+
+Recent Trades List
+
+Get recent market trades
+
+Operation ID: `recentTradesList`
+
+##### `GET /dapi/v1/ticker/bookTicker`
+
+Symbol Order Book Ticker
+
+Best price/qty on the order book for a symbol or symbols.
+
+Operation ID: `symbolOrderBookTicker`
+
+##### `GET /dapi/v1/ticker/price`
+
+Symbol Price Ticker
+
+Latest price for a symbol or symbols.
+
+Operation ID: `symbolPriceTicker`
+
+##### `GET /futures/data/takerBuySellVol`
+
+Taker Buy/Sell Volume
+
+Taker Buy Volume: the total volume of buy orders filled by takers within
+the period.
+
+Taker Sell Volume: the total volume of sell orders filled by takers
+within the period.
+
+Operation ID: `takerBuySellVolume`
+
+##### `GET /dapi/v1/ping`
+
+Test Connectivity
+
+Test connectivity to the Rest API.
+
+Operation ID: `testConnectivity`
+
+##### `GET /dapi/v1/ticker/24hr`
+
+24hr Ticker Price Change Statistics
+
+24 hour rolling window price change statistics.
+
+Operation ID: `ticker24hrPriceChangeStatistics`
+
+##### `GET /futures/data/topLongShortAccountRatio`
+
+Top Trader Long/Short Account Ratio
+
+The proportion of net long and net short accounts to total accounts of
+the top 20% users with the highest margin balance. Each account is
+counted once only.
+
+Long Account % = Accounts of top traders with net long positions / Total
+accounts of top traders with open positions
+
+Short Account % = Accounts of top traders with net short positions /
+Total accounts of top traders with open positions
+
+Long/Short Ratio (Accounts) = Long Account % / Short Account %
+
+Operation ID: `topTraderLongShortRatioAccounts`
+
+##### `GET /futures/data/topLongShortPositionRatio`
+
+Top Trader Long/Short Position Ratio
+
+The proportion of net long and net short positions to total open
+positions of the top 20% users with the highest margin balance.
+
+Long Position % = Long positions of top traders / Total open positions
+of top traders
+
+Short Position % = Short positions of top traders / Total open positions
+of top traders
+
+Long/Short Ratio (Positions) = Long Position % / Short Position %
+
+Operation ID: `topTraderLongShortRatioPositions`
+
+
+#### user-data-streams
+
+##### `PUT /dapi/v1/listenKey`
+
+Keepalive User Data Stream (USER_STREAM)
+
+Keepalive a user data stream to prevent a time out. User data streams
+will close after 60 minutes.
+
+Operation ID: `keepaliveUserDataStream`
+
+##### `POST /dapi/v1/listenKey`
+
+Start User Data Stream (USER_STREAM)
+
+Start a new user data stream. The stream will close after 60 minutes
+unless a keepalive is sent. If the account has an active `listenKey`,
+that `listenKey` will be returned and its validity will be extended for
+60 minutes.
+
+Operation ID: `startUserDataStream`
+
+##### `DELETE /dapi/v1/listenKey`
+
+Close User Data Stream (USER_STREAM)
+
+Close out a user data stream.
+
+Operation ID: `closeUserDataStream`
+
+
+---
+

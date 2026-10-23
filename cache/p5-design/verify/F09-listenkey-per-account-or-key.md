@@ -1,0 +1,28 @@
+# F09 One listenKey per account or per API key
+
+- Plan lines: `.cache/p5-design/PLAN.md:2002` ("One listenKey per account or per key"), L-G `:843`, E9 `:1354-1356`, C-14 `:177-180` (listenKey DELETE refused; it already relies on "DOC says POST returns 'the active key' of the account").
+- Question (the open item at `:2002`): does a SECOND API key on the same account receive the same listenKey as the first, or its own?
+- Answer: the documented wording is per account; behaviour with more than one API key is not stated.
+  - Both Start User Data Stream pages (USD-M `POST /fapi/v1/listenKey` and COIN-M `POST /dapi/v1/listenKey`) say: if the account already has an active listenKey, that key is returned and its validity is extended by 60 minutes.
+  - Both User Data Streams pages say "Doing a POST on an account with an active listenKey will return the currently active listenKey".
+  - The CAAS page adds that each account (master and every sub-account) opens its own stream, with one stream per account and per product family.
+  - No official page mentions API keys in this context. No page says whether two API keys on one account share the key or get separate ones. This is the same DOC sentence the plan already used for C-14; it does not answer the narrower per-key question.
+  - USD-M and COIN-M are separate product families with separate listenKey endpoints.
+- Official URLs:
+  - https://developers.binance.com/legacy-docs/derivatives/usds-margined-futures/user-data-streams/Start-User-Data-Stream
+  - https://developers.binance.com/legacy-docs/derivatives/coin-margined-futures/user-data-streams/Start-User-Data-Stream
+  - https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/user-data-streams
+  - https://developers.binance.com/en/docs/products/caas/user-data-streams
+- Quoted line: "If the account has an active listenKey, that listenKey will be returned" (Start User Data Stream, USD-M and COIN-M)
+- Access date: 2026-10-23 (about 10:12 UTC)
+- Evidence copies: `raw/legacy/um-start-user-data-stream.txt`; `raw/legacy/cm-start-user-data-stream.txt`; `raw/legacy/um-user-data-streams.txt`; `raw/llms-full-excerpts/caas-user-data-streams.txt`.
+- Verdict: STILL UNVERIFIED for the per-key question at `:2002`. Documented, and agreeing with C-14: "POST returns the ACCOUNT's active listenKey". Not documented: whether a second API key on the same account receives that same key.
+- Consequence for the plan:
+  - Keep the item in the GO LIVE package (AR-DEMO-02). Closure path: a signed READ-only probe with two API keys of the same account (POST listenKey from each, compare, then PUT only; never DELETE), once the container key exists.
+  - Until then, design for the worse case, which the documented wording already implies: any other client of the same account (his own Binance app, or tools with another API key) may get OUR listenKey from POST, and a DELETE from that client would close our stream.
+  - The plan already handles this:
+    - never DELETE (C-14, refused by name);
+    - `-1125` on PUT or `listenKeyExpired` means POST, reconnect and a FULL resync (L-G);
+    - silence is judged on ping/pong.
+  - FakeBinance: one new switch row (proposed name LISTENKEY_SHARED_ACROSS_KEYS; not in the plan's `:1260` list yet), default true (POST from any key of the account returns the active key), with the false case also tested.
+  - Count one listenKey per (account, product family): FAPI and DAPI.

@@ -1,0 +1,67 @@
+SOURCE: https://developers.binance.com/en/docs/llms-full.txt (downloaded 2026-10-23 ~10:10 UTC, sha256 060303ca19f25df43346c5b4e6e8bb5c47aa90cab2e7eadd020cfaa7904f92fc), lines 88296-88360
+
+## Document: /products/caas/user-data-streams
+
+URL: /en/docs/products/caas/user-data-streams
+
+
+
+# User Data Streams
+
+CAAS has **no user data stream endpoints of its own**. Account, balance, and order events are
+delivered by the standard Binance user data streams, and each account — the master account and every
+sub-account — opens its own stream with **its own API key**.
+
+This matters for a CAAS integration: there is no single stream that reports events for all of your
+end users. Plan for one stream per account, per product family.
+
+For public prices, order books and trades, see
+[Market Data Streams](/products/caas/market-data-streams) instead — those need no API key and one
+connection can serve every user.
+
+## Which stream to open
+
+| Account          | Product        | How to open                                                                                                          | Reference                                                                                |
+| ---------------- | -------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Master account   | Spot           | Subscribe over the [WebSocket API](/products/spot/web-socket-api#user-data-stream-subscribe) with the master API key | [Spot user data stream](/products/spot/user-data-stream)                                 |
+| Master account   | USD-M Futures  | `POST /fapi/v1/listenKey`                                                                                            | [USD-M user data streams](/products/derivatives-trading-usds-futures/user-data-streams)  |
+| Master account   | COIN-M Futures | `POST /dapi/v1/listenKey`                                                                                            | [COIN-M user data streams](/products/derivatives-trading-coin-futures/user-data-streams) |
+| Each sub-account | Spot           | Same as above, using **that sub-account's** API key                                                                  | [Spot user data stream](/products/spot/user-data-stream)                                 |
+| Each sub-account | USD-M Futures  | Same as above, using **that sub-account's** API key                                                                  | [USD-M user data streams](/products/derivatives-trading-usds-futures/user-data-streams)  |
+| Each sub-account | COIN-M Futures | Same as above, using **that sub-account's** API key                                                                  | [COIN-M user data streams](/products/derivatives-trading-coin-futures/user-data-streams) |
+
+Sub-account API keys are created with `POST /sapi/v1/broker/subAccountApi` — see
+[Getting Started](/products/caas/getting-started). A sub-account key only ever reports that
+sub-account's own events.
+
+## WebSocket endpoints
+
+| Product        | Connect to                                            |
+| -------------- | ----------------------------------------------------- |
+| Spot           | Subscribe over the WebSocket API — no `listenKey` URL |
+| USD-M Futures  | `wss://fstream.binance.com/private/ws/<listenKey>`    |
+| COIN-M Futures | `wss://dstream.binance.com/ws/<listenKey>`            |
+
+:::warning
+
+**USD-M user data lives under `/private`.** `fstream.binance.com` routes by path — `/public` and
+`/market` carry market data, `/private` carries user data. Omitting `/private` will not deliver your
+account events. COIN-M has no routed paths; its user data stream is a bare `/ws/<listenKey>`.
+
+See [Market Data Streams](/products/caas/market-data-streams) for the full routing table.
+
+:::
+
+## Suggested setup
+
+1. **Create the sub-account API key at onboarding**, in the same flow that creates the sub-account,
+   so the stream can be opened as soon as the account is usable.
+2. **Open one stream per sub-account per product family** the end user is enabled for. A spot-only
+   end user needs one stream; an end user trading spot and USD-M futures needs two.
+3. **Keep the master account's own streams separate** from end-user streams. The master account's
+   events cover your own transfers and treasury activity, not your end users' trading.
+4. **Run the keepalive and the reconnect as separate concerns.** The keepalive (below) is a
+   60-minute cycle; the 24-hour reconnect is a hard limit that will disconnect you regardless.
+5. **Reconcile against REST after every reconnect.** Events that occurred while disconnected are not
+   replayed, so re-read balances and open orders on reconnect rather than assuming continuity.
+6. **Treat the stream as the primary source for order state.** REST queries can lag under volatile

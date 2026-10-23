@@ -1,0 +1,34 @@
+# F06 Whether quarterly delivery cancels open orders
+
+- Plan lines: `.cache/p5-design/PLAN.md:887` (D15 "whether delivery cancels them is UNVERIFIED"), `:1998`, switch DELIVERY_CANCELS_OPEN_ORDERS `:1260`, U8 `:1937`.
+- Question: at quarterly delivery (USD-M or COIN-M), are resting orders (entries, reduce-only limits, algo stops) on the delivered symbol cancelled by the exchange?
+- Answer: not stated on any official page read.
+  - The Delivery and Settlement FAQ (updated 2026-01-02) says:
+    - only position closing is allowed 10 minutes before delivery ("Reduce Only is enabled");
+    - delivery is cash settlement;
+    - expired positions close at the settlement price (the average of the index over the last 30 minutes);
+    - delivery may be postponed in extreme cases.
+  - The FAQ does not contain the word "order" outside its navigation menu. Re-checked with a targeted query.
+  - The ORDER_TRADE_UPDATE expiry reasons include `7` ("canceled as the symbol is delisted") but no delivery reason.
+  - Two other official Binance articles say nothing about open orders: "What Can You Expect on Futures Expiration Day?" (blog, 2021-03-25) and "About Quarterly Futures Contract" (updated 2026-01-02).
+- Conflicting evidence on the last 10 minutes (not on cancellation):
+  - The official blog post "Quarterly Futures: What Are They And How To Trade Them?" (2020-06-12) says that NO orders at all are accepted 10 minutes before expiration.
+  - The FAQ (newer, updated 2026-01-02) says closing is still allowed in that window ("Reduce Only is enabled").
+  - The two pages disagree on whether a reduce-only close is accepted inside the last 10 minutes. The FAQ is newer, but the blog is still published and nothing withdraws it.
+- Official URLs:
+  - https://www.binance.com/en/support/faq/delivery-and-settlement-of-quarterly-futures-a3401595e1734084959c61491bc0dbe3
+  - https://www.binance.com/en/blog/futures/what-can-you-expect-on-futures-expiration-day-421499824684901024
+  - https://www.binance.com/en/blog/futures/quarterly-futures-what-are-they-and-how-to-trade-them-421499824684900660
+  - https://www.binance.com/en/support/articles/d33f37e2c7fe4da3b35ffc904e8fbab5
+  - https://developers.binance.com/en/docs/products/derivatives-trading-usds-futures/user-data-streams (expiry reasons)
+- Quoted lines:
+  - "Expired open positions are closed at the settlement price." (Delivery and Settlement FAQ)
+  - "You are only allowed to close the positions and not open any new positions 10 minutes before delivery." (Delivery and Settlement FAQ)
+  - "no orders will be accepted 10 minutes before the time of expiration." (blog, 2020-06-12)
+- Access date: 2026-10-23 (FAQ and the 2021 blog about 10:15 UTC; FAQ re-read and the 2020 blog read about 10:36 UTC; binance.com pages read with WebFetch, because direct download returns a bot challenge, HTTP 202 with an empty body)
+- Evidence copies: no raw copy of the binance.com pages (bot challenge); `raw/legacy/um-event-order-update.txt` for the expiry reasons.
+- Verdict: STILL UNVERIFIED (cancellation at delivery is not documented; the close-only window is documented with two conflicting texts)
+- Consequence for the plan:
+  - D15 reads open orders on a delivered symbol and adopts them or finds them absent. Switch DELIVERY_CANCELS_OPEN_ORDERS stays.
+  - Add one recognition: an EXPIRED with `er=7` (delisted) is exchange-caused, not an engine fault.
+  - Inside the last 10 minutes an entry is refused (both texts agree), and a reduce-only close MAY also be refused (the blog). So any close-before-delivery (U8, Phase 11) must FINISH before T-10 min, with its retries inside that budget; a close that has not finished by then is left to cash settlement and recorded, never retried into the window. P4 already blocks entries 48 h before delivery.

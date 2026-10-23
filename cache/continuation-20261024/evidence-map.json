@@ -1,0 +1,98 @@
+{
+  "audit": "Codex handoff_audit subagent; read-only evidence inspection; no checks rerun",
+  "observed_utc": "2026-10-23T21:14:56Z",
+  "canonical_root": "C:/Users/NSDAA/CRYPTO",
+  "prior_worktree_root": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f",
+  "pr": 4,
+  "branch": "claude/project-status-remaining-dd262f",
+  "observed_branch_head": "730bc988d",
+  "handover": {
+    "path": "docs/HANDOFF.md on the PR branch, Now first entry 2026-10-23 ~23:55",
+    "stopped_results": "_wf/claude-85437152/stopped-runs-20261024.txt",
+    "workflow_specs": "_wf/claude-85437152/",
+    "warning": "Stopped results summarize agent output and can be older than saved log evidence. Current HANDOFF main entry is only a pointer."
+  },
+  "r11_mutation_acceptance": {
+    "status": "COMPLETED_SAVED_EVIDENCE",
+    "path_relative_to_prior_worktree": ".cache/p4-impl/R11/acceptance.json",
+    "recorded_commit": "d7309f26",
+    "table_entries": 468,
+    "killed": 468,
+    "survived": 0,
+    "excluded_with_reasons": 41,
+    "excluded_path": ".cache/p4-impl/R11/excluded.json",
+    "r13_recorded_entries_and_killed": 22,
+    "record_note": "git archive tree copies; contaminated overlap discarded; stale-test INFRA rows rerun against whole test files and all killed",
+    "next": "Reuse the saved record. R11 whole gate verdict remains pending. Do not repeat completed mutation campaign without a new change or concrete concern."
+  },
+  "r11_final_gate": {
+    "status_at_observation": "ALIVE_RUNNING_NOT_ORPHANED",
+    "snapshot_commit": "26e5f6157",
+    "scope": "R11 plus committed keys/venues/MV14a/MV14b/R12-1; does not include the later uncommitted MV7/KR4/MV14c groups",
+    "snapshot_root_relative_to_prior_worktree": ".cache/claude-85437152/gate-root-P4-R11-r2",
+    "log_relative_to_snapshot": "gate-run.log",
+    "run_relative_to_snapshot": ".cache/linux-gate/P4-R11/run-0001",
+    "image": "trader-linux-test:c4c2f8cdce5c",
+    "wrapper_pid": 32208,
+    "gate_pid": 22312,
+    "process_created_local": "2026-10-23 22:50:15/16 Asia/Riyadh",
+    "container_started_utc": "2026-10-23T19:50:17Z",
+    "legs": [
+      {"leg": "A", "container_id": "46dbaa3bbadf", "container_name": "trader-linux-slot-2", "cpu_percent_observed": 100.36, "memory_observed": "870.3MiB / 4GiB", "pids": 4},
+      {"leg": "B", "container_id": "02968203b0e4", "container_name": "trader-linux-slot-1", "cpu_percent_observed": 100.44, "memory_observed": "869.7MiB / 4GiB", "pids": 4}
+    ],
+    "mounts_verified": "Both containers mount the exact r2 snapshot as /src and invoke linux_gate.py inner --leg=A/B pytest",
+    "tools_evidence": {
+      "path_relative_to_run": "tools.log",
+      "python": "3.14.8",
+      "ruff_check": "PASS",
+      "ruff_format": "PASS (882 files)",
+      "import_contracts": "PASS (22 kept / 0 broken)",
+      "lock_verify": "PASS",
+      "mypy": "6 platform errors: src/trader/admin/vault/console.py:78 unreachable, :79 msvcrt name-defined; tests/unit/vault/test_windows_real.py:23 unreachable, :67/:189/:211 unused-ignore. Need exact ledger comparison by final summary."
+    },
+    "pytest_log_state": "A/B logs currently empty (buffered); gate-run.log only start markers; no summary.json yet. CPU/process inspection confirms active execution.",
+    "timeout_per_leg_s": 7200,
+    "next": "Leave this running and read its final summary. GREEN plus ledger-exact permits R11 completion on snapshot scope. RED: investigate actual findings. INFRA: consider rerun only after confirming the original run stopped and Docker is quiet."
+  },
+  "mv7_saved_evidence": {
+    "base_relative_to_prior_worktree": ".cache/claude-85437152/MV7",
+    "linux-focused-A.log": "263 passed, exit 0",
+    "linux-focused-B.log": "263 passed, exit 0",
+    "linux-focused-A2.log": "524 passed, exit 0",
+    "linux-broad-B.log": "952 passed, 2 failed: known IMP-3 plus missing MV7 SCOPE-URL grants (earlier evidence preserved)",
+    "linux-broad-B2.log": "1214 passed, 1 failed: known IMP-3 fingerprint 035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47. Earlier MV7 SCOPE-URL failure no longer present. Raw adhoc verdict RED remains RED.",
+    "engineer_mutations": "mutations.json and mutate-r2.log; reported killed table retained",
+    "review_plan": "Stopped summary says commit acceptable with six minor findings; final report did not reach the handoff export",
+    "reviewer_mutation_results_relative_to_prior_worktree": ".cache/claude-85437152/mut/rv-MV7/results.json",
+    "reviewer_mutation_script": ".cache/claude-85437152/mut/rv-MV7/mutate_rv.py",
+    "reviewer_mutation_log": ".cache/claude-85437152/mut/rv-MV7/run.log",
+    "reviewer_results": {"rows": 51, "killed": 5, "survived": 46, "restored_baseline": "264 passed"},
+    "reviewer_scratch_currency": "All 10 current Bybit test files byte-match reviewer scratch; 11 of 12 current Bybit source files byte-match. Only parse_instruments.py differs: scratch currently has funding_interval = 480 from an interrupted subsequent engineer-mutant replay; current source retains required(row, fundingInterval). Do not apply this scratch mutation. Saved reviewer campaign precedes the interrupted replay and ends RESTORED 264 passed.",
+    "next": "Reuse saved reviewer mutation results and convert real survivors into focused tests; validate applicability, distinguish equivalent mutants, then run only the changed/required checks. No wholesale repeat of completed campaign."
+  },
+  "kr4_saved_evidence": {
+    "base_relative_to_prior_worktree": ".cache/claude-85437152/KR4",
+    "mutate.log": "21 engineer mutations killed twice; CLEAN 190 passed",
+    "reviewer_scratch_relative_to_prior_worktree": ".cache/claude-85437152/mut/rv-KR4/tree",
+    "reviewer_round1": "26 mutants: 21 killed / 5 survived (R4,R5,R15,R52,R53)",
+    "reviewer_round2": "R58,R59 killed; R55,R56 survived; R57 nonapplying/expected-equivalent; original survivors repeated",
+    "next": "Register class C venue.kraken.ws_ping_s default 30 in configuration; add saved reviewer tests; inspect current scope tripwire finding for stream_seam /ws/v5/business. KR9 later wires ping value into hub. Fix run stopped without result."
+  },
+  "remaining_groups": {
+    "uncommitted": ["MV7 Bybit adapter plus tests/scope grants", "KR4 stream/transport and tests", "MV14c property tests (partial/unknown verification)"],
+    "untracked_unknown": "pytest-of-NSDAA/; Claude says predates KR4; do not delete or stage blindly",
+    "not_started_or_failed_at_limit": ["R12-2 risk check", "R12-3 architecture guards", "MV8 OKX public read", "MV9 Bybit signing/key/account reads", "KR5 KrakenBookSync"],
+    "scratch_partial": ["KR1/KR2: .cache/claude-85437152/kr1/tree vs kr1/base", "H1/H2/H3: .cache/claude-85437152/hard/H1..H3/tree vs hard/base"],
+    "cache_review_debt": ["SB-ARM accepted OPTION 2, minor record fixes", "SB-SI1/SI2/SI11/SI3-CONS/SI7-CACHE have saved findings", "SB-SI3-OWNER not started; LOCKED B2 cryptography import closure owner issue", "DQ-NQ-FORGET epoch4/DQ-B7 v2/DQ-FINITE6 r1 need saved test-strength findings fixed and root/different-peer review"],
+    "afterwards": ["R14", "H4 mutation round", "V", "Gemini build/enable per user decision", "Phase 5; FV0/FV1 after P4-V"],
+    "other_active_scope": "Kimi verifies verify-20261023 facts (cache/docs), do not edit concurrently"
+  },
+  "risks": [
+    "Read-only initial Docker/CIM inspection was denied by sandbox; elevated read-only calls succeeded.",
+    "Worktree git emits fsmonitor IPC error; status/diff otherwise returned successfully.",
+    "Gate snapshot excludes subsequent working-tree edits; its green cannot validate MV7/KR4/MV14c.",
+    "Handover reports sync refusing about 5390 cache deletions; preserve recoverability, do not blindly accept deletions.",
+    "Only final summary plus exact ledger match can classify the full gate; do not relabel raw RED/INFRA evidence."
+  ]
+}

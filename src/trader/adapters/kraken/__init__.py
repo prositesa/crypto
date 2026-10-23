@@ -10,8 +10,9 @@ licence of its drill row.
 Step 1b adds nothing here unless the phase above names Phase 1.
 
 Bounds that hold before the first line of code: tests/architecture/rules/scope_kr.py lists this
-package (``KR_PACKAGES``) with NO grant (``KR_GRANTS`` is empty), so every network import, Kraken
-host, order name, private feed or unlisted Kraken path in it is a scope finding (the default-deny
+package (``KR_PACKAGES``) with NO grant for it (the only rows of ``KR_GRANTS`` are task KR4's two
+redaction rows in the transport's scrub.py), so every network import, Kraken host, order name,
+private feed or unlisted Kraken path in it is a scope finding (the default-deny
 rule ``kraken_path_denied`` of tests/architecture/rules/scope.py); the import contracts
 AR-D-06-SEAM-KR and AR-D-06-WS-KR keep HTTP and WebSocket libraries out of it, AR-MV-INDEP keeps
 the four venue adapters independent of one another, and AR-SB-03 keeps signing out of it (the

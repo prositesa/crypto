@@ -76,19 +76,22 @@ def subscribe(*params: str, request_id: int = 1) -> StreamControl:
 
 def test_route_has_exactly_the_planned_members_and_their_paths() -> None:
     # Phase 3: the two Binance Futures routes; multi-venue plan MV5 appends the Bybit linear and
-    # the two OKX public routes (and nothing private: that is task MV19).
+    # the two OKX public routes (and nothing private: that is task MV19); Kraken plan KR4 appends
+    # the one Kraken Derivatives route (DOC: wss://futures.kraken.com/ws/v1).
     assert [member.name for member in StreamRoute] == [
         "PUBLIC",
         "MARKET",
         "BYBIT_LINEAR_PUBLIC",
         "OKX_PUBLIC",
         "OKX_BUSINESS",
+        "KRAKEN_PUBLIC",
     ]
     assert StreamRoute.PUBLIC.path == "/public/stream"
     assert StreamRoute.MARKET.path == "/market/stream"
     assert StreamRoute.BYBIT_LINEAR_PUBLIC.path == "/v5/public/linear"
     assert StreamRoute.OKX_PUBLIC.path == "/ws/v5/public"
     assert StreamRoute.OKX_BUSINESS.path == "/ws/v5/business"
+    assert StreamRoute.KRAKEN_PUBLIC.path == "/ws/v1"
     assert len({member.path for member in StreamRoute}) == len(StreamRoute)
 
 
@@ -112,6 +115,7 @@ def test_every_route_has_exactly_one_dialect() -> None:
         StreamRoute.BYBIT_LINEAR_PUBLIC: ControlDialect.BYBIT,
         StreamRoute.OKX_PUBLIC: ControlDialect.OKX,
         StreamRoute.OKX_BUSINESS: ControlDialect.OKX,
+        StreamRoute.KRAKEN_PUBLIC: ControlDialect.KRAKEN,
     }
 
 

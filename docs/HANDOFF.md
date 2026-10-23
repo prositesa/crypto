@@ -137,6 +137,14 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+
+- 2026-10-23 ~20:35 local, Claude 85437152: the R11 mutation clean rerun had STOPPED at 16:04 (both copies,
+  exit 0xC000013A = console closed: the WMI-started python.exe still had a console) and was not
+  noticed until 20:31. Results kept: clean-first-pass + part 1 (156 / 159 KILLED, 0 SURVIVED). The 12
+  "survivors" of the contaminated run were all KILLED in the clean run (they were artefacts of the
+  concurrency fault). Remaining 78 + 75 restarted 20:32 with pythonw.exe via WMI and mutate.py's runner
+  started with CREATE_NO_WINDOW (no console at all); a 5-minute stall monitor runs. Logs:
+  rest-run.part1.log and rest-run.log in each mutroot. INFRA rows (stale test ids) are re-anchored after.
 - 2026-10-23 ~20:25 local, Claude 85437152: Q-SI3-1 ANSWERED by the user = 1 (program-side vault until SI9, no lock
   opened; readme-answers). SI3/L6 work follows option A3 of .cache/si-impl/SI3/decisions.md.
 

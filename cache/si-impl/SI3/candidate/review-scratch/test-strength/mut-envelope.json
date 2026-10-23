@@ -1,0 +1,739 @@
+{
+ "module": "src/trader_safebox/vault/envelope.py",
+ "tests": [
+  "tests/safebox/vault/test_authenticated_payload.py",
+  "tests/safebox/vault/test_composition.py",
+  "tests/safebox/vault/test_entry_payload.py",
+  "tests/safebox/vault/test_file_header.py",
+  "tests/safebox/vault/test_index_codec.py",
+  "tests/safebox/vault/test_masker_floor.py",
+  "tests/safebox/vault/test_names.py",
+  "tests/safebox/vault/test_portable_contract.py",
+  "tests/safebox/vault/test_scrub.py",
+  "tests/safebox/vault/test_secret.py",
+  "tests/safebox/vault/test_secret_scan.py",
+  "tests/safebox/vault/test_subkeys.py",
+  "tests/safebox/vault/test_vault_contract.py",
+  "tests/safebox/vault/test_vault_key.py"
+ ],
+ "candidate_sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+ "baseline_unparsed": {
+  "exit": 0,
+  "tail": "........................................................................ [ 94%] | .................................................................        [100%] | 1217 passed, 2 deselected in 7.52s",
+  "seconds": 9.0
+ },
+ "mutants": [
+  {
+   "mutant": "L41 int 12->13",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.05s",
+   "diff": [
+    [
+     "_NONCE_BYTES = 12",
+     "_NONCE_BYTES = 13"
+    ]
+   ]
+  },
+  {
+   "mutant": "L41 int 12->11",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.61s",
+   "diff": [
+    [
+     "_NONCE_BYTES = 12",
+     "_NONCE_BYTES = 11"
+    ]
+   ]
+  },
+  {
+   "mutant": "L42 int 16->17",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.09s",
+   "diff": [
+    [
+     "_TAG_BYTES = 16",
+     "_TAG_BYTES = 17"
+    ]
+   ]
+  },
+  {
+   "mutant": "L42 int 16->15",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.14s",
+   "diff": [
+    [
+     "_TAG_BYTES = 16",
+     "_TAG_BYTES = 15"
+    ]
+   ]
+  },
+  {
+   "mutant": "L43 int 16->17",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.01s",
+   "diff": [
+    [
+     "_KEY_ID_BYTES = 16",
+     "_KEY_ID_BYTES = 17"
+    ]
+   ]
+  },
+  {
+   "mutant": "L43 int 16->15",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.26s",
+   "diff": [
+    [
+     "_KEY_ID_BYTES = 16",
+     "_KEY_ID_BYTES = 15"
+    ]
+   ]
+  },
+  {
+   "mutant": "L48 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.43s",
+   "diff": [
+    [
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.91s",
+   "diff": [
+    [
+     "    return type(value) is int and 0 <= value <= _UINT64_MAX",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L63 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.20s",
+   "diff": [
+    [
+     "    return callable(value)",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L73 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_matching_failure_is_corrupt_and_later_match_may_authenticate | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 7 passed, 2 deselected in 2.19s",
+   "diff": [
+    [
+     "    if error is None:",
+     "    if not error is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L75 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_matching_failure_is_corrupt_and_later_match_may_authenticate | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 7 passed, 2 deselected in 2.09s",
+   "diff": [
+    [
+     "    raise error",
+     "    pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L130 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.89s",
+   "diff": [
+    [
+     "    if result is None:",
+     "    if not result is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L132 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.07s",
+   "diff": [
+    [
+     "    return result",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L176 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.07s",
+   "diff": [
+    [
+     "    if result is not None:",
+     "    if not result is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L178 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_matching_failure_is_corrupt_and_later_match_may_authenticate | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 7 passed, 2 deselected in 2.22s",
+   "diff": [
+    [
+     "    _refuse_open(problem)",
+     "    pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L44 int 1->2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_u64_endpoints_add_no_clock_policy[0-18446744073709551615] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 50 passed, 2 deselected in 2.26s",
+   "diff": [
+    [
+     "_UINT64_MAX = 2 ** 64 - 1",
+     "_UINT64_MAX = 2 ** 64 - 2"
+    ]
+   ]
+  },
+  {
+   "mutant": "L44 int 1->0",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "_UINT64_MAX = 2 ** 64 - 1",
+     "_UINT64_MAX = 2 ** 64 - 0"
+    ]
+   ]
+  },
+  {
+   "mutant": "L49 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_invalid_bundle_fields_refuse_both_directions_before_nonce[key_id-\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 26 passed, 2 deselected in 2.33s",
+   "diff": [
+    [
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)",
+     "    return type(value) is Subkeys or type(value.key_id) is bytes or len(value.key_id) == _KEY_ID_BYTES or (type(value.index) is AESGCM) or (type(value.entry) is AESGCM) or (value.index is not value.entry)"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_seal_native_input_refusals_are_fixed_and_drop_owned_locals[generation-False] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 38 passed, 2 deselected in 2.13s",
+   "diff": [
+    [
+     "    return type(value) is int and 0 <= value <= _UINT64_MAX",
+     "    return type(value) is int or 0 <= value <= _UINT64_MAX"
+    ]
+   ]
+  },
+  {
+   "mutant": "L73 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_matching_failure_is_corrupt_and_later_match_may_authenticate | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 7 passed, 2 deselected in 2.22s",
+   "diff": [
+    [
+     "    if error is None:",
+     "    if error is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L74 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_candidate_container_and_elements_must_have_exact_closed_shape[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 20 passed, 2 deselected in 1.89s",
+   "diff": [
+    [
+     "        raise VaultUnavailableError('vault payload open refused')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L95 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.27s",
+   "diff": [
+    [
+     "        if _valid_subkeys(subkeys) and type(payload) is bytes and _uint64(generation) and _uint64(now_ns) and _callable(nonce_source) and (len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES):",
+     "        if not (_valid_subkeys(subkeys) and type(payload) is bytes and _uint64(generation) and _uint64(now_ns) and _callable(nonce_source) and (len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L130 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.47s",
+   "diff": [
+    [
+     "    if result is None:",
+     "    if result is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L131 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_invalid_bundle_fields_refuse_both_directions_before_nonce[key_id-\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 26 passed, 2 deselected in 2.40s",
+   "diff": [
+    [
+     "        raise VaultUnavailableError('vault payload seal refused')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L151 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.14s",
+   "diff": [
+    [
+     "        if type(candidates) is tuple and all((_valid_subkeys(item) for item in candidates)):",
+     "        if not (type(candidates) is tuple and all((_valid_subkeys(item) for item in candidates))):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L176 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.22s",
+   "diff": [
+    [
+     "    if result is not None:",
+     "    if result is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L177 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.23s",
+   "diff": [
+    [
+     "        return result",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L44 int 2->3",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "_UINT64_MAX = 2 ** 64 - 1",
+     "_UINT64_MAX = 3 ** 64 - 1"
+    ]
+   ]
+  },
+  {
+   "mutant": "L44 int 2->1",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.55s",
+   "diff": [
+    [
+     "_UINT64_MAX = 2 ** 64 - 1",
+     "_UINT64_MAX = 1 ** 64 - 1"
+    ]
+   ]
+  },
+  {
+   "mutant": "L44 int 64->65",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "_UINT64_MAX = 2 ** 64 - 1",
+     "_UINT64_MAX = 2 ** 65 - 1"
+    ]
+   ]
+  },
+  {
+   "mutant": "L44 int 64->63",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_u64_endpoints_add_no_clock_policy[0-18446744073709551615] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 50 passed, 2 deselected in 2.58s",
+   "diff": [
+    [
+     "_UINT64_MAX = 2 ** 64 - 1",
+     "_UINT64_MAX = 2 ** 63 - 1"
+    ]
+   ]
+  },
+  {
+   "mutant": "L49 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.36s",
+   "diff": [
+    [
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)",
+     "    return type(value) is not Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)"
+    ]
+   ]
+  },
+  {
+   "mutant": "L50 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.49s",
+   "diff": [
+    [
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)",
+     "    return type(value) is Subkeys and type(value.key_id) is not bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)"
+    ]
+   ]
+  },
+  {
+   "mutant": "L51 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.14s",
+   "diff": [
+    [
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)",
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) != _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)"
+    ]
+   ]
+  },
+  {
+   "mutant": "L52 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.10s",
+   "diff": [
+    [
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)",
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is not AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)"
+    ]
+   ]
+  },
+  {
+   "mutant": "L53 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.32s",
+   "diff": [
+    [
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)",
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is not AESGCM) and (value.index is not value.entry)"
+    ]
+   ]
+  },
+  {
+   "mutant": "L54 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.15s",
+   "diff": [
+    [
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is not value.entry)",
+     "    return type(value) is Subkeys and type(value.key_id) is bytes and (len(value.key_id) == _KEY_ID_BYTES) and (type(value.index) is AESGCM) and (type(value.entry) is AESGCM) and (value.index is value.entry)"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.20s",
+   "diff": [
+    [
+     "    return type(value) is int and 0 <= value <= _UINT64_MAX",
+     "    return type(value) is not int and 0 <= value <= _UINT64_MAX"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 compare LtE->Lt",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_u64_endpoints_add_no_clock_policy[0-0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 49 passed, 2 deselected in 2.28s",
+   "diff": [
+    [
+     "    return type(value) is int and 0 <= value <= _UINT64_MAX",
+     "    return type(value) is int and 0 < value <= _UINT64_MAX"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 compare LtE->Lt",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_u64_endpoints_add_no_clock_policy[0-18446744073709551615] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 50 passed, 2 deselected in 2.43s",
+   "diff": [
+    [
+     "    return type(value) is int and 0 <= value <= _UINT64_MAX",
+     "    return type(value) is int and 0 <= value < _UINT64_MAX"
+    ]
+   ]
+  },
+  {
+   "mutant": "L96 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_invalid_bundle_fields_refuse_both_directions_before_nonce[key_id-\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 26 passed, 2 deselected in 2.10s",
+   "diff": [
+    [
+     "        if _valid_subkeys(subkeys) and type(payload) is bytes and _uint64(generation) and _uint64(now_ns) and _callable(nonce_source) and (len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES):",
+     "        if _valid_subkeys(subkeys) or type(payload) is bytes or _uint64(generation) or _uint64(now_ns) or _callable(nonce_source) or (len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L107 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.40s",
+   "diff": [
+    [
+     "            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:",
+     "            if not (type(nonce) is bytes and len(nonce) == _NONCE_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L151 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_candidate_container_and_elements_must_have_exact_closed_shape[candidates1] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 21 passed, 2 deselected in 2.17s",
+   "diff": [
+    [
+     "        if type(candidates) is tuple and all((_valid_subkeys(item) for item in candidates)):",
+     "        if type(candidates) is tuple or all((_valid_subkeys(item) for item in candidates)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L152 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.23s",
+   "diff": [
+    [
+     "            if not candidates:",
+     "            if not not candidates:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 int 0->1",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_u64_endpoints_add_no_clock_policy[0-0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 49 passed, 2 deselected in 2.65s",
+   "diff": [
+    [
+     "    return type(value) is int and 0 <= value <= _UINT64_MAX",
+     "    return type(value) is int and 1 <= value <= _UINT64_MAX"
+    ]
+   ]
+  },
+  {
+   "mutant": "L97 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.42s",
+   "diff": [
+    [
+     "        if _valid_subkeys(subkeys) and type(payload) is bytes and _uint64(generation) and _uint64(now_ns) and _callable(nonce_source) and (len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES):",
+     "        if _valid_subkeys(subkeys) and type(payload) is not bytes and _uint64(generation) and _uint64(now_ns) and _callable(nonce_source) and (len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L101 compare LtE->Lt",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_documented_physical_mib_limit_includes_header_and_tag_before_nonce | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 66 passed, 2 deselected in 2.21s",
+   "diff": [
+    [
+     "        if _valid_subkeys(subkeys) and type(payload) is bytes and _uint64(generation) and _uint64(now_ns) and _callable(nonce_source) and (len(payload) <= MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES):",
+     "        if _valid_subkeys(subkeys) and type(payload) is bytes and _uint64(generation) and _uint64(now_ns) and _callable(nonce_source) and (len(payload) < MAX_FILE_BYTES - HEADER_BYTES - _TAG_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L107 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_nonce_source_called_once_for_twelve_and_bad_native_shape_is_closed[\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 58 passed, 2 deselected in 2.52s",
+   "diff": [
+    [
+     "            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:",
+     "            if type(nonce) is bytes or len(nonce) == _NONCE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.23s",
+   "diff": [
+    [
+     "                if type(ciphertext) is bytes and len(ciphertext) == body_len:",
+     "                if not (type(ciphertext) is bytes and len(ciphertext) == body_len):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L151 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.23s",
+   "diff": [
+    [
+     "        if type(candidates) is tuple and all((_valid_subkeys(item) for item in candidates)):",
+     "        if type(candidates) is not tuple and all((_valid_subkeys(item) for item in candidates)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L152 drop not",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.92s",
+   "diff": [
+    [
+     "            if not candidates:",
+     "            if candidates:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L107 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.06s",
+   "diff": [
+    [
+     "            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:",
+     "            if type(nonce) is not bytes and len(nonce) == _NONCE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L107 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.13s",
+   "diff": [
+    [
+     "            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:",
+     "            if type(nonce) is bytes and len(nonce) != _NONCE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 boolop And swap",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "                if type(ciphertext) is bytes and len(ciphertext) == body_len:",
+     "                if type(ciphertext) is bytes or len(ciphertext) == body_len:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L157 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.96s",
+   "diff": [
+    [
+     "                    if candidate.key_id == header.key_id:",
+     "                    if not candidate.key_id == header.key_id:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L114 int 0->1",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.13s",
+   "diff": [
+    [
+     "                header = _HEADER.pack(MAGIC, FORMAT_VERSION, AEAD_AES_256_GCM, KDF_HKDF_SHA256, 0, chosen_id, generation, now_ns, nonce, body_len)",
+     "                header = _HEADER.pack(MAGIC, FORMAT_VERSION, AEAD_AES_256_GCM, KDF_HKDF_SHA256, 1, chosen_id, generation, now_ns, nonce, body_len)"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.04s",
+   "diff": [
+    [
+     "                if type(ciphertext) is bytes and len(ciphertext) == body_len:",
+     "                if type(ciphertext) is not bytes and len(ciphertext) == body_len:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.13s",
+   "diff": [
+    [
+     "                if type(ciphertext) is bytes and len(ciphertext) == body_len:",
+     "                if type(ciphertext) is bytes and len(ciphertext) != body_len:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L157 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.34s",
+   "diff": [
+    [
+     "                    if candidate.key_id == header.key_id:",
+     "                    if candidate.key_id != header.key_id:"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "KILLED": 55,
+  "SURVIVED": 4
+ }
+}

@@ -138,6 +138,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, KR1 independent-review repair (Codex 01a16a93 / agent mv14c_review): the
+  reviewer found six further SET-1 typed-flow misses before a gate started: Try/TryStar/Match,
+  sum keyword start, tuple/list assignment, class/nested helpers, NamedExpr and annotated
+  global/closure names. Causal extension controls first gave 15 FAIL/4 PASS; repaired scoped
+  SET-1 cohort 43 PASS/234 deselected, strict mypy one file PASS, Ruff/format PASS. The scanner
+  now joins handler/intermediate states, visits finally/match, carries explicit known outer
+  units into nested fixed-argument helpers, and preserves exact tuple position bindings.
+  Its stated limit remains explicit static scalar-unit contracts, not arbitrary runtime unit
+  inference. No financial source changed. Evidence extended-{before,after}-fix.log and
+  extended-{ruff,format}-final.log under .cache/continuation-20261024/kr1/.
+  Both gate-5d09ebaba and gate-bfd937098 archives remain pristine; neither launched a gate.
+  NEXT: independent reviewer confirms final scanner and freezes the second actual mutation
+  campaign; prepare a fresh archive and launch the released 3-slot gate only after that review.
+
 - 2026-10-24, KR1 peer-review repair (Codex 01a16a93 / agent mv14c_review): root found a
   SET-1 typed-local-alias escape through If/loop branches. New controls first gave 5 FAIL/4 PASS
   (missed mixed sums plus a false positive after exhaustive conversion). The guard now joins

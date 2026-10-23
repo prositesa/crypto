@@ -64,7 +64,6 @@ _BOOL_KEYS: Final = (
     "provider.copilot_cli.enabled",
     "provider.kimi_cli.enabled",
     "provider.vibe_cli.enabled",
-    "provider.dsh_cli.enabled",
     "notify.toast.enabled",
     "notify.telegram.enabled",
     "notify.email.enabled",

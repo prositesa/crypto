@@ -1,8 +1,21 @@
-"""Pure replayable risk decisions (P4 R9, amendments 8 and 9).
+"""Pure replayable risk decisions (P4 R9, amendments 8 and 9; multi-venue task MV14b).
 
 All clocks, closed bars, working limits and guard snapshots are supplied by the caller.
 Reductions deliberately precede every statistical, market and guard dependency. Application
 reservation/audit/state persistence belongs to R11; this module never performs I/O.
+
+The aggregate layer (multi-venue plan 4.4 and task MV14; P4 AMENDMENTS 5 and 7): with an
+``AggregateContext`` a risk-increasing intent on venue v is judged by two layers and the approved
+quantity is the minimum over both. The VENUE layer is the P4 decision on v's own account with
+``E_v``. The AGGREGATE layer judges the union of every connected venue: the P4 portfolio caps on
+``E_agg`` (the sum of ``E_v`` over the fresh venues, rule MV-0: a stale venue contributes 0 and its
+exposure counts in full, its unverifiable stops at ``|N| x s``), the one-bet rule, the manual
+lock, his venue switch, the FAST budget across venues, the AGGREGATE state and every stop whose
+scope covers v (a per-venue trip stops its own venue only, AMENDMENT 7), and the C26 pause of
+the other venues on a withdraw permission, which his one tap clears. Sizing stays on ``E_v`` of
+the venue that pays; nothing gives hedge credit across venues. ``LimitUse.binding_scope`` and
+``RiskVerdict.binding_scope`` name the layer of the cap (VENUE wins a tie). Without a context
+(one connected venue) every answer is the P4 answer byte for byte.
 """
 
 from collections.abc import Mapping
@@ -25,12 +38,29 @@ from trader_domain.paper_config import (
     copy_paper_fee_selection,
     paper_fee_model_record,
 )
+from trader_domain.risk_aggregate import (
+    AggregateError,
+    AggregatePolicy,
+    CoinHolding,
+    FastBudget,
+    FastUse,
+    aggregate_equity,
+    aggregate_refusals,
+    candidate_of,
+    refusal_codes,
+    venue_standings,
+)
 from trader_domain.risk_book import (
+    POOL_AVAILABLE_KEY,
     BookError,
+    BookMetrics,
     BookTerms,
+    CapCandidate,
     CapHeadroom,
+    Exposure,
     ExposureKind,
     RiskScope,
+    ScopeKind,
     base_equity,
     book_exposures,
     book_metrics,
@@ -86,7 +116,13 @@ from trader_domain.risk_intent import (
     WorkingType,
     authority_ref_valid,
 )
-from trader_domain.risk_limits import RiskLimitSet, RiskMethod
+from trader_domain.risk_limits import (
+    LIMIT_PREFIX,
+    MANUAL_LOCK_SCOPE_KEY,
+    LockScope,
+    RiskLimitSet,
+    RiskMethod,
+)
 from trader_domain.risk_money import (
     MONEY_QUANTUM,
     CostTerms,
@@ -102,7 +138,7 @@ from trader_domain.risk_money import (
     stop_toward_entry,
 )
 from trader_domain.risk_ports import GateAnswer
-from trader_domain.risk_records import content_hash
+from trader_domain.risk_records import JsonObject, content_hash, plain_object
 from trader_domain.risk_sizing import (
     add_on_loss_side,
     day_multiplier,
@@ -154,7 +190,7 @@ from trader_domain.risk_verdict import (
     VerdictDecision,
 )
 from trader_domain.venue_liquidation import VenueMarginTerms
-from trader_domain.venues import InstrumentKey, MarginModel, venue_of
+from trader_domain.venues import InstrumentKey, MarginModel, VenueId, venue_of
 
 _CTX = Context(prec=400)
 _ZERO = Decimal(0)
@@ -423,6 +459,207 @@ class EvaluationPolicy:
         )
 
 
+_VENUE_INDEX = MappingProxyType({venue: index for index, venue in enumerate(VenueId)})
+_VENUE_ONLY_CAPS = frozenset(
+    {
+        LIMIT_PREFIX + "max_position_notional_fraction",
+        LIMIT_PREFIX + "max_position_stress_fraction",
+        POOL_AVAILABLE_KEY,
+    }
+)
+"""The caps of one instrument or one margin pool: the venue layer's alone (margin cannot move
+between venues), so the AGGREGATE layer judges every other cap of ``cap_headroom``."""
+_TRIP_CODES = MappingProxyType(
+    {
+        TripKind.DAILY_LOSS: RiskCode.LIMIT_DAILY_LOSS,
+        TripKind.DRAWDOWN: RiskCode.LIMIT_DRAWDOWN,
+        TripKind.LOSS_VELOCITY: RiskCode.LIMIT_LOSS_VELOCITY,
+        TripKind.CONSECUTIVE_LOSSES: RiskCode.LIMIT_CONSECUTIVE_LOSSES,
+    }
+)
+_NO_FAST = FastBudget(
+    max_trades=1, daily_loss_fraction=_ONE, day_start_equity_usd=_ZERO, uses=()
+)
+"""The budget handed to ``aggregate_refusals`` for an intent that is not a fast entry: that
+function reads a budget only for a fast candidate, so this one is never judged."""
+
+
+def _scope_order(scope: RiskScope) -> tuple[int, int]:
+    return (0, 0) if scope.venue is None else (1, _VENUE_INDEX[scope.venue])
+
+
+def _venues_of(values: object, what: str) -> tuple[VenueId, ...]:
+    if type(values) is not tuple or any(type(item) is not VenueId for item in values):
+        raise TypeError(f"{what} are a tuple of VenueId")
+    if len(set(values)) != len(values):
+        raise ValueError(f"{what} name each venue once")
+    return tuple(sorted(values, key=_VENUE_INDEX.__getitem__))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AggregateContext:
+    """The AGGREGATE scope of one decision (multi-venue plan 4.4, task MV14b), assembled by the
+    collector from every connected venue and bound by the engine to its own book.
+
+    ``policy`` holds the aggregate keys (``risk_aggregate.AggregatePolicy``); ``venues`` are the
+    venues the book is connected to (each must have an account in the inputs, else the entry is
+    refused NTC.VENUE_STATE_UNKNOWN: what an unread venue holds is unknown); ``states`` are every
+    risk-state slot of the book (the AGGREGATE slot and each venue's, the repository's copies);
+    ``manual`` are his manual positions and orders on every venue (Phase 5's manual intake marks
+    them); ``fast`` is the FAST budget across venues (None: unknown, a fast entry is refused);
+    ``withdraw_cleared`` are the venues whose withdraw-permission event he cleared for the other
+    venues with his one tap "the other exchanges are fine" (rule C26; the venue itself stays
+    refused while its own facts show the permission). Sets are kept in ``VenueId`` and scope
+    order, so the same facts in another order are the same context.
+
+    Raises (on construction):
+        TypeError: a field of another type.
+        ValueError: no venue, a repeated venue, scope or holding, states of two books, or a
+            cleared venue that is not connected.
+    """
+
+    policy: AggregatePolicy
+    venues: tuple[VenueId, ...]
+    states: tuple[RiskState, ...]
+    manual: tuple[CoinHolding, ...] = ()
+    fast: FastBudget | None = None
+    withdraw_cleared: tuple[VenueId, ...] = ()
+
+    def __post_init__(self) -> None:
+        """Check the exact types and keep every set in its canonical order."""
+        if type(self.policy) is not AggregatePolicy:
+            raise TypeError("the aggregate policy is an AggregatePolicy")
+        venues = _venues_of(self.venues, "the connected venues")
+        if not venues:
+            raise ValueError("an aggregate scope has at least one connected venue")
+        states: object = self.states
+        if type(states) is not tuple or any(type(item) is not RiskState for item in states):
+            raise TypeError("the states are a tuple of RiskState")
+        if len({item.scope for item in self.states}) != len(self.states) or (
+            len({item.book for item in self.states}) > 1
+        ):
+            raise ValueError("the states are one slot per scope of one book")
+        manual: object = self.manual
+        if type(manual) is not tuple or any(type(item) is not CoinHolding for item in manual):
+            raise TypeError("his manual trades are a tuple of CoinHolding")
+        if len(set(self.manual)) != len(self.manual):
+            raise ValueError("a manual holding is listed once")
+        if self.fast is not None and type(self.fast) is not FastBudget:
+            raise TypeError("the fast budget is a FastBudget or unknown")
+        cleared = _venues_of(self.withdraw_cleared, "the cleared venues")
+        if not set(cleared) <= set(venues):
+            raise ValueError("only a connected venue is cleared")
+        object.__setattr__(self, "venues", venues)
+        object.__setattr__(
+            self, "states", tuple(sorted(self.states, key=lambda item: _scope_order(item.scope)))
+        )
+        object.__setattr__(
+            self,
+            "manual",
+            tuple(
+                sorted(
+                    self.manual,
+                    key=lambda item: (_VENUE_INDEX[item.venue], item.key.text, item.coin),
+                )
+            ),
+        )
+        object.__setattr__(self, "withdraw_cleared", cleared)
+
+    def state_of(self, scope: RiskScope) -> RiskState | None:
+        """The state slot of ``scope``, or None when the book has none."""
+        return next((item for item in self.states if item.scope == scope), None)
+
+    def with_states(self, states: tuple[RiskState, ...]) -> "AggregateContext":
+        """This context with ``states`` (the engine binds the repository's own slots)."""
+        return replace(self, states=states)
+
+    def to_record(self) -> JsonObject:
+        """The plain JSON form of every fact (``from_record`` reads it back exactly)."""
+        fast = self.fast
+        return plain_object(
+            {
+                "policy": self.policy.to_values(),
+                "venues": [venue.value for venue in self.venues],
+                "states": [item.model_dump() for item in self.states],
+                "manual": [[item.key.text, item.coin] for item in self.manual],
+                "fast": None
+                if fast is None
+                else {
+                    "max_trades": fast.max_trades,
+                    "daily_loss_fraction": fast.daily_loss_fraction,
+                    "day_start_equity_usd": fast.day_start_equity_usd,
+                    "uses": [
+                        [use.venue.value, use.trades, use.day_loss_usd]
+                        for use in sorted(fast.uses, key=lambda use: _VENUE_INDEX[use.venue])
+                    ],
+                },
+                "withdraw_cleared": [venue.value for venue in self.withdraw_cleared],
+            }
+        )
+
+    @classmethod
+    def from_record(cls, record: Mapping[str, object]) -> "AggregateContext":
+        """Read a context back from ``to_record`` (every check runs again).
+
+        Raises:
+            TypeError, ValueError, KeyError: a record that is not of that form.
+        """
+        values = record["policy"]
+        venues, states, manual = record["venues"], record["states"], record["manual"]
+        fast, cleared = record["fast"], record["withdraw_cleared"]
+        if not (
+            isinstance(values, Mapping)
+            and isinstance(venues, list)
+            and isinstance(states, list)
+            and isinstance(manual, list)
+            and isinstance(cleared, list)
+            and (fast is None or isinstance(fast, Mapping))
+        ):
+            raise TypeError("an aggregate record has its own form")
+        policy = {
+            key: LockScope(value) if key == MANUAL_LOCK_SCOPE_KEY else value
+            for key, value in values.items()
+        }
+        budget = None
+        if isinstance(fast, Mapping):
+            uses = fast["uses"]
+            if not isinstance(uses, list):
+                raise TypeError("the fast uses are a list")
+            budget = FastBudget(
+                max_trades=fast["max_trades"],
+                daily_loss_fraction=Decimal(fast["daily_loss_fraction"]),
+                day_start_equity_usd=Decimal(fast["day_start_equity_usd"]),
+                uses=tuple(
+                    FastUse(venue=VenueId(row[0]), trades=row[1], day_loss_usd=Decimal(row[2]))
+                    for row in uses
+                ),
+            )
+        return cls(
+            policy=AggregatePolicy.from_values(policy),
+            venues=tuple(VenueId(item) for item in venues),
+            states=tuple(RiskState.model_validate(item) for item in states),
+            manual=tuple(
+                CoinHolding(InstrumentKey.parse(item[0]), item[1]) for item in manual
+            ),
+            fast=budget,
+            withdraw_cleared=tuple(VenueId(item) for item in cleared),
+        )
+
+    @property
+    def content_hash(self) -> str:
+        """The SHA-256 of ``to_record``: what a verdict's ``policy_hash`` binds of this scope."""
+        return content_hash(self.to_record())
+
+
+def decision_policy_hash(policy: EvaluationPolicy, aggregate: AggregateContext | None) -> str:
+    """The ``policy_hash`` a verdict carries: the policy's own hash, or with an aggregate scope
+    the hash of the policy hash and the scope's ``content_hash`` together, so a verdict names the
+    AGGREGATE facts it was judged on (and one judged without them differs)."""
+    if aggregate is None:
+        return policy.policy_hash
+    return content_hash({"policy_hash": policy.policy_hash, "aggregate": aggregate.content_hash})
+
+
 def _mapped_stage_a_key(value: InstrumentKey) -> InstrumentKey:
     """Validate an explicit association before equality can erase enum types."""
     if (
@@ -623,6 +860,7 @@ def _verdict(
     codes: tuple[RiskCode, ...],
     policy: EvaluationPolicy | None,
     derived: DerivedInputs | None = None,
+    aggregate: "AggregateContext | None" = None,
     **sized: object,
 ) -> RiskVerdict:
     fault_hash = sized.pop("fault_inputs_hash", None)
@@ -672,7 +910,7 @@ def _verdict(
             }
         ),
         "derived_hash": None if derived is None else derived.derived_hash,
-        "policy_hash": policy.policy_hash
+        "policy_hash": decision_policy_hash(policy, aggregate)
         if effect is IntentEffect.RISK_INCREASING and policy is not None
         else None,
         "engine_version": "p4-r9" if policy is None else policy.engine_version,

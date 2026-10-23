@@ -120,7 +120,9 @@ MEMORY_LIMIT: Final = "4g"
 CACHE_VOLUME: Final = "trader-linux-cache"
 HYPOTHESIS_VOLUME_PREFIX: Final = "trader-linux-hyp-"
 TOOLS_LOCK: Final = "/work/.cache/.linux-gate-tools.lock"
-SLOT_COUNT: Final = 3
+# Six slots (2026-10-23): the laptop's Docker has 20 CPUs and 16.6 GB; a gate takes three, so
+# focused runs and mutation drivers no longer queue behind it. Verdicts do not depend on it.
+SLOT_COUNT: Final = 6
 SLOT_PREFIX: Final = "trader-linux-slot-"
 LABEL_KEY: Final = "trader.linux-gate"
 RESULT_MARKER: Final = "LINUX-GATE-RESULT "

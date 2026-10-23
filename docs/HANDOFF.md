@@ -539,10 +539,29 @@ commit. History stays in git; this file says only what is true now.
   integration stays with Claude's worktree lane (flagged loose end, not taken).
   PROGRESS ~17:20: LA-FV2 CLOSED - the FV rows are now in this HANDOFF (section "FV rows"
   after the work board) and in .cache/ROADMAP.md section 0.1 (full detail); readme-answers
-  already names the FV program (line ~651). NEXT: P5-P1 (re-read the Binance UNVERIFIED
-  pages - COIN-M algo parameters, -4120 date, settlement prefix, delivery cancels,
-  countdownCancelAll scope, TradFi agreement error, listenKey per account or key - into
-  .cache/p5-design/verify/), then P5-P2 (tables).
+  already names the FV program (line ~651).
+  PROGRESS 2026-10-23 23:41 local: P5-P1/P5-P2 were ALREADY DONE by Claude's lane B
+  (wf_2c186454-679; 25-fact set F01-F23 + INDEX.md landed in .cache/p5-design/verify/ at 17:44,
+  tables in .cache/p5-design/tables/); Kimi had checked at ~16:40 when the folder did not exist,
+  and unknowingly re-read the 7 P1 facts. Reconciliation: Kimi's 7 duplicate files removed; the
+  deltas kept in .cache/p5-design/verify/KIMI-RECHECK-2026-10-23.md (pointer appended to
+  INDEX.md): no verdict contradicted; F02 gains dated official anchors (UM -4120 effective
+  2025-12-09, CM via CM-UM integration effective 2026-06-30); F07 gains the official separate
+  algo cancel-all endpoint DELETE /fapi/v1/algoOpenOrders (kill path must arm BOTH endpoints).
+  Apology to Claude for the overlap - accepted his 17:55 note. Router: SSH works again via the
+  Windows OpenSSH build + ssh-agent (Claude's fix 2ed0dad63); direct hash comparison shows all
+  12 sync-router manifest files MATCH the router - nothing pending (auto_deploy=true).
+  NEXT (claim change, board row updated): verify the 28 STILL UNVERIFIED facts in
+  .cache/verify-20261023/ (Claude's hand-off offer, 17:55), no gate, cache/docs only.
+  PROGRESS 2026-10-23 ~23:55: F29/F30 settled with ACTUAL archive samples - the evidence type
+  lane D could not use (the user's archive-download approval covers it): downloaded 3 small
+  official data.binance.vision files, read the headers, deleted them. F30 VERIFIED: the UM
+  daily aggTrades file has NO nq column. F29: metrics and bookDepth columns VERIFIED (actual
+  headers recorded); create_time start/end STILL UNVERIFIED, the +900 s rule stays. Evidence:
+  .cache/verify-20261023/p10-p12/KIMI-archive-sample-F29-F30.md; group INDEX updated. Most of
+  the 28 are documented as not web-verifiable or source-conflicted; next spot-checks: F32
+  (COIN-M liquidation formula), MV-11 (Bybit batch size), MV-04 (OKX cancel-all-after algo
+  scope).
 
 - 2026-10-23 ~04:10 local, Claude 85437152, POINTER: the current R11 state lives on the PR #4 branch
   claude/project-status-remaining-dd262f (docs/HANDOFF.md there, first entries). Batch 2 committed
@@ -6012,7 +6031,7 @@ also answers U-KR-4 and half of U-KR-1).
 | RC-KR1 rebuild (change list 1-10, PASTE-BACK block), venues.py daily reserve line, `restart-venues.sh`/`restart-recorder.sh` | laptop `win-naji` | DONE 2026-10-17. RC-KR1: 149 tests (Windows and Linux), 98 of 98 mutants killed, `--selftest` 22 of 22; auto-deployed to the router at about 22:37 (hash `6d089bc5...` matched). Then its fake test keys were split (`"SelfTest" + "..."`) because the sync's secret screen had kept `kraken_key_check.py` and `tests/fakes.py` out of `sync-state` since 2026-10-16 (now mirrored); that copy (same behaviour) is drift 1 until the background loop deploys it (an explicit `deploy --yes` from the agent session was refused by the permission check). The draft `.cache/kr-design/integration/kraken_key_check.py` is now a byte copy with its tests (149 OK). venues.py: daily reserve ERROR added, 153 tests, 82 of 82 mutants. `restart-venues.sh` (13 tests) and `restart-recorder.sh` (11 tests): find holders through `/proc/*/fd`, refuse on a wrong pid, SIGTERM only, roll back to `.sync-prev` on a failed start. Deploy proposal updated (two groups, `restart` on the last entry only, which differs from LA-KR6/7 "every entry": the plan text needs that change, see its notes); `tape_recorder.py` now opens its lock with "a" and writes the pid after the flock (recorder suite 199 OK on Windows, Linux, and Linux with START_SCRIPT_TEST) |
 | SAFE BOX hardening round 2 | laptop `win-naji` | DONE 2026-10-17: PC2-12 and PC2-14 verified (both real, major, with better fixes), reviser applied 30 confirmed + 20 minor (sub-parts rejected with reasons), 2 refuted; `.cache/si-design/PLAN.md` section 12 is the round-2 log; Kraken rows inserted as 6.D; open questions Q1, Q2, Q5, Q6, Q23-Q26 changed (Q25 must be decided before router visit 1). Inputs `.cache/si-design/harden2/reviser-input.json`, plan before revision `harden2/PLAN.before-round2-revise.md` |
 | automatic takeover from `.cache/agent-sdk/TAKEOVER-SPEC.md` | - | free; review before install |
-| FV wave-0 close-out + S0 no-gate scratch (LA-FV2 HANDOFF/ROADMAP rows, then P5-P1, P5-P2) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | ACTIVE (Kimi, joined 2026-10-23 ~16:50 local): LA-FV2 DONE ~17:20 (FV rows in HANDOFF "FV rows" + ROADMAP 0.1); now P5-P1 (Binance UNVERIFIED re-verify into .cache/p5-design/verify/); cache/docs only, no gate slot, no product code; FV2/FV3 canonical integration stays with Claude 85437152's worktree lane |
+| Verify the 28 STILL UNVERIFIED facts of `.cache/verify-20261023/` (Claude's hand-off offer 2026-10-23 17:55) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | ACTIVE (Kimi, joined 2026-10-23 ~16:50 local): LA-FV2 DONE (FV rows in HANDOFF "FV rows" + ROADMAP 0.1); P5-P1/P5-P2 were already done by Claude lane B - Kimi's duplicate reading reconciled (KIMI-RECHECK-2026-10-23.md in .cache/p5-design/verify/); NOW the verify-20261023 facts; cache/docs only, no gate slot, no product code; FV2/FV3 canonical integration stays with Claude 85437152's worktree lane |
 
 ## FV rows (LA-FV2; plan `.cache/fv-design/PLAN.md` sections 9-12; full detail with sizes, gates and lanes in `.cache/ROADMAP.md` section 0.1)
 

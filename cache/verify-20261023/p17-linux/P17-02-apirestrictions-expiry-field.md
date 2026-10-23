@@ -10,5 +10,6 @@
   - https://developers.binance.com/docs/wallet/change-log
     Quote: "Add 2 new response fields to GET /sapi/v1/account/apiRestrictions"
 - Date: 2026-10-23
-- Verdict: VERIFIED
+- Verdict: VERIFIED (none documented)
 - What it changes in the plan: Settled as "no expiry field". FN16 :1293 wires nothing for expiry; :1189 "also uses a documented expiry field if FN16 finds one" has nothing to use; createTime is shown only as key age. Re-check only if the wallet change log adds a field.
+- Review 2026-10-23 (reviewer finding REAL, label only): the label now reads "VERIFIED (none documented)", so it cannot be read as "an expiry field exists". Re-read 2026-10-23 at https://developers.binance.com/docs/wallet/account/api-key-permission: the same 13 response fields, none about expiry, createTime without a description. Plan impact unchanged.

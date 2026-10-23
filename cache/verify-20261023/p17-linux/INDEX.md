@@ -4,11 +4,12 @@ Plans: C:/Users/NSDAA/CRYPTO/.cache/p17-design/PLAN.md and C:/Users/NSDAA/CRYPTO
 Method: every line containing UNVERIFIED (grep, including the appended amendments) plus the items listed in P17 section 10; official sources only, accessed 2026-10-23; no login, no account, router or exchange action.
 Counts: CONTRADICTED 1, NOT WEB-VERIFIABLE 29, STILL UNVERIFIED 2, VERIFIED 23 (total 55).
 Backups of the original plan bytes (before the lane D appendix): backup/p17-design-PLAN.md and backup/linux-design-PLAN.md.
+Review corrections 2026-10-23 (reviewer findings in ../review-findings.json, group p17-linux; each re-checked on official sources): REAL P17-01 (residual key-creation check added; verdict stays CONTRADICTED), P17-02 (label now "VERIFIED (none documented)"), P17-16 (verdict split: Gemini CLI VERIFIED, agy STILL UNVERIFIED), LX-16 (quote replaced by a contiguous line); REJECTED P17-08 (no correction needed). The counts above are by primary label and do not change. Pre-review bytes of the edited files: pre-review/. Plan bytes before the review subsection: backup-r2/. Each plan now ends with the subsection "VERIFICATION 2026-10-23 (lane D) — review corrections".
 
 | ID | Fact | Plan line(s) | Verdict | File |
 |---|---|---|---|---|
-| P17-01 | Binance 90-day expiry of trading keys without an IP allow-list | .cache/p17-design/PLAN.md :817, :1189, :1828, :1853 (first half) | CONTRADICTED | P17-01-binance-key-90day-expiry.md |
-| P17-02 | A documented expiry field in apiRestrictions | .cache/p17-design/PLAN.md :1293, :1189 (second sentence), :1853 (second half) | VERIFIED | P17-02-apirestrictions-expiry-field.md |
+| P17-01 | Binance 90-day expiry of trading keys without an IP allow-list | .cache/p17-design/PLAN.md :817, :1189, :1828, :1853 (first half) | CONTRADICTED (the 90-day rule; residual check NOT WEB-VERIFIABLE: the key's futures-trading permission and absence of a validity date, his API Management page at FN16 key creation) | P17-01-binance-key-90day-expiry.md |
+| P17-02 | A documented expiry field in apiRestrictions | .cache/p17-design/PLAN.md :1293, :1189 (second sentence), :1853 (second half) | VERIFIED (none documented) | P17-02-apirestrictions-expiry-field.md |
 | P17-03 | The __Host- cookie prefix on an IP host (iOS Safari) | .cache/p17-design/PLAN.md :886, :1882 | NOT WEB-VERIFIABLE (needs his iPhone pairing test at FN35) | P17-03-host-cookie-prefix-ip-host.md |
 | P17-04 | "The P5 UNVERIFIED exchange facts" on the pre-live page | .cache/p17-design/PLAN.md :969 | STILL UNVERIFIED (outside lane D; settled by the lane that verifies p5-design/PLAN.md) | P17-04-p5-unverified-pointer.md |
 | P17-05 | arm64 latency of RiskEngine.evaluate for a manual intent | .cache/p17-design/PLAN.md :1079, :1688, :1884 | NOT WEB-VERIFIABLE (needs the FN6 arm64 probe) | P17-05-arm64-evaluate-latency.md |
@@ -22,7 +23,7 @@ Backups of the original plan bytes (before the lane D appendix): backup/p17-desi
 | P17-13 | The core memory baseline | .cache/p17-design/PLAN.md :1705 | NOT WEB-VERIFIABLE (needs the B12 measurement on the router) | P17-13-core-memory-baseline.md |
 | P17-14 | The consumer Gmail sending limit | .cache/p17-design/PLAN.md :1743, :1900, AMENDMENT 3 :1948 | VERIFIED | P17-14-gmail-sending-limit.md |
 | P17-15 | Gmail app-password availability | .cache/p17-design/PLAN.md :1900; :116, :1787 (the two app passwords) | VERIFIED (the rules; whether HIS sender account qualifies is NOT WEB-VERIFIABLE, needs FN34 with his account) | P17-15-gmail-app-passwords.md |
-| P17-16 | The token scope of a Gemini CLI / agy login | .cache/p17-design/PLAN.md :1840 (Q22) | VERIFIED (Gemini CLI; agy from an open issue, not from documentation) | P17-16-gemini-agy-token-scope.md |
+| P17-16 | The token scope of a Gemini CLI / agy login | .cache/p17-design/PLAN.md :1840 (Q22) | VERIFIED (Gemini CLI scopes); agy scopes STILL UNVERIFIED (no official documentation; settled when he logs in to agy with the dedicated Google account) | P17-16-gemini-agy-token-scope.md |
 | P17-17 | A closePosition STOP_MARKET algo order while flat | .cache/p17-design/PLAN.md :1851 (with :378, :1499) | NOT WEB-VERIFIABLE (needs the DR-9-V minimal live drill) | P17-17-closeposition-stop-while-flat.md |
 | P17-18 | Auto-cancel of a closePosition stop after a TP closes the position | .cache/p17-design/PLAN.md :1852 | NOT WEB-VERIFIABLE (needs the DR-9-V minimal live drill) | P17-18-closeposition-autocancel.md |
 | P17-19 | The running and stopped flag names in /container find | .cache/p17-design/PLAN.md :1856 | VERIFIED | P17-19-routeros-container-flags.md |

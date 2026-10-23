@@ -836,3 +836,16 @@ Counts: NOT WEB-VERIFIABLE 9, VERIFIED 9 (total 18).
 - LX-12 RouterOS stop-time with a caught SIGTERM (:733 (stop-time), R3 :680). Verdict: NOT WEB-VERIFIABLE (needs a signal-logging canary container on 7.24.5). URL: https://manual.mikrotik.com/docs/7.24/containers/. Plan: R3's stop-signal=15 stop-time=45s rests on a reading the manual does not support word for word: before relying on a 45 s graceful window, the canary logs which signals arrive and when; stop-signal is chosen from that result.
 - LX-13 healthcheck-cmd user and namespace (:733). Verdict: NOT WEB-VERIFIABLE (needs a canary healthcheck that prints id and its namespaces). URL: https://manual.mikrotik.com/docs/7.24/containers/. Plan: None.
 - LX-14 Whether env changes need a restart (:733). Verdict: NOT WEB-VERIFIABLE (needs a router test). URL: https://manual.mikrotik.com/docs/7.24/cli-reference/container/. Plan: None; R4 already stops and starts after adding the key.
+
+------------------------------------------------------------------------
+VERIFICATION 2026-10-23 (lane D) — review corrections
+------------------------------------------------------------------------
+Scope: the reviewer findings for group p17-linux (C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/review-findings.json) that touch this plan, each re-checked on official sources on 2026-10-23 (no login, no account, router or exchange action). Earlier lines, including the lane D section above, are NOT rewritten; where they differ, this subsection wins.
+Evidence (corrected in place): C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/p17-linux/ (INDEX.md and the per-fact files; their bytes before this review are in its pre-review/ folder). The worktree copy named in the Evidence line of the lane D section keeps the pre-review bytes.
+Counts: unchanged (NOT WEB-VERIFIABLE 9, VERIFIED 9; total 18).
+
+**REAL (corrected):**
+- LX-16 Whether the openssl CLI is in the slim base (:736; lane D entry :827). Corrected verdict: VERIFIED (unchanged; only the evidence quote was wrong in form). The evidence quote joined lines 12 and 16 of the official Dockerfile with an ellipsis; it is replaced by the contiguous line 16, "ca-certificates \", in the apt-get install list of the RUN block under the runtime-dependencies comment (list: ca-certificates, netbase, tzdata). The 3.14.8 revision (commit 7cc547b3ff) has the same list, and Debian trixie's ca-certificates 20250419 depends on openssl (>= 1.1.1). URL: https://raw.githubusercontent.com/docker-library/python/master/3.14/slim-trixie/Dockerfile and https://sources.debian.org/data/main/c/ca-certificates/20250419/debian/control.
+  - Plan text it changes: none; the lane D entry :827 carries no quote and its plan impact stands. Only the evidence file LX-16-openssl-cli-in-slim-base.md changed.
+
+**REJECTED:** none for this plan (the rejected P17-08 finding concerns the P17 plan).

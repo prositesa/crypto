@@ -1681,3 +1681,50 @@ Repository tooling:
 Incidental findings (lines not marked UNVERIFIED):
 - X1 CONTRADICTED. RouterOS 7.24 /container/mounts has `mode` rw | ro | rw,noexec | ro,noexec. https://manual.mikrotik.com/docs/7.24/cli-reference/container/mounts . Corrected fact: read-only mounts ARE documented for 7.24; the line-70 summary ("documents no ... read-only-mount control") is outdated. BR3 and the AMENDMENT 6 read-only link/sbrel mount (line 1565) can use `mode=ro` (check with inspect).
 - X2 STILL UNVERIFIED. The current Grok reference lists `--no-memory` as a live flag, with `--experimental-memory` as the opt-in; GROK_MEMORY is undocumented. https://docs.x.ai/build/cli/reference . Lines 66 and 418: optionally also pass `--no-memory` if the 1.0.52 --help lists it.
+
+
+------------------------------------------------------------------------
+VERIFICATION 2026-10-23 (lane D) — review corrections
+------------------------------------------------------------------------
+Source: the lane-D reviewer's findings for group brain (8 findings; .cache/verify-20261023/review-findings.json, entry "group": "brain"). Each finding was re-checked on the official source on 2026-10-23. Nothing above is rewritten, including the "VERIFICATION 2026-10-23 (lane D)" section; this subsection records the corrections.
+The corrected evidence files are in C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/brain/, with the original bytes in pre-review/ and this plan's bytes before this subsection in backup-r2/PLAN.md. The worktree copy named in the section above still holds the pre-review state.
+Totals are unchanged: D01-D35 VERIFIED 14, CONTRADICTED 3, NOT WEB-VERIFIABLE 18; X1 CONTRADICTED; X2 STILL UNVERIFIED.
+
+REAL corrections:
+- D35 (reviewer: medium). Corrected verdict: CONTRADICTED, unchanged; the corrected list is longer.
+  - The "eight names" proposed for D35 above are themselves incomplete. Binance's official docs also name four more hosts:
+    - ws-dapi.binance.com, the COIN-M futures WebSocket API (COIN-M is one of the charter's four families, line 1516): https://developers.binance.com/docs/derivatives/coin-margined-futures/websocket-api-general-info
+    - ws-api.binance.com, the Spot WebSocket API: https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/general-api-information
+    - data-stream.binance.vision, the market-data-only WebSocket host: https://developers.binance.com/docs/binance-spot-api-docs/faqs/market_data_only
+    - papi.binance.com, Portfolio Margin REST: https://developers.binance.com/docs/derivatives/portfolio-margin/general-info
+  - Plan text it changes:
+    - BR2 (lines 241-245) gains address-list entries for AT LEAST these twelve names, a list that is not exhaustive: api-gcp.binance.com, api1.binance.com, api2.binance.com, api3.binance.com, api4.binance.com, data-api.binance.vision, stream.binance.com, data-stream.binance.vision, ws-api.binance.com, ws-fapi.binance.com, ws-dapi.binance.com and papi.binance.com. This replaces "those eight names" in the D35 line above.
+    - Lines 254 and 1491: the list stays best-effort and is known to be incomplete. The real control stays "no brain code has any Binance host". An egress allow-list for 172.31.1.0/24 would be stronger than this deny-list.
+- D35 citation (reviewer: low). Corrected verdict: CONTRADICTED, unchanged.
+  - The MikroTik CDN warning cited above (https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/address-lists/) is the current unversioned manual, and its page shows "Version: 7.26".
+  - The 7.24 page (https://manual.mikrotik.com/docs/7.24/firewall-and-quality-of-service/firewall/address-lists/) has no CDN or round-robin sentence. The 7.24 CLI page only says an address may be "a DNS name".
+  - Plan text it changes: the line-254 citation reads "MikroTik manual 7.26; 7.24 is silent on CDN behaviour".
+- D12 (reviewer: low). Corrected verdict: CONTRADICTED, unchanged; wording only.
+  - Read the D12 corrected fact above as: "#79425 concerns a Neoverse V2 under Apple Virtualization Framework and does not establish a SIGILL on the CCR2116; the pinned 2.1.292 is proven by the O2 capture."
+  - The official CCR2116 page (https://manual.mikrotik.com/hardware/ccr2116-12g-4s-plus/) gives only ARM 64bit, AL73400, 16 cores and 2000 MHz. It does not name the core class, so the web neither confirms nor refutes "ARMv8.0 cores".
+  - Issue https://github.com/anthropics/claude-code/issues/79425 reports crashes from 2.1.140 on with the embedded Bun. The github-actions bot closed it as not planned after a stale label.
+  - Plan text it changes: lines 66, 86 and 1470 stay settled for the 2.1.292 pin only. The issue shows that newer embedded Bun builds can SIGILL on some ARM64 CPUs, so every NEW Claude pin keeps its own smoke call on the router.
+- D33 (reviewer: low). Corrected verdict: CONTRADICTED, unchanged; date only.
+  - Commit 447ec81 was authored 2026-10-11 and committed 2026-10-13: https://api.github.com/repos/seddonym/import-linter/commits/447ec81c613c9f8560638ab5d9540e371608eae7
+  - Issue #386 was closed by PR #387 on 2026-10-13.
+  - The fix is listed under "latest" (unreleased) in https://import-linter.readthedocs.io/en/latest/release_notes/. The newest release is still 2.15 of 2026-09-04 (https://pypi.org/project/import-linter/).
+  - Plan text it changes: in the D33 line above, read "fixed on main 2026-10-11" as "authored 2026-10-11, committed 2026-10-13, unreleased". The line-980 guard test stands.
+- D19 (reviewer: info). Corrected verdict: "VERIFIED (REPO capture; docs consistent)".
+  - https://antigravity.google/docs/cli/headless only implies that runs work without a TTY: it splits output between stdout and stderr and describes a CI run with no terminal.
+  - The evidence is REPO captures/agy/README.md: "io_mode pipe (stdin /dev/null) works; no PTY needed".
+  - Plan text it changes: only the evidence label. Line 416 (io_mode pipe) and line 1479 stay as recorded above.
+
+REJECTED (no correction made):
+- D01 (reviewer: info). Re-checked: the 7.24 CLI page says only "a DNS name", and the export and reboot details come from the 7.25 page. The D01 line above and the D01 file already disclose this, so nothing needs correcting. Keep the /console/inspect check before BR2.
+- X1, D03, D10, D17, D31 (reviewer: info, "confirmed without change"). Re-checked on the same official pages; the reviewer's statements hold and so do the verdicts. Nothing to correct.
+  - 7.24 /container/mounts: mode rw | ro | rw,noexec | ro,noexec.
+  - 7.24 /container: only `envlists`, with no singular envlist and no uid-map property.
+  - "RouterOS version 7.x uses 5.6.3".
+  - Claude network-config hosts: api.anthropic.com, claude.ai, claude.com and platform.claude.com.
+  - Copilot Pro credits: 1,000 + 500 = 1,500.
+- D21 plan lines (reviewer: info). INDEX.md is right. Line 416 ends with "interactive `agy` first run (PASTE_CODE); menu keys from O2", so D21 covers lines 416 and 1481, as INDEX.md and the D21 file both say. The researcher's chat report, which named only 1481, was the outlier. No change; line 416's "menu keys from O2" stays open together with line 1481.

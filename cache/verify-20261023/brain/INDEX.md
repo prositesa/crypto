@@ -23,7 +23,7 @@ Method: every line containing UNVERIFIED plus every item of section 12 (lines 14
 | D16 | Claude: max-turns value (1 or 2) | VERIFIED | 415, 1474 | D16-claude-max-turns.md |
 | D17 | Claude: login URL hosts | VERIFIED | 838, 1475 | D17-claude-login-hosts.md |
 | D18 | agy: file credential store, file name, survival across restart | NOT WEB-VERIFIABLE | 66, 1478 | D18-agy-credential-file.md |
-| D19 | agy: does `agy -p` need a PTY | VERIFIED | 416, 1479 | D19-agy-pty.md |
+| D19 | agy: does `agy -p` need a PTY | VERIFIED (REPO capture; docs consistent) | 416, 1479 | D19-agy-pty.md |
 | D20 | agy: quota and auth texts | NOT WEB-VERIFIABLE | 1480 | D20-agy-quota-auth-texts.md |
 | D21 | agy: interactive login menu keys | NOT WEB-VERIFIABLE | 416, 1481 | D21-agy-login-menu-keys.md |
 | D22 | Codex: does the read-only sandbox start in the container | NOT WEB-VERIFIABLE | 1245, 1483 | D22-codex-readonly-sandbox.md |
@@ -45,3 +45,20 @@ Method: every line containing UNVERIFIED plus every item of section 12 (lines 14
 
 Totals over D01-D35: CONTRADICTED 3, NOT WEB-VERIFIABLE 18, VERIFIED 14.
 X1-X2 are incidental findings on lines not marked UNVERIFIED.
+
+## Review corrections 2026-10-23
+
+Reviewer findings for group brain (.cache/verify-20261023/review-findings.json): 8 findings, each re-checked on the official source on 2026-10-23. The original bytes of every changed file are in pre-review/. The plan's bytes before the review subsection are in backup-r2/PLAN.md, and the plan has the appended subsection "VERIFICATION 2026-10-23 (lane D) — review corrections".
+
+| Finding | Decision | Change |
+|---|---|---|
+| D35 host list incomplete (medium) | REAL | D35 file: at least twelve names, four new official sources |
+| D35 MikroTik source version (low) | REAL | D35 file: CDN warning labelled manual 7.26; the 7.24 page is silent |
+| D12 wording (low) | REAL | D12 file: does not establish a SIGILL on the CCR2116; the core class is not stated officially |
+| D33 fix date (low) | REAL | D33 file: authored 2026-10-11, committed 2026-10-13, unreleased |
+| D19 evidence label (info) | REAL | D19 verdict: VERIFIED (REPO capture; docs consistent) |
+| D01 address-list sources (info) | REJECTED | none: the D01 file already discloses the 7.25 source |
+| X1, D03, D10, D17, D31 confirmed (info) | REJECTED | none: the verdicts hold |
+| D21 plan lines (info) | REJECTED | none: line 416 contains "menu keys from O2", so the INDEX is already right |
+
+Totals over D01-D35 are unchanged: CONTRADICTED 3, NOT WEB-VERIFIABLE 18, VERIFIED 14.

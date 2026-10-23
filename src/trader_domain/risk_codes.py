@@ -4,8 +4,11 @@ Owner document: GLOSSARY.md 2.12 (the closed sets of reason codes: ``NTC.*`` no-
     ``RISK.*`` with their kind R reject, C clip, I information, ``MODE.*`` and ``SYS.*``);
     RISK_PORTFOLIO.md section 3 (which code each step of the evaluation gives); the Phase 4 plan of
     2026-10-15 (task R2, decisions D-03 and D-25, amendments 1 and 3); the multi-venue plan of
-    2026-10-16 (.cache/mv-design/PLAN.md, task MV1: the venue codes).
-Filled in: Phase 4 (AR-P-04), task R2; multi-venue task MV1 appended the venue codes.
+    2026-10-16 (.cache/mv-design/PLAN.md, task MV1: the venue codes); the Kraken plan of
+    2026-10-16 (.cache/kr-design/PLAN.md, task KR1; P4 AMENDMENT 10, R10: the settlement and
+    venue-cap codes).
+Filled in: Phase 4 (AR-P-04), task R2; multi-venue task MV1 appended the venue codes; Kraken task
+    KR1 appended five codes (after those of P4 amendments 8 and 9).
 
 ``RiskCode`` is every code the risk engine can put into a verdict, and nothing else. Its order is
 the catalogue order: GLOSSARY 2.12 lists the no-trade conditions first, then the other domains, so
@@ -26,6 +29,17 @@ decision D16). The GLOSSARY RISK codes that the Phase 4 engine never gives are n
 cap in Phase 4), ``LIMIT_AAL_MULTIPLIER`` (D-08: the AAL factor has no producer yet) and
 ``STOP_LOOSENING_REFUSED`` (a widening stop runs the whole chain instead; the order manager of
 Phase 5 adds that code).
+
+Kraken task KR1 appended, in the order of the plan and with their meanings fixed there:
+``RISK.SETTLEMENT_BASIS_EXTREME`` (the USD/USDT basis is EXTREME: no new entry on a USD-settled
+venue), ``NTC.SETTLEMENT_FX_UNKNOWN`` (the USDT price in USD is stale or missing: such entries and
+new mixed two-legs wait), ``NTC.SETTLEMENT_BASIS_TWO_LEG`` (no new two-leg plan that mixes USD and
+USDT legs), ``RISK.INSTRUMENT_DISLOCATED`` (the venue reports the instrument as experiencing a
+dislocation; entries only) and ``RISK.VENUE_POSITION_CAP`` (the venue's position or open-interest
+cap clips or refuses the quantity, kind R/C). ``RISK.ACCOUNT_MODE_UNSUPPORTED`` keeps its meaning
+(an account mode the engine does not trade under), now also for the modes of a multi-collateral
+wallet (P4 AMENDMENT 10: other collateral, a unified wallet, a symbol whose PnL currency is not
+USD).
 
 Each code has a kind (``code_kind``) and one fixed sentence (``message``) that carries no value: a
 number, a name or a limit never enters the text, so the text can be shown to anyone. No I/O, no
@@ -155,6 +169,12 @@ class RiskCode(StrEnum):
     GUARD_BLOCKED = "NTC.GUARD_BLOCKED"
     CEILING_HEADROOM = "RISK.CEILING_HEADROOM"
     LIMIT_COIN_COLLATERAL = "RISK.LIMIT_COIN_COLLATERAL"
+    # Kraken plan task KR1 (P4 AMENDMENT 10, R10), appended in the order of the plan.
+    SETTLEMENT_BASIS_EXTREME = "RISK.SETTLEMENT_BASIS_EXTREME"
+    SETTLEMENT_FX_UNKNOWN = "NTC.SETTLEMENT_FX_UNKNOWN"
+    SETTLEMENT_BASIS_TWO_LEG = "NTC.SETTLEMENT_BASIS_TWO_LEG"
+    INSTRUMENT_DISLOCATED = "RISK.INSTRUMENT_DISLOCATED"
+    VENUE_POSITION_CAP = "RISK.VENUE_POSITION_CAP"
 
     @property
     def domain(self) -> CodeDomain:
@@ -201,6 +221,7 @@ _REJECT_OR_CLIP: Final = frozenset(
         RiskCode.DEPTH_TOO_THIN,
         RiskCode.CEILING_HEADROOM,
         RiskCode.LIMIT_COIN_COLLATERAL,
+        RiskCode.VENUE_POSITION_CAP,
     }
 )
 _INFORMATION: Final = frozenset({RiskCode.SIZE_CLIPPED, RiskCode.DUPLICATE_INTENT})
@@ -343,5 +364,14 @@ _MESSAGES: Final = MappingProxyType(
         RiskCode.GUARD_BLOCKED: "The guard blocks new entries.",
         RiskCode.CEILING_HEADROOM: "The guard headroom limit applies.",
         RiskCode.LIMIT_COIN_COLLATERAL: "The separate coin collateral allowance applies.",
+        RiskCode.SETTLEMENT_BASIS_EXTREME: (
+            "The USD and USDT prices are too far apart for a new entry on this exchange."
+        ),
+        RiskCode.SETTLEMENT_FX_UNKNOWN: "The USDT price in USD is not fresh; such entries wait.",
+        RiskCode.SETTLEMENT_BASIS_TWO_LEG: (
+            "The USD and USDT prices are too far apart for a new mixed two-leg plan."
+        ),
+        RiskCode.INSTRUMENT_DISLOCATED: "The exchange reports this instrument as dislocated.",
+        RiskCode.VENUE_POSITION_CAP: "The position or open interest cap of the exchange applies.",
     }
 )

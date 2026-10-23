@@ -430,6 +430,13 @@ _SEGMENT_RULES: Final = MappingProxyType(
             contract_value=True,
             min_notional=False,
         ),
+        ContractVenue.KRAKEN_PF: _SegmentRule(
+            label="a Kraken perpetual",
+            families=frozenset({ContractFamily.UNKNOWN}),
+            contract_size=False,
+            contract_value=False,
+            min_notional=False,
+        ),
     }
 )
 """The TOTAL per-segment rule of an ``InstrumentRiskSpec`` (multi-venue task MV1; it replaces the
@@ -439,8 +446,11 @@ size (USD per contract), no minimum notional. Bybit linear: crypto perpetuals on
 answer Q1 of the multi-venue plan), a minimum notional (``minNotionalValue``), no size field. OKX
 swap: crypto perpetuals only, a contract value (``ctVal x ctMult`` coin per contract) and no
 minimum notional (the venue's minimum is ``minSz`` contracts, that is ``min_qty x
-contract_value`` coin). UNKNOWN is allowed everywhere (it is never traded). A segment without a
-row is REFUSED by the spec, never a lookup error (tests/unit/risk/test_venue_inputs.py)."""
+contract_value`` coin). Kraken PF (Kraken plan task KR0): a fail-closed PLACEHOLDER until task
+KR1, family UNKNOWN only, so every Kraken instrument is refused for entries; no size field (one
+contract is one base unit) and no minimum notional. UNKNOWN is allowed everywhere (it is never
+traded). A segment without a row is REFUSED by the spec, never a lookup error
+(tests/unit/risk/test_venue_inputs.py)."""
 _DIRECTIONS: Final = frozenset({PositionDirection.LONG, PositionDirection.SHORT})
 
 

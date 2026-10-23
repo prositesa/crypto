@@ -1,0 +1,123 @@
+{
+ "proposed_sha256": "49e646f68dd5964a76e4eb1bfe9bed78e25255cdf9d4d5995b0dc1c2e0a89b75",
+ "candidate": {
+  "exit": 0,
+  "tail": "19 passed in 1.13s"
+ },
+ "mutants": [
+  {
+   "mutant": "secret_scan L40 40->41",
+   "test_filter": "long_token",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 1.08s"
+  },
+  {
+   "mutant": "secret_scan L40 40->39",
+   "test_filter": "long_token",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 1.26s"
+  },
+  {
+   "mutant": "scrub L46 8->7",
+   "test_filter": "seven_bytes",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.87s"
+  },
+  {
+   "mutant": "scrub L56 repr(raw)[3:-1]",
+   "test_filter": "bytes_repr",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 1.07s"
+  },
+  {
+   "mutant": "scrub L56 repr(raw)[1:-1]",
+   "test_filter": "bytes_repr",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.89s"
+  },
+  {
+   "mutant": "scrub L63 repr(text)[2:-1]",
+   "test_filter": "str_repr",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 1.10s"
+  },
+  {
+   "mutant": "scrub L63 repr(text)[0:-1]",
+   "test_filter": "str_repr",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.94s"
+  },
+  {
+   "mutant": "scrub L63 repr(text)[1:-0]",
+   "test_filter": "str_repr",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.93s"
+  },
+  {
+   "mutant": "secret L111 NotImplemented->None",
+   "test_filter": "non_secret",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.99s"
+  },
+  {
+   "mutant": "secret L113 False->None",
+   "test_filter": "wiped_secret",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 1.17s"
+  },
+  {
+   "mutant": "secret L119 raise->pass",
+   "test_filter": "hash_refusal",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.96s"
+  },
+  {
+   "mutant": "vault L69 return prefix->None",
+   "test_filter": "validate_prefix",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "2 failed, 17 deselected in 1.29s"
+  },
+  {
+   "mutant": "envelope L44 2**64-0",
+   "test_filter": "out_of_range_u64",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "2 failed, 4 passed, 13 deselected in 1.05s"
+  },
+  {
+   "mutant": "envelope L44 3**64-1",
+   "test_filter": "out_of_range_u64",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "6 failed, 13 deselected in 1.06s"
+  },
+  {
+   "mutant": "envelope L44 2**65-1",
+   "test_filter": "out_of_range_u64",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "4 failed, 2 passed, 13 deselected in 0.98s"
+  },
+  {
+   "mutant": "composition L175 and->or",
+   "test_filter": "seal_entry_record_shape",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.99s"
+  },
+  {
+   "mutant": "composition L112 and->or",
+   "test_filter": "seal_index_file_shape",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 1.02s"
+  },
+  {
+   "mutant": "composition L210 drop _name_refusal()",
+   "test_filter": "open_entry_record_namespace",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.92s"
+  },
+  {
+   "mutant": "entry_payload L107 and->or",
+   "test_filter": "seal_value_shape",
+   "outcome": "KILLED_BY_PROPOSED_TEST",
+   "tail": "1 failed, 18 deselected in 0.97s"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "addition_sha256": "2da1e5c66a5d9ab1e39e9eab7afac8ee36121f36f8159b65aa0af24668a9d697",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "container_exit": 0,
+ "results": [
+  {
+   "variant": "candidate",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "29 passed in 2.47s"
+   ]
+  },
+  {
+   "variant": "mutant-H3",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_held_index_auth.py::test_after_open_ordinary_failure_is_storage_and_returns_the_owned_fd"
+   ],
+   "tail": [
+    "1 failed, 28 passed in 2.07s"
+   ]
+  }
+ ],
+ "stderr_tail": ""
+}

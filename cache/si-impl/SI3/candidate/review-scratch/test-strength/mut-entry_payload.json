@@ -1,0 +1,1075 @@
+{
+ "module": "src/trader_safebox/vault/entry_payload.py",
+ "tests": [
+  "tests/safebox/vault/test_authenticated_payload.py",
+  "tests/safebox/vault/test_composition.py",
+  "tests/safebox/vault/test_entry_payload.py",
+  "tests/safebox/vault/test_file_header.py",
+  "tests/safebox/vault/test_index_codec.py",
+  "tests/safebox/vault/test_masker_floor.py",
+  "tests/safebox/vault/test_names.py",
+  "tests/safebox/vault/test_portable_contract.py",
+  "tests/safebox/vault/test_scrub.py",
+  "tests/safebox/vault/test_secret.py",
+  "tests/safebox/vault/test_secret_scan.py",
+  "tests/safebox/vault/test_subkeys.py",
+  "tests/safebox/vault/test_vault_contract.py",
+  "tests/safebox/vault/test_vault_key.py"
+ ],
+ "candidate_sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+ "baseline_unparsed": {
+  "exit": 0,
+  "tail": "........................................................................ [ 94%] | .................................................................        [100%] | 1217 passed, 2 deselected in 8.65s",
+  "seconds": 10.2
+ },
+ "mutants": [
+  {
+   "mutant": "L34 int 12->13",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.49s",
+   "diff": [
+    [
+     "_NONCE_BYTES = 12",
+     "_NONCE_BYTES = 13"
+    ]
+   ]
+  },
+  {
+   "mutant": "L34 int 12->11",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.42s",
+   "diff": [
+    [
+     "_NONCE_BYTES = 12",
+     "_NONCE_BYTES = 11"
+    ]
+   ]
+  },
+  {
+   "mutant": "L35 int 16->17",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.63s",
+   "diff": [
+    [
+     "_TAG_BYTES = 16",
+     "_TAG_BYTES = 17"
+    ]
+   ]
+  },
+  {
+   "mutant": "L35 int 16->15",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.36s",
+   "diff": [
+    [
+     "_TAG_BYTES = 16",
+     "_TAG_BYTES = 15"
+    ]
+   ]
+  },
+  {
+   "mutant": "L36 int 65536->65537",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[large-SecretTooLargeError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 128 passed, 2 deselected in 2.98s",
+   "diff": [
+    [
+     "_MAX_VALUE_BYTES = 65536",
+     "_MAX_VALUE_BYTES = 65537"
+    ]
+   ]
+  },
+  {
+   "mutant": "L36 int 65536->65535",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_roundtrip_byte_bounds[65536] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 208 passed, 2 deselected in 3.61s",
+   "diff": [
+    [
+     "_MAX_VALUE_BYTES = 65536",
+     "_MAX_VALUE_BYTES = 65535"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.78s",
+   "diff": [
+    [
+     "    if type(namespace) is not str or type(name) is not str:",
+     "    if not (type(namespace) is not str or type(name) is not str):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L62 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.48s",
+   "diff": [
+    [
+     "    return (validate_namespace(namespace).encode('ascii'), validate_entry_name(name).encode('ascii'))",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L78 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.59s",
+   "diff": [
+    [
+     "    return callable(value)",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L82 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.65s",
+   "diff": [
+    [
+     "    if problem == 'NAME':",
+     "    if not problem == 'NAME':"
+    ]
+   ]
+  },
+  {
+   "mutant": "L84 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.36s",
+   "diff": [
+    [
+     "    if problem == 'SIZE':",
+     "    if not problem == 'SIZE':"
+    ]
+   ]
+  },
+  {
+   "mutant": "L86 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.28s",
+   "diff": [
+    [
+     "    if problem == 'WIPED':",
+     "    if not problem == 'WIPED':"
+    ]
+   ]
+  },
+  {
+   "mutant": "L88 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_private_auth_context_refusal_is_not_key_routing[namespace] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 134 passed, 2 deselected in 2.61s",
+   "diff": [
+    [
+     "    if problem == 'CORRUPT':",
+     "    if not problem == 'CORRUPT':"
+    ]
+   ]
+  },
+  {
+   "mutant": "L90 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_foreign_decrypt_exception_is_fixed | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 241 passed, 2 deselected in 2.88s",
+   "diff": [
+    [
+     "    raise VaultUnavailableError('vault entry operation refused')",
+     "    pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L136 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.14s",
+   "diff": [
+    [
+     "    if result is None:",
+     "    if not result is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L138 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.25s",
+   "diff": [
+    [
+     "    return result",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L178 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.25s",
+   "diff": [
+    [
+     "    if result is None:",
+     "    if not result is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L180 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.11s",
+   "diff": [
+    [
+     "    return result",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L48 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_opaque_output_frozen_slots_and_redaction | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 285 passed, 2 deselected in 3.17s",
+   "diff": [
+    [
+     "        return '***'",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L51 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_opaque_output_frozen_slots_and_redaction | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 285 passed, 2 deselected in 2.43s",
+   "diff": [
+    [
+     "        return '***'",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L55 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_opaque_output_frozen_slots_and_redaction | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 285 passed, 2 deselected in 3.36s",
+   "diff": [
+    [
+     "        return '***'",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 boolop Or swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_native_input_types_prevent_override_donation | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 277 passed, 2 deselected in 3.15s",
+   "diff": [
+    [
+     "    if type(namespace) is not str or type(name) is not str:",
+     "    if type(namespace) is not str and type(name) is not str:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L61 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_invalid_name_never_echoed[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 261 passed, 2 deselected in 3.20s",
+   "diff": [
+    [
+     "        raise InvalidNameError('vault entry name or namespace refused')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L70 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.55s",
+   "diff": [
+    [
+     "        if window.nbytes > _MAX_VALUE_BYTES:",
+     "        if not window.nbytes > _MAX_VALUE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L72 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.13s",
+   "diff": [
+    [
+     "        if window.nbytes == 0:",
+     "        if not window.nbytes == 0:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L74 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.58s",
+   "diff": [
+    [
+     "        return bytearray(window)",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L82 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.66s",
+   "diff": [
+    [
+     "    if problem == 'NAME':",
+     "    if problem != 'NAME':"
+    ]
+   ]
+  },
+  {
+   "mutant": "L83 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_invalid_name_never_echoed[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 261 passed, 2 deselected in 2.98s",
+   "diff": [
+    [
+     "        raise InvalidNameError('vault entry name or namespace refused')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L84 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.48s",
+   "diff": [
+    [
+     "    if problem == 'SIZE':",
+     "    if problem != 'SIZE':"
+    ]
+   ]
+  },
+  {
+   "mutant": "L85 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[large-SecretTooLargeError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 128 passed, 2 deselected in 2.52s",
+   "diff": [
+    [
+     "        raise SecretTooLargeError('vault value exceeds its byte limit')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L86 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.65s",
+   "diff": [
+    [
+     "    if problem == 'WIPED':",
+     "    if problem != 'WIPED':"
+    ]
+   ]
+  },
+  {
+   "mutant": "L87 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.60s",
+   "diff": [
+    [
+     "        raise SecretWipedError('the secret was wiped')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L88 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_private_auth_context_refusal_is_not_key_routing[namespace] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 134 passed, 2 deselected in 2.29s",
+   "diff": [
+    [
+     "    if problem == 'CORRUPT':",
+     "    if problem != 'CORRUPT':"
+    ]
+   ]
+  },
+  {
+   "mutant": "L89 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_private_auth_context_refusal_is_not_key_routing[namespace] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 134 passed, 2 deselected in 2.52s",
+   "diff": [
+    [
+     "        raise VaultFileCorruptError",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L107 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.51s",
+   "diff": [
+    [
+     "        if _valid_subkeys(subkeys) and type(value) is Secret and _callable(nonce_source):",
+     "        if not (_valid_subkeys(subkeys) and type(value) is Secret and _callable(nonce_source)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L129 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_callback_wipes_caller_without_donating_or_extra_snapshot | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 77 passed, 2 deselected in 2.12s",
+   "diff": [
+    [
+     "        if snapshot is not None:",
+     "        if not snapshot is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L136 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.37s",
+   "diff": [
+    [
+     "    if result is None:",
+     "    if result is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L137 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.22s",
+   "diff": [
+    [
+     "        _refuse(problem)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L148 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.52s",
+   "diff": [
+    [
+     "        if _valid_subkeys(subkeys):",
+     "        if not _valid_subkeys(subkeys):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L178 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.77s",
+   "diff": [
+    [
+     "    if result is None:",
+     "    if result is not None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L179 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_private_auth_context_refusal_is_not_key_routing[namespace] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 134 passed, 2 deselected in 2.80s",
+   "diff": [
+    [
+     "        _refuse(problem)",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.42s",
+   "diff": [
+    [
+     "    if type(namespace) is not str or type(name) is not str:",
+     "    if type(namespace) is str or type(name) is not str:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L59 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.37s",
+   "diff": [
+    [
+     "    if type(namespace) is not str or type(name) is not str:",
+     "    if type(namespace) is not str or type(name) is str:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L70 compare Gt->GtE",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_roundtrip_byte_bounds[65536] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 208 passed, 2 deselected in 3.70s",
+   "diff": [
+    [
+     "        if window.nbytes > _MAX_VALUE_BYTES:",
+     "        if window.nbytes >= _MAX_VALUE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L71 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[large-SecretTooLargeError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 128 passed, 2 deselected in 2.87s",
+   "diff": [
+    [
+     "            raise SecretTooLargeError('vault value exceeds its byte limit')",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L72 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.85s",
+   "diff": [
+    [
+     "        if window.nbytes == 0:",
+     "        if window.nbytes != 0:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L73 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_preallocation_value_refusals[empty] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 259 passed, 2 deselected in 3.31s",
+   "diff": [
+    [
+     "            raise VaultUnavailableError('vault entry operation refused')",
+     "            pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L107 boolop And swap",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if _valid_subkeys(subkeys) and type(value) is Secret and _callable(nonce_source):",
+     "        if _valid_subkeys(subkeys) or type(value) is Secret or _callable(nonce_source):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L117 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.54s",
+   "diff": [
+    [
+     "            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:",
+     "            if not (type(nonce) is bytes and len(nonce) == _NONCE_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 3.04s",
+   "diff": [
+    [
+     "        if stage == 'NAMES' and isinstance(error, InvalidNameError):",
+     "        if not (stage == 'NAMES' and isinstance(error, InvalidNameError)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L129 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_callback_wipes_caller_without_donating_or_extra_snapshot | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 77 passed, 2 deselected in 2.31s",
+   "diff": [
+    [
+     "        if snapshot is not None:",
+     "        if snapshot is None:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L155 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.70s",
+   "diff": [
+    [
+     "            if type(sealed) is SealedValue:",
+     "            if not type(sealed) is SealedValue:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L172 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_foreign_decrypt_exception_is_fixed | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 241 passed, 2 deselected in 3.16s",
+   "diff": [
+    [
+     "        if stage == 'NAMES' and isinstance(error, InvalidNameError):",
+     "        if not (stage == 'NAMES' and isinstance(error, InvalidNameError)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L72 int 0->1",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_roundtrip_byte_bounds[1] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 206 passed, 2 deselected in 2.98s",
+   "diff": [
+    [
+     "        if window.nbytes == 0:",
+     "        if window.nbytes == 1:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L107 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.20s",
+   "diff": [
+    [
+     "        if _valid_subkeys(subkeys) and type(value) is Secret and _callable(nonce_source):",
+     "        if _valid_subkeys(subkeys) and type(value) is not Secret and _callable(nonce_source):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L117 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_snapshot_zeroed_for_each_nonce_shape_refusal[\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 248 passed, 2 deselected in 3.25s",
+   "diff": [
+    [
+     "            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:",
+     "            if type(nonce) is bytes or len(nonce) == _NONCE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L119 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.43s",
+   "diff": [
+    [
+     "                if type(ciphertext) is bytes and len(ciphertext) == size + _TAG_BYTES:",
+     "                if not (type(ciphertext) is bytes and len(ciphertext) == size + _TAG_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_callback_exception_cannot_impersonate_input_refusal[InvalidNameError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 253 passed, 2 deselected in 3.22s",
+   "diff": [
+    [
+     "        if stage == 'NAMES' and isinstance(error, InvalidNameError):",
+     "        if stage == 'NAMES' or isinstance(error, InvalidNameError):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L124 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.85s",
+   "diff": [
+    [
+     "        elif stage == 'VALUE' and isinstance(error, SecretTooLargeError):",
+     "        elif not (stage == 'VALUE' and isinstance(error, SecretTooLargeError)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L155 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.79s",
+   "diff": [
+    [
+     "            if type(sealed) is SealedValue:",
+     "            if type(sealed) is not SealedValue:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L157 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.74s",
+   "diff": [
+    [
+     "                if type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):",
+     "                if not (type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L172 boolop And swap",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "        if stage == 'NAMES' and isinstance(error, InvalidNameError):",
+     "        if stage == 'NAMES' or isinstance(error, InvalidNameError):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L117 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.33s",
+   "diff": [
+    [
+     "            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:",
+     "            if type(nonce) is not bytes and len(nonce) == _NONCE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L117 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.47s",
+   "diff": [
+    [
+     "            if type(nonce) is bytes and len(nonce) == _NONCE_BYTES:",
+     "            if type(nonce) is bytes and len(nonce) != _NONCE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L119 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_snapshot_zeroed_on_every_crypto_refusal[wrongtype] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 243 passed, 2 deselected in 2.84s",
+   "diff": [
+    [
+     "                if type(ciphertext) is bytes and len(ciphertext) == size + _TAG_BYTES:",
+     "                if type(ciphertext) is bytes or len(ciphertext) == size + _TAG_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L122 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_callback_exception_cannot_impersonate_input_refusal[InvalidNameError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 253 passed, 2 deselected in 3.14s",
+   "diff": [
+    [
+     "        if stage == 'NAMES' and isinstance(error, InvalidNameError):",
+     "        if stage != 'NAMES' and isinstance(error, InvalidNameError):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L124 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.41s",
+   "diff": [
+    [
+     "        elif stage == 'VALUE' and isinstance(error, SecretTooLargeError):",
+     "        elif stage == 'VALUE' or isinstance(error, SecretTooLargeError):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L126 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.34s",
+   "diff": [
+    [
+     "        elif stage == 'VALUE' and isinstance(error, SecretWipedError):",
+     "        elif not (stage == 'VALUE' and isinstance(error, SecretWipedError)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L131 int 0->1",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_callback_wipes_caller_without_donating_or_extra_snapshot | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 77 passed, 2 deselected in 2.20s",
+   "diff": [
+    [
+     "                snapshot[offset] = 0",
+     "                snapshot[offset] = 1"
+    ]
+   ]
+  },
+  {
+   "mutant": "L158 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_untrusted_nonce_shape[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 225 passed, 2 deselected in 2.95s",
+   "diff": [
+    [
+     "                if type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):",
+     "                if type(nonce) is bytes or len(nonce) == _NONCE_BYTES or type(ciphertext) is bytes or (len(ciphertext) <= _MAX_SEALED_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L172 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_invalid_name_never_echoed[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 261 passed, 2 deselected in 3.06s",
+   "diff": [
+    [
+     "        if stage == 'NAMES' and isinstance(error, InvalidNameError):",
+     "        if stage != 'NAMES' and isinstance(error, InvalidNameError):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L119 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.43s",
+   "diff": [
+    [
+     "                if type(ciphertext) is bytes and len(ciphertext) == size + _TAG_BYTES:",
+     "                if type(ciphertext) is not bytes and len(ciphertext) == size + _TAG_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L119 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.69s",
+   "diff": [
+    [
+     "                if type(ciphertext) is bytes and len(ciphertext) == size + _TAG_BYTES:",
+     "                if type(ciphertext) is bytes and len(ciphertext) != size + _TAG_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L124 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[large-SecretTooLargeError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 128 passed, 2 deselected in 2.59s",
+   "diff": [
+    [
+     "        elif stage == 'VALUE' and isinstance(error, SecretTooLargeError):",
+     "        elif stage != 'VALUE' and isinstance(error, SecretTooLargeError):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L126 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_callback_exception_cannot_impersonate_input_refusal[SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 255 passed, 2 deselected in 2.89s",
+   "diff": [
+    [
+     "        elif stage == 'VALUE' and isinstance(error, SecretWipedError):",
+     "        elif stage == 'VALUE' or isinstance(error, SecretWipedError):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L158 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.33s",
+   "diff": [
+    [
+     "                if type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):",
+     "                if type(nonce) is not bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L159 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.38s",
+   "diff": [
+    [
+     "                if type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):",
+     "                if type(nonce) is bytes and len(nonce) != _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L160 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.67s",
+   "diff": [
+    [
+     "                if type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):",
+     "                if type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is not bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L161 compare LtE->Lt",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_roundtrip_byte_bounds[65536] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 208 passed, 2 deselected in 3.40s",
+   "diff": [
+    [
+     "                if type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) <= _MAX_SEALED_BYTES):",
+     "                if type(nonce) is bytes and len(nonce) == _NONCE_BYTES and (type(ciphertext) is bytes) and (len(ciphertext) < _MAX_SEALED_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L168 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.50s",
+   "diff": [
+    [
+     "                        if type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:",
+     "                        if not (type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L126 compare Eq->NotEq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_entry_input_refusal_classes_and_no_nonce[wiped-SecretWipedError] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 127 passed, 2 deselected in 2.53s",
+   "diff": [
+    [
+     "        elif stage == 'VALUE' and isinstance(error, SecretWipedError):",
+     "        elif stage != 'VALUE' and isinstance(error, SecretWipedError):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L168 boolop And swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 236 passed, 2 deselected in 2.99s",
+   "diff": [
+    [
+     "                        if type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:",
+     "                        if type(plaintext) is bytes or 1 <= len(plaintext) <= _MAX_VALUE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L168 compare Is->IsNot",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_composition.py::test_full_index_and_explicit_entry_record_roundtrip | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 74 passed, 2 deselected in 2.28s",
+   "diff": [
+    [
+     "                        if type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:",
+     "                        if type(plaintext) is not bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L168 compare LtE->Lt",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_roundtrip_byte_bounds[1] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 206 passed, 2 deselected in 3.00s",
+   "diff": [
+    [
+     "                        if type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:",
+     "                        if type(plaintext) is bytes and 1 < len(plaintext) <= _MAX_VALUE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L168 compare LtE->Lt",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_roundtrip_byte_bounds[65536] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 208 passed, 2 deselected in 3.09s",
+   "diff": [
+    [
+     "                        if type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:",
+     "                        if type(plaintext) is bytes and 1 <= len(plaintext) < _MAX_VALUE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L168 int 1->2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_roundtrip_byte_bounds[1] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 206 passed, 2 deselected in 3.13s",
+   "diff": [
+    [
+     "                        if type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:",
+     "                        if type(plaintext) is bytes and 2 <= len(plaintext) <= _MAX_VALUE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L168 int 1->0",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 236 passed, 2 deselected in 3.58s",
+   "diff": [
+    [
+     "                        if type(plaintext) is bytes and 1 <= len(plaintext) <= _MAX_VALUE_BYTES:",
+     "                        if type(plaintext) is bytes and 0 <= len(plaintext) <= _MAX_VALUE_BYTES:"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "KILLED": 85,
+  "SURVIVED": 2
+ }
+}

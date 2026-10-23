@@ -1,0 +1,356 @@
+{
+ "scope": "independent reviewer mutants; Windows venv; candidate brain_records.py",
+ "tests": [
+  "tests/unit/brain/test_records.py"
+ ],
+ "baseline_exit": 0,
+ "survived": [
+  "RM01",
+  "RM02",
+  "RM03",
+  "RM04",
+  "RM05",
+  "RM06",
+  "RM07",
+  "RM08",
+  "RM09",
+  "RM10",
+  "RM11",
+  "RM12",
+  "RM13",
+  "RM14",
+  "RM15",
+  "RM16",
+  "RM18",
+  "RM19",
+  "RM20",
+  "RM22",
+  "RM23",
+  "RM24",
+  "RM25",
+  "RM26",
+  "RM27",
+  "RM28",
+  "RM29",
+  "RM31",
+  "RM35"
+ ],
+ "killed": [
+  "RM17",
+  "RM21",
+  "RM30",
+  "RM32",
+  "RM33",
+  "RM34"
+ ],
+ "results": [
+  {
+   "id": "RM00",
+   "breaks": "unmutated candidate",
+   "exit": 0,
+   "summary": "162 passed in 6.84s",
+   "failed": [],
+   "verdict": "BASELINE"
+  },
+  {
+   "id": "RM01",
+   "breaks": "a BEGIN may carry a reason or a handoff",
+   "exit": 0,
+   "summary": "162 passed in 6.12s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM02",
+   "breaks": "mismatches ignores output_schema_id",
+   "exit": 0,
+   "summary": "162 passed in 6.07s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM03",
+   "breaks": "mismatches ignores purpose",
+   "exit": 0,
+   "summary": "162 passed in 7.66s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM04",
+   "breaks": "mismatches ignores pack_sha256",
+   "exit": 0,
+   "summary": "162 passed in 6.10s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM05",
+   "breaks": "mismatches ignores pack_ref",
+   "exit": 0,
+   "summary": "162 passed in 6.40s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM06",
+   "breaks": "mismatches ignores provider_id",
+   "exit": 0,
+   "summary": "162 passed in 5.80s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM07",
+   "breaks": "mismatches ignores cycle_id",
+   "exit": 0,
+   "summary": "162 passed in 5.66s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM08",
+   "breaks": "mismatches ignores role",
+   "exit": 0,
+   "summary": "162 passed in 5.16s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM09",
+   "breaks": "mismatches ignores round_no",
+   "exit": 0,
+   "summary": "162 passed in 5.75s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM10",
+   "breaks": "mismatches ignores episode_id",
+   "exit": 0,
+   "summary": "162 passed in 6.06s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM11",
+   "breaks": "mismatches ignores symbol",
+   "exit": 0,
+   "summary": "162 passed in 5.85s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM12",
+   "breaks": "AttemptBinding: a forecast may name a symbol (scope rule checks the episode only)",
+   "exit": 0,
+   "summary": "162 passed in 5.76s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM13",
+   "breaks": "AttemptBinding: episode_id need not be the episode of cycle and symbol",
+   "exit": 0,
+   "summary": "162 passed in 5.10s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM14",
+   "breaks": "AttemptBinding: a PROBE may name a full pack (one-directional pack rule)",
+   "exit": 0,
+   "summary": "162 passed in 5.38s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM15",
+   "breaks": "text_pair_sha256 type-checks only the user text",
+   "exit": 0,
+   "summary": "162 passed in 5.18s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM16",
+   "breaks": "of_call does not type-check the request",
+   "exit": 0,
+   "summary": "162 passed in 5.85s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM17",
+   "breaks": "of_call compares only the frame length",
+   "exit": 1,
+   "summary": "1 failed, 161 passed in 6.18s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_a_binding_is_computed_from_the_request_its_frame_and_its_pack"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RM18",
+   "breaks": "a DUPLICATE_REQUEST refusal closes an open BEGIN as NOT SENT",
+   "exit": 0,
+   "summary": "162 passed in 6.34s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM19",
+   "breaks": "a DUPLICATE_REQUEST refusal closes an open BEGIN (as maybe sent)",
+   "exit": 0,
+   "summary": "162 passed in 6.02s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM20",
+   "breaks": "a second non-DUPLICATE ADMISSION refusal of a refused-before-begin id is accepted",
+   "exit": 0,
+   "summary": "162 passed in 6.19s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM21",
+   "breaks": "a DUPLICATE_REQUEST refusal of an unused id is a fault",
+   "exit": 1,
+   "summary": "1 failed, 161 passed in 5.51s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[result-after-admission]"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RM22",
+   "breaks": "attempt_states orders ids by value, not by first record",
+   "exit": 0,
+   "summary": "162 passed in 6.14s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM23",
+   "breaks": "the nested AttemptBinding ignores unknown fields",
+   "exit": 0,
+   "summary": "162 passed in 6.00s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM24",
+   "breaks": "the nested AttemptBinding is lax (coerces a float or a numeric string)",
+   "exit": 0,
+   "summary": "162 passed in 6.47s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM25",
+   "breaks": "a LOCAL_REFUSAL presence check ignores the handoff",
+   "exit": 0,
+   "summary": "162 passed in 6.51s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM26",
+   "breaks": "a LOCAL_REFUSAL with no handoff passes the handoff rule",
+   "exit": 0,
+   "summary": "162 passed in 7.15s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM27",
+   "breaks": "of_call checks the pack by pack_ref only",
+   "exit": 0,
+   "summary": "162 passed in 6.52s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM28",
+   "breaks": "of_call checks the pack by content hash only",
+   "exit": 0,
+   "summary": "162 passed in 6.07s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM29",
+   "breaks": "AttemptBinding: forecast round rule dropped",
+   "exit": 0,
+   "summary": "162 passed in 6.00s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM30",
+   "breaks": "a refusal after an ADMISSION-only id reads ALREADY_CLOSED",
+   "exit": 1,
+   "summary": "1 failed, 161 passed in 5.60s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[refusal-after-admission]"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RM31",
+   "breaks": "a refused BEGIN still overwrites the stored binding",
+   "exit": 0,
+   "summary": "162 passed in 7.13s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM32",
+   "breaks": "text pair hashed with the two texts swapped",
+   "exit": 1,
+   "summary": "3 failed, 159 passed in 6.05s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+    "tests/unit/brain/test_records.py::test_a_binding_hashes_the_exact_core_bytes",
+    "tests/unit/brain/test_records.py::test_an_attempt_journal_reads_back_through_the_v1_reader_with_a_pinned_tip"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RM33",
+   "breaks": "the binding's deadline is not part of the refusal/BEGIN equality (deadline dropped)",
+   "exit": 1,
+   "summary": "7 failed, 155 passed in 7.45s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+    "tests/unit/brain/test_records.py::test_a_real_ai_call_closes_its_begin",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[result]",
+    "tests/unit/brain/test_records.py::test_the_journal_says_what_became_of_each_attempt[duplicate-use]",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[second-result]",
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[refusal-after-result]",
+    "tests/unit/brain/test_records.py::test_an_attempt_journal_reads_back_through_the_v1_reader_with_a_pinned_tip"
+   ],
+   "verdict": "KILLED"
+  },
+  {
+   "id": "RM35",
+   "breaks": "double mutant RM25+RM26: a LOCAL_REFUSAL may omit its handoff (then reads NOT SENT)",
+   "exit": 0,
+   "summary": "162 passed in 5.68s",
+   "failed": [],
+   "verdict": "SURVIVED"
+  },
+  {
+   "id": "RM34",
+   "breaks": "a BEGIN may be refused at ADMISSION after a RESULT_WITHOUT_BEGIN with DEADLINE (no use check)",
+   "exit": 1,
+   "summary": "1 failed, 161 passed in 5.57s",
+   "failed": [
+    "tests/unit/brain/test_records.py::test_nothing_reopens_or_rewrites_an_attempt[admission-after-begin]"
+   ],
+   "verdict": "KILLED"
+  }
+ ]
+}

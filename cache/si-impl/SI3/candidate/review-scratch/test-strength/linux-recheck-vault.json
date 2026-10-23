@@ -1,0 +1,52 @@
+{
+ "module": "src/trader_safebox/vault/vault.py",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "tests": [
+  "tests/safebox/vault",
+  "tests/safebox/test_duration.py"
+ ],
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "M000-BASELINE-unparsed",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 11.66s"
+   ],
+   "first_failure": "",
+   "mutant": "baseline",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M001",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 14.32s"
+   ],
+   "first_failure": "",
+   "mutant": "L30 regex '^[a-z0-9_]{0,41}$' drop $",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M002",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 12.73s"
+   ],
+   "first_failure": "",
+   "mutant": "L34 regex '^[a-z][a-z0-9_.-]{2,63}$' drop $",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M003",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 11.30s"
+   ],
+   "first_failure": "",
+   "mutant": "L69 return -> None",
+   "outcome": "SURVIVED_ON_LINUX"
+  }
+ ],
+ "stderr_tail": ""
+}

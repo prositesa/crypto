@@ -1,0 +1,72 @@
+{
+ "module": "src/trader_safebox/vault/scrub.py",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "tests": [
+  "tests/safebox/vault",
+  "tests/safebox/test_duration.py"
+ ],
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "M000-BASELINE-unparsed",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 6.72s"
+   ],
+   "first_failure": "",
+   "mutant": "baseline",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M001",
+   "exit": 0,
+   "tail": [
+    "1425 passed in 6.02s"
+   ],
+   "first_failure": "",
+   "mutant": "L46 int 8->7",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M002",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 6.28s"
+   ],
+   "first_failure": "",
+   "mutant": "L56 int 2->3",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M003",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 6.37s"
+   ],
+   "first_failure": "",
+   "mutant": "L56 int 2->1",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M004",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 6.09s"
+   ],
+   "first_failure": "",
+   "mutant": "L63 int 1->2",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M005",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 7.03s"
+   ],
+   "first_failure": "",
+   "mutant": "L63 int 1->0",
+   "outcome": "SURVIVED_ON_LINUX"
+  }
+ ],
+ "stderr_tail": ""
+}

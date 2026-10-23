@@ -1,0 +1,57 @@
+........F.........                                                       [100%]
+================================== FAILURES ===================================
+______________ test_a_live_entry_cannot_use_an_offline_selection ______________
+
+    def test_a_live_entry_cannot_use_an_offline_selection() -> None:
+        case = entry_case()
+        selection = _selection(case)
+        case = (
+            case[0].model_copy(update={"book": RiskBook.LIVE}),
+            case[1].model_copy(update={"book": RiskBook.LIVE}),
+            case[2],
+            case[3].model_copy(update={"book": RiskBook.LIVE}),
+            case[4],
+            case[5],
+        )
+        repository = _repository(case)
+        before = repository._capture_root()
+        answer = asyncio.run(
+>           RiskEngine(repository, _collector(repository, case)).dry_run(
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                case[0], offline_guard=selection
+            )
+        )
+
+tests\unit\risk\test_offline_preview.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_collector.py:408: in _collector
+    guards=_guards(case) if guards is None else guards,
+           ^^^^^^^^^^^^^
+tests\unit\risk\test_collector.py:377: in _guards
+    return GuardSources(
+<string>:8: in __init__
+    ???
+src\trader\risk\inputs.py:1136: in __post_init__
+    guards = _book_ports(self.virtual, VirtualGuardSource, "virtual guard")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+ports = {<RiskBook.LIVE: 'LIVE'>: FixedVirtualGuard(view=CeilingView(values=mappingproxy({<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'...5e3093cf7630bb10bcf7e79', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), reads=0)}
+port = <class 'trader.risk.inputs.VirtualGuardSource'>, what = 'virtual guard'
+
+    def _book_ports(ports: object, port: type, what: str) -> Mapping[RiskBook, object]:
+        """A detached read-only copy of a per-book port mapping; LIVE never has a virtual port."""
+        if ports is None:
+            return MappingProxyType({})
+        if not isinstance(ports, Mapping):
+            raise TypeError(f"the {what}s are a mapping by book")
+        copied: dict[RiskBook, object] = {}
+        for book, value in ports.items():
+            if type(book) is not RiskBook or book is RiskBook.LIVE or not _serves(value, port):
+>               raise TypeError(f"a {what} serves one non-LIVE book")
+E               TypeError: a virtual guard serves one non-LIVE book
+
+src\trader\risk\inputs.py:1107: TypeError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_offline_preview.py::test_a_live_entry_cannot_use_an_offline_selection
+1 failed, 17 passed in 1.35s

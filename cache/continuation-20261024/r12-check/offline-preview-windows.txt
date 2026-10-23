@@ -1,0 +1,141 @@
+FFFF....F.........                                                       [100%]
+================================== FAILURES ===================================
+__ test_offline_preview_composes_its_guard_before_limits_without_effects[0] ___
+
+age_ns = 0
+
+    @pytest.mark.parametrize("age_ns", [0, 3_000_000_000])
+    def test_offline_preview_composes_its_guard_before_limits_without_effects(age_ns: int) -> None:
+        case = entry_case()
+        repository = _repository(case)
+        collector = _collector(repository, case, guards=GuardSources())
+        engine = RiskEngine(repository, collector)
+        before = repository._capture_root()
+        ordinary = asyncio.run(engine.dry_run(case[0]))
+        assert ordinary.verdict.decision is VerdictDecision.REJECTED
+>       assert RiskCode.GUARD_UNAVAILABLE in ordinary.verdict.reason_codes
+E       AssertionError: assert <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'> in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E        +  where <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'> = RiskCode.GUARD_UNAVAILABLE
+E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...AILURE: 'RISK.CALC_FAILURE'>,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))).reason_codes
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...AILURE: 'RISK.CALC_FAILURE'>,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...ard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests\unit\risk\test_offline_preview.py:59: AssertionError
+_ test_offline_preview_composes_its_guard_before_limits_without_effects[3000000000] _
+
+age_ns = 3000000000
+
+    @pytest.mark.parametrize("age_ns", [0, 3_000_000_000])
+    def test_offline_preview_composes_its_guard_before_limits_without_effects(age_ns: int) -> None:
+        case = entry_case()
+        repository = _repository(case)
+        collector = _collector(repository, case, guards=GuardSources())
+        engine = RiskEngine(repository, collector)
+        before = repository._capture_root()
+        ordinary = asyncio.run(engine.dry_run(case[0]))
+        assert ordinary.verdict.decision is VerdictDecision.REJECTED
+>       assert RiskCode.GUARD_UNAVAILABLE in ordinary.verdict.reason_codes
+E       AssertionError: assert <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'> in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E        +  where <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'> = RiskCode.GUARD_UNAVAILABLE
+E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...AILURE: 'RISK.CALC_FAILURE'>,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))).reason_codes
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...AILURE: 'RISK.CALC_FAILURE'>,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...ard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests\unit\risk\test_offline_preview.py:59: AssertionError
+_ test_offline_preview_refuses_stale_or_future_guard_at_the_original_pin[3000000001] _
+
+age_ns = 3000000001
+
+    @pytest.mark.parametrize("age_ns", [3_000_000_001, -1])
+    def test_offline_preview_refuses_stale_or_future_guard_at_the_original_pin(age_ns: int) -> None:
+        case = entry_case()
+        repository = _repository(case)
+        engine = RiskEngine(repository, _collector(repository, case))
+        before = repository._capture_root()
+        answer = asyncio.run(engine.dry_run(case[0], offline_guard=_selection(case, age_ns=age_ns)))
+        _assert_preview(answer)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert RiskCode.GUARD_UNAVAILABLE in answer.verdict.reason_codes
+E       AssertionError: assert <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'> in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E        +  where <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'> = RiskCode.GUARD_UNAVAILABLE
+E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...AILURE: 'RISK.CALC_FAILURE'>,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))).reason_codes
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...AILURE: 'RISK.CALC_FAILURE'>,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...ard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests\unit\risk\test_offline_preview.py:82: AssertionError
+_ test_offline_preview_refuses_stale_or_future_guard_at_the_original_pin[-1] __
+
+age_ns = -1
+
+    @pytest.mark.parametrize("age_ns", [3_000_000_001, -1])
+    def test_offline_preview_refuses_stale_or_future_guard_at_the_original_pin(age_ns: int) -> None:
+        case = entry_case()
+        repository = _repository(case)
+        engine = RiskEngine(repository, _collector(repository, case))
+        before = repository._capture_root()
+        answer = asyncio.run(engine.dry_run(case[0], offline_guard=_selection(case, age_ns=age_ns)))
+        _assert_preview(answer)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert RiskCode.GUARD_UNAVAILABLE in answer.verdict.reason_codes
+E       AssertionError: assert <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'> in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E        +  where <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'> = RiskCode.GUARD_UNAVAILABLE
+E        +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...AILURE: 'RISK.CALC_FAILURE'>,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))).reason_codes
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US...AILURE: 'RISK.CALC_FAILURE'>,), notes=('guard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...ard source: UNKNOWN', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests\unit\risk\test_offline_preview.py:82: AssertionError
+______________ test_a_live_entry_cannot_use_an_offline_selection ______________
+
+    def test_a_live_entry_cannot_use_an_offline_selection() -> None:
+        case = entry_case()
+        selection = _selection(case)
+        case = (
+            case[0].model_copy(update={"book": RiskBook.LIVE}),
+            case[1].model_copy(update={"book": RiskBook.LIVE}),
+            case[2],
+            case[3].model_copy(update={"book": RiskBook.LIVE}),
+            case[4],
+            case[5],
+        )
+        repository = _repository(case)
+        before = repository._capture_root()
+        answer = asyncio.run(
+>           RiskEngine(repository, _collector(repository, case)).dry_run(
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                case[0], offline_guard=selection
+            )
+        )
+
+tests\unit\risk\test_offline_preview.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\risk\test_collector.py:408: in _collector
+    guards=_guards(case) if guards is None else guards,
+           ^^^^^^^^^^^^^
+tests\unit\risk\test_collector.py:377: in _guards
+    return GuardSources(
+<string>:8: in __init__
+    ???
+src\trader\risk\inputs.py:1136: in __post_init__
+    guards = _book_ports(self.virtual, VirtualGuardSource, "virtual guard")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+ports = {<RiskBook.LIVE: 'LIVE'>: FixedVirtualGuard(view=CeilingView(values=mappingproxy({<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'...5e3093cf7630bb10bcf7e79', canary_source=<CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), reads=0)}
+port = <class 'trader.risk.inputs.VirtualGuardSource'>, what = 'virtual guard'
+
+    def _book_ports(ports: object, port: type, what: str) -> Mapping[RiskBook, object]:
+        """A detached read-only copy of a per-book port mapping; LIVE never has a virtual port."""
+        if ports is None:
+            return MappingProxyType({})
+        if not isinstance(ports, Mapping):
+            raise TypeError(f"the {what}s are a mapping by book")
+        copied: dict[RiskBook, object] = {}
+        for book, value in ports.items():
+            if type(book) is not RiskBook or book is RiskBook.LIVE or not _serves(value, port):
+>               raise TypeError(f"a {what} serves one non-LIVE book")
+E               TypeError: a virtual guard serves one non-LIVE book
+
+src\trader\risk\inputs.py:1107: TypeError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_offline_preview.py::test_offline_preview_composes_its_guard_before_limits_without_effects[0]
+FAILED tests/unit/risk/test_offline_preview.py::test_offline_preview_composes_its_guard_before_limits_without_effects[3000000000]
+FAILED tests/unit/risk/test_offline_preview.py::test_offline_preview_refuses_stale_or_future_guard_at_the_original_pin[3000000001]
+FAILED tests/unit/risk/test_offline_preview.py::test_offline_preview_refuses_stale_or_future_guard_at_the_original_pin[-1]
+FAILED tests/unit/risk/test_offline_preview.py::test_a_live_entry_cannot_use_an_offline_selection
+5 failed, 13 passed in 1.34s

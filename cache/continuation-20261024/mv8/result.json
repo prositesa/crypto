@@ -1,0 +1,741 @@
+{
+  "status": "FOCUSED_GREEN_FULL_GATES_PENDING",
+  "branch": "codex/mv8-public-read",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-mv8-public",
+  "runs": [
+    {
+      "name": "rest-r1",
+      "passed": 1113,
+      "failed": 4,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rest-r2",
+      "passed": 3,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "rest-r3",
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "okx-r4",
+      "passed": 113,
+      "failed": 4,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "streams-r5",
+      "passed": 28,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "faults-tiers-r6",
+      "passed": 52,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "distinct_okx_tests_passed": 131,
+  "distinct_boundary_tests_passed": 1065,
+  "latest_okx_nodes": {
+    "tests.unit.adapters.okx.test_public_reads::test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_selected_listing_uses_native_contract_and_risk_models_without_dropping_pending_facts": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_contract_value_is_exact_product_with_host_decimal_precision_irrelevant": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_admission_never_widens_to_future_fv_segments[instType-FUTURES-NOT_SWAP]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_admission_never_widens_to_future_fv_segments[settleCcy-USDC-NOT_USDT]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_admission_never_widens_to_future_fv_segments[ctType-inverse-NOT_LINEAR]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_admission_never_widens_to_future_fv_segments[state-preopen-NOT_LIVE]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_admission_never_widens_to_future_fv_segments[ruleType-pre_market-NOT_NORMAL]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_admission_never_widens_to_future_fv_segments[instId-\\u5e01\\u5b89\\u4eba\\u751f-USDT-SWAP-NON_ASCII_SYMBOL]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_listing_reports_unreadable_admitted_rows_and_rejects_duplicates": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_saved_market_goldens_keep_distinct_units_and_time_sources": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_book_contract_sizes_candles_confirmation_and_trade_order_are_not_lost": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_position_tiers_are_public_contract_quantities_with_fractional_leverage_floored": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[True]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[1.2]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[12]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[1e2]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[NaN]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[Infinity]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[ 1]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[\\u0661]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[-1]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_financial_decimal_never_guesses_a_wire_value[None]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_identifiers_and_times_refuse_noninteger_or_overflow[True]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_identifiers_and_times_refuse_noninteger_or_overflow[1.0_0]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_identifiers_and_times_refuse_noninteger_or_overflow[1.0_1]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_identifiers_and_times_refuse_noninteger_or_overflow[-1]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_identifiers_and_times_refuse_noninteger_or_overflow[ 1]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_identifiers_and_times_refuse_noninteger_or_overflow[\\u0661]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_identifiers_and_times_refuse_noninteger_or_overflow[None]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_identifiers_and_times_refuse_noninteger_or_overflow[9223372036854775808]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_bad_json_has_no_vendor_value_in_error[{\"value\":NaN}]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_bad_json_has_no_vendor_value_in_error[{\"value\":Infinity}]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_bad_json_has_no_vendor_value_in_error[\\xff]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_bad_json_has_no_vendor_value_in_error[{]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_settings_pin_443_public_business_and_finite_native_deadlines": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_every_endpoint_pool_has_own_documented_capacity_and_rolling_boundary": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_ws_connect_budget_shares_public_business_attempts_and_uses_rolling_seconds": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[200-0-ACCEPTED]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[200-50011-RATE_LIMITED]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[200-51001-REJECTED]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[400-51000-REJECTED]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[200-50102-AUTH_OR_CLOCK]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[200-999999-INDETERMINATE]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[404-0-INDETERMINATE]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[429-0-RATE_LIMITED]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_outcomes_never_use_unknown_codes_or_non200_as_success[503-0-RETRYABLE_FAILURE]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_pipeline_refuses_forged_rows_and_query_smuggling_before_spending": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_rate_response_holds_another_client_endpoint_and_never_shortens_wait[429-{broken]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_rate_response_holds_another_client_endpoint_and_never_shortens_wait[200-body1]": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_public_reads::test_market_port_uses_worktree_code_and_native_unsigned_get": {
+      "state": "passed",
+      "run": "okx-r4"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_server_time-time.json-args0-kwargs0-endpoint0]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_listing-instruments_swap_btc.json-args1-kwargs1-endpoint1]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_tickers-tickers_swap_all_selected.json-args2-kwargs2-endpoint2]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_funding-funding_rate_btc.json-args3-kwargs3-endpoint3]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_marks-mark_price_btc.json-args4-kwargs4-endpoint4]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_open_interest-open_interest_btc.json-args5-kwargs5-endpoint5]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_price_limit-price_limit_btc.json-args6-kwargs6-endpoint6]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_orderbook-books_btc_sz50.json-args7-kwargs7-endpoint7]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_candles-candles_btc_1m_l10.json-args8-kwargs8-endpoint8]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_candles-history_candles_btc_1h_l5.json-args9-kwargs9-endpoint9]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_trades-trades_btc_l20.json-args10-kwargs10-endpoint10]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_funding_history-funding_rate_history_btc_l10.json-args11-kwargs11-endpoint11]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_position_tiers-position_tiers_btc_isolated.json-args12-kwargs12-endpoint12]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_each_native_public_method_sends_exact_table_path_once[fetch_system_status-system_status.json-args13-kwargs13-endpoint13]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_bad_request_is_refused_without_spending_or_sending[fetch_orderbook-args0-kwargs0]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_bad_request_is_refused_without_spending_or_sending[fetch_orderbook-args1-kwargs1]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_bad_request_is_refused_without_spending_or_sending[fetch_trades-args2-kwargs2]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_bad_request_is_refused_without_spending_or_sending[fetch_candles-args3-kwargs3]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_bad_request_is_refused_without_spending_or_sending[fetch_candles-args4-kwargs4]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_bad_request_is_refused_without_spending_or_sending[fetch_position_tiers-args5-kwargs5]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_market_methods::test_wrong_symbol_bulk_response_and_rejected_row_debt_never_become_successful_single_read": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_scope::test_okx_package_has_only_two_origin_scope_findings": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_scope::test_no_direct_credential_or_another_venue_dependency": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_scope::test_every_recorded_fixture_is_documented_and_bounded": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_tickers_btc.json-OkxTicker]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_funding_rate_btc.json-OkxFunding]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_mark_price_btc.json-OkxMarkPrice]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_trades_btc.json-OkxTradeDetail]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_liquidation_orders_swap.json-OkxLiquidation]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_candle1m_btc_business.json-OkxCandle]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_books_btc.json-OkxBookFrame]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_books5_btc.json-OkxBookFrame]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_every_captured_data_frame_retains_rows_and_native_units[ws_bbo_tbt_btc.json-OkxBookFrame]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion[ws_books_btc.json-books]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion[ws_books5_btc.json-books5]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_real_book_frames_feed_existing_mv6_sync_without_cursor_or_contract_conversion[ws_bbo_tbt_btc.json-bbo-tbt]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_business_candle_confirmations_and_route_do_not_depend_on_subscribe_ack": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_native_okx_controls_encode_objects_and_keep_business_public_separate": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_catalogue_refuses_private_unknown_or_noncanonical_topics[orders:BTC-USDT-SWAP]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_catalogue_refuses_private_unknown_or_noncanonical_topics[tickers:BTC-USDT-SWAP,instType=SPOT]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_catalogue_refuses_private_unknown_or_noncanonical_topics[liquidation-orders:instType=SPOT]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_catalogue_refuses_private_unknown_or_noncanonical_topics[tickers:\\u5e01\\u5b89\\u4eba\\u751f-USDT-SWAP]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_catalogue_refuses_private_unknown_or_noncanonical_topics[candle7m:BTC-USDT-SWAP]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_malformed_frames_are_observable_and_never_wire_exceptions[]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_malformed_frames_are_observable_and_never_wire_exceptions[[]]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_malformed_frames_are_observable_and_never_wire_exceptions[null]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_malformed_frames_are_observable_and_never_wire_exceptions[{broken]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_malformed_frames_are_observable_and_never_wire_exceptions[{\"arg\":{\"channel\":\"books\",\"instId\":\"BTC-USDT-SWAP\"},\"data\":[{}]}]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_malformed_frames_are_observable_and_never_wire_exceptions[{\"arg\":{\"channel\":\"tickers\",\"instId\":\"BTC-USDT-SWAP\"},\"data\":[]}]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_malformed_frames_are_observable_and_never_wire_exceptions[{\"arg\":{\"channel\":\"candle1m\",\"instId\":\"BTC-USDT-SWAP\"},\"data\":[[\"0\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",{}]]}]": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_unknown_channel_and_native_text_pong_remain_distinct": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_streams::test_wrong_instrument_never_publishes_under_requested_topic": {
+      "state": "passed",
+      "run": "streams-r5"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_all_99_raw_tiers_survive_with_no_boundary_borrow_or_financial_value_change": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_schema_has_finite_128_tier_capacity_and_preserves_all_existing_values[99-True]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_schema_has_finite_128_tier_capacity_and_preserves_all_existing_values[128-True]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_schema_has_finite_128_tier_capacity_and_preserves_all_existing_values[129-False]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_inclusive_projection_requires_actual_positive_decimal_lot_step[step0]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_inclusive_projection_requires_actual_positive_decimal_lot_step[step1]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_inclusive_projection_requires_actual_positive_decimal_lot_step[step2]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_inclusive_projection_requires_actual_positive_decimal_lot_step[step3]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_inclusive_projection_requires_actual_positive_decimal_lot_step[0.01]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_gap_or_favourable_tier_borrow_invalidates_whole_table[minSz-1000.02]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_gap_or_favourable_tier_borrow_invalidates_whole_table[maxLever-101]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_gap_or_favourable_tier_borrow_invalidates_whole_table[mmr-0.003]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_tier_capacity::test_gap_or_favourable_tier_borrow_invalidates_whole_table[imr-0.001]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_only_proven_unsent_faults_refund_endpoint_reservation[CONNECT-connection_reset-RESET-UNREACHABLE]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_only_proven_unsent_faults_refund_endpoint_reservation[WRITE-connection_reset-RESET-UNREACHABLE]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_only_proven_unsent_faults_refund_endpoint_reservation[READ-deadline_expired-TIMEOUT-TIMEOUT]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_only_proven_unsent_faults_refund_endpoint_reservation[READ-response_too_large-PROTOCOL-UNREADABLE]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_local_transport_refusal_or_close_refunds_without_network_ambiguity[error0-REJECTED]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_local_transport_refusal_or_close_refunds_without_network_ambiguity[error1-UNREACHABLE]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_unknown_or_malformed_wire_success_code_never_returns_data[0]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_unknown_or_malformed_wire_success_code_never_returns_data[False]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_unknown_or_malformed_wire_success_code_never_returns_data[00]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_unknown_or_malformed_wire_success_code_never_returns_data[unknown]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_unknown_or_malformed_wire_success_code_never_returns_data[99999]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_unknown_or_malformed_wire_success_code_never_returns_data[None]": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_one_rate_answer_holds_another_origin_and_endpoint_on_the_shared_budget": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    },
+    "tests.unit.adapters.okx.test_pipeline_faults::test_pool_full_fault_exposes_nonzero_retry_time": {
+      "state": "passed",
+      "run": "faults-tiers-r6"
+    }
+  },
+  "four_mutations_killed_and_restored": true,
+  "fixture_bytes_match_saved_capture": {
+    "announcements_delistings.json": "19568bbcf9304509121f1d8096d1db2852e7e79a9955240720f12237952a065b",
+    "books_btc_sz50.json": "b9b4c7912d37e6f3db97d0f49d56e74d3635d11b9dd08587c68175af333b8c8c",
+    "books_usdc_sz50.json": "cbe3c9475cf0e0f9878ae93d8b3e6e1d043d2849acb4a900b092ccf974265626",
+    "candles_btc_1m_l10.json": "2862cb33521ef5c9812584aa7153931a9bcc59547e6138a6f4244b4d056638e8",
+    "error_books_unknown_instid.json": "789c6b2a4fdcf081607999348952c665d4b86d3dcb05217e6488234d0e099a35",
+    "error_candles_bad_bar.json": "9209345ec50b0fe3a469ddcadb337f263cf7f64d712d7392a885099f19f8edde",
+    "error_instruments_bad_insttype.json": "4ded9e7fe66b8ce43c0ec379804daa0361ff9d7e7359231faf73a511d8d39740",
+    "error_unknown_path_404.json": "68567553053459a6a51ca3cac61d72b05c97d403e5c47c06aeefdfd3901eb49a",
+    "funding_rate_any_selected.json": "734d10c1551dcef2918524984d37b47e1e418149ddb39c72386a8e184a411670",
+    "funding_rate_btc.json": "cae23c2eb72e6a354c5bf257b8ce0ca8a1842cab3b6fa80f791b092248b70eba",
+    "funding_rate_history_btc_l10.json": "827f17bef5b1a9ead0948c66b039901fa4dd2f42e7df4136b556c4d075a20a1d",
+    "funding_rate_history_h100_l10.json": "02f0ffeb0ab621f109682d82ba05782c487a9ddc5a4494cd63f3559ce04d10f6",
+    "history_candles_btc_1h_l5.json": "bb45fd4b4be9d3b6f051397df07060f3712a7d0c4e255844b7f8bb3298e2d2ef",
+    "instruments_swap_all_rules.json": "7f4924277854003b2b853866b66df17a5e998b0e70ace4d9a5b41fb28afa226e",
+    "instruments_swap_all_selected.json": "b6cbcc71470021176f6a099714711c27b84a0cc73d307f60476a0e749de210f5",
+    "instruments_swap_btc.json": "7dc4986e7a741956a8b1503a64e94068d7bad4e8d316c22a1f96a158096f0493",
+    "mark_price_btc.json": "21c34062e93e2c29f12aeb8b1e078f87969be37c6119c8674ead749baf497f6e",
+    "mark_price_swap_all_selected.json": "3339b91e55ed3f346110c72d0761a9943150f0f29971a608f82c847c35b91da9",
+    "open_interest_btc.json": "90fe2313fab12a7568255e021a99adc9c765afe8fb0bb85943dbcdadec19457a",
+    "open_interest_swap_all_selected.json": "b367516b76a7474d8ccc9a00c394c60bd66a5536cbcc4c0c3c3d92a3cbd2a0a0",
+    "position_tiers_btc_isolated.json": "f82d415d657dd060f3f4dbb94e1855f716bba8de3f33a30de4b3aba4cc6e8496",
+    "position_tiers_usdc_cross.json": "1f23c217b25cee0b3f17e4bcc1b404d13f7743abc87a80675c6cbfe63c9f5ade",
+    "price_limit_btc.json": "fa65e5e422c0b0e4012f68f53eb24ce0bf474885d216e27268a3ad97d7890547",
+    "README.md": "9055cd52eb6af47fa41cf216a2d7a6646f54cd6d70d2fbfcd5abeb408e9a77ce",
+    "system_status.json": "29ec4ec248744952cd4ec46b02d75ce8c7161fb050a99195d582901f7b3d40f7",
+    "tickers_swap_all_selected.json": "ad8c7f4e036636faffe90dacbe330fa310b2ba5f4635ac9064d8aeb900239d18",
+    "ticker_btc.json": "4f835fddc114d38fb0921ca17238d835afa83398633dc4f3451cd5031e7fb4d7",
+    "time.json": "686920979dbb59bfc257894cd387a164c306d1fccabc3d5f805b93e999ff3ea2",
+    "time_www.json": "116a582b8be85d93dc46315142d17216ea54c479cf716c5bb31d1c1cddb4fa6e",
+    "trades_btc_l20.json": "e17bff6c7d0843e0f6fad50e511a4c91f21099227887054e51b0d096025c4d09",
+    "ws_bbo_tbt_btc.json": "130102e6342abe12bbe3106474528eb6bc72440f169e85ba8db89637f05a840a",
+    "ws_books5_btc.json": "ad2e7eb6e7158fa6f0db07d412450fc2f09429a005e5e6e3b79c963c8b8c2c4f",
+    "ws_books_btc.json": "975b93341595860c516b1eee034b5120e2cb1343fc5e7d7682b120746f7ebd10",
+    "ws_candle1m_btc_business.json": "8dd07277af1a54b66b047dedb69943798ad4b4d5a81e366514e5a43536fc995a",
+    "ws_control_business.json": "cb376826b9e386fdd6aa15f82cc5b96580b94eb7941dd788934a0f997c2d0ba0",
+    "ws_control_public.json": "8134883dd8060b952b9de3846cc4c7b1758e8556a672747dc87c951ea7c5e3b7",
+    "ws_funding_rate_btc.json": "c3514be14c2871ded56db1e028a7a7f49d5a97cab50454151d7f1822b2ca727c",
+    "ws_liquidation_orders_swap.json": "e511d82c47d9116b825b4a52ac289ae1ecbed3ac52f6d67c06bc7153186803da",
+    "ws_mark_price_btc.json": "e6d4ed1767a697c6bbdfedb9eef49aafde2a426dcfd2c5e7f2b91c68cd7abeab",
+    "ws_tickers_btc.json": "03b07e07fb7a6a55846e5e2d03923a8b508ad957b1a7f8c77e865591de3fe39c",
+    "ws_trades_btc.json": "7ba801a0d871daedb3770e9d19d877a89ffbc0ddc9f1c017c0e2b65c4b776869"
+  },
+  "final_source_and_test_pins_unchanged": true,
+  "pins": {
+    "src/trader/adapters/okx/__init__.py": "f80091d37d1c09ca80b125ed0af30378be075c02c0f85982c7c3dc058387a88b",
+    "src/trader/adapters/okx/budget.py": "3e1fd523ba96a7aa49bfe3d3eea68994c153dce75388831425551fb64e52f3c0",
+    "src/trader/adapters/okx/client.py": "ebbf39cc296a16d4dd9791d8216eea80864a5ac1b836d6ad70589967b90d56ae",
+    "src/trader/adapters/okx/endpoints.py": "2b4a6654310cca4c00e11e212ab282907910eaa44c7bbbba15ac48ea79125eb0",
+    "src/trader/adapters/okx/market_client.py": "385696d501ffb16cf8cdca0d0b848fbd5ec70c3909747a3c20bdf22b8c86cd61",
+    "src/trader/adapters/okx/outcomes.py": "87db275c14f5c1de54d61d24548d7ada5a3ec28cfa49763afed846999f5354ba",
+    "src/trader/adapters/okx/parse_instruments.py": "53780ea909110a083b5ccde1ba03d41558c00f87950307ae44ba700f73487124",
+    "src/trader/adapters/okx/parse_market.py": "16598616526b65abb3b026577b2f8c598d20bfcb6b54a532e5bde2a7b5847191",
+    "src/trader/adapters/okx/parsing.py": "6f176840798ce153d1289ece5809df0c077ad2bc4f521209430c94919381a19e",
+    "src/trader/adapters/okx/settings.py": "97f3603925db24750fca5ab14cdad0248826d5db6d262d6593efe215a5a9af23",
+    "src/trader/adapters/okx/stream_catalog.py": "833d6779a26208394d769e7725173f48868a120fdeaad85e95e623d958fa2aae",
+    "src/trader/adapters/okx/stream_codec.py": "9ade5794ffec6737d098a3798b504aa845cb9b0c2d7d5c9318818f9fd65b99d1",
+    "src/trader_domain/risk_inputs.py": "bddf72052a8e2e0fb1952898acd9649a6b5d8db7e90977f1104020ef0b0cdc51",
+    "tests/architecture/rules/scope_mv.py": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d",
+    "tests/unit/adapters/okx/__init__.py": "c8e180d97258a60567a3bff6fb9a453b8533924cc97ccde69e0d95a1849bcc11",
+    "tests/unit/adapters/okx/support.py": "f3af547527d49c2274648e6894fb724f7811c4b9af7ce59d4da13cd351fa26fb",
+    "tests/unit/adapters/okx/test_market_methods.py": "9bb6b4ea900b99a810335ab057da5f134fa3a456c63a6a7aec244fb6b3d4e91d",
+    "tests/unit/adapters/okx/test_pipeline_faults.py": "6133b1d9fde95e80d36c40271aea8c9583d4f73458d073449c9391ffc02a3953",
+    "tests/unit/adapters/okx/test_public_reads.py": "6f6e8371e30ca43ee39d6c537798df04501cbaff249c6f85be5508d7cb569e36",
+    "tests/unit/adapters/okx/test_scope.py": "067be464aafb5dd6b851fcde65a24e8f6272dd6cabff0bdc061c9eefe370c6ca",
+    "tests/unit/adapters/okx/test_streams.py": "d08b42e61c81c3d1630713cd4c22dd4a5abd016598a70d542ad74bc44a23748b",
+    "tests/unit/adapters/okx/test_tier_capacity.py": "8bc407c64493857917667cc431533a64e3e880060f2670613a8bef7092939c9c",
+    "tests/unit/boundary/test_scope_mv_rule.py": "a588748fd4e0d0c1974dea4ae9c495f85f3a217652a61f20347557324949968a",
+    "tests/unit/boundary/test_scope_rule.py": "7747df913b8a361aa19cb8319166a7ccee25b9a9be2d72dd616b94a281751748"
+  },
+  "l0_ast_unchanged_except_resource_capacity": true,
+  "other_final_checks": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/adapters/okx",
+        "tests/unit/adapters/okx",
+        "src/trader_domain/risk_inputs.py",
+        "tests/architecture/rules/scope_mv.py",
+        "tests/unit/boundary/test_scope_rule.py",
+        "tests/unit/boundary/test_scope_mv_rule.py",
+        "--output-format",
+        "concise"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/adapters/okx",
+        "tests/unit/adapters/okx",
+        "src/trader_domain/risk_inputs.py",
+        "tests/architecture/rules/scope_mv.py",
+        "tests/unit/boundary/test_scope_rule.py",
+        "tests/unit/boundary/test_scope_mv_rule.py"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "src/trader/adapters/okx",
+        "tests/unit/adapters/okx",
+        "src/trader_domain/risk_inputs.py",
+        "tests/architecture/rules/scope_mv.py",
+        "tests/unit/boundary/test_scope_rule.py",
+        "tests/unit/boundary/test_scope_mv_rule.py",
+        "--show-error-codes"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "binance-brackets-r7",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "tests/unit/risk/test_inputs.py",
+        "tests/unit/risk/test_venue_inputs.py",
+        "-k",
+        "bracket or synthetic",
+        "-q",
+        "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\mv8\\binance-brackets-r7.xml"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "scope-r7",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "pytest",
+        "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+        "tests/architecture/test_tripwires.py::test_the_multi_venue_grants_name_a_file_that_exists_and_the_plan",
+        "tests/architecture/test_tripwires.py::test_the_multi_venue_build_adds_exactly_its_pinned_restricted_grants",
+        "-q",
+        "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\mv8\\scope-r7.xml"
+      ],
+      "returncode": 0
+    }
+  ],
+  "pending": [
+    "Root review of branch before PR creation",
+    "Authoritative Linux gate(a)",
+    "Coordinated ARM64 gate(b)",
+    "MV12 explicitly consumes rich codec batches and raw tier/amount metadata; bind quantity_step from the same native instrument risk spec"
+  ],
+  "limits": [
+    "No live capture/credentials/write path",
+    "No canonical product edits",
+    "No shared transport/native identity changes",
+    "Ledger unchanged",
+    "Per-IP endpoint pools conservatively combine per-instrument vendor dimensions",
+    "Last inclusive venue quantity cap is conservatively refused by the native half-open cap"
+  ]
+}

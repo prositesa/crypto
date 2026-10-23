@@ -17,8 +17,8 @@ fast-forwarded past the work until the user merges the PR. Batches that were alr
 the rule (R11 batch 1, gate P4-R11-B1) are on main.
 
 Open PR (check it, do not assume it is still open): https://github.com/prositesa/crypto/pull/4,
-branch `claude/project-status-remaining-dd262f`, "R11 batch 2". Any assistant (Claude or Codex)
-continuing R11 works ON THAT BRANCH (fetch it; it is pushed), pushes to it so the PR updates,
+branch `claude/project-status-remaining-dd262f`, "R11 batch 2". Any assistant (Claude, Codex or
+Kimi Code — Kimi joined the balance 2026-10-23) continuing R11 works ON THAT BRANCH (fetch it; it is pushed), pushes to it so the PR updates,
 and records each step in docs/HANDOFF.md on the branch AND a one-line pointer on main. The exact
 next step is in HANDOFF "Now". Merge only after the batch's whole gate is GREEN and ledger-exact,
 and only when the user says so.

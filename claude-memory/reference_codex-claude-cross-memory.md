@@ -24,5 +24,9 @@ User 2026-10-22: "ادخلو جوا ذواكر بعض" (Claude and Codex read ea
   (a worktree session has its own key, e.g. ...-CRYPTO--claude-worktrees-project-status-remaining-dd262f).
 - Check 2026-10-22: Codex's last R11 message (11:52 UTC) = "starting the whole gate", exactly
   HANDOFF's NEXT; the bridge works when every step's result and NEXT go into HANDOFF.
+- Kimi Code (joined the balance 2026-10-23, readme-answers): its session logs live at
+  `C:/Users/NSDAA/.kimi-code/sessions/wd_crypto_32d84ef57596/` (event log wire.jsonl). The same
+  reading rule applies both ways: LAST few assistant messages only, UTF-8 to scratchpad, never
+  into tracked files. Kimi reads Claude's and Codex's transcripts the same way.
 
 See [[ai-trader-desktop]] and [[continue-without-asking]].

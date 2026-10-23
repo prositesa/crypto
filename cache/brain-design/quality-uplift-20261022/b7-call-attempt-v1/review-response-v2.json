@@ -1,0 +1,379 @@
+{
+ "status": "SUPERSEDED_BY_V3_RECORD_OF_ROUND_2",
+ "status_when_written": "ROUND_2_FINDINGS_ANSWERED_IN_V2",
+ "written": "2026-10-23 in round 3, by the unchanged round-2 writer history/v2/author/write_design_v2.py, before v3 was built (the round-2 documentation step had been cut off at 22:05: its writer existed but had not run). Only status, status_when_written, written, v2_now_in and superseded_by were set afterwards (tools/mark_v2_superseded.py).",
+ "v2_now_in": "history/v2/source/ (byte-identical to what source/ held when this was written: brain_records.py aa2bb9a3..., test_records.py c2495ad4...); the v2 tools are in history/v2/tools/ and history/v2/author/. Every 'source/' and 'tools/' path inside this document means those history copies.",
+ "superseded_by": "design-v3.json, evidence-v3.json, goldens-v3.json and review-response-v3.json (round 3, answering the 18 findings of the round-3 review against v2)",
+ "task": "DQ-B7-CALLATTEMPT-DESIGN",
+ "findings": 18,
+ "rebutted": [],
+ "summary": "all 18 findings verified as valid; 16 fixed in source/tests or design, finding 7 partly done and its mass cleanup deferred to root as the finding asks, finding 18 resolved as an explicit pinned non-goal",
+ "responses": [
+  {
+   "n": 1,
+   "severity": "major",
+   "topic": "D5 mapping cannot be built from the B8 owner's journal port",
+   "verdict": "VALID",
+   "verified_by": "reading check.py (JournalPort, _run_closed, _record, JournalTerminal) and prompts.py (PromptBinding): every cited fact holds",
+   "action": "FIXED_IN_DESIGN: integration_requirements_B7_B8 (IR1-IR5) in design-v2; every mapping row now names the requirements it needs (direct=false = CONDITIONAL); TIMEOUT, VALIDATE and TIMING are split into their B7 reasons; refusal() now takes the response bytes (IR3)",
+   "tests": [
+    "test_a_refusal_hashes_the_response_frame_it_is_given"
+   ],
+   "mutants": [
+    "RV02",
+    "RV03"
+   ],
+   "mutant_verdicts": {
+    "RV02": "KILLED",
+    "RV03": "KILLED"
+   }
+  },
+  {
+   "n": 2,
+   "severity": "major",
+   "topic": "of_call hashes a pack the text may not embed",
+   "verdict": "VALID",
+   "verified_by": "F-probe-on-v1.json: reviewed text + plain pack ACCEPTED, full_pack_sha256 is the plain pack's",
+   "action": "FIXED: of_call refuses a pack whose pack_bytes are not in the user text (contract: the evidence_pack value re-encodes to exact pack_bytes); refusal() hashes the response bytes itself. F-probe-on-v2.json: the same offer is now a ValueError",
+   "tests": [
+    "test_a_binding_hashes_only_the_pack_its_user_text_embeds",
+    "test_a_binding_is_computed_from_the_request_its_frame_its_pack_and_its_card"
+   ],
+   "mutants": [
+    "RV01",
+    "RV02",
+    "RV03"
+   ],
+   "mutant_verdicts": {
+    "RV01": "KILLED",
+    "RV02": "KILLED",
+    "RV03": "KILLED"
+   }
+  },
+  {
+   "n": 3,
+   "severity": "major",
+   "topic": "attempt_states has no carry-in state",
+   "verdict": "VALID",
+   "verified_by": "F-probe-on-v1.json: day N+1 alone faults or misreads; a first-seen DUPLICATE read REFUSED_BEFORE_BEGIN (in NOT_SENT_STATES)",
+   "action": "FIXED: attempt_states(records, *, start=statuses) carries the states and BEGIN bindings of the window before (AttemptStatus gains binding, validated); a DUPLICATE_REQUEST of an id that neither the window nor start names is the fault DUPLICATE_WITHOUT_USE",
+   "tests": [
+    "test_a_call_that_spans_midnight_replays_with_the_statuses_carried_in",
+    "test_carried_statuses_come_first_and_new_ids_follow_in_order",
+    "test_a_carried_status_is_whole_and_named_once",
+    "test_nothing_reopens_or_rewrites_an_attempt[duplicate-without-use]"
+   ],
+   "mutants": [
+    "RV04",
+    "RV05",
+    "RV06",
+    "RV07",
+    "RV08",
+    "RV41"
+   ],
+   "mutant_verdicts": {
+    "RV04": "KILLED",
+    "RV05": "KILLED",
+    "RV06": "KILLED",
+    "RV07": "KILLED",
+    "RV08": "KILLED",
+    "RV41": "KILLED"
+   }
+  },
+  {
+   "n": 4,
+   "severity": "minor",
+   "topic": "TIMING failures that are not exhaustion",
+   "verdict": "VALID",
+   "verified_by": "check.py _budget/_remaining/_timeout_ns",
+   "action": "FIXED: closed reasons DEADLINE_UNREADABLE (ADMISSION, PRE_HANDOFF, RESPONSE) and TIMING_INVALID (ADMISSION); DEADLINE_EXHAUSTED documented as real exhaustion only; pinned in the vocabulary test",
+   "tests": [
+    "test_the_attempt_vocabulary_is_closed_and_pinned"
+   ],
+   "mutants": [
+    "RV09",
+    "RV10"
+   ],
+   "mutant_verdicts": {
+    "RV09": "SURVIVED",
+    "RV10": "KILLED"
+   }
+  },
+  {
+   "n": 5,
+   "severity": "minor",
+   "topic": "RESULT_WITHOUT_BEGIN tolerated (Q2)",
+   "verdict": "VALID",
+   "verified_by": "no JournalEntry/AiCallRecord writer in src at HEAD 2d28a5767 outside brain_records.py (only brain_calibration_cohort.py, a reader); src/trader/agent holds only __init__.py",
+   "action": "FIXED (engineer's answer, root to confirm): an AI_CALL without BEGIN is the fault RESULT_WITHOUT_BEGIN; the state is removed",
+   "tests": [
+    "test_nothing_reopens_or_rewrites_an_attempt[result-without-begin]",
+    "test_the_replay_vocabulary_is_closed_and_pinned"
+   ],
+   "mutants": [
+    "RV11"
+   ],
+   "mutant_verdicts": {
+    "RV11": "KILLED"
+   }
+  },
+  {
+   "n": 6,
+   "severity": "minor",
+   "topic": "card identity dropped (Q1)",
+   "verdict": "VALID",
+   "verified_by": "prompts.py PromptBinding card_version/card_sha256; contract existing_cards; brain_paired_eval RunAttempt.role_card_sha256",
+   "action": "FIXED (engineer's answer, root to confirm): card_version and card_sha256, named by a DECISION call and by no PROBE call; of_call computes the hash from the card text and refuses a card the system text does not hold",
+   "tests": [
+    "test_a_binding_hashes_the_exact_core_bytes",
+    "test_a_binding_is_computed_from_the_request_its_frame_its_pack_and_its_card",
+    "test_a_probe_binding_names_no_pack_or_card_and_hashes_its_canary_frame",
+    "test_a_binding_names_its_own_request_pack_and_card"
+   ],
+   "mutants": [
+    "RV12",
+    "RV13",
+    "RV14",
+    "RV40"
+   ],
+   "mutant_verdicts": {
+    "RV12": "KILLED",
+    "RV13": "KILLED",
+    "RV14": "KILLED",
+    "RV40": "KILLED"
+   }
+  },
+  {
+   "n": 7,
+   "severity": "minor",
+   "topic": "full-tree scratch copies mirrored to sync-state",
+   "verdict": "VALID",
+   "verified_by": "local counts on 2026-10-23 (scratch 1197 files, scratch-pre 1094, scratch-r3 1123; review-scratch 1066, not this engineer's) and scripts/sync_state.py: local deletions propagate, but more than MAX_LOCAL_DELETIONS = 100 in one run are refused (_refuse_mass) unless sync --allow-deletions",
+   "action": "PARTLY DONE, REST DEFERRED AS THE FINDING ASKS ('after the reviews'): every round-2 full tree and the mutation work dir live in the session scratchpad (0 new tree files under .cache); mutate_finite refuses a work dir inside the folder. scratch, scratch-pre and scratch-r3 are NOT deleted now: that is a mass deletion (>100) the mirror refuses without sync --allow-deletions, which this round may not run (the 975 mutwork paths are already in that state). Root, after the reviews: move scratch, scratch-pre, scratch-r3 (and, with its owner, review-scratch/work) out of the folder, then one sync --allow-deletions on the laptop with the user's go-ahead",
+   "tests": [],
+   "mutants": [],
+   "mutant_verdicts": {}
+  },
+  {
+   "n": 8,
+   "severity": "major",
+   "topic": "DUPLICATE on an open attempt untested (RM18, RM19)",
+   "verdict": "VALID (test gap; behaviour was right)",
+   "verified_by": "F-probe-on-v1.json F8_*",
+   "action": "FIXED: test added",
+   "tests": [
+    "test_a_duplicate_refusal_never_closes_or_downgrades_an_attempt"
+   ],
+   "mutants": [
+    "RV17",
+    "RV18"
+   ],
+   "mutant_verdicts": {
+    "RV17": "KILLED",
+    "RV18": "KILLED"
+   }
+  },
+  {
+   "n": 9,
+   "severity": "major",
+   "topic": "refusal with handoff null untested (RM35, RM25)",
+   "verdict": "VALID (test gap; the model refused it)",
+   "verified_by": "F-probe-on-v1.json F9",
+   "action": "FIXED: test for a missing handoff, stage and reason; defence in depth: replay reads the handoff from HANDOFF_OF_STAGE[stage] (a missing stage reads maybe sent)",
+   "tests": [
+    "test_a_refusal_without_its_stage_reason_or_handoff_is_refused"
+   ],
+   "mutants": [
+    "RV15",
+    "RV16"
+   ],
+   "mutant_verdicts": {
+    "RV15": "KILLED",
+    "RV16": "KILLED"
+   }
+  },
+  {
+   "n": 10,
+   "severity": "major",
+   "topic": "output_schema_id row deletion survives (RM02)",
+   "verdict": "VALID (test gap)",
+   "verified_by": "F-probe-on-v1.json F10: ai_call with the advisor schema constructs; mismatches names only output_schema_id",
+   "action": "FIXED: exact tuple and a replay RESULT_MISMATCH case",
+   "tests": [
+    "test_mismatches_names_exactly_the_fields_that_differ",
+    "test_nothing_reopens_or_rewrites_an_attempt[other-schema]"
+   ],
+   "mutants": [
+    "RV19"
+   ],
+   "mutant_verdicts": {
+    "RV19": "KILLED"
+   }
+  },
+  {
+   "n": 11,
+   "severity": "major",
+   "topic": "duplicated scope/pack rules of AttemptBinding untested",
+   "verdict": "VALID (test gap)",
+   "verified_by": "reading _consistent; mutants",
+   "action": "FIXED: test of each branch on stored bindings",
+   "tests": [
+    "test_a_stored_binding_keeps_its_scope_round_and_pack_rules"
+   ],
+   "mutants": [
+    "RV29",
+    "RV30",
+    "RV31",
+    "RV32"
+   ],
+   "mutant_verdicts": {
+    "RV29": "KILLED",
+    "RV30": "KILLED",
+    "RV31": "KILLED",
+    "RV32": "KILLED"
+   }
+  },
+  {
+   "n": 12,
+   "severity": "minor",
+   "topic": "nine mismatch fields never asserted by name",
+   "verdict": "VALID (test gap)",
+   "verified_by": "reading the v1 tests",
+   "action": "FIXED: exact tuples for each field",
+   "tests": [
+    "test_mismatches_names_exactly_the_fields_that_differ"
+   ],
+   "mutants": [
+    "RV20",
+    "RV21",
+    "RV22",
+    "RV23",
+    "RV24",
+    "RV25",
+    "RV26",
+    "RV27",
+    "RV28"
+   ],
+   "mutant_verdicts": {
+    "RV20": "KILLED",
+    "RV21": "KILLED",
+    "RV22": "KILLED",
+    "RV23": "KILLED",
+    "RV24": "KILLED",
+    "RV25": "KILLED",
+    "RV26": "KILLED",
+    "RV27": "KILLED",
+    "RV28": "KILLED"
+   }
+  },
+  {
+   "n": 13,
+   "severity": "minor",
+   "topic": "BEGIN refuses only stage and response hash in tests",
+   "verdict": "VALID (test gap)",
+   "verified_by": "reading the v1 test",
+   "action": "FIXED: every refusal field",
+   "tests": [
+    "test_a_begin_holds_the_binding_only_and_a_refusal_its_own_fields"
+   ],
+   "mutants": [
+    "RV33"
+   ],
+   "mutant_verdicts": {
+    "RV33": "KILLED"
+   }
+  },
+  {
+   "n": 14,
+   "severity": "minor",
+   "topic": "second ADMISSION refusal of an ADMISSION-only id untested",
+   "verdict": "VALID (test gap)",
+   "verified_by": "reading _after_admission",
+   "action": "FIXED: positive and fault cases",
+   "tests": [
+    "test_the_journal_says_what_became_of_each_attempt[duplicate-after-admission]",
+    "test_nothing_reopens_or_rewrites_an_attempt[second-admission]"
+   ],
+   "mutants": [
+    "RV34"
+   ],
+   "mutant_verdicts": {
+    "RV34": "KILLED"
+   }
+  },
+  {
+   "n": 15,
+   "severity": "minor",
+   "topic": "order of first records untested",
+   "verdict": "VALID (test gap)",
+   "verified_by": "reading attempt_journal ids",
+   "action": "FIXED: forward and reversed orders",
+   "tests": [
+    "test_attempt_states_keeps_the_order_of_first_records",
+    "test_carried_statuses_come_first_and_new_ids_follow_in_order"
+   ],
+   "mutants": [
+    "RV35"
+   ],
+   "mutant_verdicts": {
+    "RV35": "KILLED"
+   }
+  },
+  {
+   "n": 16,
+   "severity": "minor",
+   "topic": "nested binding strictness untested",
+   "verdict": "VALID (test gap)",
+   "verified_by": "reading the v1 tests",
+   "action": "FIXED: unknown field, forged time field, float and numeric string inside the binding",
+   "tests": [
+    "test_the_nested_binding_refuses_an_unknown_field_a_float_and_a_numeric_string"
+   ],
+   "mutants": [
+    "RV36",
+    "RV37"
+   ],
+   "mutant_verdicts": {
+    "RV36": "KILLED",
+    "RV37": "SURVIVED"
+   }
+  },
+  {
+   "n": 17,
+   "severity": "minor",
+   "topic": "documented TypeErrors partly untested",
+   "verdict": "VALID (test gap)",
+   "verified_by": "reading the v1 tests",
+   "action": "FIXED: both texts of text_pair_sha256, a dict request, a bytearray frame, a dumped pack and four card shapes",
+   "tests": [
+    "test_the_hash_helpers_refuse_values_of_another_type",
+    "test_a_binding_is_computed_from_the_request_its_frame_its_pack_and_its_card"
+   ],
+   "mutants": [
+    "RV38",
+    "RV39",
+    "RV40"
+   ],
+   "mutant_verdicts": {
+    "RV38": "KILLED",
+    "RV39": "KILLED",
+    "RV40": "KILLED"
+   }
+  },
+  {
+   "n": 18,
+   "severity": "minor",
+   "topic": "no chronology rule",
+   "verdict": "VALID as a gap; RESOLVED AS AN EXPLICIT NON-GOAL (the finding's second option)",
+   "verified_by": "F-probe-on-v1.json F18 (both accepted, unchanged in v2)",
+   "action": "DOCUMENTED: design-v2 D10 and open question Q4; the non-goal is pinned by a test so a later rule is a visible change",
+   "tests": [
+    "test_replay_follows_the_journal_order_not_the_write_times"
+   ],
+   "mutants": [],
+   "mutant_verdicts": {}
+  }
+ ],
+ "design": "design-v2.json",
+ "evidence": "evidence-v2.json"
+}

@@ -24,7 +24,7 @@ FILEIO = [ATOMIC, "tests/safebox/vault/test_file_vault_read.py",
 ADDITION = (HERE / "proposed" / "atomic_file_replace_addition.py.txt").read_text(encoding="utf-8")
 FILTER = ("shape_checks_accept or close_failure_after or swapped_before_the_previous_link"
           " or first_replace_without or link_os_error or failed_fd_registration"
-          " or old_primary_size_bounds")
+          " or old_primary_size_bounds or short_positive_writes")
 IMPORT_AFTER = "from trader_safebox.vault.composition import open_index_file, seal_index_file\n"
 IMPORT_LINE = "from trader_safebox.vault.fileformat import MAX_FILE_BYTES\n"
 INNER = r'''import json, os, shutil, subprocess, sys

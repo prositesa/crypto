@@ -1,0 +1,29 @@
+{
+ "status": "SUPERSEDED_BY_V3_RECORD_OF_ROUND_2",
+ "status_when_written": "PINNED_IN_CANDIDATE_TEST_FILE_ONLY_NOT_ADOPTED",
+ "written": "2026-10-23 in round 3, by the unchanged round-2 writer history/v2/author/write_design_v2.py, before v3 was built (the round-2 documentation step had been cut off at 22:05: its writer existed but had not run). Only status, status_when_written, written, v2_now_in and superseded_by were set afterwards (tools/mark_v2_superseded.py).",
+ "v2_now_in": "history/v2/source/ (byte-identical to what source/ held when this was written: brain_records.py aa2bb9a3..., test_records.py c2495ad4...); the v2 tools are in history/v2/tools/ and history/v2/author/. Every 'source/' and 'tools/' path inside this document means those history copies.",
+ "superseded_by": "design-v3.json, evidence-v3.json, goldens-v3.json and review-response-v3.json (round 3, answering the 18 findings of the round-3 review against v2)",
+ "unchanged_existing": {
+  "GOLDEN_TIP": "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46d72c5",
+  "meaning": "tip of the 17-line first-vocabulary sample journal (record_builders, unchanged)",
+  "constant_line_AST_exact": true
+ },
+ "new_v2": {
+  "GOLDEN_TIP_WITH_ATTEMPT": {
+   "value": "bb6d6a85c7a25a5b5cdb499aabf7c0eb895efa3ad9c0c4df851d6de0d94529fd",
+   "meaning": "tip of the 18-line sample journal: the 17 first-vocabulary lines plus the BEGIN of the cycle's forecast call to agy_cli (its binding now names the role card)"
+  },
+  "GOLDEN_ATTEMPT_TIP": {
+   "value": "f4f955f34dc3d641ba50cf5c3d8d755833dd05de2f5ca1fc4d5e9f9b7299347c",
+   "meaning": "tip of attempt_journal(): Claude BEGIN+AI_CALL, agy BEGIN+LOCAL_REFUSAL (RESPONSE/RESULT_REFUSED, response frame hashed by refusal()), codex LOCAL_REFUSAL at ADMISSION, Claude repair BEGIN left open"
+  },
+  "why_changed_from_v1": "AttemptBinding gained card_version and card_sha256, so every CALL_ATTEMPT line changed; the 17 first-vocabulary lines did not (R4)",
+  "how_pinned": "first run with 64-zero placeholders failed with exactly these two observed values and nothing else (193 passed, 2 failed); the same values then pass (195 passed)"
+ },
+ "superseded_v1_values": {
+  "GOLDEN_TIP_WITH_ATTEMPT": "4ba2b19f9cce729027a521e13f78ecf28d69f44c83ba2c584a2d5283102c86d8",
+  "GOLDEN_ATTEMPT_TIP": "e8106751aa1f652f3e6029c54d5860d70c3c7f8c6486d1cab8e0674a7b59a8e9"
+ },
+ "goldens_input_sha256": "8b10515cc10ec1b910e501f79bf95b86bdbcf7aeaf325b2699574cac32d4257b"
+}

@@ -103,3 +103,16 @@ def test_old_primary_size_bounds_are_inclusive(world: World, size: int) -> None:
     assert outcome.reason == "OK"
     assert world.primary() == world.new_data
     assert len(world.previous()) == size
+
+
+def test_short_positive_writes_are_continued(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Reviewer addition: a one-byte native write is progress, not a refusal."""
+    real_write = kernel._w_write
+
+    def trickle(fd: int, data: Any) -> int:
+        return real_write(fd, bytes(data[:1]))
+
+    monkeypatch.setattr(kernel, "_w_write", trickle)
+    outcome = world.replace()
+    assert outcome.reason == "OK"
+    assert world.primary() == world.new_data

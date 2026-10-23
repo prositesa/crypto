@@ -1,0 +1,418 @@
+{
+ "status": "SUPERSEDED_BY_V3_RECORD_OF_ROUND_2",
+ "status_when_written": "OBSERVED",
+ "written": "2026-10-23 in round 3, by the unchanged round-2 writer history/v2/author/write_design_v2.py, before v3 was built (the round-2 documentation step had been cut off at 22:05: its writer existed but had not run). Only status, status_when_written, written, v2_now_in and superseded_by were set afterwards (tools/mark_v2_superseded.py).",
+ "v2_now_in": "history/v2/source/ (byte-identical to what source/ held when this was written: brain_records.py aa2bb9a3..., test_records.py c2495ad4...); the v2 tools are in history/v2/tools/ and history/v2/author/. Every 'source/' and 'tools/' path inside this document means those history copies.",
+ "superseded_by": "design-v3.json, evidence-v3.json, goldens-v3.json and review-response-v3.json (round 3, answering the 18 findings of the round-3 review against v2)",
+ "round": 2,
+ "trees": {
+  "where": "C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/b7v2 (session scratchpad, OUTSIDE .cache: not mirrored to sync-state)",
+  "tree-pre": "git archive of worktree HEAD 2d28a5767b0607d9e5df7d71216e100c23620938 (brain_records.py and test_records.py byte-equal to the preimage pins; since 8bf76011f only src/trader_domain/scan_vocab.py was added under the checked paths)",
+  "tree-v2": "tree-pre + the two v2 candidate files",
+  "tree-r3": "tree-v2 + the preimage test file as tests/unit/brain/test_records_preimage_inverse.py",
+  "tree-v1": "tree-pre + the two v1 candidate files (for the probe of the findings on v1)"
+ },
+ "windows_interpreter": "the venv's own base interpreter C:/Python314/python.exe 3.14.6 run with -S and only C:/Users/NSDAA/CRYPTO/.venv/Lib/site-packages added (scratch helper venv_run.py, or B7_VENV_SITE in the tools): under this session's sandbox the venv launcher's child cannot create temp files (tempfile: 'No usable temporary directory'), the base interpreter can; ruff ran with --no-cache and mypy with --cache-dir=nul for the same reason",
+ "static": {
+  "mypy-strict-importers.txt": [
+   "Success: no issues found in 5 source files",
+   "exit=0"
+  ],
+  "mypy-strict.txt": [
+   "mypy 2.4.0 (compiled: yes)",
+   "Success: no issues found in 2 source files",
+   "exit=0"
+  ],
+  "ruff-check.txt": [
+   "ruff 0.16.10",
+   "All checks passed!",
+   "exit=0"
+  ],
+  "ruff-format.txt": [
+   "2 files already formatted",
+   "exit=0"
+  ]
+ },
+ "mypy_importers_checked": [
+  "src/trader_domain/brain_calibration_cohort.py",
+  "tests/unit/brain/ensemble_sets.py",
+  "tests/unit/brain/record_builders.py",
+  "tests/unit/brain/test_calibration_cohort.py",
+  "tests/unit/brain/test_ensemble_determinism.py"
+ ],
+ "inverse_static_v2": {
+  "byte_exact_inverse_both": true,
+  "records_changed_only_declared": true,
+  "records_nothing_missing": true,
+  "v1_readers_and_ai_call_ast_exact": true,
+  "tests_changed_only_declared": true,
+  "tests_nothing_missing": true,
+  "imports_only_add_names": true,
+  "PASS": true
+ },
+ "inverse_runtime_cross_version_v2": {
+  "kinds_appended_only": true,
+  "v1_lines_byte_identical": true,
+  "v1_lines_equal_candidate_sample_prefix": true,
+  "v1_tip_is_golden": true,
+  "candidate_reads_old_lines_same_hashes": true,
+  "old_reader_refuses_every_call_attempt_line": true,
+  "old_reader_stops_at_line_17": true,
+  "old_reader_first_17_tip_is_golden": true,
+  "verdict": "PASS"
+ },
+ "windows_pytest": {
+  "R2-candidate-tests-on-candidate.txt": {
+   "counts": {
+    "passed": 195
+   },
+   "failed": []
+  },
+  "R3-preimage-and-candidate-tests-on-candidate.txt": {
+   "counts": {
+    "failed": 5,
+    "passed": 273
+   },
+   "failed": [
+    "tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]",
+    "tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]",
+    "tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis",
+    "tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model",
+    "tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]"
+   ]
+  }
+ },
+ "windows_reused_from_v1": {
+  "R1-preimage-tests-on-preimage": "80 passed (evidence/windows, v1): the preimage is unchanged, so it is not rerun",
+  "L2-preimage-tests-on-preimage-legB": "80 passed (evidence/linux, v1): same reason"
+ },
+ "linux_leg_B": {
+  "L1-candidate-brain-architecture-legB.txt": {
+   "started_utc": "2026-10-23T18:54:25.624515+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "snapshot_files": 1093,
+   "pytest_exit": 1,
+   "outcomes": {
+    "failed": 1,
+    "passed": 2915
+   },
+   "failures": [
+    {
+     "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+     "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+    }
+   ],
+   "failures_in_ledger_leg_B": [
+    true
+   ]
+  },
+  "L3-preimage-and-candidate-tests-on-candidate-legB.txt": {
+   "started_utc": "2026-10-23T19:04:08.752892+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "snapshot_files": 1094,
+   "pytest_exit": 1,
+   "outcomes": {
+    "failed": 5,
+    "passed": 273
+   },
+   "failures": [
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model",
+     "fingerprint": "a7b7d126dd690739a54be427f51a1dc2dd16d1dda6cb8f2fc3a3acfbf42c4ce2"
+    },
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]",
+     "fingerprint": "7860cf526ffbef7ec4eb483dcce08bf7ee9f100a9db0ce43647a92b5c78d510c"
+    },
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]",
+     "fingerprint": "7860cf526ffbef7ec4eb483dcce08bf7ee9f100a9db0ce43647a92b5c78d510c"
+    },
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis",
+     "fingerprint": "992f6f425ed584cd22b3dbd1f4da26ae64eb4c7afda0e6ae7c8b297069a42fe3"
+    },
+    {
+     "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]",
+     "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c"
+    }
+   ],
+   "failures_in_ledger_leg_B": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  }
+ },
+ "finite_causal_mutants_v2": {
+  "baseline_green": true,
+  "mutants": 55,
+  "killed": 53,
+  "survived": [
+   "RV09",
+   "RV37"
+  ],
+  "pytest_x": true
+ },
+ "finding_probes": {
+  "F-probe-on-v1.json": {
+   "F2_reviewed_text_with_plain_pack": {
+    "outcome": {
+     "ok": "d6cbdbf78b366f16d62831016813e1eedb58bb73c7093d1a9e6db09861946021"
+    },
+    "full_pack_is_plain_pack": true,
+    "full_pack_is_offered_pack": false
+   },
+   "F3_day2_refusal_alone": {
+    "AttemptError": [
+     0,
+     "REFUSAL_WITHOUT_BEGIN"
+    ]
+   },
+   "F3_day2_result_alone": {
+    "ok": [
+     [
+      "RESULT_WITHOUT_BEGIN",
+      [
+       0
+      ]
+     ]
+    ]
+   },
+   "F3_day1_begin_alone": {
+    "ok": [
+     [
+      "OPEN_MAYBE_SENT",
+      [
+       0
+      ]
+     ]
+    ]
+   },
+   "F3_first_seen_duplicate": {
+    "outcome": {
+     "ok": "REFUSED_BEFORE_BEGIN"
+    },
+    "in_NOT_SENT": true
+   },
+   "F3_dup_then_result": {
+    "AttemptError": [
+     1,
+     "ALREADY_CLOSED"
+    ]
+   },
+   "F8_begin_dup": {
+    "ok": [
+     [
+      "OPEN_MAYBE_SENT",
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   },
+   "F8_begin_dup_result": {
+    "ok": [
+     [
+      "RESULT",
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   },
+   "F8_begin_dup_noresponse": {
+    "ok": [
+     [
+      "REFUSED_MAYBE_SENT",
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   },
+   "F8_begin_linkfailed_dup": {
+    "ok": [
+     [
+      "REFUSED_MAYBE_SENT",
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   },
+   "F9_refusal_handoff_null": {
+    "ValidationError": "1 validation error for CallAttemptRecord"
+   },
+   "F10_forecaster_call_with_advisor_schema_constructs": true,
+   "F10_mismatches": [
+    "output_schema_id"
+   ],
+   "F10_replay": {
+    "AttemptError": [
+     1,
+     "RESULT_MISMATCH"
+    ]
+   },
+   "F18_refusal_before_begin_time": {
+    "ok": [
+     [
+      "REFUSED_MAYBE_SENT",
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   },
+   "F18_begin_after_deadline": {
+    "ok": [
+     [
+      "OPEN_MAYBE_SENT",
+      [
+       0
+      ]
+     ]
+    ]
+   }
+  },
+  "F-probe-on-v2.json": {
+   "F2_reviewed_text_with_plain_pack": {
+    "outcome": {
+     "ValueError": "pack is not the pack the request names and its user text embeds"
+    },
+    "full_pack_is_plain_pack": false,
+    "full_pack_is_offered_pack": false
+   },
+   "F3_day2_refusal_alone": {
+    "AttemptError": [
+     0,
+     "REFUSAL_WITHOUT_BEGIN"
+    ]
+   },
+   "F3_day2_result_alone": {
+    "AttemptError": [
+     0,
+     "RESULT_WITHOUT_BEGIN"
+    ]
+   },
+   "F3_day1_begin_alone": {
+    "ok": [
+     [
+      "OPEN_MAYBE_SENT",
+      [
+       0
+      ]
+     ]
+    ]
+   },
+   "F3_first_seen_duplicate": {
+    "outcome": {
+     "AttemptError": [
+      0,
+      "DUPLICATE_WITHOUT_USE"
+     ]
+    },
+    "in_NOT_SENT": false
+   },
+   "F3_dup_then_result": {
+    "AttemptError": [
+     0,
+     "DUPLICATE_WITHOUT_USE"
+    ]
+   },
+   "F8_begin_dup": {
+    "ok": [
+     [
+      "OPEN_MAYBE_SENT",
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   },
+   "F8_begin_dup_result": {
+    "ok": [
+     [
+      "RESULT",
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   },
+   "F8_begin_dup_noresponse": {
+    "ok": [
+     [
+      "REFUSED_MAYBE_SENT",
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   },
+   "F8_begin_linkfailed_dup": {
+    "ok": [
+     [
+      "REFUSED_MAYBE_SENT",
+      [
+       0,
+       1,
+       2
+      ]
+     ]
+    ]
+   },
+   "F9_refusal_handoff_null": {
+    "ValidationError": "1 validation error for CallAttemptRecord"
+   },
+   "F10_forecaster_call_with_advisor_schema_constructs": true,
+   "F10_mismatches": [
+    "output_schema_id"
+   ],
+   "F10_replay": {
+    "AttemptError": [
+     1,
+     "RESULT_MISMATCH"
+    ]
+   },
+   "F18_refusal_before_begin_time": {
+    "ok": [
+     [
+      "REFUSED_MAYBE_SENT",
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   },
+   "F18_begin_after_deadline": {
+    "ok": [
+     [
+      "OPEN_MAYBE_SENT",
+      [
+       0
+      ]
+     ]
+    ]
+   }
+  }
+ }
+}

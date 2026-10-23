@@ -122,3 +122,12 @@ Six reviewer findings, each checked against the official pages before changing a
 - INDEX location: confirmed (`C:/Users/NSDAA/CRYPTO/.cache/p5-design/verify` does not exist). The copy to the canonical checkout is outside this task's files; the LOCATION note at the top records the actual path and the copy the lead must make.
 
 Totals changed from VERIFIED 5 / CONTRADICTED 1 / STILL UNVERIFIED 19 to VERIFIED 4 / CONTRADICTED 1 / STILL UNVERIFIED 20.
+
+## Independent second reading (Kimi Code, 2026-10-23 ~23:40 local)
+
+Kimi Code unknowingly re-read the 7 P1-listed facts (the canonical folder did not exist when Kimi
+checked at ~16:40; this set landed at 17:44). Duplicates removed; the kept deltas are in
+`KIMI-RECHECK-2026-10-23.md`: no verdict above is contradicted; F02 gains dated official anchors
+(UM effective 2025-12-09; CM via the CM-UM integration effective 2026-06-30); F07 gains the
+official separate algo cancel-all endpoint `DELETE /fapi/v1/algoOpenOrders`; F03/F04/F08 gain UM
+citations; F05a/F05b/F06/F09: his reading was deeper or equal.

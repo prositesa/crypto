@@ -1,0 +1,348 @@
+{
+ "status": "SUPERSEDED_BY_V3_RECORD_OF_ROUND_2",
+ "status_when_written": "CACHE_CANDIDATE_V2_ROUND2_FINDINGS_ADDRESSED_READY_FOR_ROOT_AND_INDEPENDENT_REVIEW_NOT_ADOPTED",
+ "written": "2026-10-23 in round 3, by the unchanged round-2 writer history/v2/author/write_design_v2.py, before v3 was built (the round-2 documentation step had been cut off at 22:05: its writer existed but had not run). Only status, status_when_written, written, v2_now_in and superseded_by were set afterwards (tools/mark_v2_superseded.py).",
+ "v2_now_in": "history/v2/source/ (byte-identical to what source/ held when this was written: brain_records.py aa2bb9a3..., test_records.py c2495ad4...); the v2 tools are in history/v2/tools/ and history/v2/author/. Every 'source/' and 'tools/' path inside this document means those history copies.",
+ "superseded_by": "design-v3.json, evidence-v3.json, goldens-v3.json and review-response-v3.json (round 3, answering the 18 findings of the round-3 review against v2)",
+ "task": "DQ-B7-CALLATTEMPT-DESIGN",
+ "round": "2 (answers the 18 findings of the round-2 review; see review-response-v2.json)",
+ "writer": "Claude session 85437152 (Anthropic), machine win-naji, 2026-10-23",
+ "same_task": "existing quality-uplift / B7 / B8 SAME root claim (lane dq); no new lane, phase, project or memory",
+ "supersedes": {
+  "design-v1.json": "68358845e3a3c345c684be4b00eb4d36773b1d4065199e798325018dd325afc3",
+  "v1 candidate and tools": "kept byte for byte under history/v1/ (hashes in files)"
+ },
+ "spec_sources": {
+  "round2_json": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\takeover\\round2.json",
+   "sha256": "4454d4890ef9f3774d774d96c61501290e516f20f4240f4f2cc1af422e8b34c9"
+  },
+  "contract": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-integration-contract-linux-01a16039-v1.json",
+   "sha256": "8c7e13c31b4745b9dd7d13479b058db679d329ddbe47e76d960ac98f1b8c73ab",
+   "sections": "journal_gap_and_concrete_B7_followup; prompt_and_pack_binding (hashes, text_format_choice, existing_cards)"
+  },
+  "b8_cache_owner_reference": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\actual-b8-owner-cache5-v1\\source\\src\\trader\\agent\\brain",
+   "prompts.py": "ab4fbe1ec51614e28a13562e85b75222424081bb7ee47d5ff00b4f56211c17f2",
+   "check.py": "ea5df39e27ccf29165425973e630ebf0e76a987a9996c0d82069efe0395ba7bd",
+   "use": "hash formulas, local stages and the journal port compared, not imported"
+  },
+  "brain_plan_B7": ".cache/brain-design/PLAN.md, section B7 (line 946) and the charter rule (line 1516); not edited by this task"
+ },
+ "files": {
+  "preimage (worktree HEAD; equal at 8bf76011f and 2d28a5767)": {
+   "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+   "tests/unit/brain/test_records.py": "49d73558cd017d59275d6d158e3fc16cf5cd9d30e962d402a89813ca0ab2c13b"
+  },
+  "candidate v2 (source/)": {
+   "src/trader_domain/brain_records.py": "aa2bb9a32f6c270b94c343c4dc210430a0e0047da07f870a367c0e2d2c2343f4",
+   "tests/unit/brain/test_records.py": "c2495ad44c0734298a77786d2c5f98098606bf5274db933ba545a3244e016e0e"
+  },
+  "candidate v1 (history/v1/source/, superseded)": {
+   "src/trader_domain/brain_records.py": "626ac8182e69dd3238823d947fbeca8ff127b0f5e81042d54f8c03e064ecf310",
+   "tests/unit/brain/test_records.py": "999c7843ad87c79b4defabed448fa7c2891aa5d415a6b073c9a5e9b753228271"
+  },
+  "unchanged, not owned": "tests/unit/brain/record_builders.py (96c8e815...), every other tracked file",
+  "built_by": [
+   "tools/build_candidate_records.py",
+   "tools/build_candidate_tests.py"
+  ]
+ },
+ "decisions": {
+  "D1_version_compatibility": "unchanged from v1: APPEND (RecordKind gains CALL_ATTEMPT after CHECKPOINT, one RECORD_MODELS row, model at v 1); chain, JournalEntry, _record_of, read_entry, verify_chain and AiCallRecord AST-exact; v1 lines read back byte for byte (cross-version proof R4); an older reader refuses a CALL_ATTEMPT line as UNKNOWN_KIND",
+  "D2_events": "one model per kind: CallAttemptRecord with event BEGIN | LOCAL_REFUSAL. BEGIN holds the binding only (every refusal field refused, tested field by field). LOCAL_REFUSAL holds the same binding, stage, reason, the handoff the stage implies and, for RESPONSE always and CLEANUP optionally, the SHA-256 of the response frame, now COMPUTED by CallAttemptRecord.refusal(response_frame=<bytes>) (v1 took a hex string)",
+  "D3_binding_identity": "AttemptBinding = the AI_CALL identity (request, cycle, episode, symbol, role, purpose, round, attempt, schema; request_id and episode_id by the same formulas) + the selected provider, account and model + the captured deadline + NEW the role card: card_version (VersionText) and card_sha256, both named by a DECISION call and by no PROBE call (answers Q1 by adding them; root to confirm)",
+  "D4_hashes": {
+   "pack_sha256": "market pack = EvidencePack.content_sha256 = request.pack_sha256",
+   "full_pack_sha256": "SHA-256(pack_bytes(pack)) of a pack whose pack_bytes are IN the user text (v2): a pack that differs only in its self-review, which passes the market hash and pack_ref, is refused unless the text embeds it (round-2 finding 2)",
+   "system_text_sha256 / user_text_sha256": "SHA-256 of each exact text in UTF-8",
+   "text_pair_sha256": "core-text-pair-v1 = SHA-256(canonical_bytes({system_text, user_text})); text_pair_scheme makes the scheme explicit in the bytes",
+   "request_frame_sha256": "SHA-256 of the exact frame, header included; of_call refuses a frame that is not encode_frame of the request",
+   "card_sha256": "SHA-256 of the exact role card text in UTF-8; of_call refuses a card whose text is empty or not in the system text (format-agnostic containment; the B8 owner renders system_text + newline + card text)",
+   "response_frame_sha256": "SHA-256 of the exact bytes handed back, computed by refusal()",
+   "computed_not_supplied": "of_call and refusal compute every hash from the bytes they are given; a stored line is still validated by the model"
+  },
+  "D5_closed_stage_reason_vocabulary": {
+   "stages": [
+    "ADMISSION",
+    "PRE_HANDOFF",
+    "EXCHANGE",
+    "RESPONSE",
+    "CLEANUP"
+   ],
+   "reasons_by_stage": {
+    "ADMISSION": [
+     "DUPLICATE_REQUEST",
+     "DEADLINE_EXHAUSTED",
+     "DEADLINE_UNREADABLE",
+     "TIMING_INVALID"
+    ],
+    "PRE_HANDOFF": [
+     "DEADLINE_EXHAUSTED",
+     "DEADLINE_UNREADABLE"
+    ],
+    "EXCHANGE": [
+     "LINK_FAILED",
+     "NO_RESPONSE"
+    ],
+    "RESPONSE": [
+     "RESPONSE_AFTER_DEADLINE",
+     "DEADLINE_UNREADABLE",
+     "FRAME_REFUSED",
+     "RESULT_REFUSED"
+    ],
+    "CLEANUP": [
+     "CLEANUP_FAILED"
+    ]
+   },
+   "new_in_v2": "DEADLINE_UNREADABLE (the deadline port failed or gave no int; never read as exhaustion) and TIMING_INVALID (malformed C9 values; they fail before BEGIN, so ADMISSION only): round-2 finding 4. DEADLINE_EXHAUSTED is real exhaustion only.",
+   "handoff": "ADMISSION, PRE_HANDOFF -> NOT_ATTEMPTED; EXCHANGE, RESPONSE, CLEANUP -> ATTEMPTED (maybe sent); replay reads the handoff from the stage (v2)",
+   "disjoint_from": "BrainReason, CallOutcome, CheckStatus values (tested)",
+   "mapping_from_b8_cache_owner_stages": [
+    {
+     "b8_stage": "CAPTURE",
+     "b7": "no record (no binding exists; nothing begun)",
+     "direct": true
+    },
+    {
+     "b8_stage": "DUPLICATE",
+     "b7": "ADMISSION / DUPLICATE_REQUEST",
+     "direct": false,
+     "needs": [
+      "IR1"
+     ]
+    },
+    {
+     "b8_stage": "TIMING before begin, _timeout_ns selected <= 0",
+     "b7": "ADMISSION / DEADLINE_EXHAUSTED",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2"
+     ]
+    },
+    {
+     "b8_stage": "TIMING before begin, deadline port raised or gave no int (_budget/_remaining)",
+     "b7": "ADMISSION / DEADLINE_UNREADABLE",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2"
+     ]
+    },
+    {
+     "b8_stage": "TIMING before begin, malformed C9 timing tuple (_timeout_ns INPUT)",
+     "b7": "ADMISSION / TIMING_INVALID",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2"
+     ]
+    },
+    {
+     "b8_stage": "BEGIN (journal begin raised)",
+     "b7": "NO CALL_ATTEMPT event: JOURNAL_BROKEN; the attempt stays what the journal holds (BEGIN present -> OPEN_MAYBE_SENT, absent -> nothing)",
+     "direct": false,
+     "needs": [
+      "IR5"
+     ]
+    },
+    {
+     "b8_stage": "TIMING after begin (exhausted / port failed)",
+     "b7": "PRE_HANDOFF / DEADLINE_EXHAUSTED or DEADLINE_UNREADABLE",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2"
+     ],
+     "note": "the adapter can tell before from after BEGIN by its own begin() call, but not exhaustion from a failed read: the label TIMING covers both"
+    },
+    {
+     "b8_stage": "PORT (exchange raised, not TimeoutError)",
+     "b7": "EXCHANGE / LINK_FAILED",
+     "direct": false,
+     "needs": [
+      "IR1"
+     ]
+    },
+    {
+     "b8_stage": "TIMEOUT from a TimeoutError of exchange",
+     "b7": "EXCHANGE / NO_RESPONSE",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2"
+     ]
+    },
+    {
+     "b8_stage": "TIMEOUT from the post-exchange check _remaining(read) <= 0",
+     "b7": "RESPONSE / RESPONSE_AFTER_DEADLINE + response frame",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2",
+      "IR3"
+     ]
+    },
+    {
+     "b8_stage": "TIMEOUT stage, post-exchange _remaining raised or gave no int",
+     "b7": "RESPONSE / DEADLINE_UNREADABLE + response frame",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2",
+      "IR3"
+     ]
+    },
+    {
+     "b8_stage": "VALIDATE, the link handed back something that is not bytes",
+     "b7": "EXCHANGE / LINK_FAILED (no bytes to hash)",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2"
+     ]
+    },
+    {
+     "b8_stage": "VALIDATE: cap, frame codec, verb, body type",
+     "b7": "RESPONSE / FRAME_REFUSED + response frame",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2",
+      "IR3"
+     ]
+    },
+    {
+     "b8_stage": "VALIDATE: held.validate refused (identity, chronology, checker contract) or gave another type",
+     "b7": "RESPONSE / RESULT_REFUSED + response frame",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR2",
+      "IR3"
+     ]
+    },
+    {
+     "b8_stage": "FINISH (cancel/finish failed; it overwrites the earlier label)",
+     "b7": "CLEANUP / CLEANUP_FAILED, + response frame when one came back",
+     "direct": false,
+     "needs": [
+      "IR1",
+      "IR3"
+     ]
+    },
+    {
+     "b8_stage": "completed(JournalTerminal)",
+     "b7": "the real AI_CALL that closes the BEGIN",
+     "direct": false,
+     "needs": [
+      "IR4"
+     ]
+    },
+    {
+     "b8_stage": "terminal AI_CALL append failed",
+     "b7": "JOURNAL_BROKEN, no event",
+     "direct": true
+    },
+    {
+     "b8_stage": "parser ABSTAIN",
+     "b7": "not a refusal: a checked answer, AI_CALL check=ABSTAIN",
+     "direct": false,
+     "needs": [
+      "IR4"
+     ]
+    }
+   ],
+   "mapping_note": "rows with direct=false are CONDITIONAL on the integration requirements they name (round-2 finding 1); none is a direct mapping of the B8 cache owner's port as it is"
+  },
+  "D6_closure": "AttemptBinding.mismatches(AiCallRecord) lists the differing fields among 16 (request, cycle, episode, symbol, role, purpose, round, attempt, schema, pack_sha256, pack_ref, deadline, result.provider_id, result.account_id, result.model, prompt_sha256 vs text_pair_sha256); every field is now asserted by name. The role card is not compared (AI_CALL does not name it). A transport ABSTAIN closes the BEGIN (a real runner result).",
+  "D7_replay": {
+   "function": "attempt_states(records, *, start=()) -> AttemptStatus(request_id, state, positions, binding) per request id: those carried in by start first, then new ids in order of first record; other kinds passed over",
+   "carry_in": "start is what attempt_states gave for every record before the window, as verify_chain(start=hash) takes the hash before it: a call that spans midnight (BEGIN in day N, AI_CALL or refusal in day N+1) replays across daily files; positions are positions in the window; a carried status keeps none of its earlier ones; AttemptStatus refuses a binding that does not fit its state or id. Deriving start from a CHECKPOINT (its state_sha256) is a B7 journal design item, not decided here.",
+   "states": {
+    "REFUSED_BEFORE_BEGIN": "ADMISSION refusal, no BEGIN: not sent",
+    "OPEN_MAYBE_SENT": "BEGIN and nothing after it: maybe sent, never 'not sent'",
+    "REFUSED_NOT_SENT": "BEGIN + PRE_HANDOFF refusal",
+    "REFUSED_MAYBE_SENT": "BEGIN + EXCHANGE/RESPONSE/CLEANUP refusal",
+    "RESULT": "BEGIN + the matching real AI_CALL"
+   },
+   "removed_in_v2": "RESULT_WITHOUT_BEGIN as a state: it is a fault now (answers Q2 by refusing; no AI_CALL writer exists in src at HEAD, so there is no first-vocabulary AI_CALL journal to stay compatible with; root to confirm)",
+   "NOT_SENT_STATES": [
+    "REFUSED_BEFORE_BEGIN",
+    "REFUSED_NOT_SENT"
+   ],
+   "faults": [
+    "BEGIN_AFTER_USE",
+    "ADMISSION_AFTER_USE (only DUPLICATE_REQUEST may follow a used id)",
+    "DUPLICATE_WITHOUT_USE (new: a DUPLICATE_REQUEST of an id neither the records before it nor start name; v1 read it as REFUSED_BEFORE_BEGIN, a not-sent state)",
+    "REFUSAL_WITHOUT_BEGIN",
+    "RESULT_WITHOUT_BEGIN (new fault, was a state)",
+    "ALREADY_CLOSED (a late or second result or refusal never reopens)",
+    "BINDING_MISMATCH",
+    "RESULT_MISMATCH"
+   ]
+  },
+  "D8_no_fabrication": "unchanged: no BrainCallResult, outcome, ABSTAIN, provider reason, answer, started/received/latency field; the only times are at_utc_ns and the captured deadline (field inventory, vocabulary disjointness, forged extra fields refused at the record and, new, inside the nested binding)",
+  "D9_card_identity": "v1 left the card out (Q1); v2 records card_version and card_sha256: the contract reuses cards 'by reviewed version/hash', the B8 PromptBinding carries both, and the paired evaluation's RunAttempt matches on role_card_sha256, which a sealed CALL_ATTEMPT journal can later supply (its CASE_SET_UNQUALIFIED boundary)",
+  "D10_chronology_non_goal": "replay judges records in journal (hash-chain) order and never compares at_utc_ns: it is the writer's clock reading, which can step back. A close written 'before' its BEGIN or a BEGIN written after its deadline is accepted, pinned by test_replay_follows_the_journal_order_not_the_write_times (round-2 finding 18; open question Q4). A rule needs a B7 writer clock guarantee first."
+ },
+ "integration_requirements_B7_B8": {
+  "status": "REQUIRED before the B7 adapter exists; NOT met by the B8 cache owner's port as it is",
+  "why": "check.py JournalPort.local_refusal(binding: PromptBinding, stage: str) passes no response bytes or hash and no finer reason; one B8 stage label covers several B7 reasons (TIMEOUT, VALIDATE, TIMING); PromptBinding (prompts.py) lacks episode_id, symbol, purpose, round_no, attempt and pack_ref, and request_id_of is one-way; JournalTerminal carries no BrainCallResult and no check message, so completed() cannot yield an AiCallRecord. The port is documented as 'Observational fake sink; not the future B7 durable record protocol' (check.py, JournalPort) and the contract's initial_owner_proof says the same, so widening it is the expected B7/B8 integration step, not a B8 regression.",
+  "IR1_identity": "begin and local_refusal carry the AttemptBinding itself, or every input of AttemptBinding.of_call: the outbound BrainCallRequest, the exact request frame, the detached pack, the role card (version, exact text), provider_id, symbol, round_no and attempt. Recommended: the B8 owner builds AttemptBinding.of_call when it builds the plan (_make_plan holds provider, request, pack, symbol and the card; round_no and attempt are new inputs of prepare_call_plan) and the port passes it.",
+  "IR2_reason": "local_refusal names an AttemptStage and an AttemptReason (or a B8 label that maps one to one): TIMEOUT, VALIDATE and TIMING are split as in the mapping rows.",
+  "IR3_response_bytes": "a refusal after a response came back carries the exact bytes the link handed back; CallAttemptRecord.refusal(response_frame=...) hashes them (never a supplied hex string). RESPONSE always needs them; CLEANUP when a response had come back.",
+  "IR4_result": "completed() carries what AiCallRecord requires (the BrainCallResult, the check status, reason and message, and the call identity), or B7 writes the AI_CALL from CheckedCallFacts (transport_result, checked_output) itself; JournalTerminal alone is not enough. Its prompt_sha256 is the binding's text_pair_sha256.",
+  "IR5_failed_begin": "no local_refusal after a failed begin (open question Q3).",
+  "rejected_alternative": "narrowing the B7 vocabulary to the port's labels: the maybe-sent reading would stay right (every post-handoff label is ATTEMPTED), but EXCHANGE and RESPONSE would merge, the response hash would be lost and a failed deadline read would read as an exhausted deadline."
+ },
+ "not_in_scope": [
+  "durable journal writer, fsync, daily files, CHECKPOINT-derived carry-in, replay at start, JOURNAL_BROKEN handling",
+  "the B8 port change itself (integration_requirements_B7_B8 states it; the B8 cache owner is not edited)",
+  "provider book / budget accounting of maybe-sent attempts",
+  "cancel outcome facts and monotonic timing facts",
+  "calibration-cohort or paired-evaluation use of BEGIN counts",
+  "attestd effective-prompt binding: hashes describe core bytes offered to the link",
+  "any change to record_builders.py, brain_catalog, wire, pack, context, SAFE BOX or architecture rules"
+ ],
+ "open_questions_for_root": {
+  "Q1": "ANSWERED in v2 by adding card_version/card_sha256 (D9); root to confirm or reverse",
+  "Q2": "ANSWERED in v2 by refusing an AI_CALL without BEGIN (RESULT_WITHOUT_BEGIN fault); root to confirm or ask for an era marker instead",
+  "Q3": "the B8 cache owner's local_refusal after a failed begin: drop it in the B7 adapter (this design, IR5) or add a stage for it (the journal that failed could not record it)?",
+  "Q4": "chronology (D10): keep it a non-goal, or require a monotonic B7 writer clock and then fault a close older than its BEGIN?",
+  "Q5": "PLAN line 1516 journals the charter's sha256 with every call (field charter_sha256). No charter exists in the B8 owner binding yet; when it does, its bytes are inside system_text. Add an explicit charter_sha256 to AttemptBinding before adoption?"
+ },
+ "adoption": {
+  "status": "DEFERRED until the B7 schedule is reconciled; needs root review plus independent review first; nothing here is in src/trader_safebox",
+  "exact_scope": [
+   "src/trader_domain/brain_records.py (preimage 17d0314b...)",
+   "tests/unit/brain/test_records.py (preimage 49d73558...)"
+  ],
+  "no_architecture_or_scope_change": "pure L0 in trader_domain; new imports are hashlib and existing trader_domain names (brain_pack.EvidencePack, pack_bytes; brain_wire.BrainCallRequest, LinkFrame, LinkVerb, VersionText, encode_frame)",
+  "gate_when_adopted": "C:/Python314/python.exe -I scripts/linux_gate.py gate --label <TASK> on the laptop's Docker, GREEN with known debts only"
+ },
+ "review_request": {
+  "root_review": "D1-D10, integration_requirements_B7_B8, Q1-Q5",
+  "independent_review": "re-derive the byte-exact inverse, the cross-version proof, the candidate tests on Linux leg B and the mutants; read the source for fabricated ABSTAIN/UTC, a reopenable attempt or a maybe-sent attempt read as not sent",
+  "reproduce": [
+   "python -I tools/build_candidate_records.py preimage/src/trader_domain/brain_records.py source/src/trader_domain/brain_records.py",
+   "python -I tools/build_candidate_tests.py preimage/tests/unit/brain/test_records.py source/tests/unit/brain/test_records.py goldens-input-v2.json",
+   "python -I tools/prove_inverse_static.py . inverse-proof-v2.json",
+   "<tree-pre> = git archive of the worktree HEAD in a scratch folder OUTSIDE .cache; <tree-v2> = the same plus the two source/ files",
+   "B7_VENV_SITE=<venv site-packages> python -I tools/prove_cross_version.py <tree-pre> <tree-v2> out.json",
+   "cd <tree-v2> && C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- tests/unit/brain tests/architecture",
+   "B7_VENV_SITE=<venv site-packages> python -I tools/mutate_finite.py . <tree-pre> <new work dir outside .cache> out.json"
+  ],
+  "status": "NOT_STARTED for v2 (this engineer cannot review its own work)"
+ },
+ "limits": {
+  "implementation_grant_or_adoption": false,
+  "tracked_files_changed": false,
+  "git_or_sync_actions": false,
+  "safe_box_touched": false,
+  "network_provider_router_account_calls": 0,
+  "measured_quality_gain_or_financial_authority": false
+ }
+}

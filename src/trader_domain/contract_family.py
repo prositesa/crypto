@@ -43,6 +43,13 @@ coin on USD-M and Bybit, contracts of ``contract_size`` USD on COIN-M, contracts
 ``contract_value`` coin on OKX (``ctVal x ctMult``; LIVE 2026-10-15: ``ctMult`` 1 on every SWAP
 row, BTC-USDT-SWAP ``ctVal`` 0.01). Every USD-M and COIN-M result is unchanged. The venue
 identity, the instrument key and the other venue words live in ``trader_domain.venues``.
+
+Kraken (the Kraken plan of 2026-10-16, .cache/kr-design/PLAN.md section 4.1 and task KR0):
+``ContractVenue`` gains ``KRAKEN_PF`` (Kraken Derivatives multi-collateral linear perpetuals,
+symbols ``PF_<BASE>USD``, quoted, margined and settled in USD), appended. One contract is one base
+unit (``contractSize`` 1 on every ``PF_`` row, LIVE 2026-10-16), so a quantity is BASE and the
+record carries neither size field; its one family row is a perpetual on a COIN underlying, as on
+Bybit and OKX. Every USD-M, COIN-M, Bybit and OKX result is unchanged.
 """
 
 from dataclasses import dataclass
@@ -92,8 +99,10 @@ class ContractVenue(StrEnum):
 
     USD_M (Binance ``fapi``) and COIN_M (Binance ``dapi``), then, appended by the multi-venue task
     MV0, BYBIT_LINEAR (Bybit V5 ``category=linear``, the USDT perpetuals) and OKX_SWAP (OKX V5
-    ``instType=SWAP``, the USDT-margined swaps). ``trader_domain.venues.venue_of`` names the
-    account of each. Members are appended only and never renamed. A branch written for the two
+    ``instType=SWAP``, the USDT-margined swaps), then, appended by the Kraken task KR0, KRAKEN_PF
+    (Kraken Derivatives ``PF_`` multi-collateral linear perpetuals, settled in USD).
+    ``trader_domain.venues.venue_of`` names the account of each. Members are appended only and
+    never renamed. A branch written for the two
     Binance members must not send a third member to its second arm: every Binance-only path calls
     ``trader_domain.venues.require_binance_segment`` first (tests/architecture/test_venue_static.py
     keeps it so).
@@ -103,12 +112,14 @@ class ContractVenue(StrEnum):
     COIN_M = "COIN_M"
     BYBIT_LINEAR = "BYBIT_LINEAR"
     OKX_SWAP = "OKX_SWAP"
+    KRAKEN_PF = "KRAKEN_PF"
 
 
 class QuantityUnit(StrEnum):
     """What one unit of an order quantity is on a listing segment (multi-venue plan 4.1).
 
-    BASE: the base coin (USD-M and Bybit linear); notional = quantity x price.
+    BASE: the base coin (USD-M, Bybit linear and Kraken PF, where one contract is one base unit);
+        notional = quantity x price.
     CONTRACT_INVERSE: contracts of ``contract_size`` USD each (COIN-M); notional = quantity x
         contract size, whatever the price.
     CONTRACT_LINEAR: contracts of ``contract_value`` coin each (OKX swap: ``ctVal x ctMult``);
@@ -126,6 +137,7 @@ _QUANTITY_UNITS: Final = MappingProxyType(
         ContractVenue.COIN_M: QuantityUnit.CONTRACT_INVERSE,
         ContractVenue.BYBIT_LINEAR: QuantityUnit.BASE,
         ContractVenue.OKX_SWAP: QuantityUnit.CONTRACT_LINEAR,
+        ContractVenue.KRAKEN_PF: QuantityUnit.BASE,
     }
 )
 
@@ -340,6 +352,10 @@ _RULES: Final = MappingProxyType(
             ContractFamily.CRYPTO_PERPETUAL,
             _COIN_ONLY,
         ),
+        (ContractVenue.KRAKEN_PF, ContractType.PERPETUAL): (
+            ContractFamily.CRYPTO_PERPETUAL,
+            _COIN_ONLY,
+        ),
     }
 )
 """(venue, contract type) -> (family, underlyings allowed). Every other combination is UNKNOWN,
@@ -352,7 +368,13 @@ underlying and everything else there (their stock, ETF, commodity and forex perp
 future) is UNKNOWN and never traded. Their adapters (tasks MV7 and MV8) write the words of this
 vocabulary: ``PERPETUAL`` for Bybit ``LinearPerpetual`` and for an OKX ``SWAP`` of ``ctType``
 linear, ``COIN`` for a crypto underlying, and the symbol itself as the ``pair`` (neither venue has
-a separate pair field, and a perpetual is its own pair here as on USD-M)."""
+a separate pair field, and a perpetual is its own pair here as on USD-M).
+
+The Kraken row (Kraken task KR0, plan 4.1): the same rule. Its adapter (task KR6) writes
+``PERPETUAL`` only for a ``PF_`` perpetual row, ``COIN`` only for the 13 crypto categories of the
+instruments list (every other category, the xStocks and Pre-IPO rows among them, is UNKNOWN) and
+the symbol itself as the ``pair``. Until task KR1 the risk inputs admit only family UNKNOWN on
+this segment (``risk_inputs._SEGMENT_RULES``), so a Kraken entry is refused."""
 
 _NAME_SAME_AS_PAIR: Final = frozenset(
     {
@@ -439,11 +461,15 @@ _SEGMENT_SIZES: Final = MappingProxyType(
         ContractVenue.OKX_SWAP: _SegmentSizes(
             "an OKX swap", contract_size=False, contract_value=True
         ),
+        ContractVenue.KRAKEN_PF: _SegmentSizes(
+            "a Kraken perpetual", contract_size=False, contract_value=False
+        ),
     }
 )
-"""The TOTAL per-segment rule of ``ContractRecord`` (multi-venue task MV0): USD-M and Bybit linear
-carry neither size, COIN-M carries its contract size (USD per contract), OKX swap its contract
-value (coin per contract). A test pins that it agrees with ``quantity_unit_of``."""
+"""The TOTAL per-segment rule of ``ContractRecord`` (multi-venue task MV0): USD-M, Bybit linear and
+Kraken PF (task KR0) carry neither size, COIN-M carries its contract size (USD per contract), OKX
+swap its contract value (coin per contract). A test pins that it agrees with
+``quantity_unit_of``."""
 
 
 def _size_problem(record: "ContractRecord") -> str | None:

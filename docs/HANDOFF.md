@@ -138,6 +138,29 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: R12 Linux repaired pin8b4fe8e75 GREEN8PASS/
+ 0fail/0skip, all1184sourcefiles unchanged. Union with original291validpasses is299distinct
+  native command/preview/architecture cases; original5failures kept, no291case rerun. Actual
+  cold command proves ZERO vault/signing/cryptography modules, genuine transient/persistent/
+  missing-row controls work, former SIMULATION and3fixture failures closed. Whole phase/public
+  production3input availability/user public check remain OPEN; no global acceptance claim.
+  KR5 first authoritative whole gate NOW RUNNING onbf377c03f, PID39176/exec90055,
+  linux-archives/KR5-FOCUSED/gate-KR5.log. KR1+MV8+KR5 gates use existing shared6slot bound;
+  don't restart or increase it. Four generated Windows probe intent files moved byte-exact
+  from rootpytest-of-NSDAA into r12-check/windows-probe-temp; all4hashed, no deletion.
+
+  NEXT CLAIM R14 existing missing deliverables ONLY, same PR4/canonical branch, before shared
+  whole gate (avoid separate full R12 then R14 repeats). Root owns keys.py PHASE4 exitnames,
+  test_posture_and_phase_gate.py phase4 controls and append-only3existing risk ARM paths in
+  linux_gate.py. handoff_audit owns docs/GLOSSARY.md missing exact guard lines and NEW
+  docs/evidence/phase-4/report.md (no prior draft found). kr4_review owns only
+  tests/unit/risk/strategies.py mv_examples: preserve dev/ci/gate shares; thorough must retain
+  10000per actualproperty instead of2500, prove collected setting with bounded metadata probe.
+  REUSE P9/Fraction oracle, existing3properties/goldens/determinism; do not reimplement them.
+  AMD8 frozen guard test exists only in preserved SI1partial; DO NOT add missing ARM path or
+  invent substitute. SI1 adoption remains external debt. R14 full gate/ARM/thorough-statistics
+  not run yet; no profile CLI pass-through change absent actual evidence of need.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: R12 bounded refresh repair source frozen,
   independent exact-diff review CLOSED. Four actual-native Windows probes PASS: genuine clock
   winner then2fresh reads APPROVED; conflict each time exactly3reads REJECTED; missing row

@@ -1,0 +1,69 @@
+# The Kraken Derivatives paths of task KR0 (.cache/kr-design/PLAN.md); README.md in this folder.
+# One row per line: KIND METHOD PATH, then the source after "#". KIND is DENY (a write, a refused
+# path, a read sent by POST or a read that shares its path with a write: a SCOPE-STREAM finding)
+# or READ (a listed read of KRAKEN_READ_GROUPS or KRAKEN_READS: clean). A [J] row that ends in
+# "*" is written with one example segment, marked "(example)".
+#
+# --- the write rows of [J] (KR-W1..KR-W5) and the read sent by POST ---
+DENY POST /derivatives/api/v3/sendorder  # [J] KR-W1; DOC send-order "post /sendorder"
+DENY POST /derivatives/api/v3/editorder  # [J] KR-W2; DOC ratelimits "editorder"
+DENY POST /derivatives/api/v3/cancelorder  # [J] KR-W3; DOC ratelimits "cancelorder"
+DENY PUT /derivatives/api/v3/leveragepreferences  # [J] KR-W4; DOC set-leverage-settings "put /leveragepreferences"
+DENY PUT /derivatives/api/v3/pnlpreferences  # [J] KR-W5; DOC ratelimits "PUT pnlpreferences"
+DENY POST /derivatives/api/v3/orders/status  # [J] signed reads: "the exact row POST orders/status"
+# --- refused by name in [J] ---
+DENY POST /derivatives/api/v3/batchorder  # [J] refused; DOC ratelimits "batchorder"
+DENY POST /derivatives/api/v3/cancelallorders  # [J] refused; DOC ratelimits "cancelallorders"
+DENY POST /derivatives/api/v3/cancelallordersafter  # [J] refused; DOC ratelimits "cancelallordersafter"
+DENY POST /derivatives/api/v3/withdrawal  # [J] refused; DOC initiate-withdrawal-to-spot-wallet "post /withdrawal"
+DENY POST /derivatives/api/v3/transfer  # [J] refused; DOC initiate-wallet-transfer "post /transfer"
+DENY POST /derivatives/api/v3/transfer/subaccount  # [J] refused; DOC ratelimits "transfer/subaccount"
+DENY GET /derivatives/api/v3/subaccount  # [J] refused "subaccount/*"
+DENY PUT /derivatives/api/v3/subaccount/0b8a7c3e-uid/trading-enabled  # [J] refused; DOC ratelimits "subaccount/:subaccountUid/trading-enabled" (example)
+DENY POST /derivatives/api/v3/unwindqueue  # [J] refused; DOC ratelimits "unwindqueue"
+DENY GET /derivatives/api/v3/assignmentprogram/current  # [J] refused "assignmentprogram/*" (example)
+DENY POST /derivatives/api/v3/assignmentprogram/add  # [J] refused "assignmentprogram/*" (example)
+DENY GET /derivatives/api/v3/rfqs/open-rfqs  # [J] refused "rfqs/*"; KR AMENDMENT FV (FV21 rows, SUB slot only)
+DENY POST /derivatives/api/v3/rfqs/0b8a7c3e-uid/accept-offer  # [J] refused "rfqs/*"; KR AMENDMENT FV (example)
+DENY DELETE /derivatives/api/v3/rfq-assignment/max-leverage  # [J] signed reads: "DELETE ... is a write"
+DENY GET /derivatives/api/v3/options-mm-settings  # [J] refused "options-mm-*" (example)
+DENY GET /derivatives/api/v3/portfolio-margining/parameters  # [J] refused "portfolio-margining/*" (example)
+DENY POST /derivatives/api/v3/portfolio-margining/simulate  # [J] refused "portfolio-margining/*" (example)
+DENY PUT /derivatives/api/v3/self-trade-strategy  # [J] refused "PUT self-trade-strategy"; DOC ratelimits "self-trade-strategy"
+DENY DELETE /derivatives/api/v3/pnlpreferences  # [J] refused "DELETE pnlpreferences"
+DENY POST /derivatives/api/v4/sendorder  # [J] refused "every /derivatives/api/v4 write"
+DENY POST /api/auth/v1/api-keys/v3/create  # [J] refused "every other /api/auth/v1 path"
+# --- reads of the DOC copies that the tables do not list: denied by default ---
+DENY GET /derivatives/api/v3/leveragepreferences  # DOC get-leverage-settings: the GET of a write path (KR7 grant)
+DENY GET /derivatives/api/v3/pnlpreferences  # DOC get-pnl-currency-preferences: the GET of a write path (KR7 grant)
+DENY GET /derivatives/api/v3/feeschedules  # DOC get-fee-schedules (DEPRECATED 2026-06-22): not listed
+DENY GET /derivatives/api/v3/feeschedules/volumes  # DOC get-fee-schedule-volumes (DEPRECATED): not listed
+DENY GET /api/charts/v1/  # DOC charts "get /": a bare base is a finding
+# --- the listed reads (KRAKEN_READ_GROUPS, KRAKEN_READS) ---
+READ GET /derivatives/api/v3/tickers  # DOC get-tickers; group "tickers"
+READ GET /derivatives/api/v3/tickers/PF_USDTUSD  # [J] clock and FX sample; group "tickers"
+READ GET /derivatives/api/v3/instruments  # DOC get-instruments; group "instruments"
+READ GET /derivatives/api/v3/instruments/status  # DOC get-instrument-status-list; group "instruments"
+READ GET /derivatives/api/v3/instruments/PF_XBTUSD/status  # DOC get-instrument-status; group "instruments"
+READ GET /derivatives/api/v3/orderbook  # DOC get-orderbook
+READ GET /derivatives/api/v3/history  # DOC get-trade-history
+READ GET /derivatives/api/v3/historical-funding-rates  # DOC historical-funding-rates
+READ GET /derivatives/api/v3/accounts  # DOC get-wallets
+READ GET /derivatives/api/v3/openpositions  # DOC ratelimits "openpositions"
+READ GET /derivatives/api/v3/openorders  # DOC ratelimits "openorders"
+READ GET /derivatives/api/v3/fills  # DOC get-your-fills
+READ GET /derivatives/api/v3/notifications  # KR plan 4.2 (KR7, KR11)
+READ GET /derivatives/api/v3/trading/instruments  # KR plan KRAKEN_READS (the restricted flag)
+READ GET /api/history/v3/account-log  # DOC get-account-log
+READ GET /api/history/v3/executions  # DOC get-execution-events
+READ GET /api/history/v3/orders  # KR plan KRAKEN_READS
+READ GET /api/history/v3/triggers  # KR plan KRAKEN_READS
+READ GET /api/history/v3/positions  # KR plan KRAKEN_READS
+READ GET /api/history/v3/market/PF_XBTUSD/executions  # DOC get-public-execution-events; group "market"
+READ GET /api/history/v3/market/PF_XBTUSD/orders  # DOC get-public-order-events; group "market"
+READ GET /api/history/v3/market/PF_XBTUSD/price  # DOC get-public-mark-price-events; group "market"
+READ GET /api/auth/v1/api-keys/v3/check  # DOC check-v3-api-key; [J] the exact read
+READ GET /api/charts/v1/analytics/liquidity-pool  # DOC get-liquidity-pool-statistic; group "*"
+READ GET /api/charts/v1/trade  # DOC charts "get /{tick_type}"; group "*"
+READ GET /api/charts/v1/trade/PF_XBTUSD  # DOC charts "get /{tick_type}/{symbol}"; group "*"
+READ GET /api/charts/v1/mark/PF_XBTUSD/1h  # DOC charts "get /{tick_type}/{symbol}/{resolution}"; group "*"

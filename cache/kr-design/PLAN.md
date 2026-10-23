@@ -3191,3 +3191,33 @@ Other text these verdicts make stale (task owners apply when they reach it; no w
 - :494 / KR parsers: REST openorders gives orderType 'stop' (enum) for an stp order; accept 'stop' and 'stp' until D1 records the live value (KR-01).
 - :2413, :2627 and :3087 say 'nvme1', while the measurement at :2866 shows /data on /dev/nvme0n1; check against the router inventory (KR-04).
 - FakeKraken TWO_STOPS_REFUSED: answer with the documented reduce-only refusal wouldNotReducePosition (KR-03).
+
+------------------------------------------------------------------------
+VERIFICATION 2026-10-23 (lane D) — review corrections
+------------------------------------------------------------------------
+Source: the review of the lane D section above (C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/review-findings.json, group mv-kr),
+each finding re-checked on the official source on 2026-10-23 (no login, key, account, router action or test). Corrected evidence:
+C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/mv-kr/ (INDEX.md and the per-fact files, corrected in place;
+originals in pre-review/). The evidence path named in the section above (under .claude/worktrees/...) still holds the pre-review
+copy. Earlier lines are not edited; where this subsection differs from the section above, this subsection wins.
+REAL corrections:
+- KR-04 (:2413, :2627, :3087 vs :2866): the stale-text item above ("the plan says nvme1 but the measurement shows /dev/nvme0n1;
+  check against the router inventory") is WITHDRAWN. nvme1 is the RouterOS disk name of the router's internal M.2 NVMe and
+  /dev/nvme0n1 is the Linux kernel name of the same disk inside the container. MikroTik's Apps page says: "The system
+  automatically detects available formatted disks (nvme1, usb1, disk1, etc.)." URL:
+  https://help.mikrotik.com/docs/spaces/ROS/pages/343244823/Apps; the linux-design PLAN :764 records nvme1/vps/data -> /data.
+  Plan text it changes: none (the nvme1 lines are correct). The verdict (NOT WEB-VERIFIABLE, tune2fs at LA-KR7) and the 5.09 %
+  computation are unchanged.
+- KR-02 (:582, :1387, :2918 U-KR-7): verdict unchanged. Addition: RC-KR1 change 8 also records the mtf and restricted values of
+  his authenticated trading/instruments rows as a supporting, non-settling indicator. trading/instruments: mtf "True if this market
+  is provided under the MTF license."; restricted "True if the account is restricted (to position-reducing orders) on this
+  market." The public instruments also carry mtf ("True if currently has MTF status."), so only an authenticated mtf value that
+  differs from the public one, or restricted, is account-specific. URLs:
+  https://docs.kraken.com/api-reference/instrument-details/get-trading-instruments;
+  https://docs.kraken.com/api-reference/instrument-details/get-instruments. U-KR-7 stays VERIFIED only by KR24 D2.
+- Coverage: the section above covered only lines that contain the word UNVERIFIED; of U-KR-1 to U-KR-32 only U-KR-7, 9, 30 and 32
+  were checked (U-KR-15 and U-KR-22 are already SETTLED). Not checked: U-KR-1, 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 16, 17, 18,
+  19, 21, 23, 24, 25, 26, 27, 28, 29, 31; U-KR-20 is a country item, excluded. The review names U-KR-1, 2, 5, 8, 11, 12, 16, 18,
+  21, 25, 27, 28 and 29 as web-checkable; U-KR-8 (key expiry or inactivity deletion) has priority given the Binance finding in the
+  MV plan. They stay as written in section 10; a follow-up lane D pass over them is open.
+REJECTED findings for this plan: none.

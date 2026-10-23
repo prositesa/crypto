@@ -2170,3 +2170,45 @@ Other text these verdicts make stale (task owners apply when they reach it; no w
 - :1472 switch defaults from the docs: MARKET_REST_AT_BAND = rest stays open up to 10 min; TRIGGER_IN_NET_MODE = not available;
   CLOSEFRACTION_RULE = as documented (MV-08); CAA_CANCELS_ALGOS stays unknown (never wired).
 - :95 (K19): the brain worktree is retired and its code is on main; U-22 is checked by the main gate, not MERGE-A (MV-03).
+
+------------------------------------------------------------------------
+VERIFICATION 2026-10-23 (lane D) — review corrections
+------------------------------------------------------------------------
+Source: the review of the lane D section above (C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/review-findings.json, group mv-kr),
+each finding re-checked on the official source on 2026-10-23 (no login, key, account, router action or test). Corrected evidence:
+C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/mv-kr/ (INDEX.md and the per-fact files, corrected in place;
+originals in pre-review/). The evidence path named in the section above (under .claude/worktrees/...) still holds the pre-review
+copy. Earlier lines are not edited; where this subsection differs from the section above, this subsection wins.
+REAL corrections:
+- MV-13 (:2029 Q15, :2063 U-19; FN16/MV22): verdict stays CONTRADICTED for the Binance 90-day rule (withdrawn 2023-10-24), but the
+  corrected fact above, 'Binance documents no API-key expiry today', is WRONG. Binance's security blog (published 2025-03-24) says:
+  "If your API key is not IP whitelisted and inactive for 30 days, it will be deleted." URL:
+  https://www.binance.com/en/blog/security/how-to-use-an-api-key-securely-5-tips-from-binance-8638066848800196896
+  Plan text it changes (replacing the MV-13 change instructions above): Q15 'Binance's rule is UNVERIFIED' -> 'Binance deletes a
+  key without an IP whitelist after 30 days of inactivity (2021 90-day rule withdrawn 2023-10-24)'; U-19 'The Binance 90-day key
+  expiry' -> 'what counts as activity for Binance's 30-day inactivity deletion' (NOT WEB-VERIFIABLE: his key's observed behaviour
+  or Binance support). The instruction above 'FN16/MV22 show no Binance countdown unless his page shows one' is WITHDRAWN: FN16/MV22
+  KEEP a Binance inactivity countdown (30 days from the last successful signed call) whenever the key has no IP whitelist, and the
+  program needs a Binance keepalive (an authenticated signed REST call well within 30 days) whenever the key has no IP whitelist.
+  The blog does not distinguish key types, so it applies to the Ed25519 key (:466). The OKX keepalive remark above stands.
+- MV-01 (:86 K10, :2048 U-4): corrected verdict STILL UNVERIFIED (was VERIFIED): no current official page states or rules out an
+  equity threshold for Isolated; A4 settles it. Sub-note: K10's observation (the 1000 USDC text appears only in the API response
+  example) is VERIFIED. The remark above that K10's portfolio-margin guess has no support is corrected: older Bybit material tied
+  1,000 USDC to Portfolio Margin ("Maintain a minimum net equity of 1,000 USDC", Bybit Learn, modified 2023-02-27, pre-UTA USDC
+  Derivatives Account); not confirmed on a current official page (Help Center margin-modes page, last updated 2026-08-04, lists
+  no equity amount). URLs: https://bybit-exchange.github.io/docs/v5/account/set-margin-mode;
+  https://www.bybit.com/en/help-center/article/Differences-Between-the-Margin-Modes-Under-the-Unified-Trading-Account;
+  https://www.bybit.com/en/learn/bybit-uta/how-does-portfolio-margin-benefit-a-trader. Plan text it changes: none; U-4 (:2048)
+  stays open as written and K10's remark stands as historically supported but unconfirmed today. Behaviour unchanged (A4, BLOCKED_MODE).
+- MV-06 (:965, :2047 U-3): verdict VERIFIED by inference (no official page states outright that a unified-account linear key needs
+  ContractTrade or that Derivatives is never needed; create-subuid-apikey describes Derivatives only as "Permission of Unified
+  account"). URLs: https://bybit-exchange.github.io/docs/v5/user/create-subuid-apikey;
+  https://bybit-exchange.github.io/docs/v5/user/apikey-info; https://bybit-exchange.github.io/docs/changelog/v5 (2023-09-18).
+  Plan text it changes: the :965 stale-text line above is qualified: judge_bybit's REQUIRED ContractTrade {Order, Position} is
+  provisional, and a FAIL on a missing ContractTrade becomes final only after the A2 read-back and D2 (10005 names the missing
+  group) confirm it.
+- Coverage: the section above covered only lines that contain the word UNVERIFIED. Section 10 rows not checked: U-1, U-6, U-12,
+  U-13, U-15, U-23 (web-checkable per the review); U-16, U-17, U-20, U-24 (not web-verifiable per the review); U-5 (country item,
+  excluded). They stay as written in section 10; a follow-up lane D pass over them is open. The '18 facts' total of the evidence
+  INDEX is not a complete check of section 10.
+REJECTED findings for this plan: none.

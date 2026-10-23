@@ -7,6 +7,7 @@
 | Plans | P10 = C:/Users/NSDAA/CRYPTO/.cache/p10-design/PLAN.md; P12 = C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md |
 | Access date | 2026-10-23 |
 | Lane | D (P10 and P12) |
+| Review | corrected 2026-10-23 (lane D review, finding LOW F09 note); original in pre-review/F09-forceorder-snapshot-latest-stream-page-against-largest-chang.md |
 
 ## Question
 
@@ -24,7 +25,7 @@ The conflict described in the plans is real and still present on 2026-10-23: bot
    - Accessed: 2026-10-23
 2. https://developers.binance.com/docs/derivatives/change-log
    - Quote (words: 16): "changed "only the latest one liquidation order" to "only the largest one liquidation order" within 1000ms"
-   - Note: entry 2026-04-10, effective 2026-04-14
+   - Note: entry 2026-04-10 (USD-M section). No effective date is claimed: the entry's 'Effective Date: 2026-04-14' line sits above its COIN-M positionSide/dual bullet and the page does not tie it to the liquidation bullet
    - Accessed: 2026-10-23
 
 ## What it changes in the plan

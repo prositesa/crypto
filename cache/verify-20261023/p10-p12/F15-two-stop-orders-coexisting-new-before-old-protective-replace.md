@@ -7,6 +7,7 @@
 | Plans | P10 = C:/Users/NSDAA/CRYPTO/.cache/p10-design/PLAN.md; P12 = C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md |
 | Access date | 2026-10-23 |
 | Lane | D (P10 and P12) |
+| Review | corrected 2026-10-23 (lane D review, finding LOW F15 quotation); original in pre-review/F15-two-stop-orders-coexisting-new-before-old-protective-replace.md |
 
 ## Question
 
@@ -22,8 +23,10 @@ Not stated by Binance. What the documents do say: since 2025-12-09 stops are alg
    - Quote (words: 23): "The MAX_NUM_ALGO_ORDERS filter defines the maximum number of all kinds of algo orders an account is allowed to have open on a symbol."
    - Accessed: 2026-10-23
 2. https://developers.binance.com/docs/derivatives/change-log
-   - Quote (words: 17): "Modification of untriggered conditional orders is not supported. The condtional order limits is 200 across all symbols."
-   - Note: entries 2025-11-06 and 2025-12-29 (spelling as published)
+   - Quote (words: 8): "Modification of untriggered conditional orders is not supported."
+   - Note: entry 2025-11-06
+   - Quote (words: 9): "The condtional order limits is 200 across all symbols."
+   - Note: entry 2025-12-29 (spelling as published); two separate entries, quoted separately
    - Accessed: 2026-10-23
 3. https://developers.binance.com/docs/derivatives/usds-margined-futures/trade/rest-api/New-Algo-Order
    - Quote (words: 12): "Cannot be used with quantity paremeter. Cannot be used with reduceOnly parameter."

@@ -2,11 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Verdict | VERIFIED |
+| Verdict | VERIFIED (exists; keyed, forward-only, no history): SL-C4 stays FORWARD_ONLY |
 | Plan line(s) | P10 PLAN:376, 1712; P12 PLAN:1511, 1197, 1478 |
 | Plans | P10 = C:/Users/NSDAA/CRYPTO/.cache/p10-design/PLAN.md; P12 = C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md |
 | Access date | 2026-10-23 |
 | Lane | D (P10 and P12) |
+| Review | corrected 2026-10-23 (lane D review, finding LOW label); original in pre-review/F38-sl-c4-official-announcement-source-with-timestamps.md |
 
 ## Question
 
@@ -14,7 +15,7 @@ Is there an official Binance announcement source with publication timestamps, ke
 
 ## Answer
 
-An official source exists: the Binance CMS WebSocket (wss://api.binance.com/sapi/wss, topic com_announcement_en) pushes each new English announcement with catalogName (for example 'Delisting') and publishDate in ms. It requires an API key and a signature and documents no history endpoint. So no official keyless history with publication times was found.
+An official source exists: the Binance CMS WebSocket (wss://api.binance.com/sapi/wss, topic com_announcement_en) pushes each new English announcement with catalogName (for example 'Delisting') and publishDate in ms. It requires an API key and a signature and documents no history endpoint. So no official keyless history with publication times was found. The VERIFIED label means only that the source exists; it does not meet P12 PLAN:1197's exit condition for back-testing (no history, key required, K32), so SL-C4 stays FORWARD_ONLY.
 
 ## Sources (official only, unless labelled)
 

@@ -1,0 +1,33 @@
+{
+  "baseline": {
+    "id": "baseline",
+    "returncode": 0,
+    "cases": 3,
+    "failed": 0,
+    "errors": 0
+  },
+  "mutants": [
+    {
+      "id": "M5-X5",
+      "returncode": 1,
+      "cases": 1,
+      "failed": 1,
+      "errors": 0,
+      "status": "KILLED"
+    },
+    {
+      "id": "M5-X13",
+      "returncode": 1,
+      "cases": 2,
+      "failed": 2,
+      "errors": 0,
+      "status": "KILLED"
+    }
+  ],
+  "source_and_tests_sha256": {
+    "src\\trader_domain\\stream_seam.py": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769",
+    "tests\\unit\\stream\\test_ping_and_budget.py": "69d78a07cfaa1df080ea17c99e6110ea036a671e0fa2d7471854a9dd07abbf45"
+  },
+  "original_working_source_unchanged": true,
+  "scope": "only two changed MV5 anchors"
+}

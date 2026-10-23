@@ -1,0 +1,25 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_okx_admits_480_requests_an_hour_and_refuses_the_481st __________
+
+    def test_okx_admits_480_requests_an_hour_and_refuses_the_481st() -> None:
+        meter, clock = budget(OKX)
+        for index in range(480):
+            method = ControlMethod.SUBSCRIBE if index % 2 else ControlMethod.UNSUBSCRIBE
+            assert meter.try_acquire(okx(method))
+            clock.advance_ns(NS_PER_S)
+        assert meter.try_acquire(okx()) is False
+        # the first request was at 0 s; it stops counting at exactly 3600 s
+        clock.advance_ns((3_600 - 480) * NS_PER_S - 1)
+        assert meter.try_acquire(okx()) is False
+        clock.advance_ns(1)
+>       assert meter.try_acquire(okx())
+E       AssertionError: assert False
+E        +  where False = try_acquire(StreamControl(method=<ControlMethod.SUBSCRIBE: 'SUBSCRIBE'>, params=('tickers:BTC-USDT-SWAP',), request_id=1, dialect=<ControlDialect.OKX: 'OKX'>))
+E        +    where try_acquire = <trader_domain.stream_seam.SubscribeBudget object at 0x00000230F19BF4D0>.try_acquire
+E        +    and   StreamControl(method=<ControlMethod.SUBSCRIBE: 'SUBSCRIBE'>, params=('tickers:BTC-USDT-SWAP',), request_id=1, dialect=<ControlDialect.OKX: 'OKX'>) = okx()
+
+tests\unit\stream\test_ping_and_budget.py:301: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/stream/test_ping_and_budget.py::test_okx_admits_480_requests_an_hour_and_refuses_the_481st
+1 failed in 0.71s

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.711" timestamp="2026-10-24T00:24:08.732089+03:00" hostname="NAJI"><testcase classname="tests.unit.stream.test_ping_and_budget" name="test_okx_admits_480_requests_an_hour_and_refuses_the_481st" time="0.010"><failure message="AssertionError: assert False&#10; +  where False = try_acquire(StreamControl(method=&lt;ControlMethod.SUBSCRIBE: 'SUBSCRIBE'&gt;, params=('tickers:BTC-USDT-SWAP',), request_id=1, dialect=&lt;ControlDialect.OKX: 'OKX'&gt;))&#10; +    where try_acquire = &lt;trader_domain.stream_seam.SubscribeBudget object at 0x00000230F19BF4D0&gt;.try_acquire&#10; +    and   StreamControl(method=&lt;ControlMethod.SUBSCRIBE: 'SUBSCRIBE'&gt;, params=('tickers:BTC-USDT-SWAP',), request_id=1, dialect=&lt;ControlDialect.OKX: 'OKX'&gt;) = okx()">def test_okx_admits_480_requests_an_hour_and_refuses_the_481st() -&gt; None:
+        meter, clock = budget(OKX)
+        for index in range(480):
+            method = ControlMethod.SUBSCRIBE if index % 2 else ControlMethod.UNSUBSCRIBE
+            assert meter.try_acquire(okx(method))
+            clock.advance_ns(NS_PER_S)
+        assert meter.try_acquire(okx()) is False
+        # the first request was at 0 s; it stops counting at exactly 3600 s
+        clock.advance_ns((3_600 - 480) * NS_PER_S - 1)
+        assert meter.try_acquire(okx()) is False
+        clock.advance_ns(1)
+&gt;       assert meter.try_acquire(okx())
+E       AssertionError: assert False
+E        +  where False = try_acquire(StreamControl(method=&lt;ControlMethod.SUBSCRIBE: 'SUBSCRIBE'&gt;, params=('tickers:BTC-USDT-SWAP',), request_id=1, dialect=&lt;ControlDialect.OKX: 'OKX'&gt;))
+E        +    where try_acquire = &lt;trader_domain.stream_seam.SubscribeBudget object at 0x00000230F19BF4D0&gt;.try_acquire
+E        +    and   StreamControl(method=&lt;ControlMethod.SUBSCRIBE: 'SUBSCRIBE'&gt;, params=('tickers:BTC-USDT-SWAP',), request_id=1, dialect=&lt;ControlDialect.OKX: 'OKX'&gt;) = okx()
+
+tests\unit\stream\test_ping_and_budget.py:301: AssertionError</failure></testcase></testsuite></testsuites>

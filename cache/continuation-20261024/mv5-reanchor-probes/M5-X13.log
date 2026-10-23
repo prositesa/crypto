@@ -1,0 +1,30 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_ test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused _
+
+    def test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused() -> None:
+        meter, _ = budget(BYBIT)
+        names = topics_for_json_list(18_000, "t")
+        fill(meter, names)
+>       assert meter.args_chars == 18_000
+E       assert 0 == 18000
+E        +  where 0 = <trader_domain.stream_seam.SubscribeBudget object at 0x000001A767F7F4D0>.args_chars
+
+tests\unit\stream\test_ping_and_budget.py:225: AssertionError
+________ test_the_bybit_budget_counts_the_json_list_of_the_topics_held ________
+
+    def test_the_bybit_budget_counts_the_json_list_of_the_topics_held() -> None:
+        """The args text as the venue receives it: quotes, commas and brackets count too."""
+        meter, _ = budget(BYBIT)
+        assert meter.args_chars == 0
+        assert meter.try_acquire(bybit("tickers.BTCUSDT"))
+>       assert meter.args_chars == len('["tickers.BTCUSDT"]') == 19
+E       assert 0 == 19
+E        +  where 0 = <trader_domain.stream_seam.SubscribeBudget object at 0x000001A768045E50>.args_chars
+E        +  and   19 = len('["tickers.BTCUSDT"]')
+
+tests\unit\stream\test_ping_and_budget.py:236: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/stream/test_ping_and_budget.py::test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused
+FAILED tests/unit/stream/test_ping_and_budget.py::test_the_bybit_budget_counts_the_json_list_of_the_topics_held
+2 failed in 0.78s

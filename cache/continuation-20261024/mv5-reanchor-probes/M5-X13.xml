@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.786" timestamp="2026-10-24T00:24:11.983630+03:00" hostname="NAJI"><testcase classname="tests.unit.stream.test_ping_and_budget" name="test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused" time="0.008"><failure message="assert 0 == 18000&#10; +  where 0 = &lt;trader_domain.stream_seam.SubscribeBudget object at 0x000001A767F7F4D0&gt;.args_chars">def test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused() -&gt; None:
+        meter, _ = budget(BYBIT)
+        names = topics_for_json_list(18_000, "t")
+        fill(meter, names)
+&gt;       assert meter.args_chars == 18_000
+E       assert 0 == 18000
+E        +  where 0 = &lt;trader_domain.stream_seam.SubscribeBudget object at 0x000001A767F7F4D0&gt;.args_chars
+
+tests\unit\stream\test_ping_and_budget.py:225: AssertionError</failure></testcase><testcase classname="tests.unit.stream.test_ping_and_budget" name="test_the_bybit_budget_counts_the_json_list_of_the_topics_held" time="0.001"><failure message="assert 0 == 19&#10; +  where 0 = &lt;trader_domain.stream_seam.SubscribeBudget object at 0x000001A768045E50&gt;.args_chars&#10; +  and   19 = len('[&quot;tickers.BTCUSDT&quot;]')">def test_the_bybit_budget_counts_the_json_list_of_the_topics_held() -&gt; None:
+        """The args text as the venue receives it: quotes, commas and brackets count too."""
+        meter, _ = budget(BYBIT)
+        assert meter.args_chars == 0
+        assert meter.try_acquire(bybit("tickers.BTCUSDT"))
+&gt;       assert meter.args_chars == len('["tickers.BTCUSDT"]') == 19
+E       assert 0 == 19
+E        +  where 0 = &lt;trader_domain.stream_seam.SubscribeBudget object at 0x000001A768045E50&gt;.args_chars
+E        +  and   19 = len('["tickers.BTCUSDT"]')
+
+tests\unit\stream\test_ping_and_budget.py:236: AssertionError</failure></testcase></testsuite></testsuites>

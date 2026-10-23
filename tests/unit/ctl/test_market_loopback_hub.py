@@ -112,7 +112,7 @@ async def serve_peer(peer: ScriptedPeer, clock: SystemClock) -> None:
     """Acknowledge every control message like the exchange does (any name) and push frames."""
     seen = 0
     names: list[str] = []
-    counter = 0
+    counters: dict[str, int] = {}
     try:
         while not peer.finished.is_set():
             while seen < len(peer.received):
@@ -126,14 +126,42 @@ async def serve_peer(peer: ScriptedPeer, clock: SystemClock) -> None:
                     reply = {"result": list(names), "id": control["id"]}
                 await peer.send_text(json.dumps(reply))
             now_ms = clock.now_utc_ns() // 1_000_000
-            for name in list(names):
-                counter += 1
-                text = synthetic_frame(name, now_ms, counter)
-                if text is not None:
-                    await peer.send_text(text)
+            for text in synthetic_frames(list(names), now_ms, counters):
+                await peer.send_text(text)
             await asyncio.sleep(PUSH_EVERY_S)
     except ConnectionClosed:
         return
+
+
+def synthetic_frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
+    """Advance each emitted feed's own sequence; unrelated/unknown names cannot create gaps."""
+    frames = []
+    for name in names:
+        counter = counters.get(name, 0) + 1
+        text = synthetic_frame(name, now_ms, counter)
+        if text is not None:
+            counters[name] = counter
+            frames.append(text)
+    return frames
+
+
+def test_synthetic_depth_sequence_is_contiguous_with_other_watched_names() -> None:
+    depth = "btcusd_perp@depth@100ms"
+    counters: dict[str, int] = {}
+    updates = []
+    for turn in range(4):
+        names = [depth, "btcusd_perp@bookTicker", "btcusd_perp@kline_1m"]
+        if turn % 2:
+            names = ["!markPrice@arr@1s", *reversed(names)]
+        frames = [json.loads(text) for text in synthetic_frames(names, 1000 + turn, counters)]
+        updates.extend(frame["data"] for frame in frames if frame["stream"] == depth)
+    assert [(row["U"], row["u"], row["pu"]) for row in updates] == [
+        (501, 501, 500),
+        (502, 502, 501),
+        (503, 503, 502),
+        (504, 504, 503),
+    ]
+    assert counters == {depth: 4, "!markPrice@arr@1s": 2}
 
 
 class LoopbackStreams:
@@ -274,7 +302,7 @@ def test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing
         assert sorted(request.path for request in server.requests) == [
             "/market/stream",
             "/public/stream",
-        ]
+        ], text
         for request in server.requests:
             assert request.headers["user-agent"] == "trader-desktop"
             assert "origin" not in request.headers

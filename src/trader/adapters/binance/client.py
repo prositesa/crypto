@@ -46,18 +46,15 @@ response body or a message of the exchange (untrusted text, GL D-29).
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from hashlib import sha256
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from trader.adapters.base.transport import (
     Deadlines,
-    ExchangeTimeSource,
     HttpRequest,
     HttpResponse,
     HttpSession,
     HttpTransport,
     RequestRefusedError,
-    RequestSigner,
-    SigningRefusedError,
     TransportClosedError,
     TransportFault,
     extract_rate_limit_headers,
@@ -75,6 +72,9 @@ from trader_domain.outcomes import (
     OutcomeClass,
     classify_read_outcome,
 )
+
+if TYPE_CHECKING:
+    from trader.adapters.base.transport import ExchangeTimeSource, RequestSigner
 
 HTTP_WAF_LIMIT: Final = 403
 """BX-ERR-01: "403 WAF limit". No wait is documented; it is treated like a 429 (engineering)."""
@@ -230,6 +230,8 @@ class ReadClient:
         ):
             raise ValueError("read client does not share the required native clock bindings")
         if self._signer is not None:
+            from trader.adapters.base.transport.signing import RequestSigner
+
             if type(self._signer) is not RequestSigner:
                 raise TypeError("an exact native RequestSigner is required")
             self._signer.require_time_source(time_source)
@@ -328,6 +330,8 @@ class ReadClient:
             raise ExchangeReadError(
                 operation, local_outcome(OutcomeClass.AUTH_OR_CLOCK, RULE_NO_SIGNING_KEY)
             )
+        from trader.adapters.base.transport.signing import SigningRefusedError
+
         try:
             return self._signer.sign(request)
         except SigningRefusedError:

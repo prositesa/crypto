@@ -28,7 +28,7 @@ from typing import Annotated, Final, Protocol, runtime_checkable
 
 from pydantic import Field, StrictStr, TypeAdapter
 
-from trader.risk.inputs import NativeStageA, RepositoryClock
+from trader.risk.inputs import GuardSelection, NativeStageA, RepositoryClock, RiskCollector
 from trader.risk.memory_store import (
     AdmissionStamp,
     BookSnapshot,
@@ -943,9 +943,16 @@ class RiskEngine:
         async with self._repository.admission(original.book):
             return await self._recheck_admitted(original, prior, receipt, under)
 
-    async def dry_run(self, intent: TradeIntent) -> GateAnswer:
-        """Judge the original request without effects or an executable payload."""
-        return await self._preview(intent)
+    async def dry_run(
+        self, intent: TradeIntent, *, offline_guard: GuardSelection | None = None
+    ) -> GateAnswer:
+        """Judge the original request without effects or an executable payload.
+
+        R12 may explicitly select its offline PAPER/SIMULATION guard. Only the real collector
+        supports that entry override, before it composes limits or policy. Reductions do not
+        inspect the entry-only selection, and ordinary calls retain their configured sources.
+        """
+        return await self._preview(intent, offline_guard=offline_guard)
 
     async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
         """Check an ENTER opportunity at its exchange minimum, without effects."""
@@ -1563,7 +1570,13 @@ class RiskEngine:
 
     # --- previews ---------------------------------------------------------------------------
 
-    async def _preview(self, intent: TradeIntent, *, minimum_query: bool = False) -> GateAnswer:
+    async def _preview(
+        self,
+        intent: TradeIntent,
+        *,
+        minimum_query: bool = False,
+        offline_guard: GuardSelection | None = None,
+    ) -> GateAnswer:
         """Read one coherent view, preserving minimal reductions and cancellation.
 
         Call with a schema-valid exact TradeIntent. A provider sees separate
@@ -1589,7 +1602,12 @@ class RiskEngine:
             supplied_intent = _model(TradeIntent, original)
             supplied_stamp = _copied_stamp(expected)
             stage = "collection"
-            packet = await self._source.collect(supplied_intent, supplied_stamp)
+            if offline_guard is not None and type(self._source) is RiskCollector:
+                packet = await self._source.collect_preview(
+                    supplied_intent, supplied_stamp, offline_guard=offline_guard
+                )
+            else:
+                packet = await self._source.collect(supplied_intent, supplied_stamp)
             stage = "binding"
             _bind(packet, request_hash, expected, original.book)
             _require(repository._capture_root() is root)  # noqa: SLF001
@@ -1599,6 +1617,8 @@ class RiskEngine:
                 answer = evaluate(original, packet.inputs, None, None, None, None)
             else:
                 stage = "increasing-view"
+                if offline_guard is not None:
+                    _require(type(self._source) is RiskCollector)
                 view = _increase_view(repository, original, packet, expected)
                 _require(repository._capture_root() is root)  # noqa: SLF001
                 state = view.state

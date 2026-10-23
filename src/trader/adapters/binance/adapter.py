@@ -43,7 +43,7 @@ Not thread safe: one owner, the asyncio loop of ``core`` (AR-E-01).
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from pydantic import TypeAdapter, ValidationError
 
@@ -55,7 +55,6 @@ from trader.adapters.base.transport import (
     RequestRefusedError,
     Secret,
     SessionTransport,
-    SigningKey,
 )
 from trader.adapters.binance.budget import BudgetSnapshot, WeightBudget
 from trader.adapters.binance.client import ReadClient, local_outcome
@@ -142,6 +141,9 @@ from trader_domain.outcomes import (
     ExchangeReadError,
     OutcomeClass,
 )
+
+if TYPE_CHECKING:
+    from trader.adapters.base.transport import SigningKey
 from trader_domain.venues import VenueId
 
 VENUE: Final = "BINANCE_USDM"

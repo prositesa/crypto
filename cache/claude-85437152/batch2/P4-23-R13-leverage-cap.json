@@ -1,0 +1,630 @@
+{
+ "slice": "P4-23",
+ "key": "R13-leverage-cap",
+ "impl": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/sys/preflight/checks.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/sys/preflight/report.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/admin/ctl/exchange.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/ctl/test_preflight_checks.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/ctl/test_exchange_commands.py"
+  ],
+  "tests_added": [
+   "tests/unit/ctl/test_preflight_checks.py::test_unread_symbol_config_is_unknown_for_the_symbol_checks_that_must_read_it (replaces test_unread_symbol_config_is_unknown_for_all_three_symbol_checks)",
+   "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails (replaces test_leverage_at_the_cap_passes_and_above_fails)",
+   "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+   "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+   "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing (6 cases)",
+   "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees",
+   "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat",
+   "tests/unit/ctl/test_preflight_checks.py::test_leverage_of_an_unlisted_symbol_is_unknown_only_when_it_is_open (replaces test_leverage_of_an_unlisted_symbol_is_unknown)",
+   "tests/unit/ctl/test_preflight_checks.py::test_no_leverage_text_asks_the_user_to_change_a_setting",
+   "tests/unit/ctl/test_preflight_checks.py::test_a_long_scope_stays_within_the_text_bound",
+   "tests/unit/ctl/test_preflight_checks.py::test_leverage_caps_are_whole_numbers_for_known_families",
+   "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag (updated to LeverageCaps.flag)",
+   "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged (replaces test_a_clean_account_is_not_exit_zero_while_a_mandatory_check_cannot_be_made)",
+   "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+   "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+   "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+   "tests/unit/ctl/test_exchange_commands.py::test_the_flag_still_wins_over_the_limit_set (replaces test_the_leverage_cap_is_judged_only_when_given)",
+   "tests/unit/ctl/test_exchange_commands.py::test_the_limit_set_is_read_only_when_the_flag_is_absent",
+   "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys",
+   "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps",
+   "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+   "tests/unit/ctl/test_exchange_commands.py::test_the_offline_ceiling_leverage_is_that_of_the_offline_ceiling_view",
+   "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing",
+   "test_exchange_commands.py: 6 existing CLI tests changed EXIT_UNVERIFIED -> EXIT_OK on the clean wiring (the cap is now judged by default); sqlite-grade parametrisation PASS/WARN -> EXIT_OK"
+  ],
+  "windows_result": "The Windows venv cannot import trader.store (fcntl, os.O_NOFOLLOW), so every ctl/preflight test fails at collection on Windows. For iteration and mutants I ran Windows pytest with PYTHONPATH=<src>;.cache/claude-85437152/mut/P4-23/shim. The shim is scratch only: a fcntl stub that raises on any lock, plus a sitecustomize that sets missing os.O_NOFOLLOW/O_CLOEXEC to 0. It is never on the shared tree's path. Results on the final code: tests/unit/ctl/test_exchange_commands.py + test_preflight_checks.py 232 passed. tests/architecture + both owned files: 882 passed, 1 failed (test_process_boundaries: only src/trader/admin/vault/windows.py pywintypes IMP-3, known). Neighbouring ctl files (integration_binance, key_model_report, margin_type_check, coin_m_check, preflight_report, render, trading_status_check, read_notes, preflight_gather, no_leak, exit_codes, venues/test_non_ascii_symbols, app): baseline (HEAD versions of my 3 src files, scratch copy) 56 failed / 441 passed (Windows socket/env failures). With my change 66 failed / 431 passed. The 10 new failures are all old exit-3 expectations in non-owned files, and with the proposed non-owned patch applied in a scratch mirror 0 new failures remain vs baseline (test_key_model_report.py 65 passed).",
+  "linux_result": "1) Focused (shared tree): linux_gate.py pytest --leg B -- tests/unit/ctl/test_preflight_checks.py tests/unit/ctl/test_exchange_commands.py: 232 passed, GREEN adhoc (pytest-B 6.0 s). 2) Broad (shared tree, snapshot 19:58:49 UTC): tests/unit/ctl tests/unit/risk tests/architecture tests/unit/venues/test_non_ascii_symbols.py gave 6693 passed, 18 failed, 1 skipped, 3 collection errors, RED adhoc. Collection errors: the known test_entry/test_key_model_wiring/test_market_entry. Failures: the known test_process_boundaries plus 17 tests in files I do not own. Each asserts the Phase 2 behaviour that R13 removes (exit 3 because the leverage cap was UNKNOWN without --max-leverage; now exit 0): test_coin_m_check over_sockets_the_flat_side [httpx2, stdlib]; test_integration_binance status_reads_everything [httpx2, stdlib], options_and_fix_flags_missing, lock_whose_time_has_passed, trading_symbol_with_no_live_row; test_key_model_report x7; test_margin_type_check crossed_account_gives_exit_three; test_no_leak report_text_masked; test_trading_status_check command_reads_it_signed. No failure in tests/unit/risk or in any file I own. 3) Proposed non-owned test patch, verified on a scratch full mirror (worktree copy without .git/.cache + the patch; its own copy of linux_gate.py, pytest leg B): the 7 patched files + both owned files + test_preflight_report.py + test_render.py gave 608 passed, GREEN adhoc. No whole gate was run.",
+  "lint_types": "ruff check: All checks passed; ruff format --check: 5 files already formatted; mypy --strict (PYTHONPATH=src) on checks.py, report.py, exchange.py, test_preflight_checks.py, test_exchange_commands.py: Success, no issues found in 5 source files. The proposed non-owned test edits pass ruff check and format --check too.",
+  "deviations_from_plan": "1) How the caps reach the check: runner.py and facts.py are not mine, so the caps travel as report.ConfiguredStatusOptions. It is a StatusOptions subclass with leverage_caps: InstanceOf[LeverageCaps], built in exchange._status when --max-leverage is absent. report.leverage_caps_in_force(options) chooses the caps: the flag first (LeverageCaps.flag), then ConfiguredStatusOptions.leverage_caps, else None (UNKNOWN). Runner and test call sites are unchanged. The cleaner long-term form is a field on StatusOptions or a run_exchange_status argument (optional follow-up, see needs_other_files). 2) His offline LEVERAGE ceiling: there is no public accessor for the offline CeilingView (it is a literal inside paper_guard._make_profile_builder, and building it needs a PaperRiskSelection plus SystemClock). exchange.OFFLINE_CEILING_LEVERAGE = 50 is pinned by test_the_offline_ceiling_leverage_is_that_of_the_offline_ceiling_view, which builds the profile. P4-02 did not move these constants to keys. 3) Effective caps: global = min(risk.limits.max_leverage, LEVERAGE ceiling); family cap = min(global, risk.limits.family.<f>.max_leverage). This is D11 plus keys.py:1520 from slices.json; R1 rule 9 keeps every family key at or below the global key, so the result equals min(family, LEVERAGE). Registry values give crypto/quarterly 5x, TradFi/COIN-M 3x, global 5x. 4) The flag still wins by replacing all limit-set caps: one cap for every family, and the limit set is not even read (tested). 5) Family of a symbol: the preflight listing (InstrumentSpec) has contractType but no underlyingType, so the family comes from the USD-M contract type: PERPETUAL→CRYPTO, TRADIFI_PERPETUAL→TRADIFI, CURRENT/NEXT_QUARTER→QUARTERLY, anything else UNKNOWN. An open position of unknown family PASSes at or below the tightest cap, FAILs above the global cap, and is UNKNOWN in between. 6) Behaviour choices from 'flat is information'. With every symbol flat, an unread symbolConfig is now PASS ('no open position; flat (information): X leverage not read'); before it was UNKNOWN. Unread positions: PASS if no setting exceeds any cap, else UNKNOWN (never FAIL). Only symbols in margin_scope are judged, as before. 7) Renamed the caps function to exchange.effective_leverage_caps. The first name, limit_set_leverage_caps, contains the word pair set+leverage, which the SCOPE-TRADE tripwire (tests/architecture/rules/scope.py _setting_write) flags. 8) exchange.py imports ConfigValues/RegistryDefaults from admin/ctl/real_wiring.py, the Phase 5 configuration seam, as market_real_wiring does. 9) The slice names .cache/p4-impl/R13/mutations.json, which is outside the allowed write path. The mutation table is at C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-23/mutations.json (mutate.py format) and the results are in mutation-results.json next to it. 10) The new FAIL text names the foreign-state rule and no setting change: 'An open position runs above its cap. It is foreign (BX-DC-13.foreign_state): reported and never touched (RD-Q-30); the program changes a symbol's leverage only while it is flat (Phase 5)...'. 'Lower the leverage in the Binance app' is gone. Sources gain ANSWER_ACCOUNT_SETUP 'Account setup 2026-10-10'.",
+  "open_issues": "A) BLOCKING for a green tree: until the non-owned test patch is applied, 17 tests in 7 files I do not own fail on Linux. They encode the Phase 2 exit 3 that R13 removes, so the shared tree is RED on those files until the lead applies the patch. B) Not done: no whole gate (not allowed); the P4-R13 gate is still to run. C) OFFLINE_CEILING_LEVERAGE is a pinned copy. LIVE must read the safe-box mirror once SI9 exists (blocked item 'Production sbox_client ... LIVE CeilingSource'). D) docs/evidence/phase-2/report.md still says leverage_cap stays UNKNOWN until Phase 4 (historical evidence; left as is). The lead may want a readme-answers or HANDOFF line that R13 is now implemented: exchange status can exit 0 on a clean account. E) Not changed in any file: tests/unit/ctl/test_preflight_checks.py:425 asserts 'Binance app' for the position-mode check. That is a different check (hedge mode), not the removed leverage text, so no test file asserted the removed text.",
+  "needs_other_files": "REQUIRED, not applied: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-23/non-owned-tests.patch (241 lines, 20 hunks; `git apply --check` passes; verified on Linux in a scratch mirror: 608 passed). Its changes: (1) tests/unit/ctl/support.py: LEVERAGE_CHECK docstring now says the check is judged against the limit set's caps or --max-leverage, and is UNKNOWN only in a report built with neither. (2) test_key_model_report.py: EXIT_UNVERIFIED→EXIT_OK in 7 CLI tests; 2 renamed exits_three→exits_zero; 'NOT VERIFIED: nothing failed, but 1 of 17 checks' → 'PASSED with WARN: 17 of 17 checks passed (13 PASS, 4 WARN).'; unknown ids UNREADABLE→frozenset(); '1 of 16' → 'PASSED: 16 of 16 checks passed (16 PASS).'. (3) test_margin_type_check.py: test_a_crossed_account_gives_exit_three... renamed to ..._exit_zero..., with EXIT_OK, unknown ids == NO_READ_IN_PHASE_2, 'NOT VERIFIED: nothing failed' not in stdout, and the unused LEVERAGE_CHECK import dropped. (4) test_no_leak.py: EXIT_UNVERIFIED→EXIT_OK (import switched). (5) test_trading_status_check.py: the clean command run is EXIT_OK with unknown ids == NO_READ_IN_PHASE_2 (EXIT_OK imported). (6) test_integration_binance.py: status_reads_everything is EXIT_OK, unknown ids == NO_READ_IN_PHASE_2, '[PASS]    BX-DC-13.leverage_cap' and '16 of 16 checks passed' present (comment rewritten). options_and_fix_flags_missing, lock_whose_time_has_passed and no_live_row (status) are EXIT_OK. The LEVERAGE_CHECK import is dropped. (7) test_coin_m_check.py: over_sockets_the_flat_side is EXIT_OK. OPTIONAL docstring fix: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-23/non-owned-docstrings.patch, for src/trader/admin/ctl/exit_codes.py (the 'leverage cap, until one is named' sentence) and src/trader/sys/preflight/facts.py (StatusOptions.max_leverage docstring). The test_key_model_wiring phrases are kept. OPTIONAL refactor: give run_exchange_status a leverage_caps argument (like key_model) or StatusOptions a field, then drop report.ConfiguredStatusOptions.",
+  "mutations": [
+   {
+    "id": "R13-M1",
+    "edit": "a flat symbol judged: every symbol in scope is treated as open",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "        is_open = None if opened is None else symbol in opened\n",
+    "new": "        is_open = None if opened is None else True\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+     "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command"
+    ],
+    "verified": "KILLED by both tests (Windows scratch copy + shim)"
+   },
+   {
+    "id": "R13-M1b",
+    "edit": "a flat symbol judged: the flat branch is skipped",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "        if is_open is False:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+     "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command"
+    ],
+    "verified": "KILLED by both tests"
+   },
+   {
+    "id": "R13-M2",
+    "edit": "the family cap ignored: every family gets the global cap",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))\n",
+    "new": "            cap = self.global_cap\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+     "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+    ],
+    "verified": "KILLED by both tests"
+   },
+   {
+    "id": "R13-M2b",
+    "edit": "the family cap ignored: the ctl hands no family keys to the caps",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "        family_caps={\n            family: values.get(by_name[family_limit_name(family, _FAMILY_LEVERAGE_LIMIT)])\n            for family in RISK_FAMILIES\n        },\n",
+    "new": "        family_caps={},\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+     "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys"
+    ],
+    "verified": "KILLED by both tests"
+   },
+   {
+    "id": "R13-M3",
+    "edit": "his LEVERAGE ceiling does not bound the global cap (D11 lost)",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "        global_cap=min(values.get(RISK_MAX_LEVERAGE), OFFLINE_CEILING_LEVERAGE),\n",
+    "new": "        global_cap=values.get(RISK_MAX_LEVERAGE),\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R13-M4",
+    "edit": "a family cap above the global cap raises the cap",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))\n",
+    "new": "            cap = self.family_caps.get(family, self.global_cap)\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+     "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps"
+    ],
+    "verified": "KILLED by both tests"
+   },
+   {
+    "id": "R13-M5",
+    "edit": "the limit set wins over the --max-leverage flag in the report",
+    "path": "src/trader/sys/preflight/report.py",
+    "old": "    if options.max_leverage is not None:\n        return checks.LeverageCaps.flag(options.max_leverage)\n    if isinstance(options, ConfiguredStatusOptions):\n        return options.leverage_caps\n",
+    "new": "    if isinstance(options, ConfiguredStatusOptions):\n        return options.leverage_caps\n    if options.max_leverage is not None:\n        return checks.LeverageCaps.flag(options.max_leverage)\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R13-M6",
+    "edit": "exchange status without the flag hands no caps (Phase 2 UNKNOWN back)",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "    if options.max_leverage is None:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+     "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+    ],
+    "verified": "KILLED by both tests"
+   },
+   {
+    "id": "R13-M7",
+    "edit": "an unknown family is judged against the global cap alone",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "        return min((self.global_cap, *self.family_caps.values())), self.global_cap\n",
+    "new": "        return self.global_cap, self.global_cap\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R13-M8",
+    "edit": "positions that were not read are taken as flat",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+    "new": "    opened = set() if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R13-M9",
+    "edit": "a TradFi perpetual is classified as a crypto perpetual",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "        ContractType.TRADIFI_PERPETUAL: ContractFamily.TRADIFI_PERPETUAL,\n",
+    "new": "        ContractType.TRADIFI_PERPETUAL: ContractFamily.CRYPTO_PERPETUAL,\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+     "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+    ],
+    "verified": "KILLED by both tests"
+   },
+   {
+    "id": "R13-M10",
+    "edit": "an open position exactly at its cap fails",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            if config.leverage <= low:\n",
+    "new": "            if config.leverage < low:\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+     "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+    ],
+    "verified": "KILLED by both tests"
+   },
+   {
+    "id": "R13-M11",
+    "edit": "a symbol above the cap whose positions were not read is a FAIL instead of UNKNOWN",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            elif config.leverage > high and is_open:\n",
+    "new": "            elif config.leverage > high and is_open is not False:\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+    ],
+    "verified": "KILLED"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "severity": "blocker",
+     "file": "tests/unit/ctl/test_key_model_report.py, test_margin_type_check.py, test_trading_status_check.py, test_no_leak.py, test_integration_binance.py, test_coin_m_check.py, support.py (not owned)",
+     "line": "test_key_model_report.py:341,483,505,526,560,569; test_margin_type_check.py:355; test_trading_status_check.py:611; test_no_leak.py:95",
+     "problem": "The slice makes the leverage cap judged by default, so `exchange status` can now exit 0. 17 existing tests in 7 files outside the owned set still expect exit 3 with leverage_cap UNKNOWN, and they fail. The tree is RED on those files, so the acceptance 'gate P4-R13 GREEN and ledger-exact' cannot be met with the owned files alone.",
+     "evidence": "I ran them on a scratch copy of the changed src with the engineer's Windows shim: 10 failed, 221 passed. Failing: test_margin_type_check::test_a_crossed_account_gives_exit_three...; test_trading_status_check::test_the_command_reads_it_signed...; 7 tests in test_key_model_report (exits_three, futures_off, open_ip_rule, options_or_fix x2, futures_only, separate_design); test_no_leak::test_a_report_text_that_contains_the_secret_is_masked.... The engineer's Linux broad run adds the socket tests in test_integration_binance (4) and test_coin_m_check (1): 17 in all.",
+     "fix": "Apply .cache/claude-85437152/mut/P4-23/non-owned-tests.patch in the same commit as the slice. I read the patch: each replacement is equal strength (exit 3 becomes EXIT_OK and adds '[PASS] BX-DC-13.leverage_cap', '16 of 16 checks passed' and unknown ids == NO_READ_IN_PHASE_2). Also take the support.py LEVERAGE_CHECK docstring change. Then run the whole gate P4-R13."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/sys/preflight/checks.py",
+     "line": "765",
+     "problem": "The tests do not pin the most realistic form of the plan-mandated mutation 'a flat symbol judged'. Binance positionRisk returns a zero-quantity row for a symbol that has only an open order, and the parser keeps such rows (parse_account.py:157-160; adapter.py:446-450). Only the `if p.is_open` filter keeps that symbol flat. No owned test uses a zero-quantity position row, so dropping the filter goes unnoticed.",
+     "evidence": "Mutant on a scratch copy: `{p.symbol for p in facts.positions if p.is_open}` -> `{p.symbol for p in facts.positions}`. Result: tests/unit/ctl/test_preflight_checks.py + test_exchange_commands.py, 232 passed (SURVIVED). Every test position comes from make_position, whose default position_amount is -0.500. ScenarioAdapter.position_rows defaults to (). With the mutant, a symbol with a resting order at Binance's default 20x and no position would FAIL the check (exit 1).",
+     "fix": "Add a check-level test and a command-level test. Each puts a zero-quantity row (make_position(symbol='BTCUSDT', position_amount='0')) at leverage 125 in scope and expects PASS with 'flat (information): BTCUSDT 125x'. Add a hedge-mode case too: a zero LONG row beside an open SHORT row keeps the symbol open. Add this mutant to the R13 mutation table."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/admin/ctl/exchange.py",
+     "line": "168, 242-263, 325",
+     "problem": "Plan line 1784 is not met: 'R13. The leverage ceiling value comes from the mirror'. The caps use OFFLINE_CEILING_LEVERAGE = 50, a pinned copy of the PAPER/SIMULATION offline profile. The global cap uses the core registry risk.limits.max_leverage. P4 PLAN section 4 M1 limits that offline copy to BACKTEST, SIMULATION, ctl dry runs, fixtures and PAPER when the mirror is unavailable. `exchange status` judges the real account. effective_leverage_caps has no seam for a CeilingView or CeilingSource (the protocol already exists in trader.risk.inputs). So once his safe-box LEVERAGE ceiling is set below the registry caps, a live position above his ceiling would PASS.",
+     "evidence": "The engineer's open issue C admits this. The slice title says 'from the effective limit set / mirror'. Today it is harmless only because 50 > 5 and no production mirror source exists (SI9 is blocked).",
+     "fix": "Give effective_leverage_caps an optional CeilingView parameter, read through the existing CeilingSource seam. When the parameter is present, its LEVERAGE (and the M1 max_leverage) bound the caps. Keep the offline copy, labelled as such, only when no mirror can be read. Record line 1784 as debt in HANDOFF (or ask the lead to defer it to SI9 explicitly) rather than counting R13 as fully done."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/exchange.py",
+     "line": "325",
+     "problem": "The caps are built inside the command from RegistryDefaults (effective_leverage_caps() with no config). They do not come through the composition root and wiring, the way the key model does (entry.py:70 production_key_model() -> BinanceWiring.key_model()). When Phase 5 swaps RegistryDefaults for the loaded Settings in entry.py, `exchange status` will keep judging against the registry defaults and ignore stored limit rows.",
+     "evidence": "exchange.py:254 `values = RegistryDefaults() if config is None else config`. _status passes no config. ExchangeWiring has no leverage-caps or config accessor.",
+     "fix": "Hand the caps (or the ConfigValues) in through ExchangeWiring or the composition root, as is done for key_model. Alternatively, list this seam in the Phase 5 hand-off."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/sys/preflight/checks.py",
+     "line": "709-744",
+     "problem": "The family comes from contractType alone. The L0 table (trader_domain/contract_family.py:305-345 _RULES) also needs an admissible underlying; any other combination is UNKNOWN. A PERPETUAL with a non-crypto underlying, or a TRADIFI_PERPETUAL on a COIN, therefore gets a definite family and cap here. An open position between the TradFi 3x and crypto 5x caps then PASSes instead of being UNKNOWN (fail-open versus L0).",
+     "evidence": "_USD_M_FAMILIES maps PERPETUAL->CRYPTO_PERPETUAL and TRADIFI_PERPETUAL->TRADIFI_PERPETUAL unconditionally. InstrumentSpec (exchange_models.py:734-768) has no underlying field. The LIVE 2026-10-10 listing shows only COIN/INDEX underlyings on PERPETUAL, so this is not observed today.",
+     "fix": "Classify with the L0 rule whenever an underlying is available (for example from the instrument-risk listing). Otherwise, say in the check text and docstring that this is an approximation that takes the type alone. An open position whose family cannot be confirmed should take the UNKNOWN band."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_preflight_checks.py",
+     "line": "655-678 (checks.py:779)",
+     "problem": "There is a boundary gap for an open position of unknown family exactly at the global cap. The correct verdict is UNKNOWN (it may be within a 5x crypto cap), but a mutant that FAILs it survives.",
+     "evidence": "Mutant checks.py:779 `config.leverage > high and is_open` -> `>=`. Result: 232 passed (SURVIVED). The unknown-family test judges only 3, 4 and 6, never 5 (the global cap).",
+     "fix": "Add `judged(5, unlisted)` and expect UNKNOWN, with '(cap 3x to 5x)' in the observed text."
+    },
+    {
+     "severity": "minor",
+     "file": ".cache/claude-85437152/mut/P4-23/mutations.json",
+     "line": "",
+     "problem": "The mutation acceptance is not shown in the authoritative runner. The table is not at .cache/p4-impl/R13/mutations.json, where the slice and mutate.py expect it. The kills were checked only on Windows with a scratch shim (an fcntl stub and os.O_NOFOLLOW set to 0), not by mutate.py on Linux leg B. mutate.py's ROOT is the original checkout, so it has not run on this worktree.",
+     "evidence": "mutation-results.json lists 13 KILLED from the Windows harness. I independently re-ran R13-M1, R13-M2 and a 'family always UNKNOWN' variant on Windows: killed (6, 8 and 9 failures).",
+     "fix": "After integration, the lead copies the table to .cache/p4-impl/R13/mutations.json and adds the survivors from the findings above. Then run `C:/Python314/python.exe -I .cache/p4-impl/mutate.py R13` on Linux and record the result."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/exit_codes.py; src/trader/sys/preflight/facts.py; docs/evidence/phase-2/report.md (not owned)",
+     "line": "exit_codes.py:23; facts.py:79-81; report.md:105",
+     "problem": "Docstrings and user-facing evidence now contradict the code. exit_codes.py still says the leverage cap is UNKNOWN 'until one is named'. StatusOptions says the cap 'is only checked when the user passes it'. The Phase 2 report tells the user that exit 3 is the best result and not to pass --max-leverage, but a clean account now gives exit 0 without the flag.",
+     "evidence": "grep output for those three lines. The engineer prepared non-owned-docstrings.patch but did not apply it.",
+     "fix": "Apply non-owned-docstrings.patch. Add an 'Amended (P4 R13)' note to docs/evidence/phase-2/report.md, or a HANDOFF line stating that exchange status can now exit 0 on a clean account."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_exchange_commands.py",
+     "line": "502-509",
+     "problem": "The pin test for OFFLINE_CEILING_LEVERAGE reads the host clock: it builds the paper profile with SystemClock(). It also reaches into private names (paper_guard._build_initial_profile and tests.unit.risk.test_paper_config_source._risk_selection). The ctl test therefore depends on risk-test internals that other slices in this same tree are editing.",
+     "evidence": "`profile = paper_guard._build_initial_profile(_risk_selection(), RiskBook.PAPER, SystemClock())`",
+     "fix": "Pin the value through a public accessor of the offline ceiling view, which can be added when the mirror seam of the major finding above lands. Until then, keep the test but import the selection helper from a shared support module instead of a test module."
+    }
+   ],
+   "verdict": "NOT READY to accept as it stands. Inside the owned files the core R13 behaviour matches the plan: only an open position above min(global, family) cap fails, a flat symbol is shown as information, the 'Lower the leverage in the Binance app' text is gone, the --max-leverage flag still wins, and without it the caps come from the registry keys bounded by the offline LEVERAGE ceiling (D11). The 232 owned tests pass on a scratch copy run with the engineer's Windows shim. I re-checked both mandated mutants ('a flat symbol judged', 'the family cap ignored') and both are killed. Two problems remain. (1) BLOCKER: 17 tests outside the owned set, in 7 files, still expect the old Phase 2 exit 3; I reproduced 10 of them on Windows. The tree stays RED until the lead applies non-owned-tests.patch, which I read and found to be equal-strength replacements. (2) Two major gaps. First, a zero-quantity positionRisk row, which is the real Binance shape for a flat symbol, is never tested: the mutant that drops `if p.is_open` survives every owned test. Second, plan line 1784 ('the leverage ceiling value comes from the mirror') is not met: the code uses a pinned offline copy (50) and has no seam for a CeilingView. Minor items: the family is taken from contractType without the L0 underlying rule; a boundary mutant at the global cap survives; the mutants were checked only on Windows with the shim; docs in non-owned files are stale; the caps bypass the wiring seam; and one test reads SystemClock and imports private helpers. I made no edits to the tree. My scratch copies are under C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\rv13."
+  },
+  {
+   "verdict": "Not acceptable as it stands. The two mutations the spec names ('a flat symbol judged' and 'the family cap ignored') are killed. I re-ran R13-M1, M2, M2b and M6 on a scratch copy (.cache/claude-85437152/mut/rv-R13-leverage-cap/src, Windows with the engineer's fcntl/O_NOFOLLOW shim): they are killed by 11, 5, 6 and 8 tests, including the tests the engineer named. The baseline is 232 passed. Four new mutants SURVIVE both owned test files (232 passed under each). The most serious is RV1, a second way of judging a flat symbol: a position row with zero quantity is counted as an open position. For all four I wrote a test (.cache/claude-85437152/mut/rv-R13-leverage-cap/test_rv_drafts.py). The tests pass on the unmutated code (5 passed) and kill RV1 (2 tests fail), RV2, RV3 and RV4 (1 test fails each). Separately, the shared tree is RED until the lead applies the non-owned test patch. I confirmed on the scratch copy that 8 tests fail in test_key_model_report.py and test_margin_type_check.py, matching the engineer's Linux list of 17. `git apply --check` passes for .cache/claude-85437152/mut/P4-23/non-owned-tests.patch. No test file asserts the removed 'Lower the leverage in the Binance app' text. The remaining 'Binance app' assertions (test_preflight_checks.py:428, test_coin_m_check.py, test_margin_type_check.py:300, test_trading_status_check.py:286) belong to other checks. The shared tree was not modified.",
+   "findings": [
+    {
+     "severity": "blocker",
+     "file": "tests/unit/ctl/test_key_model_report.py, tests/unit/ctl/test_margin_type_check.py, tests/unit/ctl/test_integration_binance.py, tests/unit/ctl/test_coin_m_check.py, tests/unit/ctl/test_no_leak.py, tests/unit/ctl/test_trading_status_check.py, tests/unit/ctl/support.py (not owned)",
+     "line": "test_margin_type_check.py::test_a_crossed_account_gives_exit_three_through_the_command_and_prints_the_values; test_key_model_report.py (7 CLI tests)",
+     "problem": "Tests in non-owned files still assert the Phase 2 behaviour that R13 removes: exit 3 because the leverage cap was UNKNOWN without --max-leverage, and 'NOT VERIFIED ... 1 of N'. With the slice applied they fail, so gate P4-R13 cannot be GREEN.",
+     "evidence": "On the unmutated scratch copy, test_key_model_report.py + test_margin_type_check.py + test_render.py gave 8 failed, 117 passed: all 7 named key-model CLI tests plus the crossed-account exit-three test. The engineer's Linux broad run lists 17 such failures in 7 files. `git apply --check .cache/claude-85437152/mut/P4-23/non-owned-tests.patch` succeeds.",
+     "fix": "The lead applies .cache/claude-85437152/mut/P4-23/non-owned-tests.patch (EXIT_UNVERIFIED to EXIT_OK; unknown ids == NO_READ_IN_PHASE_2; renames from exits_three to exits_zero) in the same commit as the slice, then runs gate P4-R13."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/sys/preflight/checks.py",
+     "line": "765",
+     "problem": "Surviving mutant RV1 ('a flat symbol judged' through a flat position row). Removing the `if p.is_open` filter (`{p.symbol for p in facts.positions}`) makes every symbol with a zero-quantity positionRisk row count as OPEN. A flat symbol at 125x then FAILs, and `exchange status` exits 1. That breaks the core R13 rule. Binance returns such rows: the zero hedge-mode side, or a symbol with orders but no position. No owned test passes a zero-quantity row to the leverage check.",
+     "evidence": "Mutant RV1 on the scratch copy: test_preflight_checks.py + test_exchange_commands.py gave 232 passed (SURVIVED). Both drafted tests below fail under RV1 and pass on the unmutated code.",
+     "fix": "In tests/unit/ctl/test_preflight_checks.py add: def test_a_position_row_with_zero_quantity_is_flat_for_the_leverage_cap(): zero = make_position(symbol='BTCUSDT', position_amount='0'); facts = clean_facts(positions=(zero,), symbol_configs=_leverages(BTCUSDT=125, ETHUSDT=3)); r = checks.check_leverage_cap(facts, LIMIT_CAPS); assert r.status is CheckStatus.PASS; assert 'flat (information): BTCUSDT 125x' in r.observed. In tests/unit/ctl/test_exchange_commands.py add: wiring = _wiring(); wiring.adapter.position_rows = (make_position(symbol='BTCUSDT', position_amount='0'),); wiring.adapter.symbol_rows = (BTCUSDT 125x, ETHUSDT 3x); assert run_ctl(STATUS, wiring).code == EXIT_OK and _leverage_line(...).startswith('[PASS]')."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/sys/preflight/checks.py",
+     "line": "835",
+     "problem": "Surviving mutant RV2: nothing tests that FAIL outranks UNKNOWN. Mutating `if seen.above:` to `if seen.above and not seen.unjudged:` lets one open position whose leverage was not reported turn another open position above its cap from FAIL into UNKNOWN, with the over-cap symbol dropped from the text. No owned test has an above-cap symbol and an unjudged symbol in the same run.",
+     "evidence": "Mutant RV2 on the scratch copy: 232 passed (SURVIVED). The drafted test fails under RV2 and passes on the unmutated code.",
+     "fix": "Add to test_preflight_checks.py: def test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged(): facts = clean_facts(positions=(make_position(symbol='BTCUSDT'), make_position(symbol='ETHUSDT')), symbol_configs=_leverages(BTCUSDT=6), exchange_info=_listing(BTCUSDT='PERPETUAL')); r = checks.check_leverage_cap(facts, LIMIT_CAPS); assert r.status is CheckStatus.FAIL; assert r.observed.startswith('open above the cap: BTCUSDT 6x (cap 5x)')."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/sys/preflight/checks.py",
+     "line": "779",
+     "problem": "Surviving mutant RV3: the boundary of the unknown-family band is not tested. Changing `config.leverage > high and is_open` to `>=` makes an open position of unknown family exactly at the global cap a FAIL. It should be UNKNOWN, because its family cap may be 3x or 5x. test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees tests 3x, 4x and 6x, but not 5x.",
+     "evidence": "Mutant RV3 on the scratch copy: 232 passed (SURVIVED). The drafted test fails under RV3 and passes on the unmutated code.",
+     "fix": "Add judged(5, unlisted) to the existing test, or add: facts = clean_facts(positions=(make_position(symbol='ETHUSDT'),), symbol_configs=_configs(BTCUSDT={'leverage':1}, ETHUSDT={'leverage':5}), exchange_info=_listing(BTCUSDT='PERPETUAL')); r = checks.check_leverage_cap(facts, LIMIT_CAPS); assert r.status is CheckStatus.UNKNOWN; assert 'ETHUSDT 5x, family not known (cap 3x to 5x)' in r.observed."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/sys/preflight/checks.py",
+     "line": "704",
+     "problem": "Surviving mutant RV4: nothing tests that the printed caps are the caps in force. LeverageCaps.text() can print the raw family key (`self.family_caps[family]`) instead of min(global, family). In the report that becomes, for example, 'CRYPTO_PERPETUAL 80x' while the check judges against 50x. This can happen in practice: the keys allow 1..125 and the offline ceiling is 50. Every owned assertion on the text uses caps where family <= global.",
+     "evidence": "Mutant RV4 on the scratch copy: 232 passed (SURVIVED). The drafted test fails under RV4 and passes on the unmutated code.",
+     "fix": "Add to test_preflight_checks.py: caps = checks.LeverageCaps(global_cap=5, family_caps={ContractFamily.CRYPTO_PERPETUAL: 20, ContractFamily.TRADIFI_PERPETUAL: 3}, source='test'); assert caps.text() == 'CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)'. Also add `assert 'CRYPTO_PERPETUAL 50x' in loose.text()` to test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_render.py (not owned)",
+     "line": "110",
+     "problem": "test_a_clean_report_cannot_say_passed_because_mandatory_checks_were_not_made still passes. Its name and docstring ('the leverage cap is an UNKNOWN check') state the Phase 2 premise, which `exchange status` can no longer produce. It builds the report with plain StatusOptions, so it now covers only 'a report handed no caps'. No render-level test shows the limit-set PASS line.",
+     "evidence": "test_render.py passes on the scratch copy. The engineer's non-owned patch does not touch it. It asserts '[UNKNOWN] BX-DC-13.leverage_cap' and 'Pass --max-leverage N' on a report that the CLI's default path (ConfiguredStatusOptions) never produces.",
+     "fix": "Lead: rename it, for example to test_a_report_built_without_leverage_caps_cannot_say_passed, with a docstring naming leverage_caps_in_force returning None. Optionally add a render test that builds ConfiguredStatusOptions(leverage_caps=exchange.effective_leverage_caps()) and asserts '[PASS]    BX-DC-13.leverage_cap' and 'PASSED'."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_exchange_commands.py",
+     "line": "test_the_offline_ceiling_leverage_is_that_of_the_offline_ceiling_view",
+     "problem": "The pin of OFFLINE_CEILING_LEVERAGE = 50 depends on two private names: paper_guard._build_initial_profile and tests.unit.risk.test_paper_config_source._risk_selection, a helper inside another test module. tests/unit/risk is being edited by a concurrent slice (git status shows modified risk tests). A rename there breaks this pin for reasons unrelated to R13. The pin also replaces the spec's 'offline CeilingView LEVERAGE' read with a copy, which the engineer acknowledges as a deviation.",
+     "evidence": "Lines `from tests.unit.risk.test_paper_config_source import _risk_selection` and `paper_guard._build_initial_profile(_risk_selection(), RiskBook.PAPER, SystemClock())`. The test passes now.",
+     "fix": "Keep the pin, but move _risk_selection into a shared support module (tests/unit/risk/support or fakes), or expose a small public accessor for the offline ceiling view in trader.risk.paper_guard and use it in both effective_leverage_caps and the test. Track the switch to the mirror (SI9) in HANDOFF."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "src/trader/sys/preflight/checks.py",
+   "src/trader/admin/ctl/exchange.py",
+   "tests/unit/ctl/test_preflight_checks.py",
+   "tests/unit/ctl/test_exchange_commands.py",
+   ".cache/claude-85437152/mut/P4-23/mutations.json",
+   ".cache/claude-85437152/mut/P4-23/mutation-results.json",
+   ".cache/claude-85437152/mut/P4-23/non-owned-tests.patch",
+   ".cache/claude-85437152/mut/P4-23/non-owned-docstrings.patch",
+   ".cache/claude-85437152/mut/P4-23/run_muts.py"
+  ],
+  "tests_added": [
+   "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap (zero row PASS + hedge-mode empty LONG after open SHORT stays open/FAIL)",
+   "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged",
+   "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+   "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees (added judged(5, unlisted) -> UNKNOWN '(cap 3x to 5x)')",
+   "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails (added: required ends with the type-only family note)",
+   "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command",
+   "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+   "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy (7 cases: unavailable, not-a-view, fraction, zero, infinite, nan, not-a-decimal)",
+   "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling",
+   "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one (added: 'CRYPTO_PERPETUAL 50x' printed, '80x' not)",
+   "(in non-owned patch, for the lead) tests/unit/ctl/test_render.py: rename to test_a_report_built_without_leverage_caps_cannot_say_passed + NEW test_a_clean_report_with_the_caps_of_the_limit_set_passes"
+  ],
+  "windows_result": "Owned files (scratch src copy + fcntl/O_NOFOLLOW shim, never the shared tree): test_preflight_checks.py + test_exchange_commands.py 245 passed (was 232). With test_preflight_report.py + test_render.py: 310 passed. Scratch tree with non-owned-tests.patch applied, the 10 affected ctl files: 566 passed, 56 failed; every failure is an over-sockets test (test_coin_m_check over_sockets_*, test_integration_binance) that exits 4 with 'unexpected RequestRefusedError' on Windows (an environment problem; the same tests pass on Linux, below). Mutations, Windows, scratch copy: 22 of 22 KILLED (mutation-results.json).",
+  "linux_result": "Focused on the real worktree (linux_gate pytest --leg B, test_preflight_checks.py + test_exchange_commands.py): GREEN adhoc, 245 passed. Broad run (ONE run, leg B, tests/unit/ctl tests/unit/risk tests/architecture) on a full scratch copy of the worktree taken at 2026-10-22T20:59Z with non-owned-tests.patch and non-owned-docstrings.patch applied: 6756 passed, 2 failed, 3 collect errors, 1 skipped, 1820.6 s. Collect errors = known ledger (test_entry.py, test_key_model_wiring.py, test_market_entry.py). Failed = test_process_boundaries.py (known IMP-3), plus tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence: a BACKTEST verdict rejected with RISK.CALC_FAILURE. That is P4-08's P9 property, which another engineer was editing; it does not import preflight or exchange, so it is not this slice's. All 17 earlier non-owned failures are gone in the patched copy. The broad run was not repeated on the unpatched real tree, where those 17 would still fail (log of the earlier run: linux-broad.log). Log: .cache/claude-85437152/mut/P4-23/linux-mirror-broad.log.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: 5 files already formatted (owned). mypy --strict: no issues in the 5 owned files. The patched non-owned files were also checked in the scratch copy: mypy --strict found no issues in 10 files (test_render, support, test_key_model_report, test_margin_type_check, test_no_leak, test_trading_status_check, test_integration_binance, test_coin_m_check, exit_codes.py, facts.py); ruff check passed on tests/unit/ctl and the 2 src files; format --check: 61 files formatted.",
+  "deviations_from_plan": "1) Added exchange.mirrored_leverage_caps(ceilings: CeilingSource, config=None) -> LeverageCaps | None, with a shared helper _leverage_caps. It reads his LEVERAGE from the safe-box mirror through the existing trader_domain.risk_ports.CeilingSource seam and labels the source 'the limit set, safe-box ceiling version N'. It returns None (the caller then hands no caps, so the check is UNKNOWN) when the mirror is unreadable or LEVERAGE is not a whole Decimal >= 1. M1 says the offline copy never stands in for the mirror on the real account. exchange status still calls effective_leverage_caps() (offline copy, labelled), because no production CeilingSource exists before SI9. 2) The required text of BX-DC-13.leverage_cap now ends with '; the family from the listing's contractType alone' whenever family caps take part (not with --max-leverage). The _USD_M_FAMILIES docstring now states exactly where this differs from L0 classify_contract. 3) The None-caps detail text was reworded; it keeps 'Pass --max-leverage N'. No change to L0 arithmetic; report.py unchanged in this round.",
+  "open_issues": "FINDING VERDICTS. F1/F10 blocker (non-owned tests expect exit 3): REAL, but those files are not mine. The lead applies .cache/claude-85437152/mut/P4-23/non-owned-tests.patch (8 files: support.py, test_coin_m_check, test_integration_binance, test_key_model_report, test_margin_type_check, test_no_leak, test_trading_status_check, and now test_render per F15) in the same commit; git apply --check passes on the current tree. Proof: the Linux broad run above. F2/F11 (zero-quantity row, RV1): REAL, FIXED with tests; mutant R13-M12 KILLED (2 failed). F3 major (plan line 1784, value from the mirror): PARTLY FIXED. The mirror seam and its tests are in; mutants M16/M17/M18 KILLED. The command is not wired to a mirror: there is no production CeilingSource (SI9), and wiring it needs non-owned files (F4). Lead: record 'P4 line 1784: exchange status reads the mirror via mirrored_leverage_caps once SI9's client exists' as debt in HANDOFF, rather than counting R13 fully done. F4 (caps not through wiring): REAL, not fixed, needs non-owned files. Proposed change: ExchangeWiring.leverage_caps() -> LeverageCaps | None in wiring.py; BinanceWiring and ScenarioWiring implement it; _status calls wiring.leverage_caps(). Watch for an import cycle: exchange.py imports real_wiring, so the cap builder would have to move to real_wiring. Suggest the Phase 5 / SI9 hand-off. F5 (family by contractType alone): REAL approximation, DOCUMENTED (docstring + required text). The status listing (InstrumentSpec) carries no underlyingType; adding it means changing trader_domain/exchange_models.py and the Binance parser (not owned). The difference from L0 is only on rows L0 calls UNKNOWN and none are listed (LIVE 2026-10-10). Mutants R13-M19/M20 KILLED. Not taken: sending every open position to the UNKNOWN band, which would void the family-cap binding the slice requires. F6/F13 (RV3 boundary): REAL, FIXED; R13-M14 KILLED. F7 (mutation table location and runner): REAL. The table is at .cache/claude-85437152/mut/P4-23/mutations.json (22 entries). I may not write C:/Users/NSDAA/CRYPTO/.cache, and mutate.py mutates the original checkout in place, so the lead copies the table to .cache/p4-impl/R13/mutations.json and runs `C:/Python314/python.exe -I .cache/p4-impl/mutate.py R13` on Linux. Verified only on Windows (scratch copy): 22/22 KILLED. F8 (stale docstrings and Phase 2 evidence): REAL, not owned. The lead applies .cache/claude-85437152/mut/P4-23/non-owned-docstrings.patch: exit_codes.py, facts.py, plus NEW '[Amended 2026-10-22, Phase 4 R13 ...]' notes at docs/evidence/phase-2/report.md lines 96 and 105. It applies cleanly. F9/F16 (pin test uses SystemClock and private names): REBUTTED, kept. paper_guard's builder refuses any clock but SystemClock (type(clock) is not SystemClock -> PaperGuardUnavailable), so a ManualClock is impossible. tests/unit/risk/test_paper_guard_source.py:18,124 already uses the same _risk_selection + _build_initial_profile(..., SystemClock()) pattern, and test_paper_config_source.py is not modified in the tree. The new mirror tests build their CeilingView from public trader_domain types only. Moving _risk_selection to a shared support module needs non-owned edits; that is the lead's option. F12 (RV2 FAIL outranks UNKNOWN): REAL, FIXED; R13-M13 KILLED. F14 (RV4 printed caps): REAL, FIXED; R13-M15 KILLED (2 failed). F15 (test_render premise): REAL, not owned; fix is in the patch (rename + new PASS render test, verified 27 passed). OTHER: test_p9_every_approval_lies_inside_the_guard_fence (P4-08) failed in the broad run with a CALC_FAILURE counterexample; that is the P9 owner's, not mine. The gate P4-R13 has not been run.",
+  "needs_other_files": "Yes, the lead applies these in the same commit. (1) .cache/claude-85437152/mut/P4-23/non-owned-tests.patch: tests/unit/ctl/{support.py, test_coin_m_check.py, test_integration_binance.py, test_key_model_report.py, test_margin_type_check.py, test_no_leak.py, test_render.py, test_trading_status_check.py}. (2) .cache/claude-85437152/mut/P4-23/non-owned-docstrings.patch: src/trader/admin/ctl/exit_codes.py, src/trader/sys/preflight/facts.py, docs/evidence/phase-2/report.md. Both pass git apply --check on the current tree. (3) Copy .cache/claude-85437152/mut/P4-23/mutations.json to C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R13/mutations.json and run mutate.py R13 on Linux. (4) Optional or Phase 5: an ExchangeWiring.leverage_caps() accessor in wiring.py, real_wiring.py and tests/unit/ctl/support.py (F4/F3 wiring), and a HANDOFF debt line for P4:1784.",
+  "mutations": [
+   {
+    "id": "R13-M1",
+    "edit": "a flat symbol judged: every symbol in scope is treated as open",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "        is_open = None if opened is None else symbol in opened\n",
+    "new": "        is_open = None if opened is None else True\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+     "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+     "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap"
+    ],
+    "verified": "KILLED on Windows scratch copy (3 failed)"
+   },
+   {
+    "id": "R13-M1b",
+    "edit": "a flat symbol judged: the flat branch is skipped",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "        if is_open is False:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+     "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M2",
+    "edit": "the family cap ignored: every family gets the global cap",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))\n",
+    "new": "            cap = self.global_cap\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+     "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M2b",
+    "edit": "the family cap ignored: the ctl hands no family keys to the caps",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "        family_caps={\n            family: values.get(by_name[family_limit_name(family, _FAMILY_LEVERAGE_LIMIT)])\n            for family in RISK_FAMILIES\n        },\n",
+    "new": "        family_caps={},\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+     "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M3",
+    "edit": "his LEVERAGE ceiling does not bound the global cap (D11 lost)",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "        global_cap=min(values.get(RISK_MAX_LEVERAGE), ceiling),\n",
+    "new": "        global_cap=values.get(RISK_MAX_LEVERAGE),\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+     "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M4",
+    "edit": "a family cap above the global cap raises the cap",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))\n",
+    "new": "            cap = self.family_caps.get(family, self.global_cap)\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+     "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M5",
+    "edit": "the limit set wins over the --max-leverage flag",
+    "path": "src/trader/sys/preflight/report.py",
+    "old": "    if options.max_leverage is not None:\n        return checks.LeverageCaps.flag(options.max_leverage)\n    if isinstance(options, ConfiguredStatusOptions):\n        return options.leverage_caps\n",
+    "new": "    if isinstance(options, ConfiguredStatusOptions):\n        return options.leverage_caps\n    if options.max_leverage is not None:\n        return checks.LeverageCaps.flag(options.max_leverage)\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "R13-M6",
+    "edit": "exchange status without the flag hands no caps",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "    if options.max_leverage is None:\n",
+    "new": "    if False:\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+     "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M7",
+    "edit": "an unknown family is judged against the global cap alone",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "        return min((self.global_cap, *self.family_caps.values())), self.global_cap\n",
+    "new": "        return self.global_cap, self.global_cap\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "R13-M8",
+    "edit": "positions that were not read are taken as flat",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+    "new": "    opened = set() if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "R13-M9",
+    "edit": "a TradFi perpetual is classified as a crypto perpetual",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "        ContractType.TRADIFI_PERPETUAL: ContractFamily.TRADIFI_PERPETUAL,\n",
+    "new": "        ContractType.TRADIFI_PERPETUAL: ContractFamily.CRYPTO_PERPETUAL,\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+     "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+    ],
+    "verified": "KILLED (2 failed, 5 passed)"
+   },
+   {
+    "id": "R13-M10",
+    "edit": "an open position exactly at its cap fails",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            if config.leverage <= low:\n",
+    "new": "            if config.leverage < low:\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+     "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M11",
+    "edit": "a symbol above the cap whose positions were not read is a FAIL instead of UNKNOWN",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            elif config.leverage > high and is_open:\n",
+    "new": "            elif config.leverage > high and is_open is not False:\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "R13-M12",
+    "edit": "a flat symbol judged: a position row with no quantity makes its symbol open (reviewer RV1)",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+    "new": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions}\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+     "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command"
+    ],
+    "verified": "KILLED (2 failed); survived (232 passed) before this round"
+   },
+   {
+    "id": "R13-M13",
+    "edit": "an unjudged open position hides one above its cap (RV2)",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "    if seen.above:\n",
+    "new": "    if seen.above and not seen.unjudged:\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "R13-M14",
+    "edit": "an open position of unknown family exactly at the global cap fails (RV3)",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            elif config.leverage > high and is_open:\n",
+    "new": "            elif config.leverage >= high and is_open:\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "R13-M15",
+    "edit": "the printed family cap is the raw family key (RV4)",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "            f\"{family.value} {self.bounds(family)[0]}x\" for family in self.family_caps\n",
+    "new": "            f\"{family.value} {self.family_caps[family]}x\" for family in self.family_caps\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+     "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M16",
+    "edit": "the mirrored LEVERAGE ceiling ignored (offline copy used instead)",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "    return _leverage_caps(config, int(leverage), MIRROR_SOURCE.format(version=view.version))\n",
+    "new": "    return _leverage_caps(config, OFFLINE_CEILING_LEVERAGE, MIRROR_SOURCE.format(version=view.version))\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+     "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "R13-M17",
+    "edit": "an unreadable mirror falls back to the offline copy",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "    except GuardUnavailable:\n        return None\n",
+    "new": "    except GuardUnavailable:\n        return effective_leverage_caps(config)\n",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+    ],
+    "verified": "KILLED (1 failed, 6 passed)"
+   },
+   {
+    "id": "R13-M18",
+    "edit": "a fractional mirrored LEVERAGE is truncated instead of refused",
+    "path": "src/trader/admin/ctl/exchange.py",
+    "old": "        or leverage != leverage.to_integral_value()\n",
+    "new": "",
+    "tests": [
+     "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+    ],
+    "verified": "KILLED (1 failed, 6 passed)"
+   },
+   {
+    "id": "R13-M19",
+    "edit": "the type-only family note dropped from the required text",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "    if caps.family_caps:\n        required += _FAMILY_BY_TYPE\n",
+    "new": "",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "R13-M20",
+    "edit": "the type-only family note printed for the --max-leverage flag too",
+    "path": "src/trader/sys/preflight/checks.py",
+    "old": "    if caps.family_caps:\n        required += _FAMILY_BY_TYPE\n",
+    "new": "    if True:\n        required += _FAMILY_BY_TYPE\n",
+    "tests": [
+     "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag"
+    ],
+    "verified": "KILLED (1 failed)"
+   }
+  ],
+  "findings_resolution": "Each finding was checked against the code. Fixed with tests: RV1/F2/F11 (zero-quantity row: check-level and command-level tests plus a hedge-mode case), RV2/F12, RV3/F6/F13, RV4/F14. F3 (mirror) is partly fixed: mirrored_leverage_caps reads the CeilingSource seam with fail-closed None, and wiring it into the command is debt for SI9. F5 is documented as a type-only approximation in the docstring and the required text. Real but in non-owned files, handed to the lead: F1/F10 (non-owned-tests.patch), F15 (test_render added to that patch), F8 (docstrings patch plus Phase 2 report amendments), F4 (wiring accessor). F7: the table is ready, and the lead copies it to .cache/p4-impl/R13 and runs mutate.py on Linux. Rebutted: F9/F16 (the builder accepts only SystemClock; the same pattern is already used at test_paper_guard_source.py:18,124). Mutation table: 22 entries, 22 KILLED on a Windows scratch copy. The Linux mutate.py run is still pending."
+ }
+}

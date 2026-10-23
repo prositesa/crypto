@@ -6,18 +6,18 @@
   "sync-backup/win-naji/prositesa-verbose-fiesta"
  ],
  "branch": "main",
- "busy_reason": "",
+ "busy_reason": "cherry-pick in progress",
  "commit": "b9c5f6aecb6b864b6d17188a5e5c6eb17c49313a",
  "conflicts": [],
- "dirty": false,
+ "dirty": true,
  "format": 1,
  "machine": "win-naji",
  "os": "windows",
  "publish": true,
  "repo": "C:\\Users\\NSDAA\\CRYPTO",
  "router": {
-  "detail": "33 files",
-  "reachable": true
+  "detail": "trader@172.31.0.2: Permission denied (publickey).",
+  "reachable": false
  },
  "skipped": [
   {
@@ -794,6 +794,11 @@
    "bytes": 868352,
    "path": "cache/brain-design/quality-uplift-20261022/canonical-frame-testproof-v1/statics-v3/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 56001,
+   "path": "cache/claude-85437152/batch2/P4-09-AMD3-authority-props.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 0,
@@ -33051,17 +33056,19 @@
    "reason": "excluded directory"
   }
  ],
- "wip_refs": [],
+ "wip_refs": [
+  "sync-wip/win-naji/main"
+ ],
  "worktrees": [
   {
    "branch": "main",
    "commit": "b9c5f6aecb6b864b6d17188a5e5c6eb17c49313a",
-   "dirty": false,
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "claude/project-status-remaining-dd262f",
-   "commit": "75946797f06984c3def9f59b6fa30ab9e4fac481",
+   "commit": "261bb82adf6bc47330c0d4a784ff4724a16406b8",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   }

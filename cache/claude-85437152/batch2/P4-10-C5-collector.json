@@ -1,0 +1,870 @@
+{
+ "slice": "P4-10",
+ "key": "C5-collector",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/inputs.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_collector.py (NEW)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_guard_selection.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/fakes.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_collector.py (NEW): 29 test functions, 53 cases. Port doubles: each new double matches its Protocol by isinstance and parameter names, and by typed assignment for mypy. Owned projections: issubclass(VirtualAccount, AccountReader), (PaperConfigurationOwner, FeeSource), (PaperGuardOwner, VirtualGuardSource), (OwnedInstruments, InstrumentSource), (SyntheticBrackets, BracketReader), (RepositoryClock, DecisionClock), plus typed functions for mypy. VenueSources, GuardSources, MarketQuote and PolicyTerms refuse wrong ports and values. Binance-only answer equals the existing dry_run on the same fixtures (entry, protection, integrity): the GateAnswer, packet.inputs and packet.policy are equal field for field, packet.limits is the offline copy, and the decision clock is read 0 times (Stage A pins the moment). The candidate plus a held XRP position, a SOL working entry and an ETH reservation are all collected from their own ports, and the entry is APPROVED. A held instrument with no quote or no instrument (reserved, working, held) makes the entry REJECTED and is not dropped from the book. A resting entry with no quote stays in the book at its own order price: APPROVED, and the utilization differs from the same book without it. TradFi: the schedule of its own session group is carried with its read time, or (None, None) when it was never read; REJECTED STATS_UNAVAILABLE in the first case and SESSION_CLOSED in the second. Stale Bybit fake: the account is carried as read, aggregate equity_for_sizing is 10,000 when stale and 15,000 when fresh (control), and the Binance verdict equals Binance-only apart from inputs_hash. A venue that is not connected contributes no account and no facts. Reduction on all 4 books x CLOSE/REDUCE (8 cases): every market, guard, Stage A, operating, outcome and authorization port is forbidden and a second venue may not be read at all; the reduction is APPROVED and spies see no read_guard, select_guard, GuardRead.select or assemble_limits call. Positive control: an entry calls read_guard, select and assemble_limits once each. The moment is pinned once, after the awaited depth read and the guard read (event log order), from Stage A or else from one clock read; source times are not restamped. A guard read selected before its derivation moment is refused. Refused inputs: a moved stamp, an unusable clock (CollectorUnavailable directly; CALC_FAILURE through the engine), a foreign instrument answer, an account of another venue. CLASS_VIOLATION is routed through gate_codes to a REJECTED verdict. Reference equity: the stored state's reference without a virtual account (12,345); on a SIMULATION genesis it is the virtual starting equity even when the stored state says otherwise. The canary.other_venues policy (PAUSE, TRADE_AT_CAP, None) reaches the copied PAPER canary, and the live facts are read once with no live ceiling. LIVE reads its activation, consent and venue authorization and is APPROVED; without consent it is REJECTED LIVE_NOT_AUTHORIZED; without the safe box gate_codes is (GUARD_UNAVAILABLE,). A virtual book never reads the LIVE switches. collect_book returns every book instrument with no candidate, guard, limits or Stage A, and 1 clock read. OwnedInstruments over a real native risk read gives the original HOST_UTC_UNMAPPED time, None while the scope is closed after a failed refresh, and None for another venue. SyntheticBrackets gives one table per family with no time. RepositoryClock equals the ephemeral account's corrected time and is None before a sample and after invalidation. End to end on a real SIMULATION genesis: RiskEngine.dry_run over RiskCollector, with VirtualAccount as the account port, SyntheticBrackets and RepositoryClock, is APPROVED.",
+   "tests/unit/risk/test_guard_selection.py: test_live_limit_set_takes_every_m1_value_from_the_view_whatever_the_offline_copy is REPLACED by test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry|other|loose], which states every M1 value, the spreads and the D11 family leverage per leg (loose leg = his view everywhere; the other legs each win some keys). test_a_tighter_live_leverage_ceiling_... is re-parametrized with stated effective leverage and families (D11/D12; ids 50/5/4/3/2/1). NEW test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries[a7-per-trade|a7-defaults] replaces the two known-limitation CALC_FAILURE cases: the set composes to the core caps and the LIVE entry is APPROVED. The cannot-compose test gains no-common-family and no-common-margin-type. NEW test_select_guard_is_the_guard_read_selected_at_the_moment[LIVE|PAPER x 4 ages] and test_a_guard_read_binds_its_facts_origin_and_reason.",
+   "tests/unit/risk/fakes.py: FakeQuoteReader, FakeFundingReader, FakeVenueStatus, FakeOperatingReader, FakeLiveAuthorization, FixedClock, FixedVirtualGuard, quote_of, venue_sources_of (splits one RiskInputs fixture into the ports of one venue; reusable by C7)."
+  ],
+  "windows_result": "Windows (venv, PYTHONPATH = worktree src). test_collector.py: 53 passed. test_guard_selection.py: 98 passed. test_collector, test_guard_selection, test_engine_app and test_inputs together: 350 passed, 0 failed. tests/architecture (run earlier in the slice, before the account-read change): 649 passed and 2 failed, both known Windows-only and outside my files: test_process_boundaries (pywin32 IMP-3) and test_venue_static market_render_observe _REST_HOST. Mutations, on a scratch copy at .cache/claude-85437152/mut/P4-10/src, never the shared tree: the unmutated baseline of 65 test ids exited 0. All 36 new mutants were KILLED. The 30 batch-1 C4 mutants were re-run against the new inputs.py and all 30 were KILLED (C4-M21 is superseded by D11-M04, and C4-M06's killer ids were updated). Log: .cache/claude-85437152/mut/P4-10/run.log.",
+  "linux_result": "Authoritative x86_64, Python 3.14.8, leg B. (1) Final focused run: `linux_gate.py pytest --leg B -- tests/unit/risk/test_collector.py tests/unit/risk/test_guard_selection.py` gave 151 passed, GREEN adhoc (started 2026-10-22T20:18:07Z, final text). Earlier focused run with test_engine_app: 191 passed, GREEN. (2) One broad run, `tests/unit/risk tests/architecture tests/unit/ctl`: 6652 passed, 18 failed, 3 collection errors, 1 skipped (RED adhoc, 22 findings). The known ledger items are the 3 collection errors (test_entry, test_key_model_wiring, test_market_entry: pywintypes), test_process_boundaries (IMP-3) and the test_real_wiring skip. The other 17 failures are all in ctl key-status and preflight tests: test_coin_m_check x2, test_integration_binance x5, test_key_model_report x7, test_margin_type_check, test_no_leak and test_trading_status_check. They assert on the `exchange status` KEY MODEL text. That comes from src/trader/admin/ctl/exchange.py and src/trader/sys/preflight/checks.py/report.py, which another engineer is editing in this worktree (git diff). These modules do not reference trader.risk.inputs. I can't run them on Windows (fcntl). Every tests/unit/risk and tests/architecture test passed except the known IMP-3.",
+  "lint_types": "On the 4 owned files (inputs.py, test_collector.py, test_guard_selection.py, fakes.py): ruff check reports All checks passed; ruff format --check reports 4 files already formatted; mypy --strict (PYTHONPATH = worktree src) reports Success: no issues found in 4 source files. sha256 prefixes: inputs.py 8bb7c3d301eca2cd, test_collector.py 8e1b5550f3a1ea95, test_guard_selection.py 2d9a0a5a47214186, fakes.py fca625ab8f312bfa.",
+  "deviations_from_plan": "1) VenueSources has the plan's 7 L0 ports plus quotes (QuoteReader → MarketQuote: mark, last trade, SymbolQuality, liquidity source, volume, top, impact), funding (FundingReader → FundingSample, which G6F needs), status (VenueStatusReader → VenueOperatingFacts, plus VenueActivationFacts on LIVE only) and integrity (the existing L0 IntegritySource). RiskInputs and EvaluationPolicy cannot be built without them. Other new public names: OperatingReader (OperatingFacts, GlobalQuality), LiveAuthorizationSource (consent and venue authorizations, read on LIVE only), DecisionClock, GuardSources, CollectorUnavailable, and the projections OwnedInstruments, SyntheticBrackets and RepositoryClock.\n2) select_guard is split into read_guard(...) -> GuardRead and GuardRead.select(now, max_age); select_guard is now the composition of the two, with an unchanged API and unchanged batch-1 mutation strings. The split is needed because a virtual guard (PaperGuardOwner) derives its facts at its own clock read: pinning the moment before the guard read would make the facts future, so stale. The collector therefore reads the guard, pins, then selects. C4 item E is re-proven with spies on read_guard, select_guard, GuardRead.select and assemble_limits.\n3) The moment is Stage A's own owned-clock reading when Stage A is collected (the engine requires stage_a.now == inputs.now). Otherwise it is one DecisionClock read. Stage A is called last.\n4) A reduction reads only its own venue's account. Global facts are explicit UNKNOWN at the moment: OperatingFacts all None and GlobalQuality UNKNOWN. No market, guard, limits, Stage A or policy is read. A global source that answers None is likewise UNKNOWN for entries. Classification uses L0 classify_effect on a throwaway view with moment 0, which is never returned.\n5) An assemble_limits RiskCode is routed through EvaluationPolicy.gate_codes, with the offline set as a carrier that never approves (L0 closes on any gate code; limits=None alone gives CALC_FAILURE). On LIVE a refusal's verdict therefore cites the offline limit_set_hash.\n6) D12 is implemented as the tighter value in the LIMIT_DIRECTIONS sense: min for caps, max for floors (min_liq_buffer_ratio, min_quote_volume_24h, new_listing_cooldown_hours), and the common part for the allowed families and margin types. His number is kept when the core value is not strictly tighter. A literal min would loosen the floors. Disjoint allowed lists give CALC_FAILURE. Consequence: the batch-1 assertion 'LIVE takes every M1 value from the view whatever the offline copy' is replaced by the stated three-leg test, of equal strength.\n7) Owned projections. OwnedInstruments projects the RISK_LISTING history and is fence-aware; capture_risk_listing alone is not. capture() frames carry monotonic receipt times only, so quotes, books and series are not projected (that would need a per-receipt clock mapping) and stay injected ports. VirtualAccount and PaperConfigurationOwner.fee_rates already serve AccountReader and FeeSource as they are. SyntheticBrackets is added for the virtual books.\n8) swing_price is None (TradeIntent has no swing level, so the term is skipped as in risk_sizing.py:51-53). open_move is None (no producer), so TradFi entries are refused STATS_UNAVAILABLE. paper_fee_selection is not set (fees come from FeeSource). collect_book carries no coin mappings (Stage A needs an intent).\n9) The tests are in the new test_collector.py (slices.json), not test_engine_app.py (the plan text).",
+  "open_issues": "For the lead and HANDOFF:\n(a) D12 now reads the core offline M1 numbers on LIVE, only ever to tighten his ceiling. Record this as the effect of D12 on V (P4:1793).\n(b) The depth-share spec gap (max_notional_share_of_depth) is unchanged; it is still pinned by its test.\n(c) No non-LIVE LeverageBoundSource producer exists (C4 open item C). The collector takes it injected; tests use StaticLeverage. Until C6 or the lead provides one, production PAPER/SIM entries get no guard_leverage and are refused CALC_FAILURE.\n(d) There is no production producer for QuoteReader, FundingReader, VenueStatusReader or OperatingReader in trader.risk. C6 must wire adapters (a Phase 3 MarketView projection with a clock mapping of receipts, funding observations, venue status); none is built here. LiveAuthorizationSource is P5 H5-10, and the sbox live sources are SI9.\n(e) GuardSelection.leverage_bound reads its source after the pin. A bound stamped at call time would be refused as future; the sbox bound carries its own tier-read time. Revisit with SI9.\n(f) engine.py:3-8 and :159 docstrings still say only test fakes implement PreviewSource. That is not my file and is now stale.\n(g) Broad Linux RED: 17 ctl key-status and preflight failures in another engineer's in-progress exchange.py and preflight files (listed in linux_result).\n(h) Untracked tmp* folders at the worktree root (tmp6ezh43uc and others); not created knowingly by me, left untouched.\n(i) Drafted mutation list: .cache/claude-85437152/mut/P4-10/mutations.json (36 entries, mutate.py format). The batch-1 C4 recheck list is .cache/claude-85437152/mut/P4-10/c4_recheck.json, with C4-M06 killers updated and C4-M21 dropped as superseded by D11-M04. Neither has been run through mutate.py on Linux; that is the lead's step.",
+  "needs_other_files": "None required for this slice. For later: C6 (src/trader/admin/ctl/virtual_account.py / build_risk_engine) must construct RiskCollector with PolicyTerms from settings (including SI28 canary.other_venues), GuardSources({book: repository.paper_guard(book)}, a virtual leverage producer), VenueSources (VirtualAccount, PaperConfigurationOwner, OwnedInstruments(repository.market_source()), SyntheticBrackets, plus adapters for quotes, funding, status and operating) and stage_a=BinanceMarketSource.collect_stage_a. engine.py docstrings (lead) are now stale about PreviewSource.",
+  "mutations": [
+   {
+    "id": "C5-M01",
+    "edit": "a reduction takes the entry path (reads every port, selects a guard)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if classify_effect(intent, view) is IntentEffect.RISK_REDUCING:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]",
+     "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[LIVE-REDUCE]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M02",
+    "edit": "the moment is pinned before the guard read",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+    "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+     "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M03",
+    "edit": "the moment is always a new clock read, never Stage A's own",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+    "new": "        now = self._pin()\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]",
+     "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M04",
+    "edit": "a code of the limit composition is not routed into the verdict",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            limits, codes = self._offline, (composed,)\n",
+    "new": "            limits, codes = self._offline, ()\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_working_value_above_his_ceiling_is_routed_into_the_verdict"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M05",
+    "edit": "the stored ledger's reservations are not collected",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        reservations = reservation_views(snapshot.ledger).views\n        # The intent's own venue first",
+    "new": "        reservations = ()\n        # The intent's own venue first",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M06",
+    "edit": "a held position's instrument is not collected",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        keys.update(row.key for row in account.positions)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+     "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M07",
+    "edit": "a working entry's instrument is not collected",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        keys.update(row.key for row in account.working_entries)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M08",
+    "edit": "a reservation's instrument is not collected",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    keys.update(row.key for row in reservations)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M09",
+    "edit": "a second venue's account is dropped instead of carried as read (MV-0)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return tuple(account for account in found if account is not None)\n",
+    "new": "        return tuple(\n            account\n            for account in found\n            if account is not None and account.venue_id is VenueId.BINANCE\n        )\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only[stale]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M10",
+    "edit": "a virtual book reads the LIVE activation switch",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            activation = sources.status.activation(venue) if live else None\n",
+    "new": "            activation = sources.status.activation(venue)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_virtual_book_never_reads_the_live_switches"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M11",
+    "edit": "a virtual book reads his LIVE consent",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        consent = source.live_authorization() if live and source is not None else None\n",
+    "new": "        consent = source.live_authorization() if source is not None else None\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_virtual_book_never_reads_the_live_switches"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M12",
+    "edit": "SI28's canary.other_venues policy is not passed to the guard read",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            canary_other_venues=terms.canary_other_venues,\n",
+    "new": "            canary_other_venues=None,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_canary_policy_of_the_terms_scopes_the_canary_paper_copies[PAUSE]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M13",
+    "edit": "the virtual book's leverage bound source is not used",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            virtual_leverage=bounds.get(book),\n",
+    "new": "            virtual_leverage=None,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M14",
+    "edit": "the stored state's reference capital is not the reference equity",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return None if state is None else state.ledger.reference_capital\n",
+    "new": "        return None\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_reference_equity_is_the_stored_state_reference_without_a_virtual_account"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M15",
+    "edit": "an ephemeral book's virtual starting equity is not its reference",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if receipt is not None:\n            return receipt.genesis.starting_equity_usd\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_an_ephemeral_book_takes_its_virtual_starting_equity_as_reference"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M16",
+    "edit": "the depth sample is not attached to the market facts",
+    "path": "src/trader/risk/inputs.py",
+    "old": "                depth=depth,\n",
+    "new": "                depth=None,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M17",
+    "edit": "a TradFi instrument's schedule is not read",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if spec is not None and spec.session_group is not SessionGroup.NONE:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_tradfi_instrument_carries_its_own_schedule_and_closes_without_a_reopening_move[read]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M18",
+    "edit": "the integrity verdict is not attached to the market facts",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            integrity=integrity,\n",
+    "new": "            integrity=None,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[integrity]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M19",
+    "edit": "a port's answer about another instrument is accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    return value is None or (type(value) is kind and getattr(value, \"key\", None) == key)\n",
+    "new": "    return value is None or type(value) is kind\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_moved_book_an_unusable_clock_or_a_foreign_answer_is_refused"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M20",
+    "edit": "an account of another venue is accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            account is None or (type(account) is AccountState and account.venue_id is venue),\n",
+    "new": "            account is None or type(account) is AccountState,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_moved_book_an_unusable_clock_or_a_foreign_answer_is_refused"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M21",
+    "edit": "a book that moved since the engine's stamp is collected",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if snapshot is None or snapshot.stamp != expected or expected.book is not book:\n",
+    "new": "        if snapshot is None:\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_moved_book_an_unusable_clock_or_a_foreign_answer_is_refused"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M22",
+    "edit": "an unusable owned clock is accepted as a moment",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if type(now) is not int or now < 0:\n            raise CollectorUnavailable(\"no owned exchange-corrected moment\")\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_moved_book_an_unusable_clock_or_a_foreign_answer_is_refused"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M23",
+    "edit": "an unavailable Stage A aborts the collection instead of leaving it unknown",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        except NativeStageAUnavailable:\n            return None\n",
+    "new": "        except NativeStageAUnavailable:\n            raise\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M24",
+    "edit": "the collected Stage A is not handed to the engine",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            stage_a=stage_a,\n",
+    "new": "            stage_a=None,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M25",
+    "edit": "the coin mappings are not Stage A's",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        mappings = () if stage_a is None else stage_a.mappings\n",
+    "new": "        mappings = ()\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M26",
+    "edit": "the funding observations are not collected into the policy",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            funding=read.funding,\n",
+    "new": "            funding=(),\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M27",
+    "edit": "the owned risk listing ignores its closed private scope",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if market is None or _market_blocked(\n            market, _SourceFamily.RISK_LISTING, (key.segment.value,)\n        ):\n",
+    "new": "        if market is None:\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_owned_instruments_serve_the_retained_native_filters_while_their_scope_is_open"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M28",
+    "edit": "the synthetic table ignores the instrument's family",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        table = synthetic_paper_table(key, spec.family)\n",
+    "new": "        table = synthetic_paper_table(key, ContractFamily.COIN_M_PERPETUAL)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_synthetic_brackets_follow_each_instrument_family_and_carry_no_time",
+     "tests/unit/risk/test_collector.py::test_dry_run_with_the_collector_end_to_end_on_simulation"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M29",
+    "edit": "the repository clock answers uncorrected host time",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            return _owned_reading(root, self._clock)[3]\n",
+    "new": "            return self._clock.now_utc_ns()\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_repository_clock_is_the_corrected_point_of_the_ephemeral_account"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M30",
+    "edit": "the guard read is selected without its age check",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        reason = _current(facts, ceiling, now_utc_ns, max_age_ns)\n        if reason:\n            return _unavailable(self.book, ceiling, reason)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_select_guard_is_the_guard_read_selected_at_the_moment[LIVE-future-facts]",
+     "tests/unit/risk/test_collector.py::test_a_guard_derived_after_a_pinned_moment_would_be_refused"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M31",
+    "edit": "the global operating facts read are not used (always unknown)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    operating = read.operating\n    if operating is None:\n",
+    "new": "    operating = None\n    if operating is None:\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "C5-M32",
+    "edit": "a reduction reads every connected venue's account, not only its own venue's",
+    "path": "src/trader/risk/inputs.py",
+    "old": "                inputs=_inputs(book, now, known, reservations, _Read(), ()),\n",
+    "new": "                inputs=_inputs(\n                    book, now, self._accounts(book, own), reservations, _Read(), ()\n                ),\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "D12-M01",
+    "edit": "a LIVE cap above the core cap is kept (his number, not the tighter)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return core if core_value < his_value else his\n",
+    "new": "        return his\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry]",
+     "tests/unit/risk/test_guard_selection.py::test_his_a7_view_above_the_core_caps_keeps_them_and_admits_live_entries[a7-defaults]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "D12-M02",
+    "edit": "a LIVE floor below the core floor is kept (his number, not the higher)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return core if core_value > his_value else his\n",
+    "new": "        return his\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[other]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "D12-M03",
+    "edit": "a LIVE allowed list is his whole list, not the common part",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        common = tuple(member for member in core if member in his)\n",
+    "new": "        common = his\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[other]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   },
+   {
+    "id": "D11-M04",
+    "edit": "LIVE family leverage is not bounded by his LEVERAGE (core caps only)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    for family in LIMIT_FAMILIES:\n        his[family_key(family, \"max_leverage\")] = leverage\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live",
+     "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[loose]"
+    ],
+    "verified": "KILLED (Windows, scratch copy)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "ACCEPT WITH ONE MAJOR FIX. I found no blocker in the C5 dry-run scope. Focused Windows run: test_collector.py plus test_guard_selection.py, 151 passed.\n\nWhat conforms:\n- VenueSources, PolicyTerms and RiskCollector (collect and collect_book) are present.\n- Binance-only equivalence holds field for field.\n- A stale Bybit account is carried as read and gives 0 per MV-0 (10,000 vs 15,000 control). No zero account is synthesized.\n- The reservations are reservation_views of the stored ledger.\n- canary.other_venues is passed through to read_guard (C4 item F).\n- C4 item E is re-proven: CLOSE and REDUCE on all 4 books, with spies on read_guard, select_guard, GuardRead.select and assemble_limits plus a positive control.\n- D11 is min(core family leverage, his LEVERAGE).\n- D12 keeps the core cap and the A7 cases are now APPROVED.\n- The replaced test_guard_selection assertions have equal-strength stated legs.\n- No trader_domain, L0 arithmetic, market_source.py, network, uuid, random or host-time change in the owned files. Non-owned modified files belong to other slices.\n\nDefects:\n- Major: the collector's PAPER/SIMULATION policy can never be committed. It has no paper_fee_selection or effective time, and PolicyTerms has no slot for them. This blocks C7's \"same collector\" path, including RK-T06 on SIMULATION.\n- Minor: the reduction branch reads more than the position (full snapshot revalidation and the clock). A probe confirmed a CLOSE is refused CALC_FAILURE when the owned clock is unusable.\n- Minor: the leverage bound is read after the moment is pinned.\n- Minor: D12 for floor keys is implemented as max, not the literal min; this needs lead sign-off.\n- Minor: the end-to-end SIMULATION test uses doubles for the guard, the leverage bound, Stage A, instruments and fees.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1043-1136",
+     "problem": "PolicyTerms and RiskCollector never set EvaluationPolicy.paper_fee_selection or paper_fee_effective_at_utc_ns. PolicyTerms has no field for them, and policy() leaves both None. The memory store refuses to commit any executable PAPER/SIMULATION risk increase without them. So the production collector's packets cannot be committed by C7, whose plan step 3 says to collect with 'the SAME collector as dry_run' and whose RK-T06 runs on SIMULATION. C6 cannot fix this either: its files are admin/ctl/virtual_account.py and test_risk_keys.py, and PolicyTerms lives in inputs.py. The L0 model_fees_match fence (risk_evaluate.py:1380-1384) only runs when a selection is set. The existing ctl wiring binds the selection; the collector drops it, so configured fees from FeeSource are never cross-checked against the active configuration. The engineer lists 'paper_fee_selection is not set' as deviation 8, but neither that note nor any open issue states this consequence.",
+     "evidence": "inputs.py:1098-1136 policy() builds EvaluationPolicy without paper_fee_selection or paper_fee_effective_at_utc_ns. memory_store.py:1179-1194: for PAPER/SIMULATION with a virtual book, 'or selection is None or effective is None: raise InvalidCommit(\"virtual risk increase needs its actual configured fees\")'. Existing commit tests bind it: tests/unit/ctl/test_paper_fee_wiring.py:107 and test_native_guard_policy_binding.py:556 and 706 use paper_fee_selection=activation.payload.selection. Claude completion PLAN.md C7 step 3: 'collect (the SAME collector as dry_run)'. test_collector.py never asserts these fields.",
+     "fix": "Project the active PaperConfigurationOwner selection and its activation time for PAPER/SIMULATION books, from repository.paper_configuration(book).capture() or the same activation that fee_rates reads (paper_config.py:1718-1719). Pass both into policy() and leave them None on LIVE and BACKTEST. Add a test that a collected SIMULATION packet carries the owner's selection and time, and that model_fees_match passes. If the lead defers this, record it in HANDOFF as a C7 blocker with an owner, since C7's files cannot touch inputs.py."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1310-1329, 1395-1399, 1421-1425",
+     "problem": "The reduction branch does more than 'read only the position and reduce-only validity'. Before classifying, it calls repository.read(book), which revalidates all states, the H1 ledger and the cash holds, and it computes reservation_views. For the reduction itself it then needs a usable owned clock. The engine deliberately avoids a graph read for reductions (scalar stamp only). With an unusable DecisionClock a CLOSE becomes CALC_FAILURE. No test pins reduction behaviour on these paths: the unusable-clock test covers entries only.",
+     "evidence": "P4 PLAN.md:268: 'Risk-reducing intents take a branch that reads only the position and reduce-only validity.' engine.py:68 '_current ... scalar coordinates, no graph read' and engine.py:211 'Do not read full state/H1 ...'. inputs.py:1310-1311 calls _snapshot and reservation_views before classify_effect, and inputs.py:1320 does now = self._pin(). Reviewer probe (scratchpad test_probe_c5.py): PAPER CLOSE with FixedClock((None,)) gives 'REDUCTION/unusable clock: REJECTED (RISK.CALC_FAILURE,)'.",
+     "fix": "Classify first, from the own-venue account alone. For a reduction, skip repository.read and reservation_views (pass reservations=()), relying on the engine's root-identity and stamp check. Then either record a lead decision that an unusable owned clock refuses even a reduction (the clock as a prerequisite), or give reductions a documented non-host moment. Add a reduction test that pins the chosen behaviour."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1344-1346, 1362-1364 (with 277-295)",
+     "problem": "The guard's leverage bound is read after the decision moment is pinned. selection.leverage_bound() calls source.leverage_bound(key) inside terms.policy(...), after now is fixed, and refuses any bound with as_of > now. A virtual producer that stamps its bound at read time, as PaperGuardOwner does for its facts (the reason given for the read_guard/select split), is always refused, so every PAPER/SIM entry gets guard_leverage None and is refused CALC_FAILURE. The plan says the moment is pinned 'after the awaited reads'. The engineer disclosed this as open issue (e). It is latent today because no virtual producer exists (open issue c), but the API split fixes only half of the ordering.",
+     "evidence": "inputs.py:1345 now = self._pin() if stage_a is None else stage_a.now_utc_ns; inputs.py:1362-1364 guard_leverage=selection.leverage_bound(intent.instrument_key, now_utc_ns=now, ...); inputs.py:292 'not 0 <= now_utc_ns - bound.as_of_utc_ns <= max_age_ns'. Reviewer probe: with a StampingLeverage reading the same advancing clock, packet.policy.guard_leverage is None.",
+     "fix": "Read the candidate's bound together with the guard, before the pin (for example as a GuardRead field, or by reading source.leverage_bound in read_guard). Judge its age in select at the pinned moment, the same way the facts are judged. Add an event-log assertion that the bound read precedes the pin."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "712-730",
+     "problem": "D12 as given by the lead says 'the effective value is min(core, ceiling) for every bounded key'. _tighter takes the max for HIGHER_IS_TIGHTER floors (min_liq_buffer_ratio, min_quote_volume_24h, new_listing_cooldown_hours) and the intersection for the allowed lists. This is safer than a literal min, which would loosen floors, but it changes the decision's text. The task said to 'record nothing else', and this interpretation is not yet accepted. The tests pin it.",
+     "evidence": "inputs.py:728-729 'if direction is LimitDirection.HIGHER_IS_TIGHTER: return core if core_value > his_value else his'. test_guard_selection.py: the registry leg expects cooldown 72 (core) over his 48, and the other leg expects min_liq_buffer_ratio 4.0 (core) over his 3.5. Engineer deviation 6.",
+     "fix": "Have the lead confirm D12 as 'the tighter in the LIMIT_DIRECTIONS sense (min for caps, max for floors, intersection for lists)'. Record the wording in HANDOFF and readme-answers together with D11/D12. If the lead insists on a literal min, change _tighter and the stated legs."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_collector.py",
+     "line": "1227-1266, 441-454, 738-746",
+     "problem": "The SIMULATION end-to-end test composes the collector with doubles for every guard-related producer and for the market inputs:\n- StaticVirtualGuard instead of repository.paper_guard(SIMULATION).\n- StaticLeverage, FixedStageA, and fixture instruments and fees instead of OwnedInstruments and PaperConfigurationOwner.fee_rates.\nOnly VirtualAccount, SyntheticBrackets and RepositoryClock are real. So the claim that a real PaperGuardOwner (facts at its own corrected clock read, paper_guard.py:1925-1933) selects correctly against the RepositoryClock or Stage A moment is never exercised. PaperConfigurationOwner.fee_rates is proven only by issubclass and mypy. Separately, the 'venue not connected' test does not put a book instrument on an unconnected venue, so the fail-closed path at inputs.py:1519-1521 is untested and no mutant covers it.",
+     "evidence": "test_collector.py:1246-1265: virtual=StaticVirtualGuard(...), virtual_leverage=StaticLeverage(...), stage_a=_stage_a(case, clock=clock), sources=venue_sources_of(inputs, ...). test_collector.py:446-454 is an issubclass loop only. test_collector.py:738-746 checks only Binance-only accounts and the fake's own answer. Engineer open issue (c): production PAPER/SIM entries get no guard_leverage today.",
+     "fix": "Add an end-to-end case on the real genesis that uses repository.paper_guard(SIMULATION) as the virtual guard (activating its paper configuration as test_paper_guard_source does) and PaperConfigurationOwner.fee_rates as the FeeSource. Assert that the selection binds (not stale or future) at the RepositoryClock moment, and that the fees and selection (see the major finding) are carried. Add a case with a reservation or position on an unconnected venue: the entry is REJECTED and the account set is unchanged. Record the missing virtual leverage-bound producer (open issue c) with an owner in HANDOFF, because RK-T06 depends on it."
+    }
+   ]
+  },
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1316 (test gap: tests/unit/risk/test_collector.py:801-853)",
+     "problem": "INV-20 is proven only for CLOSE and REDUCE. Those two actions are classified RISK_REDUCING by their action alone. The one reduction whose classification depends on the collector's own-account view, a protective MOVE_PROTECTION, has no collector test. So the collector can send a protective stop move down the entry path, read every entry source, and have the move refused, and every test still passes.",
+     "evidence": "Reviewer mutant RV-M01 on the scratch copy (.cache/claude-85437152/mut/rv-C5-collector/src): `view = _inputs(book, _UNREAD_MOMENT, known, (), _Read(), ())` -> `view = _inputs(book, _UNREAD_MOMENT, (), (), _Read(), ())`. Result: SURVIVED, 350 passed (test_collector, test_guard_selection, test_engine_app, test_inputs). Probe C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\rv_c5_probe_protective.py uses the PAPER _close_case rig (LONG BTC, held stop 82000), a MANUAL MOVE_PROTECTION to stop 82500.00, every entry port forbidden, and spies on read_guard and assemble_limits. Pristine code: RISK_REDUCING, APPROVED, spies []. Under RV-M01: 'a reduction read operating (BINANCE,)', then RISK_INCREASING, REJECTED (CALC_FAILURE,).",
+     "fix": "Extend test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits with two more actions on all 4 books, using the same _Forbidden ports, the forbidden second venue and the spies. (a) 'MOVE_PROTECTION-protective': the held long from _close_case(book), and make_intent(book=..., origin='MANUAL', authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, action='MOVE_PROTECTION', trade_ref=TRADE_ID, order_kind=None, entry_price=None, time_in_force=None, sizing=None, invalidation_price=None, leverage_request=None, margin_type_pref=None, protection={'stop': {'trigger_price': '82500.00', 'working_type': 'MARK_PRICE'}, 'take_profits': [], 'trailing': None}). (b) 'CANCEL_ENTRY' of a working entry held in the account. Assert effect RISK_REDUCING, APPROVED, spies.calls == [] and clock.reads == 2. Add RV-M01 to mutations.json, with this test as its killer."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1492 (test gap: tests/unit/risk/test_collector.py, no positive OutcomeReader case)",
+     "problem": "The OutcomeReader is never exercised with a reader that returns outcomes. _collector() never passes `outcomes`, so every fixture has outcomes == (). The reduction test passes only a forbidden reader. The closed-trade inputs (Kelly cap, loss streak, re-entry clip) can be silently dropped in production, and the type refusal on them is also unpinned.",
+     "evidence": "Reviewer mutant RV-M02: `outcomes = () if self._outcomes is None else tuple(self._outcomes.outcomes(book))` -> `outcomes = ()`. Result: SURVIVED, 350 passed.",
+     "fix": "Add test_the_outcomes_of_the_book_are_collected_from_their_reader. Pass outcomes=FakeOutcomeReader(...) (tests/unit/risk/fakes.py:162), built with make_outcome (input_support.py:488), for example a run of losses on the PAPER book. Assert: packet.inputs.outcomes equals that tuple, in order; the reader was asked for intent.book; the same entry's verdict differs from the run with no outcomes (for example the loss-streak or re-entry code, or a clipped size). Add a reader that answers a non-TradeOutcome, and assert it raises CollectorUnavailable matching 'another type'. Add RV-M02 to mutations.json."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1467-1477, 1528-1530 (test gap: tests/unit/risk/test_collector.py:929-954)",
+     "problem": "The foreign-answer test covers only InstrumentSource ('another instrument') and AccountReader ('another venue'). Four other refusals have no test: a bracket table whose key differs from the asked key, FeeRates of another key, a FundingSample of another key, and venue operating, activation or authorization facts of another venue ('a venue source answered another venue'). Removing any of these checks passes the suite. The impact is mostly fail-closed downstream (a missing or duplicate row), so this is minor.",
+     "evidence": "Reviewer mutants, all SURVIVED (350 passed). RV-M03: `value is None or (type(value) is kind and value.venue_id is venue)` -> `value is None or type(value) is kind`. RV-M04: `table.key == key` dropped. RV-M05: `_of_key(fees, FeeRates, key)` -> `_optional(fees, FeeRates)`. RV-M06: `_of_key(funding, FundingSample, key)` -> `_optional(funding, FundingSample)`. C5-M19 kills these only when _of_key itself is mutated, not when one call site is replaced.",
+     "fix": "Parametrize the foreign-answer test over each port, each answering a fixed row of another instrument or venue regardless of the key asked (like _Answering): brackets -> BracketTable of ETHUSDT, fees -> FeeRates of ETHUSDT, funding -> FundingSample of ETHUSDT, all expecting 'another instrument'. Add status -> FakeVenueStatus(facts=<VenueOperatingFacts of BYBIT>) expecting 'another venue'. On the LIVE rig, add FakeLiveAuthorization with venues={BINANCE: <VenueAuthorization of BYBIT>}, also expecting 'another venue'. Add RV-M03..M06 to mutations.json."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1388-1392 (test gap: tests/unit/risk/test_collector.py:1111-1133)",
+     "problem": "Two collect_book rules are unpinned: the moment is pinned after the awaited reads, and a moved book is refused. The only collect_book test checks the read count (clock.reads == 1) but not its order, and it never passes a moved stamp. The C9 Portfolio consumer will rely on both.",
+     "evidence": "Reviewer mutant RV-M07: `now = self._pin()` moved before `self._accounts(...)` and `await self._read(...)` in collect_book. SURVIVED. Reviewer mutant RV-M08: `self._snapshot(book, expected)` -> `self._repository.read(book)` in collect_book. SURVIVED. Both: 350 passed.",
+     "fix": "In the collect_book test, use LoggedClock with _logged(case, log) and assert log == ['depth', 'depth', 'depth', 'pin'] (one depth read per book instrument with a quote, then the pin). Add a case that calls collect_book(RiskBook.PAPER, AdmissionStamp(PAPER, revision + 1, audit_head)) and assert it raises CollectorUnavailable matching 'moved'. Add RV-M07 and RV-M08 to mutations.json."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_collector.py",
+     "line": "738-746",
+     "problem": "test_a_venue_that_is_not_connected_contributes_no_account_and_no_facts is in effect the Binance-only rig. Its only Bybit assertion, `reader.account(RiskBook.PAPER, BINANCE) is None`, tests the fake itself, not the collector. Nothing tests a CONNECTED venue whose account reader answers None, which is the case that the 'never synthesize a zero account' rule (PLAN R11-C5) is about.",
+     "evidence": "The test builds venues={BINANCE: ...} only. _bybit() always supplies an account. No test exercises the path in RiskCollector._accounts where a connected venue reads None.",
+     "fix": "Add test_a_connected_venue_without_an_account_contributes_nothing. Use venues {BINANCE: venue_sources_of(...), BYBIT: replace(_bybit(...), account=FakeAccountReader({}))}. Assert packet.inputs.accounts == case[1].accounts (Binance only, no zero Bybit row), and equity_for_sizing(packet.inputs, RiskScope.aggregate(), terms) == D(10_000). Assert the verdict equals the Binance-only answer apart from inputs_hash. Either replace the fake-only assertion or delete it."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_collector.py",
+     "line": "589-628",
+     "problem": "The held-instrument-without-facts cases assert only decision REJECTED and approval None, never the reason. Any unrelated refusal would satisfy them, so they do not show that the missing fact is the cause.",
+     "evidence": "Reviewer probe rv_c5_probe_codes.py in the scratchpad gives these pristine reasons: reserved-quote (ETH) -> (RISK.CALC_FAILURE,); reserved-instrument, working-instrument and held-instrument -> (RISK.INSTRUMENT_UNMAPPED,); held-quote (XRP) -> (NTC.STALE_MARKET_DATA,). All are L0 verdicts, not DRY_RUN_FAULT notes.",
+     "fix": "Parametrize the expected reason codes and assert answer.verdict.reason_codes == expected. For the CALC_FAILURE case, also assert that no gates note starts with 'DRY_RUN_FAULT', so a collector or evaluation crash cannot pass as the L0 refusal."
+    }
+   ],
+   "verdict": "Not ready to accept as it stands. Two missing tests are major (MOVE_PROTECTION reductions and the outcome reader) and four are minor. The rest of the slice is well tested.\n\n**What holds:**\n- The engineer's run log (.cache/claude-85437152/mut/P4-10/run.log) shows all 66 drafted mutants killed: 36 new and 30 batch-1 C4 re-checks.\n- The scratch copy's inputs.py is byte-identical to the shared file (sha 8bb7c3d3...). The test file hashes match the report.\n- The baseline on Windows (venv, PYTHONPATH at the copy) is 350 passed.\n- These required behaviours have tests that fail when the code is removed:\n  - The Binance-only answer equals the existing dry run field for field.\n  - The candidate and every held, working and reserved instrument are collected, and a missing fact is not dropped.\n  - A stale Bybit account contributes 0 under MV-0, with a fresh account as the control.\n  - The moment is pinned after the depth and guard reads, from Stage A or else one clock read, and source times are not restamped.\n  - SI28's canary.other_venues policy reaches the guard read.\n  - The LIVE switches are read on LIVE only.\n  - The reference equity is the stored state's, or the virtual starting equity on an ephemeral book.\n  - A CLASS_VIOLATION from the limit composition reaches the verdict through gate_codes.\n  - The owned projections (OwnedInstruments, SyntheticBrackets, RepositoryClock) and the SIMULATION end-to-end run.\n  - D11 (family leverage = min of the core family cap and his LEVERAGE) and D12, each pinned with stated values per key, and the A7 positive cases.\n  - C4 item E for CLOSE and REDUCE on all 4 books, with every source forbidden and spies on read_guard, select_guard, GuardRead.select and assemble_limits.\n\n**Reviewer mutants:** I ran 8 against the focused suite (test_collector, test_guard_selection, test_engine_app, test_inputs) and all 8 survived:\n- RV-M01: classification view without the own account.\n- RV-M02: the outcome reader is never read.\n- RV-M03: a venue fact of another venue is accepted.\n- RV-M04: a bracket table of another key is accepted.\n- RV-M05: fees of another key are accepted.\n- RV-M06: funding of another key is accepted.\n- RV-M07: collect_book pins before its reads.\n- RV-M08: collect_book ignores the stamp.\n\nA separate probe showed RV-M01 is a real INV-20 violation: a protective stop move takes the entry path and is REJECTED CALC_FAILURE when the entry sources fail.\n\n**For the lead:**\n- D12 is implemented by limit direction: the lower cap, the higher floor, and the common part of the allowed lists. A literal min() would loosen the three floors (min_liq_buffer_ratio, min_quote_volume_24h, new_listing_cooldown_hours). The tests pin this reading, so it needs your ratification.\n- Not run on Windows (fcntl): tests/unit/ctl/test_native_guard_policy_binding.py and test_stage_a_wiring.py. They do not use RiskCollector.\n- I did not edit any tracked file. Reviewer files:\n  - Copy, run.log and logs: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-C5-collector/\n  - Runner, mutation list and probes: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\ (rv_c5_run.py, rv_c5_mutations.json, rv_c5_probe_protective.py, rv_c5_probe_codes.py)\n- I deleted 4 empty (0-byte) untracked files at the worktree root: tmpcfpx4qpq, tmpqteel9vn, tmpw8tgtyzg, tmpxv03jf0u. I thought my probe runs had made them. New tmp* files kept appearing afterwards while I ran nothing, so they may have come from another session's runs. None was open or tracked."
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/inputs.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_collector.py",
+   "(not tracked) C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-10/make_mutations.py, mutations.json, mutations-verified.json, c4_recheck.json (C4-M30 re-anchored), run.log, drive.out, round2-rows.json, update_r2.py, rows_r2.txt",
+   "(not tracked) C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/P4-10-r2-linux-broad.log"
+  ],
+  "tests_added": [
+   "test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits: now 4 actions (CLOSE, REDUCE, protective MOVE_PROTECTION to 82500, CANCEL_ENTRY of a held resting BTC entry) x 4 books. The stored book (repository.read) and reservation_views are also forbidden, and the test asserts reservations == ()",
+   "test_a_reduction_is_answered_without_a_usable_owned_clock[CLOSE|REDUCE|MOVE_PROTECTION|CANCEL_ENTRY] (APPROVED, moment 0)",
+   "test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin",
+   "test_the_moment_is_pinned_once_after_every_read: now also checks the order guard, bound, stage-a(, pin) and the guard_leverage carried",
+   "test_a_moved_book_or_an_unusable_clock_is_refused (split from the old combined test)",
+   "test_a_port_answering_another_instrument_or_venue_is_refused[instrument|brackets|fees|funding|account|operating|activation|authorization] (CollectorUnavailable plus a DRY_RUN_FAULT/collection CALC_FAILURE)",
+   "test_a_held_instrument_without_its_facts_rejects_the_entry_and_is_not_dropped: exact reason codes per case (reserved-quote CALC_FAILURE; reserved/working/held-instrument INSTRUMENT_UNMAPPED; held-quote STALE_MARKET_DATA), no DRY_RUN_FAULT note",
+   "test_a_reservation_on_a_venue_that_is_not_connected_rejects_the_entry (Bybit reservation, INSTRUMENT_UNMAPPED, Binance-only accounts, only the candidate quote asked)",
+   "test_a_connected_venue_without_an_account_contributes_nothing (replaces the fake-only not-connected test; the whole answer equals Binance-only, aggregate equity 10,000)",
+   "test_the_outcomes_of_the_book_are_collected_from_their_reader (PAPER losses kept in reader order, SIMULATION one excluded, INV_LOSS_CHASING versus APPROVED without them, a foreign type is refused 'another type')",
+   "test_collect_book_pins_after_its_reads_and_refuses_a_moved_book (log == depth x3 then pin; moved stamp refused)",
+   "test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[configured|observed]",
+   "test_a_configuration_that_is_not_active_binds_no_fee_model[UNAVAILABLE|CLOSED|another-book]",
+   "test_live_never_reads_a_paper_fee_model",
+   "test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model",
+   "test_dry_run_on_the_native_simulation_runtime_binds_its_own_guard_and_configured_fees (Linux only: real VirtualAccount, PaperConfigurationOwner.fee_rates, PaperGuardOwner, RepositoryClock; APPROVED; fee selection and time carried; CALC_FAILURE when the binding is removed)"
+  ],
+  "windows_result": "Focused run (test_collector.py, test_guard_selection.py, test_engine_app.py, test_inputs.py): 381 passed, 1 failed. The failure is the Linux-only native end-to-end test test_dry_run_on_the_native_simulation_runtime_binds_its_own_guard_and_configured_fees: ModuleNotFoundError fcntl (trader.store.writer_lock imported via trader.admin.ctl). It is not skipped on purpose, matching the ctl house rule. Windows rerun of test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence: 1 passed. Mutations (drive.py on the scratch copy .cache/claude-85437152/mut/P4-10/src): baseline 86 test ids exit 0. 85 of 85 KILLED: 55 slice rows (36 earlier, 7 re-anchored, 19 new) and 30 C4 recheck rows (C4-M30 re-anchored to _read_bound).",
+  "linux_result": "Leg B, test_collector.py alone (first round-2 run): 84 passed, GREEN adhoc, native end-to-end included. Leg B focused, same 4 files as Windows, after all edits: 382 passed, GREEN adhoc. Broad leg B on tests/unit/risk and tests/architecture: 4315 passed, 2 failed (RED adhoc). (1) tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries, the known pywin32 IMP-3 ledger failure. (2) tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence, a hypothesis counterexample: BACKTEST, CRYPTO LONG at price 100, ceiling risk_per_trade 0.00023, guard step 0.00023, held notional 0.01; it gets CALC_FAILURE. That test is pure L0: it imports trader_domain plus tests/unit/risk/strategies.py and engine/family/input support, not trader.risk.inputs and not fakes.py. Both that test file and strategies.py are being edited by another engineer (P9 guard fence). The same test passed on a Windows rerun. Not my files; reported, not touched.",
+  "lint_types": "ruff check on inputs.py, test_collector.py, test_guard_selection.py and fakes.py: All checks passed. ruff format --check: 4 files already formatted. mypy --strict on the same 4 files: Success, no issues found in 4 source files.",
+  "deviations_from_plan": "1. Reduction branch: it classifies first from its own venue's account. It no longer reads repository.read or reservation_views and carries reservations=(); the engine's stamp and root-identity check covers a moved book. With no usable owned clock, a reduction still gets an answer at the unread moment 0 (_reduction_moment), never host time. I chose INV-20 ('a risk-reducing intent is never blocked') over the reviewer's other option (the clock as a prerequisite); the lead may record it.\n2. The fee model is read straight from repository.paper_configuration(book).capture(), the same way _reference reads virtual_account(book), not through a new injected port. It is bound only on PAPER and SIMULATION, only for an ACTIVE capture of the same book. PolicyTerms.policy gained two optional kwargs, paper_fee_selection and paper_fee_effective_at_utc_ns.\n3. Additive C4 API: GuardRead.read_leverage(key) reads the bound before the pin. GuardSelection.judge_leverage(bound, key, now, max_age) judges it at the pin. GuardSelection.leverage_bound keeps its behaviour and is now read plus judge through _read_bound.\n4. The native SIMULATION end-to-end test is in tests/unit/risk/test_collector.py. It imports tests.unit.ctl.test_paper_config_wiring and trader.admin.ctl.virtual_account inside the function (noqa PLC0415), so only that test fails on Windows (fcntl). The rest of the module still collects and runs on Windows.\n5. Finding 4 (D12 wording): no code change. A literal min on HIGHER_IS_TIGHTER floors (min_liq_buffer_ratio, min_quote_volume_24h, new_listing_cooldown_hours) would pick the LOOSER floor. That contradicts D12's own premise ('a ceiling above a core cap keeps the core cap') and the D11 rule that a core number can only tighten his ceiling. _tighter therefore stays 'the tighter in the LIMIT_DIRECTIONS sense'. The lead should confirm that wording.\n6. test_guard_selection.py and fakes.py were not changed in this round; their round-1 changes stand.",
+  "findings_resolution": "F1 (major, fee selection not set): REAL, FIXED. RiskCollector._fee_model binds the ACTIVE configuration's activation.payload.selection and final_time.activation_utc_ns into EvaluationPolicy on PAPER and SIMULATION; LIVE and BACKTEST get None. Proved on Windows by the configured and observed fee-model tests, the not-active test (UNAVAILABLE, CLOSED, another-book), the LIVE test and the observation-age terms test. Proved on Linux by the native SIMULATION end-to-end test: real owners, APPROVED, and CALC_FAILURE once the binding is removed. Mutations F-M01..F-M06 KILLED.\nF2 (minor, reduction reads the book and needs the clock): REAL, FIXED. No repository.read, no reservation_views, reservations=(), and an unusable clock gives moment 0 instead of CALC_FAILURE. The reduction test forbids the read and the ledger; the new unusable-clock test covers 4 actions. R-M01..R-M03 KILLED.\nF3 (minor, leverage bound read after the pin): REAL, FIXED. The bound is now read with the guard, before the pin, and judged at the pin. Event-log order guard, bound, stage-a, pin, plus the stamping-producer test. C5-M33 and C5-M34 KILLED.\nF4 (minor, D12 wording): implementation kept (direction-aware tighter; rationale in deviation 5). The wording needs recording by the lead in HANDOFF and readme-answers; I may not edit those files.\nF5 (minor, SIMULATION end-to-end used doubles; unconnected venue untested): REAL, FIXED. The native SIMULATION end-to-end test uses repository.paper_guard(SIMULATION), PaperConfigurationOwner as FeeSource, VirtualAccount and RepositoryClock. The guard binds at the pin (effective <= guard.as_of_ns <= now), and the selection and fees are carried. The new Bybit-reservation test covers the unconnected-venue path (INSTRUMENT_UNMAPPED, accounts unchanged). The missing virtual leverage-bound producer is still open (see open issues).\nF6 (major, INV-20 only for CLOSE and REDUCE): REAL, FIXED. A protective MOVE_PROTECTION and a CANCEL_ENTRY were added on all 4 books with the same forbidden ports and spies. RV-M01 KILLED by [PAPER-MOVE_PROTECTION].\nF7 (major, OutcomeReader never exercised): REAL, FIXED. RV-M02 KILLED.\nF8 (minor, foreign-answer refusals): REAL, FIXED. Parametrized over 8 ports. RV-M03..RV-M06 KILLED.\nF9 (minor, collect_book order and moved book): REAL, FIXED. RV-M07 and RV-M08 KILLED.\nF10 (minor, connected venue without an account): REAL, FIXED. The fake-only assertion is replaced by test_a_connected_venue_without_an_account_contributes_nothing; the whole answer equals the Binance-only one.\nF11 (minor, held-instrument reason codes): REAL, FIXED. Exact codes asserted, matching the reviewer's probe, plus no DRY_RUN_FAULT note.",
+  "open_issues": "(a) The lead needs to record in HANDOFF and readme-answers (I may not edit them): D12 means 'the tighter in the LIMIT_DIRECTIONS sense: min for caps, max for floors, intersection for lists', and the reduction-moment behaviour (an unusable owned clock gives moment 0 and never refuses a reduction).\n(b) The virtual leverage-bound producer has no owner. Until it exists, every production PAPER or SIMULATION entry gets guard_leverage None and is refused CALC_FAILURE. RK-T06 (C7) depends on it, so the lead must assign an owner in HANDOFF. The native end-to-end test uses the fixture bound for this reason.\n(c) C6 interface: for a PAPER or SIMULATION book with a configured fee model, PolicyTerms.gate_policy.fee_max_age_ns must be None. Otherwise EvaluationPolicy refuses the pair, the collection faults, and every entry gets CALC_FAILURE (pinned by test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model).\n(d) C7 interface: a reduction packet now carries reservations=() and, with no usable clock, now_utc_ns=0. C7's reduction check-record commit must accept that, or count the failure under D9.\n(e) The broad Linux run failure in tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence (counterexample in linux_result) belongs to another engineer's in-progress P9 work. It passed on a Windows rerun and was not re-run on Linux.\n(f) The native end-to-end test makes test_collector.py show 1 failure on Windows (fcntl). If the lead wants tests/unit/risk Windows-clean, it can move to a tests/unit/ctl wiring module (C6's files).",
+  "needs_other_files": "None needed for the fixes. For the lead only: docs/HANDOFF.md and docs/spec/readme-answers.md entries for open issues (a) and (b). Optionally, moving the native end-to-end test to a tests/unit/ctl module owned by C6.",
+  "mutations": [
+   {
+    "id": "C5-M02",
+    "edit": "the moment is pinned before the guard read (re-anchored: guard read + bound read + pin)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+    "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        guard = read_guard(\n            book,\n            live_ceilings=guards.live_ceilings,\n            live_facts=guards.live_facts,\n            virtual_guard=virtual.get(book),\n            live_leverage=guards.live_leverage,\n            virtual_leverage=bounds.get(book),\n            canary_other_venues=terms.canary_other_venues,\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+     "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C5-M05",
+    "edit": "the stored ledger's reservations are not collected (re-anchored)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, own)\n",
+    "new": "        reservations = ()\n        accounts = self._accounts(book, own)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C5-M19",
+    "edit": "a port's answer about another instrument is accepted (killer re-pointed)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    return value is None or (type(value) is kind and getattr(value, \"key\", None) == key)\n",
+    "new": "    return value is None or type(value) is kind\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[instrument-another instrument]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C5-M20",
+    "edit": "an account of another venue is accepted (killer re-pointed)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            account is None or (type(account) is AccountState and account.venue_id is venue),\n",
+    "new": "            account is None or type(account) is AccountState,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[account-another venue]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C5-M21",
+    "edit": "a book that moved since the engine's stamp is collected (killer renamed)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if snapshot is None or snapshot.stamp != expected or expected.book is not book:\n",
+    "new": "        if snapshot is None:\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_moved_book_or_an_unusable_clock_is_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C5-M22",
+    "edit": "an unusable owned clock is accepted as an entry moment (killer renamed)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if type(now) is not int or now < 0:\n            raise CollectorUnavailable(\"no owned exchange-corrected moment\")\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_moved_book_or_an_unusable_clock_is_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C5-M32",
+    "edit": "a reduction reads every connected venue's account (re-anchored)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "                inputs=_inputs(book, self._reduction_moment(), known, (), _Read(), ()),\n",
+    "new": "                inputs=_inputs(\n                    book, self._reduction_moment(), self._accounts(book, own), (), _Read(), ()\n                ),\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C5-M33",
+    "edit": "the candidate's leverage bound is read after the pin",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        bound = guard.read_leverage(intent.instrument_key)\n        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n",
+    "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        bound = guard.read_leverage(intent.instrument_key)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+     "tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C5-M34",
+    "edit": "the bound read before the pin is not the one judged (second read at the pin)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            guard_leverage=selection.judge_leverage(\n                bound, intent.instrument_key, now_utc_ns=now, max_age_ns=terms.max_guard_age_ns\n            ),\n",
+    "new": "            guard_leverage=selection.leverage_bound(\n                intent.instrument_key, now_utc_ns=now, max_age_ns=terms.max_guard_age_ns\n            ),\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R-M01",
+    "edit": "a reduction reads (and revalidates) the stored book",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            # engine.py _stamp and the root identity), and no clock state can refuse it.\n",
+    "new": "            # engine.py _stamp and the root identity), and no clock state can refuse it.\n            self._snapshot(book, expected)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R-M02",
+    "edit": "an owned clock without a usable time refuses a reduction",
+    "path": "src/trader/risk/inputs.py",
+    "old": "                inputs=_inputs(book, self._reduction_moment(), known, (), _Read(), ()),\n",
+    "new": "                inputs=_inputs(book, self._pin(), known, (), _Read(), ()),\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_reduction_is_answered_without_a_usable_owned_clock[CLOSE]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "R-M03",
+    "edit": "a reduction's packet carries the stored ledger's reservations (ledger read)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "                inputs=_inputs(book, self._reduction_moment(), known, (), _Read(), ()),\n",
+    "new": "                inputs=_inputs(\n                    book,\n                    self._reduction_moment(),\n                    known,\n                    reservation_views(self._snapshot(book, expected).ledger).views,\n                    _Read(),\n                    (),\n                ),\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CANCEL_ENTRY]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "RV-M01",
+    "edit": "the classification view omits the own account (protective MOVE_PROTECTION takes the entry path)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        view = _inputs(book, _UNREAD_MOMENT, known, (), _Read(), ())\n",
+    "new": "        view = _inputs(book, _UNREAD_MOMENT, (), (), _Read(), ())\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-MOVE_PROTECTION]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "RV-M02",
+    "edit": "the injected OutcomeReader is never read",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        outcomes = () if self._outcomes is None else tuple(self._outcomes.outcomes(book))\n",
+    "new": "        outcomes = ()\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_outcomes_of_the_book_are_collected_from_their_reader"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "RV-M03",
+    "edit": "a venue status/authorization answer about another venue is accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "                    value is None or (type(value) is kind and value.venue_id is venue)\n",
+    "new": "                    value is None or type(value) is kind\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[operating-another venue]",
+     "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[activation-another venue]",
+     "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[authorization-another venue]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "RV-M04",
+    "edit": "a bracket table of another instrument is accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            and all(type(table) is BracketTable and table.key == key for table in tables)\n",
+    "new": "            and all(type(table) is BracketTable for table in tables)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[brackets-another instrument]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "RV-M05",
+    "edit": "fee rates of another instrument are accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            and _of_key(fees, FeeRates, key)\n",
+    "new": "            and _optional(fees, FeeRates)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[fees-another instrument]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "RV-M06",
+    "edit": "a funding sample of another instrument is accepted",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            and _of_key(funding, FundingSample, key),\n",
+    "new": "            and _optional(funding, FundingSample),\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_port_answering_another_instrument_or_venue_is_refused[funding-another instrument]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "RV-M07",
+    "edit": "collect_book pins its moment before the awaited reads",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        read = await self._read(book, _book_keys(accounts, reservations, None))\n        now = self._pin()\n",
+    "new": "        now = self._pin()\n        read = await self._read(book, _book_keys(accounts, reservations, None))\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_pins_after_its_reads_and_refuses_a_moved_book"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "RV-M08",
+    "edit": "collect_book ignores the engine's stamp",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        snapshot = self._snapshot(book, expected)\n        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, {})\n",
+    "new": "        snapshot = self._repository.read(book)\n        reservations = reservation_views(snapshot.ledger).views\n        accounts = self._accounts(book, {})\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_pins_after_its_reads_and_refuses_a_moved_book"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "F-M01",
+    "edit": "the configured paper fee model is never bound into the policy",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            paper_fee_selection=None if fees is None else fees[0],\n            paper_fee_effective_at_utc_ns=None if fees is None else fees[1],\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[configured]",
+     "tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[observed]",
+     "tests/unit/risk/test_collector.py::test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model"
+    ],
+    "verified": "KILLED (also killed on Linux by the native end-to-end test's unbound contrast, by construction; not mutation-run on Linux)"
+   },
+   {
+    "id": "F-M02",
+    "edit": "LIVE (and BACKTEST) read a paper fee model",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if book not in (RiskBook.PAPER, RiskBook.SIMULATION):\n            return None\n        owner = self._repository.paper_configuration(book)\n",
+    "new": "        owner = self._repository.paper_configuration(book)\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_live_never_reads_a_paper_fee_model"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "F-M03",
+    "edit": "a configuration that is not ACTIVE binds its last activation",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            or view.availability is not PaperConfigAvailability.ACTIVE\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[UNAVAILABLE]",
+     "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[CLOSED]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "F-M04",
+    "edit": "the bound fee time is not the activation's original time",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        return activation.payload.selection, activation.final_time.activation_utc_ns\n",
+    "new": "        return activation.payload.selection, activation.final_time.activation_utc_ns + 1\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[configured]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "F-M05",
+    "edit": "terms that age fees by observation silently drop the configured model",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        fees = self._fee_model(book)\n",
+    "new": "        fees = (\n            None\n            if terms.gate_policy is not None and terms.gate_policy.fee_max_age_ns is not None\n            else self._fee_model(book)\n        )\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "F-M06",
+    "edit": "a capture of another book binds its model",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            or view.book is not book\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[another-book]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C4-M30",
+    "edit": "a leverage bound of another type is accepted (re-anchored to _read_bound)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "    return None if type(bound) is not GuardLeverageBound else bound\n",
+    "new": "    return bound\n",
+    "tests": [
+     "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+    ],
+    "verified": "KILLED"
+   }
+  ]
+ }
+}

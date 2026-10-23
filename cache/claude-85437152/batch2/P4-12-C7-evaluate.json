@@ -1,0 +1,552 @@
+{
+ "slice": "P4-12",
+ "key": "C7-evaluate",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/engine.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/memory_store.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/fakes.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_evaluate.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-12/mutations.json (draft in the .cache/p4-impl/R11/mutations.json format, git-ignored)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-12/run_mutations.py (scratch-copy runner, git-ignored)"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_never_jointly_breach_and_each_commits_at_once (20 SIMULATION entries, each APPROVED alone at 15 units; gathered result: 3 approvals (15, 15, 7.194 units) and 17 REJECTED LIMIT_RISK_PER_TRADE; commit and collection spies show exactly 1 per intent; the Fraction oracle over the committed ledger checks the open-position count, gross notional, total stress at the 0.3 move, per-position notional, open risk and the guard per-trade step against loss from entry to stop)",
+   "test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace (only dry_run, reservation_id and policy_hash differ; both policy hashes recomputed; the root object is the same, the ids spy was not called, and the journal and tap are empty)",
+   "test_a_repeated_request_answers_its_original_and_another_under_its_id_is_refused",
+   "test_a_concurrent_request_under_the_same_id_is_refused_and_commits_nothing",
+   "test_a_stale_intent_is_refused_and_audited_with_its_citations[at-ttl|past-ttl]",
+   "test_the_check_record_reaches_the_tap_before_evaluate_returns",
+   "test_an_increase_whose_record_cannot_be_written_is_refused_with_no_reservation",
+   "test_a_reduction_whose_record_cannot_be_written_is_returned_journaled_and_counted[CLOSE|REDUCE|MOVE_PROTECTION]",
+   "test_a_failing_journal_never_refuses_the_reduction",
+   "test_a_durable_unrestored_live_state_refuses_increases_and_admits_reductions",
+   "test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises (production RiskCollector: the entry holds the lock while its depth read stalls; a CLOSE commits; once released, the entry meets the raising guard and is REJECTED)",
+   "test_a_reservation_due_at_the_decision_moment_is_tombstoned_before_the_decision",
+   "test_a_protection_widening_commits_its_context_and_names_no_reservation",
+   "test_without_a_release_an_executable_answer_is_refused_and_recorded",
+   "test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded",
+   "test_a_cash_refusal_is_committed_as_an_audited_rejection",
+   "test_a_lost_publication_race_is_decided_again_within_its_bound[1|4]",
+   "test_a_collection_failure_is_collected_again_only_when_the_view_moved[view-moved|view-kept]",
+   "test_the_doubles_and_the_default_ports_serve_their_protocols",
+   "test_derived_reservation_ids_are_a_function_of_book_intent_and_stamp",
+   "test_the_engine_refuses_malformed_injected_terms[4 cases]",
+   "test_evaluate_refuses_a_request_that_is_not_an_exact_trade_intent",
+   "test_the_tap_sees_every_record_of_a_unit_in_order_before_the_swap",
+   "test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error[audit|other]",
+   "test_the_tap_is_not_called_for_a_stale_unit_and_must_be_an_audit_sink",
+   "fakes.py: CountingReservationIds, TapSpy"
+  ],
+  "windows_result": "All Windows runs used the venv Python with PYTHONPATH set to the worktree src.\n- tests/unit/risk/test_engine_evaluate.py: 34 passed (about 33 s; RK-T06 alone 18 s).\n- Whole tests/unit/risk: 3698 passed and 2 failed in 419.64 s. Both failures are known Windows-environment ones in files I did not touch: test_collector.py::test_dry_run_on_the_native_simulation_runtime_binds_its_own_guard_and_configured_fees (ModuleNotFoundError fcntl) and test_r11_context_v2.py::test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof (pycache_prefix).\n- test_working_limits_writers.py, test_tripwires.py, test_risk_static.py and test_import_contracts.py from tests/architecture, plus test_engine_evaluate, test_engine_app and test_engine_feasibility: 649 passed.\n- Mutations on a scratch copy of src (.cache/claude-85437152/mut/P4-12/src; the shared tree was never mutated): the baseline of the 18 listed test ids passed on the unmutated copy (exit 0), and all 18 mutations were KILLED.",
+  "linux_result": "Both runs used C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B (x86_64, Python 3.14.8).\n(1) Focused run: test_engine_evaluate.py, test_engine_app.py, test_engine_feasibility.py, test_memory_store.py and tests/unit/ctl/test_risk_engine_wiring.py gave 306 passed and 1 failed. The failure is tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_has_no_release_slot_until_c7 (line 837). That is the C6 engineer's intended tripwire: it fails once RiskEngine gains release_sha256 and must be replaced by its owner (see needs_other_files).\n(2) Broader run: tests/unit/risk and tests/architecture gave 4350 passed and 1 failed in 491.9 s of pytest-B. The failure is the known ledger IMP-3, tests/architecture/test_process_boundaries.py (pywintypes, win32cred and win32crypt in src/trader/admin/vault/windows.py).\nI did not touch tests/unit/ctl or tests/unit/config, so no broader ctl run was made.",
+  "lint_types": "On the 4 touched files (engine.py, memory_store.py, fakes.py, test_engine_evaluate.py):\n- ruff check: All checks passed.\n- ruff format --check: 4 files already formatted.\n- mypy --strict (PYTHONPATH = worktree src plus the worktree root): Success, no issues found in 4 source files.",
+  "deviations_from_plan": "1) The Protocol is named EmergencyJournalSink, not EmergencyJournal. tests/architecture/rules/scope.py LATER_PHASE_CLASSES lists EmergencyJournal as a Phase 5 component. Defining it failed test_tripwires::test_step_1b_scope_law_holds_in_src, and no further grant may be added (V expects exactly two rows). MemoryEmergencyJournal keeps its name and carries the label 'Phase 4 memory sink; the durable store is Phase 5'.\n2) RiskEngine.__init__(repository, source, *, reservation_ids=None, journal=None, release_sha256=None, engine_version='p4-r11'). The keyword parameters have defaults (DerivedReservationIds, MemoryEmergencyJournal), so existing dry_run callers keep working, including C6 build_risk_engine, which I do not own. Without a release, evaluate refuses every executable answer: it records REJECTED CALC_FAILURE with the note 'EVALUATE_FAULT/record'.\n3) Expiry order. The engine has no clock port, so expire_due runs after collection, at the packet's own decision moment (inputs.now_utc_ns). If anything was tombstoned, the book moved and the view is collected again. The plan's order was expire, stamp, collect; the effect is the same and no host clock is read.\n4) Same id with other bytes answers REJECTED (DUPLICATE_INTENT, CALC_FAILURE) and commits nothing. RiskVerdict forbids a rejection whose only code is DUPLICATE_INTENT, because that code is informational. The same bytes return the stored receipt answer unchanged.\n5) audit_failures counts every verdict returned without a written record: an increase answering AUDIT_WRITE_FAILED and a journaled reduction. Only reductions are journaled (INV-20). A journal that raises is suppressed, and the reduction is still returned and counted.\n6) Every full increase decision is captured as a DecisionContextV2, rejections included, when limits, state, derived, policy and a release all exist. A rejection whose capture fails falls back to a plain check_record with the same citations, computed as _v2_references does. Faults and refusals that precede evaluation carry a plain record.\n7) A root replaced during collection (for example a clock invalidation), or a collection failure while the view moved, makes the engine collect again, at most _ATTEMPTS=4 times. Exhaustion is recorded as REJECTED CALC_FAILURE with the note 'EVALUATE_FAULT/publication-attempts'. A reduction that exhausts its attempts is journaled instead (D9).\n8) WLW-3 (test_working_limits_writers) allows exactly one value use of RiskState in engine.py, inside RiskEngine._preview. The _model(RiskState, ...) copy therefore stays in _preview. evaluate uses the detached state copy that repository.read() already made in _increase_view, which is shared by both paths.\n9) RK-T06 runs on a plain (non-virtual) SIMULATION book with an explicit state and its own paper_guard_snapshot. The VirtualAccount runtime builders are Linux-only ctl code, and committing on a virtual book needs the C3/C6 fee association. The binding joint cap in L0 is the paper guard per-trade fence on undispatched reservations (LIMIT_RISK_PER_TRADE). The oracle uses lower bounds of L0's charges: notional, and loss from entry to stop.\n10) The lock mutation is killed by the attempt spy's per-intent collection count (2 to 4 collections). The per-intent commit count stays at 1, because the engine detects the replaced root before it commits, so the Stale path is not reached. M07 is killed by the commit spy: the stripped-reservation unit is refused by the store's _check_context and then recorded as a fault, a second commit.\n11) A reduction reads the book snapshot (repository.read) so it can propose the unchanged ledger in its commit unit. It never projects the ledger and never reads entry facts.",
+  "open_issues": "- The P4-R11-C7 gate was not run (that is the lead's job). Its last run will be RED until the C6 tripwire below is replaced.\n- The mutations are drafted at .cache/claude-85437152/mut/P4-12/mutations.json in the mutate.py format and were verified only on a Windows scratch copy. They were not copied into C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/mutations.json, which is outside my workspace, and not run through mutate.py on Linux.\n- The C8 recheck is not delivered: the RiskEngine docstring says so.\n- docs/HANDOFF.md should record deviations 1, 3, 4 and 8 (not my file).",
+  "needs_other_files": "1) tests/unit/ctl/test_risk_engine_wiring.py:832-837 (C6/P4-11 owner): test_the_engine_has_no_release_slot_until_c7 now fails as designed. Replace it with a test asserting that the engine build_risk_engine returns carries risk_release_sha256(), for example `assert engine._release == risk_release_sha256()`.\n2) src/trader/admin/ctl/virtual_account.py:2948 (C6 owner): change to `return RiskEngine(repository, collector, release_sha256=risk_release_sha256())`. Update the docstring at about :2905-2906 ('RiskEngine has no release slot yet ...').\n3) C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/mutations.json (lead): append the 18 entries from .cache/claude-85437152/mut/P4-12/mutations.json, the five plan mutations R11-M07, R11-LOCK, R11-AUDIT-AFTER, R11-DRYRUN-RESERVES and R11-UNRESTORED-FRESH, plus C7-M06..M18. Then run mutate.py on Linux.",
+  "mutations": [
+   {
+    "id": "R11-M07",
+    "edit": "M07 reservations not counted: the increase view drops the stored reservations instead of binding them",
+    "path": "src/trader/risk/engine.py",
+    "old": "    _require(\n        not projection.blocks_new_increases\n        and content_hash(inputs.reservations) == content_hash(projection.views)\n    )\n",
+    "new": "    inputs = inputs.model_copy(update={\"reservations\": ()})\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_never_jointly_breach_and_each_commits_at_once"
+    ],
+    "verified": "KILLED on the scratch copy (Windows), commit spy: 2 commits per later intent"
+   },
+   {
+    "id": "R11-LOCK",
+    "edit": "the per-book admission lock removed from evaluate",
+    "path": "src/trader/risk/engine.py",
+    "old": "        async with lease:\n",
+    "new": "        async with __import__(\"contextlib\").nullcontext():\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_never_jointly_breach_and_each_commits_at_once"
+    ],
+    "verified": "KILLED on the scratch copy (Windows), attempt spy: 2-4 collections per intent"
+   },
+   {
+    "id": "R11-AUDIT-AFTER",
+    "edit": "the audit written after return: the unit is committed on the next loop turn and its candidate answer returned at once",
+    "path": "src/trader/risk/engine.py",
+    "old": "        try:\n            outcome = self._repository.commit(step.unit)\n        except AuditWriteError:\n",
+    "new": "        try:\n            __import__(\"asyncio\").get_running_loop().call_soon(self._repository.commit, step.unit)\n            return step.answer\n        except AuditWriteError:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_the_check_record_reaches_the_tap_before_evaluate_returns",
+     "tests/unit/risk/test_engine_evaluate.py::test_an_increase_whose_record_cannot_be_written_is_refused_with_no_reservation"
+    ],
+    "verified": "KILLED on the scratch copy (Windows), len(at_return) 0 != 1"
+   },
+   {
+    "id": "R11-DRYRUN-RESERVES",
+    "edit": "dry_run reserves: the preview runs the executable evaluate",
+    "path": "src/trader/risk/engine.py",
+    "old": "        return await self._preview(intent)\n",
+    "new": "        return await self.evaluate(intent)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "R11-UNRESTORED-FRESH",
+    "edit": "UNRESTORED treated as fresh: the engine judges the repository's state slot as restored",
+    "path": "src/trader/risk/engine.py",
+    "old": "        None,\n    )\n    limits = packet.limits\n",
+    "new": "        None,\n    )\n    if state is not None:\n        state = state.model_copy(\n            update={\"status\": __import__(\"trader_domain.risk_state\").risk_state.StateStatus.RESTORED}\n        )\n    limits = packet.limits\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_durable_unrestored_live_state_refuses_increases_and_admits_reductions"
+    ],
+    "verified": "KILLED on the scratch copy (Windows), STATE_NOT_RESTORED missing from the LIVE rejection codes"
+   },
+   {
+    "id": "C7-M06",
+    "edit": "a reduction takes the book's admission lock",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if original.action in _MAY_REDUCE:\n            reduced = await self._reduction(original)\n",
+    "new": "        if original.action in _MAY_REDUCE:\n            async with self._repository.admission(original.book):\n                reduced = await self._reduction(original)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises"
+    ],
+    "verified": "KILLED on the scratch copy (Windows), TimeoutError"
+   },
+   {
+    "id": "C7-M07",
+    "edit": "a reduction whose record cannot be written is refused AUDIT_WRITE_FAILED",
+    "path": "src/trader/risk/engine.py",
+    "old": "            self._journal.append(failure)\n        return answer\n",
+    "new": "            self._journal.append(failure)\n        return _refused(answer, RiskCode.AUDIT_WRITE_FAILED)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_whose_record_cannot_be_written_is_returned_journaled_and_counted[CLOSE]",
+     "tests/unit/risk/test_engine_evaluate.py::test_a_failing_journal_never_refuses_the_reduction"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M08",
+    "edit": "no expiry at the decision moment",
+    "path": "src/trader/risk/engine.py",
+    "old": "            if repository.expire_due(book, at) is not None:\n",
+    "new": "            if False:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_reservation_due_at_the_decision_moment_is_tombstoned_before_the_decision"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M09",
+    "edit": "the independent verify_approval is ignored",
+    "path": "src/trader/risk/engine.py",
+    "old": "                or not verify_approval(\n                    original, view.inputs, limits, state, derived, checked, answer\n                )\n",
+    "new": "                or not (\n                    verify_approval(original, view.inputs, limits, state, derived, checked, answer)\n                    or True\n                )\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M10",
+    "edit": "a request under a held intent id is collected and decided again",
+    "path": "src/trader/risk/engine.py",
+    "old": "        except RequestConflict:\n            return self._duplicate(original)\n        if known is not None:\n",
+    "new": "        except RequestConflict:\n            known = None\n        if known is not None:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_repeated_request_answers_its_original_and_another_under_its_id_is_refused"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M11",
+    "edit": "a lost publication race (Stale) is refused instead of decided again",
+    "path": "src/trader/risk/engine.py",
+    "old": "            return self._record(original, _Plain(refusal, at, step.citations))\n        return None\n",
+    "new": "            return self._record(original, _Plain(refusal, at, step.citations))\n        return self._unwritten(step.answer)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_lost_publication_race_is_decided_again_within_its_bound[1]"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M12",
+    "edit": "a cash refusal is treated as a lost race",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if isinstance(outcome, CashBudgetRejected):\n",
+    "new": "        if False and isinstance(outcome, CashBudgetRejected):\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_cash_refusal_is_committed_as_an_audited_rejection"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M13",
+    "edit": "the audit tap is called after the swap",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "                    if tapped is not None:\n                        self._write_tap(tapped)  # an AuditWriteError aborts the swap\n                    self._root = candidate\n",
+    "new": "                    self._root = candidate\n                    if tapped is not None:\n                        self._write_tap(tapped)  # an AuditWriteError aborts the swap\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error[audit]",
+     "tests/unit/risk/test_engine_evaluate.py::test_an_increase_whose_record_cannot_be_written_is_refused_with_no_reservation"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M14",
+    "edit": "the audit tap is handed the stored records themselves",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "            else tuple(_record(record) for record in candidate.receipts[key].records)\n",
+    "new": "            else candidate.receipts[key].records\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_the_tap_sees_every_record_of_a_unit_in_order_before_the_swap"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M15",
+    "edit": "a tap failure other than AuditWriteError escapes unwrapped",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        except Exception as exc:\n            raise AuditWriteError(\"the audit tap could not write the unit\") from exc\n",
+    "new": "        except Exception:\n            raise\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error[other]"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M16",
+    "edit": "the reservation id is named for every increase (protection widenings included)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if original.action not in ENTRY_ACTIONS:\n            return None\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_protection_widening_commits_its_context_and_names_no_reservation"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M17",
+    "edit": "a rejection is recorded without its guard citations",
+    "path": "src/trader/risk/engine.py",
+    "old": "            except (ValueError, TypeError):\n                if executable:\n                    raise\n            else:\n                return final, binding\n",
+    "new": "            except (ValueError, TypeError):\n                if executable:\n                    raise\n            else:\n                if executable:\n                    return final, binding\n        if not executable:\n            return check_record(original, answer.verdict, prev_hash=expected.audit_head, at_utc_ns=at), None\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_stale_intent_is_refused_and_audited_with_its_citations[past-ttl]"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   },
+   {
+    "id": "C7-M18",
+    "edit": "a collection failure is never collected again, even when the view moved under it",
+    "path": "src/trader/risk/engine.py",
+    "old": "            if stage != \"snapshot\" and repository._capture_root() is not root:  # noqa: SLF001\n                return _RETRY\n",
+    "new": "            if False:\n                return _RETRY\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_collection_failure_is_collected_again_only_when_the_view_moved[view-moved]"
+    ],
+    "verified": "KILLED on the scratch copy (Windows)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "The code mostly follows the plan, but it is not ready for acceptance: one gate-blocking integration item and one major test weakness. The C7 code in engine.py and memory_store.py follows PLAN.md:276-331. It has the per-book lock for increases, the record committed before return, both audit-failure rules (D9 journal and count), reserve on approval, and the keyword-only audit_tap. Previews never name an id, commit or expire. No L0 file changed, there is no host time, uuid or random, and only owned files carry C7 edits (by mtime). Deviations 1-11 are documented and mostly sound. I ran the focused tests on Windows: 444 passed, covering test_engine_evaluate.py, test_risk_static, test_tripwires and test_working_limits_writers. I did not rerun the mutations; the engineer's scratch run has the old text of each of the 18 drafts occurring exactly once, and its results.json shows the plan mutations KILLED. The blocker is the C6 tripwire, which now fails and makes gate P4-R11-C7 RED; the fix belongs to C6. The major issue is that the RK-T06 oracle uses lower bounds, so it cannot show that the binding caps hold. The minors are listed below. Still open: mutate.py has not been run on Linux, and the master .cache/p4-impl/R11/mutations.json has not been filled in.",
+   "findings": [
+    {
+     "severity": "blocker",
+     "file": "tests/unit/ctl/test_risk_engine_wiring.py",
+     "line": "832-837 (and src/trader/admin/ctl/virtual_account.py:2948)",
+     "problem": "The slice leaves the tree with a failing test, and the composition root still builds an engine with no release. RiskEngine now takes release_sha256 (default None), so the C6 tripwire test_the_engine_has_no_release_slot_until_c7 fails as designed. build_risk_engine still returns RiskEngine(repository, collector). With release None, evaluate refuses every executable answer with CALC_FAILURE 'EVALUATE_FAULT/record' (engine.py:967-968, 522-523). Gate P4-R11-C7 cannot be green until this is fixed. The engineer flagged it, but it is outside the owned files.",
+     "evidence": "engine.py:519 `release_sha256: str | None = None`; test_risk_engine_wiring.py:837 `assert \"release_sha256\" not in inspect.signature(RiskEngine).parameters`; virtual_account.py:2948 `return RiskEngine(repository, collector)`; the engineer's Linux leg B run gave 306 passed and 1 failed on exactly this test.",
+     "fix": "The C6 owner or the lead, in the same commit as C7: change virtual_account.py:2948 to `RiskEngine(repository, collector, release_sha256=risk_release_sha256())`, update the docstring near :2905, and replace the tripwire with a test asserting the built engine carries risk_release_sha256(). Run the gate only after that."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_evaluate.py",
+     "line": "361-365, 423-437",
+     "problem": "The RK-T06 oracle cannot show 'no cap breached' (plan PLAN.md:313, P4:1146). It checks the committed ledger with lower bounds of L0's charges: notional, and quantity*(entry-stop) with no entry slippage, fees or fence margin. The cap that actually binds jointly is the paper guard's per-trade fence over undispatched reservations (LIMIT_RISK_PER_TRADE), and L0 charges about 1.344 per unit against the oracle's 1. The oracle therefore has about 26% slack on that cap. A wrong 4th approval of up to about 12.8 units would still pass the guard-step check, and the gross, open-risk and count checks are looser still. As written, the oracle never decides anything; only the commit and collection spies do.",
+     "evidence": "Probe on the RK-T06 world: the approvals were 15, 15 and 7.194 units (the third clipped by RISK.LIMIT_RISK_PER_TRADE). The oracle's lower-bound risk is 37.194 against a cap of 50.0. The sum of max_loss_fraction*equity is also 37.194. Stress lower bound is 3719.4*0.3=1115.8 against 1200, and gross is 3719.4 against 15000. The test docstring itself says 'lower bounds of what L0 charges'.",
+     "fix": "Bound the fence charge from above, independently, in Fraction. Per reservation: quantity*(entry*(1+entry_slippage) - stop) + quantity*(entry+stop)*f_v + the slippage allowance, using the ceiling's f_v, slippage_allowance and fence_margin from world.policy.ceiling and guard. Assert the sum <= guard step*equity. Optionally assert the sum is within one quantity step of the cap, which proves the cap binds. Do the same for the stress cap with the stress move L0 actually uses, or drop the claim that the oracle covers stress and gross."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "640-676 (670-671), 777-788",
+     "problem": "_record treats every store refusal as an audit write failure. Its blanket `except Exception` returns SYS.AUDIT_WRITE_FAILED and increments audit_failures (the INV-20 metric) for conditions that are not audit failures, for example InvalidCommit or VirtualGenesisUnavailable. commit raises VirtualGenesisUnavailable for any RISK_INCREASING answer on a pending virtual book, rejections and engine faults included. On such a book every increase is therefore returned as AUDIT_WRITE_FAILED and counted, and no record is committed, although the audit sink is healthy. Similarly, _audit's validation AuditWriteError for a malformed batch is reported by _settle as a write failure.",
+     "evidence": "Probe: a pending SIMULATION book (pending_virtual=(config(book=SIMULATION),)), a healthy TapSpy and RELEASE set. evaluate(entry) returned REJECTED (CALC_FAILURE, AUDIT_WRITE_FAILED) with the note 'EVALUATE_FAULT/publication'; audit_failures was 1 and nothing was committed. memory_store.py:1479-1483 raises VirtualGenesisUnavailable on effect RISK_INCREASING whatever the decision.",
+     "fix": "In _record and _settle, map only AuditWriteError from the tap/sink to _unwritten. Treat other RiskStoreError or InvalidCommit as a refusal (CALC_FAILURE) without counting an audit failure. Alternatively, have commit raise VirtualGenesisUnavailable only for executable answers. Add a test on a pending virtual book."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "770-775, 829-859",
+     "problem": "Plan step 5 says the committed record carries ceiling_set_sha256, guard_facts_sha256 and facts_seq when facts exist. Some fault records drop them even though facts existed. The exhaustion fault 'publication-attempts' is recorded at _UNREAD_MOMENT (0) with empty _Citations, although `last` holds the decision's citations and record moment. A _judge fault raised before `policy` is assigned (for example in _increase_view or _derived) records no citations, although packet.policy carried a guard and a ceiling.",
+     "evidence": "engine.py:774-775 `fault = self._evaluate_fault(original, \"publication-attempts\"); return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations()))`; engine.py:831 `policy = None` is assigned only at :848 after _increase_view/_derived, and :859 uses `_citations(policy)`.",
+     "fix": "Use last.citations and last.unit.records[-1].at_utc_ns for the exhaustion record when last is not None. In _judge, compute the citations from packet.policy (or view.policy) before the steps that can fail. Assert the citations in test_a_lost_publication_race_is_decided_again_within_its_bound[4]."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "829, 838-842",
+     "problem": "Deviation 3 departs from plan step 3 ('expire_due; stamp; collect'; time from the owned exchange-corrected clock). Expiry, a write that tombstones undispatched reservations whose approvals were already returned, runs after collection at the moment the PreviewSource supplied (packet.inputs.now_utc_ns), not at the owned clock. With RiskCollector that moment is the owned clock or Stage A's reading. For any other PreviewSource (declared read-only, not authenticated), the engine lets the provider's clock drive a ledger write. The justification 'no clock port' is weak: trader.risk.inputs.RepositoryClock (inputs.py:1739) is the owned clock, and the engine already imports that module. A due reservation also forces a second full collection, which repeats stalled depth reads, and uses one of the four attempts.",
+     "evidence": "engine.py:829 `at = packet.inputs.now_utc_ns`; :841 `if repository.expire_due(book, at) is not None: return _RETRY`. memory_store.py:1641 says 'now_utc_ns is the owned exchange-corrected time of the caller'.",
+     "fix": "Under the lock, before _stamp and collect, call expire_due(book, RepositoryClock(repository).now_utc_ns()), skipping it when the clock gives None, as the plan orders. Alternatively, record in HANDOFF that the provider's moment is trusted for expiry and why."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "77-80, 813-820",
+     "problem": "Deviation 7 makes any root replacement during an increase's awaited collection force a re-collection, and four in a row refuse the entry with CALC_FAILURE 'publication-attempts'. Root replacements include market-source deltas, clock samples or invalidation, paper config and guard publications, and commits on other books (the audit head is global). With a live market source publishing deltas faster than one collection, entries can starve. No test covers this; the RK-T06 world has no market publications. This is a liveness risk, not a safety defect.",
+     "evidence": "engine.py:813-820 compare `repository._capture_root() is not root`; publications that replace _Root without moving the book stamp: market_source.py:372/455/530, memory_store.py:1713/1731 (clock), paper_config.py and paper_guard.py publications.",
+     "fix": "Retry only when the book stamp or the market/clock facts the packet bound actually changed, or document the bound and its starvation risk in HANDOFF. Add a test where one market delta lands during collection and the entry still commits within the bound."
+    }
+   ]
+  },
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_evaluate.py",
+     "line": "567",
+     "problem": "The rule that the record is written before evaluate returns is tested only for an approval, which goes through _settle. Two other paths can write their record after evaluate returns and every test still passes: payload-free verdicts committed by _record (faults, verify refusals, cash refusals, exhausted attempts; engine.py:656) and reductions committed by _publish_reduction (engine.py:681). These are surviving variants of the plan mutation 'the audit written after return'. The engineer's R11-AUDIT-AFTER only edits _settle.",
+     "evidence": "Scratch copy C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-C7-evaluate (mutants are defined in rv_run.py there).\n- RV-PLAINAFTER: _record schedules repository.commit with loop.call_soon and returns plain.answer. Result: SURVIVED, 34 passed (rv_run.log).\n- RV-REDAFTER: _publish_reduction schedules the commit with call_soon and still journals and counts a failure from inside the callback, then returns step.answer. Result: SURVIVED, 34 passed.\nThe callbacks run before asyncio.run() returns. Every post-asyncio.run check (_committed(...) == answer, tap.records) therefore passes. Only test_the_check_record_reaches_the_tap_before_evaluate_returns checks from inside the coroutine, and it uses an approval.\nThe proof test test_rv_every_record_reaches_the_tap_before_evaluate_returns[no-release|verify-refused|reduction] (test_rv_extra.py, in the same scratch folder) passes on the unmodified code and KILLS both mutants (rv_prove.log).",
+     "fix": "Parametrize test_the_check_record_reaches_the_tap_before_evaluate_returns over four cases:\n- the approval (as now)\n- release=None (an EVALUATE_FAULT/record fault)\n- verify_approval monkeypatched to return False (verify refusal)\n- _close_world() CLOSE (a reduction; book PAPER)\nInside the coroutine, right after `answer = await rig.engine.evaluate(intent)`, take `at_return = tuple(rig.tap.records)` and `head = rig.repository.read(book).stamp.audit_head`. Assert `len(at_return) == 1`, `_same_record(at_return[0], answer)` and `head == at_return[0].record_hash`. Add both variants to mutations.json (R11-AUDIT-AFTER-PLAIN on _record, R11-AUDIT-AFTER-REDUCTION on _publish_reduction)."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_evaluate.py",
+     "line": "623",
+     "problem": "Under INV-20 and D9, a reduction that loses all _ATTEMPTS publication races must be returned, journaled and counted, never refused (engine.py:743-746). No test makes a reduction lose its race, so replacing the _journaled call with _unwritten (the reduction is REJECTED AUDIT_WRITE_FAILED) survives.",
+     "evidence": "RV-REDEXHAUST (`if attempt >= _ATTEMPTS: return self._unwritten(step.answer)`): SURVIVED, 34 passed (rv_run.log). The only lost-race test, test_a_lost_publication_race_is_decided_again_within_its_bound, races only units that carry a reservation_spec (entries). The proof test test_rv_a_reduction_that_loses_every_race_is_returned_journaled_and_counted KILLS it, and it also kills RV-REDAFTER (rv_prove.log).",
+     "fix": "Add a test:\n```python\nworld = _close_world(); close = world.intents[0]; rig = _rig(world)\nmonkeypatch.setattr(rig.repository, 'commit', lambda unit: (attempts.append(unit), Stale(unit.expected))[1])\nanswer = asyncio.run(rig.engine.evaluate(close))\n```\nThen assert:\n- `answer == evaluate(close, world.inputs, None, None, None, None)` and the verdict is APPROVED\n- `len(attempts) == engine_module._ATTEMPTS`\n- `rig.engine.audit_failures == 1`\n- `(failure,) = rig.journal.failures` and `failure.error == 'the publication lost every bounded race'`\n- `rig.repository.lookup(EvaluationRequest(close)) is None`\n\nAdd the mutant to mutations.json."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_evaluate.py",
+     "line": "945",
+     "problem": "Plan step 4 says an increase whose view moved during a SUCCESSFUL collection is collected again under the same lock. No test has the root move while an entry's collection is in flight and then succeed. The most common case is a lock-free reduction committing while an entry holds the lock. With both pointer-identity checks in _decide removed (engine.py:816-820), such an entry is refused with REJECTED CALC_FAILURE 'EVALUATE_FAULT/increasing-view' instead of being decided again, and no test notices. The view-moved test covers only the collection-failure branch (engine.py:813).",
+     "evidence": "- RV-ROOT1 (only the pre-judge check at :816-817 removed) is EQUIVALENT: _judge has no await, so the post-judge check at :819 sees the same move and returns _RETRY. My proof test confirmed this: 7 passed with the mutant applied.\n- RV-ROOT12 (both checks removed, `step = self._judge(...); return step`): SURVIVED, 34 passed (rv_run.log), and KILLED by test_rv_root_moved_during_a_successful_collection_is_collected_again.\n- Debug run on the unmodified code: the CLOSE commits (revision 0->1), the entry is collected twice and gets a genuine L0 verdict (REJECTED POSITION_CONFLICT), not a fault.",
+     "fix": "Add a test with world = _close_world() and close, entry = world.intents. Wrap rig.source.collect so that the ENTRY's first collection first runs `fired.append(await rig.engine.evaluate(close))` (no lock, so it commits while the entry holds the lock) and then returns the original packet. Assert:\n- the CLOSE is RISK_REDUCING and committed\n- `RiskCode.CALC_FAILURE not in _codes(entry_answer)`\n- `rig.source.calls[entry.intent_id] == 2`\n- `_committed(rig.repository, entry) == entry_answer`\n\nAdd RV-ROOT12 ('a root moved during a successful collection is judged anyway') to mutations.json."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_evaluate.py",
+     "line": "856",
+     "problem": "Plan step 5 says a committed record carries ceiling_set_sha256, guard_facts_sha256 and facts_seq when facts exist. Citations are checked only on the v2-context rejection (the stale-intent test). The payload-free records written by _record (verify refusal, cash refusal, a fault after the policy is known) can drop all three citations without any test failing.",
+     "evidence": "RV-CITE removes the ceiling_set_sha256, guard_facts_sha256 and facts_seq keyword arguments from the check_record call in _record (engine.py:652-654). Result: SURVIVED, 34 passed (rv_run.log). The proof test test_rv_payload_free_records_cite_the_ceiling_the_guard_and_its_sequence[verify-refused|no-release] KILLS it (rv_prove.log).",
+     "fix": "In test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded, test_a_cash_refusal_is_committed_as_an_audited_rejection and test_without_a_release_an_executable_answer_is_refused_and_recorded, add these checks:\n- `(record,) = rig.tap.records`\n- `record.ceiling_set_sha256 == world.policy.ceiling.sha256`\n- `record.guard_facts_sha256 == sha256(wire_encode(world.policy.guard)).hexdigest()`\n- `record.facts_seq == world.policy.guard.facts_seq`"
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "670",
+     "problem": "Not run, found by reading. The increase audit-failure rule for a payload-free verdict is untested. When _record's commit raises, it should return _unwritten(plain.answer) (REJECTED with AUDIT_WRITE_FAILED added, counted). No test uses a failing tap on a fault or refusal path. The only failing-tap increase test is an approval, which goes through _settle. A mutant that re-raises, or that returns plain.answer without AUDIT_WRITE_FAILED or without counting, would survive.",
+     "evidence": "Read of test_engine_evaluate.py: TapSpy(failing=True) appears only in test_an_increase_whose_record_cannot_be_written_is_refused_with_no_reservation (an approval through _settle at engine.py:782-783), in the reduction tests and in test_a_failing_journal_never_refuses_the_reduction. No test combines release=None, a verify refusal or a cash refusal with a failing tap.",
+     "fix": "Add a test: `_rig(_simulation_world(1), release=None, tap=TapSpy(failing=True))` (or verify_approval monkeypatched to return False) and evaluate the intent. Assert:\n- the verdict is REJECTED with both CALC_FAILURE and AUDIT_WRITE_FAILED in its codes\n- approval is None\n- `rig.engine.audit_failures == 1`\n- `rig.repository.lookup(EvaluationRequest(intent)) is None`\n- `rig.journal.failures == ()`"
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "762",
+     "problem": "Not run, found by reading. A reduction classified as such only under the lock is never exercised. Example: a MOVE_PROTECTION that _reduction saw as a widening and that is a tightening by the time the lock is held. The paths are _judge's reduction branch (:833-837), _increase publishing it through _publish_reduction (:763) and journaling it after exhausting attempts (:770-773). Mutants that always use _settle, or that turn the exhaustion into a recorded fault (refusing a reduction, against INV-20), would survive.",
+     "evidence": "No test in test_engine_evaluate.py serves a different position between the unlocked classification in _reduction and the locked _judge. The protection-widening test (line 823) stays an increase throughout.",
+     "fix": "Add a Source double that serves a widened stop on the intent's first collection and the tightened stop afterwards. Assert that the MOVE_PROTECTION is returned APPROVED, RISK_REDUCING and committed, and that it took no reservation id (ids.calls == []). Then, with commit monkeypatched to always return Stale, assert that it is returned, journaled and counted, never REJECTED."
+    }
+   ],
+   "verdict": "CHANGES REQUESTED (tests only; no blocker). The plan's five mutations are killed. I re-ran three of them on my own scratch copy (C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-C7-evaluate; the shared tree was never mutated and git status is unchanged):\n- Lock removed: KILLED by RK-T06 at test_engine_evaluate.py:402, the collection-attempt counter. The commit spy at :401 still reads 1 per intent, so the commit spy is not what kills it, despite the test docstring.\n- An evaluate-only M07 variant (L0 judges without the bound reservations): KILLED by RK-T06.\n- dry_run expiring due reservations (a Must-NOT): KILLED by the tombstone test.\nThe other two (audit after return in _settle, UNRESTORED treated as fresh) I judged killed by reading the tests that name them, without a run.\n\nFive mutants on behaviour the plan requires SURVIVE the 34-test file: RV-PLAINAFTER, RV-REDAFTER, RV-REDEXHAUST, RV-ROOT12 and RV-CITE. RV-ROOT1 alone is equivalent. Each survivor is KILLED by the proof tests in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-C7-evaluate/test_rv_extra.py, which pass on the unmodified code (7 passed).\n\nTwo further gaps were found by reading only: an unwritable record on a payload-free verdict, and a reduction seen only under the lock.\n\nTests that are sound: RK-T06 (gather of 20, exact Fraction oracle over the committed ledger, one commit per intent), dry_run equals evaluate and leaves no trace, the duplicate id (sequential and concurrent), the stale intent at and past the TTL, the increase and reduction audit-failure rules with a failing tap, UNRESTORED on a durable LIVE state, the stalled-depth and raising-guard reduction with the production RiskCollector, the tap seam (keyword-only, before the swap, copies, wrapping) and the bounded Stale retry.\n\nRun evidence (all in the rv-C7-evaluate folder above):\n- rv_run.py: the mutant definitions\n- rv_run.log, rv_results_suite.json and rv_results_root12_suite.json: the suite runs\n- rv_prove.log: the proof-test runs"
+  }
+ ],
+ "fix": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/engine.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_evaluate.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-12/mutations.json (scratch draft, 31 entries; previous version kept as mutations.before-review.json)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-12/build_mutations.py (scratch)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-12/results.json, run.log, linux-focused.log, linux-broad.log (evidence)"
+  ],
+  "tests_added": [
+   "test_engine_evaluate.py::test_the_check_record_reaches_the_tap_before_evaluate_returns[approval|no-release|verify-refused|reduction] (now parametrized; checked inside the loop right after the await)",
+   "test_engine_evaluate.py::test_a_payload_free_refusal_whose_record_cannot_be_written_is_refused_and_counted[no-release|verify-refused]",
+   "test_engine_evaluate.py::test_a_reduction_that_loses_every_publication_race_is_returned_journaled_and_counted",
+   "test_engine_evaluate.py::test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp[owned-time|no-owned-time] (replaces the packet-moment expiry test)",
+   "test_engine_evaluate.py::test_a_root_replaced_during_a_successful_collection_is_collected_again[reduction|publication]",
+   "test_engine_evaluate.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it",
+   "test_engine_evaluate.py::test_a_fault_before_the_decision_policy_is_bound_still_cites_the_facts",
+   "test_engine_evaluate.py::test_a_reduction_seen_only_under_the_lock_is_published_as_a_reduction[none|every-race-lost|tap-failing]",
+   "test_engine_evaluate.py::test_a_store_refusal_that_is_not_an_audit_failure_refuses_the_increase_uncounted (pending virtual book)",
+   "test_engine_evaluate.py::test_an_unconfigured_book_refuses_the_increase_uncounted",
+   "RK-T06 rewritten: upper-bound Fraction fence oracle (_fence_charge/_fence_budget) plus a binding check",
+   "Citation assertions (_cites) added to the no-release, verifier-refusal, cash-refusal and lost-race[4] tests"
+  ],
+  "windows_result": "tests/unit/risk/test_engine_evaluate.py + test_engine_app.py + test_engine_feasibility.py + test_memory_store.py: 236 passed in 102.61s. Earlier run of test_engine_evaluate.py alone, before the last 2 tests were added: 49 passed.",
+  "linux_result": "Focused leg B, tests/unit/risk/test_engine_evaluate.py: GREEN, 50 passed (38.8 s). Broad leg B over tests/unit/risk and tests/architecture, snapshot taken after all code edits: 4366 passed, 1 failed. The one failure is the known ledger item tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (pywin32 IMP-3, vault/windows.py:54-56); the gate summary reads 'RED adhoc: pytest-B: 2 finding(s)', which counts the failed step plus that same test. tests/unit/ctl was not re-run because I touched no ctl file. The C6 tripwire still fails there (blocker 1, see open_issues).",
+  "lint_types": "ruff check: All checks passed (engine.py, test_engine_evaluate.py, memory_store.py, fakes.py). ruff format --check: 4 files already formatted. mypy --strict on the same 4 files: Success, no issues found in 4 source files.",
+  "deviations_from_plan": "1) Expiry now follows plan step 3 (expire_due; stamp; collect). It runs under the lock before the stamp, at RepositoryClock(repository).now_utc_ns(), and is skipped when that gives None. It is best effort (contextlib.suppress(Exception)): a clock fault or a refused expiry leaves every reservation counted. That only narrows an increase and never blocks a reduction that is only classified under the lock. The provider's moment no longer drives any write. One due reservation therefore costs no extra collection or attempt. 2) evaluate's increase path now keeps the most recent decided _Unit across retries, not only the last attempt's. Exhaustion therefore journals a reduction seen under the lock even if a later attempt was a _RETRY. 3) While fixing finding 3, the same miscount was also in _increase: an unconfigured book (admission raises InvalidCommit) was counted as an audit failure. It now returns EVALUATE_FAULT/book uncounted. 4) A reduction whose commit fails for any reason, not only AuditWriteError, is still returned, journaled and counted (D9: a reduction returned without its record). Only increases separate audit failures from other store refusals. The audit_failures docstring states this. 5) The root-identity retry is kept as is (see finding 6). No L0 arithmetic change, no dispatch, no memory_store.py or fakes.py change this round.",
+  "open_issues": "BLOCKER, outside my files, still present: the tree has one failing test, and gate P4-R11-C7 cannot go green until the C6 owner or the lead makes this change in the same commit. (a) src/trader/admin/ctl/virtual_account.py:2948 `return RiskEngine(repository, collector)` -> `return RiskEngine(repository, collector, release_sha256=risk_release_sha256())`. (b) Its docstring at about 2904-2906: replace 'RiskEngine has no release slot yet: R11-C7 adds ``release_sha256`` and this root then passes it ``risk_release_sha256()`` (decision D8).' with a sentence saying the root passes release_sha256=risk_release_sha256() (D8). The line 'The engine previews only: it reserves, commits and sends nothing' should also be reviewed now that evaluate exists. (c) tests/unit/ctl/test_risk_engine_wiring.py:832-837: replace the tripwire `assert \"release_sha256\" not in inspect.signature(RiskEngine).parameters` with a test that the built engine carries risk_release_sha256(), e.g. `engine._release == risk_release_sha256()`. Without (a), every executable answer of the composed engine is refused CALC_FAILURE 'EVALUATE_FAULT/record'. HANDOFF note for the lead (I do not own HANDOFF): (1) _ATTEMPTS = 4 is a liveness bound. Guard, paper-config, clock and market publications replace the root without moving the book stamp, so a publisher faster than one collection refuses increases (CALC_FAILURE publication-attempts) and never approves them. Covered by test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it. (2) Expiry now runs at the owned clock; without an owned time nothing expires, and L0 then refuses an entry that meets a due reservation (observed: REJECTED CALC_FAILURE from L0's own gates). The published mutations.json in C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/ is outside my write scope. The draft is in the worktree's .cache/claude-85437152/mut/P4-12/mutations.json for the lead to merge. Mutations kept from the previous round (verified KILLED again this round, same definitions): R11-M07, R11-LOCK, R11-AUDIT-AFTER, R11-DRYRUN-RESERVES, R11-UNRESTORED-FRESH, C7-M06, C7-M07, C7-M09..C7-M18. The reviewer's RV-ROOT1 is equivalent (the post-judge check covers it) and is not drafted.",
+  "findings_resolution": "F1 (blocker, virtual_account.py/test_risk_engine_wiring.py): REAL but outside my files. I did not edit them; the exact change is in open_issues. Confirmed still present: virtual_account.py:2948 `return RiskEngine(repository, collector)`, wiring test :837 tripwire.\nF2 (major, RK-T06 oracle): REAL, FIXED. The oracle is now an upper bound written from the fence's own terms in Fraction, rounded up to 1e-8. Per row it charges q*(|e-s| + f_v*(e+s) + slip*s), with f_v=0.0006 and slip=0.002 from world.policy.ceiling. The funding term is zero, and the test asserts every funding rate is 0. The budget is min(ceiling RISK_PER_TRADE 0.1, guard step 0.005) * equity_guard 10000 * (1 - fence_margin 0.02) = 49. The test asserts charged <= budget, and budget - charged < the charge of one quantity step (0.001), which proves the cap binds. The count cap check (exact) is kept. Gross, stress and position-notional lower-bound claims are dropped. Demand is now asserted as > 2*budget. Observed: 3 live reservations (15, 15, 7.194), charged 48.9993756 against a budget of 49.0. Scratch probes: under M07b only 1 reservation lives (charged 19.761). The binding assertion would fail there, but the commit and CALC_FAILURE spies fail first. Two scratch kernel mutants (the fence without reserved risk, and that plus C7-M09) did not get a breaching ledger committed: L0 refuses the third approval CALC_FAILURE first, so the oracle remains a backstop.\nF3 (minor, store refusal counted as an audit failure): REAL, FIXED. _record maps only AuditWriteError to _unwritten (counted); any other store refusal returns _refused(plain.answer, CALC_FAILURE) uncounted. The same fix applies to the unconfigured-book path. New test on a pending SIMULATION book: REJECTED (CALC_FAILURE,), note EVALUATE_FAULT/publication, audit_failures 0, journal empty, tap empty, nothing committed. REBUTTED sub-point: an AuditWriteError raised by memory_store _audit for a malformed batch is still treated as an audit write failure. The store's own contract names it AuditWriteError (the record cannot be appended to the chain), so INV-20 applies: the increase is refused and counted, the reduction journaled.\nF4 (minor, missing citations on fault records): REAL, FIXED. The exhaustion record uses the latest unit's citations and record moment; with no unit it keeps the unread moment and no citations. _judge computes cited = _citations(packet.policy) before any step that can fail. Tests: lost-race[4] asserts _cites and at_utc_ns; the new _derived-fault test asserts them too.\nF5 (minor, expiry driven by the provider's moment): REAL, FIXED per plan step 3 (deviation 1). New test, owned-time case: the tombstone is at the owned reading (NOW+500000 ns, which differs from the packet's NOW), there is one collection, and the context holds no reservations. No-owned-time case: nothing expires even though the packet's moment is past the TTL. C7-EXPIRE-PACKET is KILLED.\nF6 (minor, liveness): PARTLY REBUTTED, documented and tested. The root-identity retry is a safety property. Paper-guard state installs (paper_guard._install_state keeps revision and head) and config publications do not move the book stamp, so the commit's compare-and-swap alone would commit a decision made on superseded guard facts. Narrowing the retry would drop that. The bound and its starvation risk are now in the _ATTEMPTS docstring (the HANDOFF note is listed for the lead). Tests: one publication during collection gives an approval on the 2nd collection with revision +1 and one reservation id; a publication on every collection gives a refusal within 4 collections, recorded, uncounted, no id named.\nF7 (major, audit written after return untested on plain and reduction paths): REAL, FIXED. The audit-order test is parametrized over approval, no-release, verify-refused and reduction, and snapshots tap.records and the audit head inside the coroutine right after the await. R11-AUDIT-AFTER-PLAIN and R11-AUDIT-AFTER-REDUCTION are KILLED.\nF8 (major, reduction exhaustion untested): REAL, FIXED. New test: 4 Stale attempts, answer equals L0's reducing verdict, audit_failures 1, journal error 'the publication lost every bounded race', nothing committed. C7-REDEXHAUST is KILLED.\nF9 (major, root moved during a successful collection untested): REAL, FIXED with the reduction case (a lock-free CLOSE commits during the entry's collection): 2 collections, no CALC_FAILURE, both committed, revision +2. C7-ROOT12 is KILLED.\nF10 (minor, citations on payload-free records untested): REAL, FIXED. _cites assertions added to the no-release, verify-refused and cash-refusal tests. C7-CITE is KILLED.\nF11 (minor, failing tap on the payload-free path untested): REAL, FIXED. New test [no-release|verify-refused]: codes (CALC_FAILURE, AUDIT_WRITE_FAILED), audit_failures 1, root unchanged, nothing committed, journal empty. C7-PLAIN-UNWRITTEN is KILLED.\nF12 (minor, reduction classified only under the lock untested): REAL, FIXED. Source.queued serves a widened view first, then the held stop. Three cases: committed (APPROVED, reducing, 2 collections, no id); every race lost (journaled, counted, 5 collections); tap failing (journaled with an AuditWriteError error, counted). C7-LOCKED-SETTLE and C7-LOCKED-EXHAUST are KILLED.\nMutation run on a scratch copy of src: baseline exit 0 (37 s); 31 of 31 KILLED.",
+  "mutations": [
+   {
+    "id": "C7-M08",
+    "edit": "no expiry: the due reservations are never tombstoned before the stamp",
+    "path": "src/trader/risk/engine.py",
+    "old": "            if now is not None:\n                repository.expire_due(book, now)\n",
+    "new": "            if now is not None:\n                pass\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp[owned-time]"
+    ],
+    "verified": "KILLED (scratch copy, 4 s)"
+   },
+   {
+    "id": "C7-EXPIRE-PACKET",
+    "edit": "the provider's moment drives the expiry (tombstone at the packet's now, then collect again)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only\n            return _RETRY\n        step = self._judge(original, packet, expected)\n",
+    "new": "        if repository.expire_due(original.book, packet.inputs.now_utc_ns) is not None:\n            return _RETRY\n        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only\n            return _RETRY\n        step = self._judge(original, packet, expected)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp"
+    ],
+    "verified": "KILLED by [no-owned-time] (5 s)"
+   },
+   {
+    "id": "R11-AUDIT-AFTER-PLAIN",
+    "edit": "the audit written after return (payload-free verdicts): _record schedules the commit with call_soon and returns the verdict",
+    "path": "src/trader/risk/engine.py",
+    "old": "                outcome = repository.commit(\n                    PreparedDecision(\n                        EvaluationRequest(intent),\n                        snapshot.stamp,\n                        plain.answer,\n                        (),\n                        (record,),\n                        None,\n                        None,\n                        snapshot.ledger,\n                    )\n                )\n",
+    "new": "                __import__(\"asyncio\").get_running_loop().call_soon(\n                    repository.commit,\n                    PreparedDecision(\n                        EvaluationRequest(intent),\n                        snapshot.stamp,\n                        plain.answer,\n                        (),\n                        (record,),\n                        None,\n                        None,\n                        snapshot.ledger,\n                    ),\n                )\n                return plain.answer\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_the_check_record_reaches_the_tap_before_evaluate_returns[no-release]",
+     "tests/unit/risk/test_engine_evaluate.py::test_the_check_record_reaches_the_tap_before_evaluate_returns[verify-refused]"
+    ],
+    "verified": "KILLED by [no-release] (3 s)"
+   },
+   {
+    "id": "R11-AUDIT-AFTER-REDUCTION",
+    "edit": "the audit written after return (reductions): commit on the next loop turn, failure still journaled and counted there",
+    "path": "src/trader/risk/engine.py",
+    "old": "        try:\n            outcome = self._repository.commit(step.unit)\n        except RequestConflict:\n            return self._duplicate(intent)\n",
+    "new": "        def _late() -> None:\n            try:\n                self._repository.commit(step.unit)\n            except Exception as exc:\n                self._journaled(intent, step.answer, _final(step), _error(exc))\n\n        __import__(\"asyncio\").get_running_loop().call_soon(_late)\n        return step.answer\n        try:\n            outcome = self._repository.commit(step.unit)\n        except RequestConflict:\n            return self._duplicate(intent)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_the_check_record_reaches_the_tap_before_evaluate_returns[reduction]"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C7-REDEXHAUST",
+    "edit": "INV-20: a reduction that loses every bounded race is refused AUDIT_WRITE_FAILED instead of returned and journaled",
+    "path": "src/trader/risk/engine.py",
+    "old": "            if attempt >= _ATTEMPTS:\n                return self._journaled(\n                    original, step.answer, _final(step), \"the publication lost every bounded race\"\n                )\n",
+    "new": "            if attempt >= _ATTEMPTS:\n                return self._unwritten(step.answer)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_that_loses_every_publication_race_is_returned_journaled_and_counted"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C7-ROOT12",
+    "edit": "a root replaced during a successful collection is judged anyway (both pointer identity checks gone)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only\n            return _RETRY\n        step = self._judge(original, packet, expected)\n        if repository._capture_root() is not root:  # noqa: SLF001 - pointer identity only\n            return _RETRY\n        return step\n",
+    "new": "        step = self._judge(original, packet, expected)\n        return step\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_root_replaced_during_a_successful_collection_is_collected_again[reduction]",
+     "tests/unit/risk/test_engine_evaluate.py::test_a_root_replaced_during_a_successful_collection_is_collected_again[publication]"
+    ],
+    "verified": "KILLED by [reduction] (3 s)"
+   },
+   {
+    "id": "C7-CITE",
+    "edit": "a payload-free record (fault, verify or cash refusal) drops its ceiling, guard and sequence citations",
+    "path": "src/trader/risk/engine.py",
+    "old": "                    ceiling_set_sha256=cited.ceiling_set_sha256,\n                    guard_facts_sha256=cited.guard_facts_sha256,\n                    facts_seq=cited.facts_seq,\n                )\n                outcome = repository.commit(\n",
+    "new": "                )\n                outcome = repository.commit(\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_without_a_release_an_executable_answer_is_refused_and_recorded",
+     "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded",
+     "tests/unit/risk/test_engine_evaluate.py::test_a_cash_refusal_is_committed_as_an_audited_rejection"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C7-CITE-EXHAUST",
+    "edit": "the exhausted decision is recorded at the unread moment without citations",
+    "path": "src/trader/risk/engine.py",
+    "old": "            return self._record(original, _Plain(fault, at, last.citations))\n",
+    "new": "            return self._record(original, _Plain(fault, _UNREAD_MOMENT, _Citations()))\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_lost_publication_race_is_decided_again_within_its_bound[4]"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C7-CITE-EARLY",
+    "edit": "a fault inside the judgement records no citations",
+    "path": "src/trader/risk/engine.py",
+    "old": "            cited = _citations(packet.policy)\n",
+    "new": "            cited = _Citations()\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_fault_before_the_decision_policy_is_bound_still_cites_the_facts",
+     "tests/unit/risk/test_engine_evaluate.py::test_without_a_release_an_executable_answer_is_refused_and_recorded"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C7-STORE-COUNTED",
+    "edit": "a store refusal that is not an audit failure is refused AUDIT_WRITE_FAILED and counted",
+    "path": "src/trader/risk/engine.py",
+    "old": "            except Exception:  # noqa: BLE001 - a refused record refuses, never raises\n                return _refused(plain.answer, RiskCode.CALC_FAILURE)\n",
+    "new": "            except Exception:  # noqa: BLE001 - a refused record refuses, never raises\n                return self._unwritten(plain.answer)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_store_refusal_that_is_not_an_audit_failure_refuses_the_increase_uncounted"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C7-PLAIN-UNWRITTEN",
+    "edit": "INV-20 on the payload-free path: an unwritable refusal is returned as is (no AUDIT_WRITE_FAILED, not counted)",
+    "path": "src/trader/risk/engine.py",
+    "old": "            except AuditWriteError:\n                return self._unwritten(plain.answer)\n",
+    "new": "            except AuditWriteError:\n                return plain.answer\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_payload_free_refusal_whose_record_cannot_be_written_is_refused_and_counted"
+    ],
+    "verified": "KILLED by [no-release] (3 s)"
+   },
+   {
+    "id": "C7-LOCKED-SETTLE",
+    "edit": "a reduction seen only under the lock is settled as an increase (an unwritable record refuses it)",
+    "path": "src/trader/risk/engine.py",
+    "old": "                        self._publish_reduction(original, step)\n                        if step.reducing\n                        else self._settle(original, step)\n",
+    "new": "                        self._settle(original, step)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_seen_only_under_the_lock_is_published_as_a_reduction[tap-failing]"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C7-LOCKED-EXHAUST",
+    "edit": "a reduction seen only under the lock that loses every race is refused as a publication-attempts fault",
+    "path": "src/trader/risk/engine.py",
+    "old": "            if last.reducing:\n",
+    "new": "            if False:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_seen_only_under_the_lock_is_published_as_a_reduction[every-race-lost]"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C7-UNCONFIGURED-COUNTED",
+    "edit": "an unconfigured book's refusal is counted as an audit failure",
+    "path": "src/trader/risk/engine.py",
+    "old": "            return self._evaluate_fault(original, \"book\")\n",
+    "new": "            return self._unwritten(self._evaluate_fault(original, \"book\"))\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_an_unconfigured_book_refuses_the_increase_uncounted"
+    ],
+    "verified": "KILLED (3 s)"
+   }
+  ],
+  "needs_other_files": "Yes, for blocker F1 only. src/trader/admin/ctl/virtual_account.py:2948 should become `return RiskEngine(repository, collector, release_sha256=risk_release_sha256())`, with its docstring at about 2904-2906 updated. The tripwire at tests/unit/ctl/test_risk_engine_wiring.py:832-837 should be replaced by an assertion that the built engine carries risk_release_sha256(). This belongs to the C6 owner or the lead, in the same commit as C7."
+ }
+}

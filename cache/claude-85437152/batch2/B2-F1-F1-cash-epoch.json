@@ -1,0 +1,589 @@
+{
+ "slice": "B2-F1",
+ "key": "F1-cash-epoch",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/cash.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/memory_store.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_cash_memory.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_cash_requirement.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/ctl/test_native_guard_policy_binding.py (only the pinned F1 test function, replaced in place)"
+  ],
+  "tests_added": [
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_second_entry_on_its_own_fresh_read_rederives_the_held_cash[unchanged|moved-against|held-last-missing] (replaces test_a_second_entry_on_its_own_fresh_read_is_refused_by_the_one_cash_epoch). SIMULATION, real D3 second read. unchanged: binds, held_native 100.05. moved-against (held BTC mark/last 99.5): binds, charged 100.55, prior_holds show 100.55, stored hold stays 100.05. held-last-missing: SOURCE_CHANGED fail-closed, root unchanged",
+   "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[fee_timestamp|account_timestamp|available] (replaces test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold; these cases now bind and the hold is counted once at 2001/4)",
+   "tests/unit/risk/test_cash_memory.py::test_a_later_read_never_lowers_a_retained_hold (BTC fee 0 re-derives to 500 < 500.25; at available 1000.25 the entry is refused INSUFFICIENT_MARGIN with held 2001/4; it would fit exactly with the lower amount)",
+   "tests/unit/risk/test_cash_memory.py::test_a_retained_hold_of_another_release_is_never_rederived (the old release case: still SOURCE_CHANGED, exact detail)",
+   "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True|1005.49999999-False|1000.5-False] (mark 99 raises the held long to 505.25; 1000.5 fits both entries on one read but is refused CASH on the later read)",
+   "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused[missing|stale] (L0 approves without the held BTC last price; the cash rule refuses SOURCE_CHANGED)",
+   "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived[same|timestamp|last-missing] (renamed from ..._its_positive_epoch_is_still_required; timestamp now binds with the other-pool hold re-derived and not charged; last-missing is refused fail-closed)",
+   "tests/unit/risk/test_cash_memory.py::test_prepared_cash_refusal_loses_to_same_original_concurrent_commit (re-based: the refusal now comes from a poorer later read, INSUFFICIENT_MARGIN, not from a fee-timestamp SOURCE_CHANGED)",
+   "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount[7 params: base/inverse long+short, linear-contract, MARKET long+short]",
+   "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[6 params, independent _oracles over the later read: 505.25, 502.75, 500.25, 500, 503.740999 (MARKET hold), 500.25 (LIMIT hold under a later MARKET entry)]",
+   "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source[release|book|instrument|fee|pool]",
+   "tests/unit/risk/test_cash_requirement.py::test_rederivation_takes_only_checked_requirements"
+  ],
+  "windows_result": "Commands used: C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -p no:cacheprovider with PYTHONPATH set to the worktree src.\n- All owned risk files together (test_memory_store.py, test_cash_pool_cost.py, test_cash_verifier_cost.py, test_cash_memory.py, test_cash_requirement.py): 264 passed in 261.63 s.\n- test_cash_memory.py after the last cosmetic edit: 31 passed in 110.90 s.\n- test_cash_requirement.py -k rederiv: 19 passed, 32 deselected in 26.60 s.\n- tests/unit/ctl/test_native_guard_policy_binding.py cannot be collected on Windows (ModuleNotFoundError: fcntl via trader.store.writer_lock), so it ran on Linux only.\n- An unmutated baseline on the scratch src copy passed: 81 passed in 153.73 s.",
+  "linux_result": "All runs used C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B (Python 3.14.8).\n(1) Focused run of tests/unit/ctl/test_native_guard_policy_binding.py, test_cash_memory.py and test_cash_requirement.py: GREEN, 170 passed, 961.6 s. Its snapshot was taken before my last test-only additions (the MARKET cross-epoch cases).\n(2) The one broad run, tests/unit/risk + tests/architecture + tests/unit/ctl: 6652 passed, 18 failed, 3 collection errors, 1 skipped, 1985.9 s.\n- The 3 collection errors are the known pywintypes ones: test_entry.py, test_key_model_wiring.py, test_market_entry.py.\n- 1 failure is the known one: tests/architecture/test_process_boundaries.py, pywintypes IMP-3.\n- The other 17 failures are all Binance read-key status commands that exit 0 where the tests expect 3: test_coin_m_check.py 2, test_integration_binance.py 5, test_key_model_report.py 7, test_margin_type_check.py 1, test_no_leak.py 1, test_trading_status_check.py 1. Those test files do not mention cash or memory_store. They match the in-progress edits of another engineer (src/trader/admin/ctl/exchange.py, src/trader/sys/preflight/checks.py and report.py are modified in the tree). Every test in tests/unit/risk and in my ctl test passed.\n(3) Final focused run of test_cash_memory.py and test_cash_requirement.py on the final files: GREEN, 82 passed, 112.4 s.",
+  "lint_types": "On src/trader/risk/cash.py, src/trader/risk/memory_store.py, tests/unit/risk/test_cash_memory.py, tests/unit/risk/test_cash_requirement.py and tests/unit/ctl/test_native_guard_policy_binding.py:\n- ruff check: All checks passed.\n- ruff format --check: 5 files already formatted.\n- mypy --strict: Success, no issues found in 5 source files.",
+  "deviations_from_plan": "Option (a) is implemented as follows, with these choices.\n1. When the epochs differ, every positive retained hold is re-derived with the new public cash.rederived_native_amount(held, epoch).\n   - The hold keeps its own instrument key, quantity, approved price, side, original order kind and paying pool.\n   - Instruments, markets, fees, accounts, coin index, book terms and now come from the new decision's stored context.\n   - The decision is charged max(original, re-derived), once per hold. When the epochs are equal nothing changes: the original amount is used and nothing is re-derived.\n2. The release still has to match. A hold from another release, or an epoch of another book, is refused SOURCE_CHANGED. The cash formulas belong to a release, and one memory store or engine runs one release. The old release case therefore keeps its refusal; only its detail text changed.\n3. \"Never lowered\" means never below the hold's original amount. The stored _CashHold is never rewritten: no new field, no ratchet, no change to the CAS or root shape. Each later decision charges max(original, its own epoch's re-derivation). A hold charged 505.25 on one read is charged 500.25 again if the price comes back.\n4. CashPublication.prior_holds now carry the amount this decision charged for each hold (the original or the larger re-derivation). held_native therefore equals the sum of the same-pool prior_holds. BookSnapshot.cash_holds still show the stored original amounts. Docstrings were updated: memory_store module, CashPublication, CashBudgetRejected, and the cash.py module.\n5. Holds in other pools are re-derived as well and refuse fail-closed, but they are still never charged to the new pool. This continues the old \"its positive epoch is still required\" rule.\n6. A failed re-derivation returns CashBudgetRejected SOURCE_CHANGED with the detail \"retained hold cannot be re-derived at this epoch: <reason>\". The CashBudgetRejected type is unchanged.\n7. The shared arithmetic was moved into a private helper, cash._budget, used by both _derive and the re-derivation. The messages and check order are unchanged. All existing pinned cash values still pass: test_cash_pool_cost.py, test_cash_verifier_cost.py and the oracles in test_cash_requirement.py.\n8. The flipped ctl test covers three cases: the fresh read binds, a price move against the hold binds with 100.55 charged, and a missing held last price is refused fail-closed.\n   - The CASH refusal and the higher-hold boundary are in tests/unit/risk/test_cash_memory.py. The SIMULATION genesis equity in that ctl fixture is far larger than its entries (native 100.05 each), so the cash limit cannot be reached there.\n   - The pinned test was renamed and parametrized.\n9. Existing tests in my files changed meaning, as follows. Each keeps an assertion of equal or greater strength.\n   - test_favorable_or_timestamp_only_financial_change_never_reprices_prior_hold: its timestamp and available cases now bind, and the test asserts the hold is counted once at 2001/4. Its release case became test_a_retained_hold_of_another_release_is_never_rederived. The old \"never reprices\" purpose is now test_a_later_read_never_lowers_a_retained_hold.\n   - test_other_pool_..._epoch_is_still_required became ..._hold_is_still_rederived.\n   - The concurrent-refusal test now gets its refusal from a poorer later read.",
+  "open_issues": "1. Interface requirement for C5 and C7 (RK-T06): a later read must give every held instrument a fresh last price.\n   - L0 does not need the last price of a held symbol, but re-deriving its Binance cash does (pool_cost_per_unit_usd _last_of, approval_pool_requirement_usd _known(last)).\n   - The read must also include the held instrument, its mark and its fee row. L0 already refuses CALC_FAILURE without these; I observed it for a dropped fee row, a dropped market and a stale mark.\n   - It must also include the paying pool's account row, and for coin pools a coin index within max_price_age_ns of now.\n   - If any of these is missing, every later entry on that book is refused SOURCE_CHANGED (fail-closed). This is pinned by test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused.\n2. Multi-venue: a later read that lacks the account of a venue where a hold sits is refused fail-closed. The old rule refused it too, as an epoch change.\n3. Cost: on a later epoch, each retained hold costs two extra DecisionContextV2.from_bytes parses, on top of the existing full replay per hold in _owned_requirement. This was not measured for RK-T06, which has up to 19 holds per decision.\n4. For the lead:\n   - docs/HANDOFF.md lines 165-168 name the old pinned test and F1 as OPEN. The test is now test_a_second_entry_on_its_own_fresh_read_rederives_the_held_cash.\n   - Choices 2-5 under deviations (release refusal, no ratchet, charged amounts in prior_holds, other pools re-derived) may need an HF or readme-answers record.\n5. The broad Linux run has 17 non-ledger ctl failures from another engineer's in-progress read-key status work, not from this slice (see linux_result).\n6. Scratch artefacts are under the git-ignored .cache/claude-85437152/mut/B2-F1/: src is the scratch src copy (left in place for reproduction), and mutations.json holds the 17 drafts in mutate.py format.",
+  "needs_other_files": "One optional, cosmetic change in a function I may not touch, in tests/unit/ctl/test_native_guard_policy_binding.py. The _Epoch docstring (about line 637) now states something false. Exact change: replace\n\"\"\"One shared financial epoch (the cash rule binds every hold to one account read).\"\"\"\nwith\n\"\"\"One shared financial epoch: every entry of it is decided on one account read.\"\"\"\nNo other file outside my ownership was changed or needs changing for this slice. docs/HANDOFF.md is the lead's to update (see open_issues).",
+  "mutations": [
+   {
+    "id": "F1-M1",
+    "edit": "charge only the re-derived amount (a later read lowers a hold)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "charged = rederived_native_amount(actual, requirement)",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_later_read_never_lowers_a_retained_hold"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M2",
+    "edit": "never re-derive: charge the original amount at every epoch",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "charged = max(charged, actual.native_amount)",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary",
+     "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M3",
+    "edit": "fail open: a hold that cannot be re-derived keeps its original amount",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "return incompatible(f\"retained hold cannot be re-derived at this epoch: {exc}\")",
+    "new": "charged = actual.native_amount",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused",
+     "tests/unit/risk/test_cash_memory.py::test_a_retained_hold_of_another_release_is_never_rederived"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M4",
+    "edit": "restore the one-epoch refusal",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "return incompatible(\"original financial epoch differs, including timestamps or release\")",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M5",
+    "edit": "double count: original plus re-derived amount",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "charged = charged + rederived_native_amount(actual, requirement)",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M6",
+    "edit": "publication names the original, not the charged, amount of each prior hold",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "proven.append(replace(_hold_view(holds[0]), native_amount=charged))",
+    "new": "proven.append(_hold_view(holds[0]))",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M7",
+    "edit": "holds of another pool are not re-derived",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "if actual.financial_projection != requirement.financial_projection:",
+    "new": "if actual.financial_projection != requirement.financial_projection and actual.paying_pool == pool:",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M8",
+    "edit": "re-derivation accepts a hold of another release",
+    "path": "src/trader/risk/cash.py",
+    "old": "    if held.expected_release_sha256 != epoch.expected_release_sha256:",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source",
+     "tests/unit/risk/test_cash_memory.py::test_a_retained_hold_of_another_release_is_never_rederived"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M9",
+    "edit": "re-derivation accepts an epoch of another book",
+    "path": "src/trader/risk/cash.py",
+    "old": "    if held.paying_pool.book is not epoch.paying_pool.book:",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M10",
+    "edit": "re-derivation reads the hold's own epoch instead of the new one",
+    "path": "src/trader/risk/cash.py",
+    "old": "    return _budget(\n        current.inputs,\n        current.policy.book_terms.restore(),",
+    "new": "    return _budget(\n        original.inputs,\n        original.policy.book_terms.restore(),",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch",
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M11",
+    "edit": "re-derivation ignores the hold's side",
+    "path": "src/trader/risk/cash.py",
+    "old": "        side=view.direction,",
+    "new": "        side=PositionDirection.LONG,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M12",
+    "edit": "re-derivation uses the new entry's order kind",
+    "path": "src/trader/risk/cash.py",
+    "old": "        order_kind=original.intent.order_kind,\n        pool=held.paying_pool,",
+    "new": "        order_kind=current.intent.order_kind,\n        pool=held.paying_pool,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch"
+    ],
+    "verified": "KILLED (Windows, scratch src copy). It SURVIVED the first run; it was killed only after the case [101-LIMIT hold-MARKET later-500.25] was added (the mutant gives 506.76787875)"
+   },
+   {
+    "id": "F1-M13",
+    "edit": "re-derivation uses the new entry's paying pool",
+    "path": "src/trader/risk/cash.py",
+    "old": "        pool=held.paying_pool,",
+    "new": "        pool=epoch.paying_pool,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source",
+     "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M14",
+    "edit": "re-derivation takes unchecked values",
+    "path": "src/trader/risk/cash.py",
+    "old": "    if type(held) is not OpeningCashRequirement or type(epoch) is not OpeningCashRequirement:",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_takes_only_checked_requirements"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M15",
+    "edit": "re-derivation uses the new entry's quantity",
+    "path": "src/trader/risk/cash.py",
+    "old": "        quantity=view.quantity,",
+    "new": "        quantity=epoch.reservation_spec.original.quantity,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M16",
+    "edit": "re-derivation uses the new entry's approved price",
+    "path": "src/trader/risk/cash.py",
+    "old": "        entry_price=view.entry_price,",
+    "new": "        entry_price=epoch.reservation_spec.original.entry_price,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   },
+   {
+    "id": "F1-M17",
+    "edit": "re-derivation prices the new entry's instrument",
+    "path": "src/trader/risk/cash.py",
+    "old": "        key=view.key,",
+    "new": "        key=epoch.reservation_spec.original.key,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch"
+    ],
+    "verified": "KILLED (Windows, scratch src copy)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "ACCEPT WITH FIXES. The code meets option (a). memory_store.py:1019-1031 re-derives every positive retained hold at the new decision's epoch when the projections differ. It charges max(original, re-derived) once per hold, and only same-pool holds count toward held. The stored _CashHold, the CAS and audit path, _prepare (still outside the publication lock), the CashBudgetRejected type, the durable/UNRESTORED path and _Root are all unchanged. A re-derivation that fails returns SOURCE_CHANGED with a clear detail, before anything is published (BookError is a ValueError, so a stale or missing last price is caught). cash._budget is a straight extraction of the accepted E/V/I/H arithmetic with the same checks in the same order. rederived_native_amount keeps the hold's own key, quantity, approved price, side, original order kind and paying pool, and takes every source, the book terms and now from the new epoch. It checks exact types, the same release and the same book. I found no host clock, uuid, random or new import outside trader_domain, no L0 formula change, and no edit outside the owned files (the ctl file diff touches only the pinned function). Non-Binance holds use n*(1+fee), which does not depend on the mark, so a stale held mark cannot slip through there. I re-ran the focused tests on Windows: test_cash_memory.py + test_cash_requirement.py, 82 passed. Remaining issues: one test-strength gap, confirmed by a surviving mutant, on the multi-hold path that RK-T06 depends on; one deviation from the task's test-placement instruction; and records the lead still has to make.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_cash_memory.py",
+     "line": "238-406 (also tests/unit/ctl/test_native_guard_policy_binding.py:922)",
+     "problem": "No test ever re-derives more than one retained hold at a later epoch. F1 requires that EVERY retained hold be re-derived, and RK-T06 (C7) has up to 19 holds per decision. Today a regression that re-derives only the first hold, or stops after it, passes the whole suite.",
+     "evidence": "Every cross-epoch test commits exactly ONE prior hold before the later read: _fee_boundary_unit, _mixed_pool_case, and the ctl test (held then second). The sequential ctl test decides all entries on one shared _epoch, so it never re-derives. I verified on a scratch copy of src. Mutant at memory_store.py:1020: `if actual.financial_projection != requirement.financial_projection and not proven:` (only the first hold is re-derived). Result: tests/unit/risk/test_cash_memory.py + tests/unit/risk/test_memory_store.py 120 passed, i.e. SURVIVED. The ctl pin test also has a single prior hold, so it cannot kill this mutant either.",
+     "fix": "Add a test with two positive holds in the same pool, committed on read 1. Move the price against the SECOND hold only (or both, by different amounts) at read 2. Assert held_native == sum of both re-derived amounts. Assert prior_holds carry both charged amounts, in ledger order. Add an exact boundary: one quantum below refuses with INSUFFICIENT_MARGIN. Add a fail-closed case where only the second hold's source (its last price) is missing. Add the mutant above to the slice's mutations.json."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_native_guard_policy_binding.py",
+     "line": "920-985",
+     "problem": "The task said to flip the pinned gap test into three positive cases: it binds, it is refused CASH, and it is refused fail-closed. The flipped test covers only binding (unchanged and moved-against) and the fail-closed case (held-last-missing). The CASH refusal on the real SIMULATION D3 second read is missing. The engineer moved it to the PAPER fixture in test_cash_memory.py (lines 265-287 and 316-359), so the store-level path is covered, but not on the real D3 read the pin was about.",
+     "evidence": "parametrize read in [\"unchanged\",\"moved-against\",\"held-last-missing\"]; no CashBudgetRejected INSUFFICIENT_MARGIN branch. Engineer's deviation 8: \"the SIMULATION genesis equity in that ctl fixture is far larger than its entries\". But the test already rewrites second.case[1] (its markets) through model_copy.",
+     "fix": "Either add a fourth case that lowers the reread account's paying-pool available_balance just below the re-derived hold plus the new requirement (L0 still approves) and asserts INSUFFICIENT_MARGIN, root unchanged and lookup None; or have the lead record this test-placement deviation explicitly in HANDOFF."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "205-209, 1019-1028",
+     "problem": "The slice deliberately changes the accepted cash design and the meaning of one published field, but nothing records this yet. Accepted design (HANDOFF ~3913-3915): \"Any change closes; no repricing\". New behaviour: re-derive and charge the max. CashPublication.prior_holds[i].native_amount now holds the amount charged, which can exceed the stored hold that BookSnapshot.cash_holds shows under the same reservation_id/record_hash. So after a higher re-derivation, sum(snapshot.cash_holds) != receipt.cash.total_native, an identity that test_two_nonzero_fees_equality asserts for the same-epoch case. There is also no ratchet: a hold charged 505.25 on read 2 is charged 500.25 again on read 3. This matches the task's 'max(original, recomputed)' and is safe at each decision, but the lead and user must ratify it. Separately, the _Epoch docstring now says something false.",
+     "evidence": "HANDOFF.md:165-178 still names the old pin and lists F1 as OPEN. R11 PLAN section 3 requires that a forced behaviour change be explained in HF. AGENTS.md section 3 requires decisions to be recorded in readme-answers. test_native_guard_policy_binding.py:637: \"One shared financial epoch (the cash rule binds every hold to one account read).\" The engineer flagged both (open_issues 4, needs_other_files).",
+     "fix": "The lead records in HANDOFF (and in readme-answers if the user must ratify): the F1 option (a) rule; that 'never lowered' means never below the original amount, with no ratchet; that prior_holds now carry charged amounts; that other-pool holds are re-derived but not charged; that a hold of another release is refused; and the collector interface requirement (fresh last, mark, fee, pool and coin index for every held symbol) for C5/C7. Also apply the engineer's one-line _Epoch docstring fix."
+    }
+   ]
+  },
+  {
+   "verdict": "ACCEPT WITH FIXES (test strength). The single-hold behaviour of option (a) is well pinned: binding on a later read, never lowering a hold, charging a higher re-derived hold, the exact refusal boundary it causes, fail-closed refusal when the held last price is missing or stale, the release, book, instrument, fee and pool refusals, publication of the charged prior_holds, and the stored hold never being rewritten. The gap is the plural case the slice exists for (RK-T06, up to 19 retained holds): no test anywhere, on Windows or Linux, has two or more retained holds on a later read, or even asserts held_native with two or more prior holds on one read. Two realistic mutants of the new loop survive the whole Windows cash/memory suite.\n\nEmpirical results. 8 mutants, run only on the scratch copy .cache/claude-85437152/mut/rv-F1-cash-epoch/src with PYTHONPATH pointed at it. The baseline passed (9 tests). The scratch copy is byte-identical to the tree again, and the shared tree was not touched. Runner: C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/rv_f1_mutate.py. Results: .cache/claude-85437152/mut/rv-F1-cash-epoch/results.jsonl and the task output.\n- RV-2 (held = instead of held +=) SURVIVED: 138 passed across test_cash_memory, test_memory_store and test_memory_publication_capture.\n- RV-3 (only the first retained hold is re-derived) SURVIVED: 31 passed.\n- RV-1 (re-derivation uses the hold's own book_terms) SURVIVED: 32 passed.\n- F1-M1 KILLED by test_a_later_read_never_lowers_a_retained_hold.\n- F1-M2 and F1-M3 KILLED by test_a_retained_hold_of_another_release_is_never_rederived (first failure under -x).\n- F1-M15 and F1-M16 KILLED, both by test_rederivation_reads_every_financial_source_from_the_later_epoch[99.5-fee4-MARKET-LIMIT-503.740999].\n\nStatic assessment of the engineer's other mutants. M4, M5, M6, M7, M8, M10, M11, M12, M13, M14 and M17 are each killed by the named tests; the assertions differ in value for each. M9 is killed only by the unit test, which relabels a frozen value; in memory_store every hold comes from base.books[expected.book], so the book check is defensive only.\n\nSpec deviation for the lead to accept: the flipped ctl test has no CASH-refusal case. That case and its exact boundary live in test_cash_memory instead, because the SIMULATION genesis equity cannot be reached with 100.05-sized entries; the reason is plausible. The ctl test was not run by me (fcntl on Windows); the engineer reports it Linux GREEN.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1020, 1032",
+     "problem": "Re-deriving EVERY retained hold and summing the charged amounts is untested. Every later-read test has exactly one retained hold. No test anywhere asserts held_native with two or more prior holds, even on one read: the ctl sequential count=5 test does not check cash. So both the summation and the per-hold re-derivation can break unnoticed, which is exactly the RK-T06 shape F1 exists for.",
+     "evidence": "Mutant RV-2 changes `held += Fraction(charged)` to `held = Fraction(charged)`: SURVIVED, 138 passed (test_cash_memory.py, test_memory_store.py, test_memory_publication_capture.py). Mutant RV-3 changes `if actual.financial_projection != requirement.financial_projection:` to `... and not proven:` (only the first hold re-derived): SURVIVED, test_cash_memory.py 31 passed. grep shows no assertion of len(prior_holds) >= 2 or of held_native with several holds in tests/unit/risk or tests/unit/ctl.",
+     "fix": "Add tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once:\n- Three USDT-M perpetuals (BTC, ETH, SOL; price 100, notional 500, fee .0005; family_case with extra_specs).\n- Commit the BTC and ETH entries on read 1.\n- Decide the SOL entry on a later read where ONLY the SECOND hold (ETH) has mark/last 99. That kills RV-3; moving only the first hold would not.\n- Assert held_native == Fraction(500.25) + Fraction(505.25) == Fraction(2011, 2).\n- Assert prior_holds == (stored[0], replace(stored[1], native_amount=D('505.25'))) and that the stored holds are unchanged.\n- Exact boundary: available 1505.75 binds; 1505.74999999 is refused INSUFFICIENT_MARGIN with held_native == Fraction(2011, 2).\n- Optionally a 4th read with the price back at 100: both holds are charged 500.25 again. This pins the chosen no-ratchet rule.\nOn Linux:\n- Extend test_a_second_entry_on_its_own_fresh_read_rederives_the_held_cash with a third entry on a third _epoch read, asserting len(prior_holds) == 2 and held_native == 2 x 100.05 (100.05 + 100.55 when moved-against).\n- In test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root, assert result.receipt.cash.held_native == index * Fraction(D('100.05'))."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/cash.py",
+     "line": "336",
+     "problem": "The claim that re-derivation takes the book terms from the later epoch (docstring: 'every financial source, the book terms and the decision time come from epoch') is untested. book_terms are part of the financial projection; their max_price_age_ns decides mark, last and coin-index freshness in _budget.",
+     "evidence": "Mutant RV-1 changes `current.policy.book_terms.restore(),` to `original.policy.book_terms.restore(),` in rederived_native_amount: SURVIVED. test_cash_requirement.py -k rederiv plus the test_cash_memory later-read, other-pool, held-symbol and retained-hold tests: 32 passed, 50 deselected. Every test gives the held and later epochs identical book_terms.",
+     "fix": "Add tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms:\n- In _held_epoch's later case, age only the BTC market row (mark and last as_of): stale under the default max_price_age_ns but fresh under a looser later policy (replace(case[5], book_terms=<copy with a larger max_price_age_ns>)).\n- Assert rederived_native_amount(held, epoch) equals the _oracles value; the mutant raises ValueError.\n- And/or the converse: tighter later terms make the held BTC row stale, so pytest.raises(ValueError, match='mark|last price')."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_cash_memory.py",
+     "line": "344",
+     "problem": "The exact Decimal type of the charged amount in CashPublication.prior_holds is not pinned. The spec requires exact types, but the tests compare views with ==, and Decimal('505.25') == Fraction(2021, 4) is True. So a Fraction charge in prior_holds would pass every assertion. CashHoldView and _cash_copy do not validate the type.",
+     "evidence": "Checked in the project venv: Decimal('505.25') == Fraction(2021,4) -> True. A frozen dataclass holding Decimal compares equal to one holding Fraction -> True. Hence `cash.prior_holds == (replace(stored[0], native_amount=D('505.25')),)` (test_cash_memory.py:344) and the same assertion in test_native_guard_policy_binding.py:980 cannot catch e.g. `charged = max(Fraction(charged), Fraction(rederived_native_amount(...)))`. Not run as a mutant (8-mutant budget); the argument rests on that equality check.",
+     "fix": "In test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary (binds branch), test_a_later_read_rederives_the_retained_hold_and_binds_it_once and the ctl flipped test, add:\n`assert all(type(view.native_amount) is Decimal for view in cash.prior_holds)`\n`assert type(cash.held_native) is Fraction`"
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_cash_requirement.py",
+     "line": "496",
+     "problem": "The guards against using the NEW entry's quantity or approved price (F1-M15, F1-M16) are incidental. In every LIMIT/LIMIT case of the oracle test, the held BTC and the later ETH entry have the same quantity 5 and entry price 100, so those cases cannot tell the two apart. The kill depends only on the MARKET cases, where the approved worst price and sizing happen to differ.",
+     "evidence": "Empirically both mutants were first killed by [99.5-fee4-MARKET-LIMIT-503.740999]: M15 gives 504.7505, M16 gives 501.7445. _held_epoch builds both entries with _boundary(price=100, notional=500).",
+     "fix": "Add one LIMIT/LIMIT parameter where the later entry differs in size and price from the hold. For example, the later ETH entry at price 50 or notional 300, with the held BTC at mark/last 99. Its independent _oracles value must then differ from the values the M15 and M16 mutants produce."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1039",
+     "problem": "The INSUFFICIENT_MARGIN refusal detail still says 'full original cash holds plus new opening cost exceed raw available balance'. When a hold was charged at its larger re-derived amount, as in the boundary refusals 1005.49999999 and 1000.5, this audit text is now false. No test pins the detail.",
+     "evidence": "grep finds the string only at memory_store.py:1039; no test asserts it. In test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1000.5-False], the refusal exists only because of the re-derived 505.25, not the original 500.25.",
+     "fix": "Reword it, e.g. 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'. Pin result.detail in the boundary refusal test and in test_a_later_read_never_lowers_a_retained_hold."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "src/trader/risk/memory_store.py (this round: the INSUFFICIENT_MARGIN detail is reworded; F1 code from the previous round is unchanged)",
+   "src/trader/risk/cash.py (unchanged this round; slice change from the previous round: _budget and rederived_native_amount)",
+   "tests/unit/risk/test_cash_memory.py",
+   "tests/unit/risk/test_cash_requirement.py",
+   "tests/unit/ctl/test_native_guard_policy_binding.py (ONLY test_a_second_entry_on_its_own_fresh_read_rederives_the_held_cash, lines ~921-1010)",
+   ".cache/claude-85437152/mut/B2-F1/mutations.json (22 mutants), .cache/claude-85437152/mut/B2-F1/drive.py, results in .cache/claude-85437152/mut/B2-F1/drive.out and results.jsonl (scratch only)"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.75-True|1505.74999999-False] (BTC and ETH bound on ONE read; SOL decided on a later read where only the SECOND hold, ETH, moved to 99. held_native == 500.25 + 505.25 == Fraction(2011,2); prior_holds == (stored[0], replace(stored[1], native_amount=D('505.25'))); stored holds unchanged; one quantum below refuses INSUFFICIENT_MARGIN with the pinned detail)",
+   "tests/unit/risk/test_cash_memory.py::test_a_hold_charged_higher_at_one_read_is_charged_at_each_later_read_again[2001-True|2000.99999999-False] (pins the no-ratchet rule: SOL binds with ETH charged 505.25; on the next read, prices back at 100, all three holds are charged 500.25 again. Total exactly 2001 binds; one quantum below is refused)",
+   "tests/unit/risk/test_cash_memory.py::test_only_the_second_holds_missing_source_keeps_the_entry_refused[missing|stale] (only ETH's last price is missing or stale: SOURCE_CHANGED, the detail names USD_M:ETHUSDT, held_native None, root unchanged)",
+   "tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms[looser|tighter] (BTC last price aged 15 s with later terms of 20 s gives the oracle value 505.25; aged 5 s with later terms of 4 s raises 'the last price of USD_M:BTCUSDT is stale')",
+   "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25] (new row: the later ETH entry is 6 at 50 and the hold is 5 at 100)",
+   "tests/unit/ctl/test_native_guard_policy_binding.py::test_a_second_entry_on_its_own_fresh_read_rederives_the_held_cash[short-of-cash] (real SIMULATION D3 second read: BTC moved against to 99.5, paying-pool available 200.59999999. Refused INSUFFICIENT_MARGIN with held 100.55 and new 100.05, root unchanged, lookup None)",
+   "extension of the same ctl test ([unchanged], [moved-against]): a third entry (SOL) on a third _epoch read. len(prior_holds)==2, charged (100.05, 100.05) or (100.05, 100.55) with ETH moved against and BTC back at 100, so no ratchet; held_native is the sum; exact Decimal and Fraction types",
+   "type pins (_exact helper: every prior_holds native_amount is a Decimal, held_native and total_native are Fractions) added to test_a_later_read_rederives_the_retained_hold_and_binds_it_once, the binding branch of test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary, and the new multi-hold tests",
+   "refusal-detail pins (_SHORT) added to test_a_later_read_never_lowers_a_retained_hold, the refusing branches of test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary, and test_every_retained_hold...[1505.74999999-False]"
+  ],
+  "windows_result": "Owned files (test_cash_memory.py, test_cash_requirement.py, test_cash_pool_cost.py, test_cash_verifier_cost.py, test_memory_store.py): 273 passed in 193.17s. Mutation baseline on the scratch copy (union of the 41 mutant tests): 41 passed. Mutants: 22 of 22 KILLED on the scratch copy .cache/claude-85437152/mut/B2-F1/r2/src, every file restored (sha check true). The copy is identical to src/trader/risk afterwards. Independent kill checks: F1-M20 (only the first hold re-derived) is killed by test_only_the_second_holds_missing_source...[missing] alone. F1-M18 (held book terms) is killed by [looser] and separately by [tighter]. F1-M19 (assigned, not summed) is killed by the no-ratchet test alone. F1-M21 (Fraction charge) is killed by test_every_retained_hold...[1505.75-True] alone. F1-M15, M16 and M17 are each killed by the new later_entry6 row alone. The ctl test cannot run on Windows (pywintypes).",
+  "linux_result": "Focused leg B, test_native_guard_policy_binding.py -k 'rederives_the_held_cash or sequential_simulation': 6 passed (the 4 flipped cases and sequential counts 2 and 5), GREEN adhoc.\n\nBroad leg B, tests/unit/risk tests/architecture tests/unit/ctl: RED adhoc with 23 findings; outcomes passed 6690, failed 18, collect 4, skipped 1. Every test in my owned files passed. The failures break down as follows:\n(a) Known ledger items: test_process_boundaries IMP-3, plus the pywintypes collect errors in test_entry.py, test_key_model_wiring.py and test_market_entry.py.\n(b) A collect error in tests/unit/risk/test_engine_limit_properties.py: \"CeilingDraw.__init__() missing 1 required positional argument: 'max_slippage_bps'\". This was another engineer mid-edit; on a re-run it collects and passes.\n(c) 17 exchange-status ctl failures: test_coin_m_check 2, test_integration_binance 5, test_key_model_report 7, test_margin_type_check 1, test_no_leak 1, test_trading_status_check 1. Mostly 'assert 0 == 3' and report-text mismatches. They PERSIST on a focused Linux re-run (17 failed, 329 passed). None of these files, nor exchange.py or preflight, reference memory_store, trader.risk.cash or rederived_native_amount (grep finds nothing). They line up with the uncommitted edits to src/trader/admin/ctl/exchange.py and src/trader/sys/preflight/checks.py (for example, the margin type is now 'Information only', so a crossed account exits 0). The owner of those files must update the tests or the code.\n\nLogs: .cache/claude-85437152/pt/B2-F1-linux-ctl.log, B2-F1-linux-broad.log, B2-F1-linux-recheck.log",
+  "lint_types": "ruff check: all passed on memory_store.py, cash.py, test_cash_memory.py, test_cash_requirement.py and test_native_guard_policy_binding.py. ruff format --check: 5 files already formatted. mypy --strict on the same 5 files: no issues found.",
+  "deviations_from_plan": "1) The flipped ctl test now has about 63 statements, above PLR0915's 50. Splitting it would mean adding helpers or another test elsewhere in a file where I may touch only this test. So I added `# noqa: PLR0915 - one D3 sequence over three reads`; there is house precedent in tests/unit/marketdata/test_owned_source_values.py.\n2) In my own test_cash_memory.py, _reread was generalised: new held=<symbol>, and the renames btc→price, btc_fee→taker, btc_last→last. All call sites were updated. In test_cash_requirement.py, _boundary gained a keyword entry=(price, notional) and _held_epoch gained later_entry; existing rows use _SAME, so their values are unchanged.\n3) The reviewer's suggestion to assert held_native == index*100.05 in test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root is NOT applied: that test is not mine (\"touching nothing else there\"). The same-read multi-hold sum is now covered by _two_holds in test_cash_memory.py, which asserts held_native == len(prior)*500.25 on one epoch.\n4) Production code changed only in the INSUFFICIENT_MARGIN detail text. The F1 rule is otherwise unchanged from the previous round: no ratchet; the stored holds are never rewritten; prior_holds carry the charged amounts.",
+  "findings_resolution": "F-1 (major; no test re-derives more than one hold): REAL, FIXED. I confirmed the reviewer's mutant: F1-M20 ('and not proven') survived the old suite per their run. It is now killed by test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once and, independently, by test_only_the_second_holds_missing_source_keeps_the_entry_refused[missing]. The exact boundary (1505.75 binds, 1505.74999999 refused) and ledger-order prior_holds are asserted, and both mutants are in mutations.json.\n\nF-2 (minor; CASH refusal missing on the real D3 read): REAL, FIXED. Added the [short-of-cash] case to the flipped ctl test: BTC moved to 99.5 and available 200.59999999 give INSUFFICIENT_MARGIN with held 100.55 and new 100.05, root unchanged, lookup None. Linux: passed.\n\nF-3 (minor; the design change is not recorded and the _Epoch docstring is false): REAL, NOT IN MY FILES. Exact changes are under needs_other_files. The no-ratchet rule is now pinned by test_a_hold_charged_higher_at_one_read_is_charged_at_each_later_read_again, so any change to it has to be deliberate. The divergence between sum(snapshot.cash_holds) and receipt total after a higher re-derivation is by design and pinned: the stored hold stays 500.25 while prior_holds show 505.25. The CashPublication docstring already says this.\n\nF-4 (major; summation and per-hold re-derivation untested): REAL, FIXED. RV-2 is F1-M19, killed. RV-3 is F1-M20, killed. Done as prescribed, including the 2011/2 boundary and the optional 4th read (2001 boundary). On Linux, the flipped ctl test is extended with a third entry on a third read: len(prior_holds)==2, ETH moved against, BTC back at original. The sequential-test assertion is not applied; see deviations.\n\nF-5 (minor; later book_terms untested): REAL, FIXED. Added test_rederivation_judges_freshness_by_the_later_epochs_book_terms[looser|tighter]. F1-M18 (RV-1) is killed by each case alone.\n\nF-6 (minor; exact Decimal type not pinned): REAL, FIXED. An _exact() helper asserts type(native_amount) is Decimal for every prior hold and type(held_native/total_native) is Fraction; the same checks are in the ctl test. Mutant F1-M21 (Fraction charge) is KILLED.\n\nF-7 (minor; M15/M16 killed only incidentally): REAL, FIXED. New LIMIT/LIMIT row: the later ETH entry is 6 at 50, asserted, and the hold is 5 at 100. F1-M15, M16 and M17 are each killed by that row alone.\n\nF-8 (minor; refusal detail now false): REAL, FIXED. memory_store.py now reads 'retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance'. It is pinned in 3 tests, and F1-M22 is killed.",
+  "needs_other_files": "1) tests/unit/ctl/test_native_guard_policy_binding.py:637, the _Epoch docstring, which this slice may not touch. Exact old line:\n`    \"\"\"One shared financial epoch (the cash rule binds every hold to one account read).\"\"\"`\nProposed new line:\n`    \"\"\"One account read: one financial epoch (a later read re-derives every retained cash hold).\"\"\"`\n\n2) docs/HANDOFF.md:175-178 still says 'OPEN F1 ... pinned by test_a_second_entry_on_its_own_fresh_read_is_refused_by_the_one_cash_epoch'. The lead should replace that, and add to readme-answers if the user must ratify, with:\n'F1 DONE (option a): at a decision whose financial projection differs from a retained hold's, that hold is re-derived at the new read (its own instrument, quantity, approved price, side, original order kind and paying pool; the new read's sources, book terms and now) and charged max(original, re-derived). Never below the original; NO ratchet (a later read charges it again at that read). Stored holds never change. CashPublication.prior_holds carry the charged amounts, so after a higher re-derivation sum(snapshot.cash_holds) < receipt total. Other-pool holds are re-derived (fail-closed) but not charged. A hold of another release, or one whose instrument, mark, last, fee, unique paying pool or fresh coin index is missing at the new read, refuses the entry SOURCE_CHANGED. Collector requirement for C5/C7: every read must carry a fresh mark, last, fee row, paying pool and (non-stable pool) coin index for EVERY held symbol. Pin flipped to test_a_second_entry_on_its_own_fresh_read_rederives_the_held_cash.' This also covers the accepted design line HANDOFF ~3915 ('Any change closes; no repricing'), which this decision supersedes.\n\n3) Optional, not my test: test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root could assert result.receipt.cash.held_native == index * Fraction(D('100.05')).",
+  "open_issues": "1) 17 exchange-status ctl tests fail on Linux and persist after a re-run. They are not in my files and do not use cash code; they follow the uncommitted edits to src/trader/admin/ctl/exchange.py and src/trader/sys/preflight/checks.py. Their owner must reconcile them before the gate.\n2) Mutants were verified on Windows only, against the risk tests; the ctl-level kills (the third-read extension and the short-of-cash case) are not mutation-verified, because the Linux runner snapshots the shared tree, not the scratch copy.\n3) The no-ratchet rule (max(original, re-derived) at each decision, without remembering earlier higher charges) is my reading of the task's 'max(original, recomputed)'. It is pinned by a test so the lead or the user can ratify it or flip it deliberately.\n4) Nothing committed (as instructed).",
+  "mutations": [
+   {
+    "id": "F1-M1",
+    "edit": "charge only the re-derived amount (a later read lowers a hold)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "charged = rederived_native_amount(actual, requirement)",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_later_read_never_lowers_a_retained_hold"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_a_later_read_never_lowers_a_retained_hold"
+   },
+   {
+    "id": "F1-M2",
+    "edit": "never re-derive: charge the original amount at every epoch",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "charged = max(charged, actual.native_amount)",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary",
+     "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused"
+    ],
+    "verified": "KILLED by test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True]"
+   },
+   {
+    "id": "F1-M3",
+    "edit": "fail open: a hold that cannot be re-derived keeps its original amount",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "return incompatible(f\"retained hold cannot be re-derived at this epoch: {exc}\")",
+    "new": "charged = actual.native_amount",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused",
+     "tests/unit/risk/test_cash_memory.py::test_a_retained_hold_of_another_release_is_never_rederived"
+    ],
+    "verified": "KILLED by test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused[missing]"
+   },
+   {
+    "id": "F1-M4",
+    "edit": "restore the one-epoch refusal",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "return incompatible(\"original financial epoch differs, including timestamps or release\")",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once"
+    ],
+    "verified": "KILLED by test_a_later_read_rederives_the_retained_hold_and_binds_it_once[fee_timestamp]"
+   },
+   {
+    "id": "F1-M5",
+    "edit": "double count: original plus re-derived amount",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "charged = charged + rederived_native_amount(actual, requirement)",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once"
+    ],
+    "verified": "KILLED by test_a_later_read_rederives_the_retained_hold_and_binds_it_once[fee_timestamp]"
+   },
+   {
+    "id": "F1-M6",
+    "edit": "publication names the original, not the charged, amount of each prior hold",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "proven.append(replace(_hold_view(holds[0]), native_amount=charged))",
+    "new": "proven.append(_hold_view(holds[0]))",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary",
+     "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once"
+    ],
+    "verified": "KILLED by test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True]"
+   },
+   {
+    "id": "F1-M7",
+    "edit": "holds of another pool are not re-derived",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "if actual.financial_projection != requirement.financial_projection:",
+    "new": "if actual.financial_projection != requirement.financial_projection and actual.paying_pool == pool:",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived"
+    ],
+    "verified": "KILLED by test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived[last-missing]"
+   },
+   {
+    "id": "F1-M8",
+    "edit": "re-derivation accepts a hold of another release",
+    "path": "src/trader/risk/cash.py",
+    "old": "    if held.expected_release_sha256 != epoch.expected_release_sha256:",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source",
+     "tests/unit/risk/test_cash_memory.py::test_a_retained_hold_of_another_release_is_never_rederived"
+    ],
+    "verified": "KILLED by test_rederivation_refuses_another_release_or_book_and_a_missing_source[release-another release]"
+   },
+   {
+    "id": "F1-M9",
+    "edit": "re-derivation accepts an epoch of another book",
+    "path": "src/trader/risk/cash.py",
+    "old": "    if held.paying_pool.book is not epoch.paying_pool.book:",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source"
+    ],
+    "verified": "KILLED by test_rederivation_refuses_another_release_or_book_and_a_missing_source[book-its own book]"
+   },
+   {
+    "id": "F1-M10",
+    "edit": "re-derivation reads the hold's own epoch instead of the new one",
+    "path": "src/trader/risk/cash.py",
+    "old": "    return _budget(\n        current.inputs,\n        current.policy.book_terms.restore(),",
+    "new": "    return _budget(\n        original.inputs,\n        original.policy.book_terms.restore(),",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch",
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary"
+    ],
+    "verified": "KILLED by test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee0-LIMIT-LIMIT-later_entry0-505.25]"
+   },
+   {
+    "id": "F1-M11",
+    "edit": "re-derivation ignores the hold's side",
+    "path": "src/trader/risk/cash.py",
+    "old": "        side=view.direction,",
+    "new": "        side=PositionDirection.LONG,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_a_hold_rederived_at_its_own_epoch_is_its_original_amount"
+    ],
+    "verified": "KILLED by test_a_hold_rederived_at_its_own_epoch_is_its_original_amount[base-SHORT-LIMIT]"
+   },
+   {
+    "id": "F1-M12",
+    "edit": "re-derivation uses the new entry's order kind",
+    "path": "src/trader/risk/cash.py",
+    "old": "        order_kind=original.intent.order_kind,\n        pool=held.paying_pool,",
+    "new": "        order_kind=current.intent.order_kind,\n        pool=held.paying_pool,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch"
+    ],
+    "verified": "KILLED by test_rederivation_reads_every_financial_source_from_the_later_epoch[101-fee5-LIMIT-MARKET-later_entry5-500.25]"
+   },
+   {
+    "id": "F1-M13",
+    "edit": "re-derivation uses the new entry's paying pool",
+    "path": "src/trader/risk/cash.py",
+    "old": "        pool=held.paying_pool,",
+    "new": "        pool=epoch.paying_pool,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source",
+     "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived"
+    ],
+    "verified": "KILLED by test_rederivation_refuses_another_release_or_book_and_a_missing_source[pool-exactly its original paying pool]"
+   },
+   {
+    "id": "F1-M14",
+    "edit": "re-derivation takes unchecked values",
+    "path": "src/trader/risk/cash.py",
+    "old": "    if type(held) is not OpeningCashRequirement or type(epoch) is not OpeningCashRequirement:",
+    "new": "    if False:",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_takes_only_checked_requirements"
+    ],
+    "verified": "KILLED by test_rederivation_takes_only_checked_requirements"
+   },
+   {
+    "id": "F1-M15",
+    "edit": "re-derivation uses the new entry's quantity",
+    "path": "src/trader/risk/cash.py",
+    "old": "        quantity=view.quantity,",
+    "new": "        quantity=epoch.reservation_spec.original.quantity,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25]"
+    ],
+    "verified": "KILLED by the new later_entry6 row alone"
+   },
+   {
+    "id": "F1-M16",
+    "edit": "re-derivation uses the new entry's approved price",
+    "path": "src/trader/risk/cash.py",
+    "old": "        entry_price=view.entry_price,",
+    "new": "        entry_price=epoch.reservation_spec.original.entry_price,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25]"
+    ],
+    "verified": "KILLED by the new later_entry6 row alone"
+   },
+   {
+    "id": "F1-M17",
+    "edit": "re-derivation prices the new entry's instrument",
+    "path": "src/trader/risk/cash.py",
+    "old": "        key=view.key,",
+    "new": "        key=epoch.reservation_spec.original.key,",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25]"
+    ],
+    "verified": "KILLED by the new later_entry6 row alone"
+   },
+   {
+    "id": "F1-M18",
+    "edit": "re-derivation judges freshness by the HELD epoch's book terms (RV-1)",
+    "path": "src/trader/risk/cash.py",
+    "old": "current.policy.book_terms.restore(),",
+    "new": "original.policy.book_terms.restore(),",
+    "tests": [
+     "tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms"
+    ],
+    "verified": "KILLED by [looser], and separately by [tighter]"
+   },
+   {
+    "id": "F1-M19",
+    "edit": "the charged holds are assigned, not summed (RV-2)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "held += Fraction(charged)",
+    "new": "held = Fraction(charged)",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once",
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_charged_higher_at_one_read_is_charged_at_each_later_read_again"
+    ],
+    "verified": "KILLED by test_every_retained_hold...[1505.75-True], and separately by test_a_hold_charged_higher...[2001-True]"
+   },
+   {
+    "id": "F1-M20",
+    "edit": "only the first retained hold is re-derived (RV-3)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "if actual.financial_projection != requirement.financial_projection:",
+    "new": "if actual.financial_projection != requirement.financial_projection and not proven:",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once",
+     "tests/unit/risk/test_cash_memory.py::test_only_the_second_holds_missing_source_keeps_the_entry_refused"
+    ],
+    "verified": "KILLED by test_every_retained_hold...[1505.75-True], and separately by test_only_the_second_holds_missing_source...[missing]"
+   },
+   {
+    "id": "F1-M21",
+    "edit": "a charged amount is published as a Fraction, not the exact Decimal",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "charged = max(charged, rederived_native_amount(actual, requirement))",
+    "new": "charged = max(Fraction(charged), Fraction(rederived_native_amount(actual, requirement)))",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once",
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary",
+     "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once"
+    ],
+    "verified": "KILLED by test_a_later_read_rederives...[fee_timestamp], and separately by test_every_retained_hold...[1505.75-True]"
+   },
+   {
+    "id": "F1-M22",
+    "edit": "the cash refusal detail claims full ORIGINAL holds again",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "\"retained cash holds (each the larger of its original and its re-derived amount) \"",
+    "new": "\"full original cash holds \"",
+    "tests": [
+     "tests/unit/risk/test_cash_memory.py::test_a_later_read_never_lowers_a_retained_hold",
+     "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once",
+     "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary"
+    ],
+    "verified": "KILLED by test_a_later_read_never_lowers_a_retained_hold"
+   }
+  ]
+ }
+}

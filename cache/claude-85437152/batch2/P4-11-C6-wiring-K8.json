@@ -1,0 +1,655 @@
+{
+ "slice": "P4-11",
+ "key": "C6-wiring-K8",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/admin/ctl/virtual_account.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/inputs.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/config/test_risk_keys.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/ctl/test_risk_engine_wiring.py (NEW)",
+   "scratch only: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-11/{make_mutations.py,mutations.json,drive.py,why.py,run.log,shim/}"
+  ],
+  "tests_added": [
+   "tests/unit/config/test_risk_keys.py::test_k8_every_phase_4_key_is_read_outside_trader_config",
+   "tests/unit/config/test_risk_keys.py::test_k8_the_scan_counts_reads_and_never_prose_imports_or_defaults (10 cases: literal, docstring, function-docstring, import-only, constant, alias, attribute, attribute-default-only, constant-default-only, other-name)",
+   "tests/unit/config/test_risk_keys.py::test_k8_the_limit_set_defaults_no_hard_limit",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry (APPROVED preview, no payload, default limit hash/status, engine label p4-r11)",
+   "::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics",
+   "::test_the_settings_keys_become_the_terms_in_their_units",
+   "::test_changing_one_control_key_changes_the_policy_hash (8 H keys via HUMAN rows)",
+   "::test_changing_one_method_constant_changes_the_policy_hash (44 risk.inv keys, all but stats_timeframe)",
+   "::test_a_runtime_built_from_other_settings_is_refused (5: paper.starting_equity_usd, paper.fee.taker_rate, paper.fee.maker_rate, risk.limits.max_open_positions, exec.intent.ttl_s)",
+   "::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits",
+   "::test_a_runtime_without_an_active_configured_model_is_refused",
+   "::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default",
+   "::test_an_unknown_unkeyed_age_closes_its_gate",
+   "::test_unkeyed_terms_and_the_root_refuse_inexact_values (4)",
+   "::test_the_release_identity_names_the_risk_sources_of_the_running_tree",
+   "::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else",
+   "::test_the_release_identity_refuses_a_tree_without_risk_sources"
+  ],
+  "windows_result": "tests/unit/config/test_risk_keys.py + tests/unit/risk/test_collector.py: 786 passed, 1 deselected (the Linux-only native-factory test of test_collector). test_collector.py + test_engine_app.py + test_guard_selection.py after the inputs.py change: all passed (same run family; Linux-only case deselected). tests/unit/ctl/test_risk_engine_wiring.py cannot be imported on Windows (trader.store imports fcntl). On a scratch copy of src with the P4-23 fcntl shim it gave 71 passed.",
+  "linux_result": "Focused leg B (test_risk_engine_wiring.py, test_risk_keys.py, test_collector.py): 858 passed, GREEN. Broad leg B (tests/unit/risk, tests/architecture, tests/unit/ctl, tests/unit/config) took 1613.7 s: 9,700 passed, 18 failed, 3 collection errors, 1 skipped. Among the 18 failures, 1 is the known ledger item (test_process_boundaries pywin32 IMP-3). The 3 collection errors (test_entry, test_key_model_wiring, test_market_entry: pywintypes) and the 1 skip are known. The other 17 failures are in tests/unit/ctl: test_coin_m_check x2, test_integration_binance x5, test_key_model_report x7, test_margin_type_check x1, test_no_leak x1 and test_trading_status_check x1. They come from P4-23's (R13) unfinished edits to exchange.py, preflight/checks.py and preflight/report.py, not from this slice. The same 18 failures were already in P4-23's own broad log at 23:30, before my edits. On the Windows harness, test_key_model_report + test_margin_type_check + test_no_leak gave 9 failed / 99 passed with the current tree, and 108 passed when only those 3 files are reset to HEAD with my changes kept. Log: .cache/claude-85437152/pt/P4-11-linux-broad.log.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: clean. mypy --strict: no issues. All three ran on src/trader/admin/ctl/virtual_account.py, src/trader/risk/inputs.py, tests/unit/config/test_risk_keys.py and tests/unit/ctl/test_risk_engine_wiring.py.",
+  "deviations_from_plan": "1) Unread set: before any change, the K8 rule finds 0 unread keys of 114. 58 risk.limits.* are taken by exact name through RiskLimitSet.from_values (a read-log mapping shows from_values reads exactly the 58). 45 risk.inv.* are named as exact literals in trader_domain/risk_limits.py METHOD_KEYS. The 11 others are read through their constants in admin/ctl/virtual_account.py (_risk_controls, _seed_config, _fee_selection), and 10 of them also as literals in trader_domain/paper_config.py. So no new key read was needed. The composition root now uses every key a decision takes, and the K8 test keeps it that way: it ignores docstrings, bare imports and X.default uses.\n2) The signature is policy_terms_from_settings(settings, *, unkeyed: UnkeyedTerms), not (settings) alone. PolicyTerms holds 8 terms that no registered key governs: max_price_age_ns, stop_slippage_bps, entry_slippage_bps, and the gate ages operating, bracket, schedule and integrity plus integrity_enabled. Making up values for them would break the \"no guessed value\" rule, so the caller must state each one, and None closes the gate. Fixed with documented reasons: live_stage CONTROLLED (read only on LIVE), fast False, downward_multipliers () (no producer), fee_max_age_ns None (the configured paper fee model), venue_terms None, canary_other_venues None, engine_version \"p4-r11\". build_risk_engine(settings, runtime, *, unkeyed, operating, quotes, funding, status, candles, depth, sessions, instruments=None, integrity=None, stage_a=None, leverage=None, outcomes=None).\n3) inputs.py (C5) change in the policy assembly, reported as required: L0 refuses STATS_UNAVAILABLE unless policy.book_terms.stress_moves and clusters equal the Stage A graph, and PolicyTerms kept one fixed book_terms. So every production entry was refused. Now PolicyTerms.policy() takes book_terms (default None means the configured ones), and RiskCollector.collect passes _collected_book_terms(terms, stage_a): the configured ages plus Stage A's stress_moves, and clusters(matrix, threshold=method.cluster_rho). Without Stage A nothing changes. All test_collector tests still pass, Linux included.\n4) D8 is computed in the composition root (risk_release_sha256(source_root=None): sha256 over trader_domain/risk_*.py and trader/risk/*.py sorted by relative POSIX path, each framed as path NUL length NUL bytes) but is NOT yet passed into the engine. RiskEngine.__init__(repository, source) has no release slot, and engine.py belongs to C7 (P4-12).\n5) Added behaviour: build_risk_engine refuses a runtime built from other settings, with ValueError. It checks starting equity, both fee rates, the limit-set hash, the method and the controls against the runtime's ACTIVE configured model. If there is no active model it raises PaperConfigurationUnavailable. This is where the paper.* keys are used.\n6) Default ports from the runtime: its VirtualAccount, its PaperConfigurationOwner as fees, its PaperGuardOwner as the virtual guard, SyntheticBrackets, OwnedInstruments(repository.market_source()) unless instruments is injected, and RepositoryClock. Binance is the only venue.",
+  "open_issues": "- The 8 UnkeyedTerms need an owner or a user decision: R12 must supply them for 'risk check'. A possible source for max_price_age_ns is the Phase 3 key data.max_age_ms.mark (4000) or mark_rest (6000); I did not choose either. With operating_max_age_ns=None every entry closes with CALC_FAILURE (tested). integrity_enabled=False makes L0 print the note 'INACTIVE (explicit HUMAN policy)', which needs a real human decision.\n- RiskCollector.collect_book (for C9 Portfolio) still returns the configured book_terms without stress moves or clusters, so Portfolio book metrics need a statistics source.\n- R12 (P4-21) plans dry_run with offline_guard_selection, a GuardSelection object. build_risk_engine wires runtime.guard, a PaperGuardOwner (a VirtualGuardSource). R12 may need a guard-override parameter or a VirtualGuardSource adapter.\n- The virtual leverage bound still has no producer; it is injected.\n- The broad Linux failures in ctl are P4-23's and still open there.\n- K8 counts a key as read if production source references it; it does not prove every reference is on a decision path. The new wiring tests cover the decision path for the PolicyTerms keys (the policy hash changes for 52 keys) and for paper.* and risk.limits.* (the runtime-match refusals).",
+  "needs_other_files": "C7 (P4-12, owner of src/trader/risk/engine.py): when RiskEngine.__init__ gains release_sha256, change the last line of build_risk_engine in src/trader/admin/ctl/virtual_account.py from `return RiskEngine(repository, collector)` to `return RiskEngine(repository, collector, release_sha256=risk_release_sha256(), ...)` (plus the other new C7 kwargs). That is the D8 injection. No other file outside this slice was changed. inputs.py was changed under the \"inputs.py is free\" allowance; see deviation 3.",
+  "mutations": [
+   {
+    "id": "C6-M01",
+    "edit": "collector no longer binds Stage A statistics into the book terms",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            book_terms=_collected_book_terms(terms, stage_a),\n",
+    "new": "",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics"
+    ],
+    "verified": "KILLED (REJECTED STATS_UNAVAILABLE)"
+   },
+   {
+    "id": "C6-M02",
+    "edit": "clusters not bound",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        clusters=clusters(derived.cvar_model.matrix, threshold=terms.method.cluster_rho),\n",
+    "new": "",
+    "tests": [
+     "test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+     "::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M03",
+    "edit": "stress moves not bound",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        stress_moves=derived.stress_moves,\n",
+    "new": "",
+    "tests": [
+     "test_risk_engine_wiring.py dry-run + collected-policy tests"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M04",
+    "edit": "verdict life read from the guard-facts age",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "verdict_max_age_ns=controls.execution_verdict_max_age_ns,",
+    "new": "verdict_max_age_ns=controls.facts_max_age_ns,",
+    "tests": [
+     "::test_the_settings_keys_become_the_terms_in_their_units",
+     "::test_changing_one_control_key_changes_the_policy_hash"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M05",
+    "edit": "exec.intent.ttl_s only defaulted",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "intent_ttl_ns=controls.intent_ttl_ns,",
+    "new": "intent_ttl_ns=60_000_000_000,",
+    "tests": [
+     "::test_changing_one_control_key_changes_the_policy_hash"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M06",
+    "edit": "risk.guard.fence_margin only defaulted",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "fence_margin=controls.fence_margin,",
+    "new": "fence_margin=Decimal(\"0.02\"),",
+    "tests": [
+     "::test_changing_one_control_key_changes_the_policy_hash"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M07",
+    "edit": "risk.inv.cvar_alpha pinned to its default",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "method = _METHOD_FROM_VALUES_NATIVE(settings.values)",
+    "new": "method = _METHOD_FROM_VALUES_NATIVE({**settings.values, \"risk.inv.cvar_alpha\": Decimal(\"0.975\")})",
+    "tests": [
+     "::test_changing_one_method_constant_changes_the_policy_hash"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M08",
+    "edit": "funding intervals fixed at 3",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "funding_intervals=method.funding_intervals,",
+    "new": "funding_intervals=3,",
+    "tests": [
+     "::test_changing_one_method_constant_changes_the_policy_hash"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M09",
+    "edit": "price age taken from recon.account_max_age_ms",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "max_price_age_ns=unkeyed.max_price_age_ns,",
+    "new": "max_price_age_ns=controls.account_max_age_ns,",
+    "tests": [
+     "::test_the_settings_keys_become_the_terms_in_their_units"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M10",
+    "edit": "stop slippage takes the entry cap",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "stop_slippage_bps=unkeyed.stop_slippage_bps,",
+    "new": "stop_slippage_bps=unkeyed.entry_slippage_bps,",
+    "tests": [
+     "::test_the_settings_keys_become_the_terms_in_their_units"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M11",
+    "edit": "unknown operating age opened with 10 s",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "operating_max_age_ns=unkeyed.operating_max_age_ns,",
+    "new": "operating_max_age_ns=10_000_000_000,",
+    "tests": [
+     "::test_an_unknown_unkeyed_age_closes_its_gate",
+     "::test_the_settings_keys_become_the_terms_in_their_units"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M12",
+    "edit": "a user's limit row never makes the set USER_SET",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        LimitSetStatus.USER_SET\n        if any(settings.versions",
+    "new": "        LimitSetStatus.REGISTRY_DEFAULT\n        if any(settings.versions",
+    "tests": [
+     "::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M13",
+    "edit": "runtime starting equity not matched",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "runtime.genesis.genesis.starting_equity_usd != values[PAPER_STARTING_EQUITY_USD.name]\n        or ",
+    "new": "",
+    "tests": [
+     "::test_a_runtime_built_from_other_settings_is_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M14",
+    "edit": "runtime taker fee not matched",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        or fees.taker_rate != values[PAPER_FEE_TAKER_RATE.name]\n",
+    "new": "",
+    "tests": [
+     "::test_a_runtime_built_from_other_settings_is_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M15",
+    "edit": "runtime hard limits not matched",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        or selection.configured_limits.content_hash != limits.content_hash\n",
+    "new": "",
+    "tests": [
+     "::test_a_runtime_built_from_other_settings_is_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M16",
+    "edit": "runtime controls not matched",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        or selection.controls != _RISK_CONTROLS_NATIVE(settings)\n",
+    "new": "",
+    "tests": [
+     "::test_a_runtime_built_from_other_settings_is_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M17",
+    "edit": "runtime virtual guard not wired",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "virtual=None if guard is None else {book: guard},",
+    "new": "virtual=None,",
+    "tests": [
+     "::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+     "::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+    ],
+    "verified": "KILLED (CALC_FAILURE, guard source UNKNOWN)"
+   },
+   {
+    "id": "C6-M18",
+    "edit": "injected leverage bound not wired",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "virtual_leverage=None if leverage is None else {book: leverage},",
+    "new": "virtual_leverage=None,",
+    "tests": [
+     "dry-run test",
+     "default-ports test"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M19",
+    "edit": "injected listing ignored for the owned one",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments",
+    "new": "owned = OwnedInstruments(repository.market_source())",
+    "tests": [
+     "::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M20",
+    "edit": "default listing not the owned native one",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments",
+    "new": "owned = instruments",
+    "tests": [
+     "::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M21",
+    "edit": "release framing drops each file's path",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "digest.update(name.encode(\"utf-8\") + b\"\\0\" + str(len(data)).encode(\"ascii\") + b\"\\0\")",
+    "new": "digest.update(str(len(data)).encode(\"ascii\") + b\"\\0\")",
+    "tests": [
+     "::test_the_release_identity_names_the_risk_sources_of_the_running_tree",
+     "::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M22",
+    "edit": "release identity omits trader/risk/*.py",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "RISK_RELEASE_SOURCES: Final = ((\"trader_domain\", \"risk_*.py\"), (\"trader/risk\", \"*.py\"))",
+    "new": "RISK_RELEASE_SOURCES: Final = ((\"trader_domain\", \"risk_*.py\"),)",
+    "tests": [
+     "the two release identity tests"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M23",
+    "edit": "unkeyed terms accept inexact types",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        if not all(type(value) in kinds for value, kinds in fields):\n",
+    "new": "        if False:\n",
+    "tests": [
+     "::test_unkeyed_terms_and_the_root_refuse_inexact_values"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M24",
+    "edit": "K8: risk.inv.lambda_d no longer named by any production module (behaviour unchanged)",
+    "path": "src/trader_domain/risk_limits.py",
+    "old": "\"risk.inv.lambda_d\": \"lambda_d\",",
+    "new": "\"risk.inv.\" + \"lambda_d\": \"lambda_d\",",
+    "tests": [
+     "tests/unit/config/test_risk_keys.py::test_k8_every_phase_4_key_is_read_outside_trader_config"
+    ],
+    "verified": "KILLED (unread == ['risk.inv.lambda_d'])"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2939, 2942",
+     "problem": "D8 is only half done. The plan says the release identity \"is computed here and injected\", but build_risk_engine never computes it and nothing passes it to the engine. risk_release_sha256 has no production caller at all: a grep of src for risk_release_sha256, build_risk_engine and policy_terms_from_settings finds them only in virtual_account.py. The real cause is that RiskEngine.__init__(repository, source) has no release slot yet; engine.py belongs to C7 (P4-12). Until C7 lands, nothing ties the stored contexts to this identity.",
+     "evidence": "PLAN.md:261-263 (claude-completion) says \"The release identity for stored contexts is computed here and injected\". virtual_account.py:2939 is `return RiskEngine(repository, collector)`, with no release argument and no call to risk_release_sha256. The consumers (cash.py expected_release_sha256 and the memory_store.py:164/185/294 release_sha256) are all on the C7 commit path. The engineer reports this under deviation 4 and needs_other_files.",
+     "fix": "Record a binding hand-off to C7 in HF and on the board: when RiskEngine gains release_sha256, build_risk_engine must pass risk_release_sha256() (computed once per build). Add a C7 wiring assertion that the engine's release equals risk_release_sha256(). Do not accept C6 as having closed D8 until then."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2721-2736, 2763",
+     "problem": "The public name differs from the plan. The plan has policy_terms_from_settings(settings) -> PolicyTerms; the code requires an extra keyword argument, unkeyed: UnkeyedTerms, holding 8 terms the caller must state. As a result the engine cannot be built from the settings alone, and the wiring test takes those 8 values from the fixture. The UnkeyedTerms docstring says these are \"terms that no registered key governs\". For max_price_age_ns that is not clearly true: the L0 BookTerms contract says the composition root passes configured values for the mark/index age, and Phase 3 keys data.max_age_ms.mark (4000) and data.max_age_ms.mark_rest (6000) exist. The plan's own list for C6 also names data.max_age_ms.*. The engineer was right not to guess between the two keys, but no decision is on record, and R12 ('risk check') cannot compose a working engine without one. With operating_max_age_ns=None, every entry gets CALC_FAILURE.",
+     "evidence": "PLAN.md:258 `policy_terms_from_settings(settings) -> PolicyTerms`; PLAN.md:259-261 lists data.max_age_ms.*. virtual_account.py:2722 says \"The EvaluationPolicy terms that no registered key governs\" and line 2736 has `max_price_age_ns: int`. trader_domain/risk_book.py:367-368: \"max_price_age_ns the age a mark or an index may have (the composition root passes the configured values)\". config/keys.py:725-739 defines DATA_MAX_AGE_MARK_MS and DATA_MAX_AGE_MARK_REST_MS. The test supplies the fixture values in _unkeyed(case) (test_risk_engine_wiring.py:88-103).",
+     "fix": "Before R12, record the deviation and a decision in HF/readme-answers. Either (a) map max_price_age_ns to a named Phase 3 key and read it in policy_terms_from_settings, or (b) keep it unkeyed with a stated owner and source. Name the owner and the decision number (D-n) for the other 7 unkeyed terms, including integrity_enabled, which shows an 'explicit HUMAN policy' note. Correct the UnkeyedTerms docstring so it does not claim no key exists for the price age."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1188-1200, 1438, 1467",
+     "problem": "Scope and consistency of the inputs.py edit. The task allowed inputs.py edits for reading a currently-unread key, and the unread set was empty, so that allowance did not apply. The edit instead changes C5 collector behaviour: collect() now builds book_terms from Stage A's stress_moves and clusters. The fix is needed, because before it L0 _statistics_context refused every production entry with STATS_UNAVAILABLE. But it was made under C6, and it leaves RiskCollector.collect_book returning the configured book_terms with empty stress_moves and clusters. Portfolio (C9: collect_book -> book_metrics) will therefore have no stress moves for any coin, and collect and collect_book now disagree about what the book terms mean.",
+     "evidence": "inputs.py:1438 has `book_terms=_collected_book_terms(terms, stage_a)` and inputs.py:1467 has `return _inputs(...), self._terms.book_terms`. The terms come from policy_terms_from_settings with `stress_moves={}, clusters=()`. L0 risk_evaluate.py:1810-1819 requires `bool(derived.stress_moves) and dict(derived.stress_moves) == dict(policy.book_terms.stress_moves)`. claude-completion PLAN.md:370 has C9 \"collect_book (C5) -> book_exposures -> equity_for_sizing -> book_metrics\". test_collector.py was last modified at 23:51, before this edit, so no C5 assertion was changed (good).",
+     "fix": "Record this in HF as a C5 defect fixed under C6, with the reason (production entries were STATS_UNAVAILABLE). Add a C9 carry-forward: collect_book needs a statistics source (Stage A without an intent, or an explicit 'no stress moves' answer) before Portfolio metrics are accepted."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2860",
+     "problem": "One runtime-match branch has no test. `or selection.method != terms.method` in _configured_model is not covered by any test or mutation. OTHER_SETTINGS only changes paper.* fees and equity, one hard limit, and one control. The method-constant tests call policy_terms_from_settings and never build_risk_engine. Deleting this comparison would survive the suite, so the claim that 'one preview never mixes two configurations' is unproven for the method constants.",
+     "evidence": "test_risk_engine_wiring.py:395-413 OTHER_SETTINGS has no risk.inv.* case. test_changing_one_method_constant_changes_the_policy_hash (lines 352-367) never calls build_risk_engine. The mutation list C6-M13..M16 covers equity, the taker fee, the limits hash and the controls, but not the method.",
+     "fix": "Add one case: build Settings with one risk.inv.* value changed (as the method-constant test already does) and assert that build_risk_engine(changed, default runtime, ...) raises ValueError 'built from other settings'. Add the matching mutation to mutations.json."
+    }
+   ],
+   "verdict": "ACCEPTABLE WITH MINOR FINDINGS. No blocker or major defect found. The slice does what the plan asks:\n\n- **Composition root:** build_risk_engine wires the C5 RiskCollector over the runtime's own account, configured fees, virtual guard, synthetic brackets, owned listings and RepositoryClock. No host time, uuid or random is used.\n- **Keys:** the settings keys become PolicyTerms with the right units. verdict_max_age_ns uses exec.risk.max_verdict_age_ms, which matches the commit check in paper_config.py:1678-1688. The limits come through RiskLimitSet.from_values using the same USER_SET rule as _risk_selection.\n- **K8:** I recomputed the K8 unread set independently at HEAD and in the working tree: 0 unread of 114. All 11 non-limit, non-method keys are read in virtual_account.py and/or trader_domain/paper_config.py. All 45 risk.inv.* keys are named in METHOD_KEYS. The 58 risk.limits.* keys are consumed by name by from_values. So the engineer's 'no new read needed' is correct.\n- **Tests:** the K8 test and its scan cases ignore docstrings, bare imports and .default uses. On Windows, 12 K8 tests passed. The engineer's Linux focused run passed 858 tests, and the mutation log shows all 24 mutations killed.\n- **Must-NOTs held:** no change under src/trader/config, src/trader_domain, docs or scripts; no R12 files and no ctl command; no default or class changed. test_risk_keys.py only adds tests and weakens no assertion.\n- **D8:** the framing (path, NUL, length, NUL, bytes, in POSIX path order) cannot collide, and .gitattributes keeps LF, so the identity is the same on every platform.\n- **Broad leg B:** 17 ctl failures plus the known process-boundary ledger item. I checked the ctl failures: they already appear in P4-23's 23:30 log, before this slice. The process-boundary failure lists only the pywin32 IMP-3 items.\n\nOpen items:\n- D8 is computed but not yet injected (it needs C7's engine slot).\n- policy_terms_from_settings takes an extra required UnkeyedTerms argument, against the plan's (settings) signature. Its claim that no key governs max_price_age_ns ignores data.max_age_ms.mark and mark_rest; this needs a recorded decision before R12.\n- The inputs.py change fixes a real C5 defect, but it was made under C6 and leaves collect_book without stress moves (a C9 carry-forward).\n- The runtime method-match branch is untested.\n\nThe acceptance gate P4-R11-C6 has not been run yet, so it is still open verification debt."
+  },
+  {
+   "verdict": "No blockers, but four major test gaps should be fixed before acceptance. I checked the engineer's 24 drafted mutants against their run.log (.cache/claude-85437152/mut/P4-11/run.log). All 24 are KILLED, and the reasoning holds up when read against the code. Reviewer harness: a scratch copy (src, tests, config, pyproject, P4-23 fcntl shim) at C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-C6-wiring-K8, run with the CRYPTO .venv Python 3.14.6 and PYTHONPATH set to the copy. Imports were confirmed to resolve to the copy. Baseline: test_risk_engine_wiring.py plus the K8 tests gave 83 passed; test_collector.py plus test_risk_keys.py gave 787 passed. A sanity mutant (virtual guard not wired) was KILLED with 3 failures, so the harness detects kills. All 8 reviewer mutants SURVIVED: R1 runtime-method match removed (71 passed); R2 limit status taken from any row (773 passed); R3 cluster threshold pinned to 0.60 (197 passed, test_engine_app.py and test_collector.py included); R4 verdict-age/depth-age swap (71); R5 outcomes not wired (71); R6 integrity not wired (71); R7 guard keyed to SIMULATION (71); R9 per-trade limit pinned in _offline_limits (773). After the runs the copy's files are byte-identical to the shared tree again, and git status of the shared tree is unchanged. The driver is in the session scratchpad (rv_drive.py). Test coverage of the happy path, of the PolicyTerms keys and of the release-identity framing is strong. The weak parts are the injected ports, configuration-agreement checks that compare only defaults, and the D8 injection. The D8 injection is required and is still absent; it waits on C7.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2937",
+     "problem": "build_risk_engine's `outcomes` port is never exercised. No test injects an OutcomeReader or checks that the collector holds it. If the trade outcomes are dropped, the RK-54 re-entry (loss-chasing) clip disappears silently. That fails in the unsafe direction: entries after recent losses are not clipped.",
+     "evidence": "Mutant R5 `outcomes=outcomes,` -> `outcomes=None,` SURVIVED on the scratch copy: tests/unit/ctl/test_risk_engine_wiring.py gave 71 passed. The rig ports omit 'outcomes'. test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default never checks collector._outcomes. inputs.py:1600 reads it and risk_evaluate.py:1706 feeds reentry_clip.",
+     "fix": "In test_risk_engine_wiring.py add test_the_injected_outcomes_reach_the_re_entry_clip. Build the engine with outcomes=FakeOutcomeReader([losing TradeOutcome on rig.intent.instrument_key, book SIMULATION, closed_utc_ns inside risk.inv.martingale_window_s before the rig moment]) (fakes.py:162; input_support.py:505 builds outcomes). Assert the dry run differs from the run without outcomes: APPROVED_CLIPPED, or the loss-chasing code, or a smaller quantity. Also assert collector._outcomes is the injected reader."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/ctl/test_risk_engine_wiring.py",
+     "line": "254",
+     "problem": "test_the_settings_keys_become_the_terms_in_their_units checks the units only on the default settings. There exec.risk.max_verdict_age_ms and data.max_age_ms.depth_snapshot are both 5000. A swap of the two terms in policy_terms_from_settings is therefore invisible. The per-key hash test only shows that each key changes some field, not its own field. If a user sets depth 2000 and verdict 5000, the swapped code would accept depth snapshots 2.5 times staler than configured.",
+     "evidence": "Mutant R4 swapped `verdict_max_age_ns=controls.execution_verdict_max_age_ns` and `depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns` (virtual_account.py:2799 and :2812). It SURVIVED: 71 passed. keys.py:2028 and :2046 both default to 5000.",
+     "fix": "Run the units test on settings with HUMAN rows that give every control a distinct value, for example depth_snapshot 4000, verdict 5000, facts 3000, authority 2000, account 10001, instrument 3600001 (rule 10 allows depth <= verdict). Alternatively, in test_changing_one_control_key_changes_the_policy_hash also assert that exactly the expected PolicyTerms or GatePolicy field differs between `policy_terms_from_settings(changed)` and the defaults (a field-name map per key)."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2828",
+     "problem": "_offline_limits recomputes the limit status with its own rule, and _configured_model never compares that status with the runtime's configured limits. RiskLimitSet.content_hash excludes the status (risk_limits.py:367-368). No test composes with a non-limit row alone, so a wrong USER_SET or REGISTRY_DEFAULT label on every verdict goes undetected. The runtime's rule is in _risk_selection at virtual_account.py:1529-1533 and uses origins' selected_version.",
+     "evidence": "Mutant R2 changed `any(settings.versions.get(name, 0) != 0 for name in LIMIT_KEYS)` to `any(version != 0 for version in settings.versions.values())`. It SURVIVED: test_risk_engine_wiring.py plus test_risk_keys.py gave 773 passed. The only composing test with rows (test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits) includes a HUMAN limit row, so the result is USER_SET either way.",
+     "fix": "Add test_a_non_limit_row_keeps_the_registry_default_status. Use runtime and settings with only row(PAPER_STARTING_EQUITY_USD, SYSTEM) or row(EXEC_INTENT_TTL_S, HUMAN). Assert collector._offline.status is LimitSetStatus.REGISTRY_DEFAULT and equals runtime.configuration.risk_selection().configured_limits.status, and assert the dry-run verdict.limit_set_status. In production either add `or selection.configured_limits.status is not limits.status` to _configured_model, or take selection.configured_limits instead of recomputing."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2939",
+     "problem": "The D8 release identity is computed (risk_release_sha256) but not injected: build_risk_engine returns RiskEngine(repository, collector) with no release slot. The slice spec requires 'computed in the composition root and injected', and no test will fail if the injection is still missing after C7 adds the slot.",
+     "evidence": "PLAN.md:262 says 'The release identity for stored contexts is computed here and injected.' The engineer's deviation 4 and needs_other_files confirm the injection is deferred to C7 (engine.py). No test in test_risk_engine_wiring.py looks for a release identity on the built engine.",
+     "fix": "Add test_the_engine_carries_the_release_identity, asserting that build_risk_engine(...) carries risk_release_sha256() (for example engine._release_sha256 == risk_release_sha256()). Mark it pytest.mark.xfail(strict=True, reason='C7 adds RiskEngine release_sha256') so it fails loudly once C7 lands and must be switched on together with the one-line change in build_risk_engine. Record the dependency in HANDOFF for P4-12."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2860",
+     "problem": "The runtime-match refusal in _configured_model compares six operands, but its method-constant operand is untested. OTHER_SETTINGS covers equity, both fees, one limit and one control, never a method constant.",
+     "evidence": "Mutant R1 removed `or selection.method != terms.method`. It SURVIVED: 71 passed. test_changing_one_method_constant_changes_the_policy_hash only calls policy_terms_from_settings, never build_risk_engine.",
+     "fix": "Add test_a_runtime_built_from_other_method_constants_is_refused. Build `changed = Settings(bootstrap=defaults.bootstrap, values=MappingProxyType({**defaults.values, 'risk.inv.cvar_alpha': _another(...)}), versions=defaults.versions)` and assert pytest.raises(ValueError, match='built from other settings') on build_risk_engine(changed, runtime, ...)."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1200",
+     "problem": "_collected_book_terms takes its cluster threshold from terms.method.cluster_rho, but every test runs at the default 0.60. Hard-coding the threshold is not detected. L0 would then refuse STATS_UNAVAILABLE after a release changes cluster_rho (this fails closed).",
+     "evidence": "Mutant R3 set `threshold=terms.method.cluster_rho` to `threshold=Decimal(\"0.60\")`. It SURVIVED with test_risk_engine_wiring.py, test_collector.py and test_engine_app.py: 197 passed. test_collector.py has no cluster_rho case.",
+     "fix": "In test_collector.py (or the wiring test) build PolicyTerms with a method whose cluster_rho is above the fixture's BTC/ETH correlation (for example 0.85, so the clusters split; see test_determinism.py:114). Assert that collect()'s policy.book_terms.clusters == clusters(matrix, threshold=Decimal('0.85')), that they differ from the 0.60 partition, and that the dry run is not STATS_UNAVAILABLE."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_risk_engine_wiring.py",
+     "line": "432",
+     "problem": "The default-ports test checks that the account, fees, instruments, brackets, clock and guards are the runtime's own, but it never checks that each injected hub port (quotes, funding, status, candles, depth, sessions, integrity, operating, stage_a) lands in its slot. The fixture's integrity_enabled=False (engine_support.py:234), so dropping the integrity port is invisible today. With R12 enabling integrity, the gate would close.",
+     "evidence": "Mutant R6 `integrity=integrity,` -> `integrity=None,` SURVIVED: 71 passed.",
+     "fix": "In test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default add identity asserts for each port, for example: venue.integrity is rig.ports['integrity'], venue.quotes is rig.ports['quotes'], and the same for funding, status, candles, depth and sessions; collector._operating is rig.ports['operating']; collector._stage_a is rig.ports['stage_a']. Also add one dry run with UnkeyedTerms(integrity_enabled=True) and the injected integrity port that is still APPROVED."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2933",
+     "problem": "Only SIMULATION runtimes are composed in the tests, although PAPER is the runtime factory's default book (test_paper_config_wiring._args book=RiskBook.PAPER). Keying the virtual guard or the leverage bound to a fixed book is not detected; a PAPER engine would then lose its guard and answer CALC_FAILURE.",
+     "evidence": "Mutant R7 `{book: guard}` -> `{RiskBook.SIMULATION: guard}` SURVIVED: 71 passed.",
+     "fix": "Parametrize the default-ports test (and ideally the dry-run test) over RiskBook.SIMULATION and RiskBook.PAPER. Build the runtime with wiring._args(rows=rows, book=book) and the rig intent with book=book, then assert dict(guards.virtual) == {book: runtime.guard} and dict(guards.virtual_leverage) == {book: leverage}."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2831",
+     "problem": "Only one of the 58 hard limits (max_open_positions) goes through the composition root in a test. Replacing any other limit with its default inside _offline_limits is caught only by the runtime-match refusal, and only when a user row sets that limit; no test does that.",
+     "evidence": "Mutant R9 pinned `risk.limits.max_risk_per_trade_fraction` to Decimal('0.005') in _offline_limits. It SURVIVED: wiring plus test_risk_keys.py gave 773 passed.",
+     "fix": "Extend test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits with a second HUMAN limit row (for example max_risk_per_trade_fraction '\"0.004\"', consistent with the orderings). Assert collector._offline == runtime.configuration.risk_selection().configured_limits (hash and status) and collector._offline.max_risk_per_trade_fraction == D('0.004')."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/ctl/test_risk_engine_wiring.py",
+     "line": "490",
+     "problem": "test_unkeyed_terms_and_the_root_refuse_inexact_values covers 4 of the 8 UnkeyedTerms fields. Dropping the type check of entry_slippage_bps, bracket_max_age_ns, schedule_max_age_ns or integrity_max_age_ns, or dropping the `type(unkeyed) is not UnkeyedTerms` check in policy_terms_from_settings, goes undetected (determined by reading the test, not run).",
+     "evidence": "The parametrize list is ['max_price_age_ns','stop_slippage_bps','operating_max_age_ns','integrity_enabled']. The fields tuple at virtual_account.py:2747-2758 has 8 entries. No case passes a non-UnkeyedTerms object as unkeyed.",
+     "fix": "Parametrize over all 8 fields with a wrong value each: entry_slippage_bps=1.5, bracket_max_age_ns=True, schedule_max_age_ns=1.0, integrity_max_age_ns='1'. Add `pytest.raises(TypeError, match='exact Settings and UnkeyedTerms')` for policy_terms_from_settings(defaults, unkeyed=object())."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/admin/ctl/virtual_account.py",
+     "line": "2959",
+     "problem": "risk_release_sha256 refuses a default root where trader_domain and trader.risk come from different trees, but no test reaches that refusal, so removing it goes undetected (determined by reading the code, not run).",
+     "evidence": "No test in test_risk_engine_wiring.py matches 'different source trees'. The three D8 tests use the default root or an explicit source_root.",
+     "fix": "Add test_the_release_identity_refuses_split_source_trees: monkeypatch.setattr(native._risk_package, '__file__', str(tmp_path / 'other' / 'trader' / 'risk' / '__init__.py')), then assert pytest.raises(ValueError, match='different source trees') on risk_release_sha256()."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/config/test_risk_keys.py",
+     "line": "733",
+     "problem": "The K8 scan counts any string literal equal to a key name as a read, so a name listed in a key table (METHOD_KEYS in risk_limits.py, PAPER_RISK_KEYS in trader_domain/paper_config.py) counts even if nothing consumes it. It also counts `<anything>.CONST` whatever the base is. Helpers that use only the default but take the constant (for example f(KEY) that reads KEY.default) are counted too. This matches the spec's wording, and the hash and refusal tests make up for it on the 52 PolicyTerms keys and 3 paper keys. K8 alone therefore cannot show that a key reaches a decision (the engineer lists this as an open issue).",
+     "evidence": "_reads_in adds every non-docstring ast.Constant equal to a Phase 4 name. Engineer mutant M24 proves only that the single literal of risk.inv.lambda_d is needed, not that it is consumed.",
+     "fix": "Optional hardening. Restrict the attribute match to bases bound to trader.config.keys (an import alias of the module). Add a K8 companion assertion that every non-limit Phase 4 key appears in the keys covered by test_risk_engine_wiring (ROW_CHANGES, METHOD_NAMES plus stats_timeframe, OTHER_SETTINGS paper keys), so a new key cannot pass K8 through a listing table alone."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/admin/ctl/virtual_account.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/ctl/test_risk_engine_wiring.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/config/test_risk_keys.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-11/make_mutations.py (scratch)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-11/mutations.json (scratch, 38 rows)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-11/run.log (scratch, final mutation log)"
+  ],
+  "tests_added": [
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[registry-0.60|above-btc-eth-0.85] (F9/R3: golden_case BTC-ETH rho .8; .60 gives one cluster, .85 gives two; L0 accepts both)",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_every_non_limit_phase_4_key_is_changed_by_a_test_here (F15: K8 companion; ROW_CHANGES + paper keys + METHOD_NAMES + stats_timeframe == Phase 4 keys minus the 58 limits)",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_built_from_other_method_constants_is_refused (F4/F9/R1)",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_settings_with_a_limit_row_the_runtime_lacks_are_refused (F7: same hash, USER_SET vs REGISTRY_DEFAULT is refused)",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status (F7/R2: paper SYSTEM row + exec.intent.ttl_s HUMAN row; status equals the runtime's configured limits; verdict.limit_set_status REGISTRY_DEFAULT)",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_the_injected_outcomes_reach_the_loss_chasing_rule (F5/R5: collector._outcomes is the reader; verdict REJECTED with exactly INV_LOSS_CHASING)",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_an_active_integrity_gate_reads_the_injected_integrity_port[clean|flagged] (F10/R6: integrity_enabled=True; clean fact APPROVED, flagged REJECTED CALC_FAILURE)",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_refuses_split_source_trees (F14)",
+   "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_has_no_release_slot_until_c7 (F1/F8: D8 tripwire; fails the moment RiskEngine gains release_sha256)",
+   "STRENGTHENED test_changing_one_control_key_changes_the_policy_hash (F6/R4): each of the 8 control keys must change EXACTLY its own term (field-path map over PolicyTerms with book_terms/gate_policy spread), to the row value in ns, with exact type",
+   "STRENGTHENED test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default (F10/F11/R7): parametrized over SIMULATION and PAPER runtimes; identity asserts for quotes, funding, status, candles, depth, sessions, integrity, operating, stage_a, outcomes None; guards keyed by the runtime's own book; PAPER/SIMULATION dry run APPROVED",
+   "STRENGTHENED test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits (F12/R9): second HUMAN limit row max_risk_per_trade_fraction 0.004; collector._offline == runtime's configured_limits (hash and status); plus same-status/different-hash settings (max_open_positions 6 vs 7) are refused",
+   "STRENGTHENED test_unkeyed_terms_and_the_root_refuse_inexact_values (F13): all 8 UnkeyedTerms fields parametrized; policy_terms_from_settings(defaults, unkeyed=object()) raises TypeError",
+   "tests/unit/config/test_risk_keys.py::test_k8_the_scan_counts_reads_and_never_prose_imports_or_defaults: 5 new cases (module-from-package, module-dotted, attribute-of-another-module, local-name, name-from-another-module)"
+  ],
+  "windows_result": "With the scratch fcntl shim (.cache/claude-85437152/mut/P4-11/shim) on PYTHONPATH, on the final tree: tests/unit/ctl/test_risk_engine_wiring.py + tests/unit/config/test_risk_keys.py gave 794 passed in 20.51s (87 wiring + 707 keys). Without the shim, tests/unit/config/test_risk_keys.py alone gave 707 passed in 4.27s. Mutations on the scratch copy (drive.py; proj/ copy of src, tests, config): baseline 20 test ids gave 84 passed; all 38 mutants C6-M01..C6-M38 KILLED, 0 survived (run.log).",
+  "linux_result": "Focused leg B (tests/unit/ctl/test_risk_engine_wiring.py tests/unit/config/test_risk_keys.py): GREEN, 794 passed, snapshot 991 files. Broad leg B (tests/unit/risk tests/architecture tests/unit/ctl tests/unit/config): passed 9739, failed 1, collect 3, skipped 1. The only findings are the known ledger ones: failed tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (pywin32 IMP-3); collect errors tests/unit/ctl/test_entry.py, test_key_model_wiring.py, test_market_entry.py (pywintypes); 1 skip \"needs the Windows APIs\" (test_real_wiring). No failure in test_risk_engine_wiring or test_risk_keys. Logs: .cache/claude-85437152/pt/P4-11-r2-linux-focused.log and P4-11-r2-linux-broad.log. After both Linux snapshots I made one docstring-only edit to UnkeyedTerms (a paragraph break and the word \"is\"). ruff, format, mypy and the 794 Windows tests were re-run after that edit and passed.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: 3 files already formatted. mypy --strict on virtual_account.py, test_risk_engine_wiring.py and test_risk_keys.py: Success, no issues found in 3 source files (final tree).",
+  "findings_resolution": "Every finding was checked against the code. All 15 hold, except that the K8 hardening was marked optional and was done anyway.\nF1+F8 (D8 not injected), REAL but blocked on C7. RiskEngine.__init__(repository, source) has no release slot, and engine.py belongs to C7 (P4-12; claude-completion PLAN.md:282 names `release_sha256`). I did not use xfail: no test in the suite uses it, and the gate counts xfailed as its own outcome. I added a binding tripwire instead, test_the_engine_has_no_release_slot_until_c7, which asserts 'release_sha256' not in inspect.signature(RiskEngine).parameters. If C7 adds the slot as a required argument, every wiring test fails with TypeError. If C7 adds it as optional, the tripwire fails. Either way C7 must change build_risk_engine and replace the tripwire with an assertion that the engine carries risk_release_sha256(). The build_risk_engine docstring now says this. D8 must not be counted as closed until C7 lands.\nF2 (UnkeyedTerms and max_price_age_ns), REAL as a documentation and decision gap. The docstring said 'no registered key', which was wrong. It now says 'no Phase 4 key governs'. It also says no decision maps max_price_age_ns to the Phase 3 feed ages yet: data.max_age_ms.mark (4000) and mark_rest (6000) each bound one feed of a mark only, while this one term also bounds 24 h volume and book top (L0 risk_evaluate.py:1144, 1252, 1261), and data.max_age_ms.book_top is a silence floor, not an age (keys.py:707-714). R12 owns that choice. I did not guess a mapping. The plan signature policy_terms_from_settings(settings) still takes the extra keyword unkeyed= (a deviation already reported).\nF3 (inputs.py _collected_book_terms changed under C6), REAL as process. No inputs.py edit was made this round. The HF text is below.\nF4/F9 (method operand untested), REAL. Fixed with a new test; mutant C6-M25 KILLED.\nF5 (outcomes port), REAL. Fixed with a new test; C6-M30 KILLED.\nF6 (verdict and depth swap invisible), REAL. The control-key hash test now requires each key to change exactly its own term path. C6-M28 (verdict taken from depth, the surviving half of R4) and C6-M29 are KILLED.\nF7 (status recomputed and not matched), REAL. Production fix: _configured_model also refuses `selection.configured_limits.status is not limits.status` (RiskLimitSet.content_hash leaves the status out). Tests: a non-limit row keeps REGISTRY_DEFAULT, equal to the runtime's status; a HUMAN row at the default value with an unchanged hash is refused. C6-M26 (R2) and C6-M35 KILLED. The new status check made C6-M15 (hash compare removed) survive. I fixed that by adding a same-status, different-hash case (7 vs 6) to the composing test; C6-M15 is now KILLED.\nF9 (cluster_rho hard-coded), REAL. Fixed with the golden_case test; C6-M27 KILLED.\nF10 (hub ports), REAL. Fixed with identity asserts and the integrity dry runs; C6-M31 KILLED.\nF11 (PAPER), REAL. Fixed by the PAPER parameter; C6-M32 and C6-M33 KILLED.\nF12 (one limit), REAL. Fixed; C6-M34 (R9) KILLED.\nF13 (4 of 8 fields), REAL. Fixed; C6-M36 and C6-M37 KILLED.\nF14 (split trees), REAL. Fixed; C6-M38 KILLED.\nF15 (K8 scan loose), optional, DONE. Constant reads now count only for names imported from trader.config.keys (aliases included) and attributes of a name bound to that module. A local or foreign name that only looks like a key constant no longer counts. K8 still finds the real unread set empty (707 keys tests pass). The companion test makes every non-limit key's read reach a decision term.\nHF TEXT FOR THE ORCHESTRATOR (HANDOFF is not my file):\n(1) R11-C6 deviation: inputs.py _collected_book_terms was a C5 defect fixed under C6. Before it, L0 _statistics_context refused every production entry STATS_UNAVAILABLE, because the configured book terms carry no stress moves or clusters. collect() now binds Stage A's stress moves and its clusters at terms.method.cluster_rho.\n(2) C9 carry-forward: RiskCollector.collect_book still returns the configured book_terms with empty stress_moves and clusters. Portfolio (collect_book -> book_metrics) needs a statistics source (Stage A without an intent, or an explicit 'no stress moves' answer) before its metrics are accepted.\n(3) Binding hand-off to C7 (P4-12): when RiskEngine gains release_sha256, build_risk_engine passes risk_release_sha256() computed once per build, and C7 replaces test_the_engine_has_no_release_slot_until_c7 with an assertion that the engine carries it. D8 stays open until then.\n(4) Open decision before R12 (proposed D-n): where max_price_age_ns comes from (a named Phase 3 key, a combination of keys, or an unkeyed term with a stated owner); and the owner and source of the other 7 UnkeyedTerms (stop and entry slippage bps, the operating, bracket, schedule and integrity ages, integrity_enabled). With operating_max_age_ns=None every entry is CALC_FAILURE (test_an_unknown_unkeyed_age_closes_its_gate).",
+  "deviations_from_plan": "1) D8 is computed (risk_release_sha256) but still not injected. RiskEngine has no slot until C7, so a tripwire test enforces the hand-off. 2) policy_terms_from_settings keeps the keyword argument unkeyed: UnkeyedTerms; the plan says (settings). 3) No xfail was used, against reviewer F8's suggestion; the tripwire was used instead (reasons in findings_resolution). 4) The cluster_rho test (F9) is in test_risk_engine_wiring.py and imports private helpers from tests/unit/risk/test_collector.py (C5's file, not edited), because test_collector.py is not mine. 5) One production behaviour was added: _configured_model now also matches the limit-set status. It refuses settings whose limit rows differ from the runtime's while the content hash is equal.",
+  "open_issues": "The D8 injection waits for C7 (P4-12) and is enforced by the tripwire. The max_price_age_ns source and the owners of the 7 other unkeyed terms need a recorded decision before R12. collect_book has no stress moves (C9 carry-forward). docs/HANDOFF.md and readme-answers were not edited (not my files); the exact HF text is in findings_resolution. The previous round's broad Linux log had 22 findings in other ctl files (test_key_model_report and others); this round's broad run has only the 5 known ledger findings.",
+  "needs_other_files": "None for this round. C7 must later edit src/trader/risk/engine.py (add release_sha256) and then src/trader/admin/ctl/virtual_account.py build_risk_engine (pass risk_release_sha256()) together with the tripwire test. HANDOFF needs the orchestrator to record the HF text.",
+  "mutations": [
+   {
+    "id": "C6-M15",
+    "edit": "the runtime's hard limits are not matched (re-targeted: now also caught by the same-status 7-vs-6 case)",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        or selection.configured_limits.content_hash != limits.content_hash\n",
+    "new": "",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_built_from_other_settings_is_refused",
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits"
+    ],
+    "verified": "KILLED (1 failed, 5 passed)"
+   },
+   {
+    "id": "C6-M25",
+    "edit": "R1: the runtime's method constants are not matched",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        or selection.method != terms.method\n",
+    "new": "",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_built_from_other_method_constants_is_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M26",
+    "edit": "R2: any row (not only a limit row) makes the set USER_SET",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "if any(settings.versions.get(name, 0) != 0 for name in LIMIT_KEYS)",
+    "new": "if any(version != 0 for version in settings.versions.values())",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M27",
+    "edit": "R3: the clusters cut at a fixed .60, not at terms.method.cluster_rho",
+    "path": "src/trader/risk/inputs.py",
+    "old": "clusters=clusters(derived.cvar_model.matrix, threshold=terms.method.cluster_rho),",
+    "new": "clusters=clusters(derived.cvar_model.matrix, threshold=Decimal(\"0.60\")),",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho"
+    ],
+    "verified": "KILLED (1 failed, 1 passed)"
+   },
+   {
+    "id": "C6-M28",
+    "edit": "R4: the verdict life read from the depth-snapshot age (both 5000 by default)",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        verdict_max_age_ns=controls.execution_verdict_max_age_ns,\n",
+    "new": "        verdict_max_age_ns=controls.depth_snapshot_max_age_ns,\n",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash"
+    ],
+    "verified": "KILLED (1 failed, 1 passed)"
+   },
+   {
+    "id": "C6-M29",
+    "edit": "R4b: the depth-snapshot age read from the verdict life",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,",
+    "new": "depth_snapshot_max_age_ns=controls.execution_verdict_max_age_ns,",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash"
+    ],
+    "verified": "KILLED (1 failed, 1 passed)"
+   },
+   {
+    "id": "C6-M30",
+    "edit": "R5: the injected trade outcomes are dropped",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        outcomes=outcomes,\n",
+    "new": "        outcomes=None,\n",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_the_injected_outcomes_reach_the_loss_chasing_rule"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M31",
+    "edit": "R6: the injected integrity port is dropped",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        integrity=integrity,\n",
+    "new": "        integrity=None,\n",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_an_active_integrity_gate_reads_the_injected_integrity_port",
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M32",
+    "edit": "R7: the virtual guard keyed by SIMULATION whatever the runtime's book",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "virtual=None if guard is None else {book: guard},",
+    "new": "virtual=None if guard is None else {RiskBook.SIMULATION: guard},",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+    ],
+    "verified": "KILLED (1 failed, 1 passed)"
+   },
+   {
+    "id": "C6-M33",
+    "edit": "R7b: the leverage bound keyed by SIMULATION whatever the runtime's book",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "virtual_leverage=None if leverage is None else {book: leverage},",
+    "new": "virtual_leverage=None if leverage is None else {RiskBook.SIMULATION: leverage},",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+    ],
+    "verified": "KILLED (1 failed, 1 passed)"
+   },
+   {
+    "id": "C6-M34",
+    "edit": "R9: one hard limit (max_risk_per_trade_fraction) pinned to its default",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "    return _LIMITS_FROM_VALUES_NATIVE(settings.values, status=status)",
+    "new": "    return _LIMITS_FROM_VALUES_NATIVE(\n        {**settings.values, \"risk.limits.max_risk_per_trade_fraction\": Decimal(\"0.005\")}, status=status\n    )",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M35",
+    "edit": "the runtime's limit status is not matched",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "        or selection.configured_limits.status is not limits.status\n",
+    "new": "",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_settings_with_a_limit_row_the_runtime_lacks_are_refused"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M36",
+    "edit": "policy_terms_from_settings accepts any unkeyed object",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "if type(settings) is not Settings or type(unkeyed) is not UnkeyedTerms:",
+    "new": "if type(settings) is not Settings:",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C6-M37",
+    "edit": "the entry slippage cap accepts a float",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "            (self.entry_slippage_bps, (Decimal,)),\n",
+    "new": "            (self.entry_slippage_bps, (Decimal, float)),\n",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values"
+    ],
+    "verified": "KILLED (1 failed, 1 passed)"
+   },
+   {
+    "id": "C6-M38",
+    "edit": "a default root whose two packages come from different trees is accepted",
+    "path": "src/trader/admin/ctl/virtual_account.py",
+    "old": "            raise ValueError(\"trader_domain and trader.risk come from different source trees\")\n",
+    "new": "            pass\n",
+    "tests": [
+     "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_refuses_split_source_trees"
+    ],
+    "verified": "KILLED"
+   }
+  ]
+ }
+}

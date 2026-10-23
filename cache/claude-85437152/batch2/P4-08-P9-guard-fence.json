@@ -1,0 +1,527 @@
+{
+ "slice": "P4-08",
+ "key": "P9-guard-fence",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_limit_properties.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/strategies.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence: Hypothesis property P9 over fence_draws(). Books are drawn from all four RiskBooks. LIVE runs on a consented and activated venue, reads a live safe-box GuardFacts snapshot with every figure drawn, and uses a signed bracket read. PAPER, SIMULATION and BACKTEST run on PaperGuardFacts computed by paper_guard_snapshot from a drawn virtual venue (pool, day start, peak, reference capital, fast PnL, steps, dispatched pending entries, and an optional sbox canary copy). The draw also covers: CeilingView numbers (risk per trade, leverage, B, open positions, f_v, a, m_min, gap switch); fence_margin from 0 to 10 %; guard.leverage_bound (m_eff and L_max); the limit set's leverage cap; the fast path; an optional own reservation (dispatched or not); and entries (linear and inverse perpetuals and deliveries, LONG and SHORT, LIMIT at +-30 bp or MARKET, off-tick stops from .15 % to 20 %, adverse and favourable funding). Every answer: no CALC_FAILURE, which means verify_approval agrees. A rejection carries codes and no quantity. Every approval satisfies an independent Fraction oracle written from AMD8 section 3: G4 (LIMIT with a price, ISOLATED, S strictly on the loss side of P and of the mark, attached stop at S or tighter, a MARKET intent priced within entry_cap_bps against the trade) and the terms G6/G6F (W + F_next <= r_eff E_v (1-m) - own reserved W+F, where r_eff = min(ceiling, guard step [G17], canary cap [G16])), G7 (L <= min(50, L_max, ceiling L, floor((1-(B+1)d)/((B+1)d+m_eff))) with (B+1)d<1), G9g (N/L + 2f_vN + sum(res margin + 2f_vN_res) <= gap(1-m), when on), G8 (open_count + new reserved pairs + 1 <= min(published max, ceiling)), G9 (min(daily, drawdown, total)(1-m) - reserved), G10 (fast path) and the G16 count. 13 pinned @examples, one per edge.",
+   "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-funding|g7-gap|g9-daily|g9g-margin|g10-fast|g16-canary|live-step|live-total|g6-reserved|g6-dispatched|g9g-reserved|inverse-short]: liveness and exactness, 12 cases. Each fence term decides an approval. R9 names the plan's code (LIMIT_RISK_PER_TRADE for G6/G6F/G16/G17, CEILING_HEADROOM for G9/G10/G9g). The approved quantity is exactly the largest step inside the term: at q + step, only that term fails. For g7-gap, L+1 fails only G7 and the gap decides q. The cases also show that a dispatched reservation is not subtracted and an undispatched one is."
+  ],
+  "windows_result": "All commands run with PYTHONPATH set to the worktree src, using the .venv python.\n- `-k p9` on tests/unit/risk/test_engine_limit_properties.py, dev profile: 13 passed, 18 deselected in 11.79s.\n- Whole tests/unit/risk/test_engine_limit_properties.py plus tests/unit/risk/test_limit_set.py, the other user of strategies.py: 230 passed in 33.77s. Of these, 31 are in the property file (the 18 earlier tests plus 13 P9 tests). P9 took 5.51s at 100 examples.\n- `-k p9` under each profile:\n  - HYPOTHESIS_PROFILE=gate: 13 passed in 39.24s.\n  - HYPOTHESIS_PROFILE=ci: 13 passed in 44.73s.\n  - --hypothesis-seed=1: 13 passed in 16.48s.\n  - --hypothesis-seed=2: 13 passed in 20.48s.\n- Scratch searches outside pytest, on the final domain:\n  - 10,000 draws (seeds 31-34, 2,500 each, reservations included) gave 0 CALC_FAILURE.\n  - An earlier 10,000 draws before reservations were added gave 0.\n  - On 1,000 draws, 270 were approved (47 of 272 LIVE draws).\n  - On 1,000 + 600 draws the oracle was checked on every approval: 0 violations.\n- Mutations: each one was applied only to the scratch copy C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/src, with HYPOTHESIS_PROFILE=ci. Baseline on the copy: 13 passed in 29.30s. All 16 single-edit mutants and all 7 double-site mutants were KILLED (see mutations and open_issues). After the runs the copy was compared with the worktree src/trader_domain and is identical. `git diff src/trader_domain` is empty.",
+  "linux_result": "Commands: `C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B --label <L> -- <paths> -q -p no:cacheprovider`. All runs on x86_64, Python 3.14.8.\n\n1. Focused run, P4-08-P9 (tests/unit/risk/test_engine_limit_properties.py): 31 passed, pytest-B took 41.6 s, GREEN. This tree differs from the final one only by one later comment edit in strategies.py.\n\n2. Broad run, P4-08-P9-broad (tests/unit/risk, tests/architecture and tests/unit/scaffold/test_hypothesis.py, on the final files): 4,251 passed, 3 failed, pytest-B took 725.9 s, harness verdict RED with 4 findings. My files are not among the failures, and none of the failures is in a file I own:\n   - (1) tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries: IMP-3 pywin32. This is a known ledger failure.\n   - (2) and (3) tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1] and [2]. The nested seeded run over every Hypothesis test module fails with '4 failed, 2704 passed'. The 4 failures are all in tests/unit/ctl:\n     - test_coin_m_check.py::test_over_sockets_the_flat_side_is_read_signed_and_passes[httpx2]\n     - the same test with [stdlib]\n     - test_margin_type_check.py::test_a_crossed_account_gives_exit_three_through_the_command_and_prints_the_values\n     - test_trading_status_check.py::test_the_command_reads_it_signed_in_the_documented_place_and_a_clean_account_passes\n\n     test_engine_limit_properties.py passed inside both seeded runs.\n\n3. Re-check, P4-08-ctl-recheck (the 3 ctl files alone): 4 failed, 183 passed, so the failures persist. All 4 expect exit 3 and get exit 0. Another engineer has uncommitted edits in src/trader/admin/ctl/exchange.py: its docstring now judges open positions against the limit set instead of 'UNKNOWN until --max-leverage names a cap'. That edit is the likely cause, but I did not verify it. Nothing in tests/unit/ctl imports my files; only test_limit_set.py imports strategies.py, and it passed.",
+  "lint_types": "- ruff check on tests/unit/risk/test_engine_limit_properties.py and tests/unit/risk/strategies.py: All checks passed!\n- ruff format --check on the same two files: 2 files already formatted.\n- mypy --strict on the same two files, with PYTHONPATH set to the worktree src: Success: no issues found in 2 source files.",
+  "deviations_from_plan": "1. The verifier must agree on every answer. Besides the approval oracle, P9 asserts that no answer carries CALC_FAILURE. decide() re-checks each approval with verify_approval, so an evaluate-only fence mutant (M97, M99, M100, M103, M104) never lets an approval out: it turns into CALC_FAILURE, which an approvals-only property would accept. P4-07 used the same rule in this file. To show that the Fraction oracle itself is strong, each of these mutants was also applied together with its mirror in risk_verify.py (double-site mutants). All 7 were killed by the oracle assertion itself, e.g. AssertionError {'G6': False, ...} or {'G7': False, ...}.\n\n2. The generated domain is bounded so that the core caps cannot reach the two L0 disagreements in open issue 1.\n- The request is at most 9 % of equity in notional (entry_draws). On the family_case book the leverage-dependent core caps (position and total stress, margin budget, the 1,000 USD COIN-M coin pool) then never bind. The leverage is chosen by the fence (G9g against G7), and the core binds through the risk caps only.\n- Without this bound, R9 and verify_approval disagree outside the fence and the property fails on CALC_FAILURE. Weakening the CALC_FAILURE assertion instead would have hidden fence mutants.\n- This is documented in the entry_draws docstring.\n- P9 therefore does not exercise COIN-M pool-bound or stress-bound sizing (P1 and the cap tests cover the core caps).\n\n3. strategies.py (new functions only) holds every generator: CeilingDraw, CanaryDraw, LiveGuardDraw, PaperGuardDraw, PendingDraw, EntryDraw, ReservationDraw and FenceDraw, plus pure installers (ceiling_view, canary_facts, live_guard_facts, paper_guard_account). Every value is in range by construction, with no assume or filter. The case assembly and the oracle stay in the property file.\n\n4. The property file now holds a parametrized example test (liveness and exactness) next to the properties. P4-07 set this precedent. There are still exactly three Phase 4 property files.\n\n5. Runtime. P9 takes 5.5 s at the dev profile. The file, like before this slice, is far above the plan's 'about 3 s' (its earlier tests already took about 40 s). There is no @settings.\n\n6. The LIVE case builder (_live_snapshot plus the LIVE branch of _fence_case) is written in-file. The uncommitted engine_support.on_book of another slice does much the same, but I did not depend on in-flight code; the two could be merged later.\n\n7. The oracle is deliberately weaker in three places where the engine is stricter, and stays a valid upper bound:\n- It uses exact Fractions where R9 rounds W up and budgets down.\n- It uses B = the CeilingView LIQ_BUFFER_MULT, where R9 takes max(limit-set B, ceiling B).\n- It does not charge the coin-pool K_p collateral increment that R9 adds to G9 for inverse longs.\n\n8. G6F's clause that P4's own 3-interval funding term must be at least F_next is not asserted separately, because it holds trivially with the generated rates.",
+  "open_issues": "1. Two R9-versus-verify_approval disagreements outside the fence. In both, R9 approves, verify refuses, and the answer becomes CALC_FAILURE. This is fail-closed, so no safety breach, but valid entries are lost. Both are in L0 arithmetic (risk_evaluate.py / risk_verify.py / risk_book.py), which my slice may not change. The reproducer script is C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/repro_l0_disagreements.py and its output was confirmed.\n\n(a) COIN-M SHORT MARKET pool cost.\n- R9's _caps passes order_kind=MARKET to cap_candidate, so pool_cost_per_unit_usd prices the opening cost at the market.\n- verify's _pool calls approval_pool_requirement_usd with the approved LIMIT price, mark x (1 - entry cap), and that includes the open loss n x (1/P - 1/mark).\n- With family_case's 1,000 USD coin pool binding, the result is REJECTED (CALC_FAILURE) at risk_verify._pool:1382.\n- Reproducer: PAPER, COIN_M_DELIVERY SHORT MARKET at price 250, stop 0.319 %, notional 0.20.\n- A wide scratch search with notional up to 100 % (2 seeds, 2,000 draws each) found 20, 14, 13 and 21 hits, all at _pool:1382, all COIN-M SHORT.\n\n(b) Per-unit stress rounding against verify's _lowest.\n- risk_book.cap_candidate rounds the per-unit stress away from zero (_away(min(size*move, size/L))) and then multiplies by q. verify._lowest checks the lower leverages with exact n*min(move, 1/lever).\n- At an exact boundary (n/L = 300 USD = .03 E at L = 6), verify concludes that a lower leverage fit and demands that the liquidation check fail there. It does not, so the answer is CALC_FAILURE at risk_verify._lowest:1694.\n- Reproducer: the STRESS draw in the script (BACKTEST, COIN_M_PERPETUAL SHORT LIMIT +21 bp, stop .427 %, notional .47) with a 5,000 USD coin pool.\n\n2. G8 code. The plan (P4:1720) says G8 gives RISK.LIMIT_OPEN_POSITIONS. R9's fence_headroom refuses a full open count with RISK.CEILING_HEADROOM. P9 asserts no code for that refusal; the pinned LIVE case with open_count = max is refused with ('RISK.CEILING_HEADROOM',).\n\n3. The scaffold seeded-run failures are caused by 4 ctl tests (see linux_result). They persisted on re-check and are outside my files; whoever owns src/trader/admin/ctl/exchange.py should look.\n\n4. Double-site mutants (both edits applied together; run on the scratch copy; all KILLED by the oracle assertion, not by CALC_FAILURE). They need two edits each, so mutate.py's one-edit format cannot express them. The definitions are in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/double-mutations.json and the logs in .../mut/P4-08/logs/.\n- D-M97 (evaluate _fences and verify _fences both return at once): 13 failed. The property gives {'G9g': False,...}; the edge cases have no binding code.\n- D-M99: 2 failed, P9 and edge[g7-gap], with {'G7': False}.\n- D-M100-risk: 6 failed, {'G6': False}.\n- D-M100-headroom: 4 failed.\n- D-M100-gap: 4 failed, {'G9g': False}.\n- D-M103: 2 failed, {'G7': False}.\n- D-M104: 3 failed, {'G6': False}.\n\n5. mutate.py was not used: its ROOT is the main checkout. My runner is C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/run_mutants.py, the single-edit list is .../mut/P4-08/mutations.json, and the per-mutant pytest output is in .../mut/P4-08/logs/.\n\n6. Final file sha256:\n- strategies.py: 41bc56c3cb9d06522f9b8578ecd514d6764a9b3ef29c4a3a797a45fadbb41da8\n- test_engine_limit_properties.py: b6d375ee03082a26f31580d40ae3b2e82e07dd2ac77f26f9a95650be991dd567\n\nThe broad Linux run used exactly these bytes.",
+  "mutations": [
+   {
+    "id": "M97",
+    "edit": "the whole R9 fence is skipped (evaluate's _fences returns at once; verify intact)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "    def _fences(self, quantity: Decimal, leverage: int) -> None:\n        legs = [\n",
+    "new": "    def _fences(self, quantity: Decimal, leverage: int) -> None:\n        return\n        legs = [\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED on the scratch copy (ci profile): 13 failed in 4.83s (P9 and all 12 edge cases)"
+   },
+   {
+    "id": "M99",
+    "edit": "G7 measures B instead of B + 1 stop distances (fence_leverage)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "    buffered = (1 + Fraction(case.buffer_beyond_stop)) * distance\n",
+    "new": "    buffered = Fraction(case.buffer_beyond_stop) * distance\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 2 failed, 11 passed in 6.86s (P9, edge[g7-gap])"
+   },
+   {
+    "id": "M100-risk",
+    "edit": "fence_risk ignores risk.guard.fence_margin (G6 budget on the whole E_v)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        1 - Fraction(case.fence_margin)\n    ) - Fraction(case.reserved_risk_usd)",
+    "new": "        1 - Fraction(0)\n    ) - Fraction(case.reserved_risk_usd)",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 6 failed, 7 passed in 6.12s (P9, edge[g6-funding], [g16-canary], [live-step], [g6-reserved], [g6-dispatched])"
+   },
+   {
+    "id": "M100-headroom",
+    "edit": "fence_headroom ignores risk.guard.fence_margin (G9 and G10 on the whole headrooms)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "    factor = 1 - Fraction(case.fence_margin)\n    risk = _money(",
+    "new": "    factor = 1 - Fraction(0)\n    risk = _money(",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 4 failed, 9 passed in 6.26s (P9, edge[g9-daily], [g10-fast], [live-total])"
+   },
+   {
+    "id": "M100-gap",
+    "edit": "fence_gap ignores risk.guard.fence_margin (G9g on the whole gap headroom)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        Fraction(case.headroom_gap_usd) * (1 - Fraction(case.fence_margin))",
+    "new": "        Fraction(case.headroom_gap_usd) * (1 - Fraction(0))",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 4 failed, 9 passed in 6.02s (P9, edge[g7-gap], [g9g-margin], [g9g-reserved])"
+   },
+   {
+    "id": "M103",
+    "edit": "the decreasing numerator (1 - (B + 1) d) of unified G7 is dropped",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "math.floor((1 - buffered) / (buffered + Fraction(case.m_eff)))",
+    "new": "math.floor(1 / (buffered + Fraction(case.m_eff)))",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 2 failed, 11 passed in 5.97s (P9, edge[g7-gap])"
+   },
+   {
+    "id": "M104",
+    "edit": "F_next is omitted from the GR-1 per-trade fence (G6F)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        allowed=Fraction(loss_usd) + Fraction(case.next_funding_usd) <= Fraction(budget_usd),\n",
+    "new": "        allowed=Fraction(loss_usd) <= Fraction(budget_usd),\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 3 failed, 10 passed in 5.69s (P9, edge[g6-funding], [inverse-short])"
+   },
+   {
+    "id": "P9-G6F-phi",
+    "edit": "phi_s takes the side after the max (an adverse predicted rate of a short is missed)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "            self.phi = max(\n                Fraction(0),\n                self.sign * Fraction(self.funding.predicted_rate),\n                self.sign * Fraction(self.funding.last_rate),\n            )\n",
+    "new": "            self.phi = max(\n                Fraction(0),\n                Fraction(self.funding.predicted_rate),\n                Fraction(self.funding.last_rate),\n            )\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 2 failed, 11 passed in 5.65s (P9, edge[inverse-short])"
+   },
+   {
+    "id": "P9-G16-cap",
+    "edit": "the canary risk cap is not passed to the fence (G16)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                canary_cap_fraction=self.facts.canary.risk_cap_fraction\n                if self.facts.canary.active\n                else None,\n",
+    "new": "                canary_cap_fraction=None,\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 2 failed, 11 passed in 5.75s (P9, edge[g16-canary])"
+   },
+   {
+    "id": "P9-G17-step",
+    "edit": "fence_risk drops the guard step (G17)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "    fractions = [Fraction(case.ceiling_fraction), Fraction(case.guard_step_fraction)]\n",
+    "new": "    fractions = [Fraction(case.ceiling_fraction)]\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 6 failed, 7 passed in 6.07s (P9, edge[g6-funding], [live-step], [g6-reserved], [g6-dispatched], [inverse-short])"
+   },
+   {
+    "id": "P9-G9-total",
+    "edit": "fence_headroom ignores the total headroom (G9)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        min(Fraction(case.daily_usd), Fraction(case.drawdown_usd), Fraction(case.total_usd))\n",
+    "new": "        min(Fraction(case.daily_usd), Fraction(case.drawdown_usd))\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 2 failed, 11 passed in 6.01s (P9, edge[live-total])"
+   },
+   {
+    "id": "P9-G10-fast",
+    "edit": "fence_headroom skips the fast budget (G10)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        and (not case.is_fast or case.loss_usd <= fast)\n",
+    "new": "        and (not case.is_fast or True)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 2 failed, 11 passed in 6.51s (P9, edge[g10-fast])"
+   },
+   {
+    "id": "P9-G8-count",
+    "edit": "fence_headroom skips the open count (G8)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        and count <= remaining\n",
+    "new": "        and True\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+    ],
+    "verified": "KILLED: 1 failed in 3.73s (P9, pinned LIVE case with open_count = published maximum gives CALC_FAILURE)"
+   },
+   {
+    "id": "P9-G9g-skip",
+    "edit": "fence_gap allows every size (G9g skipped)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        allowed=not case.gap_budget_on or exposure <= budget,\n",
+    "new": "        allowed=True,\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 4 failed, 9 passed in 6.25s (P9, edge[g7-gap], [g9g-margin], [g9g-reserved])"
+   },
+   {
+    "id": "P9-reserved-risk",
+    "edit": "the own undispatched reservations are not subtracted from the G6 budget",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                reserved_risk_usd=self.reserved_risk,\n                next_funding_usd=next_payment,",
+    "new": "                reserved_risk_usd=_ZERO,\n                next_funding_usd=next_payment,",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 2 failed, 11 passed in 6.73s (P9, edge[g6-reserved])"
+   },
+   {
+    "id": "P9-reserved-gap",
+    "edit": "the own undispatched reservations are not subtracted from the G9g gap headroom",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                reserved_gap_usd=self.reserved_gap,",
+    "new": "                reserved_gap_usd=_ZERO,",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED: 2 failed, 11 passed in 6.43s (P9, edge[g9g-reserved])"
+   }
+  ],
+  "needs_other_files": "The slice itself needed no other file.\n\nTwo follow-ups belong to L0 files that I do not own and must not change under the slice rules (no L0 arithmetic change):\n- (a) The COIN-M short MARKET pool-cost disagreement between risk_evaluate._caps/risk_book.pool_cost_per_unit_usd and risk_verify._pool.\n- (b) The per-unit stress rounding in risk_book.cap_candidate against the exact stress in risk_verify._lowest.\n\nFixing either would let the P9 domain widen beyond a 9 % notional request. Reproducers: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/repro_l0_disagreements.py."
+ },
+ "reviews": [
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "1022 (also strategies.py:577-600, test file 778-905)",
+     "problem": "P9 never generates an ADD or any intent on a held position, so the ADD forms of section 3 are outside the property. Those forms are W summed over the held and new legs under the one declared stop (P4:1673), and G9g with L_x = leverage_in_force[symbol] (P4:1678). P4:1786 asks for 'generated ... intents', and R9's _fences has dedicated ADD code: the held leg inserted, leverage_in_force equality, and the increment against x_pos_usd/f_next_usd. Deviations 1-8 do not mention this narrowing.",
+     "evidence": "_fence_terms asserts `intent.instrument_key not in held | pairs`, and family_case builds only ENTER_LONG/ENTER_SHORT. paper_guard_account always sets positions=(), and _live_snapshot uses samples.venue_guard_facts(quiet=True), which has no positions and an empty leverage_in_force. I ran a single-site mutant on a scratch copy of src: in risk_evaluate.py _fences, `legs.insert(\\n 0,\\n FenceLeg(` became `[].insert(...)`, which drops the held leg from the ADD G6 fence. Result with HYPOTHESIS_PROFILE=ci: SURVIVED, 13 passed, 18 deselected.",
+     "fix": "Add an ADD branch to fence_draws: an open ISOLATED position on the entry symbol, at the held leverage, in inputs.accounts and in the GuardFacts positions/leverage_in_force (live) or in the virtual account (paper). In _fence_terms, sum W over both legs under S, use leverage_in_force for G9g, and charge the increment against x_pos_usd/f_next_usd for G9/G10. Pin one @example with an ADD. Alternatively, record the exclusion as an explicit deviation for the lead to accept."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "1058",
+     "problem": "The oracle's G16 term checks only the canary position count. It never checks the canary.other_venues PAUSE rule, under which a non-evidence venue may not open entries (si-design G16; P4:1765). The generator does draw that state: an evidence venue of BYBIT with PAUSE on a BINANCE entry (strategies.py:284). The PAUSE refusal is therefore guarded only by verify_approval's CALC_FAILURE path, not by the P9 oracle. There is also no pinned @example at the G16 count edge, so the count term is found only by search (100-190 s under every profile).",
+     "evidence": "I applied a double-site mutant to a scratch copy: risk_evaluate.py:1342 `and (mode.value != \"PAUSE\" or facts.canary.evidence_venue is self.venue)` became `and True`, and risk_verify.py:511 became `_require(True)`. P9 then gave 13 passed (SURVIVED). A probe with _P9_QUIET and canary(evidence=BYBIT, PAUSE) gave PAPER APPROVED 9.000 and LIVE APPROVED 9.000, and _assert_inside_the_guard_fence accepted both. Unmutated, both are REJECTED with NTC.GUARD_BLOCKED. The double-site G16-count mutant was killed, but only after 105 s (dev), 108 s (gate) and 191 s (ci).",
+     "fix": "Add a term `G16p: not (facts.canary.active and policy.guard_origin.canary_other_venues is CanaryOtherVenues.PAUSE and facts.canary.evidence_venue is not _VENUE)`, or assert no approval in that state. Add @examples for PAUSE on a non-evidence venue and for a canary whose max_positions is exactly filled."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/strategies.py",
+     "line": "244-262 (oracle at test_engine_limit_properties.py:950-954)",
+     "problem": "The oracle's G4 MARKET clause bounds the converted price by min(policy.entry_slippage_bps, CeilingView.max_slippage_bps[family]). CeilingDraw/ceiling_view never draw max_slippage_bps, so it stays at the fixture's 20 bp, which equals the policy's 20 bp. The ceiling part of the check is therefore vacuous. Its independent cross-check, verify_approval's MARKET bound, uses only policy.entry_slippage_bps (risk_verify.py:1536).",
+     "evidence": "family_support.py:278 sets max_slippage_bps={family: D(20)}, and engine_support.py:181 sets entry_slippage_bps=D(20). I applied a single-site mutant to a scratch copy: risk_evaluate.py:1760 `cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])` became `cap = cap`, which ignores his ceiling slippage. P9 gave 13 passed (SURVIVED).",
+     "fix": "Add a max_slippage_bps draw (for example 1..30 bp, sometimes below the policy's 20) to CeilingDraw, install it in ceiling_view, and pin a MARKET example where the ceiling cap is the tighter one. Separately (L0, not owned), note in HANDOFF that risk_verify._price_shape does not re-check the ceiling cap."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/risk_evaluate.py",
+     "line": "2774",
+     "problem": "The plan says 'G8 gives RISK.LIMIT_OPEN_POSITIONS' (P4:1736). R9 folds the G8 open count and the G16 count into fence_headroom.allowed and refuses both with RISK.CEILING_HEADROOM. P9 pins no code for these refusals, and _P9_BINDING has no G8 entry, so the divergence is unguarded. The engineer cited P4:1720; the line is 1736. This is outside the owned files and L0 must not change in this slice, but the divergence needs a recorded decision.",
+     "evidence": "Probe on the worktree src: evaluate(_fence_case(_P9_FULL)) gives REJECTED ('RISK.CEILING_HEADROOM',), and a PAPER canary with max_positions=0 gives REJECTED ('RISK.CEILING_HEADROOM',). In test_p9_every_approval_lies_inside_the_guard_fence, the reject branch (test file 1296-1300) accepts any code.",
+     "fix": "Record the G8 code divergence in HANDOFF/readme-answers as an open L0 item. Once the code is settled, add a 'g8-count' entry to _P9_BINDING, or a pinned refusal assertion, that checks the plan's code."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/strategies.py",
+     "line": "509-528",
+     "problem": "The request is capped at 9 % of equity in notional to avoid two real L0 R9-versus-verify_approval disagreements. With the cap, P9 never reaches approvals where the leverage-dependent core caps (margin fit, stress share, COIN-M pool) interact with the fence, which is the L* search with G9g in choose_leverage. The deviation is disclosed. The underlying L0 defects are real: valid entries come back as CALC_FAILURE. They need an owner, and the P9 domain should be widened after the fix.",
+     "evidence": "I ran .cache/claude-85437152/mut/P4-08/repro_l0_disagreements.py on the worktree src. Output: 'pool REJECTED (CALC_FAILURE,) [risk_verify._pool:1382]' and 'stress-5000-coin-pool REJECTED (CALC_FAILURE,) [risk_verify._lowest:1694]'. The comment at strategies.py:528 says `notional=_scaled(1, 9, -2)`.",
+     "fix": "Open L0 follow-ups for risk_evaluate._caps/risk_book.pool_cost_per_unit_usd against risk_verify._pool (a COIN-M SHORT MARKET priced at the market while verify prices the LIMIT it becomes), and for risk_book.cap_candidate's away-rounded per-unit stress against risk_verify._lowest. Keep the CALC_FAILURE assertion, and widen entry_draws to the full notional range once both are fixed."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "1292-1321",
+     "problem": "The standing law at P4:328 says each property file holds 'property tests only' and runs 'under about 3 s at the dev profile'. P9 alone takes about 5 s, and the slice adds a 12-case parametrized example test to the property file. Both breaches existed before this slice: the P4 test already takes 10 s, and P4-07 committed parametrized tests in 01bfee03. This slice widens them.",
+     "evidence": "Measured with --durations on the dev profile: test_p9_every_approval_lies_inside_the_guard_fence takes 5.01 s, and the whole file plus test_limit_set.py takes 25.86 s (230 passed). The engineer reports 5.48 s for P9.",
+     "fix": "Record the runtime and example-test exceptions in HANDOFF as known deviations from P4:328, or move the edge-binding example test to a non-property R9 test module. No @settings change is needed."
+    }
+   ],
+   "verdict": "CHANGES REQUESTED, one major and five minor. Both P9 tests are correct and they pass: 13 passed under dev, and the whole file plus test_limit_set.py gives 230 passed. The edits stay in the two owned files: strategies.py only adds new functions and imports, git diff on src/trader_domain is empty, and the hashes match the report. The AMD6/P4-07 tests are untouched. No host time, uuid, random, assume or filter is used, and the Fraction oracle calls no engine helper. All required mutants are killed. I re-ran M99 and M104 myself and confirmed both on a scratch copy. My own double-site mutants for G8, G9-total, G10, G16-count and G17 were all killed by the oracle. The gaps are these. P9 never generates an ADD, so the ADD forms of section 3 (P4:1673, 1678) are untested, and a mutant dropping the held leg from R9's ADD fence survives; this is the major finding. The oracle's G16 term omits the canary PAUSE rule, and a double-site mutant there survives with approvals passing the oracle. The MARKET-cap clause is vacuous because CeilingView.max_slippage_bps is never drawn, and a single-site mutant ignoring it survives. The G8 code in L0 differs from the plan (CEILING_HEADROOM instead of LIMIT_OPEN_POSITIONS) and P9 does not guard it. The 9% notional cap hides two L0 disagreements that I confirmed by running the reproducer. The P4:328 runtime and property-only limits are exceeded, as they already were before this slice."
+  },
+  {
+   "verdict": "ACCEPT WITH FOLLOW-UPS. P9 is strong within its scope. The Fraction oracle in _fence_terms and _assert_the_form is written from AMD8 section 3 and calls no fence helper. Every term the slice requires has a test that fails when the term is removed. I ran 8 mutants on the scratch copy .cache/claude-85437152/mut/rv-P9-guard-fence/src with HYPOTHESIS_PROFILE=gate (the baseline on the copy: 13 passed). Each mutant changes both implementations: R9 (risk_evaluate/risk_ceilings) and verify_approval (risk_verify). That way only the P9 oracle can see the mutant, not the CALC_FAILURE cross-check. All 8 were KILLED, each by the oracle's own AssertionError naming the term:\n- RV-D-M97 (fence skipped): 13 failed.\n- RV-D-M99 (B for B+1): P9 and edge[g7-gap] failed, {'G7': False}.\n- RV-D-M103 (numerator dropped): {'G7': False}.\n- RV-D-M104 (F_next omitted): P9, edge[g6-funding] and edge[inverse-short] failed, {'G6': False}.\n- RV-D-M100-gap (fence margin ignored in G9g): 4 failed, {'G9g': False}.\n- Three mutants I drafted: RV-D-G8-reserved-pairs ({'G8': False}), RV-D-G16-count and RV-D-G9-reserved-risk.\n\nSingle-site mutants are also caught, by the no-CALC_FAILURE assertion: evaluate() calls verify_approval (risk_evaluate.py:3120), and risk_verify does not import risk_ceilings. That matches the engineer's report. After the runs the copy is byte-identical to the worktree src, and `git diff src/trader_domain` is empty. The file hashes match the engineer's report. The AMD6 (P4-07) tests are unchanged: the diff only adds code after them and changes imports. In strategies.py only imports changed; the existing functions are untouched.\n\nWhat stays open:\n- **Uncovered scope (major):** P9 generates only fresh ENTER intents on a flat book. The ADD and management parts of the fence are therefore untested, and the engineer did not list this as a deviation.\n- **Fragile kills:** three of the kills come only from random draws.\n- **Snapshot binding unchecked:** the oracle never checks that the approval cites the snapshot it was judged against.\n- **K_p not charged:** the G9 oracle leaves out the coin-pool K_p charge. The engineer disclosed this.\n\nArtifacts: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-P9-guard-fence/{rv_mutations.json,rv_run.py,logs/}",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "1022",
+     "problem": "P9 never generates an ADD (or a risk-increasing MOVE_PROTECTION) intent, so the ADD parts of the AMD8 section 3 fence are untested. These parts are: legs summed under the position's one declared stop at the combined entry, G9g at L_x = leverage_in_force[symbol], the G9 increment net of the held x_pos/f_next, and no new pair for G8/G16. The oracle even asserts this case away. The engineer's deviations do not mention the scope cut.",
+     "evidence": "_fence_terms asserts `intent.instrument_key not in held | pairs`. _fence_case builds every intent from family_case on a flat book with action ENTER_LONG/SHORT. FenceDraw has no held-position field. Yet R9's _fences has distinct ADD arithmetic: risk_evaluate.py:2649-2667 inserts the held leg, :2674-2682 handles F_next, :2721-2730 computes the increment, and _fence_leverage :2779-2786 uses combined_entry. verify mirrors it (risk_verify.py:1972-1977, 2020-2028, 2053-2054). By construction, a mutant that drops the held leg in both implementations (evaluate's `legs.insert(0, FenceLeg(...held...))` and verify's ADD branch of `_guard_geometry`) survives P9: no generated case reaches that code. The plan names ADD explicitly (P4:1673, 1678; H2 at P4:1790: 'G9g ... for ADDs at L_g').",
+     "fix": "Add a new generator in strategies.py: `held_draws()` returns HeldDraw(quantity, entry offset, leverage) or None, and FenceDraw gets a field `held: HeldDraw | None`. In _fence_case, when held is set:\n- install an ISOLATED position on the intent's key at that leverage;\n- add a GuardFacts.positions row (x_pos_usd, f_next_usd) and leverage_in_force={symbol: L};\n- for PAPER, put a PaperPosition in the virtual account;\n- send action=ADD with that trade_ref.\nIn the oracle:\n- compute W over both legs at the one declared stop, using exact Fractions;\n- take d at the combined entry (linear: weighted mean; inverse: harmonic);\n- assert approval.target_leverage == L_g and check G9g at L_g;\n- use the increment max(0, W - max(0, -x_pos)) + max(0, F_next - f_next) for G9/G10;\n- add no +1 to the G8/G16 counts.\nPin one @example where the held leg makes G6 bind. Confirm it kills the double-site mutant 'held leg dropped from W'."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "1275",
+     "problem": "Three account-cap terms are killed only by a random Hypothesis draw, with no pinned @example: G16's position count, G8 counting an undispatched reservation's new pair, and G9's subtraction of the own undispatched reservations. The gate profile is derandomized from the test source, so any later edit to the file or to strategies.py reshuffles the draws and can silently lose these kills. The dev profile with 100 examples is weaker still.",
+     "evidence": "Double-site mutants on the scratch copy, HYPOTHESIS_PROFILE=gate:\n- RV-D-G16-count (fence_headroom `and (not case.canary_active or count <= canary)` -> `and True`, plus verify `_require(lower + pending + addition <= ...max_positions_per_venue)` -> `_require(True)`): KILLED only by test_p9_every_approval_lies_inside_the_guard_fence on a shrunk random BACKTEST draw.\n- RV-D-G9-reserved-risk (drop `- Fraction(case.reserved_risk_usd)` in fence_headroom and `- reserved` in verify's entry _guard_headrooms): same, random draw only. Both logs carry Hypothesis's note 'The test sometimes passed when commented parts were varied together'.\n- RV-D-G8-reserved-pairs: killed by the random BACKTEST draw ceiling open_positions=1, undispatched ReservationDraw.\nNo edge case fails for any of the three. The only pinned count case is _P9_FULL (LIVE, open_count = max), and it has no reservation and no canary.",
+     "fix": "Add pinned @example draws to test_p9_every_approval_lies_inside_the_guard_fence:\n- (a) G16 count: replace(_P9_QUIET, guard=replace(_P9_PAPER, pending=(PendingDraw(D('1'), 2),), canary=CanaryDraw(risk_cap=D('0.1'), max_positions=1, evidence_venue=_VENUE, other_venues=CanaryOtherVenues.PAUSE))). It must be REJECTED: one pending entry already fills the canary's one slot.\n- (b) G8 with a reservation pair: replace(_P9_QUIET, ceiling=replace(_P9_CEILING, open_positions=1), reservation=_P9_RESERVED). It must be REJECTED.\n- (c) A 'g9-reserved' entry in _P9_BINDING: replace(_P9_QUIET, guard=replace(_P9_PAPER, daily=D('0.001')), fence_margin=D('0.1'), reservation=_P9_RESERVED). Expect term 'G9' and RiskCode.CEILING_HEADROOM, with exact q (the 9 USD daily headroom less the reservation's W).\nRe-run the three double-site mutants in .cache/claude-85437152/mut/rv-P9-guard-fence/rv_mutations.json. Each should then fail on a pinned example."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "924",
+     "problem": "The oracle judges each approval against the case's own ceiling, guard and bound, and its docstring speaks of 'the snapshot it cites'. It never checks that the approval actually cites that snapshot. The categorical rule (P4:1682) judges the guard against the cited ceiling_set_sha256, guard_facts_sha256/facts_seq and bracket_sha256, so an approval that cites a different snapshot would pass P9. M98 (ceiling_set_sha256 missing) is not observable by the P9 oracle.",
+     "evidence": "_assert_the_form reads approval.provenance only for declared_stop and worst_entry_price. Nothing compares provenance.ceiling_set_sha256 with ceiling.sha256, provenance.guard_facts_seq with guard.facts_seq, provenance.guard_snapshot_sha256 with the hash of the guard, or provenance.bracket_sha256 with bound.bracket_sha256. R9 fills these at risk_evaluate.py:3104-3110.",
+     "fix": "In _assert_the_form, add: assert approval.provenance.ceiling_set_sha256 == ceiling.sha256; assert approval.provenance.guard_facts_seq == guard.facts_seq; assert approval.provenance.bracket_sha256 == bound.bracket_sha256; and assert approval.provenance.guard_snapshot_sha256 == hashlib.sha256(<guard_wire encode of guard>).hexdigest() (this is the wire codec, not a fence helper). Check that a double-site M98 mutant (a constant ceiling hash in R9 and in verify) is then killed."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_limit_properties.py",
+     "line": "1054",
+     "problem": "The G9 term of the oracle leaves out the coin-pool collateral charge (K_p). For an inverse long, R9 adds that charge to A_v before comparing with the daily, drawdown and total headrooms. A bug that drops the K_p increment in both R9 and verify therefore cannot be seen by P9. The engineer disclosed this as deviation 7 ('stays a valid upper bound'). But it makes the oracle more permissive, not stricter, on the COIN-M long draws that P9 does generate.",
+     "evidence": "The oracle has `\"G9\": loss <= min(published) * keep - reserved_risk`, with no collateral term. R9 passes collateral_increment_usd and reserved_collateral to fence_headroom (risk_evaluate.py:2745-2747 and 2765-2771). verify adds `self._coin_reserve(slip)` (risk_verify.py:1979). entry_draws generates COIN_M_PERPETUAL and COIN_M_DELIVERY LONG entries.",
+     "fix": "Write K_p from si-design 4.5 / Q24 in Fraction in _fence_terms: the USD value of the coin pool's margin at the stop for an inverse long. Add it to the left side of G9. Alternatively, record the omission as an explicit verification-debt item in HANDOFF and add a pinned COIN-M long @example where G9 binds only once K_p is charged, so that the double-site mutant (collateral_increment_usd=_ZERO plus _coin_reserve -> 0) is killed."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_limit_properties.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/strategies.py"
+  ],
+  "tests_added": [
+   "test_p9_every_approval_lies_inside_the_guard_fence: P9 now also generates ADDs (FenceDraw.held, HeldDraw, held_draws). The oracle gained these terms: ADD legs summed under the one declared stop for W and F_next; G7 at the averaged entry (weighted mean for linear, harmonic for inverse); G15 (L = leverage_in_force[symbol]); the G9/G10 increment net of the published X_pos and f_next; no new pair for G8/G16 on an ADD; K_p rise in G9; G16p (PAUSE on a non-evidence venue); G4 MARKET cap from his max_slippage_bps; provenance checks (ceiling_set_sha256, guard_snapshot_sha256 via guard_wire.encode, guard_facts_seq, bracket_sha256, mark_event_ms)",
+   "new pinned @examples in P9: _P9_PAIR_FULL (G8 with the own reservation's pair, open_positions=1), _P9_CANARY_FULL (G16 slot taken by one pending entry), _P9_PAUSED (PAUSE, evidence venue BYBIT), _P9_MARKET (MARKET under a 5 bp ceiling cap; approved 8.995 at 100.05), plus the four new binding draws",
+   "test_p9_each_fence_term_binds_an_approval_at_its_edge new params: g9-reserved (G9, 4.831), inverse-long-coin-pool (G9 with K_p, 7 contracts; 14 without K_p), add-held-leg (G6 on an ADD, 5.638; 7.438 for the new leg alone), add-live-increment (LIVE G9 increment, 3.419; 1.615 with no credit)"
+  ],
+  "windows_result": "Property file under 3 profiles. dev: 35 passed in 29.95 s, P9 6.78 s. ci: 35 passed in 133.26 s, P9 25.44 s. gate: 35 passed in 125.99 s, P9 20.04 s. Coverage probe (600 derandomized draws): ADD 89 approved / 254 rejected, ENTER 81 approved / 176 rejected, no CALC_FAILURE. A further probe of 1500 draws found no CALC_FAILURE either.",
+  "linux_result": "Focused leg B, tests/unit/risk/test_engine_limit_properties.py: GREEN, 35 passed, 47.3 s. Broad leg B, tests/unit/risk + tests/architecture: 4316 passed, 1 failed, 501.6 s. The one failure is the known ledger item tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (IMP-3: pywintypes, win32cred, win32crypt). There were no other failures or errors.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: 2 files already formatted. mypy --strict on both files: Success, no issues found in 2 source files.",
+  "deviations_from_plan": "1) ADD domain is narrowed. A generated ADD is a LIMIT at or better than the mark, on a held position whose entry lies between the ADD's price and the declared stop. Three real L0 R9 defects return CALC_FAILURE outside that domain (see open_issues), and L0 must not change in this slice. 2) For an ADD, the oracle's G9/G10 use the increment max(0, W_total - max(0, -X_pos)) + max(0, F_total - f_next). This is derived from si-design 4.5's A_v, where each open position is counted once at X_pos and F_next. Read literally, 'A_v + W' would count the held leg twice. The PAPER held position carries is_fast = draw.fast, so the fast budget already holds its loss. 3) I changed this slice's own uncommitted generators in strategies.py: CeilingDraw gained max_slippage_bps (installed by ceiling_view), FenceDraw gained held, and HeldDraw/held_draws are new. No committed function changed. 4) The fixture reservation now carries its own trade_ref (trd_ULID_B). Sharing TRADE_ID with the ADD's trade gave RISK.VENUE_MISMATCH (MV1 venue binding). All earlier binding numbers are unchanged. 5) New oracle terms: G15 and G16p. 6) The parametrized binding test is still in the property file (see open_issues).",
+  "open_issues": "For the lead (outside the files I own):\n(a) Three new L0 R9 ADD defects. Reproducer: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/repro_add_l0.py. Observed:\n- market-add-combined-past-mark: REJECTED (CALC_FAILURE), verify site risk_verify.run:1626. R9's RK-55 check (_geometry_codes, add_on_loss_side) uses one quantity step at the MARK for a MARKET intent. verify_approval uses the approved quantity at the worst entry price.\n- limit-add-above-mark: REJECTED (CALC_FAILURE), same site.\n- stop-past-combined-entry: REJECTED (CALC_FAILURE). risk_evaluate._liquidation raises ValueError in stop_distance_fraction (risk_sizing.py:687) when the declared stop lies beyond the combined entry.\nWiden the ADD domain once these are fixed.\n(b) G8 code divergence, confirmed. _P9_FULL, _P9_PAIR_FULL and _P9_CANARY_FULL are all REJECTED with (RISK.CEILING_HEADROOM,), but P4:1736 says G8 gives RISK.LIMIT_OPEN_POSITIONS (the reviewer's line, 1736, is correct). Not pinned. Needs a decision in HANDOFF/readme-answers; then add a code assertion.\n(c) risk_verify._price_shape does not re-check his max_slippage_bps ceiling cap. P9 now covers it on the R9 side (the G4-ceiling-slippage mutant is killed).\n(d) Still open from before: the two L0 R9-vs-verify disagreements that keep the request below 9 %. One is the COIN-M short MARKET pool cost (_caps / pool_cost_per_unit_usd vs risk_verify._pool). The other is cap_candidate's away-rounded per-unit stress vs risk_verify._lowest. They need an owner; widen entry_draws after.\n(e) Possible L0 issue: an ADD on the fast path over a held position that is not fast-origin. R9 credits that position's old X_pos loss against the fast budget, which never charged it. Not exercised, because the generator makes the held position fast exactly when the ADD is.\n(f) P4:328 property-file law. P9 takes 6.78 s at dev, and the whole file reports 35 passed in 29.95 s at dev. The parametrized binding test (16 cases) is an example test inside the property file. Either record both as known deviations in HANDOFF, or move test_p9_each_fence_term_binds_an_approval_at_its_edge to a non-property R9 module (not a file I own).\n(g) HANDOFF/readme-answers entries for these items are not written (not my files).",
+  "findings_resolution": "The 10 findings, in order:\n1 and 7 (major, ADD outside P9; the same issue from both reviewers): FIXED.\n- Generator: HeldDraw/held_draws and FenceDraw.held. The held ISOLATED position goes into inputs.accounts; on LIVE also as a PositionFact plus leverage_in_force; on PAPER as a PaperPosition (an inverse one gets an empty coin pool).\n- Intent: action ADD, trade_ref TRADE_ID, leg 1.\n- Oracle: the ADD forms listed in tests_added.\n- Pinned: add-held-leg and add-live-increment.\n- Reviewer 1's single-site mutant ([].insert of the held FenceLeg) is now KILLED, as are D-ADD-held-leg and D-ADD-credit-twice.\n- Narrowing disclosed in deviations, with the L0 reproducer.\n2 (G16 PAUSE): FIXED with a G16p term and the _P9_PAUSED example. D-G16-pause KILLED. The G16 count edge is pinned by _P9_CANARY_FULL.\n3 (max_slippage_bps vacuous): FIXED. CeilingDraw.max_slippage_bps is drawn 1..30 bp and installed for every family; the _P9_MARKET example uses 5 bp. The single-site mutant 'cap = cap' is KILLED. The verify-side gap is open item (c).\n4 (G8 code): CONFIRMED but not fixable in my files (L0 unchanged). Recorded as open item (b) with probe numbers.\n5 (9 % cap): AGREED, no change. The L0 follow-ups are open item (d).\n6 (P4:328 runtime and example tests): CONFIRMED. P9 at dev is 6.78 s, up from the reviewer's 5.01 s. Moving the test needs a file I do not own; open item (f).\n8 (pinned count/reserve edges): FIXED with _P9_CANARY_FULL, _P9_PAIR_FULL and the g9-reserved binding entry. RV-D-G16-count, RV-D-G8-reserved-pairs and RV-D-G9-reserved-risk are each now killed by a 'Failing explicit example' (gate profile), not by a random draw.\n9 (provenance): FIXED. _assert_the_form now checks ceiling_set_sha256, guard_snapshot_sha256 (sha256 of guard_wire.encode), guard_facts_seq, bracket_sha256 and mark_event_ms. The double-site D-M98 is KILLED (17 failed).\n10 (K_p): FIXED. _coin_rise is K_p of si-design 4.5 written in Fraction, and it is added to G9. The inverse-long-coin-pool binding gives 7 contracts (14 without K_p). D-G9-coin-pool KILLED.\nMutation run: all 33 mutants KILLED on scratch copies with HYPOTHESIS_PROFILE=gate, every one by a pinned explicit example (explicit=1, random=0 in each log). Mutant file: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/mutations-review.json. Runner: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/run_review.py. Logs: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-08/c1/logs, c2/logs and c3/logs. After the runs, the scratch copies were diff-checked against the shared src (restored), and git status shows no change in src/trader_domain.",
+  "mutations": [
+   {
+    "id": "M97",
+    "edit": "R9 fence skipped (evaluate _fences returns at once)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "    def _fences(self, quantity: Decimal, leverage: int) -> None:\n        legs = [\n",
+    "new": "    def _fences(self, quantity: Decimal, leverage: int) -> None:\n        return\n        legs = [\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (17 failed, pinned example)"
+   },
+   {
+    "id": "M99",
+    "edit": "G7 uses B instead of B + 1",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "    buffered = (1 + Fraction(case.buffer_beyond_stop)) * distance\n",
+    "new": "    buffered = Fraction(case.buffer_beyond_stop) * distance\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (2 failed, pinned example)"
+   },
+   {
+    "id": "M100-risk",
+    "edit": "fence_risk ignores fence_margin",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        1 - Fraction(case.fence_margin)\n    ) - Fraction(case.reserved_risk_usd)",
+    "new": "        1 - Fraction(0)\n    ) - Fraction(case.reserved_risk_usd)",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (7 failed)"
+   },
+   {
+    "id": "M100-headroom",
+    "edit": "fence_headroom ignores fence_margin",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "    factor = 1 - Fraction(case.fence_margin)\n    risk = _money(",
+    "new": "    factor = 1 - Fraction(0)\n    risk = _money(",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (6 failed)"
+   },
+   {
+    "id": "M100-gap",
+    "edit": "fence_gap ignores fence_margin",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        Fraction(case.headroom_gap_usd) * (1 - Fraction(case.fence_margin))",
+    "new": "        Fraction(case.headroom_gap_usd) * (1 - Fraction(0))",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (4 failed)"
+   },
+   {
+    "id": "M103",
+    "edit": "G7 numerator (1 - (B+1) d) dropped",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "math.floor((1 - buffered) / (buffered + Fraction(case.m_eff)))",
+    "new": "math.floor(1 / (buffered + Fraction(case.m_eff)))",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "M104",
+    "edit": "F_next omitted from fence_risk (G6F)",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        allowed=Fraction(loss_usd) + Fraction(case.next_funding_usd) <= Fraction(budget_usd),\n",
+    "new": "        allowed=Fraction(loss_usd) <= Fraction(budget_usd),\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (3 failed)"
+   },
+   {
+    "id": "ADD-held-leg-R9",
+    "edit": "reviewer 1's single-site mutant: an ADD's held leg dropped from R9's G6 fence",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "            legs.insert(\n                0,\n                FenceLeg(",
+    "new": "            [].insert(\n                0,\n                FenceLeg(",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (3 failed, pinned example)"
+   },
+   {
+    "id": "D-ADD-held-leg",
+    "edit": "double site: same as ADD-held-leg-R9 PLUS in src/trader_domain/risk_verify.py 'legs.insert(0, (_f(self.held.quantity), _f(self.held.entry_price)))' -> '[].insert(0, (_f(self.held.quantity), _f(self.held.entry_price)))'",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "            legs.insert(\n                0,\n                FenceLeg(",
+    "new": "            [].insert(\n                0,\n                FenceLeg(",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (3 failed)"
+   },
+   {
+    "id": "D-ADD-credit-twice",
+    "edit": "double site: an ADD credits the published X_pos loss twice in G9; also in src/trader_domain/risk_verify.py 'old_loss = max(_ZERO, -_f(existing.x_pos_usd))' -> 'old_loss = 2 * max(_ZERO, -_f(existing.x_pos_usd))'",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "            old_loss = max(Fraction(0), -Fraction(old.x_pos_usd))",
+    "new": "            old_loss = 2 * max(Fraction(0), -Fraction(old.x_pos_usd))",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "D-G9-coin-pool",
+    "edit": "double site: K_p rise left out of G9 (collateral_increment_usd=_ZERO); also in src/trader_domain/risk_verify.py '            increment + self._coin_reserve(slip)\\n' -> '            increment\\n'",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                collateral_increment_usd=_up(\n                    max(\n                        Fraction(0),\n                        Fraction(self._collateral_extra(include_candidate=True))\n                        - Fraction(self.reserved_collateral),\n                    )\n                ),\n",
+    "new": "                collateral_increment_usd=_ZERO,\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (2 failed)"
+   },
+   {
+    "id": "D-G16-pause",
+    "edit": "double site: canary PAUSE ignored in R9's gate; also in src/trader_domain/risk_verify.py '_require(all(not row.active or row.evidence_venue is self.venue for row in canaries))' -> '_require(True)'",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                and (mode.value != \"PAUSE\" or facts.canary.evidence_venue is self.venue),",
+    "new": "                and True,",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+    ],
+    "verified": "KILLED (1 failed, _P9_PAUSED)"
+   },
+   {
+    "id": "G4-ceiling-slippage",
+    "edit": "R9 ignores his exec.entry.max_slippage_bps when converting a MARKET intent (verify does not check it)",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                cap = min(cap, policy.ceiling.max_slippage_bps[spec.family])",
+    "new": "                cap = cap",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+    ],
+    "verified": "KILLED (1 failed, _P9_MARKET)"
+   },
+   {
+    "id": "D-M98",
+    "edit": "double site: ceiling_set_sha256 a constant in R9's entry approval; also in src/trader_domain/risk_verify.py '_require(provenance.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256)' -> '_require(ceiling.sha256 == guard.ceiling_set_sha256)'",
+    "path": "src/trader_domain/risk_evaluate.py",
+    "old": "                worst_entry_price=self.price,\n                ceiling_set_sha256=self.ceiling.sha256,\n",
+    "new": "                worst_entry_price=self.price,\n                ceiling_set_sha256=\"0\" * 64,\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (17 failed)"
+   },
+   {
+    "id": "RV-D-G8-reserved-pairs",
+    "edit": "reviewer double site: reserved new pairs dropped from G8; also in src/trader_domain/risk_verify.py 'self.guard.open_count + len(own_new) + addition' -> 'self.guard.open_count + addition'",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "    remaining = case.open_count_max - case.open_count - case.reserved_new_positions\n",
+    "new": "    remaining = case.open_count_max - case.open_count\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+    ],
+    "verified": "KILLED (1 failed, explicit _P9_PAIR_FULL)"
+   },
+   {
+    "id": "RV-D-G16-count",
+    "edit": "reviewer double site: canary count skipped; also in src/trader_domain/risk_verify.py '_require(lower + pending + addition <= facts.canary.max_positions_per_venue)' -> '_require(True)'",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        and (not case.canary_active or count <= canary)\n",
+    "new": "        and True\n",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence"
+    ],
+    "verified": "KILLED (1 failed, explicit _P9_CANARY_FULL)"
+   },
+   {
+    "id": "RV-D-G9-reserved-risk",
+    "edit": "reviewer double site: own undispatched reservations not subtracted from G9; also the matching '- reserved' removed in risk_verify._guard_headrooms",
+    "path": "src/trader_domain/risk_ceilings.py",
+    "old": "        * factor\n        - Fraction(case.reserved_risk_usd),\n        up=False,\n    )\n    fast",
+    "new": "        * factor,\n        up=False,\n    )\n    fast",
+    "tests": [
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+     "tests/unit/risk/test_engine_limit_properties.py::test_p9_each_fence_term_binds_an_approval_at_its_edge"
+    ],
+    "verified": "KILLED (2 failed, explicit g9-reserved)"
+   }
+  ],
+  "needs_other_files": "I changed no file outside the two I own. The lead needs to do the following in files I do not own:\n- docs/HANDOFF.md / docs/spec/readme-answers.md: record the G8 code divergence (P4:1736). Record the 3 ADD L0 defects and the 2 earlier ones. Record the P4:328 runtime and example-test deviation, the ADD domain narrowing, and the verify_approval gap on the ceiling slippage cap.\n- Optionally, move test_p9_each_fence_term_binds_an_approval_at_its_edge into a non-property R9 test module.\n- L0 fixes in risk_evaluate.py and risk_verify.py, by whoever owns L0."
+ }
+}

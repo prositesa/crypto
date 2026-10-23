@@ -1,0 +1,39 @@
+{
+ "label": "DQ-NQ-FORGET-E3F-PROBE",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-23T17:22:07.591848+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142484,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.9,
+   "tail": "{\"files\": 1094, \"directories\": 125, \"skipped\": 0}",
+   "files": 1094,
+   "directories": 125,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 38.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 97
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

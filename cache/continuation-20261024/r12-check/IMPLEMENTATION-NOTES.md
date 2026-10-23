@@ -36,13 +36,17 @@ it never supplies a RiskVerdict, Stage A, account, repository or genesis result.
 - Native full-pipeline calibration initially produced real REJECTED CALC_FAILURE and
   LIQUIDITY_UNKNOWN, weight154. All failed calibration logs remain RED evidence. Subsequent logs
   diagnose async fake starvation, coherent quality inputs, and depth snapshot/update alignment.
-  A successful terminal result must be recorded before claiming the positive path passed.
+  The final actual native command probe passed APPROVED/EXIT0 with the measured last-trade
+  operand: `native-command-probe-windows-measured-last.txt`. Its real gate report is open,
+  source Stage A supplied the derived hash, and all three native books built successfully.
+  This cache probe is calibration, not a replacement for canonical Linux pytest acceptance.
 
 ## Open production data availability
 
-Phase 3 currently has no rolling 24h quote-volume observation, and its single mark funding field
+Phase 3 currently has no rolling 24h quote-volume or last-trade observation, and its single mark funding field
 does not provide both the independent predicted and last-settled rates required by FundingSample.
 The production projection returns missing values and the real engine refuses them. The result
-reports both gaps. No favorable volume/rate default, copied funding prediction or synthetic
+reports these three gaps. The last-trade requirement was confirmed by the unchanged native
+`risk_book.pool_cost_per_unit_usd` error in `math-trace-windows.txt`. No favorable volume/rate default, copied funding prediction or synthetic
 production currentness was added. Public adapter extensions and final gate acceptance remain
 separate parent-owned work; this is not a production-ready or all-R12-complete claim.

@@ -1,0 +1,72 @@
+{
+  "status": "PROFILE_METADATA_GREEN_FULL_THOROUGH_EXECUTION_NOT_RUN",
+  "source_frozen": true,
+  "owned_tracked_path": "tests/unit/risk/strategies.py",
+  "source_sha256_before": "46c8dd06dd46c3bb34ea6faeb77799b0ebe7f22a00b1c5ce6e4c34fc9c004856",
+  "source_sha256_after": "b0a0faf8acd8d087574cc456cdad1992ceb9cc343fd468993988d78120141221",
+  "profile_definition_sha256_unchanged": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "actual_pytest_collect_only_processes_passed": 8,
+  "property_examples_executed": 0,
+  "profiles": {
+    "dev": {
+      "before_count_per_property": [
+        25
+      ],
+      "after_count_per_property": [
+        25
+      ],
+      "actual_properties_collected_each_time": 5,
+      "before_receipt": "before-dev.json",
+      "after_receipt": "after-dev.json"
+    },
+    "ci": {
+      "before_count_per_property": [
+        125
+      ],
+      "after_count_per_property": [
+        125
+      ],
+      "actual_properties_collected_each_time": 5,
+      "before_receipt": "before-ci.json",
+      "after_receipt": "after-ci.json"
+    },
+    "gate": {
+      "before_count_per_property": [
+        125
+      ],
+      "after_count_per_property": [
+        125
+      ],
+      "actual_properties_collected_each_time": 5,
+      "before_receipt": "before-gate.json",
+      "after_receipt": "after-gate.json"
+    },
+    "thorough": {
+      "before_count_per_property": [
+        2500
+      ],
+      "after_count_per_property": [
+        10000
+      ],
+      "actual_properties_collected_each_time": 5,
+      "before_receipt": "before-thorough.json",
+      "after_receipt": "after-thorough.json"
+    }
+  },
+  "scoped_static": {
+    "ruff": {
+      "exit_code": 0,
+      "output": "All checks passed!"
+    },
+    "format": {
+      "exit_code": 0,
+      "output": "1 file already formatted"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "output": "Success: no issues found in 1 source file"
+    }
+  },
+  "preserved_probe_setup_failures": "before-{dev,ci,gate,thorough}.txt: importing Hypothesis before pytest plugin loading triggered assertion-rewrite warning-as-error. Probe import moved into collection hook; no product/test profile/warning policy changed. Successful before logs use before-r2-*.",
+  "limits": "No 10000-case property execution or gate acceptance is claimed. The five original decorators, conftest, gate/plugin budgets remain untouched."
+}

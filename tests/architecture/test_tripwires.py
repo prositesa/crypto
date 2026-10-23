@@ -57,11 +57,12 @@ ALL_GRANTS = PHASE_2_GRANTS + PHASE_3_GRANTS
 CODE_PACKAGES |= PHASE_4_PACKAGES
 ALL_GRANTS += PHASE_4_GRANTS
 # The restricted rows (tests/architecture/rules/scope.py RESTRICTED_GRANT_RULES) that Phase 4 may
-# add, as (path, rule, detail). Empty until task R11 of the Phase 4 plan, which adds exactly the
-# two classes the phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine")
-# and ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio").
+# add, as (path, rule, detail). Task R11 of the Phase 4 plan adds exactly the two classes the
+# phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine") and
+# ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio"); both are here.
 PHASE_4_LATER_ROWS: tuple[tuple[str, str, str], ...] = (
     ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine"),
+    ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio"),
 )
 # The only rule a Phase 4 grant may name (Phase 4 plan section 3: no SCOPE-TRADE, CRED, PROC, NET,
 # URL or STREAM grant in the whole phase).

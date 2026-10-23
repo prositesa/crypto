@@ -2212,3 +2212,19 @@ REAL corrections:
   excluded). They stay as written in section 10; a follow-up lane D pass over them is open. The '18 facts' total of the evidence
   INDEX is not a complete check of section 10.
 REJECTED findings for this plan: none.
+
+
+MV7 IMPLEMENTATION HANDOFF 2026-10-24 (Codex continuation, not full gate acceptance)
+The unsigned public risk-limit response is stamped BracketSource.VENUE_PUBLIC_READ. It
+requires its real read time and the same freshness controls as all real tables. Newest
+data wins; equal-time preference is signed account read, public venue read, contract push.
+Synthetic paper tables keep their old restrictions and all old source relationships stay
+unchanged. This repairs provenance; it adds no signing/key/account authority.
+
+MV12 OPEN INTEGRATION: MV7's BybitDecodedFrame union retains Bybit update_id, trade and
+liquidation batches and multi-bar kline frames. The Phase3 closed DecodedFrame union lacks
+those facts. The adapter keeps them rather than discarding them; MV12 must map/consume
+these frames losslessly at the hub seam. MV7 source/fixture/test work is preserved, but
+working Bybit hub integration is not claimed before that task's tests and gates.
+See continuation-20261024/mv7/result.json for all51 saved reviewer probe dispositions
+and the bounded70-case repair evidence; no fresh mutation-kill claim is inferred.

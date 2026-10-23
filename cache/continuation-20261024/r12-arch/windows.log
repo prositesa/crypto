@@ -1,0 +1,66 @@
+F.F...................F...                                               [100%]
+================================== FAILURES ===================================
+________ test_risk_ctl_has_no_direct_credential_import_or_signed_read _________
+
+    def test_risk_ctl_has_no_direct_credential_import_or_signed_read() -> None:
+        sources = _sources()
+        roots = sorted(name for name in sources if name.startswith(f"{CTL}.risk"))
+>       assert RISK_MODULES <= set(roots), "all three R12 modules must be covered"
+E       AssertionError: all three R12 modules must be covered
+E       assert frozenset({'t...risk_wiring'}) <= {'trader.admi....risk_render'}
+E         
+E         Extra items in the left set:
+E         'trader.admin.ctl.risk_wiring'
+
+tests\architecture\test_ctl_risk_scope.py:204: AssertionError
+_________ test_no_ctl_module_persists_or_mutates_a_human_risk_ceiling _________
+
+    def test_no_ctl_module_persists_or_mutates_a_human_risk_ceiling() -> None:
+        findings = [
+            finding
+            for name, source in _sources().items()
+            if name == CTL or name.startswith(f"{CTL}.")
+            for finding in ceiling_write_findings(source)
+        ]
+>       assert findings == [], "\n".join(finding.render() for finding in findings)
+E       AssertionError: src/trader/admin/ctl/risk.py:612 [CTL-CEILING-WRITE] protected mutation
+E         src/trader/admin/ctl/risk.py:617 [CTL-CEILING-WRITE] protected mutation
+E         src/trader/admin/ctl/risk.py:620 [CTL-CEILING-WRITE] protected mutation
+E         src/trader/admin/ctl/risk.py:624 [CTL-CEILING-WRITE] protected mutation
+E         src/trader/admin/ctl/risk.py:628 [CTL-CEILING-WRITE] protected mutation
+E         src/trader/admin/ctl/risk.py:632 [CTL-CEILING-WRITE] bounds.update
+E         src/trader/admin/ctl/risk.py:658 [CTL-CEILING-WRITE] protected mutation
+E       assert [Violation(pa...update'), ...] == []
+E         
+E         Left contains 7 more items, first extra item: Violation(path='src/trader/admin/ctl/risk.py', line=612, rule='CTL-CEILING-WRITE', detail='protected mutation')
+E         Use -v to get more diff
+
+tests\architecture\test_ctl_risk_scope.py:220: AssertionError
+_ test_readers_offline_overlays_and_unrelated_settings_are_not_ceiling_writes _
+
+    def test_readers_offline_overlays_and_unrelated_settings_are_not_ceiling_writes() -> None:
+        source = Source(
+            "src/trader/admin/ctl/risk.py",
+            """
+    from trader_domain.guard_wire import CeilingKey, CeilingView
+    from trader_domain.risk_limits import RiskLimitSet
+    values = {CeilingKey.LEVERAGE: 50}
+    copy = CeilingView(values=values)
+    shown = copy.values[CeilingKey.LEVERAGE]
+    limits = RiskLimitSet.from_values({'risk.limits.max_leverage': '3'})
+    core.set('ui.theme', 'dark')
+    console.write(str(shown))
+    """,
+        )
+>       assert ceiling_write_findings(source) == []
+E       AssertionError: assert [Violation(pa...nsole.write')] == []
+E         
+E         Left contains one more item: Violation(path='src/trader/admin/ctl/risk.py', line=9, rule='CTL-CEILING-WRITE', detail='console.write')
+E         Use -v to get more diff
+
+tests\architecture\test_ctl_risk_scope.py:293: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_ctl_risk_scope.py::test_risk_ctl_has_no_direct_credential_import_or_signed_read
+FAILED tests/architecture/test_ctl_risk_scope.py::test_no_ctl_module_persists_or_mutates_a_human_risk_ceiling
+FAILED tests/architecture/test_ctl_risk_scope.py::test_readers_offline_overlays_and_unrelated_settings_are_not_ceiling_writes
+3 failed, 23 passed in 3.69s

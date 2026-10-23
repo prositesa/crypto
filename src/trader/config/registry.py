@@ -228,6 +228,16 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
         human_rows_only=True,
     ),
     NamespaceRule("risk.inv.", KeyClass.C, AiReach.READ, "RISK_PORTFOLIO"),
+    # The Kraken build (.cache/kr-design/PLAN.md, task KR1): the settlement method constants are
+    # code constants that no AI path reads (the plan's law 5: no learning layer or AI path reads or
+    # writes a settlement threshold), unlike the other ``risk.inv.*`` keys.
+    NamespaceRule(
+        "risk.inv.settlement.",
+        KeyClass.C,
+        AiReach.NEVER,
+        "RISK_PORTFOLIO",
+        note="settlement method constants: Kraken plan task KR1, law 5",
+    ),
     NamespaceRule(
         "risk.guard.",
         KeyClass.H,
@@ -281,6 +291,19 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
         AiReach.NEVER,
         "MARKET_INTELLIGENCE",
         note="Kraken plan KR4: the WebSocket protocol ping interval",
+    ),
+    # The Kraken build (task KR1): four Kraken venue constants are class C, never AI-reachable (the
+    # plan's law 5), one exact row each beside the class H ``venue.*`` row.
+    *(
+        NamespaceRule(
+            name, KeyClass.C, AiReach.NEVER, "EXECUTION", note="Kraken venue constant: task KR1"
+        )
+        for name in (
+            "venue.kraken.funding_reserve_h",
+            "venue.kraken.funding_risk_h",
+            "venue.kraken.collar_margin",
+            "venue.kraken.trailing_max",
+        )
     ),
 )
 

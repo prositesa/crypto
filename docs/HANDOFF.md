@@ -138,6 +138,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji ROOT CLAIM: minimal MV8 review repair in
+  src/trader/adapters/okx/stream_catalog.py and tests/unit/adapters/okx/test_streams.py ONLY.
+  Independent peer found bare intervals (1m without candle prefix) admitted as vendor topics;
+  source review otherwise closed. Fix explicit candle predicate and prove direct/parse/control/
+  decode refusal plus valid prefixed routes. No REST/financial source changes.
+  Stop old full gate deliberately before wasting more suite time on known-incomplete source:
+  only exact MV8-labelled/mounted2containers5a10c48de4cb/c2a1ea220e5a stopped, KR1 untouched.
+  Original logs kept: exit143, hostEXIT3 INFRA, no whole-gate acceptance or rerun credit.
+  Linux1199PASS on deb3ae4bd remains bounded original-source evidence, not final gate.
+
 - 2026-10-24, Codex 01a16a93 / win-naji, bounded parallel close-out:
   MV8 source deb3ae4bd is published in DRAFT PR6 (https://github.com/prositesa/crypto/pull/6),
   dependent on PR4; user merges main. Root independent source review found no concrete extra

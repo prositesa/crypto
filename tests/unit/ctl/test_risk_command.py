@@ -1443,6 +1443,62 @@ def test_kelly_no_edge_rejects_in_live_only() -> None:
     assert exit_code_for_verdict(live) == EXIT_CHECK_FAILED
 
 
+def test_r12_check_parser_detaches_all_options_before_any_runtime() -> None:
+    parsed = risk.parse_check_arguments(
+        [
+            "--intent=i.json",
+            "--limits",
+            "l.json",
+            "--book=b.json",
+            "--equity",
+            "12000.50",
+            "--mode=SIMULATION",
+            "--wait-s",
+            "600",
+        ]
+    )
+    assert parsed == risk.CheckArguments(
+        intent_file="i.json",
+        limits_file="l.json",
+        book_file="b.json",
+        equity=Decimal("12000.50"),
+        mode=RiskBook.SIMULATION,
+        wait_s=600,
+    )
+    assert risk.parse_check_arguments(["--intent", "i.json"]) == risk.CheckArguments("i.json")
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        [],
+        ["i.json"],
+        ["--intent"],
+        ["--intent="],
+        ["--intent", "--book"],
+        ["--intent=i.json", "--intent=j.json"],
+        ["--intent=i.json", "--unknown=1"],
+        ["--intent=i.json", "--mode=LIVE"],
+        ["--intent=i.json", "--mode=BACKTEST"],
+        ["--intent=i.json", "--mode=paper"],
+        ["--intent=i.json", "--equity=0"],
+        ["--intent=i.json", "--equity=-1"],
+        ["--intent=i.json", "--equity=NaN"],
+        ["--intent=i.json", "--equity=Infinity"],
+        ["--intent=i.json", "--equity=1e100000"],
+        ["--intent=i.json", "--equity=" + "1" * 65],
+        ["--intent=i.json", "--wait-s=0"],
+        ["--intent=i.json", "--wait-s=601"],
+        ["--intent=i.json", "--wait-s=1.5"],
+        ["--intent=i.json", "--wait-s=٣"],
+        ["--intent=i.json", "--wait-s=1", "--wait-s=2"],
+    ],
+)
+def test_r12_check_parser_refuses_unsafe_or_ambiguous_options(args: list[str]) -> None:
+    with pytest.raises(risk.RiskUsageError):
+        risk.parse_check_arguments(args)
+
+
 def test_the_exit_code_is_read_from_an_exact_verdict_only() -> None:
     class Sub(RiskVerdict):
         pass
@@ -1451,3 +1507,205 @@ def test_the_exit_code_is_read_from_an_exact_verdict_only() -> None:
         exit_code_for_verdict(Sub(**verdict_fields()))
     with pytest.raises(TypeError, match="exact RiskVerdict"):
         exit_code_for_verdict(cast("RiskVerdict", verdict_fields()))
+
+
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+def test_r12_check_computes_a_preview_on_one_native_public_graph(
+    tmp_path: Path, book: RiskBook
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415 - command's public fake seam
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring()
+    code, stdout, stderr = run_risk_check(
+        wiring,
+        [
+            "check",
+            "--intent",
+            str(path),
+            "--mode",
+            book.value,
+            "--wait-s",
+            "10",
+            "--equity",
+            "10000",
+        ],
+    )
+    assert code == EXIT_OK, (stdout, stderr, wiring.results)
+    assert stderr == ""
+    assert risk_inputs.OFFLINE_GUARD_NOTE in stdout
+    for label in (
+        "quantity",
+        "notional USD",
+        "effective leverage",
+        "margin",
+        "liquidation distance",
+        "request weight used",
+        "utilization",
+    ):
+        assert label in stdout
+    assert stdout.isascii()
+    assert all(len(line) <= risk_render.LINE_WIDTH for line in stdout.splitlines())
+    assert wiring.runtime is not None
+    assert wiring.hub is not None
+    assert not wiring.hub.running
+    assert wiring.hub.live_tasks == 0
+    assert {"BTCUSDT", "ETHUSDT"} <= set(wiring.hub.watched)
+    assert wiring.hub.diagnostics().sync.builds_completed > 0
+    assert wiring.hub.diagnostics().sync.snapshots_stale == 0
+    repository = wiring.runtime.clock_bundle.repository
+    assert repository.virtual_account(book) is wiring.runtime.account
+    assert repository.market_source().capture() is not None
+    assert repository.clock_source().capture().snapshot.samples
+    snapshot = repository.read(book)
+    assert snapshot is not None
+    assert snapshot.ledger.items == ()
+    assert repository._capture_root().records == ()
+    assert wiring.runtime.genesis.seed_origin.actor_kind == "HUMAN"
+    result = wiring.results[0]
+    assert result.verdict.book is book
+    assert result.verdict.dry_run
+    assert result.verdict.reservation_id is None
+    assert result.verdict.decision in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+    assert result.public_data_gaps == ()
+    assert result.used_request_weight > 0
+    assert wiring.http is not None
+    assert wiring.http.closed
+    assert wiring.streams is not None
+    assert wiring.streams.closed
+    assert wiring.depth_emissions
+    assert all(previous + 1 == current for _, _, _, previous, current in wiring.depth_emissions)
+    for symbol in {symbol for symbol, _ in wiring.http.depth_snapshots}:
+        snapshots = [value for product, value in wiring.http.depth_snapshots if product == symbol]
+        assert snapshots == sorted(snapshots)
+
+
+def test_r12_check_production_projection_keeps_missing_public_observations_unknown(
+    tmp_path: Path,
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring(measured=False)
+    code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+    assert stderr == ""
+    assert wiring.results, stderr
+    result = wiring.results[0]
+    assert code == exit_code_for_verdict(result.verdict)
+    assert code != EXIT_OK
+    assert result.verdict.decision is VerdictDecision.REJECTED
+    assert result.public_data_gaps == (
+        "rolling 24h quote volume unavailable",
+        "last trade price unavailable",
+        "independent funding pair unavailable",
+    )
+    assert "public input gap" in stdout
+
+
+def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
+    tmp_path: Path,
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        DATA,
+        MeasuredScenarioInputs,
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    path = tmp_path / "intent.json"
+    path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+    wiring = ScenarioRiskWiring()
+    code, _stdout, stderr = run_risk_check(
+        wiring,
+        [
+            "check",
+            "--intent",
+            str(path),
+            "--book",
+            str(DATA / "book_four_longs.json"),
+            "--wait-s",
+            "1",
+        ],
+    )
+    assert stderr == ""
+    assert wiring.results
+    assert code == exit_code_for_verdict(wiring.results[0].verdict)
+    assert wiring.runtime is not None
+    account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+    assert account is not None
+    expected = {row.held.key for row in risk.read_book_file(str(DATA / "book_four_longs.json"))}
+    assert len(expected) == 4
+    assert {row.key for row in account.positions} == expected
+    assert isinstance(wiring.projections, MeasuredScenarioInputs)
+    assert expected <= set(wiring.projections.quoted_keys)
+    snapshot = wiring.runtime.clock_bundle.repository.read(RiskBook.PAPER)
+    assert snapshot is not None
+    assert snapshot.ledger.items == ()
+    assert wiring.runtime.clock_bundle.repository._capture_root().records == ()
+    assert wiring.results[0].verdict.dry_run
+    assert wiring.results[0].verdict.reservation_id is None
+
+
+@pytest.mark.parametrize("mode", [None, "PAPER", "SIMULATION"])
+def test_r12_check_refuses_live_file_before_opening_any_public_resource(
+    tmp_path: Path, mode: str | None
+) -> None:
+    from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+        ScenarioRiskWiring,
+        run_risk_check,
+        scenario_intent,
+    )
+
+    raw = json.loads(scenario_intent().model_dump_json())
+    raw["book"] = "LIVE"
+    path = tmp_path / "live.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    wiring = ScenarioRiskWiring()
+    args = ["check", "--intent", str(path)]
+    if mode is not None:
+        args.extend(["--mode", mode])
+    code, stdout, stderr = run_risk_check(wiring, args)
+    assert code == EXIT_USAGE
+    assert stdout == ""
+    assert stderr
+    assert wiring.opened == 0
+    assert wiring.results == []
+
+
+def test_r12_book_fixture_is_explicit_static_rows_and_refuses_financial_json_numbers(
+    tmp_path: Path,
+) -> None:
+    from tests.unit.ctl.risk_support import DATA  # noqa: PLC0415
+
+    rows = risk.read_book_file(str(DATA / "book_four_longs.json"))
+    assert len(rows) == 4
+    assert all(row.held.quantity == Decimal("0.1") for row in rows)
+    raw = json.loads((DATA / "book_four_longs.json").read_text(encoding="utf-8"))
+    raw[0]["held"]["entry_price"] = 100
+    path = tmp_path / "numeric-book.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises(ValueError, match="decimal strings"):
+        risk.read_book_file(str(path))
+
+
+@pytest.mark.parametrize(
+    "filename", ["intent_btc_long.json", "intent_tradfi_long.json", "intent_coinm_long.json"]
+)
+def test_r12_intent_fixtures_use_the_real_strict_intent_schema(filename: str) -> None:
+    from tests.unit.ctl.risk_support import DATA  # noqa: PLC0415
+    from trader_domain.risk_intent import parse_intent_json  # noqa: PLC0415
+
+    intent = parse_intent_json((DATA / filename).read_text(encoding="utf-8"))
+    assert intent.book is RiskBook.PAPER
+    assert intent.entry_price == "1000"

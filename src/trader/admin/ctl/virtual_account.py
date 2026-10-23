@@ -5,8 +5,9 @@ It neither creates transport credentials nor exposes a partially seeded result.
 Borrowed transport and clock lifetime remain with the caller on every failure.
 
 The risk composition root (task R11-C6) builds the read-only RiskEngine of such a runtime from
-the settings: ``policy_terms_from_settings``, ``build_risk_engine`` and the release identity
-``risk_release_sha256`` (decision D8).
+the settings: ``policy_terms_from_settings`` (with decision D13, ``unkeyed_terms_from_settings``,
+for the terms no Phase 4 key governs), ``build_risk_engine`` (with the book's virtual leverage
+bound, ``PaperLeverageBound``) and the release identity ``risk_release_sha256`` (decision D8).
 """
 
 import hashlib
@@ -62,6 +63,8 @@ from trader.config.bootstrap import (
 from trader.config.keys import (
     DATA_MAX_AGE_DEPTH_SNAPSHOT_MS,
     DATA_MAX_AGE_INSTRUMENT_SPEC_MS,
+    DATA_MAX_AGE_MARK_MS,
+    DATA_MAX_AGE_MARK_REST_MS,
     EXEC_INTENT_TTL_S,
     EXEC_RISK_MAX_VERDICT_AGE_MS,
     PAPER_FEE_MAKER_RATE,
@@ -158,6 +161,7 @@ from trader.risk.paper_guard import (
 from trader.risk.paper_guard import (
     _Shells as _GuardNativeShells,
 )
+from trader.risk.paper_leverage import PaperLeverageBound
 from trader.risk.virtual_account import (
     VirtualAccount,
     VirtualGenesisCommitted,
@@ -2721,21 +2725,18 @@ RISK_RELEASE_SOURCES: Final = (("trader_domain", "risk_*.py"), ("trader/risk", "
 class UnkeyedTerms:
     """The EvaluationPolicy terms that no Phase 4 key governs (task R11-C6).
 
-    ``policy_terms_from_settings`` reads every Phase 4 key a decision uses. These terms have
-    no Phase 4 key and no decided value yet, so the composition defaults none of them: its
-    caller states each one. A None age is unknown and closes the gate that needs it (GatePolicy).
+    ``policy_terms_from_settings`` reads every Phase 4 key a decision uses. These terms have no
+    Phase 4 key of their own: decision D13 (``unkeyed_terms_from_settings``) derives each from
+    existing keys or names its code constant and owner, and a caller may still state them all.
+    A None age is unknown and closes the gate that needs it (GatePolicy).
 
-    ``max_price_age_ns`` is the age a mark, a 24 h volume or a book top may have (BookTerms).
-    No decision maps it to the Phase 3 feed ages yet: ``data.max_age_ms.mark`` and
-    ``data.max_age_ms.mark_rest`` each bound one feed of a mark only, and
-    ``data.max_age_ms.book_top`` is a silence floor, not an age; R12, which composes the hub's
-    projections, owns that choice (an open item of R11-C6).
-
-    ``stop_slippage_bps`` is the stop slippage that ``risk.inv.slippage_k`` multiplies (P4:686);
-    ``entry_slippage_bps`` the market-entry cap besides the family's ``max_slippage_bps`` of
-    the ceiling view (L0 takes the smaller, P4:1732); then the ages of the operating facts, of
-    a native bracket table (a synthetic paper table needs none), of a TradFi schedule and of an
-    integrity fact, and whether the integrity gate is active.
+    ``max_price_age_ns`` is the age a mark, an index, a last price, a 24 h volume, a book top or
+    a price impact may have (BookTerms; L0 also bounds the depth of its liquidity cap with it);
+    ``stop_slippage_bps`` the stop slippage that ``risk.inv.slippage_k`` multiplies (P4:686);
+    ``entry_slippage_bps`` the market-entry cap besides the family's ``max_slippage_bps`` of the
+    ceiling view (L0 takes the smaller, P4:1732) and the price-impact budget; then the ages of
+    the operating facts, of a native bracket table (a synthetic paper table needs none), of a
+    TradFi schedule and of an integrity fact, and whether the integrity gate is active.
     """
 
     max_price_age_ns: int
@@ -2765,7 +2766,70 @@ class UnkeyedTerms:
             raise TypeError("unkeyed terms hold exact integers, Decimals and one Boolean")
 
 
-def policy_terms_from_settings(settings: Settings, *, unkeyed: UnkeyedTerms) -> PolicyTerms:
+D13_STOP_SLIPPAGE_BPS: Final = Decimal(20)
+"""Decision D13: the stop slippage that ``risk.inv.slippage_k`` multiplies (P4:686), in bps of
+the stop: 10^4 x the guard's slippage allowance a = 0.002 (P4 AMENDMENT 8 section 2, the
+``CeilingView.slippage_allowance`` of the offline ceiling copy), so core's own loss per unit is
+never below the guard's a x S. No key exists; owner: this root, until P5 measures stop fills."""
+D13_ENTRY_SLIPPAGE_BPS: Final = Decimal(15)
+"""Decision D13: the market-entry cap and the price-impact budget (L0 takes the smaller of it
+and the view's family ``exec.entry.max_slippage_bps``, P4:1732): the smallest family value of
+the offline ceiling copy (CRYPTO_PERPETUAL 15 bps). No core key exists; owner: P5, which
+registers ``exec.entry.max_slippage_bps.<family>``."""
+D13_INTEGRITY_ENABLED: Final = False
+"""Decision D13: the market-integrity gate stays inactive (P4:1548, AMENDMENT 2: until the
+Phase 3 integrity verdict exists, by a HUMAN-owned row whose default is inactive; that row is not
+registered yet), so it reads no fact and needs no age; L0 notes it on every entry."""
+
+
+def unkeyed_terms_from_settings(settings: Settings) -> UnkeyedTerms:
+    """Decision D13: the unkeyed terms of ``settings``, each from existing keys (the shorter age
+    where several fit) or from a named code constant:
+
+    - ``max_price_age_ns``: min(``data.max_age_ms.mark``, ``data.max_age_ms.mark_rest``), the
+      Phase 3 ages of a streamed and a REST mark (``data.max_age_ms.book_top`` is a silence
+      floor, not an age);
+    - ``stop_slippage_bps`` and ``entry_slippage_bps``: ``D13_STOP_SLIPPAGE_BPS`` and
+      ``D13_ENTRY_SLIPPAGE_BPS``;
+    - ``operating_max_age_ns``: min(``recon.account_max_age_ms``,
+      ``risk.guard.facts_max_age_ms``): a venue's operating facts carry its reconciled account
+      state and repeat the guard's own state facts (withdrawal permission, M3);
+    - ``bracket_max_age_ns`` and ``schedule_max_age_ns``: ``data.max_age_ms.instrument_spec``,
+      the age of an instrument's other exchange metadata (a native bracket table; the TradFi
+      schedule, which Phase 3 reads every 30 minutes);
+    - ``integrity_enabled`` ``D13_INTEGRITY_ENABLED`` with no ``integrity_max_age_ns``.
+
+    Raises:
+        TypeError: ``settings`` is not exact.
+        PaperConfigurationUnavailable: an age key lost its original integer type.
+    """
+    if type(settings) is not Settings:
+        raise TypeError("decision D13 reads exact Settings")
+    integer = _RISK_INTEGER_NATIVE
+    price = min(
+        integer(settings, DATA_MAX_AGE_MARK_MS.name),
+        integer(settings, DATA_MAX_AGE_MARK_REST_MS.name),
+    )
+    operating = min(
+        integer(settings, RECON_ACCOUNT_MAX_AGE_MS.name),
+        integer(settings, RISK_GUARD_FACTS_MAX_AGE_MS.name),
+    )
+    metadata = integer(settings, DATA_MAX_AGE_INSTRUMENT_SPEC_MS.name)
+    return UnkeyedTerms(
+        max_price_age_ns=price * 1_000_000,
+        stop_slippage_bps=D13_STOP_SLIPPAGE_BPS,
+        entry_slippage_bps=D13_ENTRY_SLIPPAGE_BPS,
+        operating_max_age_ns=operating * 1_000_000,
+        bracket_max_age_ns=metadata * 1_000_000,
+        schedule_max_age_ns=metadata * 1_000_000,
+        integrity_enabled=D13_INTEGRITY_ENABLED,
+        integrity_max_age_ns=None,
+    )
+
+
+def policy_terms_from_settings(
+    settings: Settings, *, unkeyed: UnkeyedTerms | None = None
+) -> PolicyTerms:
     """The PolicyTerms of ``settings`` (task R11-C6).
 
     From the keys: the method constants ``risk.inv.*`` (RiskMethod.from_values), the funding
@@ -2774,7 +2838,8 @@ def policy_terms_from_settings(settings: Settings, *, unkeyed: UnkeyedTerms) -> 
     ``risk.guard.fence_margin``, ``recon.account_max_age_ms`` and both ``data.max_age_ms.*``
     through the projection of the configured model's controls (``_risk_controls``), so the
     terms equal the controls a virtual book's commit checks (paper_config.py
-    ``_check_risk_model``). ``unkeyed`` states the terms no key governs.
+    ``_check_risk_model``). ``unkeyed`` states the terms no Phase 4 key governs; None takes
+    decision D13's (``unkeyed_terms_from_settings`` of the same settings).
 
     Fixed here: no stress move or cluster (the collector binds each entry's own from its Stage A
     graph); no further downward multiplier (amendment 2's event multiplier and D-08 have no
@@ -2788,8 +2853,12 @@ def policy_terms_from_settings(settings: Settings, *, unkeyed: UnkeyedTerms) -> 
         ValueError: a method constant or a term lies outside its range.
         PaperConfigurationUnavailable: a control lost its original type.
     """
-    if type(settings) is not Settings or type(unkeyed) is not UnkeyedTerms:
+    if type(settings) is not Settings or (
+        unkeyed is not None and type(unkeyed) is not UnkeyedTerms
+    ):
         raise TypeError("policy terms need exact Settings and UnkeyedTerms")
+    if unkeyed is None:
+        unkeyed = unkeyed_terms_from_settings(settings)
     method = _METHOD_FROM_VALUES_NATIVE(settings.values)
     controls = _RISK_CONTROLS_NATIVE(settings)
     return PolicyTerms(
@@ -2875,7 +2944,7 @@ def build_risk_engine(  # noqa: PLR0913 - the injected hub ports of one composit
     settings: Settings,
     runtime: VirtualAccountRuntime,
     *,
-    unkeyed: UnkeyedTerms,
+    unkeyed: UnkeyedTerms | None = None,
     operating: OperatingReader,
     quotes: QuoteReader,
     funding: FundingReader,
@@ -2895,15 +2964,18 @@ def build_risk_engine(  # noqa: PLR0913 - the injected hub ports of one composit
     sources: its VirtualAccount (the account port), its PaperConfigurationOwner (the configured
     fees), its PaperGuardOwner (the book's virtual guard), the synthetic paper bracket tables,
     the owned native risk listings unless ``instruments`` is given, and its RepositoryClock (the
-    decision moment). The policy terms and the core working limits come from ``settings``, and
-    the runtime must have been built from the same settings (``_configured_model``).
+    decision moment). The book's leverage bound is ``PaperLeverageBound`` over that guard, those
+    brackets and that clock unless ``leverage`` is given (gap G1). The policy terms and the core
+    working limits come from ``settings``, the terms no key governs from decision D13 unless
+    ``unkeyed`` is given, and the runtime must have been built from the same settings
+    (``_configured_model``).
 
     Injected (R12 wires them): the Phase 3 hub's projections (quotes, funding, venue status,
-    bars, depth, schedule, integrity), the global operating facts, Stage A, the virtual
-    leverage bound (no producer yet) and the trade outcomes. Binance is the one connected
-    venue. The engine evaluates, reserves and commits in its memory repository and sends
-    nothing; the root computes ``risk_release_sha256()`` once per build and passes it as the
-    engine's ``release_sha256`` (decision D8), which every executable answer binds.
+    bars, depth, schedule, integrity), the global operating facts, Stage A and the trade
+    outcomes. Binance is the one connected venue. The engine evaluates, reserves and commits in
+    its memory repository and sends nothing; the root computes ``risk_release_sha256()`` once
+    per build and passes it as the engine's ``release_sha256`` (decision D8), which every
+    executable answer binds.
 
     Raises:
         TypeError: ``settings`` or ``runtime`` is not exact, or a port does not serve its slot.
@@ -2917,11 +2989,13 @@ def build_risk_engine(  # noqa: PLR0913 - the injected hub ports of one composit
     limits = _offline_limits(settings)
     fees = _configured_model(settings, runtime, terms, limits)
     owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments
-    guard = runtime.guard
+    guard, brackets, clock = runtime.guard, SyntheticBrackets(owned), RepositoryClock(repository)
+    if leverage is None and guard is not None:
+        leverage = PaperLeverageBound(book, guard=guard, brackets=brackets, clock=clock)
     venue = VenueSources(
         account=runtime.account,
         instruments=owned,
-        brackets=SyntheticBrackets(owned),
+        brackets=brackets,
         fees=fees,
         candles=candles,
         depth=depth,
@@ -2935,7 +3009,7 @@ def build_risk_engine(  # noqa: PLR0913 - the injected hub ports of one composit
         repository,
         venues={VenueId.BINANCE: venue},
         operating=operating,
-        clock=RepositoryClock(repository),
+        clock=clock,
         terms=terms,
         offline_limits=limits,
         guards=GuardSources(

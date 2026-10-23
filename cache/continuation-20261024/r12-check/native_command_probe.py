@@ -13,6 +13,8 @@ code, stdout, stderr = run_risk_check(wiring, ['check', '--intent', str(path), '
 print(stdout)
 print(stderr)
 print('EXIT', code, 'RESULTS', len(wiring.results))
+if wiring.results:
+    print(wiring.results[0].verdict.model_dump_json())
 if not wiring.results:
     import asyncio
     from trader.admin.ctl.risk import _check_request, CheckArguments

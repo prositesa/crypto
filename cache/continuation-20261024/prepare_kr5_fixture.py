@@ -6,7 +6,7 @@ from pathlib import Path
 root=Path('C:/Users/NSDAA/CRYPTO')
 source=root/'.cache/kr-design/kraken-api/live/ws_errors_and_book_sol.json'
 raw=json.loads(source.read_text(encoding='utf-8'),parse_float=Decimal)
-frames=[row for row in raw if row.get('feed') in ('book_snapshot','book')]
+frames=[row for row in raw if 'event' not in row and row.get('feed') in ('book_snapshot','book')]
 assert frames and frames[0]['feed']=='book_snapshot'
 assert all(row['product_id']=='PF_SOLUSD' for row in frames)
 target=root/'.claude/worktrees/codex-kr5-book/tests/unit/domain/data/ws_book/kraken_sol_sample.json'

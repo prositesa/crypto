@@ -57,11 +57,12 @@ ALL_GRANTS = PHASE_2_GRANTS + PHASE_3_GRANTS
 CODE_PACKAGES |= PHASE_4_PACKAGES
 ALL_GRANTS += PHASE_4_GRANTS
 # The restricted rows (tests/architecture/rules/scope.py RESTRICTED_GRANT_RULES) that Phase 4 may
-# add, as (path, rule, detail). Empty until task R11 of the Phase 4 plan, which adds exactly the
-# two classes the phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine")
-# and ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio").
+# add, as (path, rule, detail). Task R11 of the Phase 4 plan adds exactly the two classes the
+# phase delivers: ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine") and
+# ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio"); both are here.
 PHASE_4_LATER_ROWS: tuple[tuple[str, str, str], ...] = (
     ("src/trader/risk/engine.py", "SCOPE-LATER", "class RiskEngine"),
+    ("src/trader/risk/portfolio.py", "SCOPE-LATER", "class Portfolio"),
 )
 # The only rule a Phase 4 grant may name (Phase 4 plan section 3: no SCOPE-TRADE, CRED, PROC, NET,
 # URL or STREAM grant in the whole phase).
@@ -277,7 +278,8 @@ def test_phase_3_packages_are_new_and_the_market_data_package_exists() -> None:
 
 
 def test_phase_4_grants_name_a_file_that_exists_and_a_document() -> None:
-    """Vacuously true while PHASE_4_GRANTS is empty; binds the two rows that task R11 appends."""
+    """Binds the two rows task R11 appended (RiskEngine, Portfolio) to their files and to
+    ARCHITECTURE AR-P-04."""
     for grant in PHASE_4_GRANTS:
         assert (PROJECT_ROOT / grant.path).is_file(), grant.path
         assert "AR-P-04" in grant.document, grant
@@ -289,11 +291,13 @@ def test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes() -> None:
 
     The restricted rows that Phase 4 adds (by identity against the Phase 2 and Phase 3 tables)
     are exactly PHASE_4_LATER_ROWS, counted with repeats, and every Phase 4 row names
-    SCOPE-LATER: no order, credential, process, network, URL or private-stream grant.
+    SCOPE-LATER: no order, credential, process, network, URL or private-stream grant. The
+    table holds exactly those two rows (Phase 4 plan V: exactly two restricted grants).
     """
     added = new_restricted_grants(PHASE_2_GRANTS + PHASE_3_GRANTS, PHASE_4_GRANTS)
     rows = sorted((grant.path, grant.rule, grant.detail) for grant in added)
     assert rows == sorted(PHASE_4_LATER_ROWS)
+    assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2  # P4:1442-1446
     assert {grant.rule for grant in PHASE_4_GRANTS} <= PHASE_4_GRANT_RULES
 
 

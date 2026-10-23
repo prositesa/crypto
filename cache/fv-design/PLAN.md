@@ -2338,3 +2338,83 @@ will fire on FV13-FV16 option read adapters that parse a literal 'PUT'; FV13-FV1
 FV2 hand-off to FV9/FV11: kernel inputs must fit the Decimal range (40 digits, exponent +-30); a
 computed stressed rate outside it fails closed CALC_FAILURE; FV9 rounds such a rate UP to a grid.
 
+=====================================================================================================
+## VERIFICATION 2026-10-23 (lane D)
+=====================================================================================================
+Every UNVERIFIED fact of this plan was checked on 2026-10-23 against official sources only (exchange API docs, help centers,
+announcements, product pages) and keyless LIVE reads of the exchanges' own public APIs. No login, key, router or account
+action. One file per fact (question, answer, URL, quote, date): .claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/ (INDEX.md).
+The original lines above are not rewritten; this section settles them. Totals: CONTRADICTED 5, NOT WEB-VERIFIABLE 9, STILL UNVERIFIED 10, VERIFIED 28 (52 facts).
+
+| Fact | Verdict | Settles plan line(s) | Finding | Source (accessed 2026-10-23) |
+|---|---|---|---|---|
+| U-FV-01a | STILL UNVERIFIED | 2222 (U-FV-1), 814 | Spec page not readable (client-rendered); method not confirmed on the page. | https://www.binance.com/en/support/faq/binance-options-contract-specifications-cdee5d43b70d4d2386980d41786a8533 |
+| U-FV-01b | VERIFIED | 2222 (U-FV-1), 901-903 | Trading 0.024 % capped 10 % of option value; exercise 0.015 % capped 10 %. | https://www.binance.com/en/support/faq/binance-options-trading-fees-5326e5de61c34fed98abe28d2f175a23 |
+| U-FV-02a | VERIFIED | 292-294 (C-FV17), 2223 (U-FV-2) | Writing by application: VIP 1 or 100,000 USDT (2023-09-27, newest rule found); short selling only for certain assets. | https://www.binance.com/en/support/announcement/binance-options-expands-options-writing-access-eligibility-23b9d38c76804aa7bf3786e0188c5c44 |
+| U-FV-02b | NOT WEB-VERIFIABLE (needs his signed Binance options account read showing writing access, and the Clearing Procedures margin text) | 294, 2223 (U-FV-2) | His access and the short-margin formula are account/Clearing-Procedures facts. | https://www.binance.com/en/support/faq/frequently-asked-questions-on-binance-options-rfq-6d3a80c6574f482eb45457eac64bbff6 |
+| U-FV-03 | VERIFIED | 2224 (U-FV-3) | Options testnet REST base is demo-fapi.binance.com (documented on the options page). | https://developers.binance.com/docs/derivatives/options-trading/general-info |
+| U-FV-04a | VERIFIED | 2225 (U-FV-4) | Spot algo needs the Spot Trading permission; futures algo needs Futures (or PM) Trading permission. | https://developers.binance.com/docs/algo/spot-algo/Time-Weighted-Average-Price-New-Order |
+| U-FV-04b | NOT WEB-VERIFIABLE (needs the first signed read with the flag off, FV5) | 2194-2195, 2225 (U-FV-4) | Stocks: 'Enable Trading' only; Convert: TRADE, flag not named. | https://developers.binance.com/en/docs/products/stocks/quick-start |
+| U-FV-05a | STILL UNVERIFIED | 1637, 2194, 2226 (U-FV-5) | Margin transfer endpoints removed 2024-03-31, replaced by universal transfer (own 'Permits Universal Transfer' option); no page says enableMargin alone transfers nothing. | https://developers.binance.com/docs/margin_trading/best-practice |
+| U-FV-05b | VERIFIED | 1637-1641, 2226 (U-FV-5) | enableInternalTransfer = master <-> sub-account transfers. | https://developers.binance.com/docs/wallet/account/api-key-permission |
+| U-FV-06 | STILL UNVERIFIED | 2227 (U-FV-6) | Current FAQ omits Pro (Pro accounts moved to Classic 2025-01-15); isolated thresholds 1.18/1.15/1.05, fee 2 % of debt repaid. | https://www.binance.com/en/support/faq/how-are-liquidations-triggered-on-binance-margin-c08f0ef718214f40b651a2018ce1f71b |
+| U-FV-07 | STILL UNVERIFIED | 2228 (U-FV-7) | No official Pre-IPO perpetual rule page found. | https://www.binance.com/en/futures/trading-rules/perpetual |
+| U-FV-08a | VERIFIED | 1000, 2229 (U-FV-8) | Spot stops trigger on trades (last traded price). | https://developers.binance.com/docs/binance-spot-api-docs/faqs/trailing-stop-faq |
+| U-FV-08b | VERIFIED | 1073, 2229 (U-FV-8) | BTCUSDT NOTIONAL minNotional 5 USDT, also for market orders (LIVE). | https://api.binance.com/api/v3/exchangeInfo?symbol=BTCUSDT |
+| U-FV-09 | NOT WEB-VERIFIABLE (needs the FV14 signed read; the 10005 answer names the group) | 2198-2201, 2230 (U-FV-9) | Options group = 'USDC Contract', supports options and USDC perps; no group named for spot margin, spread, strategy. | https://bybit-exchange.github.io/docs/v5/user/apikey-info |
+| X-BY-USDCPERP | VERIFIED | 408, 2198 | USDC perps need OptionsTrade; that also opens options on the MAIN key (GUARD.SLOT_SCOPE must refuse option on MAIN). | https://bybit-exchange.github.io/docs/v5/user/apikey-info |
+| U-FV-10 | VERIFIED | 410, 2231 (U-FV-10) | No new USDC options or expiry futures since 2025-02-26; LIVE 0 USDC dated futures, all options USDT. | https://announcements.bybit.com/article/upcoming-changes-to-settlement-currencies-for-bybit-s-options-and-linear-expiry-futures-contracts-blt7a38862820dfad8b/ |
+| U-FV-11 | VERIFIED | 814, 2232 (U-FV-11) | LIVE deliveryFeeRate 0 on all USDT dated futures; 0.0005 on inverse. | https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000 |
+| U-FV-12 | VERIFIED | 2233 (U-FV-12) | Inverse supports hedge mode since 2026-08-06 (plan stays one-way). | https://bybit-exchange.github.io/docs/changelog/v5 |
+| U-FV-13 | CONTRADICTED | 420, 2234 (U-FV-13) | Spreads only in Cross or Portfolio margin; Isolated not supported, so not on MAIN (IM). | https://www.bybit.com/en/help-center/article/FAQ-Spread-Trading |
+| U-FV-14 | VERIFIED | 1001, 2235 (U-FV-14) | Spot triggers on last traded price; triggerBy only for linear/inverse. | https://bybit-exchange.github.io/docs/v5/order/create-order |
+| U-FV-15 | NOT WEB-VERIFIABLE (needs the account/config read of a key created with known ticks) | 2236 (U-FV-15) | Docs perm lists read_only/trade/withdraw only; old Trade keys got Transfer/Loan/Earn switched ON. | https://www.okx.com/docs-v5/en/ |
+| U-FV-16 | NOT WEB-VERIFIABLE (needs the D-MRG order on OKX) | 790, 2237 (U-FV-16) | Not documented; drill settles. | https://www.okx.com/docs-v5/en/ |
+| U-FV-17 | STILL UNVERIFIED | 895, 2238 (U-FV-17) | REST text: isolated only for spot margin; help page: futures and options cross and isolated supported, long options not cross. | https://www.okx.com/docs-v5/en/ |
+| U-FV-18 | STILL UNVERIFIED | 2239 (U-FV-18) | Current page lists no quiz; old Academy page did. | https://www.okx.com/help/get-started-with-okx-options |
+| U-FV-19 | VERIFIED | 813, 2240 (U-FV-19) | 30 minutes (200 ms samples) on the rules page; one stale 1-hour example remains. | https://www.okx.com/help/iv-introduction-to-delivery-exercise-rules-6-20-2022 |
+| U-FV-20 | VERIFIED | 2241 (U-FV-20) | X-Perps are USD_UM: settle in USDⓈ = his settleCcy (USD, USDC or USDG); cash settled. | https://www.okx.com/docs-v5/en/ |
+| U-FV-21 | NOT WEB-VERIFIABLE (needs the D-SPOT3 order) | 1002, 2242 (U-FV-21) | Docs list last/index/mark with no SPOT restriction; only an order shows it. | https://www.okx.com/docs-v5/en/ |
+| X-OK-QUIZ | STILL UNVERIFIED | 2206 | Two help pages (both 2026-08-11) disagree. | https://www.okx.com/help/i-introduction-to-unified-account |
+| X-OK-TOKSTK | CONTRADICTED | 440 | SPOT stocks = 176 instCategory-3 pairs + 17 blank-category X* tokens; delta-hedge list (95 tokens, 124 pairs) is a subset. | https://www.okx.com/api/v5/public/instruments?instType=SPOT |
+| U-FV-22a | VERIFIED | 2243 (U-FV-22) | RFQ-only (phase 1); order book planned; blog: spot, futures and options in one unified wallet. | https://www.kraken.com/pro/options |
+| U-FV-22b | NOT WEB-VERIFIABLE (needs the trading/instruments read with the SUB key) | 2243 (U-FV-22) | Account-specific (UK: professional only). | https://www.kraken.com/pro/options |
+| U-FV-23a | STILL UNVERIFIED | 901, 2244 (U-FV-23) | Support spec: 12.5 % of premium; product page: 12.5 % of mark, fees at settlement. | https://support.kraken.com/cn/articles/options-contract-specifications |
+| U-FV-23b | NOT WEB-VERIFIABLE (needs the SUB instruments read or Kraken support) | 2244 (U-FV-23) | Spec: 25 BTC / 100 ETH; API value differs (research). | https://support.kraken.com/cn/articles/options-contract-specifications |
+| U-FV-24 | STILL UNVERIFIED | 2245 (U-FV-24) | Conflict confirmed: WS v2 max 5; AssetPairs XBTUSD up to 10. | https://docs.kraken.com/api/docs/websocket-v2/add_order |
+| U-FV-25 | VERIFIED | 2246 (U-FV-25) | Short UUID = 32 hex characters without dashes is accepted. | https://docs.kraken.com/api/docs/rest-api/add-order |
+| U-FV-26 | VERIFIED | 724, 1074-1076, 2247 (U-FV-26) | Tier 1 maker 0.40 % / taker 0.80 % (current fee page). | https://www.kraken.com/features/fee-schedule |
+| X-KR-FUTSETTLE | CONTRADICTED | 815 | FF_ settlement is charged a taker fee (0.05 % Tier 1), not 0. | https://support.kraken.com/articles/360048917612-fee-schedule |
+| X-OPT-SETTLEFEE | CONTRADICTED | 902-903 | Binance 0.015 % and OKX <= 0.02 % fit 0.0003; Kraken taker at settlement (0.05 %) does not. | https://www.okx.com/help/trading-fee-rules-faq |
+| U-FV-27 | STILL UNVERIFIED | 834, 2248 (U-FV-27) | Only OKX states units (BS dollars, PA coins); Kraken greeks pre-prod only. | https://www.okx.com/docs-v5/en/ |
+| U-FV-28a | VERIFIED | 2249 (U-FV-28) | Public records: one price per expiry on Bybit, OKX, Binance (LIVE). | https://api.bybit.com/v5/market/delivery-price?category=option&baseCoin=BTC&limit=200 |
+| U-FV-28b | NOT WEB-VERIFIABLE (needs D-OPT2 delivery records on the Kraken SUB) | 2249 (U-FV-28) | No public Kraken option settlement record. | https://support.kraken.com/cn/articles/options-contract-specifications |
+| U-FV-29 | CONTRADICTED | 1081-1082, 1142-1143, 2250 (U-FV-29) | OKX publishes option trades/candles/books (daily and monthly files); Binance EOHSummary to 2023-10-23; Bybit, Kraken none. | https://www.okx.com/docs-v5/en/ |
+| U-FV-30 | VERIFIED | 2251 (U-FV-30), 171 (K-FV17) | dstream still documents /ws and /stream; no COIN-M routed-path or decommission entry. | https://developers.binance.com/docs/derivatives/coin-margined-futures/websocket-market-streams |
+| U-FV-31a | VERIFIED | 2252 (U-FV-31) | API users may trade Pre-Market after the disclosure; master account only. | https://www.binance.com/en/support/faq/what-is-binance-pre-market-d4c5afbf4b804c63908a63d760be97f9 |
+| U-FV-31b | VERIFIED | 425, 478, 2252 (U-FV-31) | Binance BLVT ended 2024-04-03; Bybit LT API ended 2025-07-04, LIVE 404. | https://www.binance.com/en/support/announcement/updates-on-binance-leveraged-tokens-blvt-services-b982e8502e0d4a42aec8191a878f7895 |
+| U-FV-32 | VERIFIED | 688-692, 2194, 2253 (U-FV-32) | POST /sapi/v1/bnbBurn (spotBNBBurn, interestBNBBurn) and GET /sapi/v1/bnbBurn status exist. | https://developers.binance.com/docs/wallet/asset/Toggle-BNB-Burn-On-Spot-Trade-And-Margin-Interest |
+| U-FV-33 | VERIFIED | 371-372, 1241-1243, 2254 (U-FV-33) | Signed futures WS balances feed: unified_balances flag and portfolio_margin_breakdown. | https://docs.kraken.com/exchange/api-reference/futures-websocket/balances |
+| U-FV-34 | VERIFIED | 2255 (U-FV-34) | Fee on liability + interest x (1 + mmr) x taker x mark; tier mmr public (BTC-USDT tier 1 0.02). | https://www.okx.com/help/vii-introduction-to-the-isolated-mode-of-single-multi-currency-portfolio-margin |
+| U-FV-35a | VERIFIED | 1111, 1852, 2256 (U-FV-35) | Use within 15 min; no expiry while the private subscription is held. | https://docs.kraken.com/api/docs/rest-api/get-websockets-token |
+| U-FV-35b | VERIFIED | 1100, 1111, 2256 (U-FV-35) | Margin listenToken max 24 h (renew by new token); options listenKey 60 min keepalive. | https://developers.binance.com/docs/margin_trading/trade-data-stream/Listen-Token-Websocket-API |
+| X-BN-BORROWKEYLESS | VERIFIED | 1100 | All borrow-rate/inventory endpoints are USER_DATA (signed); none keyless. | https://developers.binance.com/docs/margin_trading/borrow-and-repay/Get-a-future-hourly-interest-rate |
+| X-KR-ROLLOVER | VERIFIED | 1100 | No pre-trade API field; OpenPositions terms/rollovertm after opening; fee page ranges. | https://docs.kraken.com/api/docs/rest-api/get-open-positions |
+
+CONTRADICTED facts: the corrected fact and the task text that must change (the lines above stay as written until their owner edits them):
+- U-FV-13 (plan line(s) 420, 2234 (U-FV-13)): corrected fact: Bybit spread orders need an account in Cross or Portfolio margin; MAIN in isolated margin cannot place them. Change: 5.3 row 420 (slot MAIN -> none; status UNAVAILABLE_TO_ACCOUNT while MAIN is isolated), FV19 (the MAIN spread test becomes a refusal check), section 16 U-FV-13 (closed).
+- X-OK-TOKSTK (plan line(s) 440): corrected fact: OKX SPOT tokenized stocks = instCategory 3 (176 pairs today) plus X* stock tokens whose instCategory is empty; gold tokens are instCategory 4. The delta-hedge list (95) is only a subset. Change: 5.4 row 440 (SPOT_TOKENIZED = instCategory 3, and 4 for commodity tokens; an empty instCategory fails closed to UNKNOWN, never crypto SPOT), the OKX SPOT parser in FV6/FV7 (add a mutation like M6-8 for a blank-category X* token).
+- X-KR-FUTSETTLE (plan line(s) 815): corrected fact: Kraken FF_ settlement is charged at the futures taker rate (0.0005 at Tier 1) on the settled notional. Change: 7.4 'Settlement fee reserve' (815: 'Kraken 0 until read' -> 'Kraken = the futures taker ceiling, 0.0005 at Tier 1, until TradeVolume reads his rate'), and the FF_ cost model in FV7/FV8.
+- X-OPT-SETTLEFEE (plan line(s) 902-903): corrected fact: Kraken options: the settlement fee is the derivatives taker rate (0.0005 at Tier 1) x notional, with no cap applied until U-FV-23a is settled; Binance 0.00015 and OKX 0.0002 are VERIFIED and below 0.0003. Change: 7.5(l) settle_fee_reserve text (903: 'others UNVERIFIED, reserve 0.0003' -> Binance 0.00015, OKX 0.0002 (none for daily), Kraken 0.0005 uncapped), FV10 kernel constants and FV16 (Kraken option fee model).
+- U-FV-29 (plan line(s) 1081-1082, 1142-1143, 2250 (U-FV-29)): corrected fact: OKX publishes option trade, candle and order-book history (backfill in progress); Binance has hourly option summaries only up to 2023-10-23 and a BVOL index; Bybit and Kraken: none found. Change: 7.10/8.2 options-history text (1081-1082 and 1142-1143): add the OKX archive (and Binance EOHSummary 2023) as a backfill source for OKX option lineages; FV26 survey scope; RC-FV1 still records IV and greeks, which no archive provides.
+
+Plan effects of VERIFIED facts (no line is wrong, but a task should use the settled value):
+- X-BY-USDCPERP: OptionsTrade on the Bybit MAIN key (for USDC perps) also opens options on MAIN; GUARD.SLOT_SCOPE must refuse category=option on MAIN.
+- U-FV-33: H-FV9 and ACCOUNT_MODE can read Kraken unified_balances / portfolio_margin_breakdown from the signed futures balances feed (sbox); his confirmation becomes the fallback.
+- U-FV-32: the Binance BNB toggles are read by GET /sapi/v1/bnbBurn (signed); the allow-list refuses POST /sapi/v1/bnbBurn.
+- U-FV-34: ML*_OKX for isolated MARGIN can use the liability + interest fee basis; the tier mmr is a keyless public read.
+- X-BN-BORROWKEYLESS: Binance borrow rates need a signed read, so RC-FV1 cannot record them keyless.
+- U-FV-27 (by-product): Kraken documents option greeks on tickers as pre-prod only; FV16 must compute Kraken greeks from mark IV or treat them as absent (8.1 table, Kraken cell).
+- U-FV-30: the H-FV2 dstream check can close (dstream keeps /ws and /stream; re-read at build).
+- U-FV-01b, U-FV-11: Binance option fee cap (10 % of option value) and Bybit deliveryFeeRate values are settled for 7.4 and 7.5(l).
+Still open (verdict STILL UNVERIFIED or NOT WEB-VERIFIABLE): each keeps its conservative branch and its settling step in section 16.

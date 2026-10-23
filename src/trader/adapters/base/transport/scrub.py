@@ -14,6 +14,14 @@ Multi-venue plan task MV5: the secret headers of Bybit (``X-BAPI-API-KEY``, ``X-
 OKX (``OK-ACCESS-KEY``, ``OK-ACCESS-SIGN``, ``OK-ACCESS-PASSPHRASE``) lose their value exactly as
 ``X-MBX-APIKEY`` does. Their neighbours that carry no secret (``X-BAPI-TIMESTAMP``,
 ``X-BAPI-RECV-WINDOW``, ``X-BAPI-SIGN-TYPE``, ``OK-ACCESS-TIMESTAMP``) are left alone.
+
+Kraken plan task KR4: the Kraken Derivatives REST headers ``APIKey``, ``Authent`` and ``Nonce``, and
+the JSON fields ``api_key``, ``original_challenge`` and ``signed_challenge`` of a Kraken private
+WebSocket subscription, lose their value the same way, in every shape above (a JSON frame
+``"signed_challenge": "..."``, a Python dict repr, ``name=value``). The scrubber names these fields
+to remove their values and for nothing else: the two challenge fields are the exact SCOPE-STREAM
+grants of tests/architecture/rules/scope_kr.py (KR AMENDMENT 2026-10-23); nothing here subscribes,
+signs or sends anything.
 """
 
 import logging
@@ -32,9 +40,18 @@ SECRET_HEADER_NAMES: Final = (
     "ok-access-key",
     "ok-access-sign",
     "ok-access-passphrase",
+    "apikey",
+    "authent",
+    "nonce",
 )
 """The request headers whose VALUE is a secret, lower case (Binance BX-SEC-01; Bybit v5 and OKX
-v5 authentication, multi-venue plan MV5). Matched case-insensitively."""
+v5 authentication, multi-venue plan MV5; Kraken Derivatives REST authentication, Kraken plan KR4).
+Matched case-insensitively."""
+
+SECRET_FIELD_NAMES: Final = ("api_key", "original_challenge", "signed_challenge")
+"""The JSON fields whose VALUE is a secret, lower case: the key and the two challenge fields of a
+Kraken private WebSocket subscription (DOC futures websockets "Subscribe request"; Kraken plan
+KR4). Matched case-insensitively, in the same shapes as a header of ``SECRET_HEADER_NAMES``."""
 
 _PEM: Final = re.compile(r"-----BEGIN[ A-Z]*-----.*?(?:-----END[ A-Z]*-----|\Z)", re.DOTALL)
 _SIGNATURE: Final = re.compile(r"(?i)(signature=)[^&\s\"']*")
@@ -42,7 +59,9 @@ _SIGNATURE: Final = re.compile(r"(?i)(signature=)[^&\s\"']*")
 # header dict or a list of header pairs writes ``'Name': 'value'`` and ``('Name', 'value')``. A
 # quoted value is removed up to its closing quote (an OKX passphrase is chosen by the user and may
 # hold a space or an escaped quote); any other value up to the next white space.
-_SECRET_HEADER_ALTERNATIVES: Final = "|".join(re.escape(name) for name in SECRET_HEADER_NAMES)
+_SECRET_HEADER_ALTERNATIVES: Final = "|".join(
+    re.escape(name) for name in (*SECRET_HEADER_NAMES, *SECRET_FIELD_NAMES)
+)
 _HEADER_VALUE: Final = r"(?:\"(?:[^\"\\\n]|\\.)*\"?|'(?:[^'\\\n]|\\.)*'?|\S+)"
 _KEY_HEADER: Final = re.compile(
     rf"(?i)((?:{_SECRET_HEADER_ALTERNATIVES})[\"']?\s*[:=,]\s*){_HEADER_VALUE}"
@@ -68,8 +87,9 @@ class PatternScrubber:
 
     ``register`` adds the exact text of a secret the process holds (an API key); the raw text and
     its percent-encoded form are both replaced. The patterns catch a signature, the value of each
-    header of ``SECRET_HEADER_NAMES`` (``Name: value``, ``name=value``, ``"Name", "value"``,
-    ``{'Name': 'value'}``, ``('Name', 'value')``),
+    header of ``SECRET_HEADER_NAMES`` and each field of ``SECRET_FIELD_NAMES`` (``Name: value``,
+    ``name=value``, ``"Name", "value"``, ``"name": "value"``, ``{'Name': 'value'}``,
+    ``('Name', 'value')``),
     a PEM block, a bearer token, ``name=value`` assignments of secret-looking names and any run
     of 40 or more key-alphabet characters (``LONG_TOKEN_MIN_CHARS``).
     """

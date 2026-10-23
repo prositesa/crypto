@@ -1,7 +1,7 @@
 {
   "task": "P4-21 R12-2 public risk check",
   "source_root": "C:/Users/NSDAA/CRYPTO",
-  "state": "READ_DESIGN_COMPLETE_INTEGRATION_SEAMS_REPORTED_BEFORE_SOURCE_EDITS",
+  "state": "PARSER_IMPLEMENTED_RUNTIME_INTEGRATION_SEAMS_REPORTED",
   "reuse": [
     "risk.py R12-1 strict limits overlay, registry validation, ceiling checks, StreamConsole and exit matrix remain authoritative.",
     "BinanceClockBundle and build_virtual_account_runtime provide one native repository, virtual account, configured risk/fee owner, guard owner and corrected clock.",
@@ -39,5 +39,15 @@
     }
   ],
   "format_note": "The frozen slice asks four intent/book fixtures to load as strict TradeIntent, but the static-book consumer requires VirtualStaticPosition/HeldPosition rows. No existing file format or fixture exists. Proposed: three strict TradeIntent files plus an explicit static-position list; final format needs lead reconciliation before writing fixtures.",
-  "checks": "No source was changed and no test was repeated during this design pass. No live public request, signed request, credential access or LIVE action was made."
+  "completed_owned_work": [
+    "risk.py: pure CheckArguments and parse_check_arguments. No check route is exposed until its real runtime is implemented.",
+    "test_risk_command.py: 22 parser cases for required/unique options, equals forms, positive finite equity, PAPER/SIMULATION-only mode, and a bounded 1..600-second wait (default 30)."
+  ],
+  "checks": [
+    "parser-ruff.txt: PASS on the two changed files. Initial four findings preserved in parser-ruff-initial.txt, then fixed.",
+    "parser-mypy.txt: strict mypy PASS on two changed files.",
+    "parser-windows-initial.txt: pytest collection RED/INFRA before any new test, through existing app->exchange->store.writer_lock import of Linux fcntl.",
+    "parser-windows.txt: the exact 22 new parser test functions PASS when AST-isolated from the legacy Linux-only module imports; source hashes and this limited method are printed. This does not claim ordinary pytest collection passed.",
+    "No live public request, signed request, credential access or LIVE action was made. No finished test cohort was repeated."
+  ]
 }

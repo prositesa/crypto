@@ -1,4 +1,5 @@
-"""The hard limits become the user's (Phase 4 plan, task R1): tests K1 to K12 (K8 from R11-C6).
+"""The hard limits become the user's (Phase 4 plan, task R1): tests K1 to K12 (K8 from R11-C6),
+and the keys of the aggregate layer across venues (multi-venue plan task MV14, slice MV14a).
 
 ``risk.limits.*`` is class H with AI reach NEVER and no tool (master prompt M§10, M§25, M§38;
 RULES-PRECEDENCE void row 1 and resolved item 2), its rows are accepted from a HUMAN actor only
@@ -9,7 +10,9 @@ of them.
 The expected values are typed in here from section 5 of the plan and its amendment 1, NOT read back
 from ``keys.py``: a changed default, a lost label or a key that slipped in without a decision fails.
 ``test_defaults.py`` (coverage of every default) and ``test_properties.py`` (the Python type of
-every key) take their Phase 4 rows from the table below.
+every key) take their Phase 4 rows from the table below, and the aggregate keys' rows from
+``AGGREGATE_DEFAULTS`` (typed in from task MV14 of .cache/mv-design/PLAN.md; its escalation and
+contagion keys are removed by Phase 4 plan amendment 7 and stay unregistered).
 """
 
 import ast
@@ -39,12 +42,16 @@ from trader.config.consistency import LIMIT_ORDERINGS, check_consistency
 from trader.config.deferred import DEFERRED_KEYS
 from trader.config.registry import FORBIDDEN_NAME_RE, NAMESPACE_RULES, AnyKey, Key
 from trader.config.vocab import AiReach, KeyClass
+from trader_domain.risk_aggregate import AggregatePolicy
 from trader_domain.risk_limits import (
+    AGGREGATE_KEYS,
     HARD_LIMIT_ORDERINGS,
     DrawdownAction,
     LimitSetStatus,
+    LockScope,
     RiskLimitSet,
 )
+from trader_domain.venues import VenueId
 
 D = Decimal
 REGISTRY: Final = default_registry()
@@ -731,7 +738,9 @@ KEY_CONSTANTS: Final[Mapping[str, str]] = MappingProxyType(
 KEYS_MODULE: Final = "trader.config.keys"
 
 
-def _key_bindings(tree: ast.Module) -> tuple[dict[str, str], set[str]]:
+def _key_bindings(
+    tree: ast.Module, constants_of: Mapping[str, str] = KEY_CONSTANTS
+) -> tuple[dict[str, str], set[str]]:
     """The names one module binds to Phase 4 key constants of trader.config.keys (imported by
     name, with or without an alias) and the dotted names it binds to that module itself."""
     constants: dict[str, str] = {}
@@ -741,9 +750,9 @@ def _key_bindings(tree: ast.Module) -> tuple[dict[str, str], set[str]]:
             if node.module == KEYS_MODULE:
                 constants.update(
                     {
-                        alias.asname or alias.name: KEY_CONSTANTS[alias.name]
+                        alias.asname or alias.name: constants_of[alias.name]
                         for alias in node.names
-                        if alias.name in KEY_CONSTANTS
+                        if alias.name in constants_of
                     }
                 )
             elif node.module == "trader.config":
@@ -757,10 +766,14 @@ def _key_bindings(tree: ast.Module) -> tuple[dict[str, str], set[str]]:
     return constants, modules
 
 
-def _reads_in(tree: ast.Module) -> set[str]:
-    """The Phase 4 keys one module reads: a string constant equal to a key name, or a load of a
-    key constant bound to trader.config.keys (a name imported from it, under its own name or an
-    alias, or an attribute of that module).
+def _reads_in(
+    tree: ast.Module,
+    names: Mapping[str, object] = PHASE_4_DEFAULTS,
+    constants_of: Mapping[str, str] = KEY_CONSTANTS,
+) -> set[str]:
+    """The keys of ``names`` (the Phase 4 keys unless given) one module reads: a string constant
+    equal to a key name, or a load of a key constant bound to trader.config.keys (a name imported
+    from it, under its own name or an alias, or an attribute of that module).
 
     A docstring is prose, not a read; an import alone is not a read; a name or an attribute
     that only looks like a key constant is not one; and a constant used only for its registry
@@ -778,11 +791,11 @@ def _reads_in(tree: ast.Module) -> set[str]:
         for node in ast.walk(tree)
         if isinstance(node, ast.Attribute) and node.attr == "default"
     }
-    constants, modules = _key_bindings(tree)
+    constants, modules = _key_bindings(tree, constants_of)
     found: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and type(node.value) is str:
-            if node.value in PHASE_4_DEFAULTS and id(node) not in docstrings:
+            if node.value in names and id(node) not in docstrings:
                 found.add(node.value)
         elif (
             isinstance(node, ast.Name | ast.Attribute)
@@ -792,8 +805,8 @@ def _reads_in(tree: ast.Module) -> set[str]:
             if isinstance(node, ast.Name):
                 if node.id in constants:
                     found.add(constants[node.id])
-            elif node.attr in KEY_CONSTANTS and ast.unparse(node.value) in modules:
-                found.add(KEY_CONSTANTS[node.attr])
+            elif node.attr in constants_of and ast.unparse(node.value) in modules:
+                found.add(constants_of[node.attr])
     return found
 
 
@@ -986,3 +999,171 @@ def test_k12_the_margin_type_and_asset_mode_segments_stay_forbidden(name: str) -
 def test_k12_the_allowed_margin_types_key_is_not_a_forbidden_segment() -> None:
     assert not FORBIDDEN_NAME_RE.search("risk.limits.allowed_margin_types")
     assert REGISTRY.resolve("risk.limits.allowed_margin_types").cls is KeyClass.H
+
+
+# --- MV14: the keys of the aggregate layer across venues -----------------------------------------
+AGG_LABEL: Final = (
+    "proposed default, not financial advice, to be calibrated (multi-venue task MV14)"
+)
+_SWITCH_NAMES: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "BINANCE": "venue.binance.trading_enabled",
+        "BYBIT": "venue.bybit.trading_enabled",
+        "OKX": "venue.okx.trading_enabled",
+        "KRAKEN": "venue.kraken.trading_enabled",
+    }
+)
+"""The switch of each venue, typed in: the three of task MV14 and Kraken's (the Kraken plan: "a
+venue.* switch"), for whichever members ``VenueId`` holds; a venue without a row here fails."""
+AGGREGATE_DEFAULTS: Final[Mapping[str, object]] = MappingProxyType(
+    {
+        "risk.limits.agg.one_venue_per_underlying": True,  # MV14: true
+        "exec.manual.lock_scope": LockScope.UNDERLYING,  # MV14: UNDERLYING, the tighter (Q11)
+        # MV14 "the portal switch": ON once the venue is connected (readme :157); a venue that is
+        # not connected and active never trades whatever its switch says.
+        **{_SWITCH_NAMES[venue.value]: True for venue in VenueId},
+    }
+)
+"""The keys of task MV14 with their defaults, typed in (Phase 4 plan amendment 7 removed the
+escalation and contagion keys)."""
+AGGREGATE_NAMES: Final = sorted(AGGREGATE_DEFAULTS)
+REMOVED_BY_AMENDMENT_7: Final = (
+    "risk.limits.agg.venue_drawdown_escalation",
+    "risk.inv.agg.escalation_window_s",
+    "risk.limits.agg.contagion_resume_multiplier",
+)
+AGGREGATE_RANGES: Final[Mapping[str, tuple[list[str], list[str]]]] = MappingProxyType(
+    {
+        **dict.fromkeys(
+            (name for name in AGGREGATE_NAMES if name != "exec.manual.lock_scope"), _BOOL
+        ),
+        "exec.manual.lock_scope": (
+            ['"SYMBOL"', '"UNDERLYING"'],
+            ['"underlying"', '"COIN"', '""', "1", "true", "null"],
+        ),
+    }
+)
+
+
+def test_mv14_the_table_names_exactly_the_aggregate_keys_once_each() -> None:
+    names = [key.name for key in k.AGGREGATE_LAYER_KEYS]
+    assert tuple(names) == AGGREGATE_KEYS == tuple(AGGREGATE_DEFAULTS)
+    registered = [key.name for key in k.REGISTERED_KEYS]
+    for name in AGGREGATE_NAMES:
+        assert registered.count(name) == 1, name
+    assert not set(names) & {key.name for key in k.PHASE_4_KEYS}
+    assert not set(names) & {key.name for key in k.RISK_LIMIT_KEYS}
+
+
+@pytest.mark.parametrize("name", REMOVED_BY_AMENDMENT_7)
+def test_mv14_the_escalation_and_contagion_keys_stay_unregistered(name: str) -> None:
+    with pytest.raises(ConfigError) as caught:
+        REGISTRY.resolve(name)
+    assert caught.value.kinds == {IssueKind.UNKNOWN_KEY}
+
+
+@pytest.mark.parametrize("name", AGGREGATE_NAMES)
+def test_mv14_every_aggregate_default_is_the_plans_and_labelled(
+    defaults: Settings, name: str
+) -> None:
+    expected = AGGREGATE_DEFAULTS[name]
+    assert defaults.values[name] == expected
+    assert type(defaults.values[name]) is type(expected)
+    assert defaults.versions[name] == 0
+    key = REGISTRY.resolve(name)
+    assert key.source.startswith(f"{AGG_LABEL}. ")
+    assert len(key.source) > len(AGG_LABEL) + 2
+
+
+@pytest.mark.parametrize("name", AGGREGATE_NAMES)
+def test_mv14_every_aggregate_key_is_class_h_and_never_reached_by_an_ai(name: str) -> None:
+    key = REGISTRY.resolve(name)
+    rule = REGISTRY.rule_for(name)
+    assert rule is not None
+    assert (key.cls, rule.ai_reach) == (KeyClass.H, AiReach.NEVER)
+    expected_prefix = {"risk": "risk.limits.", "exec": "exec.", "venue": "venue."}
+    assert rule.prefix == expected_prefix[name.split(".", 1)[0]]
+    assert rule.human_rows_only is name.startswith("risk.limits.")
+    for tool in ("get_risk_limits", ""):
+        with pytest.raises(ConfigError) as read:
+            REGISTRY.check_ai_read(name, tool=tool)
+        assert read.value.kinds == {IssueKind.CLASS_VIOLATION}
+    with pytest.raises(ConfigError) as write:
+        REGISTRY.check_ai_write(name, tool="set_active_universe", role="RISK_GOVERNOR")
+    assert write.value.kinds == {IssueKind.CLASS_VIOLATION}
+
+
+def test_mv14_the_one_bet_rule_takes_human_rows_only_and_a_human_row_turns_it_off() -> None:
+    key = k.RISK_AGG_ONE_VENUE_PER_UNDERLYING
+    for actor in (SYSTEM, GOVERNOR):
+        error = refused([row(key, "true", actor=actor)])
+        assert error.kinds == {IssueKind.CLASS_VIOLATION}, actor.kind
+    settings = accepted([row(key, "false")])
+    assert settings.values[key.name] is False
+    assert settings.version_of(key) == 1
+    assert AggregatePolicy.from_values(settings.values).one_venue_per_underlying is False
+
+
+def test_mv14_a_switch_and_the_lock_scope_take_a_human_row_and_reach_the_policy() -> None:
+    switch = k.VENUE_SWITCH_KEYS[0]
+    settings = accepted([row(switch, "false"), row(k.EXEC_MANUAL_LOCK_SCOPE, '"SYMBOL"')])
+    built = AggregatePolicy.from_values(settings.values)
+    assert built.enabled(VenueId.BINANCE) is False
+    assert built.lock_scope is LockScope.SYMBOL
+    assert all(built.enabled(venue) for venue in VenueId if venue is not VenueId.BINANCE)
+    error = refused([row(switch, "true", actor=GOVERNOR)])
+    assert error.kinds == {IssueKind.CLASS_VIOLATION}
+
+
+@pytest.mark.parametrize("name", AGGREGATE_NAMES)
+def test_mv14_a_value_inside_the_range_is_accepted_and_outside_refused(name: str) -> None:
+    key = REGISTRY.resolve(name)
+    inside, outside = AGGREGATE_RANGES[name]
+    for text in inside:
+        REGISTRY.parse_value(key, text)
+    for text in outside:
+        with pytest.raises(ConfigError) as caught:
+            REGISTRY.parse_value(key, text)
+        assert caught.value.kinds <= {
+            IssueKind.WRONG_TYPE,
+            IssueKind.INVALID_VALUE,
+            IssueKind.MALFORMED_ROW,
+        }, text
+
+
+def test_mv14_k8_every_aggregate_key_is_read_outside_trader_config(defaults: Settings) -> None:
+    """K8 for the aggregate keys: the L0 consumer ``AggregatePolicy.from_values`` (production code,
+    src/trader_domain/risk_aggregate.py) reads every aggregate key by its exact name and nothing
+    else; the two names the plan spells (the one-bet rule and the lock scope) are also found by the
+    static scan in production code outside src/trader/config. The limit set still builds from the
+    same settings and reads exactly its own keys (the one-bet rule is not one of them)."""
+    values = _ReadLog(defaults.values)
+    AggregatePolicy.from_values(values)
+    assert values.read == set(AGGREGATE_NAMES)
+    assert _consumed_by_the_limit_set(defaults) == set(LIMIT_NAMES)
+    constants = MappingProxyType(
+        {
+            constant: value.name
+            for constant, value in vars(k).items()
+            if type(value) is Key and value.name in AGGREGATE_DEFAULTS
+        }
+    )
+    reads: dict[str, set[str]] = {name: set() for name in AGGREGATE_NAMES}
+    for label, tree in _production_trees():
+        for name in _reads_in(tree, AGGREGATE_DEFAULTS, constants):
+            reads[name].add(label)
+    assert reads["risk.limits.agg.one_venue_per_underlying"]
+    assert reads["exec.manual.lock_scope"]
+    consumer = PROJECT_ROOT / "src" / "trader_domain" / "risk_aggregate.py"
+    assert "def from_values" in consumer.read_text(encoding="utf-8")
+
+
+def test_mv14_k9_the_export_holds_every_aggregate_key_with_its_label() -> None:
+    text = EXPORT.read_text(encoding="utf-8")
+    exported = tomllib.loads(text)["config"]
+    lines = text.splitlines()
+    for name, expected in AGGREGATE_DEFAULTS.items():
+        index = next(i for i, line in enumerate(lines) if line.startswith(f'"{name}" ='))
+        assert lines[index - 1].startswith(f"# {name}: class H, AI reach NEVER"), name
+        assert AGG_LABEL in lines[index - 1], name
+        assert exported[name] == (expected if type(expected) is bool else str(expected)), name

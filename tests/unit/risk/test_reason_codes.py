@@ -113,10 +113,18 @@ PINNED: Final = (
     "NTC.GUARD_BLOCKED",
     "RISK.CEILING_HEADROOM",
     "RISK.LIMIT_COIN_COLLATERAL",
+    # Kraken task KR1 (P4 amendment 10), appended without changing any earlier member.
+    "RISK.SETTLEMENT_BASIS_EXTREME",
+    "NTC.SETTLEMENT_FX_UNKNOWN",
+    "NTC.SETTLEMENT_BASIS_TWO_LEG",
+    "RISK.INSTRUMENT_DISLOCATED",
+    "RISK.VENUE_POSITION_CAP",
 )
 """The catalogue as of task R2 (2026-10-15) and the multi-venue task MV1 (2026-10-16).
 Append-only: a later phase adds at the end."""
-MV1_CODES: Final = PINNED[-12:-4]
+MV1_CODES: Final = PINNED[
+    PINNED.index("RISK.UNDERLYING_HELD_ON_OTHER_VENUE") : PINNED.index("NTC.GUARD_UNAVAILABLE")
+]
 
 CODE_RE: Final = re.compile(r"^(RISK|NTC|MODE|SYS)\.[A-Z][A-Z0-9_]*$")
 GLOSSARY: Final = PROJECT_ROOT / "docs" / "GLOSSARY.md"
@@ -241,7 +249,8 @@ def test_c5_a_plain_string_is_not_a_reason_code() -> None:
 
 
 def test_guard_and_collateral_codes_append_with_their_required_kinds() -> None:
-    assert tuple(RiskCode)[-4:] == (
+    start = tuple(RiskCode).index(RiskCode.GUARD_UNAVAILABLE)
+    assert tuple(RiskCode)[start : start + 4] == (
         RiskCode.GUARD_UNAVAILABLE,
         RiskCode.GUARD_BLOCKED,
         RiskCode.CEILING_HEADROOM,
@@ -251,6 +260,20 @@ def test_guard_and_collateral_codes_append_with_their_required_kinds() -> None:
     assert CODE_KINDS[RiskCode.GUARD_BLOCKED] == REJECT
     for code in (RiskCode.CEILING_HEADROOM, RiskCode.LIMIT_COIN_COLLATERAL):
         assert CODE_KINDS[code] == frozenset({CodeKind.R, CodeKind.C})
+
+
+def test_kr1_codes_append_with_their_required_kinds_and_keep_older_meanings() -> None:
+    assert tuple(RiskCode)[-5:] == (
+        RiskCode.SETTLEMENT_BASIS_EXTREME,
+        RiskCode.SETTLEMENT_FX_UNKNOWN,
+        RiskCode.SETTLEMENT_BASIS_TWO_LEG,
+        RiskCode.INSTRUMENT_DISLOCATED,
+        RiskCode.VENUE_POSITION_CAP,
+    )
+    for code in tuple(RiskCode)[-5:-1]:
+        assert CODE_KINDS[code] == REJECT
+    assert CODE_KINDS[RiskCode.VENUE_POSITION_CAP] == frozenset({CodeKind.R, CodeKind.C})
+    assert CODE_KINDS[RiskCode.ACCOUNT_MODE_UNSUPPORTED] == REJECT
 
 
 # --- C6 to C8: GLOSSARY 2.12 in both directions --------------------------------------------------

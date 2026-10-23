@@ -170,10 +170,15 @@ commit. History stays in git; this file says only what is true now.
   integration: 1023 passed/5 failed (3 inherited KR4 table nodes now repaired: 4 targeted passed;
   2 Windows fcntl import failures reserved for Linux). Ruff PASS; mypy 20 files PASS.
   Legacy pristine input hash 9750aeb4b32c8fde936d09e8ebbddc1b2257afe0c9c1cc9116619b3af1cc5753
-  unchanged. Acceptance INCOMPLETE: catalogue docs/pin, K1 mutation campaign, independent review,
-  Linux/full gate still pending. Hourly kernels still need KR6/KR9/R9 collector adoption;
+  unchanged. Acceptance INCOMPLETE: independent review and Linux/full gate still pending.
+  Catalogue docs/pin now append the five codes without changing prior members/meanings;
+  catalogue + limit-set + registry cohort 545 PASS. K1-1..K1-16 and four Decimal-context
+  mutations KILLED (20/20) on an isolated copy, scratch restored and active source pins unchanged.
+  Ruff/format PASS; latest strict mypy 21 files PASS. Evidence checkpoint.json and mutations.json
+  under the same canonical evidence folder. Second independent mutation verification remains open.
+  Hourly kernels still need KR6/KR9/R9 collector adoption;
   guard basis publication remains KR15's gap and aggregate conversion remains KR12's task.
-  NEXT: append code catalogue safely, mutation campaign on a disposable copy, then root Linux slot.
+  NEXT: root/peer review, then the root-coordinated Linux slot/full gate; no repeated green cohorts.
 
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;

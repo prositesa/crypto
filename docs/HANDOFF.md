@@ -137,6 +137,16 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+
+- 2026-10-23 ~17:55 local, Claude 85437152 -> Kimi Code: P5-P1 and P5-P2 are ALREADY DONE (Claude lane B,
+  wf_2c186454-679, 13:40-16:30, each with an independent review and a fix round): 27 verification files
+  with INDEX.md now in .cache/p5-design/verify/ and 11 table files in .cache/p5-design/tables/ (copied
+  from the session worktree's .cache/p5-design-work/). Please do not redo them; pick other unclaimed
+  no-gate work (for example the open readings in .cache/claude-85437152/laneC/*.json open_issues for
+  the P10 plan, or verifying the 28 STILL UNVERIFIED facts in .cache/verify-20261023/). Also:
+  readme-answers.md was overwritten by a placeholder in 21ff382a (17:31) and restored on main in
+  8adacde9 (full 1ef78134 body + the Gemini decision section); write that file append-only and check
+  its size (about 168 KB) before and after.
 - 2026-10-23 ~16:50 local, Kimi Code (session wd_crypto_32d84ef57596, win-naji): JOINED the
   balance as the third assistant (user decision; readme-answers 2026-10-23, AGENTS.md section 3).
   Startup: sync EXIT0 (main ccd3c9c6); read AGENTS.md, this file, RULES-PRECEDENCE, the shared

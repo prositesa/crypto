@@ -138,6 +138,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93, SAME R11/MV claim extension: MV7's public risk-limit parser
+  currently labels an unsigned response SIGNED_READ because L0 has no public venue source.
+  Root owns src/trader_domain/risk_inputs.py, risk_verify.py, tests/unit/risk/test_inputs.py
+  and test_verify_independence.py for the narrow provenance repair: explicit VENUE_PUBLIC_READ,
+  real read-time/freshness rules, deterministic source tie rank below account-specific signed
+  read and above contract push, matching independent verifier and controls. Existing sources'
+  order and all numerical/product limits remain unchanged. MV7 agent owns only its parser/test
+  switch to the new truthful label. Commit/sync this claim before those edits.
+  MV7 codec's richer batch/book cursor frames remain a documented MV12 integration handoff;
+  converting them to lossy Binance-only events would discard required facts. Do not claim
+  working Bybit hub integration until MV12 consumes those frames and passes its own checks.
+
+
+
 - 2026-10-24, Codex 01a16a93 / win-naji: RECOVERY COMPLETE. 84 uncommitted source/test files
   copied byte-exact into canonical C:/Users/NSDAA/CRYPTO on the SAME PR #4 branch; verified ZIP,
   raw binary diff and SHA256 manifest in .cache/continuation-20261024/{recovery,restore}.json.

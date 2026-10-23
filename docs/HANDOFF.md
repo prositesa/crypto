@@ -138,6 +138,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji / root: KR5 IMPLEMENTATION CHECKPOINT,
+  not full acceptance. Added exact native KrakenBookFrame/Kind and per-product KrakenBookSync;
+  snapshot replacement, seq+1, absolute set/delete, drop/resubscribe on fault, shared5000-level
+  refusal bound and full-depth/cut-view frontier semantics. Bybit/OKX default window behavior
+  unchanged. Windows174 distinct terminal PASS across saved runs (171 initial successes reused,
+  only failed/changed cases rerun), Ruff/format4files and strict scoped mypy4files PASS.
+  K5-1 gap acceptance, K5-2 ignored zero delete and K5-3 one connection-wide book all KILLED
+  by named assertions in isolated copies; production source untouched. Independent agent
+  mv14c_review read-only review found no concrete correctness defect; no duplicate test run.
+  Evidence canonical .cache/continuation-20261024/kr5/{windows-r1,r2,r3}.json and mutations/.
+  The SOL snapshot was ALREADY trimmed25-of-full by the old probe. Tests explicitly prove
+  that its unknown-level delete withdraws the incomplete book, and derive a separate gap
+  control from its recorded9609421→9610355 ids. No captured whole-book replay credit.
+  Original BTC/ETH46,960 raw frames are absent (old script kept summary/samples only).
+  NEXT: focused Linux on the committed source, then review PR; full gate/ARM/raw-capture
+  acceptance and KR9 independent integrity/recovery wiring remain OPEN. No main merge.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: focused Linux B on immutable b043d54b6 source
   GREEN47 PASS/0fail/0skip, source1176files unchanged. Includes all new native static-book
   cases, existing virtual factory custody, public helper compatibility/settings, the repaired

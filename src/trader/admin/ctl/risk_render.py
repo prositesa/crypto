@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
     from trader.admin.ctl.risk import LimitsReport
+    from trader.admin.ctl.risk_wiring import CheckResult
     from trader.config.errors import ConfigIssue
     from trader_domain.guard_wire import CeilingView
     from trader_domain.risk_ceilings import PaperSteps
@@ -407,4 +408,32 @@ def refusal_lines(issues: Sequence[ConfigIssue]) -> list[str]:
             break_long_words=True,
             break_on_hyphens=False,
         )
+    return [safe_text(line) for line in lines]
+
+
+def check_lines(result: CheckResult) -> list[str]:
+    """Render a computed preview with its offline authority and missing observations."""
+    verdict = result.verdict
+    lines = [
+        "RISK CHECK (dry run; nothing sent or stored)",
+        "OFFLINEguard (SIMULATION/PAPER only)",
+        f"book: {verdict.book.value}",
+        f"decision: {verdict.decision.value}",
+        "codes: " + (", ".join(code.value for code in verdict.reason_codes) or "none"),
+        "binding constraint: "
+        + ("none" if verdict.binding_constraint is None else verdict.binding_constraint.value),
+    ]
+    for label, value in (
+        ("quantity", verdict.approved_quantity),
+        ("notional USD", verdict.approved_notional_usd),
+        ("effective leverage", verdict.effective_leverage),
+        ("margin", verdict.margin_type),
+        ("liquidation distance", verdict.liq_distance_fraction),
+    ):
+        lines.extend(_row(label, "unknown" if value is None else value_text(value)))
+    for use in verdict.utilization:
+        lines.extend(_row("utilization", use.model_dump_json()))
+    lines.append(f"request weight used: {result.used_request_weight}")
+    for gap in result.public_data_gaps:
+        lines.extend(_row("public input gap", gap))
     return [safe_text(line) for line in lines]

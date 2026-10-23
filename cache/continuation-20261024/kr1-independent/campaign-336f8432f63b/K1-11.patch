@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_money.py
++++ src/trader_domain/risk_money.py
+@@ -1291,7 +1291,7 @@
+         entry_fee_rate=entry_fee_rate,
+         exit_fee_rate=exit_fee_rate,
+         funding_rate=_exact_decimal(_sign(side) * Fraction(adverse)),
+-        funding_intervals=_integer(horizon_h, 0, "the hourly funding horizon"),
++        funding_intervals=3,
+         slippage_k=slippage_k,
+     )
+ 

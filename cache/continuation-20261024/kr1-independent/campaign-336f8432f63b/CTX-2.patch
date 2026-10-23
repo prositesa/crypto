@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_money.py
++++ src/trader_domain/risk_money.py
+@@ -1085,7 +1085,7 @@
+     rates = [funding.relative_rate]
+     if funding.relative_prediction is not None:
+         rates.append(funding.relative_prediction)
+-    adverse = max(_ZERO, *(sign * Fraction(capped_hourly_rate(rate, caps)) for rate in rates))
++    adverse = max(_ZERO, *(sign * capped_hourly_rate(rate, caps) for rate in rates))
+     return _exact_decimal(adverse)
+ 
+ 

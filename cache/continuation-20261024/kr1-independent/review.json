@@ -1,5 +1,7 @@
 {
-  "status": "BOUNDED_REVIEW_CLOSED_WAITING_OWNER_FINAL_PIN_AND_SECOND_CAMPAIGN",
+  "status": "BOUNDED_REVIEW_CLOSED_SECOND_CAMPAIGN_RUNNING",
+  "reviewed_final_head": "336f8432f63bfbf1e94616de4fec399db051876a",
+  "reviewed_final_scanner_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
   "scope": "Independent read-only KR1 numerical, modes, loader-ceiling and documented typed SET-1 review. No active checkout edits.",
   "financial_source": "915614ab6; owner reports byte-identical financial files at bfd937098df52af83db9cf944e50ebf6123b996e",
   "confirmed_findings": [
@@ -28,7 +30,7 @@
   },
   "verification": {
     "author_logs": "author-log-audit.json: all 20 causally consistent; this is not second execution credit",
-    "second_campaign": "verify.py prepared; fresh immutable Git archive only after final owner head; named tests only; explicit imports and causal JUnit diagnostics; active worktree bytes unchanged",
+      "second_campaign": "verify.py running against frozen 336f8432f63bfbf1e94616de4fec399db051876a; named tests only; explicit imports and causal JUnit diagnostics; active worktree bytes checked after all 20",
     "review_closed": true,
     "no_broader_python_solver_requested": true,
     "no_broad_test_reruns_requested": true

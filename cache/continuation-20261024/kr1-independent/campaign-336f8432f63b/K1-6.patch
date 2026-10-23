@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_money.py
++++ src/trader_domain/risk_money.py
+@@ -163,7 +163,7 @@
+ """The margin models that have a row here but no formula yet: the liquidation estimate is
+ CALC_FAILURE, and the cost to open and the funding estimate are refused, never computed as another
+ row. Empty since Kraken task KR1 gave KRAKEN_PF its line (task KR0 had put it here)."""
+-_ROW_BASIS: Final = MappingProxyType({MarginModel.KRAKEN_PF: BracketBasis.NOTIONAL})
++_ROW_BASIS: Final = MappingProxyType({MarginModel.KRAKEN_PF: BracketBasis.QUANTITY})
+ """The one tier basis a row's line is written for, where it has one (Kraken plan 4.4: the margin
+ levels are USD NOTIONAL tiers, ``numNonContractUnits``): a table of another basis is CALC_FAILURE
+ for that row, never read in another unit."""

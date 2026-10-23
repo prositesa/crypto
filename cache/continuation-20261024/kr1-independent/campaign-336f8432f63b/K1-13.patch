@@ -1,0 +1,11 @@
+--- src/trader_domain/settlement.py
++++ src/trader_domain/settlement.py
+@@ -307,7 +307,7 @@
+         worst = _ONE / (_ONE + basis)
+         return worst if last is None else min(worst, _ONE, _ONE / last)
+     worst = _ONE / (_ONE - basis)
+-    return worst if last is None else max(worst, _ONE, _ONE / last)
++    return worst
+ 
+ 
+ def _snap(value: Fraction, *, down: bool) -> Decimal:

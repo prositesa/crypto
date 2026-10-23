@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_money.py
++++ src/trader_domain/risk_money.py
+@@ -1084,7 +1084,7 @@
+         raise TypeError("the funding is an HourlyFunding")
+     rates = [funding.relative_rate]
+     if funding.relative_prediction is not None:
+-        rates.append(funding.relative_prediction)
++        rates.append(funding.absolute_prediction)
+     adverse = max(_ZERO, *(sign * Fraction(capped_hourly_rate(rate, caps)) for rate in rates))
+     return _exact_decimal(adverse)
+ 

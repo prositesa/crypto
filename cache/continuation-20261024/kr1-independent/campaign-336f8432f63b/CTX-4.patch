@@ -1,0 +1,11 @@
+--- src/trader/config/consistency.py
++++ src/trader/config/consistency.py
+@@ -162,7 +162,7 @@
+     if (
+         fee_cap is not None
+         and ceiling is not None
+-        and Fraction(fee_cap) > Fraction(ceiling) * Fraction(BPS_PER_UNIT)
++        and fee_cap > ceiling * BPS_PER_UNIT
+     ):
+         issues.append(
+             ConfigIssue(

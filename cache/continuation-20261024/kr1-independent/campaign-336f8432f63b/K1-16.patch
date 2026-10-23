@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_inputs.py
++++ src/trader_domain/risk_inputs.py
+@@ -1238,7 +1238,7 @@
+         if not entry or not wallet_modes_of(self.venue_id):
+             return True
+         symbols = modes.pnl_usd_symbols
+-        return modes.unified_wallet is False and symbols is not None and key.symbol in symbols
++        return modes.unified_wallet is False and symbols is not None
+ 
+ 
+ class ReconciliationStatus(StrEnum):

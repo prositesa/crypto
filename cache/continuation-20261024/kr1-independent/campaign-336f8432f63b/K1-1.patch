@@ -1,0 +1,11 @@
+--- src/trader_domain/settlement.py
++++ src/trader_domain/settlement.py
+@@ -301,7 +301,7 @@
+     down = role in _DOWN_ROLES
+     if fresh and known is not None:
+         inverse = _ONE / Fraction(known.usdt_usd)
+-        return min(_ONE, inverse) if down else max(_ONE, inverse)
++        return max(_ONE, inverse) if down else max(_ONE, inverse)
+     basis = Fraction(settled.max_usdt_usd_basis)
+     if down:
+         worst = _ONE / (_ONE + basis)

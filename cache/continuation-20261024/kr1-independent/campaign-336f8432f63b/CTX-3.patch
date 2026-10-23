@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_money.py
++++ src/trader_domain/risk_money.py
+@@ -1381,7 +1381,7 @@
+     room = wanted
+     size_caps = [None if caps.max_position_size is None else Fraction(caps.max_position_size)]
+     if caps.max_open_interest_share is not None and caps.open_interest is not None:
+-        size_caps.append(Fraction(caps.max_open_interest_share) * Fraction(caps.open_interest))
++        size_caps.append(caps.max_open_interest_share * caps.open_interest)
+     for cap in size_caps:
+         if cap is not None:
+             room = min(room, max(_ZERO, cap - sign * position))

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="5" time="1.230" timestamp="2026-10-24T02:12:53.741097+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_kraken_rows" name="test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[LONG-0.0001--0.0001-0.0001]" time="0.004"><failure message="AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))&#10; +  where Fraction(103, 100) = Fraction(Decimal('1.03'))&#10; +  and   Fraction(1, 10000) = Fraction('0.0001')">side = &lt;PositionDirection.LONG: 'LONG'&gt;, current = '0.0001'
+prediction = '-0.0001', adverse = '0.0001'
+
+    @pytest.mark.parametrize(
+        ("side", "current", "prediction", "adverse"),
+        [
+            (LONG, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "-0.0001", "0.0001", "0.0001"),
+            (SHORT, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "0.0000132", "0.0000208", "0.0000208"),
+            (SHORT, "0.00000000013", "-0.0000324", "0.0000324"),
+        ],
+    )
+    def test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours(
+        side: PositionDirection,
+        current: str,
+        prediction: str,
+        adverse: str,
+    ) -&gt; None:
+        terms = hourly_cost_terms(
+            side=side,
+            funding=funding(current, prediction),
+            caps=CAPS,
+            entry_fee_rate=D(0),
+            exit_fee_rate=D(0),
+            slippage_k=D(0),
+            horizon_h=24,
+        )
+        stop = D(99) if side is LONG else D(101)
+        result = loss_per_unit(
+            side=side,
+            entry_price=D(100),
+            stop_price=stop,
+            stop_slippage=D(0),
+            costs=terms,
+            contract_size=None,
+        )
+&gt;       assert Fraction(result) == 1 + 100 * 24 * Fraction(adverse)
+E       AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))
+E        +  where Fraction(103, 100) = Fraction(Decimal('1.03'))
+E        +  and   Fraction(1, 10000) = Fraction('0.0001')
+
+tests\unit\risk\test_kraken_rows.py:229: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[LONG--0.0001-0.0001-0.0001]" time="0.001"><failure message="AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))&#10; +  where Fraction(103, 100) = Fraction(Decimal('1.03'))&#10; +  and   Fraction(1, 10000) = Fraction('0.0001')">side = &lt;PositionDirection.LONG: 'LONG'&gt;, current = '-0.0001'
+prediction = '0.0001', adverse = '0.0001'
+
+    @pytest.mark.parametrize(
+        ("side", "current", "prediction", "adverse"),
+        [
+            (LONG, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "-0.0001", "0.0001", "0.0001"),
+            (SHORT, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "0.0000132", "0.0000208", "0.0000208"),
+            (SHORT, "0.00000000013", "-0.0000324", "0.0000324"),
+        ],
+    )
+    def test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours(
+        side: PositionDirection,
+        current: str,
+        prediction: str,
+        adverse: str,
+    ) -&gt; None:
+        terms = hourly_cost_terms(
+            side=side,
+            funding=funding(current, prediction),
+            caps=CAPS,
+            entry_fee_rate=D(0),
+            exit_fee_rate=D(0),
+            slippage_k=D(0),
+            horizon_h=24,
+        )
+        stop = D(99) if side is LONG else D(101)
+        result = loss_per_unit(
+            side=side,
+            entry_price=D(100),
+            stop_price=stop,
+            stop_slippage=D(0),
+            costs=terms,
+            contract_size=None,
+        )
+&gt;       assert Fraction(result) == 1 + 100 * 24 * Fraction(adverse)
+E       AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))
+E        +  where Fraction(103, 100) = Fraction(Decimal('1.03'))
+E        +  and   Fraction(1, 10000) = Fraction('0.0001')
+
+tests\unit\risk\test_kraken_rows.py:229: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[SHORT-0.0001--0.0001-0.0001]" time="0.001"><failure message="AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))&#10; +  where Fraction(103, 100) = Fraction(Decimal('1.03'))&#10; +  and   Fraction(1, 10000) = Fraction('0.0001')">side = &lt;PositionDirection.SHORT: 'SHORT'&gt;, current = '0.0001'
+prediction = '-0.0001', adverse = '0.0001'
+
+    @pytest.mark.parametrize(
+        ("side", "current", "prediction", "adverse"),
+        [
+            (LONG, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "-0.0001", "0.0001", "0.0001"),
+            (SHORT, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "0.0000132", "0.0000208", "0.0000208"),
+            (SHORT, "0.00000000013", "-0.0000324", "0.0000324"),
+        ],
+    )
+    def test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours(
+        side: PositionDirection,
+        current: str,
+        prediction: str,
+        adverse: str,
+    ) -&gt; None:
+        terms = hourly_cost_terms(
+            side=side,
+            funding=funding(current, prediction),
+            caps=CAPS,
+            entry_fee_rate=D(0),
+            exit_fee_rate=D(0),
+            slippage_k=D(0),
+            horizon_h=24,
+        )
+        stop = D(99) if side is LONG else D(101)
+        result = loss_per_unit(
+            side=side,
+            entry_price=D(100),
+            stop_price=stop,
+            stop_slippage=D(0),
+            costs=terms,
+            contract_size=None,
+        )
+&gt;       assert Fraction(result) == 1 + 100 * 24 * Fraction(adverse)
+E       AssertionError: assert Fraction(103, 100) == (1 + ((100 * 24) * Fraction(1, 10000)))
+E        +  where Fraction(103, 100) = Fraction(Decimal('1.03'))
+E        +  and   Fraction(1, 10000) = Fraction('0.0001')
+
+tests\unit\risk\test_kraken_rows.py:229: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[LONG-0.0000132-0.0000208-0.0000208]" time="0.001"><failure message="AssertionError: assert Fraction(6289, 6250) == (1 + ((100 * 24) * Fraction(13, 625000)))&#10; +  where Fraction(6289, 6250) = Fraction(Decimal('1.00624'))&#10; +  and   Fraction(13, 625000) = Fraction('0.0000208')">side = &lt;PositionDirection.LONG: 'LONG'&gt;, current = '0.0000132'
+prediction = '0.0000208', adverse = '0.0000208'
+
+    @pytest.mark.parametrize(
+        ("side", "current", "prediction", "adverse"),
+        [
+            (LONG, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "-0.0001", "0.0001", "0.0001"),
+            (SHORT, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "0.0000132", "0.0000208", "0.0000208"),
+            (SHORT, "0.00000000013", "-0.0000324", "0.0000324"),
+        ],
+    )
+    def test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours(
+        side: PositionDirection,
+        current: str,
+        prediction: str,
+        adverse: str,
+    ) -&gt; None:
+        terms = hourly_cost_terms(
+            side=side,
+            funding=funding(current, prediction),
+            caps=CAPS,
+            entry_fee_rate=D(0),
+            exit_fee_rate=D(0),
+            slippage_k=D(0),
+            horizon_h=24,
+        )
+        stop = D(99) if side is LONG else D(101)
+        result = loss_per_unit(
+            side=side,
+            entry_price=D(100),
+            stop_price=stop,
+            stop_slippage=D(0),
+            costs=terms,
+            contract_size=None,
+        )
+&gt;       assert Fraction(result) == 1 + 100 * 24 * Fraction(adverse)
+E       AssertionError: assert Fraction(6289, 6250) == (1 + ((100 * 24) * Fraction(13, 625000)))
+E        +  where Fraction(6289, 6250) = Fraction(Decimal('1.00624'))
+E        +  and   Fraction(13, 625000) = Fraction('0.0000208')
+
+tests\unit\risk\test_kraken_rows.py:229: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours[SHORT-0.00000000013--0.0000324-0.0000324]" time="0.001"><failure message="AssertionError: assert Fraction(25243, 25000) == (1 + ((100 * 24) * Fraction(81, 2500000)))&#10; +  where Fraction(25243, 25000) = Fraction(Decimal('1.00972'))&#10; +  and   Fraction(81, 2500000) = Fraction('0.0000324')">side = &lt;PositionDirection.SHORT: 'SHORT'&gt;, current = '0.00000000013'
+prediction = '-0.0000324', adverse = '0.0000324'
+
+    @pytest.mark.parametrize(
+        ("side", "current", "prediction", "adverse"),
+        [
+            (LONG, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "-0.0001", "0.0001", "0.0001"),
+            (SHORT, "0.0001", "-0.0001", "0.0001"),
+            (LONG, "0.0000132", "0.0000208", "0.0000208"),
+            (SHORT, "0.00000000013", "-0.0000324", "0.0000324"),
+        ],
+    )
+    def test_hourly_loss_uses_the_larger_adverse_relative_prediction_for_twenty_four_hours(
+        side: PositionDirection,
+        current: str,
+        prediction: str,
+        adverse: str,
+    ) -&gt; None:
+        terms = hourly_cost_terms(
+            side=side,
+            funding=funding(current, prediction),
+            caps=CAPS,
+            entry_fee_rate=D(0),
+            exit_fee_rate=D(0),
+            slippage_k=D(0),
+            horizon_h=24,
+        )
+        stop = D(99) if side is LONG else D(101)
+        result = loss_per_unit(
+            side=side,
+            entry_price=D(100),
+            stop_price=stop,
+            stop_slippage=D(0),
+            costs=terms,
+            contract_size=None,
+        )
+&gt;       assert Fraction(result) == 1 + 100 * 24 * Fraction(adverse)
+E       AssertionError: assert Fraction(25243, 25000) == (1 + ((100 * 24) * Fraction(81, 2500000)))
+E        +  where Fraction(25243, 25000) = Fraction(Decimal('1.00972'))
+E        +  and   Fraction(81, 2500000) = Fraction('0.0000324')
+
+tests\unit\risk\test_kraken_rows.py:229: AssertionError</failure></testcase></testsuite></testsuites>

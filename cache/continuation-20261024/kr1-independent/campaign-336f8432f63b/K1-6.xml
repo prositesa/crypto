@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.998" timestamp="2026-10-24T02:12:29.407164+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_kraken_rows" name="test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee[LONG]" time="0.003"><failure message="AssertionError: assert &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt; is &lt;LiquidationStatus.PRICE: 'PRICE'&gt;&#10; +  where &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt; = LiquidationEstimate(status=&lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt;, price=None, tier_index=None, iterations=0).status&#10; +  and   &lt;LiquidationStatus.PRICE: 'PRICE'&gt; = LiquidationStatus.PRICE">side = &lt;PositionDirection.LONG: 'LONG'&gt;
+
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    def test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee(
+        side: PositionDirection,
+    ) -&gt; None:
+        table = BracketTable(
+            symbol=KEY.symbol,
+            venue=KR,
+            source=BracketSource.VENUE_PUBLIC_READ,
+            basis=BracketBasis.NOTIONAL,
+            as_of_utc_ns=1,
+            tiers=(
+                BracketTier(
+                    floor=D(0),
+                    cap=D(1_000_000),
+                    maint_margin_ratio=D("0.005"),
+                    cum=D(0),
+                    max_leverage=50,
+                ),
+            ),
+        )
+        kwargs: dict[str, Any] = {
+            "model": MarginModel.KRAKEN_PF,
+            "side": side,
+            "quantity": D("0.0006"),
+            "entry_price": D("81871.5"),
+            "wallet": D("9.8246"),
+            "contract_size": None,
+            "contract_value": None,
+            "tick": D(1),
+            "cross": None,
+            "venue_terms": VenueMarginTerms(taker_fee_rate=D("0.0005"), extra_margin=D(0)),
+        }
+        estimate = liquidation_price(table, **kwargs)
+        q, entry, collateral = Fraction(6, 10_000), Fraction("81871.5"), Fraction("9.8246")
+        sign = 1 if side is LONG else -1
+        exact = (q * entry - sign * collateral) / (q * (1 - sign * Fraction("0.0055")))
+&gt;       assert estimate.status is LiquidationStatus.PRICE
+E       AssertionError: assert &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt; is &lt;LiquidationStatus.PRICE: 'PRICE'&gt;
+E        +  where &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt; = LiquidationEstimate(status=&lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt;, price=None, tier_index=None, iterations=0).status
+E        +  and   &lt;LiquidationStatus.PRICE: 'PRICE'&gt; = LiquidationStatus.PRICE
+
+tests\unit\risk\test_kraken_rows.py:183: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kraken_rows" name="test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee[SHORT]" time="0.001"><failure message="AssertionError: assert &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt; is &lt;LiquidationStatus.PRICE: 'PRICE'&gt;&#10; +  where &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt; = LiquidationEstimate(status=&lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt;, price=None, tier_index=None, iterations=0).status&#10; +  and   &lt;LiquidationStatus.PRICE: 'PRICE'&gt; = LiquidationStatus.PRICE">side = &lt;PositionDirection.SHORT: 'SHORT'&gt;
+
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    def test_liquidation_is_the_exact_notional_tier_line_with_the_closing_fee(
+        side: PositionDirection,
+    ) -&gt; None:
+        table = BracketTable(
+            symbol=KEY.symbol,
+            venue=KR,
+            source=BracketSource.VENUE_PUBLIC_READ,
+            basis=BracketBasis.NOTIONAL,
+            as_of_utc_ns=1,
+            tiers=(
+                BracketTier(
+                    floor=D(0),
+                    cap=D(1_000_000),
+                    maint_margin_ratio=D("0.005"),
+                    cum=D(0),
+                    max_leverage=50,
+                ),
+            ),
+        )
+        kwargs: dict[str, Any] = {
+            "model": MarginModel.KRAKEN_PF,
+            "side": side,
+            "quantity": D("0.0006"),
+            "entry_price": D("81871.5"),
+            "wallet": D("9.8246"),
+            "contract_size": None,
+            "contract_value": None,
+            "tick": D(1),
+            "cross": None,
+            "venue_terms": VenueMarginTerms(taker_fee_rate=D("0.0005"), extra_margin=D(0)),
+        }
+        estimate = liquidation_price(table, **kwargs)
+        q, entry, collateral = Fraction(6, 10_000), Fraction("81871.5"), Fraction("9.8246")
+        sign = 1 if side is LONG else -1
+        exact = (q * entry - sign * collateral) / (q * (1 - sign * Fraction("0.0055")))
+&gt;       assert estimate.status is LiquidationStatus.PRICE
+E       AssertionError: assert &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt; is &lt;LiquidationStatus.PRICE: 'PRICE'&gt;
+E        +  where &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt; = LiquidationEstimate(status=&lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt;, price=None, tier_index=None, iterations=0).status
+E        +  and   &lt;LiquidationStatus.PRICE: 'PRICE'&gt; = LiquidationStatus.PRICE
+
+tests\unit\risk\test_kraken_rows.py:183: AssertionError</failure></testcase></testsuite></testsuites>

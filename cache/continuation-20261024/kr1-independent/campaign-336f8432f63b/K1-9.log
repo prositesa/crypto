@@ -1,0 +1,60 @@
+...F.F                                                                   [100%]
+================================== FAILURES ===================================
+_ test_set_1_catches_a_mixed_sum_including_through_a_helper[def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n] _
+
+body = 'def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n'
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            "def f(a: Dollars, b: Tokens):\n    return a + b\n",
+            "def f(a: Dollars, b: Tokens):\n    return sum([a, b])\n",
+            "def f(a: Dollars, b: Tokens):\n    c = a\n    c += b\n    return c\n",
+            "def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n",
+            (
+                "def echo(a):\n    return a\n"
+                "def f(a: Dollars, b: Tokens):\n    return sum(echo(x) for x in [a, b])\n"
+            ),
+            "def dollars() -> Dollars: ...\ndef tokens() -> Tokens: ...\nx = dollars() + tokens()\n",
+        ],
+    )
+    def test_set_1_catches_a_mixed_sum_including_through_a_helper(body: str) -> None:
+>       assert rules_of(scan_text(scan_settlement_static, SETTLEMENT_SEED + body)) == {"SET-1"}
+E       AssertionError: assert set() == {'SET-1'}
+E         
+E         Extra items in the right set:
+E         'SET-1'
+E         Use -v to get more diff
+
+tests\architecture\test_risk_static.py:970: AssertionError
+_ test_set_1_catches_a_mixed_sum_including_through_a_helper[def dollars() -> Dollars: ...\ndef tokens() -> Tokens: ...\nx = dollars() + tokens()\n] _
+
+body = 'def dollars() -> Dollars: ...\ndef tokens() -> Tokens: ...\nx = dollars() + tokens()\n'
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            "def f(a: Dollars, b: Tokens):\n    return a + b\n",
+            "def f(a: Dollars, b: Tokens):\n    return sum([a, b])\n",
+            "def f(a: Dollars, b: Tokens):\n    c = a\n    c += b\n    return c\n",
+            "def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n",
+            (
+                "def echo(a):\n    return a\n"
+                "def f(a: Dollars, b: Tokens):\n    return sum(echo(x) for x in [a, b])\n"
+            ),
+            "def dollars() -> Dollars: ...\ndef tokens() -> Tokens: ...\nx = dollars() + tokens()\n",
+        ],
+    )
+    def test_set_1_catches_a_mixed_sum_including_through_a_helper(body: str) -> None:
+>       assert rules_of(scan_text(scan_settlement_static, SETTLEMENT_SEED + body)) == {"SET-1"}
+E       AssertionError: assert set() == {'SET-1'}
+E         
+E         Extra items in the right set:
+E         'SET-1'
+E         Use -v to get more diff
+
+tests\architecture\test_risk_static.py:970: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_risk_static.py::test_set_1_catches_a_mixed_sum_including_through_a_helper[def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n]
+FAILED tests/architecture/test_risk_static.py::test_set_1_catches_a_mixed_sum_including_through_a_helper[def dollars() -> Dollars: ...\ndef tokens() -> Tokens: ...\nx = dollars() + tokens()\n]
+2 failed, 4 passed in 0.30s

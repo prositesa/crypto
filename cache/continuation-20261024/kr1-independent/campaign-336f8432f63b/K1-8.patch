@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_money.py
++++ src/trader_domain/risk_money.py
+@@ -1147,7 +1147,7 @@
+     paid = _any_sign(rate, "the funding rate")
+     if caps is not None:
+         paid = Fraction(capped_hourly_rate(rate, caps))
+-    return _up(sign * paid * notional * payments)
++    return _up(sign * paid * notional * (payments / 8 if hourly else payments))
+ 
+ 
+ def funding_times_within(

@@ -1,0 +1,11 @@
+--- src/trader_domain/venue_liquidation.py
++++ src/trader_domain/venue_liquidation.py
+@@ -139,7 +139,7 @@
+     if tier.cum != 0:
+         return None
+     collateral = margin + Fraction(terms.extra_margin)
+-    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)
++    return collateral, Fraction(tier.maint_margin_ratio)
+ 
+ 
+ type _Line = Callable[[PositionDirection, Fraction, BracketTier, VenueMarginTerms], TierLine | None]

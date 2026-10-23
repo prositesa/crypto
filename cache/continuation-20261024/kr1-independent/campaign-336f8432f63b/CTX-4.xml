@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.823" timestamp="2026-10-24T02:13:39.264161+03:00" hostname="NAJI"><testcase classname="tests.unit.config.test_kraken_keys" name="test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context" time="0.004"><failure message="decimal.Inexact: [&lt;class 'decimal.Inexact'&gt;]">def test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context() -&gt; None:
+        view = replace(
+            decode(CeilingView, wire.encode(samples.ceiling_view())),
+            f_v={VenueId.KRAKEN: Decimal("0.001000000001")},
+        )
+        values = {k.VENUE_KRAKEN_FEE_MAX_TAKER_BPS.name: Decimal("10.000000011")}
+        with localcontext() as context:
+            context.prec = 2
+            context.traps[Inexact] = True
+&gt;           assert len(ceiling_issues(values, view, basis_ceiling=None)) == 1
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\config\test_kraken_keys.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+values = {'venue.kraken.fee_max_taker_bps': Decimal('10.000000011')}
+view = CeilingView(values=mappingproxy({&lt;CeilingKey.DAILY_LOSS: 'DAILY_LOSS'&gt;: Decimal('0.2'), &lt;CeilingKey.DRAWDOWN_FLATTEN: ...'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000)
+basis_ceiling = None
+
+    def ceiling_issues(
+        values: Mapping[str, object], view: CeilingView | None, *, basis_ceiling: Decimal | None
+    ) -&gt; list[ConfigIssue]:
+        """The refusals of ``values`` against the safe box's ceilings (Kraken task KR1, module
+        docstring): the Kraken taker-fee cap above ``view.f_v[KRAKEN] x 10000`` (bps), and the basis
+        limit above ``basis_ceiling``. Each is one CONTRADICTION that names its key and carries its
+        NEEDS_YOU line and fix line, never a value. A rule whose key or ceiling is absent is not
+        judged (a view without a Kraken fee ceiling, no basis ceiling: the gap of the module
+        docstring).
+        """
+        issues: list[ConfigIssue] = []
+        fee_cap = _decimal(values.get(FEE_CAP_KEY))
+        ceiling = None if view is None else _decimal(view.f_v.get(VenueId.KRAKEN))
+        if (
+            fee_cap is not None
+            and ceiling is not None
+&gt;           and fee_cap &gt; ceiling * BPS_PER_UNIT
+                          ^^^^^^^^^^^^^^^^^^^^^^
+        ):
+E       decimal.Inexact: [&lt;class 'decimal.Inexact'&gt;]
+
+src\trader\config\consistency.py:165: Inexact</failure></testcase></testsuite></testsuites>

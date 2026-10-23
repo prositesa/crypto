@@ -1,0 +1,11 @@
+--- src/trader_domain/settlement.py
++++ src/trader_domain/settlement.py
+@@ -269,7 +269,7 @@
+     known = _quote(quote)
+     now = _time(now_ms, "now")
+     maximum = _limits(limits).quote_max_age_ms
+-    return known is not None and 0 <= now - known.as_of_ms <= maximum
++    return known is not None
+ 
+ 
+ def fx_factor(

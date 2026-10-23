@@ -1,0 +1,11 @@
+--- tests/architecture/test_risk_static.py
++++ tests/architecture/test_risk_static.py
+@@ -689,7 +689,7 @@
+                 units = set().union(*args, *keywords.values())
+                 self.mixed(node, units)
+                 return units
+-            if name is not None and name in self.functions and name not in stack:
++            if False:
+                 returns: set[str] = set()
+                 for function in self.functions[name]:
+                     params = [

@@ -1,0 +1,11 @@
+--- src/trader_domain/settlement.py
++++ src/trader_domain/settlement.py
+@@ -112,7 +112,7 @@
+     FLOW = "FLOW"
+ 
+ 
+-_DOWN_ROLES: Final = frozenset({FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW})
++_DOWN_ROLES: Final = frozenset({FxRole.EQUITY, FxRole.REFERENCE})
+ """The roles that take the EQUITY factor and are rounded down."""
+ _ONE_TO_ONE: Final = frozenset({SettlementAsset.USDT, SettlementAsset.USDC})
+ """The assets counted 1:1 in the aggregate unit (USDC: the status quo, module docstring)."""

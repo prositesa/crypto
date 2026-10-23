@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_inputs.py
++++ src/trader_domain/risk_inputs.py
+@@ -1026,7 +1026,7 @@
+     return tuple(sorted(value))
+ 
+ 
+-COLLATERAL_WALLET_ASSETS: Final = frozenset({SettlementAsset.USD.value, SettlementAsset.USDT.value})
++COLLATERAL_WALLET_ASSETS: Final = frozenset({SettlementAsset.USD.value, SettlementAsset.USDT.value, "USDC"})
+ """The only collateral a multi-collateral wallet may hold for ``single_asset_ok`` (Kraken plan 4.4,
+ the user's Q-KR2: never other coins; a USDC balance is refused too, so no USDC quote is needed)."""
+ COLLATERAL_FIX_LINE: Final = "keep only USDT or USD in the Kraken derivatives wallet"

@@ -1,0 +1,11 @@
+--- src/trader_domain/risk_money.py
++++ src/trader_domain/risk_money.py
+@@ -1035,7 +1035,7 @@
+     @property
+     def lower(self) -> Decimal:
+         """The lowest permissible rate: ``min_rate``, else ``-max_rate``."""
+-        return self.max_rate.copy_negate() if self.min_rate is None else self.min_rate
++        return -self.max_rate if self.min_rate is None else self.min_rate
+ 
+ 
+ def capped_hourly_rate(rate: Decimal, caps: FundingCaps) -> Decimal:

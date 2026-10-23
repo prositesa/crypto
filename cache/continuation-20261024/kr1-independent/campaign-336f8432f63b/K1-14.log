@@ -1,0 +1,20 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_flow_and_reference_have_the_equity_factor_not_the_loss_factor ______
+
+    def test_flow_and_reference_have_the_equity_factor_not_the_loss_factor() -> None:
+        for observed in (quote("0.95"), quote("1.05"), None):
+            args = (Decimal(100), SettlementAsset.USD)
+            expected = to_aggregate_unit(*args, FxRole.EQUITY, observed, Decimal("0.95"), 0, LIMITS)
+>           assert (
+                to_aggregate_unit(*args, FxRole.FLOW, observed, Decimal("0.95"), 0, LIMITS) == expected
+            )
+E           AssertionError: assert Decimal('105.26315790') == Decimal('100.00000000')
+E            +  where Decimal('105.26315790') = to_aggregate_unit(*(Decimal('100'), <SettlementAsset.USD: 'USD'>), <FxRole.FLOW: 'FLOW'>, SettlementQuote(usdt_usd=Decimal('0.95'), source='recorded.index', as_of_ms=0), Decimal('0.95'), 0, SettlementLimits(max_usdt_usd_basis=Decimal('0.02'), two_leg_max_basis=Decimal('0.01'), quote_max_age_ms=120000, clear_s=3600))
+E            +    where <FxRole.FLOW: 'FLOW'> = FxRole.FLOW
+E            +    and   Decimal('0.95') = Decimal('0.95')
+
+tests\unit\risk\test_settlement.py:108: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_settlement.py::test_flow_and_reference_have_the_equity_factor_not_the_loss_factor
+1 failed in 0.66s

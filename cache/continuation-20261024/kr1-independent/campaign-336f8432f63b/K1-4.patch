@@ -1,0 +1,11 @@
+--- src/trader_domain/settlement.py
++++ src/trader_domain/settlement.py
+@@ -443,7 +443,7 @@
+     distance = abs(_ONE - Fraction(known.usdt_usd))
+     level = _level_of(distance, settled)
+     if _RANK[level] >= _RANK[previous]:
+-        return BasisReading(level, level, None)
++        return BasisReading(BasisState.OK, BasisState.OK, None)
+     if distance >= _entering(previous, settled) * _HALF:
+         return BasisReading(previous, previous, None)
+     start = now if since_ms is None else since_ms

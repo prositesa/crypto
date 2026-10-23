@@ -46,18 +46,15 @@ response body or a message of the exchange (untrusted text, GL D-29).
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from hashlib import sha256
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from trader.adapters.base.transport import (
     Deadlines,
-    ExchangeTimeSource,
     HttpRequest,
     HttpResponse,
     HttpSession,
     HttpTransport,
     RequestRefusedError,
-    RequestSigner,
-    SigningRefusedError,
     TransportClosedError,
     TransportFault,
     extract_rate_limit_headers,
@@ -75,6 +72,9 @@ from trader_domain.outcomes import (
     OutcomeClass,
     classify_read_outcome,
 )
+
+if TYPE_CHECKING:
+    from trader.adapters.base.transport import ExchangeTimeSource, RequestSigner
 
 HTTP_WAF_LIMIT: Final = 403
 """BX-ERR-01: "403 WAF limit". No wait is documented; it is treated like a 429 (engineering)."""
@@ -193,7 +193,7 @@ class ReadClient:
         settings: BinanceReadSettings,
         transport: HttpTransport,
         budgets: Mapping[HostKind, WeightBudget],
-        signer: RequestSigner | None,
+        signer: "RequestSigner | None",
         on_clock_refused: Callable[[], None],
     ) -> None:
         """Create the client; it holds no connection (the transport opens one per request, or a
@@ -216,7 +216,7 @@ class ReadClient:
         settings: BinanceReadSettings,
         transport: HttpTransport,
         on_clock_refused: Callable[[], None],
-        time_source: ExchangeTimeSource,
+        time_source: "ExchangeTimeSource",
     ) -> None:
         """Check actual native bindings without a request, signing or key export."""
         if type(self) is not ReadClient:
@@ -230,6 +230,8 @@ class ReadClient:
         ):
             raise ValueError("read client does not share the required native clock bindings")
         if self._signer is not None:
+            from trader.adapters.base.transport.signing import RequestSigner  # noqa: PLC0415 - the public client never loads signing
+
             if type(self._signer) is not RequestSigner:
                 raise TypeError("an exact native RequestSigner is required")
             self._signer.require_time_source(time_source)
@@ -328,6 +330,8 @@ class ReadClient:
             raise ExchangeReadError(
                 operation, local_outcome(OutcomeClass.AUTH_OR_CLOCK, RULE_NO_SIGNING_KEY)
             )
+        from trader.adapters.base.transport.signing import SigningRefusedError  # noqa: PLC0415 - signed branch only
+
         try:
             return self._signer.sign(request)
         except SigningRefusedError:

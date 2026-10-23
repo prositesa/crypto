@@ -15,7 +15,6 @@ from trader.adapters.base.transport import (
     HttpSession,
     HttpTransport,
     RequestRefusedError,
-    RequestSigner,
     Secret,
     SessionTransport,
 )
@@ -527,6 +526,8 @@ class BinanceClockBundle:
             raise ValueError("credential fields must be complete") from exc
         if type(api_key) is not Secret or not callable(getattr(signing_key, "sign", None)):
             raise TypeError("opaque signing key and Secret API key are required")
+        from trader.adapters.base.transport.signing import RequestSigner  # noqa: PLC0415 - explicit signed factory only
+
         signer = RequestSigner(signing_key, api_key, self._reader, self._settings.recv_window_ms)
         return ReadClient(
             settings=self._settings,

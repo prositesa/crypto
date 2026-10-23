@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\test_risk_static.py:882:101
+    |
+880 |         (
+881 |             "def f(a: Dollars, b: Tokens, flag: bool):\n"
+882 |             "    x = a\n    y = a\n    while flag:\n        x = y\n        y = b\n    return x + a\n"
+    |                                                                                                     ^
+883 |         ),
+884 |         (
+    |
+
+Found 1 error.

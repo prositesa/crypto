@@ -38,7 +38,7 @@ for path in (ROOT / "tests/fixtures/okx").iterdir():
     canonical = CANONICAL / ".cache/mv-design/fixtures/okx" / path.name
     assert path.read_bytes() == canonical.read_bytes(), path.name
     fixtures[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
-old = subprocess.run(["git", "show", "HEAD:src/trader_domain/risk_inputs.py"], cwd=ROOT,
+old = subprocess.run(["git", "show", "464b04513:src/trader_domain/risk_inputs.py"], cwd=ROOT,
                      capture_output=True, check=True).stdout.decode("utf-8")
 new = (ROOT / "src/trader_domain/risk_inputs.py").read_text(encoding="utf-8")
 def normalized(source):

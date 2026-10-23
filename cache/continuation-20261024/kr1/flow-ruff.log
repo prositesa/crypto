@@ -1,0 +1,152 @@
+complex-structure: `body` is too complex (15 > 12)
+   --> tests\architecture\test_risk_static.py:762:9
+    |
+760 |         return returns
+761 |
+762 |     def body(
+    |         ^^^^
+763 |         self,
+764 |         statements: list[ast.stmt],
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> tests\architecture\test_risk_static.py:762:9
+    |
+760 |         return returns
+761 |
+762 |     def body(
+    |         ^^^^
+763 |         self,
+764 |         statements: list[ast.stmt],
+    |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:864:9
+    |
+862 |       "body",
+863 |       [
+864 | /         "def f(a: Dollars, b: Tokens, flag: bool):\n"
+865 | |         "    x = a\n    if flag:\n        x = b\n    return x + a\n",
+    | |____________________________________________________________________^
+866 |           "def f(a: Dollars, b: Tokens, flag: bool):\n"
+867 |           "    if flag:\n        x = a\n    else:\n        x = b\n    return x + a\n",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:866:9
+    |
+864 |           "def f(a: Dollars, b: Tokens, flag: bool):\n"
+865 |           "    x = a\n    if flag:\n        x = b\n    return x + a\n",
+866 | /         "def f(a: Dollars, b: Tokens, flag: bool):\n"
+867 | |         "    if flag:\n        x = a\n    else:\n        x = b\n    return x + a\n",
+    | |___________________________________________________________________________________^
+868 |           "def f(a: Dollars, b: Tokens):\n"
+869 |           "    x = a\n    for item in [a, b]:\n        x = item\n    return x + a\n",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:868:9
+    |
+866 |           "def f(a: Dollars, b: Tokens, flag: bool):\n"
+867 |           "    if flag:\n        x = a\n    else:\n        x = b\n    return x + a\n",
+868 | /         "def f(a: Dollars, b: Tokens):\n"
+869 | |         "    x = a\n    for item in [a, b]:\n        x = item\n    return x + a\n",
+    | |__________________________________________________________________________________^
+870 |           "def f(a: Dollars, b: Tokens, flag: bool):\n"
+871 |           "    x = a\n    y = a\n    while flag:\n        x = y\n        y = b\n    return x + a\n",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:870:9
+    |
+868 |           "def f(a: Dollars, b: Tokens):\n"
+869 |           "    x = a\n    for item in [a, b]:\n        x = item\n    return x + a\n",
+870 | /         "def f(a: Dollars, b: Tokens, flag: bool):\n"
+871 | |         "    x = a\n    y = a\n    while flag:\n        x = y\n        y = b\n    return x + a\n",
+    | |_________________________________________________________________________________________________^
+872 |           "def f(a: Dollars, b: Tokens, items):\n"
+873 |           "    x = b\n    for item in items:\n        x = a\n    return x + a\n",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:872:9
+    |
+870 |           "def f(a: Dollars, b: Tokens, flag: bool):\n"
+871 |           "    x = a\n    y = a\n    while flag:\n        x = y\n        y = b\n    return x + a\n",
+872 | /         "def f(a: Dollars, b: Tokens, items):\n"
+873 | |         "    x = b\n    for item in items:\n        x = a\n    return x + a\n",
+    | |______________________________________________________________________________^
+874 |       ],
+875 |   )
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:883:9
+    |
+881 |       "body",
+882 |       [
+883 | /         "def f(a: Dollars, c: Dollars, flag: bool):\n"
+884 | |         "    x = a\n    if flag:\n        x = c\n    return x + a\n",
+    | |____________________________________________________________________^
+885 |           "def f(a: Dollars, b: Tokens, flag: bool):\n"
+886 |           "    x = a\n    if flag:\n        x = convert(a, Asset.USD)\n"
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:885:9
+    |
+883 |           "def f(a: Dollars, c: Dollars, flag: bool):\n"
+884 |           "    x = a\n    if flag:\n        x = c\n    return x + a\n",
+885 | /         "def f(a: Dollars, b: Tokens, flag: bool):\n"
+886 | |         "    x = a\n    if flag:\n        x = convert(a, Asset.USD)\n"
+887 | |         "    else:\n        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+    | |_______________________________________________________________________________________________^
+888 |           "def f(a: Dollars, c: Dollars, items):\n"
+889 |           "    x = a\n    for item in items:\n        x = c\n    return x + a\n",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:888:9
+    |
+886 |           "    x = a\n    if flag:\n        x = convert(a, Asset.USD)\n"
+887 |           "    else:\n        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+888 | /         "def f(a: Dollars, c: Dollars, items):\n"
+889 | |         "    x = a\n    for item in items:\n        x = c\n    return x + a\n",
+    | |______________________________________________________________________________^
+890 |           "def f(a: Dollars, b: Tokens, items):\n"
+891 |           "    x = convert(a, Asset.USD)\n    for item in items:\n"
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:890:9
+    |
+888 |           "def f(a: Dollars, c: Dollars, items):\n"
+889 |           "    x = a\n    for item in items:\n        x = c\n    return x + a\n",
+890 | /         "def f(a: Dollars, b: Tokens, items):\n"
+891 | |         "    x = convert(a, Asset.USD)\n    for item in items:\n"
+892 | |         "        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+    | |____________________________________________________________________________________^
+893 |       ],
+894 |   )
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 11 errors.
+No fixes available (9 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -149,6 +149,8 @@ commit. History stays in git; this file says only what is true now.
   config/settings/defaults.export.toml (verified actual export path),
   tests/unit/config/test_kraken_keys.py (new focused config tests), and
   tests/architecture/test_risk_static.py (required SET-1 guard and seeded controls).
+  Existing config coverage tables test_defaults.py and test_properties.py receive only
+  references to the new independent KR1 defaults table, preserving their complete-key checks.
   Reconcile the newer public-bracket enum/rank; no old whole-file
   overwrite. Read the full KR1 amendments before coding and report any additional path first.
   No other active writer owns these files in THIS worktree. Preserve every original partial,

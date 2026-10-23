@@ -19,6 +19,11 @@ Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. PUBLIC streams only: there is no p
     the control DIALECT of each venue (``ControlDialect``), the PING message, the per-connection
     budgets of the two venues and the decoder of their control replies. The Binance encoding is
     byte-identical to Phase 3. Private routes are task MV19's and are still not written down.
+    Kraken plan task KR4 (.cache/kr-design/PLAN.md) adds the Kraken Derivatives PUBLIC route
+    (``/ws/v1``), the KRAKEN dialect (its subscribe frame, its public feeds, its replies), the
+    PROTOCOL ping rule and the Kraken per-connection bounds. The Binance, Bybit and OKX frames are
+    unchanged. The Kraken private feeds and their challenge login are tasks KR17 and KR19 (in the
+    safe box) and cannot be written down here.
 
 Design facts (LIVE 2026-10-10 unless marked; Phase 3 design, stream investigators):
 
@@ -95,6 +100,19 @@ venue documents named at each constant):
   subscribe, unsubscribe and login requests an hour. A stream NAME of the OKX dialect is the
   canonical text of an ``OkxChannelArg`` (``channel:instId``); the encoder turns each into the
   JSON OBJECT the venue reads, never into the text.
+* KRAKEN (KR4; DOC exchange/guides/futures/websockets and the keyless session of 2026-10-16,
+  .cache/kr-design/kraken-api/fixtures/ws_public_session.json and ws_errors_and_book_sol.json)
+  ``{"event":"subscribe","feed":F,"product_ids":[...]}``, and ``{"event":"subscribe",
+  "feed":"heartbeat"}`` for the one feed without products. A frame carries no request id. A
+  stream NAME of the dialect is the canonical text of a ``KrakenFeedArg`` (``book:PF_XBTUSD``,
+  ``heartbeat``); the names of one frame share one feed. Only the public feeds (book, ticker,
+  ticker_lite, trade, heartbeat) can be named, so a private feed cannot be subscribed through this
+  seam whatever the caller writes. The client pings at the WebSocket PROTOCOL level (an empty Ping
+  frame that the WebSocket library sends every ``venue.kraken.ws_ping_s``, default 30 s; Kraken
+  closes a connection that sent no ping for 60 s), never with a text message, and the heartbeat
+  feed is the proof that the connection is alive (the Pong is consumed by the library and never
+  seen above the transport). A connection may send 100 requests a second, and a client may hold
+  100 connections at once.
 """
 
 import json
@@ -198,6 +216,35 @@ MAX_OKX_FIELD_CHARS: Final = 64
 """Engineering bound: characters of one field of an OKX channel argument (the longest instrument id
 of the OKX captures of 2026-10-15 has 24, ``HOME-USD_UM_XPERP-310808``)."""
 
+# Venue bounds of the Kraken dialect (Kraken plan KR4; the DOC copies of 2026-10-16 are under
+# .cache/kr-design/account-costs-history/evidence/docs).
+KRAKEN_MAX_REQUESTS_PER_SECOND: Final = 100
+"""Kraken Derivatives (DOC exchange/guides/futures/ratelimits, "Websocket Limits": Requests 100,
+replenish period 1 second): the requests one connection may send in a second."""
+KRAKEN_MAX_CONNECTIONS: Final = 100
+"""Kraken Derivatives (the same DOC table: Connections 100): the connections a client may hold open
+at once. One stream transport holds at most ``MAX_SESSIONS_CEILING`` (8) of its settings."""
+KRAKEN_SERVER_PING_LIMIT_MS: Final = 60_000
+"""Kraken Derivatives (DOC exchange/guides/futures/websockets, "Keeping the connection alive"):
+the client sends a ping at least every 60 s or the connection is closed."""
+KRAKEN_PING_INTERVAL_MS: Final = 30_000
+"""Kraken plan KR4: the default of the class C key ``venue.kraken.ws_ping_s`` (30 s), half the
+venue's limit. The interval in force is the stream setting that the key fills
+(``StreamSettings.protocol_ping_s``), bounded by ``MAX_PING_INTERVAL_MS``."""
+MAX_KRAKEN_PRODUCT_CHARS: Final = 64
+"""Engineering bound: characters of one Kraken product id (the longest of the 229 instruments of
+2026-10-16 has 16, ``PF_ANTHROPICXUSD``; an option such as ``OF_XBTUSD_261030_100000_C`` of the
+FV capture of 2026-10-23 has 25)."""
+KRAKEN_HEARTBEAT_FEED: Final = "heartbeat"
+"""The Kraken public feed without products: a frame at timed intervals, the proof that a Kraken
+connection is alive (KR4). Every other public feed names its products."""
+KRAKEN_PRODUCT_FEEDS: Final = frozenset({"book", "ticker", "ticker_lite", "trade"})
+"""The Kraken public feeds that are subscribed per product (DOC: the public catalogue is book,
+ticker, ticker_lite, trade and heartbeat; LIVE 2026-10-16: all five answered)."""
+KRAKEN_PUBLIC_FEEDS: Final = KRAKEN_PRODUCT_FEEDS | frozenset({KRAKEN_HEARTBEAT_FEED})
+"""Every feed a Kraken stream name may hold. A later product family (FV plan) adds its public feed
+here, never a private one."""
+
 # Local refusals: ``StreamRefusedError.rule`` values shared by every implementation and the suite.
 REFUSED_CONTROL_RATE: Final = "control-rate"
 REFUSED_ORIGIN: Final = "origin-not-allowed"
@@ -238,6 +285,7 @@ class ControlDialect(StrEnum):
     BINANCE = "BINANCE"
     BYBIT = "BYBIT"
     OKX = "OKX"
+    KRAKEN = "KRAKEN"  # Kraken plan KR4
 
 
 class StreamAccess(StrEnum):
@@ -262,6 +310,10 @@ class StreamRoute(StrEnum):
     route also carries private algo-order channels behind a login, which this seam cannot send.
     LIVE 2026-10-15: each route answered its subscribes; ``candle1m`` on ``/ws/v5/public`` is an
     error.
+    KR4: ``KRAKEN_PUBLIC`` (``/ws/v1``) is the one stream endpoint of Kraken Derivatives. It also
+    serves the private feeds behind a signed challenge; this seam can name neither the challenge
+    nor a private feed (``KrakenFeedArg`` admits the public feeds only). LIVE 2026-10-16: the five
+    public feeds answered there without a key.
     There is no free path string anywhere in the seam: a route is one of these members, and each
     route has exactly one dialect.
     """
@@ -271,6 +323,7 @@ class StreamRoute(StrEnum):
     BYBIT_LINEAR_PUBLIC = "BYBIT_LINEAR_PUBLIC"
     OKX_PUBLIC = "OKX_PUBLIC"
     OKX_BUSINESS = "OKX_BUSINESS"
+    KRAKEN_PUBLIC = "KRAKEN_PUBLIC"
 
     @property
     def path(self) -> str:
@@ -279,7 +332,8 @@ class StreamRoute(StrEnum):
 
     @property
     def access(self) -> StreamAccess:
-        """Every route carries public data only (private routes are task MV19's)."""
+        """Every route carries public data only (private routes are task MV19's; the Kraken
+        private feeds are KR17's, relayed by the safe box)."""
         return StreamAccess.PUBLIC
 
     @property
@@ -295,6 +349,7 @@ _ROUTE_PATHS: Final = MappingProxyType(
         StreamRoute.BYBIT_LINEAR_PUBLIC: "/v5/public/linear",
         StreamRoute.OKX_PUBLIC: "/ws/v5/public",
         StreamRoute.OKX_BUSINESS: "/ws/v5/business",
+        StreamRoute.KRAKEN_PUBLIC: "/ws/v1",
     }
 )
 _ROUTE_DIALECTS: Final = MappingProxyType(
@@ -304,6 +359,7 @@ _ROUTE_DIALECTS: Final = MappingProxyType(
         StreamRoute.BYBIT_LINEAR_PUBLIC: ControlDialect.BYBIT,
         StreamRoute.OKX_PUBLIC: ControlDialect.OKX,
         StreamRoute.OKX_BUSINESS: ControlDialect.OKX,
+        StreamRoute.KRAKEN_PUBLIC: ControlDialect.KRAKEN,
     }
 )
 
@@ -381,7 +437,9 @@ class StreamTarget:
 class ControlMethod(StrEnum):
     """The only control methods the seam can send. Which ones a dialect has is
     ``DIALECT_METHODS``: Binance subscribes, unsubscribes and lists; Bybit and OKX subscribe,
-    unsubscribe and PING (MV5). PING carries no parameter and is encoded per dialect."""
+    unsubscribe and PING (MV5); Kraken subscribes and unsubscribes (KR4: its ping is a WebSocket
+    protocol frame that the transport's library sends, never a message of the seam). PING
+    carries no parameter and is encoded per dialect."""
 
     SUBSCRIBE = "SUBSCRIBE"
     UNSUBSCRIBE = "UNSUBSCRIBE"
@@ -400,6 +458,7 @@ DIALECT_METHODS: Final = MappingProxyType(
         ControlDialect.OKX: frozenset(
             {ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE, ControlMethod.PING}
         ),
+        ControlDialect.KRAKEN: frozenset({ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE}),
     }
 )
 """The control methods of each dialect (a total table)."""
@@ -412,7 +471,8 @@ _VENUE_OPS: Final = MappingProxyType(
         ControlMethod.PING: "ping",
     }
 )
-"""The ``op`` word of a method in the Bybit and OKX dialects."""
+"""The ``op`` word of a method in the Bybit and OKX dialects, and the ``event`` word of a Kraken
+SUBSCRIBE or UNSUBSCRIBE."""
 _METHOD_OF_OP: Final = MappingProxyType({op: method for method, op in _VENUE_OPS.items()})
 
 
@@ -548,6 +608,85 @@ def _check_okx_name(name: str, index: int) -> None:
         raise ValueError(f"parameter {index} is not an OKX channel argument name") from None
 
 
+# A Kraken product id: upper-case letters and digits in groups joined by single underscores
+# (``PF_XBTUSD``, ``FF_XBTUSD_261225``, ``OF_XBTUSD_261030_100000_C``; every one of the 229
+# instruments of 2026-10-16 and the FV option capture of 2026-10-23 has this shape).
+_KRAKEN_PRODUCT: Final = re.compile(r"[A-Z0-9]+(?:_[A-Z0-9]+)*")
+_KRAKEN_NAME_SEPARATOR: Final = ":"
+_KRAKEN_PRODUCTS_KEY: Final = "product_ids"
+
+
+@dataclass(frozen=True, slots=True)
+class KrakenFeedArg:
+    """One Kraken subscription argument: a PUBLIC feed and its product (Kraken plan KR4).
+
+    ``feed`` is one of ``KRAKEN_PUBLIC_FEEDS``. ``product_id`` is None for the heartbeat feed,
+    which names no product, and a product id for every other feed. As a stream NAME of the KRAKEN
+    dialect it has exactly one spelling, ``name``: ``feed:product_id`` (``book:PF_XBTUSD``), or
+    the feed alone (``heartbeat``). ``parse`` reads only that spelling back. On the wire the names
+    of one frame become one ``feed`` and the list ``product_ids`` (``encode_control``).
+    """
+
+    feed: str
+    product_id: str | None = None
+
+    def __post_init__(self) -> None:
+        """Refuse a feed that is not a public one and a product that does not fit the feed."""
+        feed: object = self.feed
+        if type(feed) is not str or feed not in KRAKEN_PUBLIC_FEEDS:
+            raise ValueError("a Kraken feed is one of the public feeds of KRAKEN_PUBLIC_FEEDS")
+        product: object = self.product_id
+        if feed == KRAKEN_HEARTBEAT_FEED:
+            if product is not None:
+                raise ValueError("the Kraken heartbeat feed names no product")
+            return
+        if (
+            type(product) is not str
+            or len(product) > MAX_KRAKEN_PRODUCT_CHARS
+            or not _KRAKEN_PRODUCT.fullmatch(product)
+        ):
+            raise ValueError(
+                f"a Kraken product id is 1 to {MAX_KRAKEN_PRODUCT_CHARS} upper-case letters and "
+                "digits joined by single underscores"
+            )
+
+    @property
+    def name(self) -> str:
+        """The one stream name of this argument (see the class docstring)."""
+        if self.product_id is None:
+            return self.feed
+        return f"{self.feed}{_KRAKEN_NAME_SEPARATOR}{self.product_id}"
+
+    @classmethod
+    def parse(cls, name: str) -> Self:
+        """The argument whose ``name`` is exactly ``name``; any other text is a ValueError."""
+        text: object = name
+        if type(text) is not str:
+            raise ValueError("a Kraken stream name is a string")
+        feed, separator, product = name.partition(_KRAKEN_NAME_SEPARATOR)
+        arg = cls(feed, product if separator else None)
+        if arg.name != name:
+            raise ValueError("not the one spelling of a Kraken stream name")
+        return arg
+
+
+def _check_kraken_frame(params: tuple[str, ...]) -> None:
+    """The names of one Kraken frame: each a ``KrakenFeedArg`` name, one feed for all, each
+    product once, and a feed without products alone (its frame has no ``product_ids``)."""
+    args: list[KrakenFeedArg] = []
+    for index, name in enumerate(params):
+        try:
+            args.append(KrakenFeedArg.parse(name))
+        except ValueError:
+            raise ValueError(f"parameter {index} is not a Kraken feed name") from None
+    if len({arg.feed for arg in args}) != 1:
+        raise ValueError("the names of a Kraken frame share one feed")
+    if len(set(params)) != len(params):
+        raise ValueError("a Kraken frame names each product once")
+    if args[0].product_id is None and len(args) != 1:
+        raise ValueError("a Kraken feed without products is alone in its frame")
+
+
 @dataclass(frozen=True, slots=True)
 class StreamControl:
     """One control message: ``method``, stream names, a request id and the venue's dialect.
@@ -555,9 +694,12 @@ class StreamControl:
     Validated on construction. SUBSCRIBE and UNSUBSCRIBE carry 1 to ``MAX_PARAMS_PER_FRAME``
     stream names, each 1 to ``MAX_PARAM_CHARS`` characters with no whitespace, control character,
     double quote or backslash (Unicode letters are allowed); an OKX name is the one spelling of an
-    ``OkxChannelArg``. LIST_SUBSCRIPTIONS and PING carry none, and each exists only in the
+    ``OkxChannelArg``; a Kraken name is the one spelling of a ``KrakenFeedArg``, and the names of
+    one Kraken frame share one feed, name each product once and hold the heartbeat feed alone.
+    LIST_SUBSCRIPTIONS and PING carry none, and each exists only in the
     dialects of ``DIALECT_METHODS``. ``request_id`` is an int from 1 (a bool is refused); the
-    venue echoes it in its reply, and a caller keeps its ids unique per connection. An empty
+    venue echoes it in its reply, and a caller keeps its ids unique per connection (a Kraken frame
+    carries no id: its reply names the feed and the products instead). An empty
     SUBSCRIBE is refused here because the Binance server answers it with error code 2 and drops
     the connection (LIVE 2026-10-10). ``dialect`` defaults to BINANCE, so every Phase 3 control is
     unchanged.
@@ -592,6 +734,8 @@ class StreamControl:
             _check_stream_name(name, index)
             if self.dialect is ControlDialect.OKX:
                 _check_okx_name(name, index)
+        if self.dialect is ControlDialect.KRAKEN:
+            _check_kraken_frame(self.params)
 
 
 def _compact_json(payload: dict[str, object]) -> str:
@@ -624,11 +768,21 @@ def _encode_okx(control: StreamControl) -> str:
     )
 
 
+def _encode_kraken(control: StreamControl) -> str:
+    args = [KrakenFeedArg.parse(name) for name in control.params]
+    payload: dict[str, object] = {"event": _VENUE_OPS[control.method], "feed": args[0].feed}
+    products = [arg.product_id for arg in args if arg.product_id is not None]
+    if products:
+        payload[_KRAKEN_PRODUCTS_KEY] = products
+    return _compact_json(payload)
+
+
 _ENCODERS: Final = MappingProxyType(
     {
         ControlDialect.BINANCE: _encode_binance,
         ControlDialect.BYBIT: _encode_bybit,
         ControlDialect.OKX: _encode_okx,
+        ControlDialect.KRAKEN: _encode_kraken,
     }
 )
 
@@ -639,7 +793,9 @@ def encode_control(control: StreamControl) -> str:
     BINANCE (byte-identical to Phase 3): compact JSON, keys in the order method, params, id;
     LIST_SUBSCRIPTIONS has no ``params`` key. BYBIT: ``{"op":..,"req_id":"n","args":[topics]}``
     and ``{"op":"ping"}``. OKX: ``{"id":"n","op":..,"args":[objects]}``, each stream name turned
-    into its ``OkxChannelArg`` object, and the text ``ping``. ``ensure_ascii`` is off in every
+    into its ``OkxChannelArg`` object, and the text ``ping``. KRAKEN:
+    ``{"event":..,"feed":F,"product_ids":[products]}`` in the order of the names, and no
+    ``product_ids`` key for the heartbeat feed; no request id. ``ensure_ascii`` is off in every
     dialect because raw UTF-8 parameters were verified live (a Chinese symbol delivered frames).
     """
     return _ENCODERS[control.dialect](control)
@@ -688,6 +844,10 @@ class PingTrigger(StrEnum):
     NONE = "NONE"  # the venue pings and the WebSocket library answers (Binance)
     EVERY = "EVERY"  # every interval, whatever arrived (Bybit)
     IDLE = "IDLE"  # when nothing arrived for the interval (OKX)
+    # KR4: an empty WebSocket Ping frame every interval, sent by the transport's library (its
+    # keepalive, without a pong deadline), never a control message of the seam; a public feed of
+    # the venue proves the connection alive (Kraken: the heartbeat feed)
+    PROTOCOL = "PROTOCOL"
 
 
 @dataclass(frozen=True, slots=True)
@@ -717,9 +877,13 @@ PING_RULES: Final = MappingProxyType(
         ControlDialect.BINANCE: PingRule(PingTrigger.NONE, None),
         ControlDialect.BYBIT: PingRule(PingTrigger.EVERY, BYBIT_PING_INTERVAL_MS),
         ControlDialect.OKX: PingRule(PingTrigger.IDLE, OKX_IDLE_PING_MS),
+        ControlDialect.KRAKEN: PingRule(PingTrigger.PROTOCOL, KRAKEN_PING_INTERVAL_MS),
     }
 )
-"""The PING schedule of each dialect (a total table)."""
+"""The PING schedule of each dialect (a total table). The PROTOCOL interval here is the default;
+the transport sends the Ping frames at the interval of its settings (``protocol_ping_s``)."""
+_CONTROL_PING_TRIGGERS: Final = frozenset({PingTrigger.EVERY, PingTrigger.IDLE})
+"""The triggers whose PING is a control message that the caller sends."""
 
 
 def next_ping_due_ns(
@@ -735,6 +899,8 @@ def next_ping_due_ns(
     (OKX): the interval after the latest of the connection, the last frame received and the last
     PING, so a silent connection is pinged once per interval and any frame (a ``pong`` too) moves
     the time on. Whether a missing ``pong`` ends the connection is the caller's silence rule.
+    NONE (Binance) and PROTOCOL (Kraken): None, the caller sends no PING message (on Kraken the
+    transport's library sends the Ping frames; the heartbeat feed is what the silence rule reads).
     """
     checked: object = dialect
     if not isinstance(checked, ControlDialect):
@@ -747,7 +913,7 @@ def next_ping_due_ns(
         if value is not None:
             _require_int(value, name, 0)
     rule = PING_RULES[dialect]
-    if rule.interval_ms is None:
+    if rule.trigger not in _CONTROL_PING_TRIGGERS or rule.interval_ms is None:
         return None
     interval_ns = rule.interval_ms * NS_PER_MS
     if rule.trigger is PingTrigger.EVERY:
@@ -770,6 +936,13 @@ class BudgetKind(StrEnum):
 
     ARGS_CHARS = "ARGS_CHARS"  # the characters of the JSON list of the topics held (Bybit)
     REQUESTS_PER_HOUR = "REQUESTS_PER_HOUR"  # the messages of any sliding hour (OKX)
+    REQUESTS_PER_SECOND = "REQUESTS_PER_SECOND"  # the messages of any sliding second (Kraken, KR4)
+
+
+_REQUEST_WINDOWS_NS: Final = MappingProxyType(
+    {BudgetKind.REQUESTS_PER_HOUR: _NS_PER_HOUR, BudgetKind.REQUESTS_PER_SECOND: NS_PER_S}
+)
+"""The sliding window of each kind that counts messages."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -791,6 +964,9 @@ SUBSCRIBE_BUDGET_RULES: Final = MappingProxyType(
     {
         ControlDialect.BYBIT: BudgetRule(BudgetKind.ARGS_CHARS, BYBIT_ARGS_CHARS_CEILING),
         ControlDialect.OKX: BudgetRule(BudgetKind.REQUESTS_PER_HOUR, OKX_MAX_REQUESTS_PER_HOUR),
+        ControlDialect.KRAKEN: BudgetRule(
+            BudgetKind.REQUESTS_PER_SECOND, KRAKEN_MAX_REQUESTS_PER_SECOND
+        ),
     }
 )
 """The budget of each dialect that has one. A dialect without a row has no ``SubscribeBudget``
@@ -816,9 +992,13 @@ class SubscribeBudget:
     ``BYBIT_MAX_ARGS_CHARS_PER_CONNECTION``); a SUBSCRIBE that would go above it is refused, an
     UNSUBSCRIBE gives its topics back. REQUESTS_PER_HOUR (OKX): at most ``limit``
     (``OKX_MAX_REQUESTS_PER_HOUR``) SUBSCRIBE and UNSUBSCRIBE messages in any sliding hour of the
-    monotonic clock (a login message of task MV19 shares the same budget). PING is free in both.
-    ``try_acquire`` answers True and records the message, or False and records nothing; it never
-    queues and never sleeps.
+    monotonic clock (a login message of task MV19 shares the same budget). REQUESTS_PER_SECOND
+    (Kraken, KR4): at most ``limit`` (``KRAKEN_MAX_REQUESTS_PER_SECOND``) SUBSCRIBE and
+    UNSUBSCRIBE messages in any sliding second (the transport's control limiter, at most
+    ``MAX_CONTROL_FRAMES_PER_SECOND``, is stricter still; the challenge of task KR17 would count
+    here too). PING is free in every kind (Kraken has no PING message: its Ping frames are the
+    WebSocket library's). ``try_acquire`` answers True and records the message, or False and
+    records nothing; it never queues and never sleeps.
     """
 
     def __init__(self, dialect: ControlDialect, clock: Clock) -> None:
@@ -826,7 +1006,7 @@ class SubscribeBudget:
         checked: object = dialect
         rule = SUBSCRIBE_BUDGET_RULES.get(dialect) if isinstance(checked, ControlDialect) else None
         if rule is None:
-            budgeted = " and ".join(member.value for member in SUBSCRIBE_BUDGET_RULES)
+            budgeted = ", ".join(member.value for member in SUBSCRIBE_BUDGET_RULES)
             raise ValueError(f"a subscribe budget exists for the {budgeted} dialects only")
         self._dialect = dialect
         self._rule = rule
@@ -848,7 +1028,7 @@ class SubscribeBudget:
     @property
     def args_chars(self) -> int:
         """ARGS_CHARS: the characters of the JSON list of the topics held now (0 when none is
-        held, and always 0 under REQUESTS_PER_HOUR)."""
+        held, and always 0 under the kinds that count messages)."""
         return _json_list_chars(self._name_chars, len(self._topics))
 
     def try_acquire(self, control: StreamControl) -> bool:
@@ -860,8 +1040,8 @@ class SubscribeBudget:
         match self._rule.kind:
             case BudgetKind.ARGS_CHARS:
                 return self._args_chars(control)
-            case BudgetKind.REQUESTS_PER_HOUR:
-                return self._requests_per_hour()
+            case BudgetKind.REQUESTS_PER_HOUR | BudgetKind.REQUESTS_PER_SECOND:
+                return self._requests_in_window(_REQUEST_WINDOWS_NS[self._rule.kind])
 
     def _args_chars(self, control: StreamControl) -> bool:
         names = set(control.params)
@@ -878,9 +1058,9 @@ class SubscribeBudget:
         self._name_chars = name_chars
         return True
 
-    def _requests_per_hour(self) -> bool:
+    def _requests_in_window(self, window_ns: int) -> bool:
         now = self._clock.monotonic_ns()
-        while self._requests and now - self._requests[0] >= _NS_PER_HOUR:
+        while self._requests and now - self._requests[0] >= window_ns:
             self._requests.popleft()
         if len(self._requests) >= self._rule.limit:
             return False
@@ -889,7 +1069,7 @@ class SubscribeBudget:
 
 
 class DialectReplyKind(StrEnum):
-    """What a Bybit or OKX control reply says."""
+    """What a Bybit, OKX or Kraken control reply says."""
 
     PONG = "PONG"  # the answer to PING: the connection is alive
     ACK = "ACK"  # a SUBSCRIBE or UNSUBSCRIBE was accepted
@@ -898,13 +1078,15 @@ class DialectReplyKind(StrEnum):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DialectReply:
-    """A Bybit or OKX reply to a control message of this seam (MV5).
+    """A Bybit, OKX or Kraken reply to a control message of this seam (MV5, KR4).
 
     ``method`` is the method the reply answers, None when the venue does not say (an OKX error
-    names only the request id). ``request_id`` is the echoed id when it is one this seam writes
-    (decimal digits, 1 to ``MAX_REQUEST_ID``), else None. ``names`` holds the OKX stream name of an
-    acknowledged channel argument. ``error_code`` and ``error_message`` are the venue's, shortened
-    to printable ASCII.
+    names only the request id, a Kraken alert nothing). ``request_id`` is the echoed id when it is
+    one this seam writes (decimal digits, 1 to ``MAX_REQUEST_ID``), else None (always None on
+    Kraken, whose frames carry no id). ``names`` holds the OKX stream name of an acknowledged
+    channel argument, or the Kraken stream name of each acknowledged product (the feed alone for
+    the heartbeat). ``error_code`` and ``error_message`` are the venue's, shortened to printable
+    ASCII.
     """
 
     kind: DialectReplyKind
@@ -1049,8 +1231,62 @@ def _okx_reply(text: str) -> DialectReply | None:
     )
 
 
+_KRAKEN_REPLY_EVENTS: Final = MappingProxyType(
+    {
+        "subscribed": (DialectReplyKind.ACK, ControlMethod.SUBSCRIBE),
+        "unsubscribed": (DialectReplyKind.ACK, ControlMethod.UNSUBSCRIBE),
+        "subscribed_failed": (DialectReplyKind.ERROR, ControlMethod.SUBSCRIBE),
+        "unsubscribed_failed": (DialectReplyKind.ERROR, ControlMethod.UNSUBSCRIBE),
+        # LIVE 2026-10-16: an invalid product or feed is answered with "alert"; the DOC says
+        # "error" (Kraken plan law 13: the parser follows the live service and keeps the DOC form)
+        "alert": (DialectReplyKind.ERROR, None),
+        "error": (DialectReplyKind.ERROR, None),
+    }
+)
+"""The ``event`` of each Kraken control reply (DOC futures-websocket book "Response Success":
+subscribed, subscribed_failed, unsubscribed, unsubscribed_failed; "Response Error": error), with
+its kind and the method it answers (None: the venue does not say)."""
+
+
+def _kraken_names(document: dict[str, object]) -> tuple[str, ...]:
+    """The Kraken stream names a reply acknowledges: one per product, or the feed alone when the
+    reply has no product list; () when the feed or a product is unreadable or not public."""
+    feed = document.get("feed")
+    if type(feed) is not str:
+        return ()
+    try:
+        if _KRAKEN_PRODUCTS_KEY not in document:
+            return (KrakenFeedArg(feed).name,)
+        products = document[_KRAKEN_PRODUCTS_KEY]
+        if type(products) is not list or not all(type(product) is str for product in products):
+            return ()
+        return tuple(KrakenFeedArg(feed, product).name for product in products)
+    except ValueError:
+        return ()
+
+
+def _kraken_reply(text: str) -> DialectReply | None:
+    document = _json_object(text)
+    if document is None:
+        return None
+    event = document.get("event")
+    row = _KRAKEN_REPLY_EVENTS.get(event) if type(event) is str else None
+    if row is None:
+        return None  # the "info" greeting, market data, a heartbeat frame: the venue's decoder
+    kind, method = row
+    if kind is DialectReplyKind.ACK:
+        return DialectReply(kind=kind, method=method, names=_kraken_names(document))
+    return DialectReply(
+        kind=kind, method=method, error_message=_venue_text(document.get("message"))
+    )
+
+
 _REPLY_DECODERS: Final = MappingProxyType(
-    {ControlDialect.BYBIT: _bybit_reply, ControlDialect.OKX: _okx_reply}
+    {
+        ControlDialect.BYBIT: _bybit_reply,
+        ControlDialect.OKX: _okx_reply,
+        ControlDialect.KRAKEN: _kraken_reply,
+    }
 )
 
 
@@ -1060,9 +1296,15 @@ def decode_dialect_reply(dialect: ControlDialect, text: str) -> DialectReply | N
     BYBIT: ``{"success": bool, "ret_msg": .., "op": "subscribe" | "unsubscribe" | "ping", ...}``
     (a successful ``ping`` is the PONG). OKX: the text ``pong``; ``{"event": "subscribe" |
     "unsubscribe", "arg": {..}, "id": ..}``; ``{"event": "error", "code": .., "msg": ..}``.
-    Anything else (market data, an OKX ``notice``, a frame longer than ``MAX_REPLY_CHARS``, text
-    that is not JSON) is None and goes to the venue's own decoder; nothing here raises on a
-    frame. BINANCE is refused with a ValueError: its replies keep the Binance stream decoder.
+    KRAKEN: ``{"event": "subscribed" | "unsubscribed", "feed": .., "product_ids": [..]}`` is an
+    ACK naming each product (the heartbeat ACK has no product list); ``subscribed_failed`` and
+    ``unsubscribed_failed`` are ERRORs of that method; ``{"event": "alert" | "error", "message":
+    ..}`` is an ERROR that names no method. Kraken has no PONG: the WebSocket library takes the
+    protocol Pong, and the heartbeat feed is market data for the venue's decoder.
+    Anything else (market data, an OKX ``notice``, the Kraken ``info`` greeting, a frame longer
+    than ``MAX_REPLY_CHARS``, text that is not JSON) is None and goes to the venue's own decoder;
+    nothing here raises on a frame. BINANCE is refused with a ValueError: its replies keep the
+    Binance stream decoder.
     """
     checked: object = dialect
     if not isinstance(checked, ControlDialect):

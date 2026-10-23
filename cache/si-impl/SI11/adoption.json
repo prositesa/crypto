@@ -4,7 +4,7 @@
  "author": "Claude 85437152 (engineer for SB-SI11), 2026-10-23",
  "candidate_root": ".cache/si-impl/SI11/candidate",
  "target_paths": {
-  "note": "Every target path is NEW on main (7561752d4) and on the PR #4 branch (2d28a5767, checked 2026-10-23): no file is replaced. Adoption copies candidate/<path> to <path> unchanged.",
+  "note": "Every target path is NEW on main (7561752d4) and on the PR #4 branch (2d28a5767 and again bb5d6a6f7, checked 2026-10-23 with git ls-tree): no file is replaced. Adoption copies candidate/<path> to <path> unchanged.",
   "src": [
    "src/trader_domain/si_metrics.py",
    "src/trader_domain/si_model.py",
@@ -81,6 +81,16 @@
   "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries: ledger IMP-3 (pywin32) on Linux (fingerprint 035b2369...); fcntl on Windows.",
   "Windows only: tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST] at base 0e11b73a (fails the same on a pristine copy of that base without the candidate); tests/unit/scaffold/test_layout.py fcntl (trader.store) and transient tmp* directories that Windows pytest runs of this shell create in the tree root.",
   "Broad Linux run 1 (base 0e11b73a, 1560 passed, 4 failed): the two seeded property runs failed on a base-commit gap (regime_v1.py imported the then-untracked scan_vocab.py; tracked from 2d28a5767), test_layout failed on the overlay's own OVERLAY.json record, plus IMP-3. Kept as RED in evidence.",
-  "Broad Linux run 2 (base 2d28a5767, overlay record moved outside the tree): 1562 passed, 2 failed: IMP-3 and test_layout naming two tmp* directories that a concurrent Windows pytest run of mine had created in the overlay root during the 75 s snapshot. test_layout alone on Linux afterwards: 72 passed (GREEN). The seeded property runs (every property file, seeds 1 and 2, this candidate's included) passed."
- ]
+  "Broad Linux run 2 (base 2d28a5767, overlay record moved outside the tree): 1562 passed, 2 failed: IMP-3 and test_layout naming two tmp* directories that a concurrent Windows pytest run of mine had created in the overlay root during the 75 s snapshot. test_layout alone on Linux afterwards: 72 passed (GREEN). The seeded property runs (every property file, seeds 1 and 2, this candidate's included) passed.",
+  "Broad Linux run 3 (base bb5d6a6f7): 1563 passed, 1 failed: only IMP-3. This is the clean broad run that replaces run 2's transient test_layout tmp* failure."
+ ],
+ "recheck_on_moved_base": {
+  "when": "2026-10-23, successor session of Claude 85437152 after the usage-limit stop",
+  "base": "bb5d6a6f77c23c3e493b993849dbc007fdd659aa (PR #4 HEAD; adds 7942bc07f, 26e5f6157, bb5d6a6f7)",
+  "candidate": "unchanged (all 17 sha256 equal to packet.json candidate_sha256)",
+  "windows": "tests/unit/si 327 passed, 0 failed (6.41 s); ruff check and ruff format --check clean; mypy --strict: no issues in 17 source files",
+  "linux": "SI11-CACHE-BROAD-3, leg B, tests/architecture tests/unit/si tests/unit/scaffold: 1563 passed, 1 failed = only the ledger IMP-3 (fingerprint 035b2369...); pytest 1642.9 s under load. The tool prints 'RED ... 2 finding(s)': the step-failed line plus that one test. evidence/evidence-linux-broad-B-3.log",
+  "not_rerun": "The mutation table (24 mutants, all KILLED in both rounds) was not re-run: the candidate is unchanged and every mutated file is a candidate file.",
+  "note": "Under load the nested seeded property run (tests/unit/scaffold/test_hypothesis.py, which now also runs test_si_properties.py) passed the 120 s faulthandler sample point and printed a stack (no failure; its own timeout is 600 s). Run 2 printed the same sample twice."
+ }
 }

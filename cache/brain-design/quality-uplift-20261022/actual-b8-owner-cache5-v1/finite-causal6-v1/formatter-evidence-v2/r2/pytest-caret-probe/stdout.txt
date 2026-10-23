@@ -1,0 +1,44 @@
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+__________________________ test_first_char_highlight __________________________
+test_caret_probe.py:19: in test_first_char_highlight
+    boom() + ok()
+    ^^^^^^
+test_caret_probe.py:5: in boom
+    raise ValueError("x")
+E   ValueError: x
+____________________________ test_later_highlight _____________________________
+test_caret_probe.py:23: in test_later_highlight
+    value = ok() + boom()
+                   ^^^^^^
+test_caret_probe.py:5: in boom
+    raise ValueError("x")
+E   ValueError: x
+______________________________ test_with_header _______________________________
+test_caret_probe.py:28: in test_with_header
+    refused(lambda: None)
+test_caret_probe.py:13: in refused
+    with pytest.raises(KeyError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE KeyError
+____________________________ test_trailing_spaces _____________________________
+test_caret_probe.py:32: in test_trailing_spaces
+    boom() + ok()
+    ^^^^^^
+test_caret_probe.py:5: in boom
+    raise ValueError("x")
+E   ValueError: x
+_______________________ test_last_line_without_newline ________________________
+test_caret_probe_eof.py:5: in test_last_line_without_newline
+    boom() + ok()
+    ^^^^^^
+test_caret_probe.py:5: in boom
+    raise ValueError("x")
+E   ValueError: x
+=========================== short test summary info ===========================
+FAILED test_caret_probe.py::test_first_char_highlight - ValueError: x
+FAILED test_caret_probe.py::test_later_highlight - ValueError: x
+FAILED test_caret_probe.py::test_with_header - Failed: DID NOT RAISE KeyError
+FAILED test_caret_probe.py::test_trailing_spaces - ValueError: x
+FAILED test_caret_probe_eof.py::test_last_line_without_newline - ValueError: x
+5 failed in 0.79s

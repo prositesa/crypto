@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 import trader_safebox.vault.filevault as kernel
 from trader_safebox.vault.composition import open_index_file, seal_index_file
+from trader_safebox.vault.fileformat import MAX_FILE_BYTES
 from trader_safebox.vault.index_codec import make_index
 from trader_safebox.vault.subkeys import Subkeys
 
@@ -830,12 +831,18 @@ def test_substituted_temp_before_primary_guard_is_preserved_without_publication(
     assert world.previous() == world.old_data
 
 
-def test_largest_valid_uid_passes_both_shape_checks() -> None:
-    """Reviewer addition: 2**32 - 2 is a valid uid; only the (uid_t)-1 sentinel is refused."""
+def test_shape_checks_accept_every_boundary_value() -> None:
+    """Reviewer addition: fd 0, uid 0, uid 2**32 - 2 and a MAX_FILE_BYTES frame are valid.
+
+    Only the (uid_t)-1 sentinel and one byte more than the frame limit are refused.
+    """
     largest = 2**32 - 2
-    assert kernel._components("/vault-test/x", largest) == ("vault-test", "x")
-    assert kernel._write_shape(0, 0, b"", TOKEN, largest) is True
+    for uid in (0, largest):
+        assert kernel._components("/vault-test/x", uid) == ("vault-test", "x")
+        assert kernel._write_shape(0, 0, bytes(MAX_FILE_BYTES), TOKEN, uid) is True
+    assert kernel._components("/vault-test/x", largest + 1) is None
     assert kernel._write_shape(0, 0, b"", TOKEN, largest + 1) is False
+    assert kernel._write_shape(0, 0, bytes(MAX_FILE_BYTES + 1), TOKEN, 0) is False
 
 
 def test_close_failure_after_an_answer_is_the_storage_pair(
@@ -875,3 +882,55 @@ def test_primary_swapped_before_the_previous_link_is_refused(
     assert outcome.primary == "NOT_ATTEMPTED"
     assert outcome.previous == "UNCHANGED"
     assert world.previous() == world.prior_data
+
+
+def test_first_replace_without_a_previous_file_succeeds(world: World) -> None:
+    """Reviewer addition: a missing vault.tv1.prev is a valid first-rotation state."""
+    (world.directory / "vault.tv1.prev").unlink()
+    outcome = world.replace()
+    assert outcome.reason == "OK"
+    assert outcome.primary == "REPLACE_RETURNED"
+    assert world.primary() == world.new_data
+    assert world.previous() == world.old_data
+
+
+@pytest.mark.parametrize(
+    ("code", "reason"), [(errno.EACCES, "PERMISSIONS"), (errno.EIO, "STORAGE")]
+)
+def test_link_os_error_maps_to_the_fixed_reason(
+    world: World, monkeypatch: pytest.MonkeyPatch, code: int, reason: str
+) -> None:
+    """Reviewer addition: the writer's errno mapping is observable in the outcome reason."""
+
+    def fail(*_args: Any, **_kwargs: Any) -> None:
+        raise OSError(code, "synthetic")
+
+    monkeypatch.setattr(kernel, "_w_link", fail)
+    outcome = world.replace()
+    assert outcome.reason == reason
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert world.primary() == world.old_data
+
+
+class _FullList(list[int]):
+    def append(self, _fd: int) -> None:
+        raise MemoryError
+
+
+def test_failed_fd_registration_closes_the_fd_and_reraises() -> None:
+    """Reviewer addition: a registration failure closes the unregistered FD and propagates."""
+    fd = os.open("/dev/null", os.O_RDONLY | os.O_CLOEXEC)
+    with pytest.raises(MemoryError):
+        kernel._register_write_fd(fd, _FullList())
+    with pytest.raises(OSError, match="Bad file descriptor"):
+        os.fstat(fd)
+
+
+@pytest.mark.parametrize("size", [0, MAX_FILE_BYTES])
+def test_old_primary_size_bounds_are_inclusive(world: World, size: int) -> None:
+    """Reviewer addition: the held old primary may be empty or exactly MAX_FILE_BYTES long."""
+    os.truncate(world.directory / "vault.tv1", size)
+    outcome = world.replace()
+    assert outcome.reason == "OK"
+    assert world.primary() == world.new_data
+    assert len(world.previous()) == size

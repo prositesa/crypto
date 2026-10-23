@@ -22,7 +22,11 @@ ATOMIC = "tests/safebox/vault/test_atomic_file_replace.py"
 FILEIO = [ATOMIC, "tests/safebox/vault/test_file_vault_read.py",
           "tests/safebox/vault/test_held_index_auth.py"]
 ADDITION = (HERE / "proposed" / "atomic_file_replace_addition.py.txt").read_text(encoding="utf-8")
-FILTER = "largest_valid_uid or close_failure_after or swapped_before_the_previous_link"
+FILTER = ("shape_checks_accept or close_failure_after or swapped_before_the_previous_link"
+          " or first_replace_without or link_os_error or failed_fd_registration"
+          " or old_primary_size_bounds")
+IMPORT_AFTER = "from trader_safebox.vault.composition import open_index_file, seal_index_file\n"
+IMPORT_LINE = "from trader_safebox.vault.fileformat import MAX_FILE_BYTES\n"
 INNER = r'''import json, os, shutil, subprocess, sys
 from pathlib import Path
 cases = json.loads(Path("/control/cases.json").read_text())
@@ -62,7 +66,11 @@ def main() -> int:
     (src / "tests/safebox/pytest.ini").write_bytes(ini)
     original_atomic = (src / ATOMIC).read_bytes()
     (WORK / "original_atomic.py").write_bytes(original_atomic)
-    (src / ATOMIC).write_bytes(original_atomic + ADDITION.encode("utf-8"))
+    text = original_atomic.decode("utf-8")
+    assert text.count(IMPORT_AFTER) == 1
+    text = text.replace(IMPORT_AFTER, IMPORT_AFTER + IMPORT_LINE) + ADDITION
+    (src / ATOMIC).write_bytes(text.encode("utf-8"))
+    (WORK / "proposed_test_atomic_file_replace.py").write_bytes(text.encode("utf-8"))
     (WORK / "variants").mkdir()
     cases = [{"id": "candidate-fileio-with-addition", "variant": None, "unchanged_tests": False,
               "mutant": "none", "args": FILEIO}]
@@ -104,6 +112,7 @@ def main() -> int:
         else:
             r["outcome"] = "KILLED_BY_PROPOSED_TEST" if r["exit"] != 0 else "NOT_KILLED"
     record = {"addition_sha256": hashlib.sha256(ADDITION.encode("utf-8")).hexdigest(),
+              "proposed_file_sha256": hashlib.sha256((WORK / "proposed_test_atomic_file_replace.py").read_bytes()).hexdigest(),
               "candidate_filevault_sha256": hashlib.sha256((CAND / "tree" / REL).read_bytes()).hexdigest(),
               "image": IMAGE, "container_exit": done.returncode, "results": rows,
               "stderr_tail": done.stderr.decode("utf-8", "replace")[-800:]}

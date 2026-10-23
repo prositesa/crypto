@@ -1,0 +1,579 @@
+# The closed e-mail templates of the safe box (si-design 4.17 "Closed templates", ATK-14; P17 FN12
+# retargeted into sbox by P17 AMENDMENT 3). DATA that sbgk diffs as data; a template, a field, an
+# enum value or a link is a SAFE_BOX change, and a recipient, address or host field is LOCKED
+# (4.4, 4.9). Checked by trader_safebox.mail.templates when it is loaded.
+#
+# origin: CORE and SICTL templates are reachable only through mail.send by that peer; SBOX
+#   templates are sbox's own mails (receipts, approvals, HALT).
+# urgency: a constant; an URGENT template names its condition fields (the 6-hour repeat key).
+# subject: starts with the origin's tag; placeholders are ENUM fields only.
+# links: start with the origin's page (the portal for CORE and SICTL, the safe-box page for SBOX).
+# fields: ENUM (key -> Arabic display), DECIMAL (signed, max_scale, money), COUNT, ID (a closed
+#   shape), UTC, FINGERPRINT8 (sbox only) and AI_TEXT (one, on SI_CORE_PROMOTION and
+#   SI_WEEKLY_REPORT only; always through the sanitizer).
+# The composer (not this table) puts his phrase in the first line and the footer at the end.
+#
+# Cache candidate SB-SI7-CACHE (2026-10-23), v1 set: the 4.17 messages and the FN12 events that
+# exist today; FN12 and KR15 (the 6.D Kraken templates) add rows. Not adopted.
+
+format = 1
+footer = "لا يُطلب منك مفتاح أو رمز إلا في صفحة الصندوق الآمن التي تعرض عبارتك. بعد كل ربط مفتاح يصلك إيميل فيه عبارتك خلال دقيقة؛ إن لم يصل فالصفحة مزيفة: احذف المفتاح من المنصة فوراً"
+
+# --- sictl: the self-improvement pipeline --------------------------------------------------------
+
+[templates.SI_CORE_PROMOTION]
+origin = "SICTL"
+urgency = "NORMAL"
+subject = "[البوت] نُشر تحسين أساسي: {area}"
+lines = [
+  "المجال: {area}",
+  "السبب (ملخص آلي): {why}",
+  "الفحوص: الساقان ناجحتان، درجة الطفرات {mutation_score}٪",
+  "المراجعة: {reviewer_vendor}، النتيجة: {reviewer_verdict}",
+  "التجربة الحية: {canary_venue}، {canary_hours} ساعة، {canary_lifecycles} دورة، الانزلاق مقابل النموذج {slippage_bps} نقطة أساس، الأخطاء 0",
+  "المكسب المسجّل مسبقاً: {gain_state}",
+  "سقوفك وقفل السحب والصندوق الآمن لم تتغير",
+]
+links = [
+  { label = "الرجوع إلى النسخة السابقة بلمسة واحدة", url = "https://172.31.0.2:8443/si/releases/{release}" },
+]
+
+[templates.SI_CORE_PROMOTION.fields.area]
+kind = "ENUM"
+[templates.SI_CORE_PROMOTION.fields.area.values]
+RISK = "منطق المخاطر"
+EXECUTION = "التنفيذ"
+RECON = "المطابقة"
+PROTECTION = "الحماية"
+DATA = "البيانات"
+STRATEGY = "الاستراتيجيات"
+PORTAL = "البوابة"
+OTHER = "مجال آخر"
+
+[templates.SI_CORE_PROMOTION.fields.why]
+kind = "AI_TEXT"
+
+[templates.SI_CORE_PROMOTION.fields.mutation_score]
+kind = "DECIMAL"
+max_scale = 2
+
+[templates.SI_CORE_PROMOTION.fields.reviewer_vendor]
+kind = "ENUM"
+[templates.SI_CORE_PROMOTION.fields.reviewer_vendor.values]
+CLAUDE = "Claude"
+CODEX = "Codex"
+KIMI = "Kimi"
+GEMINI = "Gemini"
+
+[templates.SI_CORE_PROMOTION.fields.reviewer_verdict]
+kind = "ENUM"
+[templates.SI_CORE_PROMOTION.fields.reviewer_verdict.values]
+CLEAR = "لا ملاحظات"
+FIXED = "ملاحظات عولجت"
+
+[templates.SI_CORE_PROMOTION.fields.canary_venue]
+kind = "ENUM"
+[templates.SI_CORE_PROMOTION.fields.canary_venue.values]
+BINANCE = "Binance"
+BYBIT = "Bybit"
+OKX = "OKX"
+KRAKEN = "Kraken"
+
+[templates.SI_CORE_PROMOTION.fields.canary_hours]
+kind = "COUNT"
+
+[templates.SI_CORE_PROMOTION.fields.canary_lifecycles]
+kind = "COUNT"
+
+[templates.SI_CORE_PROMOTION.fields.slippage_bps]
+kind = "DECIMAL"
+signed = true
+max_scale = 2
+
+[templates.SI_CORE_PROMOTION.fields.gain_state]
+kind = "ENUM"
+[templates.SI_CORE_PROMOTION.fields.gain_state.values]
+MEASURED = "مسجّل ومقيس"
+UNMEASURED = "غير مقيس"
+
+[templates.SI_CORE_PROMOTION.fields.release]
+kind = "ID"
+id = "RELEASE"
+
+[templates.SI_AUTO_ROLLBACK]
+origin = "SICTL"
+urgency = "NORMAL"
+subject = "[البوت] رجوع تلقائي: {trigger}"
+lines = [
+  "السبب: {trigger}",
+  "توقف الدخول الجديد {pause_minutes} دقيقة",
+  "المراكز بقيت محمية",
+  "التغيير معزول 30 يوماً",
+]
+
+[templates.SI_AUTO_ROLLBACK.fields.trigger]
+kind = "ENUM"
+[templates.SI_AUTO_ROLLBACK.fields.trigger.values]
+H1 = "فشل بوابة تفعيل"
+H2 = "توقف خدمة متغيرة"
+H3 = "تكرار التوقف"
+S1 = "رفض قاطع من الحارس"
+S2 = "خلل حسابي أو في المحرك"
+P1 = "تأخر الحلقة"
+P2 = "بطء الإرسال"
+P3 = "ارتفاع الذاكرة"
+P4 = "ارتفاع المعالج"
+P5 = "وزن الطلبات"
+P6 = "انقطاعات الاتصال"
+P7 = "معدل الأخطاء"
+P8 = "الانزلاق"
+P9 = "تراجع المقياس الأساسي"
+P10 = "تجاوز حد حماية"
+R1 = "اختلاف القرارات عن النسخة السابقة"
+R2 = "فحص ليلي أحمر"
+
+[templates.SI_AUTO_ROLLBACK.fields.pause_minutes]
+kind = "COUNT"
+
+[templates.SI_AUTO_FREEZE]
+origin = "SICTL"
+urgency = "NORMAL"
+subject = "[البوت] تجميد تلقائي للتطوير الذاتي: {freeze_kind}"
+lines = [
+  "النوع: {freeze_kind}",
+  "عدد الفحوص الحمراء: {red_count}",
+  "رجوع R2: {r2_rolled_back}",
+  "التجميد التلقائي يزول وحده عندما تنجح الفحوص الحمراء، ورفع التجميد الذي ينتظرك يتم من صفحة الصندوق الآمن",
+]
+
+[templates.SI_AUTO_FREEZE.fields.freeze_kind]
+kind = "ENUM"
+[templates.SI_AUTO_FREEZE.fields.freeze_kind.values]
+AUTO_FREEZE = "تجميد تلقائي"
+HUMAN_FREEZE = "تجميد ينتظرك"
+
+[templates.SI_AUTO_FREEZE.fields.red_count]
+kind = "COUNT"
+
+[templates.SI_AUTO_FREEZE.fields.r2_rolled_back]
+kind = "ENUM"
+[templates.SI_AUTO_FREEZE.fields.r2_rolled_back.values]
+YES = "نعم"
+NO = "لا"
+
+[templates.SI_WEEKLY_REPORT]
+origin = "SICTL"
+urgency = "NORMAL"
+subject = "[البوت] التقرير الأسبوعي للتطوير الذاتي"
+lines = [
+  "الأسبوع المنتهي في: {week_end}",
+  "المقترحات: {proposals}، المنشور: {deployed}، المكاسب المؤكدة: {gains_confirmed}، الرجوع: {rollbacks}",
+  "الحصة المستخدمة: {quota_used_pct}٪",
+  "ما الذي يفيد (ملخص آلي): {what_pays}",
+]
+
+[templates.SI_WEEKLY_REPORT.fields.week_end]
+kind = "UTC"
+
+[templates.SI_WEEKLY_REPORT.fields.proposals]
+kind = "COUNT"
+
+[templates.SI_WEEKLY_REPORT.fields.deployed]
+kind = "COUNT"
+
+[templates.SI_WEEKLY_REPORT.fields.gains_confirmed]
+kind = "COUNT"
+
+[templates.SI_WEEKLY_REPORT.fields.rollbacks]
+kind = "COUNT"
+
+[templates.SI_WEEKLY_REPORT.fields.quota_used_pct]
+kind = "DECIMAL"
+max_scale = 1
+
+[templates.SI_WEEKLY_REPORT.fields.what_pays]
+kind = "AI_TEXT"
+
+# --- core: P17 FN12 events -----------------------------------------------------------------------
+
+[templates.CORE_HUMAN_STOP]
+origin = "CORE"
+urgency = "URGENT"
+subject = "[البوت] توقف ينتظرك: {stop_kind}"
+lines = [
+  "المنصة: {venue}",
+  "السبب: {stop_kind}",
+  "إصلاح مُعدّ: {fix_staged}",
+  "المراكز المفتوحة محمية بأوامر الوقف على المنصة",
+  "للاستئناف افتح صفحة الصندوق الآمن من جهازك المقترن",
+]
+condition = ["stop_kind", "venue"]
+
+[templates.CORE_HUMAN_STOP.fields.stop_kind]
+kind = "ENUM"
+[templates.CORE_HUMAN_STOP.fields.stop_kind.values]
+HIS_STOP_LIVE = "إيقافك للتداول"
+TOTAL_LOSS = "توقف الخسارة الكلية"
+LIQUIDATION = "تصفية مركز"
+WITHDRAWAL_ON = "صلاحية السحب مفعلة"
+ENGINE_FAULT = "خلل في المحرك"
+RECON_UNRESOLVED = "مطابقة غير محلولة"
+KEY_OR_ACCOUNT_CHANGE = "تغيّر المفتاح أو الحساب"
+
+[templates.CORE_HUMAN_STOP.fields.venue]
+kind = "ENUM"
+[templates.CORE_HUMAN_STOP.fields.venue.values]
+BINANCE = "Binance"
+BYBIT = "Bybit"
+OKX = "OKX"
+KRAKEN = "Kraken"
+ALL = "كل المنصات"
+
+[templates.CORE_HUMAN_STOP.fields.fix_staged]
+kind = "ENUM"
+[templates.CORE_HUMAN_STOP.fields.fix_staged.values]
+STAGED = "نعم، ينتظر استئنافك"
+NONE = "لا يوجد"
+
+[templates.CORE_BRAINS_DOWN]
+origin = "CORE"
+urgency = "URGENT"
+subject = "[البوت] كل العقول متوقفة"
+lines = [
+  "منذ: {since}",
+  "الدخول الجديد متوقف والحماية مستمرة",
+]
+condition = []
+
+[templates.CORE_BRAINS_DOWN.fields.since]
+kind = "UTC"
+
+[templates.CORE_UNPROTECTED]
+origin = "CORE"
+urgency = "URGENT"
+subject = "[البوت] مركز بلا حماية: {venue}"
+lines = [
+  "المنصة: {venue}، العملة: {symbol}",
+  "مدة بقائه بلا حماية: {seconds} ثانية",
+]
+condition = ["venue", "symbol"]
+
+[templates.CORE_UNPROTECTED.fields.venue]
+kind = "ENUM"
+[templates.CORE_UNPROTECTED.fields.venue.values]
+BINANCE = "Binance"
+BYBIT = "Bybit"
+OKX = "OKX"
+KRAKEN = "Kraken"
+
+[templates.CORE_UNPROTECTED.fields.symbol]
+kind = "ID"
+id = "SYMBOL"
+
+[templates.CORE_UNPROTECTED.fields.seconds]
+kind = "COUNT"
+
+[templates.CORE_DISK_LOW]
+origin = "CORE"
+urgency = "URGENT"
+subject = "[البوت] المساحة الحرة أقل من 10 جيجابايت"
+lines = [
+  "المساحة الحرة الآن: {free_gib} جيجابايت",
+]
+
+[templates.CORE_DISK_LOW.fields.free_gib]
+kind = "DECIMAL"
+max_scale = 1
+
+[templates.CORE_BRAIN_SIGNIN]
+origin = "CORE"
+urgency = "NORMAL"
+subject = "[البوت] عقل يحتاج تسجيل الدخول من جديد: {brain}"
+lines = [
+  "العقل: {brain}",
+  "افتح البوابة عبر WireGuard وسجّل الدخول من صفحة العقول",
+]
+links = [
+  { label = "صفحة العقل في البوابة", url = "https://172.31.0.2:8443/brains/{brain}" },
+]
+
+[templates.CORE_BRAIN_SIGNIN.fields.brain]
+kind = "ENUM"
+[templates.CORE_BRAIN_SIGNIN.fields.brain.values]
+CLAUDE = "Claude"
+CODEX = "Codex"
+KIMI = "Kimi"
+GEMINI = "Gemini"
+
+[templates.CORE_LARGE_RESULT]
+origin = "CORE"
+urgency = "NORMAL"
+subject = "[البوت] نتيجة كبيرة: {result_kind}"
+lines = [
+  "المنصة: {venue}، العملة: {symbol}",
+  "النتيجة: {r_multiple} R",
+  "المبلغ: {pnl_usd} دولار",
+]
+
+[templates.CORE_LARGE_RESULT.fields.result_kind]
+kind = "ENUM"
+[templates.CORE_LARGE_RESULT.fields.result_kind.values]
+LARGE_LOSS = "خسارة كبيرة"
+LARGE_PROFIT = "ربح كبير"
+
+[templates.CORE_LARGE_RESULT.fields.venue]
+kind = "ENUM"
+[templates.CORE_LARGE_RESULT.fields.venue.values]
+BINANCE = "Binance"
+BYBIT = "Bybit"
+OKX = "OKX"
+KRAKEN = "Kraken"
+
+[templates.CORE_LARGE_RESULT.fields.symbol]
+kind = "ID"
+id = "SYMBOL"
+
+[templates.CORE_LARGE_RESULT.fields.r_multiple]
+kind = "DECIMAL"
+signed = true
+max_scale = 2
+
+[templates.CORE_LARGE_RESULT.fields.pnl_usd]
+kind = "DECIMAL"
+signed = true
+max_scale = 2
+money = true
+
+[templates.CORE_DAILY_DIGEST]
+origin = "CORE"
+urgency = "NORMAL"
+subject = "[البوت] الملخص اليومي"
+lines = [
+  "حتى: {as_of}",
+  "صافي النتيجة بعد التكاليف: {net_pnl_usd} دولار",
+  "التطوير الذاتي أمس: نُشر {si_deployed}، قيد التجربة {si_trial}، رجوع {si_rollbacks}، ينتظرك {si_waiting}، مجمّد تلقائياً منذ {si_frozen_days} يوم",
+  "أسوأ خسارة لو قفز السعر فوق كل الأوقاف الآن: {gap_exposure_usd} دولار",
+  "MARKET_BACKSTOP: {market_backstops}، GUARD_MODEL_DRIFT: {guard_model_drift}",
+  "رأس سلسلة السجل: {audit_chain_head}",
+]
+
+[templates.CORE_DAILY_DIGEST.fields.as_of]
+kind = "UTC"
+
+[templates.CORE_DAILY_DIGEST.fields.net_pnl_usd]
+kind = "DECIMAL"
+signed = true
+max_scale = 2
+money = true
+
+[templates.CORE_DAILY_DIGEST.fields.si_deployed]
+kind = "COUNT"
+
+[templates.CORE_DAILY_DIGEST.fields.si_trial]
+kind = "COUNT"
+
+[templates.CORE_DAILY_DIGEST.fields.si_rollbacks]
+kind = "COUNT"
+
+[templates.CORE_DAILY_DIGEST.fields.si_waiting]
+kind = "COUNT"
+
+[templates.CORE_DAILY_DIGEST.fields.si_frozen_days]
+kind = "COUNT"
+
+[templates.CORE_DAILY_DIGEST.fields.gap_exposure_usd]
+kind = "DECIMAL"
+max_scale = 2
+money = true
+
+[templates.CORE_DAILY_DIGEST.fields.market_backstops]
+kind = "COUNT"
+
+[templates.CORE_DAILY_DIGEST.fields.guard_model_drift]
+kind = "COUNT"
+
+[templates.CORE_DAILY_DIGEST.fields.audit_chain_head]
+kind = "ID"
+id = "CHAIN_HEAD"
+
+# --- sbox: its own mails -------------------------------------------------------------------------
+
+[templates.SB_APPROVAL_NEEDED]
+origin = "SBOX"
+urgency = "NORMAL"
+subject = "[الصندوق الآمن] يحتاج موافقتك: {approval_kind}"
+lines = [
+  "الطلب: {approval_kind}",
+  "البصمة: {fingerprint8}",
+  "قارن البصمة بما تعرضه صفحة الصندوق الآمن قبل أن توافق هناك",
+  "المصدر: {change_origin}",
+  "ينتهي الطلب في: {expires_at}",
+  "إذا لم تفعل شيئاً فلن يتغير شيء",
+  "الفحوص تكشف الأخطاء ولا تثبت أن التغيير غير متعمد",
+  "الرفض آمن: التداول يستمر بالنسخة الحالية",
+]
+links = [
+  { label = "الطلبات في صفحة الصندوق الآمن", url = "https://172.31.2.2:844/approvals" },
+]
+
+[templates.SB_APPROVAL_NEEDED.fields.approval_kind]
+kind = "ENUM"
+[templates.SB_APPROVAL_NEEDED.fields.approval_kind.values]
+SAFEBOX_RELEASE = "نسخة جديدة من الصندوق الآمن"
+CHARTER_RULE = "تغيير قاعدة في الدستور الأساسي"
+LAPTOP_BUNDLE = "نسخة مبنية على الحاسوب بلا شهادة"
+
+[templates.SB_APPROVAL_NEEDED.fields.fingerprint8]
+kind = "FINGERPRINT8"
+
+[templates.SB_APPROVAL_NEEDED.fields.change_origin]
+kind = "ENUM"
+[templates.SB_APPROVAL_NEEDED.fields.change_origin.values]
+HUMAN_LEAD = "موقّعة بمفتاح حاسوبك"
+BOT = "من البوت"
+
+[templates.SB_APPROVAL_NEEDED.fields.expires_at]
+kind = "UTC"
+
+[templates.SB_APPROVAL_NEEDED_URGENT]
+origin = "SBOX"
+urgency = "URGENT"
+subject = "[الصندوق الآمن] عاجل، يحتاج موافقتك: {approval_kind}"
+lines = [
+  "الطلب: {approval_kind}",
+  "البصمة: {fingerprint8}",
+  "قارن البصمة بما تعرضه صفحة الصندوق الآمن قبل أن توافق هناك",
+  "سبب الاستعجال من سجلات الصندوق: {urgent_reason}",
+  "ينتهي الطلب في: {expires_at}",
+  "إذا لم تفعل شيئاً فلن يتغير شيء",
+  "الفحوص تكشف الأخطاء ولا تثبت أن التغيير غير متعمد",
+  "الرفض آمن: التداول يستمر بالنسخة الحالية",
+]
+links = [
+  { label = "الطلبات في صفحة الصندوق الآمن", url = "https://172.31.2.2:844/approvals" },
+]
+condition = ["fingerprint8"]
+
+[templates.SB_APPROVAL_NEEDED_URGENT.fields.approval_kind]
+kind = "ENUM"
+[templates.SB_APPROVAL_NEEDED_URGENT.fields.approval_kind.values]
+SAFEBOX_RELEASE = "نسخة جديدة من الصندوق الآمن"
+
+[templates.SB_APPROVAL_NEEDED_URGENT.fields.fingerprint8]
+kind = "FINGERPRINT8"
+
+[templates.SB_APPROVAL_NEEDED_URGENT.fields.urgent_reason]
+kind = "ENUM"
+[templates.SB_APPROVAL_NEEDED_URGENT.fields.urgent_reason.values]
+CATEGORICAL_REFUSAL = "رفض قاطع لطلب حماية أو تقليل خطر"
+BACKSTOP_FIRINGS = "تدخلات الحماية الاحتياطية"
+UNPROTECTED_SECONDS = "ثوانٍ بلا حماية"
+BLOCKED_ENTRIES = "دخول محجوب على منصة"
+
+[templates.SB_APPROVAL_NEEDED_URGENT.fields.expires_at]
+kind = "UTC"
+
+[templates.SB_PAIRING_RECEIPT]
+origin = "SBOX"
+urgency = "NORMAL"
+subject = "[الصندوق الآمن] تم اقتران جهاز"
+lines = [
+  "المصدر: {pair_source}",
+  "الجهاز: {device_class}",
+  "الوقت: {paired_at}",
+  "إن لم تكن أنت فاضغط STOP وأزل الجهاز من صفحة الصندوق الآمن",
+]
+
+[templates.SB_PAIRING_RECEIPT.fields.pair_source]
+kind = "ENUM"
+[templates.SB_PAIRING_RECEIPT.fields.pair_source.values]
+PHONE_TUNNEL = "الهاتف عبر النفق 10.77.0.2"
+LAPTOP = "الحاسوب 192.168.0.100"
+
+[templates.SB_PAIRING_RECEIPT.fields.device_class]
+kind = "ENUM"
+[templates.SB_PAIRING_RECEIPT.fields.device_class.values]
+IPHONE = "iPhone"
+ANDROID = "Android"
+WINDOWS = "Windows"
+MAC = "Mac"
+LINUX = "Linux"
+OTHER = "جهاز آخر"
+
+[templates.SB_PAIRING_RECEIPT.fields.paired_at]
+kind = "UTC"
+
+[templates.SB_KEY_RECEIPT]
+origin = "SBOX"
+urgency = "NORMAL"
+subject = "[الصندوق الآمن] {key_action} مفتاح: {venue}"
+lines = [
+  "المنصة: {venue}",
+  "العملية: {key_action}",
+  "المفتاح المقنّع: {masked_key}",
+  "الوقت: {at}",
+]
+
+[templates.SB_KEY_RECEIPT.fields.key_action]
+kind = "ENUM"
+[templates.SB_KEY_RECEIPT.fields.key_action.values]
+CONNECT = "ربط"
+RENEW = "تجديد"
+
+[templates.SB_KEY_RECEIPT.fields.venue]
+kind = "ENUM"
+[templates.SB_KEY_RECEIPT.fields.venue.values]
+BINANCE = "Binance"
+BYBIT = "Bybit"
+OKX = "OKX"
+KRAKEN = "Kraken"
+
+[templates.SB_KEY_RECEIPT.fields.masked_key]
+kind = "ID"
+id = "MASKED_KEY"
+
+[templates.SB_KEY_RECEIPT.fields.at]
+kind = "UTC"
+
+[templates.SB_HALT]
+origin = "SBOX"
+urgency = "URGENT"
+subject = "[الصندوق الآمن] أُوقف التداول (HALT)"
+lines = [
+  "المصدر: {source_peer}، الأمر: {source_verb}",
+  "إن لم تضغط STOP أنت، اضغط GO LIVE في صفحة الصندوق",
+]
+links = [
+  { label = "صفحة الصندوق الآمن", url = "https://172.31.2.2:844/" },
+]
+condition = ["source_peer", "source_verb"]
+
+[templates.SB_HALT.fields.source_peer]
+kind = "ENUM"
+[templates.SB_HALT.fields.source_peer.values]
+CORE = "البرنامج الأساسي"
+PORTAL = "البوابة"
+DEPLOY = "النشر"
+ROOT = "حساب الجذر"
+HUMAN_SAFEBOX = "صفحة الصندوق الآمن"
+
+[templates.SB_HALT.fields.source_verb]
+kind = "ENUM"
+[templates.SB_HALT.fields.source_verb.values]
+LIVE_STOP = "live.stop"
+EMERGENCY_STOP = "emergency.stop"
+VENUE_STOP = "venue.stop"
+HALT = "halt"
+
+[templates.SB_RECIPIENT_CHANGED]
+origin = "SBOX"
+urgency = "NORMAL"
+subject = "[الصندوق الآمن] تغيّر عنوان استلام التنبيهات"
+lines = [
+  "تغيّر العنوان في: {changed_at}",
+  "يصل هذا الإيصال إلى العنوانين القديم والجديد",
+  "إن لم تغيّره أنت فاضغط STOP من صفحة الصندوق الآمن",
+]
+
+[templates.SB_RECIPIENT_CHANGED.fields.changed_at]
+kind = "UTC"

@@ -21,7 +21,8 @@
  },
  "overlay_bases": {
   "first": "0e11b73aaa79ad3e39371cd8a227bfe6720fa64b",
-  "second": "2d28a5767b0607d9e5df7d71216e100c23620938"
+  "second": "2d28a5767b0607d9e5df7d71216e100c23620938",
+  "third": "bb5d6a6f77c23c3e493b993849dbc007fdd659aa"
  },
  "linux": {
   "evidence-linux-broad-B.log": {
@@ -317,5 +318,73 @@
   "label": "SI11-CACHE-LAYOUT",
   "passed": 72,
   "verdict": "GREEN"
+ },
+ "recheck_on_moved_base": {
+  "why": "The PR #4 branch moved after the draft was tested (2d28a5767 -> bb5d6a6f7: 7942bc07f keys/venues/MV14a/b/R12-1 with a tests/architecture/rules/scope_mv.py grant change, 26e5f6157 linux_gate budget, bb5d6a6f7 HANDOFF), and broad Linux run 2 had a transient non-ledger test_layout failure. The candidate itself is unchanged, so the mutation table was not re-run.",
+  "base_commit": "bb5d6a6f77c23c3e493b993849dbc007fdd659aa",
+  "candidate_unchanged": true,
+  "windows": {
+   "tests/unit/si": {
+    "passed": 327,
+    "failed": 0,
+    "seconds": 6.41
+   },
+   "ruff check + ruff format --check (17 files)": "clean",
+   "mypy --strict (17 files)": "Success: no issues found in 17 source files"
+  },
+  "linux_broad_B_3": {
+   "log": "evidence/evidence-linux-broad-B-3.log",
+   "log_sha256": "fba72bd6329e0f6e73307fbf14a96e7436a41c095f944b607656302e81acef48",
+   "selection": "tests/architecture tests/unit/si tests/unit/scaffold",
+   "verdict_line": "RED SI11-CACHE-BROAD-3: pytest-B: 2 finding(s)",
+   "result": {
+    "snapshot": {
+     "exit": 0,
+     "seconds": 31.6
+    },
+    "install": {
+     "exit": 0,
+     "seconds": 5.2
+    },
+    "pytest-B": {
+     "exit": 1,
+     "seconds": 1642.9,
+     "report": {
+      "exit_status": 1,
+      "outcomes": {
+       "failed": 1,
+       "passed": 1563
+      },
+      "deselected": 0,
+      "failures": [
+       {
+        "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+        "kind": "failed",
+        "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+        "lines": [
+         "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+         "E",
+         "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+         "E",
+         "E         Full diff:",
+         "E         - []",
+         "E         + [",
+         "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+         "E         +     'distribution provides it',",
+         "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+         "E         +     'distribution provides it',",
+         "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+         "E         +     'distribution provides it',",
+         "E         + ]"
+        ]
+       }
+      ],
+      "skips": {}
+     }
+    },
+    "started_utc": "2026-10-23T19:53:19.688864+00:00",
+    "python": "3.14.8"
+   }
+  }
  }
 }

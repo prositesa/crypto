@@ -76,8 +76,11 @@ _CLASS_PREFIX: Final = "AssertionError: "
 _E_MARK: Final = "E   "
 _FRAME: Final = re.compile(r"[^:\r\n]+\.py:[0-9]+:(?: in [^\r\n]+)?")
 # pytest 9.1.1 _pytest/_code/code.py lines 1018-1020 render at most ONE highlight line below a
-# source line: four spaces, at least one more space, then carets only. Nothing wider is accepted.
-_CARET: Final = re.compile(r" {5,}\^+")
+# short-style source line: "    " + " " * (start - stripped + 1) + "^" * carets. The stripped
+# count includes the line's trailing newline, so a highlight that starts at the first non-blank
+# character has EXACTLY four spaces (r2/pytest-caret-probe); a later start has more. Accepted:
+# four or more spaces, then one or more carets, nothing else. A caret-less line is refused.
+_CARET: Final = re.compile(r" {4,}\^+")
 _VERBOSE: Final = re.compile(
     rb"^(tests/[^\r\n]+?) (PASSED|FAILED)(?: \[\s*\d+%\])?\r?$", re.MULTILINE
 )
@@ -93,13 +96,15 @@ _RAISES_WITH: Final = "with pytest.raises(GroundingContractError) as caught:\n  
 _RAISES_IMPORT: Final = "from trader_domain.brain_grounding import GroundingContractError"
 _RAISES_MODULE_PATH: Final = "src/trader_domain/brain_grounding.py"
 _LEGACY_V3_RAISES_MESSAGE: Final = "Failed: DID NOT RAISE GroundingContractError"
-_FORMAT_REASONS: Final = frozenset(
-    {
-        "RAISES_MESSAGE_NOT_NATIVE",
-        "ASSERT_MESSAGE_NOT_NATIVE",
-        "ASSERT_PREFIX_CONTRADICTS_REPR_RULE",
-    }
+_LEGACY_V3_RAISES_CLASS: Final = "Failed: DID NOT RAISE"
+# host_runner.py v3 lines 79 and 109: its own frame pattern, applied to the whole longrepr.
+_LEGACY_V3_FRAME: Final = re.compile(
+    r"^([^:\r\n]+\.py):([0-9]+):(?: in ([^\r\n]+))?$", re.MULTILINE
 )
+_LEGACY_V3_ASSERT_RULES: Final = frozenset(
+    {"source_location_fragment", "statement_fragment", "class_fragment"}
+)
+_LEGACY_V3_RAISES_RULES: Final = _LEGACY_V3_ASSERT_RULES | {"required_message_fragment"}
 _BUNDLE: Final = (
     "receipt.json",
     "proof.json",
@@ -392,17 +397,72 @@ def match_native_first_oracle(
     return NativeVerdict(matched=True, reason=MATCHED, variant=variant)
 
 
-def legacy_rejections(
-    rule: str, fragments: Mapping[str, str], longrepr: str, xml_message: str
+def _legacy_v3_rejections(
+    fragments: Mapping[str, str],
+    contract: OracleContract,
+    longrepr: str,
+    xml_text: str,
+    xml_message: str,
 ) -> list[str]:
-    """Replay the FORMAT part of the pinned classifier that judged a case; [] means accepted.
+    """host_runner.py v3 lines 56-129, decision part, replayed from the raw text alone.
+
+    ``_matches_declared_assertion`` returned False when the XML text differed from the longrepr,
+    the XML message did not start ``assert ``, the last frame of its pattern was not the declared
+    (path, line), or the next line was not the declared statement. ``_matches_declared_raises``
+    returned False on the same XML text, frame (path, ``207``, ``refused``) and statement checks
+    and when the XML message was not the exact native message, the last longrepr line was not
+    ``E   `` plus that message, or the class fragment was absent. Its source preconditions (the
+    ``assert`` lines) held at runtime: the receipt has no metadata error. The declared values are
+    the plan's source contract, equal to ``contract`` (``_plan_contract_agrees``). The native
+    verdict is not used: this replay is independent of the native matcher.
+    """
+    raises = fragments.get("class_fragment") != "AssertionError"
+    if set(fragments) != (_LEGACY_V3_RAISES_RULES if raises else _LEGACY_V3_ASSERT_RULES) or (
+        raises and fragments["class_fragment"] != _LEGACY_V3_RAISES_CLASS
+    ):
+        _refuse()
+    rejected: list[str] = []
+    if xml_text != longrepr:
+        rejected.append("xml_text_differs")
+    frames = list(_LEGACY_V3_FRAME.finditer(longrepr))
+    if raises:
+        declared = (contract.test_path, str(contract.line), _RAISES_HELPER)
+        located = bool(frames) and frames[-1].groups() == declared
+        if xml_message != _LEGACY_V3_RAISES_MESSAGE:
+            rejected.append("native_exact_message")
+    else:
+        declared_line = (contract.test_path, str(contract.line))
+        located = bool(frames) and frames[-1].groups()[:2] == declared_line
+        if not xml_message.startswith("assert "):
+            rejected.append("assert_message_prefix")
+    if not located:
+        rejected.append("final_frame")
+    following = longrepr[frames[-1].end() :].lstrip("\r\n").splitlines() if frames else []
+    if not following or following[0].strip() != contract.statement:
+        rejected.append("statement")
+    if raises:
+        lines = longrepr.splitlines()
+        if not lines or lines[-1] != _E_MARK + _LEGACY_V3_RAISES_MESSAGE:
+            rejected.append("last_error_line")
+        if fragments["class_fragment"] not in longrepr:
+            rejected.append("class_fragment")
+    return sorted(rejected)
+
+
+def legacy_rejections(
+    rule: str,
+    fragments: Mapping[str, str],
+    contract: OracleContract,
+    longrepr: str,
+    xml_text: str,
+    xml_message: str,
+) -> list[str]:
+    """Replay the decision of the pinned classifier that judged a case; [] means it credited it.
 
     v1 required every declared fragment as a literal substring of the longrepr. v2 did the same
     in its raises branch only: for class fragment ``AssertionError`` it ran its declared-assertion
     matcher instead (host_runner.py v2 lines 250-252), which this replay does not reproduce, so a
-    v2 assert case is refused. v3 required an XML message starting ``assert `` (assert cases) or
-    the exact native raises message as the last ``E`` line with the class fragment present
-    (raises cases).
+    v2 assert case is refused. v3: ``_legacy_v3_rejections``. No native verdict is used.
     """
     if rule == LEGACY_V2 and fragments.get("class_fragment") == "AssertionError":
         _refuse()
@@ -410,29 +470,7 @@ def legacy_rejections(
         return sorted(key for key, fragment in fragments.items() if fragment not in longrepr)
     if rule != LEGACY_V3:
         _refuse()
-    if fragments.get("class_fragment") == "AssertionError":
-        return [] if xml_message.startswith("assert ") else ["assert_message_prefix"]
-    lines = longrepr.splitlines()
-    native = (
-        xml_message == _LEGACY_V3_RAISES_MESSAGE
-        and bool(lines)
-        and lines[-1] == _E_MARK + xml_message
-        and "class_fragment" in fragments
-        and fragments["class_fragment"] in longrepr
-    )
-    return [] if native else ["native_exact_message"]
-
-
-def legacy_replay_kill(rule: str, rejected: Sequence[str], verdict: NativeVerdict) -> bool:
-    """Whether the replayed pinned classifier credits the case.
-
-    v1 and v2 (raises branch) judged the format fragments only, so no rejection means a kill. v3
-    also demanded the declared structure (final frame, statement, XML text); the native matcher
-    checks that structure, so a v3 case counts only when its verdict failed on format at most.
-    """
-    if rejected:
-        return False
-    return rule != LEGACY_V3 or verdict.matched or verdict.reason in _FORMAT_REASONS
+    return _legacy_v3_rejections(fragments, contract, longrepr, xml_text, xml_message)
 
 
 def project_row(
@@ -833,14 +871,18 @@ def _classify_case(
     if module is not None and not _defines_class(module, _RAISES_CLASS):
         verdict = NativeVerdict(matched=False, reason="RAISED_CLASS_NOT_DEFINED", variant="")
     plan_agrees = _plan_contract_agrees(_official_contract(plan, case_id), contract)
+    if epoch.legacy_rule == LEGACY_V3 and plan_agrees is not True:
+        _refuse()  # the v3 runner read the plan's source contract: it must exist and agree
     classification, official_kill = _official_facts(terminal, files, case_id)
     rules = {key: _text(value) for key, value in _obj(case.get("first_oracle_rules")).items()}
-    rejected = legacy_rejections(epoch.legacy_rule, rules, files.longrepr, files.xml_message)
+    rejected = legacy_rejections(
+        epoch.legacy_rule, rules, contract, files.longrepr, files.xml_text, files.xml_message
+    )
     row = project_row(
         case_id=case_id,
         official_classification=classification,
         official_kill=official_kill,
-        legacy_kill=legacy_replay_kill(epoch.legacy_rule, rejected, verdict),
+        legacy_kill=not rejected,
         verdict=verdict,
     )
     row.update(

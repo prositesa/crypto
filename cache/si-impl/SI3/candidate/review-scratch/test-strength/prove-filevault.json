@@ -1,0 +1,187 @@
+{
+ "addition_sha256": "a0879c32a681deb0d880ad573f040ff5204ef54735de2f5c683f52b942a5c0b2",
+ "candidate_filevault_sha256": "333ecd0ca6f3ae08f86a02894ff002abfffd3a09d6131bb686f6ab1aad9f0396",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "candidate-fileio-with-addition",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "154 passed in 5.48s"
+   ],
+   "mutant": "none",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M161",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_atomic_file_replace.py::test_largest_valid_uid_passes_both_shape_checks"
+   ],
+   "tail": [
+    "1 failed, 2 passed, 53 deselected in 3.90s"
+   ],
+   "mutant": "-_UID_SENTINEL = 2 ** 32 - 1 | +_UID_SENTINEL = 2 ** 32 - 2",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M161-unchanged",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "151 passed in 3.41s"
+   ],
+   "mutant": "-_UID_SENTINEL = 2 ** 32 - 1 | +_UID_SENTINEL = 2 ** 32 - 2 (unchanged file-I/O modules)",
+   "outcome": "SURVIVES_UNCHANGED"
+  },
+  {
+   "id": "M227",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_atomic_file_replace.py::test_largest_valid_uid_passes_both_shape_checks"
+   ],
+   "tail": [
+    "1 failed, 2 passed, 53 deselected in 4.11s"
+   ],
+   "mutant": "-_UID_SENTINEL = 2 ** 32 - 1 | +_UID_SENTINEL = 2 ** 31 - 1",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M227-unchanged",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "151 passed in 5.67s"
+   ],
+   "mutant": "-_UID_SENTINEL = 2 ** 32 - 1 | +_UID_SENTINEL = 2 ** 31 - 1 (unchanged file-I/O modules)",
+   "outcome": "SURVIVES_UNCHANGED"
+  },
+  {
+   "id": "M193",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_atomic_file_replace.py::test_close_failure_after_an_answer_is_the_storage_pair"
+   ],
+   "tail": [
+    "1 failed, 2 passed, 53 deselected in 3.74s"
+   ],
+   "mutant": "-        return ('STORAGE', None) | +        return None",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M193-unchanged",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "151 passed in 6.03s"
+   ],
+   "mutant": "-        return ('STORAGE', None) | +        return None (unchanged file-I/O modules)",
+   "outcome": "SURVIVES_UNCHANGED"
+  },
+  {
+   "id": "M212",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_atomic_file_replace.py::test_primary_swapped_before_the_previous_link_is_refused"
+   ],
+   "tail": [
+    "1 failed, 2 passed, 53 deselected in 4.80s"
+   ],
+   "mutant": "-    if not _file_ok(linked, uid) or _write_identity(linked) != _write_identity(_w_fstat(old)) or (not _write_named_file(parent, name, _write_identity(linked), uid)): | +    if not _file_ok(linked, uid) and _write_identity(linked) != _write_identity(_w_fstat(old)) and (not _write_named_file(parent, name, _write_identity(linked), uid)):",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M212-unchanged",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "151 passed in 7.58s"
+   ],
+   "mutant": "-    if not _file_ok(linked, uid) or _write_identity(linked) != _write_identity(_w_fstat(old)) or (not _write_named_file(parent, name, _write_identity(linked), uid)): | +    if not _file_ok(linked, uid) and _write_identity(linked) != _write_identity(_w_fstat(old)) and (not _write_named_file(parent, name, _write_identity(linked), uid)): (unchanged file-I/O modules)",
+   "outcome": "SURVIVES_UNCHANGED"
+  },
+  {
+   "id": "M175",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "3 passed, 53 deselected in 3.56s"
+   ],
+   "mutant": "-        return False | +        return None",
+   "outcome": "NOT_KILLED"
+  },
+  {
+   "id": "M175-unchanged",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "151 passed in 6.59s"
+   ],
+   "mutant": "-        return False | +        return None (unchanged file-I/O modules)",
+   "outcome": "SURVIVES_UNCHANGED"
+  },
+  {
+   "id": "M206",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "3 passed, 53 deselected in 5.14s"
+   ],
+   "mutant": "-        return False | +        return None",
+   "outcome": "NOT_KILLED"
+  },
+  {
+   "id": "M206-unchanged",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "151 passed in 7.64s"
+   ],
+   "mutant": "-        return False | +        return None (unchanged file-I/O modules)",
+   "outcome": "SURVIVES_UNCHANGED"
+  },
+  {
+   "id": "M210",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "3 passed, 53 deselected in 2.45s"
+   ],
+   "mutant": "-        view.release() | +        pass",
+   "outcome": "NOT_KILLED"
+  },
+  {
+   "id": "M210-unchanged",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "151 passed in 3.67s"
+   ],
+   "mutant": "-        view.release() | +        pass (unchanged file-I/O modules)",
+   "outcome": "SURVIVES_UNCHANGED"
+  },
+  {
+   "id": "M213",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "3 passed, 53 deselected in 1.98s"
+   ],
+   "mutant": "-        return False | +        return None",
+   "outcome": "NOT_KILLED"
+  },
+  {
+   "id": "M213-unchanged",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "151 passed in 5.95s"
+   ],
+   "mutant": "-        return False | +        return None (unchanged file-I/O modules)",
+   "outcome": "SURVIVES_UNCHANGED"
+  }
+ ],
+ "stderr_tail": ""
+}

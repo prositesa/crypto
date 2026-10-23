@@ -1,0 +1,21 @@
+# V03: global vs per-container limit: the lower value applies; memory-max kills (swap off)
+
+- Plan: C:/Users/NSDAA/CRYPTO/.cache/si-design/PLAN.md
+- Plan line(s): 2106 (PC2-16), 3293, 312, 3376
+- Unverified item: U3
+- Access date: 2026-10-23
+
+## Question
+Does RouterOS apply the lower of the global (/container/config) and per-container memory limits, and does memory-max terminate the container?
+
+## Answer
+Yes, in the RouterOS 7.25 container manual (the plan cites 7.24; 7.25 keeps the rule). memory-max kills the container when exceeded, but the same page adds that with swap enabled the container may swap instead of being killed. /container/config also has swap-max (7.25 CLI reference).
+
+## Sources (official, accessed 2026-10-23)
+- https://manual.mikrotik.com/docs/7.25/containers/ : "the lower value applies (this works both ways) ... the container may attempt to swap out the excess memory instead of being killed"
+
+## Verdict
+VERIFIED
+
+## What it changes in the plan
+No correction. Note for the kits: line 312's 'RouterOS terminates the whole container' holds with swap off; V0 can record the swap state (swap-max) next to memory-high and memory-max.

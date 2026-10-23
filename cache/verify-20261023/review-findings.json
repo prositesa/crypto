@@ -1,0 +1,511 @@
+[
+ {
+  "group": "mv-kr",
+  "plans": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/INDEX.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-01_U-4_bybit-isolated-equity-threshold.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-02_U-14_router-rtt-bybit-okx.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-03_U-22_brain-tests-contractvenue.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-04_U-7_okx-cancel-all-after-algos.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-05_U-21_okx-trade-fee-sign.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-06_U-3_bybit-permission-group.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-07_U-11_bybit-book-u-and-orderlinkid.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-08_U-8_okx-closefraction-rule.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-09_U-9_okx-market-rest-at-band.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-10_U-10_okx-51298-trigger-net-mode.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-11_U-18_bybit-batch-size.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-12_U-2_bybit-rsa-websocket.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/MV-13_U-19_key-expiry-binance-bybit-okx.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/KR-01_U-KR-9_triggers-openorders-history.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/KR-02_U-KR-7_account-platform-read.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/KR-03_U-KR-30_two-reduce-only-stops.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/KR-04_U-KR-32_ext4-reserved-blocks.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/KR-05_U-FV-33_kraken-unified-or-portfolio-read.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/backup/mv-design.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/mv-kr/backup/kr-design.md",
+   "C:/Users/NSDAA/CRYPTO/.cache/mv-design/PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.cache/kr-design/PLAN.md"
+  ],
+  "review": {
+   "verdict": "PARTLY FAITHFUL; 1 high, 3 medium and 2 low findings. The byte check passes. Each plan is exactly its backup plus the appended \"VERIFICATION 2026-10-23 (lane D)\" section: mv 153,261 + 8,969 = 162,230 bytes; kr 415,508 + 4,413 = 419,921 bytes. Both use LF only. Both backups match the copies on origin/sync-state (commit f0cb069d, 06:52) by sha256 (08a552a5... and 9395e696...). No other file in .cache/mv-design or .cache/kr-design changed after that sync. Every quote is 25 words or fewer (the longest is 23) and every source is official. I re-checked these on the official pages on 2026-10-23 and they hold: the MV-13 Bybit 90-day and OKX 14-day parts, and the Binance 2021 rule being withdrawn; MV-11 (the two official pages still conflict); MV-08 (one fully-closing TPSL per position, also error 51088 in the 2023-10-19 changelog); MV-09; MV-05 (sign and feeGroup); the MV-06 changelog; the KR-01 enum stop vs stp; the KR-02 schema; KR-03 (33 statuses); and the MV-03 repository facts. Four things need fixing. First, the corrected fact for MV-13 is wrong: Binance does document an inactivity deletion. Second, the MV-01 label contradicts its own evidence. Third, the KR-04 \"nvme1 vs nvme0n1\" inconsistency is not real. Fourth, the pass covered only lines with the word UNVERIFIED and missed most rows of section 10.",
+   "findings": [
+    {
+     "severity": "high",
+     "item": "MV-13 (MV :2029 Q15, :2063 U-19); the appended MV section's CONTRADICTED block; MV-13 file; INDEX :37-38",
+     "problem": "The 90-day CONTRADICTED verdict is right, but the corrected fact 'Binance documents no API-key expiry today' is wrong. Binance's official security blog (https://www.binance.com/en/blog/security/how-to-use-an-api-key-securely-5-tips-from-binance-8638066848800196896, published 2025-03-24, accessed 2026-10-23) says: \"If your API key is not IP whitelisted and inactive for 30 days, it will be deleted.\" The appended instruction 'FN16/MV22 show no Binance countdown unless his page shows one' would remove the protection a key without an IP whitelist needs. The plan's Binance Ed25519 key has no IP whitelist unless Q15 is done. The FAQ pages the researcher used (360002502072, updated 20 March 2025; 360004492232) are silent on this, which does not make the corrected fact true.",
+     "fix": "Amend MV-13 to: the 2021 90-day Spot & Margin permission rule was withdrawn on 2023-10-24 (still CONTRADICTED), but per Binance's security blog (2025-03-24) a key with no IP whitelist that is inactive for 30 days is deleted. Q15 and U-19 should name a 30-day inactivity deletion. FN16 should keep a Binance inactivity countdown, and the program needs a Binance keepalive (an authenticated signed REST call well within 30 days) whenever the key has no IP whitelist. What counts as activity is NOT WEB-VERIFIABLE (it needs his key's observed behaviour, or Binance support). Correct the appended MV block with a new dated appended note, not by editing the original lines, and update the MV-13 file and INDEX lines 37-38."
+    },
+    {
+     "severity": "medium",
+     "item": "MV-01 (MV :86 K10, :2048 U-4); appended MV line 'MV-01 [VERIFIED]'; INDEX row MV-01",
+     "problem": "The label contradicts the evidence. The reported fact is 'Bybit needs at least 1000 USDC of equity to switch to ISOLATED_MARGIN', yet the evidence shows no official page states such a threshold. I confirmed this: the margin-modes help page (last updated 2026-08-04) lists the Isolated switch criteria with no equity amount, and the API page has '1000 USDC' only in the response example. What is verified is K10's own observation, not the threshold. The claim that K10's portfolio-margin guess 'is not supported' is also too strong. Bybit help and learn material indexed by search tied a 'minimum net equity of 1,000 USDC' to Portfolio Margin, although the current fetched pages (the USDC-contract page updated 2026-10-14 and the margin-modes page) no longer state it.",
+     "fix": "Relabel MV-01 as STILL UNVERIFIED for the threshold (no current official page states an equity threshold for Isolated; A4 settles it), with 'K10's observation VERIFIED' as a sub-note. Change the PM remark to: 'older Bybit material tied 1,000 USDC to Portfolio Margin; not confirmed on a current official page'. Behaviour is unchanged (A4 and BLOCKED_MODE)."
+    },
+    {
+     "severity": "medium",
+     "item": "KR-04 (KR :2413, :2627, :3087 vs :2866); appended KR stale-text line about nvme1; INDEX :48",
+     "problem": "The reported inconsistency is false. 'nvme1' is the RouterOS slot name of the router's internal M.2 NVMe, and /dev/nvme0n1 is the Linux kernel name of the same disk inside the container. MikroTik's Apps page (https://help.mikrotik.com/docs/spaces/ROS/pages/343244823/Apps, accessed 2026-10-23) says: \"The system automatically detects available formatted disks (nvme1, usb1, disk1, etc.)\". The project's linux-design PLAN :764 records the mount as nvme1/vps/data -> /data on the internal M.2 NVMe. The verdict itself (NOT WEB-VERIFIABLE, needs tune2fs at LA-KR7) and the 5.09% computation are correct.",
+     "fix": "Withdraw the 'nvme1 vs /dev/nvme0n1' stale-text item from the KR appended section (by a dated appended correction), from the KR-04 file and from INDEX line 48. Replace it with: the RouterOS name nvme1 and the container name /dev/nvme0n1 are the same disk."
+    },
+    {
+     "severity": "medium",
+     "item": "Coverage of both plans (INDEX method line and 'of 18' total)",
+     "problem": "The pass covered only lines that contain the word UNVERIFIED, so most rows of each plan's section 10 table ('UNVERIFIED ITEMS AND THE STEP THAT SETTLES EACH') were never checked. MV rows skipped: U-1 (OKX isolated SWAP in Futures mode), U-6 (liquidation formulas), U-12 (OKX bill subtypes), U-13 (funding on the Bybit execution stream), U-15 (API-management URLs) and U-23 (daily order caps) are web-checkable; U-16, U-17, U-20 and U-24 are not; U-5 is a country item and excluded. KR rows: of U-KR-1 to U-KR-32 only U-KR-7, 9, 30 and 32 were checked. Web-checkable rows left open include U-KR-1, 2, 5, 8 (key expiry or inactivity deletion), 11, 12, 16, 18, 21, 25, 27, 28 and 29. The INDEX total 'of 18' reads as complete when it is not.",
+     "fix": "State in INDEX that the scope was word-grep lines only. Run a follow-up lane D pass over the remaining section-10 rows of both plans: verify the web-checkable ones and mark the rest NOT WEB-VERIFIABLE (needs ...). Apply the country exclusion to U-5 and U-KR-20."
+    },
+    {
+     "severity": "low",
+     "item": "MV-06 (MV :965 judge_bybit, :2047 U-3)",
+     "problem": "VERIFIED rests partly on inference. The official pages show that ContractTrade ['Order','Position'] is the requestable contract permission and that Derivatives was deprecated as a request parameter on 2023-09-18 ('auto identification by system'). The create-subuid page describes the Derivatives response field as \"Permission of Unified account\". No official page states outright that a unified-account linear key needs ContractTrade, or that Derivatives is never needed.",
+     "fix": "Keep the verdict but word it as documented-by-inference. Make judge_bybit's REQUIRED ContractTrade {Order, Position} rule conditional on the A2 read-back and D2 (10005 names the missing group) before any FAIL on a missing ContractTrade becomes final."
+    },
+    {
+     "severity": "low",
+     "item": "KR-02 (KR :582, :1387, :2918 U-KR-7)",
+     "problem": "The verdict is correct: the published trading/instruments schema has no platform field. However, the schema's 'mtf' flag (whether the market is provided under the MTF licence) was listed but not assessed as a partial licence or platform indicator for U-KR-7.",
+     "fix": "Add to KR-02 that RC-KR1 change 8 should also record the mtf and restricted values of his authenticated rows as a supporting, non-settling indicator. U-KR-7 stays VERIFIED only by KR24 D2."
+    }
+   ]
+  }
+ },
+ {
+  "group": "brain",
+  "plans": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/brain/INDEX.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/brain/D01-routeros-address-list-dns.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/brain/D12-claude-bun-sigill.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/brain/D33-import-linter-missing-modules.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/brain/D35-binance-address-coverage.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/brain/X1-routeros-readonly-mounts.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/brain/backup/PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/brain/backup/PLAN.appended.txt",
+   "C:/Users/NSDAA/CRYPTO/.cache/brain-design/PLAN.md"
+  ],
+  "review": {
+   "verdict": "PASS WITH ONE CORRECTION. The plan is unchanged apart from the appended section. A Python byte check on 2026-10-23 found that PLAN.md (159,374 bytes, sha256 6ca3bd06…0d56) is exactly backup/PLAN.md (147,677 bytes, sha256 687045244c90…750d13) followed by PLAN.appended.txt (11,697 bytes, sha256 c809c2ad…af6c). The appended text uses LF line endings only and is pure ASCII. As an independent check, the backup is byte-identical to the last synced copy in origin/sync-state:cache/brain-design/PLAN.md (sha256 6870452…0d13, commit f0cb069d of 2026-10-23 06:52). No other file in .cache/brain-design changed today. I re-checked nine verdicts on official sources (accessed 2026-10-23): all four CONTRADICTED ones (D12, D33, D35, X1) and D03, D10, D01, D17 and D31. Every verdict label holds. One correction is needed: the list of Binance hosts proposed in D35 is itself incomplete. Every source used is official. Every quote is 25 words or fewer; the longest is D12 at 22 words plus an ellipsis. I found nothing showing that the researcher edited a tracked file. The tracked files modified in the worktree were already listed in the session's starting git status and belong to other lanes. Remaining issues are minor wording and date nits.",
+   "findings": [
+    {
+     "severity": "medium",
+     "item": "D35 Binance address coverage (plan lines 241-245, 254, 1491; appended section D35; D35-binance-address-coverage.md; researcher report)",
+     "problem": "The CONTRADICTED verdict is correct: the five BR2 names are incomplete. But the corrected list ('those eight names': api-gcp, api1-4, data-api.binance.vision, stream.binance.com, ws-fapi) is also incomplete. Official Binance docs name four more hosts. ws-dapi.binance.com: \"wss://ws-dapi.binance.com/ws-dapi/v1\" (https://developers.binance.com/docs/derivatives/coin-margined-futures/websocket-api-general-info). This is the COIN-M WebSocket API, one of the project's own four futures families (charter, line 1516). ws-api.binance.com: \"wss://ws-api.binance.com:443/ws-api/v3\" (https://developers.binance.com/docs/binance-spot-api-docs/websocket-api/general-api-information). data-stream.binance.vision, the market-data-only WebSocket host (https://developers.binance.com/docs/binance-spot-api-docs/faqs/market_data_only). papi.binance.com: \"https://papi.binance.com\" (https://developers.binance.com/docs/derivatives/portfolio-margin/general-info). All accessed 2026-10-23.",
+     "fix": "In D35's file and in any later correction note (append only; do not rewrite the plan), add ws-dapi.binance.com, ws-api.binance.com, data-stream.binance.vision and papi.binance.com to the BR2 additions, which brings the list to twelve. Say the list is 'at least these', not exhaustive. Keep 'no brain code has any Binance host' as the real control. Optionally note that an egress allow-list would be stronger than this deny-list."
+    },
+    {
+     "severity": "low",
+     "item": "D35 MikroTik source version",
+     "problem": "https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/address-lists/ is the current unversioned manual, and its version selector shows 7.26, not 7.24. The quoted CDN warning is accurate. The 7.24 CLI page only says an address may be 'a DNS name' and does not mention exports.",
+     "fix": "Label that citation as the 7.26 manual, or note that the 7.24 page is silent on CDN behaviour. The verdict does not change."
+    },
+    {
+     "severity": "low",
+     "item": "D12 Claude Bun SIGILL (issue #79425) wording in the researcher's report",
+     "problem": "The verdict holds. The issue's title is 'Illegal instruction crash on ARM64 Linux in Apple Virtualization Framework (AVF)'. It concerns Neoverse V2 (CPU part 0xd81) and versions 2.1.140 and later, and the github-actions bot closed it as stale and 'not planned'. REPO captures/claude/README.md shows 2.1.292 running on trader-vps (S01 exit 0, 3.15 s). But the report says 'The CPU is a Neoverse V2, not ARMv8.0', which can be misread as a claim about the router. The cited MikroTik page gives only 'AL73400', 'ARM 64bit', 16 cores and 2000 MHz. It does not state the router's core class, so nothing on the web shows the CCR2116 is not ARMv8.0.",
+     "fix": "Rephrase: '#79425 concerns a Neoverse V2 under AVF and does not establish a SIGILL on the CCR2116; the pinned 2.1.292 is proven by the O2 capture.' Keep the per-pin router smoke call, because the issue shows newer embedded Bun builds can SIGILL on some ARM64 CPUs."
+    },
+    {
+     "severity": "low",
+     "item": "D33 import-linter fix date",
+     "problem": "The verdict is confirmed. At v2.15, forbidden.py says \"We only need to check for illegal imports for forbidden modules that are in the graph.\" Only source modules get the 'does not exist' check. Commit 447ec81 ('Fixes #386') is listed under the unreleased 'latest' heading. The release notes' top entry is '2.15 (2026-09-04)', and both main and the worktree pin import-linter==2.15. However, '2026-10-11' is the author date. The commit was committed on 2026-10-13 (https://api.github.com/repos/seddonym/import-linter/commits/447ec81c613c9f8560638ab5d9540e371608eae7).",
+     "fix": "Write 'authored 2026-10-11, committed 2026-10-13, unreleased'. The plan impact (a guard test that every internal forbidden module exists) stands."
+    },
+    {
+     "severity": "info",
+     "item": "D01 address-list DNS names",
+     "problem": "The verdict holds. The 7.24 page says \"A single IP address or range of IPs to add to the address list, or a DNS name.\" The details about dynamic entries, exports and reboot come from the 7.25 page: \"Dynamic entries are not saved in the configuration or in exports, and a reboot clears them.\" The 7.24 page does not mention exports. The researcher's D01 file already discloses this.",
+     "fix": "None required. Keep the /console/inspect check before BR2."
+    },
+    {
+     "severity": "info",
+     "item": "Re-checked and confirmed without change: X1, D03, D10, D17, D31",
+     "problem": "X1: the 7.24 /container/mounts page has mode \"enum (rw | ro | rw,noexec | ro,noexec)\", so read-only mounts exist. D03: the 7.24 /container reference lists only 'envlists multi { envlist: enum }', with no singular property and no uid-map property. D10: the Software Specifications page says \"RouterOS version 7.x uses 5.6.3\". D17: the network-config table lists claude.ai, claude.com (the sign-in redirect), platform.claude.com (OAuth exchange and refresh for claude.ai accounts) and api.anthropic.com. D31: the GitHub plans table row is \"Copilot Pro $10 USD 1,000 500 1,500\". All accessed 2026-10-23.",
+     "fix": "None."
+    },
+    {
+     "severity": "info",
+     "item": "INDEX.md vs researcher report, D21 plan lines",
+     "problem": "INDEX.md gives D21's plan lines as '416, 1481', but the researcher's report lists only '1481'. This does not affect the verdict.",
+     "fix": "Align the line references if the INDEX is revised."
+    },
+    {
+     "severity": "info",
+     "item": "D19 agy PTY evidence",
+     "problem": "The cited headless-docs quote is about authentication failing in CI with no terminal. It only implies that headless runs work without a TTY, so the VERIFIED verdict really rests on the REPO capture (captures/agy/README.md: io_mode pipe works).",
+     "fix": "Optionally say 'VERIFIED (REPO capture; docs consistent)'."
+    }
+   ]
+  }
+ },
+ {
+  "group": "p10-p12",
+  "plans": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/INDEX.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F01-router-cpu-factor-against-the-laptop-planning-6-10x.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F02-core-loop-lag-under-the-stream-plan-strict-mark-array-decode.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F03-arming-lookup-trigger-riskgate-below-1-ms-p99-on-the-router.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F04-core-memory-baseline-b12-and-router-memory-for-lab-work.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F05-tcp-tls-handshake-time-to-fapi-tls-about-105-ms-and-idle-sur.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F06-time-from-subscribe-to-the-first-frame-on-the-router.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F07-futures-websocket-connections-per-ip-limit.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F08-deployed-recorder-repo-copy-router-liquidations-um-empty-and.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F09-forceorder-snapshot-latest-stream-page-against-largest-chang.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F10-coin-m-rows-in-the-merged-all-market-arrays-and-in-forceorde.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F11-the-dstream-legacy-ws-path-may-be-decommissioned-too.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F12-aggtrade-push-cadence-doc-100-ms.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F13-publication-lag-of-openinteresthist-and-the-other-5m-statist.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F14-coin-m-5m-statistics-endpoints-paths-parameters-history-dept.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F15-two-stop-orders-coexisting-new-before-old-protective-replace.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F16-reduce-only-acceptance-during-tradfi-no-trading.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F17-a-reduce-only-trailing-order-whose-quantity-exceeds-the-posi.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F18-is-funding-on-an-isolated-position-taken-from-its-isolated-m.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F19-a-regime-posterior.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F20-any-edge-in-following-pumps-or-fading-cascades.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F21-the-catch-rate-from-home.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F22-the-5-ms-counterfactual.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F23-tape-disk-use-per-day.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F24-ccr2116-routeros-cpu-list-format-and-numbering-2-15-for-pinn.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F25-quota-realism-with-claude-and-gemini-only.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F26-home-line-metered-or-not-line-speed-and-data-cap.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F27-nice-19-and-sched-idle-honoured-inside-the-routeros-containe.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F28-exchange-internal-algo-trigger-latency-50-3000-ms.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F29-bookdepth-and-metrics-archive-columns-metrics-create-time-se.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F30-do-archive-aggtrades-carry-nq.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F31-checksum-is-in-sha256sum-format.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F32-coin-m-liquidation-formula.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F33-his-real-fee-tier.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F34-impact-y-1-0-and-own-depth-tau-10-s-for-our-pairs.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F35-historical-brackets-filters-and-fee-schedules-are-not-publis.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F36-move-sizes-of-the-proposed-extra-crash-days.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F37-sl-c3-event-count-fomc-part.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F38-sl-c4-official-announcement-source-with-timestamps.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F39-delisted-symbols-with-no-archive-folder.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F40-numpy-simd-differences-under-qemu-against-the-a72.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F41-decimal-per-update-cost-of-the-le1-kernel-at-gate-scale.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F42-router-line-throughput-while-the-import-runs-beside-live-str.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F43-the-0-15-s-see-latency-is-one-way-bounded-by-the-75-ms-clock.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/F44-h-3-the-phases-10-11-design-puts-the-trigger-engine-features.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/I1-coin-m-futures-data-endpoints-cost-ip-weight-1-not-0.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/I2-trailing-stop-market-callbackrate-maximum-raised-from-10-to.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/I3-200-conditional-orders-per-account.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/backup/p10-design-PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p10-p12/backup/p12-design-PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.cache/p10-design/PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.cache/p12-design/PLAN.md"
+  ],
+  "review": {
+   "verdict": "The appends are byte-exact, but the review fails on content: one verdict is wrong (F18) and one is overstated (F30), and both feed plan decisions. Both need correcting before the appended sections are relied on.\n\nByte check (Python): each plan is its backup plus only the appended section.\n- P10: backup 165924 bytes + 10263 appended = 176187.\n- P12: backup 123119 bytes + 10862 appended = 133981.\n- In both, the backup is an exact prefix, the tail is valid UTF-8 with no CRLF, and it holds exactly one \"VERIFICATION 2026-10-23 (lane D)\" heading.\n- Both backups match, byte for byte, the plan copies mirrored on origin/sync-state at commit 9cae98d3 (2026-10-18), so they are genuine originals.\n- The only other file modified today under the plan folders is .cache/p10-design/fixtures/fx4/tools/__pycache__/fx4_codec.cpython-314.pyc. It was written at 13:52, before lane D's writes at 14:20–14:21, so it comes from another run and is not a content change.\n\nQuotes: no quoted passage is over 25 words. Sources are official, except panews.io in F16, which is clearly labelled \"SECONDARY PRESS, NOT AN OFFICIAL SOURCE; context only\".\n\nRe-checked on official sources (accessed 2026-10-23):\n- F11 CONTRADICTED is correct. The decommission notice names only wss://fstream.binance.com/ws and /stream. The COIN-M pages still give wss://dstream.binance.com/ws/... and /stream, with no /public or /market path. The CM-UM notice says \"both fstream and dstream deliver the same merged UM + CM content.\"\n- F09 STILL UNVERIFIED is correct. The USD-M and COIN-M stream pages both say \"only the latest one liquidation order within 1000ms\". The change log entry of 2026-04-10 says it was changed to \"largest\".\n- I2 is correct. The change log entry of 2026-10-23 says callbackRate is \"updated from 10 to 20\", and the New-Algo-Order schema shows min 0.1, max 20.\n- I1 is correct for P12. COIN-M openInterestHist, basis and takerBuySellVol cost weight 1; USD-M openInterestHist and basis cost 0.\n- F18 VERIFIED is wrong (finding 1 below).\n- Also checked: F30, F14, F38, F44 and the P10/P12 lines they cite.",
+   "findings": [
+    {
+     "severity": "HIGH",
+     "item": "F18: is funding on an isolated position taken from its isolated margin? (P10 PLAN:2002-2003, 2429; P10 appended F18 line)",
+     "problem": "The VERIFIED verdict ('Normally no') rests on a general FAQ that never mentions isolated mode. An official developer page points the other way. The USD-M user-data-stream page says: when \"FUNDING FEE\" occurs in an isolated position, ACCOUNT_UPDATE will be pushed with the balance B plus \"the relative position message P\" for that isolated position. That P message carries iw (Isolated Wallet), which implies funding changes the isolated wallet. For crossed positions the same page says no P message is sent. Source: https://developers.binance.com/legacy-docs/derivatives/usds-margined-futures/user-data-streams/Event-Balance-and-Position-Update (accessed 2026-10-23). The planned impact, an OP15 isolated-funding drift golden of 0 in the normal case, could therefore write a wrong golden into OP15.",
+     "fix": "Change F18 to STILL UNVERIFIED: the official sources disagree, and the one that names isolated positions implies the isolated wallet moves. Remove 'OP15 golden: drift 0 in the normal case' from the P10 appended section and from F18's file. OP15 keeps the conservative case (funding changes isolated margin and the liquidation price) until P5 settles it by reading positionRisk isolatedWallet/isolatedMargin just before and after one funding time."
+    },
+    {
+     "severity": "MEDIUM",
+     "item": "F30: do archive aggTrades carry nq? (P12 PLAN:1503, 456, 1050, 1369; P12 appended F30 line)",
+     "problem": "VERIFIED is overstated. The README's futures AggTrades section says \"The aggTrades files' data is the same as that from /fapi/v1/aggTrades or /dapi/v1/aggTrades API endpoints\". That REST endpoint now documents nq ('Normal quantity without the trades involving RPI orders'). The README's column list is older than nq: its most recent update entry is 2022-08-08. The README therefore cannot prove the archive has no nq, and the impact 'archive uses q (labelled) permanently' is not established. Sources: https://github.com/binance/binance-public-data and https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Compressed-Aggregate-Trades-List (both accessed 2026-10-23).",
+     "fix": "Change F30 to STILL UNVERIFIED (the README is stale against the endpoint it says it mirrors). Restore the original wording 'until then the archive uses q, labelled', and let the BT5 header check on the first approved file decide."
+    },
+    {
+     "severity": "MEDIUM",
+     "item": "I1: COIN-M /futures/data weight (P10 PLAN:1037; I1 corrected-fact text in both appended sections)",
+     "problem": "(a) The P10 appended section files I1 under 'CONTRADICTED ... task text that must change' for P10 PLAN:1037. That row reads 'dapi equivalents | as documented | where the documentation lists them' and makes no weight-0 claim, so for P10 this fills in a value rather than contradicting one. Only P12 PLAN:850 and 1434 claim weight 0 and are truly contradicted. (b) The corrected fact says the '1000 requests/5min' note is documented 'for USD-M openInterestHist only'. The USD-M globalLongShortAccountRatio entry carries the same 'IP rate limit 1000 requests/5min' note, so 'only' is inaccurate.",
+     "fix": "In the P10 appended section, move I1 out of CONTRADICTED and record it as VERIFIED/resolved: dapi equivalents cost IP weight 1 each, counted on the dapi counter. In both sections, drop 'only' and say the note appears on USD-M openInterestHist and globalLongShortAccountRatio (and not on basis). The P12 CONTRADICTED entry stays."
+    },
+    {
+     "severity": "LOW",
+     "item": "F14: COIN-M 5m statistics endpoints (evidence file, Answer section)",
+     "problem": "The file says 'The 2026-08-14 change log renamed symbol to pair on these endpoints.' That entry's symbol-to-pair fix covers only GET /futures/data/topLongShortAccountRatio. For openInterestHist it only corrected contractType from documented-as-required to optional, and takerBuySellVol and basis are not in it. The rest of F14 (paths, parameters, 30 days, weight 1) checks out, and the plan impact is unaffected.",
+     "fix": "Correct the sentence: the 2026-08-14 entry fixed symbol to pair on topLongShortAccountRatio only, and marked openInterestHist contractType as optional."
+    },
+    {
+     "severity": "LOW",
+     "item": "Researcher report against files: I2 verdict label",
+     "problem": "The researcher's returned report gives I2 as CONTRADICTED, but INDEX.md, the I2 file and the P10 appended section all say UPDATE, and the INDEX counts it as UPDATE. The fact itself is confirmed (change log 2026-10-23; New-Algo-Order schema min 0.1, max 20).",
+     "fix": "Use UPDATE in any downstream summary, as the files do. No file change is needed."
+    },
+    {
+     "severity": "LOW",
+     "item": "F44: H-3 L0 placement (evidence file Answer; researcher report)",
+     "problem": "The file says 'These files exist in this worktree's src/trader_domain/'. rule_specs.py does not exist there, and intent_of_plan is not implemented yet: the plan_eval.py docstring says it 'comes with OP6 itself'. The verdict on the design placement (P10 PLAN:448-458, 545) is correct.",
+     "fix": "Reword to: plan_vocab, plan_eval, arming, scan_features, btc_state, regime_v1, surge and manage_eval exist as untracked work in progress; rule_specs.py and intent_of_plan are not written yet."
+    },
+    {
+     "severity": "LOW",
+     "item": "F15 quotation; F09 note",
+     "problem": "F15 joins sentences from two separate change-log entries (2025-11-06 and 2025-12-29) into one quotation. F09's note 'entry 2026-04-10, effective 2026-04-14' may attach that effective date to the wrong bullet. One fetch of the change log tied it only to the COIN-M positionSide/dual bullet in the same entry, and another fetch disagreed, so this is uncertain.",
+     "fix": "Split F15 into two quotes, each with its own date. In F09, write 'entry 2026-04-10' and drop the effective date unless the page clearly ties it to the liquidation bullet."
+    },
+    {
+     "severity": "LOW",
+     "item": "Wording of both appended sections; F38 label",
+     "problem": "Every entry says 'Settles PLAN:...', including the 26 NOT WEB-VERIFIABLE and 6 STILL UNVERIFIED entries, which reads as if those lines were resolved. F38's label 'VERIFIED' could be read as meeting P12 PLAN:1197's exit condition ('until an official Binance announcement source with timestamps is verified'). What was found is an official source that needs a key and has no history, and the text itself says SL-C4 stays FORWARD_ONLY.",
+     "fix": "Use 'Concerns PLAN:...' for entries that are not resolved. Label F38 'VERIFIED (exists; keyed, forward-only, no history): SL-C4 stays FORWARD_ONLY'."
+    }
+   ]
+  }
+ },
+ {
+  "group": "p17-linux",
+  "plans": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/INDEX.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-01-binance-key-90day-expiry.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-02-apirestrictions-expiry-field.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-03-host-cookie-prefix-ip-host.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-04-p5-unverified-pointer.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-05-arm64-evaluate-latency.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-06-ios-private-ca-trust.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-07-buildx-rewrite-timestamp.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-08-python-compression-zstd.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-09-routeros-email-tls-yes.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-10-routeros-email-trust-store.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-11-routeros-ntp-status-values.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-12-portal-cpu-on-ccr2116.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-13-core-memory-baseline.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-14-gmail-sending-limit.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-15-gmail-app-passwords.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-16-gemini-agy-token-scope.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-17-closeposition-stop-while-flat.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-18-closeposition-autocancel.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-19-routeros-container-flags.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-20-routeros-set-name-interface-stopped.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-21-routeros-file-ftp-policy.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-22-routeros-execute-survives-winbox.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-23-routeros-remove-root-dir.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-24-routeros-email-failure-logs.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-25-routeros-start-on-boot-no-nvme.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-26-routeros-env-values-exposure.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-27-routeros-apc-ups.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-28-disk-flush-honesty.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-29-power-restore-to-running.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-30-ups-empty-cold-start-nvme.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-31-nvme1-mount-options.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-32-kernel-seccomp-iouring.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-33-sse-through-wireguard.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-34-binance-account-update-fields.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-35-starlette-testclient-httpx2.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-36-image-sqlite-version.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-37-healthchecks-free-email.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-38-archive-router-copy.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/P17-39-archive-republished-files.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-01-core-schema-phase-1-3.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-02-router-selftest-runtime.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-03-routeros-value-formats.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-04-routeros-scp-path.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-05-routeros-container-shell-args.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-06-routeros-container-dns.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-07-cp314-aarch64-wheels.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-08-dash-heredoc-pipe.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-09-proc-1-environ-after-unset.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-10-docker-desktop-volume-fstype.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-11-selector-loop-timings.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-12-routeros-stop-time-sigterm.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-13-routeros-healthcheck-user-namespace.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-14-routeros-env-change-restart.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-15-routeros-tmpfs-format.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/LX-16-openssl-cli-in-slim-base.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/backup/p17-design-PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/backup/linux-design-PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/backup/p17-design-PLAN.md.appended.txt",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/p17-linux/backup/linux-design-PLAN.md.appended.txt",
+   "C:/Users/NSDAA/CRYPTO/.cache/p17-design/PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.cache/linux-design/PLAN.md"
+  ],
+  "review": {
+   "verdict": "PASS with minor notes. I found no wrong verdict, no quote over 25 words (the longest is 20 words) and no change outside the appended sections.\n\nByte check (Python): each plan is exactly its backup followed by the appended text, byte for byte.\n- p17-design: 152059 bytes = 136642 + 15417.\n- linux-design: 73876 bytes = 67407 + 6469.\n- Each plan has exactly one \"VERIFICATION 2026-10-23 (lane D)\" header, and the line endings are unchanged.\n- The backups also match an independent copy. Their SHA-256 (b389b9f7…, 6a09d347…) equals the earlier mirrored commit origin/sync-state f0cb069d (06:52, before lane D). The current files equal c2cfe226.\n\nConsistency: all 55 verdicts agree across INDEX.md, the 55 evidence files and both appendices. The counts add up (1 CONTRADICTED, 29 NOT WEB-VERIFIABLE, 2 STILL UNVERIFIED, 23 VERIFIED). The coverage matches every UNVERIFIED line in both plans, plus P17 section 10 and LX section 6.\n\nRe-checked myself on official sources, accessed 2026-10-23:\n- P17-01 (CONTRADICTED) holds. The Binance 2021-07-26 announcement says \"no longer applicable as of 2023-10-24\", and its 90-day rule named only \"Enable Spot & Margin Trading\". The FAQ (last updated 20 March 2025) names no expiry and says unrestricted-IP HMAC keys can only read. The Binance security blog (2025-03-24) says a key that is not IP-whitelisted and inactive for 30 days is deleted. No official page shows a newer rule.\n- P17-02 holds. The apiRestrictions response has 13 fields and none is an expiry field. The change log entries (2021-07-16, 2023-11-02, 2024-11-08) add none.\n- P17-34 holds. The ACCOUNT_UPDATE position fields are s, pa, ep, bep, cr, up, mt, iw and ps, with no liquidation price. GET /fapi/v3/positionRisk (weight 5) does return liquidationPrice.\n- P17-36 holds. Debian trixie has sqlite3 3.46.1-7+deb13u2, and its changelog has only FTS5 CVE backports. sqlite.org says the WAL-reset bug affects 3.7.0 through 3.51.2, is fixed in 3.51.3 (2026-03-13), and has backports 3.44.6 and 3.50.7.\n- P17-35 holds. Starlette 1.2.0 (May 28, 2026) added \"Support httpx2 in the test client\". The TestClient page says it is built on httpx2 and that plain httpx is deprecated.\n\nThese also matched the sources: P17-06, P17-07, P17-08, P17-09, P17-10, P17-11, P17-14, P17-15, P17-16 (Gemini CLI part), P17-19, LX-03, LX-05, LX-06, LX-09, LX-12, LX-15 and LX-16.\n\nThe findings below are low-severity or informational.",
+   "findings": [
+    {
+     "severity": "low",
+     "item": "P17-16 The token scope of a Gemini CLI / agy login (p17 :1840, Q22)",
+     "problem": "The VERIFIED label partly rests on an unofficial source. The agy part comes from https://github.com/google-antigravity/antigravity-cli/issues/776, a bug report in an issue tracker, not documentation. Its only visible content is the title about an invalid_scope error for the cclo scope. The Gemini CLI part is official and holds: oauth2.ts lists cloud-platform, userinfo.email and userinfo.profile.",
+     "fix": "Split the verdict: Gemini CLI scopes VERIFIED; agy scopes STILL UNVERIFIED (no official documentation; settled when he logs in with a dedicated account). Q22's recommendation does not change."
+    },
+    {
+     "severity": "low",
+     "item": "P17-01 Binance 90-day expiry (p17 :817, :1189, :1828, :1853 first half)",
+     "problem": "The CONTRADICTED verdict is correct on the official sources, but two remaining points are not spelled out. (a) The FAQ says only that unrestricted HMAC keys are read-only and lists self-generated Ed25519/RSA keys as another way to enable other permissions. It does not say outright that an unrestricted-IP Ed25519 key may hold the futures-trading permission. (b) The blog does not define \"inactive\" for the 30-day deletion (for example, whether read-only calls count). Closing :1853 outright also drops the plan's own cheap check, \"his API Management page\".",
+     "fix": "In the appendix's plan impact, keep one line for FN16 at key creation: confirm on his API Management page that the Ed25519 key without an IP allow-list holds the futures-trading permission and shows no validity date. Mark this NOT WEB-VERIFIABLE (needs his account at key creation). Keep the 21-day inactivity warning as written."
+    },
+    {
+     "severity": "low",
+     "item": "LX-16 Whether the openssl CLI is in the slim base (linux :736)",
+     "problem": "The second quote, \"# runtime dependencies ... ca-certificates\", joins two separate lines of the Dockerfile with an ellipsis, so it is not one verbatim passage. The fact itself is correct: the Dockerfile's runtime apt-get list has ca-certificates, netbase and tzdata, and Debian's ca-certificates depends on openssl.",
+     "fix": "Replace it with a contiguous quote from the Dockerfile's runtime list, for example \"ca-certificates \\\", or describe the line instead of quoting it."
+    },
+    {
+     "severity": "info",
+     "item": "P17-02 A documented expiry field in apiRestrictions (p17 :1293, :1189, :1853)",
+     "problem": "The label VERIFIED stands for the answer \"no expiry field is documented\". The plan only asked the question (\"wires it if documented\"), so the label can be misread as \"an expiry field exists\". The text that follows says \"No expiry field is documented\", so the label is right but unclear.",
+     "fix": "Optionally write \"VERIFIED (none documented)\" in INDEX.md and the appendix. No change to the plan impact."
+    },
+    {
+     "severity": "info",
+     "item": "P17-08 compression.zstd in the Python 3.14 base image (p17 :1553, :1893)",
+     "problem": "VERIFIED is inferred from the build dependencies. The official Dockerfile installs libzstd-dev and keeps the libraries the built modules link to, but it does not import the module to test it. The template read today is for 3.14.9, while the project pins 3.14.8 by digest. The evidence file says both of these, and its plan impact already adds an import check at build time.",
+     "fix": "None required. Keep the build check that imports compression.zstd as the real confirmation for the pinned digest."
+    }
+   ]
+  }
+ },
+ {
+  "group": "si",
+  "plans": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/INDEX.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/backup/PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/appended-lane-D.txt",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V01-U3-overcommit.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V02-U3-envs-set-list.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V03-U3-lower-value-and-memory-max.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V04-U3-router-only-items.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V05-U3-ro-mount-remount.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V06-U26-healthcheck-exit-code.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V07-U26-pid-namespace.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V08-L410-hardware-key-store.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V09-L3087-kraken-no-uniqueness-error.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V10-U1-router-pytest-factor.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V11-U2-rss-per-shard.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V12-U4-source-address.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V13-U5-claude-code-flags.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V14-U5-codex-landlock.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V15-U5-other-cli-equivalents.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V16-U5-live-confinement-probe.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V17-U6-one-subscription-two-containers.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V18-L529-webkit-7-day-storage-cap.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V19-U7-iphone-cookie-and-second-ca.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V20-U8-binance-closeposition-stops.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V21-U9-compression-zstd.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V22-U10-kraken-ekr-fields.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V23-U11-cv-tier-basis.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V24-U12-trade-websockets.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V25-U13-signing-latency.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V26-U14-git-workshop-role.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V27-U15-cij-volume.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V28-U16-so-peercred.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V29-U17-netns-in-workshop.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V30-U18-sched-idle-cpu-list.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V31-U19-vendor-host-lists.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V32-U20-binance-v3-leverage.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V33-U20-bybit-position-fields.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V34-U20-okx-kraken-equivalents.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V35-U21-gmail-500-limit.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V36-U21-self-addressed-receipts.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V37-U22-lookup-falls-back-to-main.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V38-U22-relay-rule-and-boot-time.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V39-U23-stop-to-s11.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V40-U24-copilot-model-reporting.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V41-U25-usage-through-print-mode.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V42-U25-quota-cost-and-resetsat-unit.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V43-U25-codex-rate-limit-fields.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V44-U27-yama-ptrace-scope.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V45-U-replay-speed.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V46-U28-bybit-leverage-decrease.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V47-U29-gil-hold.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V48-U30-vmdata-peaks.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V49-U31-argv-cli-stdin-or-file.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/si/V50-U32-kraken-fee-schedule.md",
+   "C:/Users/NSDAA/CRYPTO/.cache/si-design/PLAN.md"
+  ],
+  "review": {
+   "verdict": "PASS (no wrong verdicts found; 4 low-severity fixes to wording or citations). Byte check: C:/Users/NSDAA/CRYPTO/.cache/si-design/PLAN.md (563,779 bytes, sha256 c6cd7e00...) starts with the exact bytes of backup/PLAN.md (548,454 bytes, sha256 482a5b35...), and the 15,325 bytes after them are byte-identical to appended-lane-D.txt (CRLF like the original, all ASCII). The backup's sha256 also matches the sync-state mirror from before lane D (cache/si-design/PLAN.md in the parent of commit ce267bf3, i.e. f0cb069d, 06:52), so the backup really is the original. No other file in si-design changed. git status shows only the tracked changes that were already there, and there is no new commit. The totals (12 VERIFIED / 2 CONTRADICTED / 5 STILL UNVERIFIED / 31 NOT WEB-VERIFIABLE) match the 50 files. The UNVERIFIED line list (302, 410, 2106, 3087, 3369, 3584) matches a grep of the original. No quote is over 25 words (the longest, V06, is exactly 25). I re-checked these on official sources, accessed 2026-10-23: V14, V32, V20, V13 and V03, plus V09, V31, V08, V24 (OKX) and the domain of V43. All confirmed. V14 is even stronger than reported: https://learn.chatgpt.com/docs/agent-approvals-security says \"Linux uses bwrap plus seccomp by default\" and that \"starting in 0.115, the Linux sandbox moved to bwrap\". It also warns that the sandbox may fail where the container blocks namespace operations. V32: Account-Information-V3 and Position-Information-V3 have no leverage or marginType fields; Symbol-Config returns leverage and marginType; the 2024-07-24 changelog moved the configuration fields there and announced the v2 deprecation without a date. V20: the error-code page has no -4130, and New-Algo-Order sets no per-side limit for closePosition. V13: all six flags plus --restricted are in https://code.claude.com/docs/en/cli-reference, and --permission-prompts needs v2.1.259 or later. V03: the RouterOS 7.25 containers page contains \"this works both ways\", \"Healthchecks rely on standard exit codes\" and the swap sentence. V09: none of the 33 Kraken sendStatus values is a uniqueness status. learn.chatgpt.com is official (developers.openai.com redirects to it with a 308).",
+   "findings": [
+    {
+     "severity": "low",
+     "item": "V03 (also in INDEX row V03 and the appended V03 line)",
+     "problem": "Wrong line number. The sentence 'RouterOS terminates the whole container when memory-current exceeds memory-max' is on line 311 of the original plan. Line 312 is the uid-map and PA-1/PA-2/PA-3 line. The verdict itself is correct.",
+     "fix": "In the evidence file and INDEX, cite line 311 instead of 312 for V03. Leave the appended plan section alone (append-only); a later erratum line can correct it if needed."
+    },
+    {
+     "severity": "low",
+     "item": "V13 evidence quote",
+     "problem": "The cli-reference quote joins text from two different table rows (the --safe-mode description and the --setting-sources description) with '...', so it reads as one excerpt. Both parts are real and the verdict holds.",
+     "fix": "Split it into two quotes, each labelled with its flag (--safe-mode: 'Authentication, model selection, built-in tools, and permissions work normally'; --setting-sources: 'Comma-separated list of setting sources to load')."
+    },
+    {
+     "severity": "low",
+     "item": "V08 verdict strength",
+     "problem": "VERIFIED rests only on absence: the official CCR2116 product page lists no TPM, secure element or HSM (I re-checked; it also lists no secure boot or crypto engine). Line 410 claims no hardware key store is 'reachable', and reachability from a container is a property of the router. A spec page that says nothing does not prove there is none. The advice to drop '(UNVERIFIED)' therefore goes beyond the evidence, although the plan's conservative assumption does not change either way.",
+     "fix": "Downgrade to 'STILL UNVERIFIED (consistent with the official spec page)', or keep VERIFIED but state that the tag should only be dropped after the SI9/SI10 kits confirm no key-store device appears in the container."
+    },
+    {
+     "severity": "low",
+     "item": "V31 plan_impact wording",
+     "problem": "Line 327 of the original plan already says the vendor-api address-list is 'captured in SI19, auth and token-refresh hosts included', and the plan names no Claude hosts at all (no hit for platform.claude.com). The phrase 'not only api.anthropic.com and claude.ai' suggests the plan lists those two, which it does not.",
+     "fix": "Reword as: 'SI19's capture for Claude must include platform.claude.com (OAuth exchange and refresh for claude.ai accounts), per code.claude.com/docs/en/network-config.' The NOT WEB-VERIFIABLE verdict stays."
+    },
+    {
+     "severity": "info",
+     "item": "V20 (Binance closePosition)",
+     "problem": "Not reported by the researcher: the official USD-M error-code page also lists -4137 ('Quantity must be zero with closePosition equals true') and -4138 ('Reduce only must be true with closePosition equals true'). The -4138 text conflicts with New-Algo-Order's 'Cannot be used with reduceOnly parameter'. Plan line 683 already handles -4137 and -4138. The verdict (docs silent on per-side coexistence, no -4130) is correct.",
+     "fix": "Optionally add a note to V20: FakeBinance should model -4137 and -4138 as well, and the testnet or drill probe should record which closePosition and reduceOnly combination the Algo endpoint actually accepts."
+    },
+    {
+     "severity": "info",
+     "item": "V14 (Codex sandbox)",
+     "problem": "Confirmed CONTRADICTED. A stronger official source exists than the GitHub README: https://learn.chatgpt.com/docs/agent-approvals-security says 'Linux uses bwrap plus seccomp by default' and that bwrap became the default in 0.115. The same page warns the sandbox may not work when the container configuration blocks the namespace operations it needs. That supports the plan's edit-only or review-only outcome inside trader-workshop.",
+     "fix": "Optionally add this URL and its quote to V14 as a second source. No verdict change."
+    },
+    {
+     "severity": "info",
+     "item": "V24 (OKX quote via search extract)",
+     "problem": "The researcher openly said the OKX quote came from a search-engine extract of the official page, not a direct fetch. A fresh search limited to okx.com again shows '/ws/v5/private (required login)' for the WS place-order op 'order'. The verdict holds.",
+     "fix": "None required. Optionally note that the OKX docs-v5 page was re-confirmed through a domain-restricted search on 2026-10-23."
+    }
+   ]
+  }
+ },
+ {
+  "group": "fv",
+  "plans": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/INDEX.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/backup/PLAN.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/U-FV-13.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/X-OK-TOKSTK.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/X-KR-FUTSETTLE.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/X-OPT-SETTLEFEE.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/U-FV-29.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/ (52 fact files: U-FV-01a..U-FV-35b, X-*.md)",
+   "C:/Users/NSDAA/CRYPTO/.cache/fv-design/PLAN.md (appended)"
+  ],
+  "review": {
+   "findings": [
+    {
+     "severity": "medium",
+     "item": "U-FV-11 (Bybit USDT expiry settlement fee), plan lines 814 and 2232",
+     "problem": "The verdict is wrong. It should be STILL UNVERIFIED, not VERIFIED. The researcher set aside the help FAQ's 0.05 % as 'the inverse product', but that FAQ is the USDT one. https://www.bybit.com/en/help-center/article/FAQ-USDT-Perpetual-and-Expiry-Contracts (updated 2026-09-10, accessed 2026-10-23) says: \"Expiry Contracts are subject to a 0.05% settlement fee when positions are automatically settled by the system on the settlement date.\" The older page https://www.bybit.com/en/help-center/article/Futures-Contracts-Fees-Explained (updated 2026-08-05) says: \"Settlement Fee (Only applicable to Inverse Expiry Contracts)\". My LIVE read of instruments-info (2026-10-23) matches the researcher's: deliveryFeeRate is \"0\" on all 40 USDT LinearFutures and \"0.0005\" on the 4 InverseFutures. So official sources still conflict. The proposed plan impact ('the 0.0005 fallback applies only when the field is absent') would reserve 0 for USDT dated futures, and that under-reserves if the FAQ is right.",
+     "fix": "Re-label U-FV-11 as STILL UNVERIFIED, cite both help pages and the LIVE field, and remove the plan-impact sentence that drops the fallback. Keep the plan's conservative branch: reserve max(deliveryFeeRate, 0.0005) for Bybit USDT dated futures until the D-FUT delivery record shows the fee actually charged. Make the same correction in the U-FV-11 row of the appended table in PLAN.md and in the U-FV-11 row of INDEX.md."
+    },
+    {
+     "severity": "medium",
+     "item": "Evidence location (appended section of C:/Users/NSDAA/CRYPTO/.cache/fv-design/PLAN.md, INDEX.md, backup/PLAN.md)",
+     "problem": "The appended section points to '.claude/worktrees/project-status-remaining-dd262f/.cache/verify-20261023/fv/'. That is a git-ignored folder inside a generated worktree. C:/Users/NSDAA/CRYPTO/.cache/verify-20261023 does not exist. The sync-state branch holds 0 files under verify-20261023, but it already mirrors the appended PLAN.md (origin/sync-state c99a045d, 14:27). When the worktree is retired, the 52 evidence files and the pre-append backup will be lost, and the plan will point to nothing. AGENTS.md says evidence belongs inside the original CRYPTO folder, and that sync from a worktree resolves to the main checkout's cache.",
+     "fix": "Copy .cache/verify-20261023/fv/ (including backup/) byte for byte into C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/fv/. Check the copy with sha256. Then point the plan's appended section at that path. Make no other change to the plan."
+    },
+    {
+     "severity": "medium",
+     "item": "X-OK-TOKSTK (OKX SPOT tokenized stocks), plan line 440",
+     "problem": "The CONTRADICTED verdict is right. Two details in the evidence are wrong or missing. (1) The delta-hedge list is not a subset of the stock tokens. My LIVE read of https://www.okx.com/api/v5/public/delta-hedge-currencies (2026-10-23) has 95 rows. Three are not stocks: ETH->BETH, SOL->OKSOL and XAU->XAUT. So classifying by that list also wrongly marks two crypto tokens and one gold token as stocks. 92 of the 95 tokens are instCategory-3 bases, and 57 instCategory-3 bases are missing from the list. (2) All 17 blank-category X* pairs (XWMT-USDT, XPYPL-USDT and others) are state 'preopen', with listTime 2026-10-26 or 2026-10-27. They are not yet live, and the category may be filled at listing. The counts I reproduced match the researcher's: 1210 rows; instCategory 1 = 1013, 3 = 176 (149 bases), 4 = 4, blank = 17; 124 pairs on the delta-hedge list. The OKX docs (https://www.okx.com/docs-v5/en/) define instCategory \"\" as \"Not available\".",
+     "fix": "Reword the corrected fact. The delta-hedge list is neither complete (57 stock bases missing) nor pure (it includes BETH, OKSOL and XAUT), and the 17 blank-category X* pairs are preopen listings. Keep the plan change: SPOT_TOKENIZED is instCategory 3, and 4 for commodities; a blank instCategory fails closed to UNKNOWN. Add a mutation for a delta-hedge crypto token such as BETH, which must stay crypto SPOT."
+    },
+    {
+     "severity": "low",
+     "item": "X-BY-USDCPERP (Bybit USDC perps need OptionsTrade), plan lines 408 and 2198",
+     "problem": "The verdict claims more than the source says. https://bybit-exchange.github.io/docs/v5/user/apikey-info (accessed 2026-10-23) says the Options group \"supports trade option and USDC perpetual\". It does not say that OptionsTrade is REQUIRED for USDC perps under UTA, where USDC perps are category=linear and may be covered by ContractTrade. The text may come from before UTA. The proposed GUARD.SLOT_SCOPE refusal of category=option on MAIN is safe either way.",
+     "fix": "Label it 'VERIFIED as documented (the group covers USDC perps); whether it is required is settled by the FV14 signed read (10005)'. Keep the SLOT_SCOPE consequence."
+    },
+    {
+     "severity": "low",
+     "item": "Source quality: U-FV-05a, U-FV-06, U-FV-29",
+     "problem": "In U-FV-05a, the third source (user-universal-transfer) and the Pro-to-Classic migration date in U-FV-06 rest on 'the search index of the official page', not on a read of the page body. The researcher says so openly, and neither changes a verdict. U-FV-29 cites the raw bucket host s3-ap-northeast-1.amazonaws.com rather than data.binance.vision. I confirmed it is Binance's public data bucket: EOHSummary BTCUSDT ends at 2023-10-23, and BVOLIndex runs to 2026-10-22. No quote in any of the 52 files is over 25 words, and every other domain is an official exchange domain.",
+     "fix": "Optional: cite https://data.binance.vision/?prefix=data/option/daily/ for U-FV-29. Mark the two search-index citations as 'secondary (search index), not page read'. Neither verdict needs to change."
+    },
+    {
+     "severity": "info",
+     "item": "X-OPT-SETTLEFEE (option settlement fees), plan lines 902-903",
+     "problem": "The CONTRADICTED verdict is confirmed. One extra point for the Kraken fee model. Binance: \"Exercise fee rate: 0.015%\", capped at 10 % of the option's value (FAQ updated 2026-03-06). OKX: exercise fee = Min(0.02 %, taker rate, 7 % of settlement value), and \"Day options don't have an exercise fee\" (updated 2026-09-09). Kraken spec: \"Same fee structure as Kraken Derivatives, based on notional\" (updated 2026-07-27). The product page says taker fees apply at settlement. Its FAQ adds: \"Taker fees are charged at settlement, not at trade entry.\" Bybit LIVE deliveryFeeRate is 0.00015 for BTC and ETH and 0.0002 for SOL and XAUT, all USDT-settled. So the Kraken settlement reserve of 0.0005 uncapped is right and conservative.",
+     "fix": "No change to the verdict. Optionally note for FV16 that Kraken charges its option taker fee at settlement and not at entry, so a per-leg fee_open for Kraken over-counts. That is conservative, so leave it unless the owner wants it exact."
+    }
+   ],
+   "verdict": "MOSTLY CORRECT, but one verdict is wrong and the evidence is stored where it will be lost. Byte check passes. C:/Users/NSDAA/CRYPTO/.cache/fv-design/PLAN.md (269,926 bytes, sha256 8bb57848...) equals backup/PLAN.md (254,254 bytes, sha256 7f60f735...) followed only by the 15,672-byte 'VERIFICATION 2026-10-23 (lane D)' section: LF only, one header. The backup also equals the worktree's own .cache/fv-design/PLAN.md and the previous sync-state mirror (0379a8da). Verdict counts match the files: 5 CONTRADICTED, 9 NOT WEB-VERIFIABLE, 10 STILL UNVERIFIED, 28 VERIFIED.\n\nI re-checked all 5 CONTRADICTED verdicts on official sources and keyless LIVE reads (accessed 2026-10-23), and all 5 stand:\n- U-FV-13: the Bybit Spread FAQ (updated 2026-09-14) says isolated margin is not supported.\n- X-KR-FUTSETTLE: the Kraken fee schedule (updated 2026-10-08) says holding a Fixed Maturity contract to settlement results in a taker fee; Tier 1 taker is 0.05 %.\n- X-OPT-SETTLEFEE: Binance 0.015 %, OKX Min(0.02 %, ...), Kraken taker fee at settlement on notional, Bybit LIVE 0.00015/0.0002.\n- U-FV-29: OKX market-data-history LIVE serves OPTION trades, candles and 400/5000-level order books, daily, with monthly files back to 2024-10; Binance EOHSummary ends 2023-10-23.\n- X-OK-TOKSTK: the counts reproduce, but the 'subset' wording is wrong and the preopen state was missed.\n\nI also checked U-FV-01b, U-FV-28a (Bybit), X-BY-USDCPERP and U-FV-11. U-FV-11 is wrong: a newer official Bybit USDT FAQ (2026-09-10) still says 0.05 %, so it must stay STILL UNVERIFIED with the 0.0005 reserve kept. No quote is over 25 words. All sources are official exchange domains; two citations are search-index only. The evidence folder and backup exist only in the worktree's git-ignored .cache and are not mirrored, while the plan already points to them; copy them into C:/Users/NSDAA/CRYPTO/.cache/verify-20261023/fv/. Nothing else in the plan changed."
+  }
+ }
+]

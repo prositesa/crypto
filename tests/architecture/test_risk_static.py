@@ -811,6 +811,44 @@ def test_set_1_allows_same_units_and_explicit_conversion(body: str) -> None:
     assert scan_text(scan_settlement_static, SETTLEMENT_SEED + body) == []
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        "def f(a: Dollars, b: Tokens, flag: bool):\n"
+        "    x = a\n    if flag:\n        x = b\n    return x + a\n",
+        "def f(a: Dollars, b: Tokens, flag: bool):\n"
+        "    if flag:\n        x = a\n    else:\n        x = b\n    return x + a\n",
+        "def f(a: Dollars, b: Tokens):\n"
+        "    x = a\n    for item in [a, b]:\n        x = item\n    return x + a\n",
+        "def f(a: Dollars, b: Tokens, flag: bool):\n"
+        "    x = a\n    y = a\n    while flag:\n        x = y\n        y = b\n    return x + a\n",
+        "def f(a: Dollars, b: Tokens, items):\n"
+        "    x = b\n    for item in items:\n        x = a\n    return x + a\n",
+    ],
+)
+def test_set_1_joins_typed_aliases_across_branches_and_loops(body: str) -> None:
+    assert rules_of(scan_text(scan_settlement_static, SETTLEMENT_SEED + body)) == {"SET-1"}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "def f(a: Dollars, c: Dollars, flag: bool):\n"
+        "    x = a\n    if flag:\n        x = c\n    return x + a\n",
+        "def f(a: Dollars, b: Tokens, flag: bool):\n"
+        "    x = a\n    if flag:\n        x = convert(a, Asset.USD)\n"
+        "    else:\n        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+        "def f(a: Dollars, c: Dollars, items):\n"
+        "    x = a\n    for item in items:\n        x = c\n    return x + a\n",
+        "def f(a: Dollars, b: Tokens, items):\n"
+        "    x = convert(a, Asset.USD)\n    for item in items:\n"
+        "        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+    ],
+)
+def test_set_1_control_flow_keeps_same_unit_and_converted_positive_controls(body: str) -> None:
+    assert scan_text(scan_settlement_static, SETTLEMENT_SEED + body) == []
+
+
 def settlement_sum_files(base: Path = PROJECT_ROOT) -> list[Path]:
     domain = base / DOMAIN_ROOT
     return sorted(

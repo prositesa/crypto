@@ -5,6 +5,11 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-23: انضم Kimi Code مساعداً ثالثاً بالتوازي مع Claude وCodex على نفس الذاكرة
+  ونفس GitHub ونفس القواعد (قرار المستخدم، في readme-answers وAGENTS.md §3). مهمته
+  الأولى: إكمال صفوف FV في HANDOFF وROADMAP (بقية LA-FV2) ثم مهام S0 بلا بوابة.
+
+
 - 2026-10-22: اكتمل تدقيق نشر754 ملفًا مختارًا إلى GitHub:753 مطابقة
   حرفيًا وHANDOFF قابل للاستعادة الدقيقة؛ لا مفقود ضمن المجموعة.
 
@@ -132,6 +137,22 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+- 2026-10-23 ~16:50 local, Kimi Code (session wd_crypto_32d84ef57596, win-naji): JOINED the
+  balance as the third assistant (user decision; readme-answers 2026-10-23, AGENTS.md section 3).
+  Startup: sync EXIT0 (main ccd3c9c6); read AGENTS.md, this file, RULES-PRECEDENCE, the shared
+  memory, PR #4 (OPEN, branch claude/project-status-remaining-dd262f) and Claude's/Codex's latest
+  messages. Claude 85437152 is ACTIVE on that branch (lane C, keys lane DeepSeek/MV2/MV3, P10
+  Lane E, R11 batch 3; last branch commit 16:18), so none of its files are touched; Codex quiet
+  since 2026-10-22. CLAIM (work board): "FV wave-0 close-out + S0 no-gate scratch": finish
+  LA-FV2's remaining rows (the FV task rows into this HANDOFF and .cache/ROADMAP.md; FV plan
+  section 9.3: "HANDOFF and ROADMAP get the FV rows (section 10)"), then P5-P1 (re-read the
+  Binance UNVERIFIED pages into .cache/p5-design/verify/) and P5-P2 (FakeBinance wire_facts and
+  RC-FT/EX-T outcome tables into .cache/p5-design/tables/). P10-P0-5 fixtures already exist
+  (fx1/fx3/fx4). Lane rules: cache/docs only, no gate slot, no product-code files (those would
+  need Kimi's own branch + PR), nothing Claude or Codex is touching; FV2/FV3 canonical
+  integration stays with Claude's worktree lane (flagged loose end, not taken). NEXT: write the
+  FV rows (HANDOFF + ROADMAP).
+
 - 2026-10-23 ~04:10 local, Claude 85437152, POINTER: the current R11 state lives on the PR #4 branch
   claude/project-status-remaining-dd262f (docs/HANDOFF.md there, first entries). Batch 2 committed
   there (8d0976a0, 75946797); gate P4-R11-B2 running on it; batch 3 (G1+G2 paper production
@@ -5527,6 +5548,7 @@ also answers U-KR-4 and half of U-KR-1).
 | RC-KR1 rebuild (change list 1-10, PASTE-BACK block), venues.py daily reserve line, `restart-venues.sh`/`restart-recorder.sh` | laptop `win-naji` | DONE 2026-10-17. RC-KR1: 149 tests (Windows and Linux), 98 of 98 mutants killed, `--selftest` 22 of 22; auto-deployed to the router at about 22:37 (hash `6d089bc5...` matched). Then its fake test keys were split (`"SelfTest" + "..."`) because the sync's secret screen had kept `kraken_key_check.py` and `tests/fakes.py` out of `sync-state` since 2026-10-16 (now mirrored); that copy (same behaviour) is drift 1 until the background loop deploys it (an explicit `deploy --yes` from the agent session was refused by the permission check). The draft `.cache/kr-design/integration/kraken_key_check.py` is now a byte copy with its tests (149 OK). venues.py: daily reserve ERROR added, 153 tests, 82 of 82 mutants. `restart-venues.sh` (13 tests) and `restart-recorder.sh` (11 tests): find holders through `/proc/*/fd`, refuse on a wrong pid, SIGTERM only, roll back to `.sync-prev` on a failed start. Deploy proposal updated (two groups, `restart` on the last entry only, which differs from LA-KR6/7 "every entry": the plan text needs that change, see its notes); `tape_recorder.py` now opens its lock with "a" and writes the pid after the flock (recorder suite 199 OK on Windows, Linux, and Linux with START_SCRIPT_TEST) |
 | SAFE BOX hardening round 2 | laptop `win-naji` | DONE 2026-10-17: PC2-12 and PC2-14 verified (both real, major, with better fixes), reviser applied 30 confirmed + 20 minor (sub-parts rejected with reasons), 2 refuted; `.cache/si-design/PLAN.md` section 12 is the round-2 log; Kraken rows inserted as 6.D; open questions Q1, Q2, Q5, Q6, Q23-Q26 changed (Q25 must be decided before router visit 1). Inputs `.cache/si-design/harden2/reviser-input.json`, plan before revision `harden2/PLAN.before-round2-revise.md` |
 | automatic takeover from `.cache/agent-sdk/TAKEOVER-SPEC.md` | - | free; review before install |
+| FV wave-0 close-out + S0 no-gate scratch (LA-FV2 HANDOFF/ROADMAP rows, then P5-P1, P5-P2) | laptop win-naji, Kimi Code session wd_crypto_32d84ef57596 | ACTIVE (Kimi, joined 2026-10-23 ~16:50 local): cache/docs only, no gate slot, no product code; P10-P0-5 fixtures already exist (fx1/fx3/fx4); FV2/FV3 canonical integration stays with Claude 85437152's worktree lane (flagged loose end, not taken) |
 
 ## Laptop bootstrap (once; Git Bash in `C:\Users\NSDAA\CRYPTO`)
 

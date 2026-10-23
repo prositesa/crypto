@@ -154,7 +154,7 @@ commit. History stays in git; this file says only what is true now.
   R12 genuine prerequisites now explicitly claimed before edits (same task/PR): NEW ctl
   public_settings.py and output.py; existing ctl real_wiring,market_real_wiring,market_wiring,
   market_observe,market_history,market_render_history,virtual_account,clock_service;
-  transport/__init__.py and binance/{adapter,client}.py; exact3REST URL grant relocation in
+  transport/{__init__,signing}.py and binance/{adapter,client}.py; exact3REST URL grant relocation in
   tests/architecture/rules/scope.py, owner pins in tests/unit/boundary/test_scope_rule.py and
   tests/unit/ctl/test_market_scope.py; NEW test_public_composition.py. One writer owns these.
   risk.py stays exclusively with R12-2 owner, who performs only coordinated output reexports.
@@ -163,6 +163,12 @@ commit. History stays in git; this file says only what is true now.
   are checked for eager imports and the actual public route is probed in a cold interpreter;
   type-only/uninvoked optional signed factories in other native modules remain possible, with
   zero forbidden modules loaded by this public route. No loaded-signing exception is granted.
+  Claim extension before signing.py edits: capture its ORIGINAL native export identities in an
+  immutable capsule at first import; lazy consumers retain those identities despite replacement
+  of public module/package attributes. Signed factory must resolve the held native class before
+  reading injected credential fields/callbacks. NEW test_public_composition.py owns cold-process
+  identity/callback regressions as well as zero signing imports on the public path. No weaker
+  identity check, split native classes or public API/reexport change is authorized.
 
   Native virtual factory gains explicit strict static_positions feeding its ORIGINAL seed,
   default empty; never splice a donor book/root after construction. R12-2 owner may extend

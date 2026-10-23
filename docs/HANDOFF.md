@@ -133,6 +133,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~05:40 local, Claude 85437152: USER SCOPE AMENDMENT recorded on main (417d9b90) and the
+  PR #4 branch: all four exchanges (Binance, Bybit, OKX, Kraken) built COMPLETELY with every
+  trading product (spot, margin, futures, options, ...), the bot trades FUTURES ONLY by default,
+  every other product stays OFF until the user switches it on per exchange in the portal (HUMAN
+  switch, AI never); all four are allowed for him in Saudi Arabia (no availability research).
+  Supersedes "no spot / futures only" (readme row "Scope", RULES-PRECEDENCE exchange-scope line,
+  MV law 5). Plan workflow wf_57ef5d2e-f88 RUNNING (four venue researchers from official docs +
+  internal change map -> architect -> safety/facts/consistency reviewers -> reviser) writing
+  .cache/fv-design/PLAN.md (program "FV"). NEXT: when it ends, copy .cache/fv-design to the
+  original checkout's .cache (sync-state), list the FV tasks and Q-FV defaults in readme-answers,
+  add FV to .cache/ROADMAP.md, and schedule the FV tasks that can start now beside R11.
+
 - 2026-10-23 ~05:05 local, Claude 85437152: gate P4-R11-B2 run-0001 GREEN on 75946797 (R11 batch 2:
   F1, P9, AMD3, R13, C5, C6+K8, C7 evaluate): ledger-exact (16 pytest, 4 mypy, 2 skip entries);
   each leg 25,643 passed (+397 over P4-R11-B1), 5 failed, 3 collect, 115 skipped (known debts);

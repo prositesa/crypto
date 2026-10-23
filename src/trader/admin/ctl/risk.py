@@ -51,6 +51,7 @@ only its ten fixed ceilings bound a file; the mirror's own numbers bound every k
 meaning. No command of this group writes a ceiling or a limit.
 """
 
+import asyncio
 import json
 import re
 import sys
@@ -60,15 +61,17 @@ from decimal import Decimal
 from fractions import Fraction
 from pathlib import Path
 from types import MappingProxyType
-from typing import Final, Never, Protocol, TextIO
+from typing import Final, Never, Protocol, cast
 
+from pydantic import ValidationError
+
+from trader.admin.ctl import output
 from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_UNVERIFIED, EXIT_USAGE
-from trader.admin.ctl.risk_render import limits_json, limits_lines, refusal_lines
+from trader.admin.ctl.risk_render import check_lines, limits_json, limits_lines, refusal_lines
 from trader.config.consistency import check_consistency
 from trader.config.errors import ConfigError, ConfigIssue, IssueKind, single_issue
 from trader.config.keys import default_registry
 from trader.config.registry import AnyKey, DefaultKind, Registry
-from trader.config.secret_scan import REDACTED
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType
 from trader_domain.guard_wire import (
@@ -83,7 +86,8 @@ from trader_domain.guard_wire import (
     VenueSteps,
 )
 from trader_domain.risk_ceilings import PaperSteps
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_inputs import HeldPosition
+from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
 from trader_domain.risk_limits import (
     LIMIT_DIRECTIONS,
     LIMIT_FAMILIES,
@@ -97,9 +101,11 @@ from trader_domain.risk_limits import (
 from trader_domain.risk_ports import GuardUnavailable
 from trader_domain.risk_records import content_hash
 from trader_domain.venues import VenueId
+from trader_domain.virtual_account import VirtualStaticPosition
 
 GROUP: Final = "risk"
 COMMAND_LIMITS: Final = "limits"
+COMMAND_CHECK: Final = "check"
 FLAG_LIMITS: Final = "--limits"
 FLAG_JSON: Final = "--json"
 _FLAG_MARK: Final = "--"
@@ -107,6 +113,17 @@ USAGE_COLUMN: Final = 28
 LIMITS_FILE_MAX_BYTES: Final = 65_536
 """Engineering bound, no document id: every key of the set takes about 4 KiB of JSON, so a larger
 file is refused before it is parsed."""
+DEFAULT_CHECK_WAIT_S: Final = 30
+MAX_CHECK_WAIT_S: Final = 600
+MAX_STATIC_POSITIONS: Final = 100
+"""R12 bounded public-data wait: default 30 seconds, at most ten minutes per command."""
+_CHECK_FLAGS: Final = frozenset(
+    {"--intent", "--limits", "--book", "--equity", "--mode", "--wait-s"}
+)
+_EQUITY_TEXT: Final = re.compile(r"[0-9]+(?:\.[0-9]+)?\Z")
+_EQUITY_TEXT_MAX_CHARS: Final = 64
+"""Bound parsing work before Decimal conversion; the configured equity type checks the value."""
+_WAIT_TEXT_MAX_DIGITS: Final = len(str(MAX_CHECK_WAIT_S))
 _WHOLE_TEXT_MAX_DIGITS: Final = 18
 """Engineering bound, no document id: a whole number of a key is far below 10**18 (the registry's
 own bounds are checked afterwards); a longer text is not turned into an int at all."""
@@ -119,9 +136,6 @@ STEPS_HASH_DOMAIN: Final = "trader.ctl.risk.guard-steps/v1"
 """The domain of ``steps_sha256``: the guard steps have no hash of their own on the wire."""
 FILE_KEY: Final = FLAG_LIMITS
 """The name a refusal of the whole file gives (it concerns no single key)."""
-_PRIVATE_PEM: Final = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----")
-"""The header of a PEM private key (SECURITY.md section 12): the one rule the Vault's masker
-(``trader.admin.vault.scrub``) applies when no secret is registered, as on this route."""
 
 # The offline ceiling profile of the PAPER and SIMULATION virtual guards (trader.risk.paper_guard,
 # the profile builder): his numbers as core's offline copy holds them. A test pins every value and
@@ -199,12 +213,8 @@ class RiskUsageError(Exception):
     """The arguments do not fit the command. Carries no text: nothing typed is echoed."""
 
 
-class LineSink(Protocol):
-    """Where one line goes (``trader.admin.vault.scrub.Emitter`` is one: it masks the line)."""
-
-    def line(self, text: str = "") -> None:
-        """Write one line."""
-        ...
+LineSink = output.LineSink
+StreamSink = output.StreamSink
 
 
 class RiskConsole(Protocol):
@@ -220,20 +230,6 @@ class RiskConsole(Protocol):
     def err(self) -> LineSink:
         """Standard error."""
         ...
-
-
-@dataclass(frozen=True, slots=True)
-class StreamSink:
-    """One output stream of the route: a line that holds the header of a PEM private key is
-    written as ``***`` (SECURITY.md section 12), as the Vault's ``Emitter`` writes it when no
-    secret is registered; this group registers none, so the Vault is not loaded for it."""
-
-    stream: TextIO
-
-    def line(self, text: str = "") -> None:
-        """Write one masked line and flush it."""
-        self.stream.write((REDACTED if _PRIVATE_PEM.search(text) else text) + "\n")
-        self.stream.flush()
 
 
 @dataclass(frozen=True, slots=True)
@@ -275,6 +271,29 @@ class LimitsWiring(Protocol):
             GuardUnavailable: no view can be read (never replaced by a favourable default).
         """
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class CheckArguments:
+    """Validated command options; no file or public runtime has been opened yet."""
+
+    intent_file: str
+    limits_file: str | None = None
+    book_file: str | None = None
+    equity: Decimal | None = None
+    mode: RiskBook | None = None
+    wait_s: int = DEFAULT_CHECK_WAIT_S
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CheckRequest:
+    """Validated, detached scenario data; the wiring constructs its own native account."""
+
+    intent: TradeIntent
+    limits_document: Mapping[str, object]
+    static_positions: tuple[VirtualStaticPosition, ...]
+    equity: Decimal | None
+    wait_s: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -720,6 +739,8 @@ def usage_lines() -> tuple[str, ...]:
         f"  {GROUP} {COMMAND_LIMITS} [{FLAG_LIMITS} FILE] [{FLAG_JSON}]",
         pad + "the limit set in force, the M77 block, his ceilings and the guard steps (no key);",
         pad + "--limits FILE lays your key -> decimal string file over the defaults (tighten only)",
+        f"  {GROUP} {COMMAND_CHECK} --intent FILE [--limits FILE] [--book FILE]",
+        pad + "[--equity USD] [--mode PAPER|SIMULATION] [--wait-s N] (OFFLINEguard)",
     )
 
 
@@ -755,6 +776,64 @@ def parse_limits_arguments(args: Sequence[str]) -> LimitsArguments:
             raise RiskUsageError
         index += 1
     return LimitsArguments(limits_file=limits_file, as_json=as_json)
+
+
+def _check_equity(text: str | None) -> Decimal | None:
+    if text is None:
+        return None
+    if len(text) > _EQUITY_TEXT_MAX_CHARS or _EQUITY_TEXT.fullmatch(text) is None:
+        raise RiskUsageError
+    equity = Decimal(text)
+    if not equity.is_finite() or equity <= 0:
+        raise RiskUsageError
+    return equity
+
+
+def parse_check_arguments(args: Sequence[str]) -> CheckArguments:
+    """R12 check options, each once; validate everything before a file or runtime is read.
+
+    ``--mode`` never admits LIVE or BACKTEST. Equity is positive finite decimal text, and the
+    public-data wait is a whole second in 1..600. Both separated and equals flag forms work.
+    """
+    values: dict[str, str] = {}
+    index = 0
+    while index < len(args):
+        name, equals, value = args[index].partition("=")
+        if name not in _CHECK_FLAGS or name in values:
+            raise RiskUsageError
+        if not equals:
+            index += 1
+            if index >= len(args) or args[index].startswith(_FLAG_MARK):
+                raise RiskUsageError
+            value = args[index]
+        if not value:
+            raise RiskUsageError
+        values[name] = value
+        index += 1
+    if "--intent" not in values:
+        raise RiskUsageError
+    equity = _check_equity(values.get("--equity"))
+    mode_text = values.get("--mode")
+    if mode_text is not None and mode_text not in {RiskBook.PAPER.value, RiskBook.SIMULATION.value}:
+        raise RiskUsageError
+    wait_text = values.get("--wait-s", str(DEFAULT_CHECK_WAIT_S))
+    if (
+        not wait_text.isascii()
+        or not wait_text.isdecimal()
+        or len(wait_text) > _WAIT_TEXT_MAX_DIGITS
+    ):
+        raise RiskUsageError
+    wait_s = int(wait_text)
+    if not 1 <= wait_s <= MAX_CHECK_WAIT_S:
+        raise RiskUsageError
+    return CheckArguments(
+        intent_file=values["--intent"],
+        limits_file=values.get("--limits"),
+        book_file=values.get("--book"),
+        equity=equity,
+        mode=None if mode_text is None else RiskBook(mode_text),
+        wait_s=wait_s,
+    )
 
 
 def _outside(values: Mapping[str, object]) -> tuple[tuple[str, object], ...]:
@@ -854,6 +933,118 @@ def _limits(ctx: RiskConsole, wiring: LimitsWiring, arguments: LimitsArguments) 
     return EXIT_OK if report.checked else EXIT_UNVERIFIED
 
 
+def _scenario_json(path: str) -> str:
+    with Path(path).open("rb") as stream:
+        body = stream.read(LIMITS_FILE_MAX_BYTES + 1)
+    if len(body) > LIMITS_FILE_MAX_BYTES:
+        raise ValueError("scenario file exceeds its bound")
+    return body.decode("utf-8-sig")
+
+
+def _static_row(raw: object) -> VirtualStaticPosition:
+    fields = {
+        "held",
+        "contract_size",
+        "margin_usd_price",
+        "predicted_funding_rate",
+        "last_funding_rate",
+    }
+    if type(raw) is not dict or set(raw) != fields or type(raw["held"]) is not dict:
+        raise ValueError("a static row has its explicit native fields")
+    held_raw = raw["held"]
+    # Account DTOs accept native Decimal values. The file boundary accepts decimal strings only.
+    held_numbers = {
+        "quantity",
+        "entry_price",
+        "mark_price",
+        "unrealized_pnl",
+        "isolated_wallet",
+        "liquidation_price",
+        "stop_price",
+    }
+    held = dict(held_raw)
+    for name in held_numbers & held.keys():
+        if held[name] is not None:
+            if type(held[name]) is not str:
+                raise ValueError("static financial fields are decimal strings")
+            held[name] = Decimal(held[name])
+    values: dict[str, Decimal | None] = {}
+    for name in fields - {"held"}:
+        value = raw[name]
+        if value is None and name == "contract_size":
+            values[name] = None
+        elif type(value) is str:
+            values[name] = Decimal(value)
+        else:
+            raise ValueError("static financial fields are decimal strings")
+    # JSON mode validates enum strings; Decimal fields retain their explicit spelling.
+    account_row = HeldPosition.model_validate_json(json.dumps(held_raw))
+    return VirtualStaticPosition(
+        held=account_row,
+        contract_size=values["contract_size"],
+        margin_usd_price=cast("Decimal", values["margin_usd_price"]),
+        predicted_funding_rate=cast("Decimal", values["predicted_funding_rate"]),
+        last_funding_rate=cast("Decimal", values["last_funding_rate"]),
+    )
+
+
+def read_book_file(path: str) -> tuple[VirtualStaticPosition, ...]:
+    """Strict explicit static rows, not intents or a donated account snapshot."""
+    raw = json.loads(
+        _scenario_json(path), object_pairs_hook=_unique_object, parse_constant=_refuse_constant
+    )
+    if type(raw) is not list or len(raw) > MAX_STATIC_POSITIONS:
+        raise ValueError("a book is a bounded array of explicit static rows")
+    return tuple(_static_row(row) for row in raw)
+
+
+def _check_request(arguments: CheckArguments) -> CheckRequest:
+    intent = parse_intent_json(_scenario_json(arguments.intent_file))
+    # A LIVE input is refused even when a --mode override was supplied.
+    if intent.book not in _OFFLINE_BOOKS:
+        raise ValueError("risk check supports PAPER and SIMULATION only")
+    if arguments.mode is not None:
+        raw = json.loads(intent.model_dump_json())
+        raw["book"] = arguments.mode.value
+        intent = parse_intent_json(json.dumps(raw))
+    document = (
+        {} if arguments.limits_file is None else read_limits_file(Path(arguments.limits_file))
+    )
+    limits, _values = _user_set(registry_limit_values(default_registry()), document)
+    copy = offline_ceiling_copy(limits)
+    bounds = ceiling_bounds(copy.ceilings)
+    if bounds is None or above_ceilings(limits, bounds):
+        raise ValueError("the limit overlay exceeds the offline ceiling copy")
+    return CheckRequest(
+        intent=intent,
+        limits_document=MappingProxyType(dict(document)),
+        static_positions=() if arguments.book_file is None else read_book_file(arguments.book_file),
+        equity=arguments.equity,
+        wait_s=arguments.wait_s,
+    )
+
+
+def _check(ctx: RiskConsole, wiring: LimitsWiring, arguments: CheckArguments) -> int:
+    # Parse every user file before any runtime/transport is constructed.
+    try:
+        request = _check_request(arguments)
+    except (OSError, UnicodeError, ValueError, ValidationError, ConfigError):
+        ctx.err.line("error: risk check scenario refused; file contents were not echoed")
+        return EXIT_USAGE
+    from trader.admin.ctl.risk_wiring import (  # noqa: PLC0415 - public route only
+        BinanceRiskWiring,
+        CheckResult,
+    )
+
+    selected = wiring if callable(getattr(wiring, "check", None)) else BinanceRiskWiring()
+    result = asyncio.run(selected.check(request))  # type: ignore[union-attr]
+    if not isinstance(result, CheckResult):
+        raise TypeError("the check wiring must return a computed preview report")
+    for line in check_lines(result):
+        ctx.out.line(line)
+    return result.exit_code
+
+
 def _plan(ctx: RiskConsole, wiring: LimitsWiring, args: Sequence[str]) -> Callable[[], int]:
     """The action that ``args`` ask for, with its arguments already checked.
 
@@ -864,6 +1055,9 @@ def _plan(ctx: RiskConsole, wiring: LimitsWiring, args: Sequence[str]) -> Callab
     if command == COMMAND_LIMITS:
         arguments = parse_limits_arguments(rest)
         return lambda: _limits(ctx, wiring, arguments)
+    if command == COMMAND_CHECK:
+        check_arguments = parse_check_arguments(rest)
+        return lambda: _check(ctx, wiring, check_arguments)
     raise RiskUsageError
 
 

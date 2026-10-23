@@ -1,0 +1,209 @@
+##### wf_06a21247-e3c
+  impl:MV14a-aggregate-L0: RESULT PARTIAL :: MV14b has to build AggregatePolicy.from_values(settings.values) in the composition root, compose aggregate_refusals and book_metrics(AGGREGATE, E_agg) into decide, supply the manual holdings (P5 intake), the fast uses and max_state_age_ns, and decide whether a CONNECTED venue with no snapshot at all should block entries on every venue (today it has no standing: entries on it are refused, but its unknown holdings cannot feed the one-bet rule). Once KR0 lands, the export must be REGENERATED, not hand-applied, so that it gains venue.kraken.trading_enabled. The code and tests already handle 4 venues generically, and the in-tree tests pass with Kraken present. Other engineers' in-flight KR0 work 
+  review-plan:MV14a-aggregate-L0: RESULT verdict :: NOT READY (PARTIAL, as the engineer reported). The L0 code is sound against the plan. Its 75 tests pass on the worktree sources. Rule MV-0, the one-bet rule with no hedge credit, the coin lock, the FAST sums, the NAV goldens (600 to 570, then +200: NAV 19/20, units 15400/19) and the direction rows all match MV14 and AMD5/AMD7. Nothing sizes on E_agg, there is no cross-venue hedge credit and no Binance-only hard-coding. The escalation and contagion keys are correctly absent. Acceptance is still blocked: the owned keys.py, test_risk_keys.py and GLOSSARY changes are not in the tree, and the registration patch would not apply cleanly to the current tree, whose VenueId already has KRAKEN. Two sea
+  review-tests:MV14a-aggregate-L0: RESULT verdict :: Tests are not strong enough to accept yet; findings were raised under the test-strength lens only. The engineer's 26 L0 mutations are killed, and the two goldens are exact and use real RiskInputs: NAV activation (600 to 570, then a 200 USD venue joins: NAV and drawdown unchanged, E 770, R 800, units 15400/19) and one UNKNOWN venue holding BTC (BTC refused on every venue, ETH allowed). I ran 8 more mutants on the scratch copy .cache/claude-85437152/mut/rv-MV14a-aggregate-L0. All 8 SURVIVED. Baseline and restored runs were 75 passed. The log is C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-MV14a-aggregate-L0/run.log. Two survivors are maj
+  fix:MV14a-aggregate-L0: RESULT PARTIAL :: - The MV14A gate cannot be GREEN until the lead applies registration-r2.patch and runs `linux_gate.py gate --label MV14A`.
+- Three architecture failures in the tree belong to other slices: stream_seam.py:297 '/ws/v5/business' (SCOPE-STREAM) and coin_map.py:218 _REFERENCE_RULES not total over KRAKEN_PF (VEN-3). They will turn any gate red, including MV14A, until their owners fix them.
+- D-MV14a-1 (major finding 3): the one-bet key is outside RiskLimitSet.content_hash, so a LiveAuthorization does not cover turning it off. It needs a tracked hand-off (MV14b or the P5 LiveAuthorization) that binds the aggregate values and refuses when aggregate_looser_keys names a key, with a test. Recording the
+  impl:MV14b-decide-min: RESULT PARTIAL :: A. Waiting on the hand-off (needs_other_files): approvals through RiskEngine.evaluate on the AGGREGATE scope are refused CALC_FAILURE until risk_replay.py stores the scope. This fails closed and is covered by test_evaluate_records_a_scoped_refusal_and_commits_nothing_it_could_not_replay. B. The composition root (src/trader/admin/ctl/virtual_account.py build_risk_engine, not mine) still wires Binance only and passes no AggregatePolicy, so production has no scope until MV21/R12 passes `aggregate=AggregatePolicy.from_values(<registry values>)`, more VenueSources and an AggregateFactsReader. The repository must also hold an AGGREGATE state slot, otherwise L0 refuses STATE_NOT_RESTORED. C. GLOSSA
+  impl:R12-1-limits: RESULT DONE :: 1. The plan's Linux user check (`linux_gate.py run -- python -m trader.admin.ctl risk limits`) cannot work yet:
+   - __main__.py imports entry, and entry imports trader.admin.vault.windows (pywintypes) at module level.
+   - Making entry importable on Linux would make 3 ledger collect entries pass, which is RED.
+   - The fix is outside this slice (see needs_other_files). The command works on Windows today.
+2. risk.py and risk_render.py showed 'A' (staged) at the start and '??' (untracked) at the end, so someone changed the index meanwhile. The lead must `git add` them together with tests/integration/risk/data/ and tests/unit/ctl/test_risk_command.py.
+3. The goldens (DEFAULT_HASH b389a7b9..., 
+  impl:MV14c-properties: FAILED {'type': 'failed', 'key': 'v2:dd81b49fc191f19f9ef23089e982d711ed4cc0ac42df664a9362c182774b5651', 'agentId': 'a80a222205981fd4a'}
+  impl:R12-2-check: FAILED {'type': 'failed', 'key': 'v2:2a74f6eeb83c204fb709c14f11319807c6ba87eb8c445863b12233df46720588', 'agentId': 'a5e07378393349ea9'}
+  impl:R12-3-arch: FAILED {'type': 'failed', 'key': 'v2:fe3963a6d84e2611b5136bcf3f99c8ed19574382cd1e924d49c1cfa1ab0600f4', 'agentId': 'a9f7dac4b7d729c1e'}
+  review-plan:R12-1-limits: RESULT verdict :: Not ready to accept as DONE. The code of risk.py, risk_render.py and exit_codes.exit_code_for_verdict does what the plan asks: label, status and sha256; every key with its exact percent; the M77 block with 'from exchange status'; 'valid for SIMULATION and PAPER only'; the ceilings and steps with their sha256 and 'enforced by the safe box'; --limits checked by registry types and the consistency rules, giving USER_SET and exit 2 naming the key; the 0/1/3/4 verdict matrix; ASCII output. On Windows with the fcntl shim, 137 tests that do not use tmp_path passed; the 39 tmp_path tests could not run here because of a sandbox permission limit. My probes of bad files behaved correctly. No edits outsi
+  review-tests:R12-1-limits: RESULT verdict :: The tests are not strong enough yet: 4 major and 4 minor gaps. All 20 of the engineer's mutants are listed as KILLED in mut/P4-20/results.json, and the goldens, the exit matrix, the bad files, the ASCII check and the import closure are solid. My 8 extra mutants were each run on a scratch copy (C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-R12-1-limits/src, with PYTHONPATH pointed at it plus the P4-23 shim). The baseline passed 176 tests, and all 8 mutants SURVIVED the 176 tests of tests/unit/ctl/test_risk_command.py (results.json in that folder). Each finding below gives a test to add. I drafted those tests in C:/Users/NSDAA/CRYPTO/.cla
+  fix:R12-1-limits: RESULT PARTIAL :: 1) Gate P4-R12-1 has not been run, because this task forbids it. The lead must run `C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-R12-1` after D-R12-2. For the gate's mutation step, copy mut/P4-20-r2/mutations.json to .cache/p4-impl/R12/mutations.json; mutate.py mutates C:/Users/NSDAA/CRYPTO in place, so run it only on a tree that holds this slice. 2) The F1 acceptance item stays open until D-R12-2. 3) The reviewer's scratch drafts in mut/rv-R12-1-limits/test_rv_drafts.py reference the removed entry._main_risk and production_risk_wiring, so they no longer apply. The new tests replace them. 4) The relayed user question is not answered in the code. A short Arabic answer for 
+  review-plan:MV14b-decide-min: RESULT verdict :: CHANGES REQUESTED, with 3 major and 4 minor findings. These parts conform: decide = min(VENUE, AGGREGATE) in L0 and in the verifier; a tie names VENUE; binding_scope is set in LimitUse and in clipped verdicts; sizing stays on E_v (base_equity); E_agg only caps; there is no cross-venue hedge credit; MV-0 counts no stale equity and floors stale risk at |N|xs; another venue's reservations count; the one-bet rule, the manual lock, his switch and the FAST budget are judged; per-venue trips leave other venues approved (AMD7); escalation and contagion are correctly absent; reductions bypass (INV-20); the admission lock stays per book; recheck re-decides when the scope moves. I re-ran on Windows wit
+  review-tests:MV14b-decide-min: RESULT verdict :: CHANGES REQUESTED (test strength). Everything the slice spec lists has a test that fails when the behaviour is removed, and the P4 goldens are byte-unchanged with Binance alone. The tests cover: decide = min at the exact boundary (tie and one step tighter), binding_scope in RiskVerdict and LimitUse, a per-venue trip leaving other venues approved (AMD7), the AGGREGATE total-loss stop at its boundary and one cent above, the C26 pause and his tap, the per-book lock, the collector scope and the recheck. The engineer's 25 mutations look sound: their results.json shows every one exits 1, and I re-ran M14-1a as a control on my scratch copy and it was KILLED.
+
+Outside that list the tests are thin. I
+  fix:MV14b-decide-min: RESULT DONE :: A) Finding 3 (major) remains open by ownership: RiskEngine still refuses every executable scoped answer CALC_FAILURE until the lead applies .cache/claude-85437152/mut/MV14b/handoff/handoff_patch.py (risk_replay.py + engine.py) and handoff_test_patch.py, then runs gate MV14B. Re-verified today: applies cleanly to the current tree, 71/72 passed. My new spy test sits outside the replaced slice and passes both before and after the hand-off. B) Finding 4 (C26 tap vs AMD7) needs a lead/user decision (see decisions_proposed); behaviour unchanged (the stricter AMD7 reading). C) Operational consequence of finding 1: every connected venue must have a state slot in the repository (and the AGGREGATE slo
+  impl:MV14c-properties: FAILED {'type': 'failed', 'key': 'v2:7877df39086614125b03381954c10522f3689c25950e713af6f830802ac700ca', 'agentId': 'ac7a638d0ca2ea463'}
+  impl:R12-2-check: FAILED {'type': 'failed', 'key': 'v2:76d97e52db4abaf6903b55b6b4bc51f3471bba243a48326e0e61a5778fe857bb', 'agentId': 'ad5e10c695110dd79'}
+  impl:R12-3-arch: FAILED {'type': 'failed', 'key': 'v2:7e642f08b08149e83f36335e44e177e0ffb57fe743aa189fe3db392100729e75', 'agentId': 'aeffc2e999a687c6a'}
+  impl:R12-1-limits: NO RESULT (stopped)
+  review-plan:MV14b-decide-min: RESULT verdict :: MV14-B mostly matches the plan. I found no blocker or major defect. Every finding below is minor.
+
+The slice was committed in 7942bc07f, and the risk_replay hand-off was applied in that same commit, so the engineer's "PARTIAL / needs_other_files" status is out of date. A scoped approval now commits with a v2 context that stores the AGGREGATE scope, and its replay decides both layers.
+
+What I checked in the code:
+- decide = min(VENUE, AGGREGATE) holds in L0 (risk_evaluate.py `_aggregate_capped`). The AGGREGATE caps and CVaR on E_agg only ever lower the venue answer. A tie names VENUE. Sizing stays on E_v (self.base), so nothing sizes on E_agg. The caps of one instrument or one pool stay venue
+  review-tests:MV14b-decide-min: NO RESULT (stopped)
+##### wf_fdeb48ce-fd3
+  impl:MV7: RESULT DONE :: - Nothing was committed and HANDOFF was not updated (outside my file grant). The lead must commit the bybit package, its tests and fixtures, and the scope_mv.py rows together.
+- H-FV5 (Bybit ContractTrade permission, batch size) needs no change in a keyless read adapter. It belongs to MV9 and MV17. Lane D MV-11 still says to keep 10 and use no batch.
+- MV-07 (book u semantics) is STILL UNVERIFIED. The codec passes u through as sent and ws_book.BybitBookSync (MV6) judges it. A REST orderbook snapshot never seeds the stream book.
+- Documented UNVERIFIED points, none guessed:
+  - riskParameters price-limit ratios are not mapped to the percent-price band (left None).
+  - The fields of a system/s
+  impl:KR4: RESULT DONE :: 1. The class C key venue.kraken.ws_ping_s (default 30) is not registered, because the config files are owned by other engineers. Today the value lives only as the default of StreamSettings.protocol_ping_s (DEFAULT_PROTOCOL_PING_S = KRAKEN_PING_INTERVAL_MS // 1000 = 30, bounds 1..60). 2. The composition root that will build the Kraken hub (KR9) must set StreamSettings(protocol_ping_s=<key value>). No hub exists yet. 3. A stray untracked folder pytest-of-NSDAA/ sits at the worktree root. It was not created by this KR4 run (created 18:16, and my runs all use --basetemp); left untouched. 4. Nothing committed: per the workflow rules, the lead commits and updates HANDOFF.
+  impl:SB-ARM: RESULT DONE :: Recommendation: OPTION 2. Judge SI3's ARM evidence by plan gate (b): `C:/Python314/python.exe -I scripts/linux_gate.py arm64 --label SI3` with ARM64_SPOT_TESTS plus tests/safebox/test_duration.py. Cover the static scope-law tripwire through gate (a) on x64 (legs A and B), recorded as a reviewed selection decision. Option 1 (one fresh ARM SCOPE-stage run, same 300 s) is projected RED on the current source, and after a RED there is no lawful lever left (no budget raise, no retry).
+
+Still pending:
+(a) An independent reviewer must check report.json and the MANIFEST (190 files, MANIFEST sha256 b0f572b232a476e19087a5c9edea116b93b893a556ff5a8c9c680f4e678d742d; report.json sha256 ebb10f4d93b621a5cc9
+  impl:SB-SI1: RESULT DONE :: Before adoption:
+- SAFE_BOX review: two reviewers from two vendors other than Anthropic, then the owner's approval in chat, recorded in readme-answers in the adoption commit.
+- The plan law 5 versus two-vendor rule conflict is still open, and Gemini needs repository access before it can be the second vendor.
+- Adopt with or after SB-SI2: use SI2's kraken.json and its MANIFEST row, and drop the stub's row.
+- Regenerate the 15 added MANIFEST rows on the adoption base. Only rows are added; no existing row or [[lock]] row changes.
+- Lead action: add tests/safebox/test_guard_rules.py and tests/safebox/frozen/test_guard_properties.py to ARM64_SPOT_TESTS in scripts/linux_gate.py.
+- Then gate (a) `l
+  impl:SB-SI2: RESULT DONE :: Adoption is not done. No tracked file, MANIFEST row, grant, ROADMAP or HANDOFF entry was written.
+
+Adoption needs (adoption.json adoption_needs):
+- **SAFE_BOX review.** Two reviewers from two vendors other than Claude, plus the user's approval. Gemini needs repository access before it can be the second vendor. The conflict between the two-vendor rule and plan law 5 is still open.
+- **Reviewer agreement on decisions A-1 to A-4.**
+- **Roadmap rows.** The SB-L2 ROADMAP rows should exist first.
+- **Copy the files in.** Copy candidate/src and candidate/tests to the same tracked paths. Regenerate MANIFEST.toml on the adoption base with tools/make_overlay.py, which adds the 19 rows of manifest-rows
+  impl:SB-SI11: RESULT DONE :: Nothing is adopted and no tracked file was written. Adoption means copying the 17 candidate files to the same paths. All of them are new on main 7561752d4 and on PR HEAD bb5d6a6f7, so no rule, ledger, MANIFEST or pyproject change is needed. After the copy, the lead runs gate (a) `linux_gate.py gate --label SI11` and the verifier re-runs mutations.json twice. Decisions for the lead, recorded in adoption.json: SI11-A1, release_model.py is created by SI11 because P17 FN31 has not landed (recommended: FN31 appends its states later); and SI11-A2, the shadow, canary and gain windows map a shortfall to NOT_EXERCISED, INCONCLUSIVE, UNPROVEN or NO_GAIN, and never to PASS. docs/GLOSSARY.md is busy now
+  review-plan:KR4: RESULT verdict :: KR4 is functionally sound but not yet DONE. The Kraken rows match the plan: the KRAKEN_PUBLIC route at /ws/v1; the KRAKEN dialect with {"event","feed","product_ids"} frames and no request id; only the five public feeds can be named; ACK/ERROR replies, with the live "alert" alongside the DOC "error"; a PROTOCOL ping that is the library keepalive, with ping_timeout=None and no new send method; a sliding 100-per-second budget; and redaction of APIKey, Authent, Nonce, api_key, original_challenge and signed_challenge. The Binance, Bybit and OKX encoders are unchanged. No signed or write path was added. I checked the venue facts against the DOC copies and the probe fixtures: 100 connections, 100 r
+  review-tests:KR4: RESULT verdict :: The KR4 tests are mostly strong, but 5 of my 26 mutants survived, so they need more tests before KR4 counts as done. I ran every mutant on a scratch copy at C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-KR4/tree, against the KR4 unit, contract and tripwire tests. The shared tree was never written, and every mutated file was restored and checked byte for byte.
+
+Results: 21 mutants were killed and 5 survived (R4, R5, R15, R52, R53).
+- Killed in the reply table and decoder: the DOC error event, both failed events, unsubscribed as an ACK, the heartbeat ACK, and the error message.
+- Killed in the names and frames: the product length bound, a
+  review-plan:SB-SI11: RESULT verdict :: SI11 cache draft: conformant except one major gap. Not ready to adopt until shadow_verdict honours the per-class shadow window, or the lead explicitly accepts the gap.
+
+What checks out:
+- No tracked or busy file was touched. All 17 files are new under C:/Users/NSDAA/CRYPTO/.cache/si-impl/SI11/candidate, and none exists on main 7561752d4 or on PR #4 HEAD 2d28a5767.
+- There is no adapter, network, signed-request or venue-fact content, and no float or clock. Imports are stdlib and trader_domain only, so AR-D-01 and the other contracts hold.
+- The candidate sha256 values in packet.json match the files, the SI11/mutroot copy and the SI11/overlay copy.
+- The mutation tool requires each old text ex
+  review-tests:SB-SI11: RESULT verdict :: CHANGES REQUESTED, no blocker. The test suite kills every mutation the plan names. I reran the engineer's 24-row table once, independently, on a scratch copy (Windows, the project's .venv Python 3.14.6, HYPOTHESIS_PROFILE=gate, all of tests/unit/si with -x): 24 of 24 KILLED (eng-results.json). This was one Windows round, not the verifier's two Linux rounds.
+
+I then ran 29 mutants of my own (RV1-RV28) against the full tests/unit/si suite: 8 were KILLED and 21 SURVIVED (327 passed each).
+- RV18 is an equivalent mutant. A deleted test file is always a .py file, which already forces the FULL suite, so it needs no test.
+- The other 20 survivors fall into 4 major groups and some minor gaps, listed
+  review-plan:SB-ARM: FAILED {'type': 'failed', 'key': 'v2:e0bf942ef9557a4597e0748cd5565f6e217275709a64d3d45b5fb69881132289', 'agentId': 'a65db56d7033f9459'}
+  review-tests:SB-ARM: FAILED {'type': 'failed', 'key': 'v2:c04f2a06b9696a2c292f867f7c29d51849859730d298add42845933d391eaf61', 'agentId': 'a9c884590f3df5b64'}
+  fix:KR4: FAILED {'type': 'failed', 'key': 'v2:2a70bcc62fab143f843f77da598c818e7f1219e74a526371dcadc6d4e515869b', 'agentId': 'ac5180ba0ab85325f'}
+  impl:KR5: FAILED {'type': 'failed', 'key': 'v2:37197745e00dd7e7fd9c33576539a19020e72eeca05918c4f4bec4d0e0898687', 'agentId': 'a466507aa1814cfde'}
+  fix:SB-SI11: FAILED {'type': 'failed', 'key': 'v2:e82c2ed7aabb2340ba6a90c575af0ea4e140d840bd16317b710bce185c55bdf3', 'agentId': 'abe3b216bf4129042'}
+  impl:MV8: FAILED {'type': 'failed', 'key': 'v2:cabc81dec16c1ba42b3575100ea302b778245b3ab713a8c8dfa701858667438c', 'agentId': 'a2b1037d36a1a4176'}
+  impl:MV9: FAILED {'type': 'failed', 'key': 'v2:d8257e8292ca271a0fd367e6526689cb21621d49a91534307832996725fb2d89', 'agentId': 'a85ccab4347004a4c'}
+  review-plan:SB-ARM: RESULT verdict :: ACCEPT, with three minor wording/record fixes and no blocker or major. SB-ARM matches the take-over map (si_map next SB-ARM) and plan 5.2, and every number I re-checked reproduces.
+
+Checks run, all read-only, with scratch output only in my scratchpad:
+- **MANIFEST.sha256.json:** 190 of 190 files match and none is missing; the only unlisted file is the MANIFEST itself. The sha256 of the MANIFEST (b0f572b2...) and of report.json (ebb10f4d...) are as claimed. Every inputs_sha256, scripts_sha256 and currency files_sha256 entry matches.
+- **Analysis recompute:** analyze.py re-run on run-01 and run-02 gives JSON equal to analysis-run-01.json and analysis-run-02.json.
+- **Trees:** trees/pins-*.json
+  review-tests:SB-ARM: RESULT verdict :: The measurement holds up and so does the OPTION 2 recommendation. The report pipeline is weaker: 4 of the 7 mutants I applied to the scratch copy survived. None of the findings below blocks the selection.
+
+What I checked independently:
+- MANIFEST.sha256.json covers 190 of 190 files with no extra or missing ones. MANIFEST sha256 is b0f572b2… and report.json is ebb10f4d…, as claimed.
+- analyze.py re-run on run-01 and run-02 in my scratch copy gives byte-identical analysis-run-01.json and analysis-run-02.json.
+- I re-derived soundness for all 39 x64 runs from the raw stdout and JUnit: node, variant, leg, machine x86_64, pins_count, and 1 test with 0 skips, failures or errors. Each container com
+  review-plan:KR4: RESULT verdict :: The KR4 code is correct and matches the plan, but it is not ready to call DONE until the lead clears two conditions.
+
+What checks out:
+- **Venue facts:** they match the saved Kraken docs and the live fixtures: wss /ws/v1, the subscribe frame {"event","feed","product_ids"}, Requests 100 per 1 second, Connections 100, a ping at least every 60 s, the live "alert" next to the documented "error", and subscribed/unsubscribed(_failed).
+- **Binance, Bybit and OKX:** their encoders are untouched, their ping_interval stays None, and the existing pins still cover them.
+- **No private or write path:** src/ names no Kraken host, signed path or write path. A Kraken stream name cannot hold a private feed. 
+  review-tests:KR4: RESULT verdict :: PASS WITH ADDITIONS (test strength). The KR4 tests are strong. All 21 of the engineer's mutations (K4-1..K4-X15) are recorded as KILLED twice in .cache/claude-85437152/KR4/mutate.log. I ran 30 more on a scratch copy at .cache/claude-85437152/mut/rv-KR4/tree. Every KR4 source and test file in that copy is byte-identical to the shared tree (checked with cmp). Round 1 (26 mutations, rv.log): 21 killed, 5 survived (R4, R5, R15, R52, R53). Round 2 (4 new mutations plus the round-1 survivors again, rv2.log): R58 and R59 killed, R55 and R56 survived. R57 did not apply (its text occurs twice) and is expected to be equivalent. The tests I propose (scratch only, at .cache/claude-85437152/mut/rv-KR4/tr
+  review-plan:SB-SI2: RESULT verdict :: NOT READY FOR ADOPTION: 3 major and 9 minor findings. Nothing was edited during this review.
+
+**What holds:**
+- **Nothing tracked was touched.** No tracked or busy file was changed by SI2. git status shows no change under src/trader_safebox, tests/safebox, tests/invariants, pyproject.toml or the ledger. The modified tracked files belong to the KR, MV and P4 lanes (timestamps and diff checked). src/trader/adapters/kraken and the scope files were not touched.
+- **The base mirror is exact.** All 208 files in C:/Users/NSDAA/CRYPTO/.cache/si-impl/SI2 match MIRROR.json.
+- **The evidence base is still valid.** The only change from bb5d6a6f7 to 1072c9808 is docs/HANDOFF.md.
+- **Plan content checks o
+  review-tests:SB-SI2: NO RESULT (stopped)
+  fix:SB-ARM: NO RESULT (stopped)
+  review-plan:MV7: RESULT verdict :: MV7 matches the plan and can be committed: no blocker and no major finding, with six minor findings to record or fix. The pieces the plan asks for are all there: keyless read adapter, twelve reads, instrument listing with cursor walk, tickers, klines, funding, open interest, risk tiers, book, error mapping, the 403 ban, and the stream catalog and codec.
+
+What I checked:
+- **Read-only, no secrets.** Every endpoint row is an unsigned GET. A signed row is refused at construction, and the client refuses anything not in the table and any parameter not of its row. There is no write path, private topic, key, signer or vault import; grep and the scope scanner agree.
+- **Grants.** Only three SCOPE-UR
+  review-tests:MV7: NO RESULT (stopped)
+  review-plan:SB-SI11: RESULT verdict :: Not ready to adopt yet: fix the two major findings first. The cache draft is clean on process. Nothing tracked was written: the worktree and the main checkout have no si_*, release_model or tests/unit/si path, and all 17 target paths are still new on origin/main 8efeb62b6 and on branch HEAD d6a67a03a. No busy file is touched: GLOSSARY, scope*.py, test_tripwires, pyproject, the ledger and every safe-box path are left alone. There is no adapter, network, clock, float or venue fact in src. The candidate imports only the stdlib and its own trader_domain modules, so AR-D-01 holds.
+
+The evidence checks out. All 17 sha256 match packet.json and the engineer's overlay. I re-ran tests/unit/si on a scr
+  review-tests:SB-SI11: RESULT verdict :: The tests are not strong enough to adopt as they stand. Adding the two scratch test files below makes them adequate. Every candidate file in the scratch trees has the same sha256 as C:/Users/NSDAA/CRYPTO/.cache/si-impl/SI11/candidate (17 of 17). Re-run on that copy with HYPOTHESIS_PROFILE=gate, the engineer's 24 mutants (M1-M6b, X1-X15) are all KILLED (eng-results.json), so the engineer's mutation claims hold. I also ran 48 reviewer mutants of my own against the engineer's 327 tests, and 39 of them SURVIVED. Batch 1 (tools/rv_mutations.py, 31 mutants) had 23 survivors. Batch 2 (tools/rv2_mutations.py, 17 mutants) had 16 survivors; the one killed, RV45, was a control. Five survivors open a ga
+  fix:KR4: NO RESULT (stopped)
+  review-plan:SB-SI1: NO RESULT (stopped)
+  review-tests:SB-SI1: NO RESULT (stopped)
+  fix:SB-SI11: NO RESULT (stopped)
+##### wf_422cafed-ace
+  impl:SB-SI3-CONS: RESULT DONE :: 1. An independent review of the candidate and the rebase map is still needed. The acceptance says that review closes the task. Nothing has been adopted.
+
+2. NEW blocker B2, not in decisions.md, LOCKED. The INVARIANT test tests/safebox/frozen/test_boundary.py:148-157 (`test_importing_every_safe_box_module_loads_no_trader_and_no_other_package`) fails as soon as any safe-box module imports a cryptography submodule.
+   - Cryptography 50.0.2 loads the top-level modules `_cffi_backend` and `_openssl` even for `cryptography.exceptions` (evidence/probe-crypto-closure.json).
+   - The importing vault modules are subkeys, envelope, entry_payload and filevault.
+   - The user's Q-SI3-1 answer keeps test_
+  impl:SB-SI7-CACHE: RESULT DONE :: 1) The acceptance needs a root review and an independent review; neither has been done (status ENGINEER_GREEN_CACHE_ONLY_PENDING_ROOT_AND_INDEPENDENT_REVIEW).
+2) Nothing is adopted. Adoption needs the owner's approval under si-design 4.9 and the SI7 slot after SI6 and FV1, plus the 14 MANIFEST rows in manifest-proposed.toml.
+3) The "frozen test: no template has a pairing or approval field" lives in test_templates.py for now. At adoption it should move to tests/safebox/frozen/ with `# FROZEN: pin src/trader_safebox/mail/data/templates.toml` and a PIN row; that kind change is the lead's decision.
+4) The interpretations in the deviations need confirmation from a reviewer or the lead: what the m
+  impl:DQ-NQ-FORGET-REVIEW: RESULT PARTIAL :: 1. Acceptance needs a root review and a different-peer review CLEAR on these exact epoch-4 bytes. Neither exists yet; my own pass as author is not a review.
+2. Before adoption, coordinate with the R11 batch-2 owner (PR #4 on claude/project-status-remaining-dd262f).
+3. HEAD's whole-tree mypy is RED for a reason unrelated to this task: 34 errors because committed scanner modules (P10 lane, commit 06583bd66) import trader_domain/scan_vocab.py, which is not committed. A whole gate on the current HEAD would be RED until that lane commits the module.
+4. The background CRYPTO sync has already mirrored the four scratch closures (w0, w3, w3f, w4; about 4,290 files) into origin/sync-state. I left them
+  impl:DQ-B7-CALLATTEMPT-DESIGN: RESULT DONE :: - The acceptance requires a root review and an independent design and source review. Neither has been done: I wrote the code, so I cannot review it. The review request is in design-v1.json.
+- Adoption is deferred until the B7 schedule is reconciled: P4-V -> L6/L7/L8 -> LX-V -> B6 -> B7 -> B8, M84/M85. Nothing has been adopted into src/ or src/trader_safebox.
+- Open questions for reviewers:
+  - Q1: Should role-card version and hash be stored in AttemptBinding? Right now the card bytes are bound only through system_text_sha256.
+  - Q2: Should B7 refuse an AI_CALL with no BEGIN (RESULT_WITHOUT_BEGIN) on days written after CALL_ATTEMPT exists?
+  - Q3: Should the B8 owner's local refusal after a 
+  impl:DQ-FINITE6-MATCHER: RESULT PARTIAL :: 1. **Acceptance not yet closed.** It needs a root review plus a review by a different agent or session. Neither exists yet. The packet completed-author-packet-v2.json (sha256 2fb9447e4b2ad1df95c6c76f07a3d7cb4c9828ab25f7e7769b4ab8b993adbd7b) has status AUTHOR_COMPLETED_ARTIFACT_ONLY_RECEIPT_AWAITING_ROOT_AND_DIFFERENT_PEER_REVIEW. Its review_protocol section lists the exact checks for each review.
+
+2. **Single author.** One author wrote and ran everything. The prior-chain pins (aggregate ca7511…, peer reports 829a/e441/1fc0, terminals) were re-hashed, not re-reviewed.
+
+3. **Scope of the matcher.** It covers only these six finite contracts and pytest 9.1.1; it refuses any other pytest version.
+  review-plan:DQ-FINITE6-MATCHER: RESULT verdict :: The task is still open (PARTIAL), as the engineer reported: neither the root review nor the different-peer review of r1 exists yet. I found no blocker. The four findings are minor and none changes a receipt row.
+
+**Receipt is correct and reproducible**
+- A fresh read-only run of the live r1 native_variant_matcher.py reproduces receipt sha256 7630c4e0... (status COMPLETE, unchanged=true). The r0 copy in history/r0, run with the archive path, gives the same sha.
+- My own re-hash of all 101 raw-file pins found 0 mismatches.
+- I recomputed the 18 phase-report pins from both the proof.json and receipt.json copies: 18 of 18 equal.
+- Every row keeps its official facts and has official_credit_change
+  review-tests:DQ-FINITE6-MATCHER: RESULT verdict :: NOT CLOSEABLE on test strength yet. The tests need strengthening; the matcher logic itself looks sound. The folder now holds revision r1, which supersedes the r0 report quoted in the task (35 tests, 12 mutants). r1 has 112 tests across test_native_variant_matcher.py and test_native_variant_archive.py, and its own 85 mutants are all killed. I reproduced r1 in a reviewer overlay at review-scratch/ov-r1: 112 passed, and the read-only receipt pass printed 7630c4e0…/COMPLETE. I then wrote 42 NEW mutants, none of which repeats one of the 85 (review-scratch/finite6_review_mutate_r1.py). All 42 SURVIVE the r1 suite. P02 first showed as killed by a flaky '1 error', but survived when rerun alone. 33 o
+  review-plan:SB-SI3-CONS: RESULT verdict :: CHANGES REQUESTED, minor rework only. No blocker found, and nothing needs to be redone from scratch. The core acceptance claims hold when re-checked independently:
+(1) Step 1 reproduces. I re-ran verify_part_pins.py from a scratchpad copy into a new output file. It gives EVERY_PART_PIN_MATCHES, and the result is byte-for-byte the same as evidence/part-pins.json (84a0fc9b) apart from the handoff line numbers.
+(2) Step 2 holds. tree/ (42 files) equals tree-pins.json (c30fa11f). Every provenance source file hashes to its recorded sha256, and each file is the newest closed version. results.json's manifest of 114 files all match.
+(3) The union run reproduces. I rebuilt the scratch tree with git a
+  review-tests:SB-SI3-CONS: FAILED {'type': 'failed', 'key': 'v2:601ad7bf4c4d4dea2ddba9d15d0bb1e98b421526883347aa5517bc40aa47392e', 'agentId': 'a88fc12daacd9c916'}
+  review-plan:DQ-B7-CALLATTEMPT-DESIGN: RESULT verdict :: NOT READY FOR ROOT ADOPTION REVIEW. There is no scope or safety breach. The cross-version proof and the goldens hold for the candidate now in source/ (v2), but its design package is missing or stale.
+
+Scope and writes:
+- No tracked or frozen file was touched. src/trader_domain/brain_records.py (17d0314b...), tests/unit/brain/test_records.py (49d73558...) and record_builders.py (96c8e815...) are unchanged at worktree HEAD bb5d6a6f7 and at main 77bc1f31, and git status in the main checkout is clean.
+- .cache/brain-design/PLAN.md is unchanged (7dd80579..., mtime 15:52), and nothing else in brain-design was modified after 20:10.
+- The engineer's only writes outside the owned folder are temporary
+  review-tests:DQ-B7-CALLATTEMPT-DESIGN: RESULT verdict :: CHANGES REQUESTED (test strength). Reviewed the candidate that is in source/ now. That is v2: brain_records.py aa2bb9a3…, test_records.py c2495ad4…, 195 tests. The report I was given describes v1 (626ac818… / 999c7843…, now in history/v1). I ran everything again on a git archive of the current worktree HEAD bb5d6a6f7 with the v2 files copied in (review-scratch/work-head). HEAD bb5d6a6f7 already has the DeepSeek-removal catalog change, and tests/unit/brain passes there: 2269 passed. Rerun of the engineer's provers on v2 at that HEAD:
+- prove_cross_version: PASS. The 17 v1 lines are byte-identical, the tip is 7e51f243… (GOLDEN_TIP), and the old reader stops at line 17 with UNKNOWN_KIND.
+- prov
+  fix:DQ-FINITE6-MATCHER: RESULT DONE :: - **Reviews still open.** The root review and the different-peer review of r1 have not been done. Acceptance needs both closed against the pins of completed-author-packet-v2-r1.json.
+- **Finding 4 is still open.** review-scratch/ is the reviewer's material inside the owned folder (24 files at last listing). The engineer did not move or delete it. sync_state.py EXCLUDED_DIRS does not exclude it, so it is still mirrored to sync-state. The r1 packet declares it unpinned. Moving it, or changing the tracked sync script, is for the orchestrator or the reviewer.
+- **Old pins point at r0.** The v2 packet's source pins now point at history/r0/. Anyone re-verifying v2 must use those copies.
+- **No ado
+  review-plan:SB-SI7-CACHE: RESULT verdict :: NOT READY TO CLOSE: one major correctness defect, plus minor issues. Integrity is fine. Every sha256 in packet.json matches its file: the 10 owned sources, the 4 reused core_budget files (byte-identical to linux-mail-core-budget-20261022/source), the 9 tools, both manifest proposals and the 4 final receipts. packet.json itself hashes to 4c93bfbb. I re-ran tests/safebox/mail and tests/safebox/approve on Windows in my own scratch tree and got 605 passed, matching win-run0002. The linux-run0002 logs show 899 passed on both legs (B and A), and the receipt records the source hashes unchanged before and after. No tracked or frozen file was touched: git status in the worktree and in C:/Users/NSDAA/
+  review-tests:SB-SI7-CACHE: RESULT verdict :: REQUEST CHANGES (tests only, no source change needed). The three SI7-named mutations (M01 URL, M02 marker through mail.send, M03 approval not bound to content) are killed in their engineer form. The packet's 605 tests still leave almost every finer behaviour unpinned. I ran 153 of my own mutants against the unchanged packet sources (sanitize f0dbac10, templates 0cdc41b5, fingerprints c7a1176a). In round 1 (95 mutants), the packet tests alone killed only 4 (S54, F03, F12, F13); 86 behavioural mutants survived and 5 are equivalent (E01-E05). In round 2 (55 mutants), 54 survived the packet tests plus the round-1 proposed tests, and only R06 was killed. All 3 purity mutants (P01-P03) survived. S
+  review-plan:DQ-NQ-FORGET-REVIEW: RESULT verdict :: NOT CLEAR. I found no blocker in the product logic of the epoch-4 bytes; the selective-forget code fails closed. Two major findings block CLEAR: the new test file does not pin several contract clauses or the F5 and F11 corrections, and the four scratch repo closures were mirrored to origin/sync-state.
+
+What I checked myself, read-only (my only writes were to my session scratchpad):
+- Preimages c71dae3e, e7014c4d and 1efbf770 still equal HEAD at the worktree (now bb5d6a6f7), the main checkout (7561752d4) and origin/main (9aa984cbd). trader_domain/market_source.py, quality_publication.py and test_stage_a_wiring.py are also unchanged there. The new test file is absent at all of these HEADs.
+- t
+  review-tests:DQ-NQ-FORGET-REVIEW: RESULT verdict :: NOT CLEAR on test strength for the pinned epoch-4 bytes (publisher a9f8c7f0, admin 2d8241df, risk 94eecf27, new test 826b7e5e; the private wm copy was re-hashed equal after the runs). No product defect was found: every reviewer probe passes on the unmutated epoch-4 bytes. The gap is in the tests.
+
+Mutation result: 73 mutants. The engineer's 12 cases kill only 26 and 47 survive.
+- 11 survivors are equivalent defense-in-depth layers that the integrated flow cannot observe: P05, P07, P10, R17, R23, R24, A13, A17, A18, A22, A34. They survived all 46 cases (the 12 plus 34 reviewer cases), apart from load flakes that passed on rerun.
+- The other 36 survivors are real gaps. Every one is killed, wit
+  fix:DQ-B7-CALLATTEMPT-DESIGN: FAILED {'type': 'failed', 'key': 'v2:877cafe37066fbf04d6dbfd4c2e53f2e7e4106202ac13dd28bea77c545340c93', 'agentId': 'a7c7009247e9db82f'}
+  fix:SB-SI7-CACHE: FAILED {'type': 'failed', 'key': 'v2:4b33e9259edbe11328711017c83ceea9d062a64aa6f08b1786cf2c73e4caa3f1', 'agentId': 'a6196cd8bcea6496e'}
+  fix:DQ-NQ-FORGET-REVIEW: FAILED {'type': 'failed', 'key': 'v2:dfa1bc81812ff1cc5e1f4442bba0bd59b94b911e3be3018d98d337fce9c541e5', 'agentId': 'af84e310cbbbe2ed0'}
+  fix:SB-SI3-CONS: FAILED {'type': 'failed', 'key': 'v2:0115e07cdb884d09a7a29d5b61f5723dbcfdeb1059c668e6259da3e95e94e53d', 'agentId': 'af652dc26e53373b7'}
+  impl:SB-SI3-OWNER: FAILED {'type': 'failed', 'key': 'v2:592074cae02510b0904f298fc6632d956e878437963c97d06d58f2c196d849d2', 'agentId': 'a9d23dae3ee705fe2'}
+  fix:SB-SI7-CACHE: NO RESULT (stopped)
+  fix:DQ-FINITE6-MATCHER: NO RESULT (stopped)
+  fix:DQ-B7-CALLATTEMPT-DESIGN: NO RESULT (stopped)
+  fix:DQ-NQ-FORGET-REVIEW: NO RESULT (stopped)
+##### wf_6b241e45-565
+  impl:KR1: NO RESULT (stopped)
+##### wf_e677f873-c3b
+  attack:H1: NO RESULT (stopped)
+  attack:H2: NO RESULT (stopped)
+  attack:H3: NO RESULT (stopped)

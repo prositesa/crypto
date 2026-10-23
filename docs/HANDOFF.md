@@ -138,6 +138,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~21:45 local, Claude 85437152: R11 MUTATION ACCEPTANCE DONE: all 468 entries of the merged R11
+  table KILLED, 0 SURVIVED (clean runs only; the 5 INFRA rows with stale test ids re-run against their
+  whole test files, all KILLED); 41 entries excluded with reasons (.cache/p4-impl/R11/excluded.json:
+  scratch-only fixture mutants already verified in their slices, or text changed by a later slice);
+  R13 22/22 KILLED. Record: .cache/p4-impl/R11/acceptance.json (worktree and original .cache). The 12
+  earlier "survivors" were artefacts of the concurrent-run fault. FIX: scan_vocab.py had been left out
+  of the lane C commit (OP7 modules import it) -> committed 54578b2b9. FINAL GATE P4-R11 RUNNING on a
+  clean git-archive copy of 54578b2b9 (.cache/claude-85437152/gate-root-P4-R11, detached pythonw via
+  WMI, log gate-run.log there; it waits for free Docker slots while agents run). GREEN + ledger-exact
+  => R11 DONE (plan C9 acceptance), then the next phase step is MV14c/R12 (running), R14, H1-H4, V.
+
 - 2026-10-23 ~20:40 local, Claude 85437152 (user: "slots are 6, add tasks"): lane E STARTED (wf_fdeb48ce-fd3):
   MV7 Bybit public read adapter -> (MV8 OKX public read adapter || MV9 Bybit signing/key/account reads);
   KR4 Kraken seam rows -> KR5 KrakenBookSync; SI cache drafts SB-ARM (x64 measurement only), SB-SI1,

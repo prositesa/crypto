@@ -1,0 +1,124 @@
+FFFFFFFF                                                                 [100%]
+================================== FAILURES ===================================
+_ test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[1m] _
+
+interval = '1m'
+
+    @pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+    def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+        interval: str,
+    ) -> None:
+        symbol = "BTC-USDT-SWAP"
+>       with pytest.raises(ValueError, match="unknown public OKX channel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\adapters\okx\test_streams.py:136: Failed
+_ test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[3m] _
+
+interval = '3m'
+
+    @pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+    def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+        interval: str,
+    ) -> None:
+        symbol = "BTC-USDT-SWAP"
+>       with pytest.raises(ValueError, match="unknown public OKX channel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\adapters\okx\test_streams.py:136: Failed
+_ test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[5m] _
+
+interval = '5m'
+
+    @pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+    def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+        interval: str,
+    ) -> None:
+        symbol = "BTC-USDT-SWAP"
+>       with pytest.raises(ValueError, match="unknown public OKX channel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\adapters\okx\test_streams.py:136: Failed
+_ test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[15m] _
+
+interval = '15m'
+
+    @pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+    def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+        interval: str,
+    ) -> None:
+        symbol = "BTC-USDT-SWAP"
+>       with pytest.raises(ValueError, match="unknown public OKX channel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\adapters\okx\test_streams.py:136: Failed
+_ test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[30m] _
+
+interval = '30m'
+
+    @pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+    def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+        interval: str,
+    ) -> None:
+        symbol = "BTC-USDT-SWAP"
+>       with pytest.raises(ValueError, match="unknown public OKX channel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\adapters\okx\test_streams.py:136: Failed
+_ test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[1H] _
+
+interval = '1H'
+
+    @pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+    def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+        interval: str,
+    ) -> None:
+        symbol = "BTC-USDT-SWAP"
+>       with pytest.raises(ValueError, match="unknown public OKX channel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\adapters\okx\test_streams.py:136: Failed
+_ test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[4H] _
+
+interval = '4H'
+
+    @pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+    def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+        interval: str,
+    ) -> None:
+        symbol = "BTC-USDT-SWAP"
+>       with pytest.raises(ValueError, match="unknown public OKX channel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\adapters\okx\test_streams.py:136: Failed
+_ test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[1Dutc] _
+
+interval = '1Dutc'
+
+    @pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+    def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+        interval: str,
+    ) -> None:
+        symbol = "BTC-USDT-SWAP"
+>       with pytest.raises(ValueError, match="unknown public OKX channel"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\adapters\okx\test_streams.py:136: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/okx/test_streams.py::test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[1m]
+FAILED tests/unit/adapters/okx/test_streams.py::test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[3m]
+FAILED tests/unit/adapters/okx/test_streams.py::test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[5m]
+FAILED tests/unit/adapters/okx/test_streams.py::test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[15m]
+FAILED tests/unit/adapters/okx/test_streams.py::test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[30m]
+FAILED tests/unit/adapters/okx/test_streams.py::test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[1H]
+FAILED tests/unit/adapters/okx/test_streams.py::test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[4H]
+FAILED tests/unit/adapters/okx/test_streams.py::test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business[1Dutc]
+8 failed, 28 deselected in 0.64s

@@ -1,0 +1,181 @@
+{
+ "label": "R12-FOCUSED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_intent_fixtures_use_the_real_strict_intent_schema[intent_btc_long.json]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_intent_fixtures_use_the_real_strict_intent_schema[intent_tradfi_long.json]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_intent_fixtures_use_the_real_strict_intent_schema[intent_coinm_long.json]",
+  "failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+ ],
+ "started_utc": "2026-10-23T23:15:01.139450+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 175032,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 35.4,
+   "tail": "{\"files\": 1184, \"directories\": 128, \"skipped\": 0}",
+   "files": 1184,
+   "directories": 128,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 55.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 291
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION]",
+      "kind": "failed",
+      "fingerprint": "c4065e63a7d53f7dc69d5bbaa38611d3a6bc44e41ebe0feecfbbb55994a9bcf0",
+      "lines": [
+       "E       AssertionError: ('RISK CHECK (dry run; nothing sent or stored)",
+       "E         guard facts: OFFLINE (dry run)",
+       "E         book: SIMULATION",
+       "E         decision: REJECTED",
+       "E         codes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN, RISK.INSTRUMENT_UNMAPPED",
+       "E         binding constraint: none",
+       "E           quantity                    unknown",
+       "E           notional USD                unknown",
+       "E           effective leverage          unknown",
+       "E           margin                      unknown",
+       "E           liquidation price estimate  unknown",
+       "E           liquidation distance        unknown",
+       "E           required liquidation distance unknown",
+       "E         request weight used: 178",
+       "E         ', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <Ris",
+       "E       assert 1 == 0"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_intent_fixtures_use_the_real_strict_intent_schema[intent_btc_long.json]",
+      "kind": "failed",
+      "fingerprint": "a7a3f596662da0f2dfcc281b4344ec4aa78b8a2be7322c85196d2f720a1403d8",
+      "lines": [
+       "E       AssertionError: assert Decimal('1000') == '1000'",
+       "E        +  where Decimal('1000') = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_re"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_intent_fixtures_use_the_real_strict_intent_schema[intent_tradfi_long.json]",
+      "kind": "failed",
+      "fingerprint": "9890769212e954447aca6ff4714b3016436b6f0a348671b9eaa2b97888302be9",
+      "lines": [
+       "E       AssertionError: assert Decimal('1000') == '1000'",
+       "E        +  where Decimal('1000') = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='TSLAUSDT', reference_symbol='TSLAUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_intent_fixtures_use_the_real_strict_intent_schema[intent_coinm_long.json]",
+      "kind": "failed",
+      "fingerprint": "078999616ebbd039d9f75d003744aaf13ad05dd2576dc644a1fa8c54d8334c95",
+      "lines": [
+       "E       AssertionError: assert Decimal('1000') == '1000'",
+       "E        +  where Decimal('1000') = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, tr"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+      "kind": "failed",
+      "fingerprint": "16a5685d3506647825047e5dfcbbf404159d6ce07a58c73f4fa8cee6e6ef9735",
+      "lines": [
+       "E       AssertionError: assert {'cryptography.hazmat.primitives.ciphers.modes', 'cryptography.hazmat.primitives.ciphers.algorithms', 'cryptography.hazmat.primitives.hashes', 'cryptography.hazmat.primitives.serialization.base', 'cryptography.__about__', 'cryptography.hazmat.decrepit.ciphers.algorithms', 'cryptography.hazmat.primitives.asymmetric.rsa', 'cryptography.hazmat.primitives.serialization',",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'cryptography.hazmat.primitives.ciphers.modes'",
+       "E         'cryptography.hazmat.primitives.ciphers.algorithms'",
+       "E         'cryptography.hazmat.primitives.hashes'",
+       "E         'cryptography.hazmat.primitives.serialization.base'",
+       "E         'cryptography.__about__'",
+       "E         'cryptography.hazmat.decrepit.ciphers.algorithms'",
+       "E         'cryptography.hazmat.primitives.asymmetric.rsa'",
+       "E         'cryptography.hazmat.primitives.serialization'",
+       "E         'cryptography.hazmat.decrepit'",
+       "E         'cryptography.hazmat._oid'",
+       "E         'cryptography.hazmat.primitives._cipheralgorithm'",
+       "E         'cryptography.hazmat.primitives'",
+       "E         'trader.adapters.base.transport.signing'",
+       "E         'cryptography.hazmat.primitives._modes'",
+       "E         'cryptography.hazmat.primitives.asymmetric.ec'",
+       "E         'cryptography.hazmat.primitives.asymmetric.dsa'",
+       "E         'cryptography.exceptions'",
+       "E         'cryptography'",
+       "E         'cryptography.hazmat.bindings._rust'",
+       "E         'cryptography.hazmat.primitives._asymmetric'",
+       "E         'cryptography.hazmat'",
+       "E         'cryptography.hazmat.primitives.serialization.ssh'",
+       "E         'cryptography.hazmat.primitives.asymmetric.ed25519'",
+       "E         'cryptography.hazmat.primitives.ciphers'",
+       "E         'cryptography.utils'",
+       "E         'cryptography.hazmat.primitives._serialization'",
+       "E         'cryptography.hazmat.decrepit.ciphers.modes'",
+       "E         'cryptography.hazmat.primitives.asymmetric.padding'",
+       "E         'cryptography.hazmat.primitives.asymmetric.dh'",
+       "E         'cryptography.hazmat.primitives.asymmetric.utils'",
+       "E         'cryptography.hazmat.bindings'",
+       "E         'cryptography.hazmat.primitives.ciphers.base'",
+       "E         'cryptography.hazmat.primitives.asymmetric'",
+       "E         'cryptography.hazmat.decrepit.ciphers'",
+       "E",
+       "E         Full diff:",
+       "E         - set()",
+       "E         + {",
+       "E         +     'cryptography',",
+       "E         +     'cryptography.__about__',",
+       "E         +     'cryptography.exceptions',",
+       "E         +     'cryptography.hazmat',",
+       "E         +     'cryptography.hazmat._oid',",
+       "E         +     'cryptography.hazmat.bindings',",
+       "E         +     'cryptography.hazmat.bindings._rust',",
+       "E         +     'cryptography.hazmat.decrepit',",
+       "E         +     'cryptography.hazmat.decrepit.ciphers',",
+       "E         +     'cryptography.hazmat.decrepit.ciphers.algorithms',",
+       "E         +     'cryptography.hazmat.decrepit.ciphers.modes',",
+       "E         +     'cryptography.hazmat.primitives',",
+       "E         +     'cryptography.hazmat.primitives._asymmetric',",
+       "E         +     'cryptography.hazmat.primitives._cipheralgorithm',",
+       "E         +     'cryptography.hazmat.primitives._modes',",
+       "E         +     'cryptography.hazmat.primitives._serialization',",
+       "E         +     'cryptography.hazmat.primitives.asymmetric',",
+       "E         +     'cryptography.hazmat.primitives.asymmetric.dh',",
+       "E         +     'cryptography.hazmat.primitives.asymmetric.dsa',",
+       "E         +     'cryptography.hazmat.primitives.asymmetric.ec',",
+       "E         +     'cryptography.hazmat.primitives.asymmetric.ed25519',",
+       "E         +     'cryptography.hazmat.primitives.asymmetric.padding',",
+       "E         +     'cryptography.hazmat.primitives.asymmetric.rsa',",
+       "E         +     'cryptography.hazmat.primitives.asymmetric.utils',",
+       "E         +     'cryptography.hazmat.primitives.ciphers',",
+       "E         +     'cryptography.hazmat.primitives.ciphers.algorithms',",
+       "E         +     'cryptography.hazmat.primitives.ciphers.base',",
+       "E         +     'cryptography.hazmat.primitives.ciphers.modes',",
+       "E         +     'cryptography.hazmat.primitives.hashes',",
+       "E         +     'cryptography.hazmat.primitives.serialization',",
+       "E         +     'cryptography.hazmat.primitives.serialization.base',",
+       "E         +     'cryptography.hazmat.primitives.serialization.ssh',",
+       "E         +     'cryptography.utils',",
+       "E         +     'trader.adapters.base.transport.signing',",
+       "E         + }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -75,8 +75,9 @@ def git(*args):
 
 def file_pins(root):
     return {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-            for path in sorted(root.rglob("*")) if path.is_file() and ".cache" not in path.parts
-            and "__pycache__" not in path.parts}
+            for path in sorted(root.rglob("*")) if path.is_file()
+            and ".cache" not in path.relative_to(root).parts
+            and "__pycache__" not in path.relative_to(root).parts}
 
 
 def scoped_mutation(source, function, before, after):
@@ -125,6 +126,7 @@ def main():
     with zipfile.ZipFile(archive) as bundle:
         bundle.extractall(baseline)
     immutable_pins = file_pins(baseline)
+    assert len(immutable_pins) > 1000, "The archived source manifest must never be empty."
     shutil.copytree(baseline, work)
     active_before = {path: hashlib.sha256((BRANCH / path).read_bytes()).hexdigest() for path in immutable_pins}
     assert active_before == immutable_pins

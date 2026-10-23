@@ -755,3 +755,13 @@ open, the user answered «انا موافق اعتمدها». So:
 Owner's follow-up the same day: «مايحتاج ول تخليهم يتدخلون انا وافقت خلاص ينمسح كل طلب معلق عندهم انا المالك».
 As the owner his approval is final for this change: the two other-vendor reviews are NOT needed
 for it, and every pending review request to Codex or Kimi is CANCELLED (none is to be acted on).
+
+## 2026-10-23 — Q-SI3-1: the program keeps its own vault until SI9 (no lock opened)
+
+Asked (.cache/si-impl/SI3/decisions.md section 7) which vault the program uses before SI9 moves the
+safe box into its own container: 1 = its own vault, no lock opened (data moved to the safe-box vault
+at SI9; the vault code exists twice until then), or 2 = open his lock once so the program uses the
+safe-box vault directly. The user chose 1 («1: the program uses its own vault until SI9, without
+opening any lock»). So: no TMP-SB-L6 shim, no ignore_imports on AR-SB-02, the LOCKED INVARIANT
+assertion and test_boundary.py stay untouched; L6 builds a program-side vault until SI9 and SI9
+migrates its data; no risk limit or the 5-second vault budget changes.

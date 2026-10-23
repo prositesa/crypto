@@ -919,6 +919,37 @@ def test_set_1_control_flow_keeps_same_unit_and_converted_positive_controls(body
     assert scan_text(scan_settlement_static, SETTLEMENT_SEED + body) == []
 
 
+@pytest.mark.parametrize("body", [
+    "def f(a: Dollars, b: Tokens):\n    try:\n        return a + b\n    except ValueError:\n        return a\n",
+    "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except ValueError:\n        return a + b\n",
+    "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    finally:\n        x = a + b\n",
+    "def f(a: Dollars, b: Tokens):\n    x = a\n    try:\n        x = b\n        call()\n        x = a\n    except ValueError:\n        pass\n    return x + a\n",
+    "def f(a: Dollars, b: Tokens):\n    try:\n        call()\n    except* ValueError:\n        x = a + b\n",
+    "def f(a: Dollars, b: Tokens, flag):\n    match flag:\n        case True:\n            return a + b\n",
+    "def f(a: Dollars, b: Tokens, flag):\n    x = a\n    match flag:\n        case True:\n            x = b\n    return x + a\n",
+    "def f(a: Dollars, b: Tokens):\n    return sum([b], start=a)\n",
+    "def f(a: Dollars, b: Tokens):\n    left, right = (a, b)\n    return left + right\n",
+    "def f(a: Dollars, b: Tokens):\n    def g(x: Dollars, y: Tokens):\n        return x + y\n    return g(a, b)\n",
+    "def f(a: Dollars, b: Tokens):\n    def g():\n        return a + b\n    return g()\n",
+    "def f(a: Dollars, b: Tokens):\n    def g(x, y):\n        return x + y\n    return g(a, b)\n",
+    "class Helpers:\n    @staticmethod\n    def f(a: Dollars, b: Tokens):\n        return a + b\n",
+])
+def test_set_1_covers_exceptions_match_destructuring_keywords_and_nested_helpers(body: str) -> None:
+    assert rules_of(scan_text(scan_settlement_static, SETTLEMENT_SEED + body)) == {"SET-1"}
+
+
+@pytest.mark.parametrize("body", [
+    "def f(a: Dollars, c: Dollars):\n    try:\n        return a + c\n    except ValueError:\n        return a\n",
+    "def f(a: Dollars, b: Tokens):\n    x = a\n    try:\n        x = convert(a, Asset.USD)\n    except ValueError:\n        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+    "def f(a: Dollars, b: Tokens, flag):\n    x = a\n    match flag:\n        case True:\n            x = convert(a, Asset.USD)\n        case _:\n            x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n",
+    "def f(a: Dollars, b: Tokens):\n    left, right = (a, b)\n    return left + a\n",
+    "def f(a: Dollars, c: Dollars):\n    return sum([c], start=a)\n",
+    "class Helpers:\n    @staticmethod\n    def f(a: Dollars, c: Dollars):\n        return a + c\n",
+])
+def test_set_1_extended_statement_positive_controls(body: str) -> None:
+    assert scan_text(scan_settlement_static, SETTLEMENT_SEED + body) == []
+
+
 def settlement_sum_files(base: Path = PROJECT_ROOT) -> list[Path]:
     domain = base / DOMAIN_ROOT
     return sorted(

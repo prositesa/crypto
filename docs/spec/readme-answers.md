@@ -738,3 +738,17 @@ Recovery note (2026-10-23, Claude 85437152): commits 21ff382a..b81a274b (17:31-1
 file with a placeholder (11-1,340 bytes, last "LOADING_FROM_DISK_FAILED_USE_CREATE"). It was restored
 byte-exact from 1ef78134 (166,682 bytes, the last complete version) and this Gemini section was
 appended. Writers of this file: append only; check the size before and after (it is about 166 KB).
+
+## 2026-10-23 — Kraken in the SAFE BOX wire and the KR0 decisions approved
+
+Told that KR0's SAFE BOX line (src/trader_safebox/wire.py Venue.KRAKEN + its MANIFEST row) waits for
+two other-vendor reviews (Codex, Kimi) and his approval, and that two KR0 technical decisions stay
+open, the user answered «انا موافق اعتمدها». So:
+- the SAFE BOX change is approved by him and applied on the PR #4 branch (e58fd1ff1); the two
+  other-vendor reviews required by si-design 4.9 are still requested (HANDOFF) and a rejection
+  reverts it;
+- (a) Kraken private-path SCOPE-STREAM exceptions use a pinned, identity-checked exact grant table
+  (one row per path, nothing under it), built with KR7/KR16/KR19, because the raw tripwire
+  forbids plain grants; KR7 also lists GET self-trade-strategy;
+- (b) the five Kraken spot-margin kernel names of FV2 (risk_cash.py) are ratified as written
+  (ALLOWED_KRAKEN_KERNELS in tests/architecture/test_venue_static.py).

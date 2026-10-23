@@ -85,3 +85,21 @@ User questioned slow/repeated work. Existing ROADMAP top now has dated2026-10-24
 marks old2026-10-15R2/5%/ETA/single-lane figures HISTORICAL. No new ETA/percentage inferred.
 Do not rebuild accepted stages or repeat known successful campaigns on assistant takeover.
 No allow-deletions. Read newest HANDOFF Now before taking over; don't recreate successful work.
+
+
+LATEST 2026-10-24, canonical source0525a5d58 (R12 repaired + R14 preparation) publishedPR4.
+R12Linux GREEN8repaired/new cases, reused291priorvalidpasses =299distinct; actualcoldpublic
+command loads no vault/signing/cryptography. Bounded freshread repair reviewed+causallyproven:
+transientclockwinner2reads approves, persistent3reads refuses, missingrow1read refuses.
+Production3missing observations remainOPEN; actualuserpubliccheck/weighttarget not accepted.
+R14registeredphase4exitnames(no default/acceptance/userapproval), ARMappend3existingpaths,
+reportdocs/evidence/phase-4/report.md +missingglossarylines.10targetedcontrolsPASS, static4files
+PASS.5actualMVdecorators thorough2500->10000, dev/ci/gate unchanged,0examplesexecutedbyprobe.
+Source0525immutable1185files ZIP72d53ae9014edda4975c058de6e6e17122c1926a37227cbaeef5a4d3f8d8aab1.
+R14wholegate24696/exec95598, ARM46084/exec11785, thorough22320/exec80035 queued6slotbound.
+Original3wholegates stillactive: KR1 46756/exec69186 source336f; MV8 21556/exec31832 sourcec414;
+KR5 39176/exec90055 sourcebf377. Read resultJSONs in canonicalcache beforepolling/restarting.
+No duplicatejob/repeatedsuccessfulcohort. HANDOFFNow has exactpaths+NEXT, branchdocsupdated.
+H1/H2savedpartialdelta inventories read-onlyunderway, no hardeningcodeapplied/newcampaign.
+SI1frozenguardfileexistsinsavedpartialandneedsadoption; don'tinventoraddmissingARMpath.
+All PR4/5/6/7 unmerged; user'smainmerge. Existingsharedmemory ONLY. No allow-deletions.

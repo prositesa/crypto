@@ -138,6 +138,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, KR1 peer-review repair (Codex 01a16a93 / agent mv14c_review): root found a
+  SET-1 typed-local-alias escape through If/loop branches. New controls first gave 5 FAIL/4 PASS
+  (missed mixed sums plus a false positive after exhaustive conversion). The guard now joins
+  both If outcomes, binds loop targets, retains zero-iteration paths and computes the finite
+  fixed point of loop-carried units; defensive set copies isolate branch state. Same-unit and
+  explicit-conversion controls remain open. Scoped SET-1 tests 21 PASS/234 deselected;
+  strict mypy one file PASS; Ruff/format PASS. No financial source changed or broad cohort rerun.
+  Evidence .cache/continuation-20261024/kr1/flow-{before,after}-fix.log and flow-*-final.log.
+  The prior gate-5d09ebaba source archive is preserved pristine and has NOT run a gate.
+  NEXT: root reviews this repair, then a new immutable archive/gate only after root release.
+
 - 2026-10-24, KR1 gate preparation (Codex 01a16a93 / agent mv14c_review): merged the
   already-reviewed PR4 public-composition/loopback checkpoint 8025cb995 into this KR1 branch.
   Only HANDOFF conflicted; both complete Now/claim blocks are preserved below. No financial

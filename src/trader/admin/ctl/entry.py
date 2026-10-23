@@ -1,23 +1,31 @@
-"""The composition root of the command line: Vault, clock, console, exchange and market data hub.
+"""The composition root of the command line: Vault, clock, console, exchange, market data hub, risk.
 
 Owner document: ARCHITECTURE.md AR-R-01 (composition roots build the adapter and hand it in),
-    SECURITY.md SC-D03, DEPLOYMENT_DESKTOP.md DP-W2; the Phase 3 design of 2026-10-10 (task T16).
-Filled in: Phase 2 (AR-P-02). Phase 3 (AR-P-03) routes the ``market`` group.
+    SECURITY.md SC-D03, DEPLOYMENT_DESKTOP.md DP-W2; the Phase 3 design of 2026-10-10 (task T16);
+    the Phase 4 plan of 2026-10-15, task R12 ("no vault, signed read or write verb anywhere").
+Filled in: Phase 2 (AR-P-02). Phase 3 (AR-P-03) routes the ``market`` group. Phase 4 (AR-P-04),
+    task R12, routes the ``risk`` group.
 
 ``main`` is the console entry point (``python -m trader.admin.ctl``). The ``market`` group is routed
 FIRST: it needs no key, so it builds no Vault, no key manager and no console guard (it reads no
 environment either); it gets a clock, two masked output streams and the market data wiring
-(``BinanceMarketWiring``). Every other group builds the Windows Vault (a Credential Manager
-namespace; nothing is read until a command asks), the host clock, the process console and the
-production wiring, then runs the command line. This is the one module that imports the Windows
-implementation of the Vault and the production hosts, so the dispatcher and the commands stay
-testable with fakes.
+(``BinanceMarketWiring``). The ``risk`` group is routed the same way, before the Vault, to its own
+route ``risk.main``: two masked output streams that do not come from the Vault package and the
+offline wiring (``OfflineLimitsWiring``: the registry's limit set and core's offline copy of his
+ceilings; nothing is read from a key, an exchange or a file it was not given). Every other group
+builds the Windows Vault (a Credential Manager namespace; nothing is read until a command asks),
+the host clock, the process console and the production wiring, then runs the command line. This
+is the one module that imports the Windows implementation of the Vault and the production hosts,
+so the dispatcher and the commands stay testable with fakes. Until the Linux port's lazy vault
+factory (task L6), importing this module loads the Windows vault, so ``python -m trader.admin.ctl
+risk ...`` loads no Vault module only once ``__main__`` routes the group to ``risk.main`` before it
+imports this module (lead decision D-R12-2); ``risk.main`` itself loads none (a test lists them).
 """
 
 import sys
 from collections.abc import Sequence
 
-from trader.admin.ctl import market
+from trader.admin.ctl import market, risk
 from trader.admin.ctl.app import run, run_market
 from trader.admin.ctl.exit_codes import EXIT_NOT_RUN
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
@@ -58,6 +66,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
     if arguments[:1] == [market.GROUP]:
         return _main_market(arguments)
+    if arguments[:1] == [risk.GROUP]:
+        # Its own route: no Vault, key manager or console is built (``risk.main``).
+        return risk.main(arguments)
     vault = WindowsVault()
     clock = SystemClock()
     context = CommandContext.create(vault, clock, StdConsole(), sys.stdout, sys.stderr)

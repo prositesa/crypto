@@ -132,6 +132,21 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+- 2026-10-23 ~04:10 local, Claude 85437152, POINTER: the current R11 state lives on the PR #4 branch
+  claude/project-status-remaining-dd262f (docs/HANDOFF.md there, first entries). Batch 2 committed
+  there (8d0976a0, 75946797); gate P4-R11-B2 running on it; batch 3 (G1+G2 paper production
+  decisions with D13, C8 recheck, C9a Portfolio, then AMD4 resume) being written in the session
+  worktree. Continue ON that branch (AGENTS.md section 3); main gets it when the user merges PR #4.
+
+- 2026-10-23 ~01:50 local, Claude 85437152: OPEN PR https://github.com/prositesa/crypto/pull/4
+  ("R11 batch 2"), branch claude/project-status-remaining-dd262f. On the branch, not on main:
+  8d0976a0 (F1 cash re-derivation, P9 fence property, AMD3 authority properties, R13 leverage cap
+  from the limit set, readme-answers D1-D12). Still being written on that branch (wf_f90d2246-09a,
+  uncommitted in the session worktree): C5 collector (inputs.py, fakes.py, test_collector.py,
+  test_guard_selection.py), C6 build_risk_engine + K8, then C7 evaluate. NEXT: when the workflow
+  ends, integrate and commit C5-C7 on the branch, push (the PR updates), run the whole gate
+  `linux_gate.py gate --label P4-R11-B2` on the branch head, record the verdict here and in the PR;
+  the user merges. A successor (Claude or Codex) continues ON THAT BRANCH (AGENTS.md section 3).
 
 - 2026-10-23 ~04:05 local, Claude 85437152: batch 2 complete on the PR #4 branch as 8d0976a0 +
   75946797 (pushed). Whole gate P4-R11-B2 run-0001 RUNNING from the session worktree on 75946797

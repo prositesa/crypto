@@ -12,6 +12,8 @@ each retained hold the larger of its original amount and its re-derivation at th
 decision's own facts. This is no proof those facts remain fresh at final
 publication: the internal owned clock is a prerequisite; governing producer
 composition and final temporal evidence are still missing.
+An optional audit tap (an AuditSink) sees each record of a decision unit before its
+publication; its failure publishes nothing (INV-20, task R11-C7).
 It grants no runtime allocation, dispatch or durable restoration authority.
 """
 
@@ -77,7 +79,13 @@ from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import Count, FeeRates, ReservationView
 from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
-from trader_domain.risk_ports import AuditWriteError, GateAnswer, GuardUnavailable, RiskStoreError
+from trader_domain.risk_ports import (
+    AuditSink,
+    AuditWriteError,
+    GateAnswer,
+    GuardUnavailable,
+    RiskStoreError,
+)
 from trader_domain.risk_records import (
     GENESIS_HASH,
     KillSwitchEngaged,
@@ -1272,12 +1280,22 @@ class MemoryRiskRepository:
         ledgers: tuple[ReservationLedger, ...],
         clock_config: OwnedClockConfig,
         pending_virtual: tuple[VirtualAccountConfig, ...] = (),
+        audit_tap: AuditSink | None = None,
     ) -> None:
-        """Configure explicit scopes and one ledger per book; never invent history."""
+        """Configure explicit scopes and one ledger per book; never invent history.
+
+        ``audit_tap`` (task R11-C7) is handed each record of a decision unit, in order, inside
+        the publication section after the CAS check and before the swap; its AuditWriteError
+        (any other error is raised as one) aborts the swap and propagates, so nothing of the
+        unit is published. A tap may keep the records it accepted before it raised. It runs
+        under the publication lock: it must not call back into this repository.
+        """
         from trader.risk.paper_guard import PaperGuardOwner  # noqa: PLC0415 - circular owned source types
 
         if hasattr(self, "_root"):
             raise InvalidCommit("an existing memory repository cannot be reinitialized")
+        if audit_tap is not None and not isinstance(audit_tap, AuditSink):
+            raise InvalidCommit("the audit tap is an AuditSink")
         configured = _copy_clock_config(clock_config)
         _tuple(states)
         _tuple(ledgers)
@@ -1317,6 +1335,7 @@ class MemoryRiskRepository:
             None,
         )
         self._publication = Lock()
+        self._audit_tap = audit_tap
         self._admissions = {book: AdmissionLock() for book in books}
         self._clock_controller = OwnedClockController(self, configured)
         self._market_controller = OwnedMarketController(self)
@@ -1464,6 +1483,12 @@ class MemoryRiskRepository:
             raise VirtualGenesisUnavailable("the virtual account has not been initialized")
         candidate, returned = self._prepare(base, unit, request, key, content, expected)
         fee_association = associate(self, base, candidate, key)
+        # Separate copies for the tap, made before the lock: it never holds the stored graph.
+        tapped = (
+            None
+            if candidate is None or self._audit_tap is None
+            else tuple(_record(record) for record in candidate.receipts[key].records)
+        )
         with self._publication:
             latest = self._root
             previous = latest.receipts.get(key)
@@ -1486,6 +1511,8 @@ class MemoryRiskRepository:
                 )
             ):
                 if candidate is not None:
+                    if tapped is not None:
+                        self._write_tap(tapped)  # an AuditWriteError aborts the swap
                     self._root = candidate
                 decided = True
             else:
@@ -1499,6 +1526,19 @@ class MemoryRiskRepository:
                 raise RequestConflict("concurrent intent key has different original content")
             return Committed(_receipt(previous), duplicate=True)
         return Stale(self._current(latest, key[0]))
+
+    def _write_tap(self, records: tuple[AuditItem, ...]) -> None:
+        """Hand the unit's records to the tap in order; any failure is an AuditWriteError."""
+        tap = self._audit_tap
+        if tap is None:
+            return
+        try:
+            for record in records:
+                tap.append(record)
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+            raise AuditWriteError("the audit tap could not write the unit") from exc
 
     @staticmethod
     def _prepare(

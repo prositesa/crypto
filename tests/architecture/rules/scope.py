@@ -539,7 +539,8 @@ PHASE_3_PACKAGES = frozenset({"trader.marketdata", "trader.sys.marketcheck"})
 # SCOPE-CRED, SCOPE-PROC, SCOPE-NET, SCOPE-URL or SCOPE-STREAM row is ever granted in this phase
 # (tests/architecture/test_tripwires.py pins both: the restricted rows by identity and the rules
 # of every row). A row for a file that does not exist yet fails the stale-grant test.
-# R11 introduces the read-only preview facade first; Portfolio has no row until it exists.
+# Both rows exist now: the risk gate RiskEngine and the read-only book metrics Portfolio (task
+# R11-C9). The table is complete for the phase (Phase 4 plan V: exactly two restricted grants).
 PHASE_4_GRANTS: tuple[Grant, ...] = (
     Grant(
         "src/trader/risk/engine.py",
@@ -547,6 +548,13 @@ PHASE_4_GRANTS: tuple[Grant, ...] = (
         "class RiskEngine",
         "ARCHITECTURE AR-P-04",
         "R11 read-only risk preview decisions; no executable or source authority",
+    ),
+    Grant(
+        "src/trader/risk/portfolio.py",
+        "SCOPE-LATER",
+        "class Portfolio",
+        "ARCHITECTURE AR-P-04",
+        "R11 read-only book metrics (P4:1139, H5-12); it writes, reserves and sends nothing",
     ),
 )
 

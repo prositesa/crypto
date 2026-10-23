@@ -18,6 +18,9 @@ import gc
 import io
 import json
 import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
 from types import TracebackType
 from typing import Any, Final, Self
 
@@ -34,9 +37,9 @@ from trader.admin.ctl.market_real_wiring import (
     production_market_config,
     production_read_settings,
 )
-from trader.admin.ctl.market_wiring import MarketContext
+from trader.admin.ctl.market_wiring import MarketConfig, MarketContext, MarketRuntime
 from trader.marketdata.subscriptions import ControlLedger, ReplyVerdict
-from trader_domain.clock import SystemClock
+from trader_domain.clock import Clock, SystemClock
 from trader_domain.market_models import StreamHost
 from trader_domain.market_ports import ControlReply, ControlReplyKind
 from trader_domain.stream_seam import ControlMethod
@@ -46,6 +49,11 @@ PUSH_EVERY_S: Final = 0.2
 JOIN_S: Final = 30
 HOUR_MS: Final = 3_600_000
 EXCHANGE_HOSTS: Final = 2
+DIAGNOSTIC_LINKS: Final = 8
+DIAGNOSTIC_PEERS: Final = 8
+DIAGNOSTIC_CONTROLS: Final = 12
+DIAGNOSTIC_MESSAGE_CHARS: Final = 2000
+DIAGNOSTIC_REPORT_CHARS: Final = 8000
 REST_ROUTES: Final = {
     "futures": {
         "/fapi/v1/exchangeInfo": "exchange_info_fapi.json",
@@ -112,28 +120,120 @@ async def serve_peer(peer: ScriptedPeer, clock: SystemClock) -> None:
     """Acknowledge every control message like the exchange does (any name) and push frames."""
     seen = 0
     names: list[str] = []
-    counter = 0
+    counters: dict[str, int] = {}
     try:
         while not peer.finished.is_set():
             while seen < len(peer.received):
                 message = peer.received[seen]
                 seen += 1
                 control = json.loads(message)
-                if control["method"] == "SUBSCRIBE":
-                    names += control["params"]
-                    reply: dict[str, object] = {"result": None, "id": control["id"]}
-                else:
-                    reply = {"result": list(names), "id": control["id"]}
+                reply = control_reply(control, names)
                 await peer.send_text(json.dumps(reply))
             now_ms = clock.now_utc_ns() // 1_000_000
-            for name in list(names):
-                counter += 1
-                text = synthetic_frame(name, now_ms, counter)
-                if text is not None:
-                    await peer.send_text(text)
+            for text in synthetic_frames(list(names), now_ms, counters):
+                await peer.send_text(text)
             await asyncio.sleep(PUSH_EVERY_S)
     except ConnectionClosed:
         return
+
+
+def control_reply(control: dict[str, Any], names: list[str]) -> dict[str, object]:
+    """The exchange's set semantics: both mutations ACK, and LIST alone returns names."""
+    method = control["method"]
+    if method == "LIST_SUBSCRIPTIONS":
+        return {"result": list(names), "id": control["id"]}
+    if method == "SUBSCRIBE":
+        names[:] = dict.fromkeys([*names, *control["params"]])
+    elif method == "UNSUBSCRIBE":
+        removed = frozenset(control["params"])
+        names[:] = [name for name in names if name not in removed]
+    else:
+        raise ValueError("the loopback exchange received an unknown control method")
+    return {"result": None, "id": control["id"]}
+
+
+def test_synthetic_subscribe_list_unsubscribe_list_obeys_the_real_control_ledger() -> None:
+    ledger = ControlLedger(BinanceStreamCatalog())
+    names: list[str] = []
+    replies = []
+    for wanted in (("!bookTicker", "btcusdt@depth@100ms"), ()):
+        for control in ledger.plan_batch(wanted):
+            reply = control_reply(
+                {
+                    "method": control.method.value,
+                    "params": list(control.params),
+                    "id": control.request_id,
+                },
+                names,
+            )
+            replies.append(reply)
+            payload = reply["result"]
+            assert payload is None or isinstance(payload, list)
+            listing = payload is not None
+            observed = ledger.on_reply(
+                ControlReply(
+                    kind=ControlReplyKind.LISTING if listing else ControlReplyKind.ACK,
+                    request_id=control.request_id,
+                    streams=tuple(payload) if isinstance(payload, list) else (),
+                )
+            )
+            assert observed.failure is None
+        assert ledger.settled(wanted)
+    assert replies == [
+        {"result": None, "id": 1},
+        {"result": ["!bookTicker", "btcusdt@depth@100ms"], "id": 2},
+        {"result": None, "id": 3},
+        {"result": [], "id": 4},
+    ]
+    assert names == []
+
+
+def test_synthetic_duplicate_subscriptions_have_set_semantics_and_echo_is_a_snapshot() -> None:
+    names: list[str] = []
+    for request_id, params in enumerate(
+        (["!bookTicker", "!bookTicker"], ["btcusdt@depth@100ms", "!bookTicker"]), start=1
+    ):
+        assert control_reply(
+            {"method": "SUBSCRIBE", "params": params, "id": request_id}, names
+        ) == {"result": None, "id": request_id}
+    echo = control_reply({"method": "LIST_SUBSCRIPTIONS", "id": 3}, names)
+    assert names == ["!bookTicker", "btcusdt@depth@100ms"]
+    assert control_reply(
+        {"method": "UNSUBSCRIBE", "params": ["!bookTicker", "not-subscribed"], "id": 4}, names
+    ) == {"result": None, "id": 4}
+    assert names == ["btcusdt@depth@100ms"]
+    assert echo == {"result": ["!bookTicker", "btcusdt@depth@100ms"], "id": 3}
+
+
+def synthetic_frames(names: list[str], now_ms: int, counters: dict[str, int]) -> list[str]:
+    """Advance each emitted feed's own sequence; unrelated/unknown names cannot create gaps."""
+    frames = []
+    for name in names:
+        counter = counters.get(name, 0) + 1
+        text = synthetic_frame(name, now_ms, counter)
+        if text is not None:
+            counters[name] = counter
+            frames.append(text)
+    return frames
+
+
+def test_synthetic_depth_sequence_is_contiguous_with_other_watched_names() -> None:
+    depth = "btcusd_perp@depth@100ms"
+    counters: dict[str, int] = {}
+    updates = []
+    for turn in range(4):
+        names = [depth, "btcusd_perp@bookTicker", "btcusd_perp@kline_1m"]
+        if turn % 2:
+            names = ["!markPrice@arr@1s", *reversed(names)]
+        frames = [json.loads(text) for text in synthetic_frames(names, 1000 + turn, counters)]
+        updates.extend(frame["data"] for frame in frames if frame["stream"] == depth)
+    assert [(row["U"], row["u"], row["pu"]) for row in updates] == [
+        (501, 501, 500),
+        (502, 502, 501),
+        (503, 503, 502),
+        (504, 504, 503),
+    ]
+    assert counters == {depth: 4, "!markPrice@arr@1s": 2}
 
 
 class LoopbackStreams:
@@ -234,6 +334,77 @@ def controls_of(peer: ScriptedPeer) -> list[dict[str, Any]]:
     return [json.loads(message) for message in peer.received if isinstance(message, str)]
 
 
+@dataclass
+class ObservedMarketWiring:
+    """Delegate the actual wiring and retain one bounded, read-only diagnostic snapshot."""
+
+    actual: BinanceMarketWiring
+    diagnostics: dict[str, object] = field(default_factory=dict)
+
+    def market_settings(self) -> MarketConfig:
+        return self.actual.market_settings()
+
+    @asynccontextmanager
+    async def runtime(
+        self, clock: Clock, *, coinm_host: StreamHost | None = None
+    ) -> AsyncIterator[MarketRuntime]:
+        async with self.actual.runtime(clock, coinm_host=coinm_host) as runtime:
+            try:
+                yield runtime
+            finally:
+                observed = runtime.hub.diagnostics()
+                self.diagnostics = {
+                    "links": [
+                        {
+                            "name": link.connection_id,
+                            "generation": link.generation,
+                            "reconnects": link.reconnects_1h,
+                            "last_failure": None
+                            if link.last_failure is None
+                            else {
+                                "kind": link.last_failure.kind.value,
+                                "detail": link.last_failure.detail,
+                            },
+                        }
+                        for link in observed.links[:DIAGNOSTIC_LINKS]
+                    ],
+                    "resumes": observed.resumes,
+                    "crashes": observed.crash_count,
+                    "crash_samples": observed.crash_samples[:DIAGNOSTIC_CONTROLS],
+                }
+
+
+def failure_diagnostics(streams: LoopbackStreams, wiring: ObservedMarketWiring, text: str) -> str:
+    """Evidence for an unexpected physical reconnect; acceptance remains exactly four links."""
+    peers = [
+        {
+            "host": host,
+            "path": peer.request.path,
+            "controls": [
+                message[:DIAGNOSTIC_MESSAGE_CHARS]
+                if isinstance(message, str)
+                else repr(message[:DIAGNOSTIC_MESSAGE_CHARS])
+                for message in peer.received[-DIAGNOSTIC_CONTROLS:]
+            ],
+            "finished": peer.finished.is_set(),
+            "end": None
+            if peer.end is None
+            else {
+                "kind": type(peer.end).__name__,
+                "received_code": None if peer.end.rcvd is None else peer.end.rcvd.code,
+                "sent_code": None if peer.end.sent is None else peer.end.sent.code,
+            },
+        }
+        for host, server in (("fstream", streams.fstream), ("dstream", streams.dstream))
+        if server is not None
+        for peer in server.peers[:DIAGNOSTIC_PEERS]
+    ]
+    return json.dumps(
+        {"hub": wiring.diagnostics, "peers": peers, "report": text[-DIAGNOSTIC_REPORT_CHARS:]},
+        ensure_ascii=True,
+    )
+
+
 def test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind() -> None:
     out, err = io.StringIO(), io.StringIO()
     with LoopbackStreams() as streams, loopback_rig() as rig:
@@ -241,11 +412,13 @@ def test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing
         read = production_read_settings().model_copy(
             update={"futures_origin": rig.futures.origin, "coin_m_origin": rig.coin_m.origin}
         )
-        wiring = BinanceMarketWiring(
-            production_market_config(),
-            read,
-            stream_origins=streams.origins,
-            allow_plaintext_loopback=True,
+        wiring = ObservedMarketWiring(
+            BinanceMarketWiring(
+                production_market_config(),
+                read,
+                stream_origins=streams.origins,
+                allow_plaintext_loopback=True,
+            )
         )
         code = app.run_market(
             MarketContext.create(SystemClock(), out, err),
@@ -268,18 +441,19 @@ def test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing
     assert err.getvalue() == ""
     assert code in {1, 3}, (code, text[-1500:])
     assert text.isascii()
+    diagnostic = failure_diagnostics(streams, wiring, text)
 
     # four links, each to the right host and the right route, none to any other path
     for server in (streams.fstream, streams.dstream):
         assert sorted(request.path for request in server.requests) == [
             "/market/stream",
             "/public/stream",
-        ]
+        ], diagnostic
         for request in server.requests:
             assert request.headers["user-agent"] == "trader-desktop"
             assert "origin" not in request.headers
             assert "authorization" not in request.headers
-    assert len(streams.fstream.peers) == len(streams.dstream.peers) == EXCHANGE_HOSTS
+    assert len(streams.fstream.peers) == len(streams.dstream.peers) == EXCHANGE_HOSTS, diagnostic
 
     # the control messages on the wire are the ones the catalog builds
     by_route = {

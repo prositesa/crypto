@@ -337,6 +337,11 @@ SSH_OPTIONS: Final = (
     "-o",
     "StrictHostKeyChecking=accept-new",
 )
+# On Windows the router key (passphrase-protected) is held by the Windows ssh-agent service, and
+# only the Windows OpenSSH build reaches that agent. Git Bash puts Git's own ssh first on PATH, and
+# that one cannot use it, so ssh and scp are taken from <SystemRoot>\System32\OpenSSH.
+WINDOWS_OPENSSH_DIR: Final = ("System32", "OpenSSH")
+SYSTEM_ROOT_NAMES: Final = ("SystemRoot", "SYSTEMROOT")
 DST_RE: Final = re.compile(r"^/[A-Za-z0-9._/-]+$")
 # Neither the user nor the host may start with "-": ssh would read either as an option.
 HOST_RE: Final = re.compile(r"^(?:[A-Za-z0-9_][A-Za-z0-9._-]*@)?[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -3088,17 +3093,32 @@ def identity_path(manifest: Manifest, home: Path) -> Path:
     return Path(raw)
 
 
-def ssh_argv(manifest: Manifest, home: Path, command: str) -> list[str]:
+def openssh_tool(ctx: Context, name: str) -> str:
+    """``ssh`` or ``scp`` to run: on Windows the System32 OpenSSH build when it exists."""
+    if not ctx.windows:
+        return name
+    for variable in SYSTEM_ROOT_NAMES:
+        root = ctx.env.get(variable)
+        if root:
+            candidate = Path(root).joinpath(*WINDOWS_OPENSSH_DIR, f"{name}.exe")
+            if candidate.is_file():
+                return str(candidate)
+    return name
+
+
+def ssh_argv(manifest: Manifest, home: Path, command: str, tool: str = "ssh") -> list[str]:
     """``ssh`` with the key, the port and the batch options; ``--`` ends the options."""
     key = str(identity_path(manifest, home))
-    return ["ssh", "-i", key, "-p", str(manifest.port), *SSH_OPTIONS, "--", manifest.host, command]
+    return [tool, "-i", key, "-p", str(manifest.port), *SSH_OPTIONS, "--", manifest.host, command]
 
 
-def scp_argv(manifest: Manifest, home: Path, source_name: str, destination: str) -> list[str]:
+def scp_argv(
+    manifest: Manifest, home: Path, source_name: str, destination: str, tool: str = "scp"
+) -> list[str]:
     """``scp`` of ``./<name>``, run in the file's directory: a drive letter is never a host."""
     key = str(identity_path(manifest, home))
     return [
-        "scp",
+        tool,
         "-i",
         key,
         "-P",
@@ -3140,7 +3160,8 @@ def router_call(ctx: Context, manifest: Manifest, command: str) -> Done:
     """One ssh call to the router; a missing key answers like an unreachable router."""
     if not identity_path(manifest, ctx.home).is_file():
         return Done(MISSING_TOOL_CODE, b"", b"identity file missing")
-    return ctx.runner(ssh_argv(manifest, ctx.home, command), env=ctx.env, timeout=SSH_TIMEOUT_S)
+    argv = ssh_argv(manifest, ctx.home, command, openssh_tool(ctx, "ssh"))
+    return ctx.runner(argv, env=ctx.env, timeout=SSH_TIMEOUT_S)
 
 
 def local_sha256(path: Path) -> str | None:
@@ -3258,7 +3279,9 @@ def deploy_entry(ctx: Context, manifest: Manifest, entry: Entry) -> tuple[bool, 
     """Copy, install, check (``after``, with rollback on failure), restart; ok and a line."""
     source = src_path(ctx.repo, entry.src)
     copy = ctx.runner(
-        scp_argv(manifest, ctx.home, source.name, entry.dst + ".sync-new"),
+        scp_argv(
+            manifest, ctx.home, source.name, entry.dst + ".sync-new", openssh_tool(ctx, "scp")
+        ),
         cwd=source.parent,
         env=ctx.env,
         timeout=SSH_TIMEOUT_S,

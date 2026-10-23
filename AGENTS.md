@@ -159,6 +159,12 @@ and ask for access to the existing source, rather than claiming automatic contin
   Router files change ONLY through `python -I scripts/sync_state.py deploy`: it runs each file's
   tests first, copies, runs the file's self-check on the router, and rolls back if that fails.
   A new router file gets an entry in `.cache/sync-router/manifest.json`.
+- Router SSH from the laptop (every assistant, 2026-10-23): the key `~/.ssh/trader_vps_ed25519` is
+  passphrase-protected and is held by the Windows `ssh-agent` service (startup Automatic), so any
+  assistant running as this Windows user can use it with NO passphrase and NO key file copy. Use
+  the Windows build `C:\Windows\System32\OpenSSH\ssh.exe` (and `scp.exe`); Git Bash's own `ssh`
+  cannot reach that agent and answers "Permission denied (publickey)". `sync_state.py` picks the
+  Windows build itself. Never remove the passphrase, copy, print or move the private key.
 - Development method (M§84, M§85): a phase or task is done only when its gate is green.
   The authoritative gate is `C:/Python314/python.exe -I scripts/linux_gate.py gate --label <TASK>`
   on the laptop's Docker. A cloud session has no access to the Debian mirror the gate image

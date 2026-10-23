@@ -383,8 +383,10 @@ def _collector(  # noqa: PLR0913 - one fixture rig with its optional replacement
     authorization: FakeLiveAuthorization | None = None,
     terms: PolicyTerms | None = None,
     outcomes: OutcomeReader | None = None,
+    book_stage_a: Callable[[RiskBook], NativeStageA] | None = None,
 ) -> RiskCollector:
-    """The collector over the ports that answer ``case``'s facts."""
+    """The collector over the ports that answer ``case``'s facts (``book_stage_a``: the
+    statistics producer of collect_book, none unless given)."""
     inputs, policy = case[1], case[5]
     return RiskCollector(
         repository,
@@ -399,6 +401,7 @@ def _collector(  # noqa: PLR0913 - one fixture rig with its optional replacement
         stage_a=_stage_a(case) if stage_a is None else stage_a,
         outcomes=outcomes,
         authorization=authorization,
+        book_stage_a=book_stage_a,
     )
 
 

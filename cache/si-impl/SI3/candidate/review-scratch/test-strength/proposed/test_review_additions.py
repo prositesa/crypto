@@ -125,3 +125,36 @@ def test_seal_value_shape_refusal_precedes_name_refusal() -> None:
 def test_open_entry_record_namespace_refusal_precedes_record_capture() -> None:
     with pytest.raises(InvalidNameError):
         composition.open_entry_record(derive(VaultKey(PUBLIC_MASTER)), "BAD NS!", object())  # type: ignore[arg-type]
+
+
+# --- index_codec: the private dataclasses refuse direct invalid construction ------------------
+def test_entry_record_refuses_direct_invalid_construction() -> None:
+    from trader_safebox.vault import index_codec
+
+    with pytest.raises(VaultUnavailableError, match="vault index operation refused"):
+        index_codec._EntryRecord("BAD NAME", 0, 0, bytes(12), bytes(17))
+
+
+def test_vault_index_refuses_direct_invalid_construction() -> None:
+    from trader_safebox.vault import index_codec
+
+    with pytest.raises(VaultUnavailableError, match="vault index operation refused"):
+        index_codec._VaultIndex("BAD NS!", ())
+
+
+# --- subkeys: the holder's own shape refusal and copy refusal ----------------------------------
+def test_subkeys_refuses_an_invalid_shape() -> None:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    from trader_safebox.vault.subkeys import Subkeys
+
+    one, two = AESGCM(bytes(32)), AESGCM(bytes(range(32)))
+    for args in ((b"short", one, two), (bytes(16), one, one), (bytes(16), one, object())):
+        with pytest.raises(TypeError, match=r"^invalid Subkeys shape$"):
+            Subkeys(*args)  # type: ignore[arg-type]
+
+
+def test_subkeys_reduce_refuses_directly() -> None:
+    held = derive(VaultKey(PUBLIC_MASTER))
+    with pytest.raises(TypeError, match="cannot be pickled or copied"):
+        held.__reduce__()

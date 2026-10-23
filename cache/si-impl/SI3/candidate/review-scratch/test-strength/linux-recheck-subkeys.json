@@ -1,0 +1,52 @@
+{
+ "module": "src/trader_safebox/vault/subkeys.py",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "tests": [
+  "tests/safebox/vault",
+  "tests/safebox/test_duration.py"
+ ],
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "M000-BASELINE-unparsed",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 10.74s"
+   ],
+   "first_failure": "",
+   "mutant": "baseline",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M001",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 8.91s"
+   ],
+   "first_failure": "",
+   "mutant": "L61 raise -> pass",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M002",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 8.24s"
+   ],
+   "first_failure": "",
+   "mutant": "L42 boolop Or swap",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M003",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 8.28s"
+   ],
+   "first_failure": "",
+   "mutant": "L48 raise -> pass",
+   "outcome": "SURVIVED_ON_LINUX"
+  }
+ ],
+ "stderr_tail": ""
+}

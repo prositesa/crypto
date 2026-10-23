@@ -38,6 +38,19 @@ MUTANTS = [
     ("composition L112 and->or", V + "composition.py", "            held_keys is not None\n            and _uint64(generation)\n            and _uint64(written_utc_ns)\n            and _callable(nonce_source)", "            held_keys is not None\n            or _uint64(generation)\n            or _uint64(written_utc_ns)\n            or _callable(nonce_source)", "seal_index_file_shape"),
     ("composition L210 drop _name_refusal()", V + "composition.py", "            if not _namespace(namespace):\n                _name_refusal()\n            stage = \"RECORD\"", "            if not _namespace(namespace):\n                pass\n            stage = \"RECORD\"", "open_entry_record_namespace"),
     ("entry_payload L107 and->or", V + "entry_payload.py", "if _valid_subkeys(subkeys) and type(value) is Secret and _callable(nonce_source):", "if _valid_subkeys(subkeys) or type(value) is Secret or _callable(nonce_source):", "seal_value_shape"),
+    ("index_codec L92 drop _operation_refusal (_EntryRecord)", V + "index_codec.py",
+     "        valid = _capture_record(self) is not None\n        del self\n        if not valid:\n            _operation_refusal()",
+     "        valid = _capture_record(self) is not None\n        del self\n        if not valid:\n            pass", "entry_record_refuses"),
+    ("index_codec L104 drop _operation_refusal (_VaultIndex)", V + "index_codec.py",
+     "        valid = _capture_index(self) is not None\n        del self\n        if not valid:\n            _operation_refusal()",
+     "        valid = _capture_index(self) is not None\n        del self\n        if not valid:\n            pass", "vault_index_refuses"),
+    ("subkeys L48 raise->pass", V + "subkeys.py", '            raise TypeError("invalid Subkeys shape")', "            pass", "invalid_shape"),
+    ("subkeys L42 or->and", V + "subkeys.py",
+     "            type(self.key_id) is not bytes\n            or len(self.key_id) != _KEY_ID_BYTES\n            or type(self.index) is not AESGCM\n            or type(self.entry) is not AESGCM\n            or self.index is self.entry",
+     "            type(self.key_id) is not bytes\n            and len(self.key_id) != _KEY_ID_BYTES\n            and type(self.index) is not AESGCM\n            and type(self.entry) is not AESGCM\n            and self.index is self.entry", "invalid_shape"),
+    ("subkeys L61 __reduce__ raise->pass", V + "subkeys.py",
+     "    def __reduce__(self) -> NoReturn:\n        raise TypeError(_NOT_COPYABLE)",
+     "    def __reduce__(self) -> NoReturn:\n        pass", "reduce_refuses"),
 ]
 
 

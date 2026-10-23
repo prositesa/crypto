@@ -1,0 +1,122 @@
+{
+ "module": "src/trader_safebox/vault/index_codec.py",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "tests": [
+  "tests/safebox/vault",
+  "tests/safebox/test_duration.py"
+ ],
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "M000-BASELINE-unparsed",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 7.52s"
+   ],
+   "first_failure": "",
+   "mutant": "baseline",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M001",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 7.83s"
+   ],
+   "first_failure": "",
+   "mutant": "L109 return -> None",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M002",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 8.41s"
+   ],
+   "first_failure": "",
+   "mutant": "L119 return -> None",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M003",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 9.74s"
+   ],
+   "first_failure": "",
+   "mutant": "L375 boolop Or swap",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M004",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 8.70s"
+   ],
+   "first_failure": "",
+   "mutant": "L386 boolop Or swap",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M005",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 10.24s"
+   ],
+   "first_failure": "",
+   "mutant": "L92 drop call statement",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M006",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 9.49s"
+   ],
+   "first_failure": "",
+   "mutant": "L104 drop call statement",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M007",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 9.36s"
+   ],
+   "first_failure": "",
+   "mutant": "L113 return -> None",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M008",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 9.49s"
+   ],
+   "first_failure": "",
+   "mutant": "L123 return -> None",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M009",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 8.62s"
+   ],
+   "first_failure": "",
+   "mutant": "L326 compare Lt->LtE",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M010",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 9.15s"
+   ],
+   "first_failure": "",
+   "mutant": "L360 boolop And swap",
+   "outcome": "SURVIVED_ON_LINUX"
+  }
+ ],
+ "stderr_tail": ""
+}

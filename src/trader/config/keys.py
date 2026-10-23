@@ -2266,6 +2266,19 @@ AGGREGATE_LAYER_KEYS: Final[tuple[AnyKey, ...]] = (
     *VENUE_SWITCH_KEYS,
 )
 
+VENUE_KRAKEN_WS_PING_S: Final = int_key(
+    "venue.kraken.ws_ping_s",
+    default=30,
+    ge=1,
+    le=50,
+    cls=KeyClass.C,
+    source=(
+        "Kraken plan KR4: seconds between the WebSocket protocol Ping frames of a Kraken "
+        "Derivatives stream connection (StreamSettings.protocol_ping_s); 1 to 50 seconds leaves "
+        "a 10-second margin before Kraken's 60-second disconnect limit"
+    ),
+)
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2275,6 +2288,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_4_KEYS,
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
+    VENUE_KRAKEN_WS_PING_S,
 )
 
 

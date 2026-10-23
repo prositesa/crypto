@@ -1,7 +1,9 @@
 """There is still no raw-send method on the stream seam (multi-venue plan MV5, mutation M5-3).
 
 PING arrived with MV5 as a CONTROL MESSAGE (``StreamControl(ControlMethod.PING, ...)``, encoded per
-dialect by ``encode_control``), not as a way to put text of the caller's choosing on the wire. A
+dialect by ``encode_control``), not as a way to put text of the caller's choosing on the wire. The
+Kraken ping (Kraken plan KR4) is a WebSocket protocol frame that the library's keepalive sends,
+configured once in ``connect``; it adds no method and no wire write (mutation K4-3). A
 session therefore still has one way to send: ``send_control(StreamControl)``. These checks read
 the source of the seam, of the WebSocket implementation and of the contract fake. The sources are
 found through the modules that are imported (``__file__`` or the import spec), so a scratch copy
@@ -295,6 +297,34 @@ def test_the_only_wire_write_is_the_encoded_control_in_send_control(label: str) 
     source = SOURCES[label].read_text(encoding="utf-8")
     assert session_classes_in(ast.parse(source)), f"no session class found in {label}"
     assert raw_send_findings(source, EXPECTED_WIRE_WRITES[label]) == []
+
+
+def library_keyword_values(source: str) -> dict[str, list[ast.expr]]:
+    """The values of ``ping_interval`` and ``ping_timeout`` in every call of ``source``."""
+    found: dict[str, list[ast.expr]] = {"ping_interval": [], "ping_timeout": []}
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Call):
+            for keyword in node.keywords:
+                if keyword.arg in found:
+                    found[keyword.arg].append(keyword.value)
+    return found
+
+
+def test_the_kraken_protocol_ping_is_the_library_keepalive_never_a_send() -> None:
+    """Kraken plan KR4: the WebSocket protocol ping of a Kraken connection is the library's
+    keepalive, configured once in ``connect`` from the checked target and the settings
+    (``keepalive_interval_s``), with no pong deadline; it adds no wire write and no method (the
+    checks above count them: mutation K4-3, a raw-send method, fails them)."""
+    found = library_keyword_values(SOURCES["ws_transport"].read_text(encoding="utf-8"))
+    (interval,) = found["ping_interval"]
+    (timeout,) = found["ping_timeout"]
+    assert isinstance(timeout, ast.Constant)
+    assert timeout.value is None
+    assert isinstance(interval, ast.Call)
+    assert isinstance(interval.func, ast.Name)
+    assert interval.func.id == "keepalive_interval_s"
+    assert [ast.unparse(argument) for argument in interval.args] == ["target", "settings"]
+    assert not interval.keywords
 
 
 def test_the_seam_module_has_no_function_that_sends() -> None:

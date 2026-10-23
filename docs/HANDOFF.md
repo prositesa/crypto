@@ -137,6 +137,15 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
+- 2026-10-23 ~23:25 local, Claude 85437152 (user: fix router access for every assistant): ROUTER SSH FIXED.
+  Cause: the key ~/.ssh/trader_vps_ed25519 is passphrase-protected and held by the Windows ssh-agent
+  service (Automatic); the router accepts it, but a sync run from Git Bash used Git's own ssh, which
+  cannot reach that agent -> "Permission denied (publickey)". Fix c8c8b2756 (branch) = 2ed0dad63 (main,
+  cherry-picked so Codex/Kimi get it now): sync_state.py names <SystemRoot>\System32\OpenSSH\ssh.exe and
+  scp.exe in full on Windows; AGENTS.md section 3 tells every assistant (no passphrase removal, no key
+  copy). Checks: Linux 197 passed; `sync_state.py router inventory` from Git Bash: reachable, drift 5
+  files (not deployed; router files change only through deploy). Two independent reviews: no findings.
+
 - 2026-10-23 ~23:10 local, Claude 85437152: POINTER - work is on the PR #4 branch claude/project-status-remaining-dd262f (bb5d6a6f7): keys/venues/MV14a/b/R12-1 committed (7942bc07f), gate budget 7200 s (26e5f6157), final gate P4-R11 rerunning; full entry in that branch's HANDOFF "Now".
 
 - 2026-10-23 ~20:25 local, Claude 85437152: Q-SI3-1 ANSWERED by the user = 1 (program-side vault until SI9, no lock

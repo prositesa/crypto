@@ -1,0 +1,726 @@
+{
+ "M01 SI4 needs SI2 instead of SI3": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI4: Needs does not name SI3 (after)",
+   "SI4: Needs names SI2, which the plan does not give as its dependency"
+  ],
+  "err": ""
+ },
+ "M02 SI5 drops SI4 from Needs": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI5: Needs does not name SI4 (after)"
+  ],
+  "err": ""
+ },
+ "M03 SI6A drops BR-B10": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI6A: Needs does not name BR-B10 (after)"
+  ],
+  "err": ""
+ },
+ "M04 BR-AUTH drops SI0 and BR-B8": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "BR-AUTH: Needs does not name SI0 (after)",
+   "BR-AUTH: Needs does not name BR-B8 (after)"
+  ],
+  "err": ""
+ },
+ "M05 SI22 drops SI9": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI22: Needs does not name SI9 (after)"
+  ],
+  "err": ""
+ },
+ "M06 SI14 drops P17 FN30": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI14: Needs lacks the unresolved name FN30"
+  ],
+  "err": ""
+ },
+ "M07 HSI1 needs none": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "HSI1: Needs does not name SI28 (after)",
+   "HSI1: Needs lacks 'P17 section-7 round'"
+  ],
+  "err": ""
+ },
+ "M08 SI18 wrong row ref LE-4 (#110)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI18: Needs names OP-2, which the plan does not give as its dependency",
+   "SI18: cites LE-4 as #110, but #110 is OP-2"
+  ],
+  "err": ""
+ },
+ "M09 SI5 moved after P5-E8 (#76)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: SI5 is 74+1, expected 76+1",
+   "SI5: placed after P5-E7, the plan says before"
+  ],
+  "err": ""
+ },
+ "M10 SI0 moved after P4-R8 (#12)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: SI1 is 11+2, expected 11+1",
+   "numbering: SI2 is 11+3, expected 11+2"
+  ],
+  "err": ""
+ },
+ "M11 SI3 moved before P4-V (#25)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: SI3 is =34 but does not sit directly under #34",
+   "SI3: placed before its need P4-V"
+  ],
+  "err": ""
+ },
+ "M12 SI-V2 moved after GO LIVE (S13)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "line 385: SI-V2 is outside the ordered list (section 2 before S13 GO LIVE)",
+   "numbering: SI-V2 is 163+27, expected 164+1"
+  ],
+  "err": ""
+ },
+ "M13 BR-AUTH moved before MERGE-A (#26)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: BR-AUTH is 48+1, expected 25+1",
+   "BR-AUTH: placed before its need MERGE-A"
+  ],
+  "err": ""
+ },
+ "M14 SI6 moved before SI5": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: SI6 is 75+1, expected 74+1",
+   "numbering: SI5 is 74+1, expected 74+2"
+  ],
+  "err": ""
+ },
+ "M15 SI9 moved after P5-E19 (#92)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: SI9 is 89+1, expected 92+1",
+   "SI9: placed after P5-E19, the plan says before"
+  ],
+  "err": ""
+ },
+ "M16 SI28 moved after HSI7": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: SI-V is 163+18, expected 163+17",
+   "numbering: HSI1 is 163+19, expected 163+18"
+  ],
+  "err": ""
+ },
+ "M17 SI14 moved into 'Not on the GO LIVE path'": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "line 392: SI14 is outside the ordered list (section 2 before S13 GO LIVE)",
+   "line 392: SI14 does not continue a numbered 8-column task table"
+  ],
+  "err": ""
+ },
+ "M18 SI4 number 34+1 -> 35 (duplicate)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: '#' cell 35 occurs 2 times"
+  ],
+  "err": ""
+ },
+ "M19 SI3 number =34 -> 34 (duplicate)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: '#' cell 34 occurs 2 times",
+   "SI3: the plan slot is ROADMAP #34, but the row is numbered 34"
+  ],
+  "err": ""
+ },
+ "M20 SI6A number 75+2 -> 75+7 (gap)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: SI6A is 75+7, expected 75+2"
+  ],
+  "err": ""
+ },
+ "M21 SI6 size L -> S": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI6: size 'S', plan says 'L'"
+  ],
+  "err": ""
+ },
+ "M22 SI0 lane main tree -> worktree": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI0: lane 'worktree (new files only)', expected 'main tree'"
+  ],
+  "err": ""
+ },
+ "M23 SI11 lane -> main tree": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI11: lane 'main tree'; the plan says worktree-eligible, and the merge point must be named"
+  ],
+  "err": ""
+ },
+ "M24 SI0 status blanked": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI0: Status is not 'done' with a GREEN gate",
+   "SI0: Status lacks '1651e230'"
+  ],
+  "err": ""
+ },
+ "M25 SI0 status wrong count 21,067": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI0: Status lacks '21,076'"
+  ],
+  "err": ""
+ },
+ "M26 B2 status 'done: yes'": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "BR-B2: Status lacks 'BR-B2' (gate summary BR-B2/run-0001)",
+   "BR-B2: Status lacks 'run-0001' (gate summary BR-B2/run-0001)"
+  ],
+  "err": ""
+ },
+ "M27 B2 wrong count 16,641": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "BR-B2: Status lacks '16,614' (gate summary BR-B2/run-0001)"
+  ],
+  "err": ""
+ },
+ "M28 B2 drops BR-final": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "BR-B2: Status lacks 'BR-final' (gate summary BR-B2/run-0001)",
+   "BR-B2: Status lacks 'run-0002' (gate summary BR-B2/run-0001)"
+  ],
+  "err": ""
+ },
+ "M29 B2 Needs cell changed too": {
+  "v1": "KILLED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "diff: the B2 row changed outside its Status cell"
+  ],
+  "err": ""
+ },
+ "M30 extra non-SI row (MV9)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "line 171: inserted row has id 'MV9', which L-2 may not add"
+  ],
+  "err": ""
+ },
+ "M31 blank line inserted": {
+  "v1": "KILLED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "line 171: inserted line is not an 8-cell numbered task row: ''"
+  ],
+  "err": ""
+ },
+ "M32 other existing row edited (LX-L6 status)": {
+  "v1": "KILLED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "diff: unexpected replace at before 164-164 after 168-170"
+  ],
+  "err": ""
+ },
+ "M33 SI14 row deleted": {
+  "v1": "KILLED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: SI15 is 163+4, expected 163+3",
+   "numbering: SI16 is 163+5, expected 163+4"
+  ],
+  "err": ""
+ },
+ "M34 SI14 row duplicated": {
+  "v1": "KILLED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "numbering: '#' cell 163+3 occurs 2 times",
+   "numbering: SI14 is 163+3, expected 163+4"
+  ],
+  "err": ""
+ },
+ "M35 SI6A id -> SI6B": {
+  "v1": "KILLED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "line 231: inserted row has id 'SI6B', which L-2 may not add",
+   "SI6A: 0 rows in the file, 0 in the ordered list (expected 1 and 1)"
+  ],
+  "err": ""
+ },
+ "M36 header totals edited": {
+  "v1": "KILLED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "diff: unexpected replace at before 93-93 after 93-93"
+  ],
+  "err": ""
+ },
+ "M37 SI12 Plan cell SI -> BR": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI12: Plan cell 'BR', expected 'SI'"
+  ],
+  "err": ""
+ },
+ "M09b SI5 after P5-E8, renumbered 76+1": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI5: placed after P5-E7, the plan says before",
+   "SI5: placed after P5-E7, the plan says before"
+  ],
+  "err": ""
+ },
+ "M15b SI9 after P5-E19, renumbered 92+1": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI9: placed after P5-E19, the plan says before",
+   "SI9: placed after P5-E19, the plan says before"
+  ],
+  "err": ""
+ },
+ "M13b BR-AUTH after P4-V, renumbered 25+1": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "BR-AUTH: placed before its need MERGE-A",
+   "BR-AUTH: placed before its need MERGE-A"
+  ],
+  "err": ""
+ },
+ "M11b SI3 after P4-H4, renumbered 24+1": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI3: the plan slot is ROADMAP #34, but the row is numbered 24+1",
+   "SI3: placed before its need P4-V"
+  ],
+  "err": ""
+ },
+ "M38 SI4 after SI6A, renumbered 75+3": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI4: placed after P5-E7, the plan says before",
+   "SI4: placed after P5-E7, the plan says before"
+  ],
+  "err": ""
+ },
+ "M39 SI12 before SI11, renumbered": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI12: placed before its need SI11",
+   "SI12: a PART B task placed before the Phase 17-20 block (LE-14b)"
+  ],
+  "err": ""
+ },
+ "N01 SI7 back at 75+3 (after SI6A)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI7: P5 AMENDMENT 5 puts it around P5-E16; only inserted SI rows may stand between them"
+  ],
+  "err": ""
+ },
+ "N02 SI1 merge point SI6 (not the first consumer)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI1: merged before SI6, but its first consumer in the list is SI5"
+  ],
+  "err": ""
+ },
+ "N03 SI2 lane without merge point": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI2: lane 'worktree-eligible'; the plan says worktree-eligible, and the merge point must be named"
+  ],
+  "err": ""
+ },
+ "N04 SI2 lane gains (new files only)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI2: lane '(new files only)' does not match the plan slot"
+  ],
+  "err": ""
+ },
+ "N05 SI1 lane loses (new files only)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI1: lane '(new files only)' does not match the plan slot"
+  ],
+  "err": ""
+ },
+ "N06 SI28 lane back to main tree + router": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI28: lane 'main tree + router (gate r)', expected 'main tree'"
+  ],
+  "err": ""
+ },
+ "N07 SI10 lane main tree": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI10: lane 'main tree'; a gate-r-only task run by the lead is 'router, run by the lead (gate r)'"
+  ],
+  "err": ""
+ },
+ "N08 BR-AUTH drops 'adds no gate slot'": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "BR-AUTH: the plan lands it in another task's change; the row must say it adds no gate slot"
+  ],
+  "err": ""
+ },
+ "N09 SI3 numbered 34+1 instead of =34": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI3: the plan slot is ROADMAP #34, but the row is numbered 34+1"
+  ],
+  "err": ""
+ },
+ "N10 SI5 Needs drops 'before P5-E7 (#75)'": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI5: Needs does not name P5-E7 (before)",
+   "SI5: Needs does not name P5-E7 (before)"
+  ],
+  "err": ""
+ },
+ "N11 SI5 status 'done'": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI5: Status 'done' claims progress the lane state does not show"
+  ],
+  "err": ""
+ },
+ "N12 SI3 status blanked": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI3: Status must say its parts are in .cache only, not adopted"
+  ],
+  "err": ""
+ },
+ "N13 SI0 '9 of 10 mutations killed'": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI0: Status lacks '10 of 10 mutations killed'"
+  ],
+  "err": ""
+ },
+ "N14 SI0 cites a non-SI0 commit": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI0: commit 2e40bb28 is not an SI0 commit"
+  ],
+  "err": ""
+ },
+ "N15 SI6A gates drop c": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI6A: gates 'a, b' in the Task cell, plan says 'a, b, c'"
+  ],
+  "err": ""
+ },
+ "N16 SI7 Needs drops FV1": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI7: Needs lacks FV1 (SI AMENDMENT FV)"
+  ],
+  "err": ""
+ },
+ "N17 SI12 placed at 11+5 (before Phase 17-20)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI12: a PART B task placed before the Phase 17-20 block (LE-14b)"
+  ],
+  "err": ""
+ },
+ "N18 SI-V after HSI1, renumbered": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI-V: a PART B task placed after the hardening task HSI1"
+  ],
+  "err": ""
+ },
+ "N19 SI14 drops his RouterOS act": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI14: Needs lacks his RouterOS act or the P0 result E24"
+  ],
+  "err": ""
+ },
+ "N20 SI28 Needs drops the hardening round": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI28: Needs does not name the hardening round"
+  ],
+  "err": ""
+ },
+ "N21 SI6A cites BR-AUTH as 48+2": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI6A: cites BR-AUTH as 48+2, but 48+2 is None"
+  ],
+  "err": ""
+ },
+ "N22 SI9 before P5-E17, renumbered 88+2": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI9: placed before its need P5-E17",
+   "SI9: placed before its need P5-E17"
+  ],
+  "err": ""
+ },
+ "N23 HSI3 Needs drops the P17 section-7 round": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "HSI3: Needs lacks 'P17 section-7 round'"
+  ],
+  "err": ""
+ },
+ "N24 B2 status drops run-0002": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "BR-B2: Status lacks 'run-0002' (gate summary BR-B2/run-0001)"
+  ],
+  "err": ""
+ },
+ "N25 SI8 after P5-E17, renumbered 89+1": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI8: P5 AMENDMENT 5 puts it around P5-E16; only inserted SI rows may stand between them"
+  ],
+  "err": ""
+ },
+ "N26 SI-V2 gains gates a, b": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI-V2: gates 'a, b' in the Task cell, plan says ''"
+  ],
+  "err": ""
+ },
+ "N27 extra SI29 row": {
+  "v1": "KILLED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI29: a row for an id that is not a task of the plan"
+  ],
+  "err": ""
+ },
+ "N28 SI4 size M -> L": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI4: size 'L', plan says 'M'"
+  ],
+  "err": ""
+ },
+ "N29 SI2 needs SI1 too (not in plan, harmless?)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI2: Needs names SI1, which the plan does not give as its dependency"
+  ],
+  "err": ""
+ },
+ "N30 SI17 Needs drops BR-B7": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "KILLED",
+  "v2_reason": [
+   "SI17: Needs does not name BR-B7 (after)"
+  ],
+  "err": ""
+ },
+ "N31 SI1 vs SI11 confusion: SI5 needs SI11 not SI1": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI5: Needs does not name SI1 (after)",
+   "SI5: Needs names SI11, which the plan does not give as its dependency"
+  ],
+  "err": ""
+ },
+ "N32 SI9 Needs adds BR-B5 (#9)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI9: Needs names BR-B5, which the plan does not give as its dependency",
+   "SI9: Needs names BR-B5, which the plan does not give as its dependency"
+  ],
+  "err": ""
+ },
+ "N33 SI7 Needs adds P5-E17 (#89)": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI7: Needs names P5-E17, which the plan does not give as its dependency",
+   "SI7: Needs names P5-E17, which the plan does not give as its dependency"
+  ],
+  "err": ""
+ },
+ "N34 SI6A Needs adds SI7": {
+  "v1": "SURVIVED",
+  "v2": "KILLED",
+  "strong": "SURVIVED",
+  "v2_reason": [
+   "SI6A: Needs names SI7, which the plan does not give as its dependency"
+  ],
+  "err": ""
+ }
+}

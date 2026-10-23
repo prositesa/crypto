@@ -1,0 +1,6 @@
+PIN-provider_family SURVIVED rc=0 :: provider_family is not a pinned control :: 128 passed in 2.33s :: []
+RV24 SURVIVED rc=0 :: Brier losses at 12 digits :: 128 passed in 2.28s :: []
+FX27 KILLED rc=1 :: pairs bounded by the baseline only :: 1 failed, 125 passed in 2.02s :: ['FAILED tests/unit/brain/test_paired_eval.py::test_the_comparison_refuses_parts_that_do_not_fit_together']
+FX45 KILLED rc=1 :: ABSTAIN at uniform, not the case climatology (RV31 on the current text) :: 1 failed, 1 passed in 1.30s :: ['FAILED tests/unit/brain/test_paired_eval.py::test_the_scores_are_brain_scorings_over_the_same_cases']
+control rc 0 ['128 passed in 1.87s']
+module from C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\.cache\claude-85437152\mut-paired-r2\src\trader_domain\brain_paired_eval.py

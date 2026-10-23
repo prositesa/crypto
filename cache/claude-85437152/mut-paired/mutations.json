@@ -1,0 +1,352 @@
+[
+ {
+  "id": "PE01",
+  "edit": "the registered criteria hash is not compared",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if type(registered_sha256) is not str or registered_sha256 != criteria.sha256():",
+  "new": "    if type(registered_sha256) is not str:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE02",
+  "edit": "an evaluation before the binding time is accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if as_of_ms < criteria.registered_ms:\n        _refuse(PairedRefusal.CRITERIA)",
+  "new": "    if False:\n        _refuse(PairedRefusal.CRITERIA)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE03",
+  "edit": "the window counts as closed at its end, before its labels",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if as_of_ms < criteria.evaluation.end_ms + criteria.horizon_s * SECOND_MS:",
+  "new": "    if as_of_ms < criteria.evaluation.end_ms:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE04",
+  "edit": "the holdout is read before the criteria are checked",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+  "new": "    tuple(holdout)\n    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE05",
+  "edit": "the pack is not a pairing key",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",",
+  "new": "    \"non_card_request_bytes_sha256\",",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE06",
+  "edit": "the request bytes without the card are not a pairing key",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",",
+  "new": "    \"calibration_snapshot_ref\",",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE07",
+  "edit": "a case with one side only passes the pairing",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if baseline is None or candidate is None:",
+  "new": "    if baseline is None and candidate is None:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE08",
+  "edit": "an attempt without a record is accepted (dropped run)",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if key not in by_run:\n            _refuse(PairedRefusal.DROPPED, position)",
+  "new": "        if False:\n            _refuse(PairedRefusal.DROPPED, position)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE09",
+  "edit": "a record without an attempt is accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if unattempted:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE10",
+  "edit": "a forward run asked exactly when its label is available passes",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        return self.requested_ms >= self.label_available_after_ms",
+  "new": "        return self.requested_ms > self.label_available_after_ms",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE11",
+  "edit": "a record outside the evaluation window is accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if not criteria.evaluation.holds(record.as_of_ms):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE12",
+  "edit": "the window includes its end",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        return self.start_ms <= ms < self.end_ms",
+  "new": "        return self.start_ms <= ms <= self.end_ms",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE13",
+  "edit": "an ABSTAIN is not scored as climatology (C20 off)",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        return self.role in PROBABILITY_ROLES and self.outcome not in _FAILURES",
+  "new": "        return self.role in PROBABILITY_ROLES and self.outcome not in _FAILURES | {RunOutcome.ABSTAIN}",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE14",
+  "edit": "an UNAVAILABLE run may carry a response",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if self.outcome is RunOutcome.UNAVAILABLE and self.response_sha256 is not None:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE15",
+  "edit": "any answer is accepted for any role",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if self.outcome not in _FAILURES and self.outcome not in ANSWERS_OF[self.role]:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE16",
+  "edit": "selection labels may overlap the evaluation window",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if selected > self.evaluation.start_ms:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE17",
+  "edit": "forward shadow criteria may be bound after the window opens",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "            and self.registered_ms > self.evaluation.start_ms",
+  "new": "            and False",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE18",
+  "edit": "a label final exactly at its availability is refused as EARLY",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if label.resolved_ms < case.key.label_available_after_ms:",
+  "new": "        if label.resolved_ms <= case.key.label_available_after_ms:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE19",
+  "edit": "a label from after as_of_ms is accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if label.resolved_ms > as_of_ms:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE20",
+  "edit": "the paired Brier test swaps baseline and candidate",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        brier=_paired(baseline.brier, candidate.brier, lag),",
+  "new": "        brier=_paired(candidate.brier, baseline.brier, lag),",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE21",
+  "edit": "the model is not a pinned control",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",",
+  "new": "    \"pinned_cli_version\",\n    \"role\",",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE22",
+  "edit": "LATE runs are counted as UNAVAILABLE",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        **{outcome.value.lower(): outcomes[outcome] for outcome in RunOutcome},",
+  "new": "        **{outcome.value.lower(): (outcomes[outcome] + outcomes[RunOutcome.LATE] if outcome is RunOutcome.UNAVAILABLE else 0 if outcome is RunOutcome.LATE else outcomes[outcome]) for outcome in RunOutcome},",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE23",
+  "edit": "UNAVAILABLE runs are counted as NO_TRADE",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        **{outcome.value.lower(): outcomes[outcome] for outcome in RunOutcome},",
+  "new": "        **{outcome.value.lower(): (outcomes[outcome] + outcomes[RunOutcome.UNAVAILABLE] if outcome is RunOutcome.NO_TRADE else 0 if outcome is RunOutcome.UNAVAILABLE else outcomes[outcome]) for outcome in RunOutcome},",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE24",
+  "edit": "the records hash leaves out score_ref",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "        canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"score_ref\"}) for run in ordered)),",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE25",
+  "edit": "two cases may name one label",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "            twin = labels.get(label)",
+  "new": "            twin = None",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE26",
+  "edit": "a referenced label may be missing",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if missing:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE27",
+  "edit": "a label may be available before its window ends",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if self.label_available_after_ms < self.as_of_ms + self.horizon_s * SECOND_MS:",
+  "new": "        if self.label_available_after_ms < self.as_of_ms:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE28",
+  "edit": "the criteria hash leaves out the evidence source",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        \"\"\"The canonical JSON bytes of the criteria.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "        \"\"\"The canonical JSON bytes of the criteria.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"evidence\"}))",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE29",
+  "edit": "forward shadow runs asked after their label are accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if criteria.evidence is EvidenceSource.FORWARD_SHADOW and record.asked_after_label:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE30",
+  "edit": "two episodes at one as-of and symbol are accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        twin = slots.get(slot)",
+  "new": "        twin = None",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE31",
+  "edit": "two cards that are one card are accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if self.baseline_card_sha256 == self.candidate_card_sha256:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE32",
+  "edit": "the scored cases need not be RESOLVED",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        and labels[case.key.later_label_ref].status is LabelStatus.RESOLVED\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE33",
+  "edit": "the journal is matched on the case only, not its request",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if key not in by_run:",
+  "new": "        if not any(known[:2] == key[:2] for known in by_run):",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE34",
+  "edit": "one card may run one case twice",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if key in runs:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "new": "        if False:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE35",
+  "edit": "a journal entry may repeat",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if key in seen:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "new": "        if False:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ }
+]

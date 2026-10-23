@@ -1,0 +1,108 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/brain -q -p no:cacheprovider
+........................................................................ [  2%]
+........................................................................ [  5%]
+....................F................................................... [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+.........................................................F.............. [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+....................................                                     [100%]
+=================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed distribution provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed '
+E         +     'distribution provides it',
+E         + ]
+
+tests/architecture/test_process_boundaries.py:113: AssertionError
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader_domain/risk_evaluate.py:1685 [SCOPE-TRADE] calls withdraw_pause', 'src/trader_domain/risk_evaluate.py:1711 [SCOPE-TRADE] defines withdraw_pause'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader_domain/risk_evaluate.py:1685 [SCOPE-TRADE] calls withdraw_pause'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/risk_evaluate.py:1685 [SCOPE-TRADE] calls '
+E         +     'withdraw_pause',
+E         +     'src/trader_domain/risk_evaluate.py:1711 [SCOPE-TRADE] defines '
+E         +     'withdraw_pause',
+E         + ]
+
+tests/architecture/test_tripwires.py:159: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T16:37:27.520586+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 159644, "steps": {"snapshot": {"exit": 0, "seconds": 12.3, "tail": "{\"files\": 1124, \"directories\": 171, \"skipped\": 0}", "files": 1124, "directories": 171, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 149.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2842}, "deselected": 0, "failures": [{"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47", "lines": ["E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '", "E         +     'distribution provides it',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "fc8135178bedc336dafeb20140906da5c7ad4d7825ae6bc0d6c41ae5c8d72615", "lines": ["E       AssertionError: assert ['src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls withdraw_pause', 'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] defines withdraw_pause'] == []", "E", "E         Left contains 2 more items, first extra item: 'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls withdraw_pause'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] calls '", "E         +     'withdraw_pause',", "E         +     'src/trader_domain/risk_evaluate.py:N [SCOPE-TRADE] defines '", "E         +     'withdraw_pause',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+RED adhoc: pytest-B: 3 finding(s)
+exit=1

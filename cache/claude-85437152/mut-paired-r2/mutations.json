@@ -1,0 +1,1336 @@
+[
+ {
+  "id": "PE01",
+  "edit": "the registered criteria hash is not compared",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if type(registered_sha256) is not str or registered_sha256 != criteria.sha256():",
+  "new": "    if type(registered_sha256) is not str:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE02",
+  "edit": "an evaluation before the binding time is accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if as_of_ms < criteria.registered_ms:\n        _refuse(PairedRefusal.CRITERIA)",
+  "new": "    if False:\n        _refuse(PairedRefusal.CRITERIA)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE03",
+  "edit": "the window counts as closed at its end, before its labels",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if as_of_ms < criteria.evaluation.end_ms + criteria.horizon_s * SECOND_MS:",
+  "new": "    if as_of_ms < criteria.evaluation.end_ms:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE04",
+  "edit": "the holdout is read before the criteria are checked",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+  "new": "    tuple(holdout)\n    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE05",
+  "edit": "the pack is not a pairing key",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",",
+  "new": "    \"non_card_request_bytes_sha256\",",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE06",
+  "edit": "the request bytes without the card are not a pairing key",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",",
+  "new": "    \"calibration_snapshot_ref\",",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE07",
+  "edit": "a case with one side only passes the pairing",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if baseline is None or candidate is None:",
+  "new": "    if baseline is None and candidate is None:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE08",
+  "edit": "an attempt without a record is accepted (dropped run)",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if key not in by_run:\n            _refuse(PairedRefusal.DROPPED, position)",
+  "new": "        if False:\n            _refuse(PairedRefusal.DROPPED, position)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE09",
+  "edit": "a record without an attempt is accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if unattempted:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE10",
+  "edit": "a forward run asked exactly when its label is available passes",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        return self.requested_ms >= self.label_available_after_ms",
+  "new": "        return self.requested_ms > self.label_available_after_ms",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE11",
+  "edit": "a record outside the evaluation window is accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if not criteria.evaluation.holds(record.as_of_ms):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE12",
+  "edit": "the window includes its end",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        return self.start_ms <= ms < self.end_ms",
+  "new": "        return self.start_ms <= ms <= self.end_ms",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE13",
+  "edit": "an ABSTAIN is not scored as climatology (C20 off)",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        return self.role in PROBABILITY_ROLES and self.outcome not in _FAILURES",
+  "new": "        return self.role in PROBABILITY_ROLES and self.outcome not in _FAILURES | {RunOutcome.ABSTAIN}",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE14",
+  "edit": "an UNAVAILABLE run may carry a response",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if self.outcome is RunOutcome.UNAVAILABLE and self.response_sha256 is not None:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE15",
+  "edit": "any answer is accepted for any role",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if self.outcome not in _FAILURES and self.outcome not in ANSWERS_OF[self.role]:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE16",
+  "edit": "selection labels may overlap the evaluation window",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if selected > self.evaluation.start_ms:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE17",
+  "edit": "forward shadow criteria may be bound after the window opens",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "            and self.registered_ms > self.evaluation.start_ms",
+  "new": "            and False",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE18",
+  "edit": "a label final exactly at its availability is refused as EARLY",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if label.resolved_ms < case.key.label_available_after_ms:",
+  "new": "        if label.resolved_ms <= case.key.label_available_after_ms:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE19",
+  "edit": "a label from after as_of_ms is accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if label.resolved_ms > as_of_ms:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE20",
+  "edit": "the paired Brier test swaps baseline and candidate",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        brier=_paired(baseline.brier, candidate.brier, lag),",
+  "new": "        brier=_paired(candidate.brier, baseline.brier, lag),",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE21",
+  "edit": "the model is not a pinned control",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",",
+  "new": "    \"pinned_cli_version\",\n    \"role\",",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE22",
+  "edit": "LATE runs are counted as UNAVAILABLE",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        **{outcome.value.lower(): outcomes[outcome] for outcome in RunOutcome},",
+  "new": "        **{outcome.value.lower(): (outcomes[outcome] + outcomes[RunOutcome.LATE] if outcome is RunOutcome.UNAVAILABLE else 0 if outcome is RunOutcome.LATE else outcomes[outcome]) for outcome in RunOutcome},",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE23",
+  "edit": "UNAVAILABLE runs are counted as NO_TRADE",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        **{outcome.value.lower(): outcomes[outcome] for outcome in RunOutcome},",
+  "new": "        **{outcome.value.lower(): (outcomes[outcome] + outcomes[RunOutcome.UNAVAILABLE] if outcome is RunOutcome.NO_TRADE else 0 if outcome is RunOutcome.UNAVAILABLE else outcomes[outcome]) for outcome in RunOutcome},",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE24",
+  "edit": "the records hash leaves out score_ref",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "        canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"score_ref\"}) for run in ordered)),",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE25",
+  "edit": "two cases may name one label",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "            twin = labels.get(label)",
+  "new": "            twin = None",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE26",
+  "edit": "a referenced label may be missing",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if missing:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE27",
+  "edit": "a label may be available before its window ends",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if self.label_available_after_ms < self.as_of_ms + self.horizon_s * SECOND_MS:",
+  "new": "        if self.label_available_after_ms < self.as_of_ms:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE28",
+  "edit": "the criteria hash leaves out the evidence source",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        \"\"\"The canonical JSON bytes of the criteria.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "        \"\"\"The canonical JSON bytes of the criteria.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"evidence\"}))",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE29",
+  "edit": "forward shadow runs asked after their label are accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "    if criteria.evidence is EvidenceSource.FORWARD_SHADOW and record.asked_after_label:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE30",
+  "edit": "two episodes at one as-of and symbol are accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        twin = slots.get(slot)",
+  "new": "        twin = None",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE31",
+  "edit": "two cards that are one card are accepted",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if self.baseline_card_sha256 == self.candidate_card_sha256:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE32",
+  "edit": "the scored cases need not be RESOLVED",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        and labels[case.key.later_label_ref].status is LabelStatus.RESOLVED\n",
+  "new": "",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE33",
+  "edit": "the journal is matched on the case only, not its request",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if key not in by_run:",
+  "new": "        if not any(known[:2] == key[:2] for known in by_run):",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE34",
+  "edit": "one card may run one case twice",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if key in runs:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "new": "        if False:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PE35",
+  "edit": "a journal entry may repeat",
+  "path": "src/trader_domain/brain_paired_eval.py",
+  "old": "        if key in seen:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "new": "        if False:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "tests": [
+   "tests/unit/brain/test_paired_eval.py"
+  ]
+ },
+ {
+  "id": "PIN-provider_id",
+  "old": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "new": "_PINNED: Final = (\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "edit": "provider_id is not a pinned control"
+ },
+ {
+  "id": "PIN-provider_family",
+  "old": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "new": "_PINNED: Final = (\n    \"provider_id\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "edit": "provider_family is not a pinned control"
+ },
+ {
+  "id": "PIN-model_id",
+  "old": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "new": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "edit": "model_id is not a pinned control"
+ },
+ {
+  "id": "PIN-pinned_cli_version",
+  "old": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "new": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "edit": "pinned_cli_version is not a pinned control"
+ },
+ {
+  "id": "PIN-role",
+  "old": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "new": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "edit": "role is not a pinned control"
+ },
+ {
+  "id": "PIN-horizon_s",
+  "old": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "new": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "edit": "horizon_s is not a pinned control"
+ },
+ {
+  "id": "PIN-charter_sha256",
+  "old": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "new": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"project_context_sha256\",\n)",
+  "edit": "charter_sha256 is not a pinned control"
+ },
+ {
+  "id": "PIN-project_context_sha256",
+  "old": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+  "new": "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n)",
+  "edit": "project_context_sha256 is not a pinned control"
+ },
+ {
+  "id": "PAIR-symbol",
+  "old": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "new": "_PAIRED: Final = (\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "edit": "symbol is not a pairing key"
+ },
+ {
+  "id": "PAIR-as_of_ms",
+  "old": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "new": "_PAIRED: Final = (\n    \"symbol\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "edit": "as_of_ms is not a pairing key"
+ },
+ {
+  "id": "PAIR-pack_sha256",
+  "old": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "new": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "edit": "pack_sha256 is not a pairing key"
+ },
+ {
+  "id": "PAIR-non_card_request_bytes_sha256",
+  "old": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "new": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "edit": "non_card_request_bytes_sha256 is not a pairing key"
+ },
+ {
+  "id": "PAIR-calibration_snapshot_ref",
+  "old": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "new": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "edit": "calibration_snapshot_ref is not a pairing key"
+ },
+ {
+  "id": "PAIR-routing_snapshot_ref",
+  "old": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "new": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "edit": "routing_snapshot_ref is not a pairing key"
+ },
+ {
+  "id": "PAIR-label_available_after_ms",
+  "old": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "new": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"later_label_ref\",\n)",
+  "edit": "label_available_after_ms is not a pairing key"
+ },
+ {
+  "id": "PAIR-later_label_ref",
+  "old": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+  "new": "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n)",
+  "edit": "later_label_ref is not a pairing key"
+ },
+ {
+  "id": "RH-episode_id",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"episode_id\"}) for run in ordered)),",
+  "edit": "records hash leaves out episode_id"
+ },
+ {
+  "id": "RH-symbol",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"symbol\"}) for run in ordered)),",
+  "edit": "records hash leaves out symbol"
+ },
+ {
+  "id": "RH-horizon_s",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"horizon_s\"}) for run in ordered)),",
+  "edit": "records hash leaves out horizon_s"
+ },
+ {
+  "id": "RH-as_of_ms",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"as_of_ms\"}) for run in ordered)),",
+  "edit": "records hash leaves out as_of_ms"
+ },
+ {
+  "id": "RH-provider_id",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"provider_id\"}) for run in ordered)),",
+  "edit": "records hash leaves out provider_id"
+ },
+ {
+  "id": "RH-provider_family",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"provider_family\"}) for run in ordered)),",
+  "edit": "records hash leaves out provider_family"
+ },
+ {
+  "id": "RH-model_id",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"model_id\"}) for run in ordered)),",
+  "edit": "records hash leaves out model_id"
+ },
+ {
+  "id": "RH-pinned_cli_version",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"pinned_cli_version\"}) for run in ordered)),",
+  "edit": "records hash leaves out pinned_cli_version"
+ },
+ {
+  "id": "RH-role",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"role\"}) for run in ordered)),",
+  "edit": "records hash leaves out role"
+ },
+ {
+  "id": "RH-charter_sha256",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"charter_sha256\"}) for run in ordered)),",
+  "edit": "records hash leaves out charter_sha256"
+ },
+ {
+  "id": "RH-role_card_sha256",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"role_card_sha256\"}) for run in ordered)),",
+  "edit": "records hash leaves out role_card_sha256"
+ },
+ {
+  "id": "RH-pack_sha256",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"pack_sha256\"}) for run in ordered)),",
+  "edit": "records hash leaves out pack_sha256"
+ },
+ {
+  "id": "RH-exact_role_visible_request_bytes_sha256",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"exact_role_visible_request_bytes_sha256\"}) for run in ordered)),",
+  "edit": "records hash leaves out exact_role_visible_request_bytes_sha256"
+ },
+ {
+  "id": "RH-non_card_request_bytes_sha256",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"non_card_request_bytes_sha256\"}) for run in ordered)),",
+  "edit": "records hash leaves out non_card_request_bytes_sha256"
+ },
+ {
+  "id": "RH-project_context_sha256",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"project_context_sha256\"}) for run in ordered)),",
+  "edit": "records hash leaves out project_context_sha256"
+ },
+ {
+  "id": "RH-calibration_snapshot_ref",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"calibration_snapshot_ref\"}) for run in ordered)),",
+  "edit": "records hash leaves out calibration_snapshot_ref"
+ },
+ {
+  "id": "RH-routing_snapshot_ref",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"routing_snapshot_ref\"}) for run in ordered)),",
+  "edit": "records hash leaves out routing_snapshot_ref"
+ },
+ {
+  "id": "RH-request_id",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"request_id\"}) for run in ordered)),",
+  "edit": "records hash leaves out request_id"
+ },
+ {
+  "id": "RH-requested_ms",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"requested_ms\"}) for run in ordered)),",
+  "edit": "records hash leaves out requested_ms"
+ },
+ {
+  "id": "RH-response_sha256",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"response_sha256\"}) for run in ordered)),",
+  "edit": "records hash leaves out response_sha256"
+ },
+ {
+  "id": "RH-validator_outcome",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"validator_outcome\"}) for run in ordered)),",
+  "edit": "records hash leaves out validator_outcome"
+ },
+ {
+  "id": "RH-grounding_outcome",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"grounding_outcome\"}) for run in ordered)),",
+  "edit": "records hash leaves out grounding_outcome"
+ },
+ {
+  "id": "RH-outcome",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"outcome\"}) for run in ordered)),",
+  "edit": "records hash leaves out outcome"
+ },
+ {
+  "id": "RH-triplet",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"triplet\"}) for run in ordered)),",
+  "edit": "records hash leaves out triplet"
+ },
+ {
+  "id": "RH-latency_ms",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"latency_ms\"}) for run in ordered)),",
+  "edit": "records hash leaves out latency_ms"
+ },
+ {
+  "id": "RH-usage_estimate",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"usage_estimate\"}) for run in ordered)),",
+  "edit": "records hash leaves out usage_estimate"
+ },
+ {
+  "id": "RH-label_available_after_ms",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"label_available_after_ms\"}) for run in ordered)),",
+  "edit": "records hash leaves out label_available_after_ms"
+ },
+ {
+  "id": "RH-later_label_ref",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"later_label_ref\"}) for run in ordered)),",
+  "edit": "records hash leaves out later_label_ref"
+ },
+ {
+  "id": "RH-score_ref",
+  "old": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+  "new": "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"score_ref\"}) for run in ordered)),",
+  "edit": "records hash leaves out score_ref"
+ },
+ {
+  "id": "HH-label_id",
+  "old": "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+  "new": "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"label_id\"}) for label_id in sorted(labels))",
+  "edit": "holdout hash leaves out label_id"
+ },
+ {
+  "id": "HH-status",
+  "old": "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+  "new": "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"status\"}) for label_id in sorted(labels))",
+  "edit": "holdout hash leaves out status"
+ },
+ {
+  "id": "HH-outcome",
+  "old": "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+  "new": "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"outcome\"}) for label_id in sorted(labels))",
+  "edit": "holdout hash leaves out outcome"
+ },
+ {
+  "id": "HH-resolved_ms",
+  "old": "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+  "new": "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"resolved_ms\"}) for label_id in sorted(labels))",
+  "edit": "holdout hash leaves out resolved_ms"
+ },
+ {
+  "id": "HH-climatology",
+  "old": "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+  "new": "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"climatology\"}) for label_id in sorted(labels))",
+  "edit": "holdout hash leaves out climatology"
+ },
+ {
+  "id": "AH-role_card_sha256",
+  "old": "canonical_sha256(tuple(item.model_dump(mode=\"python\") for item in journal)),",
+  "new": "canonical_sha256(tuple(item.model_dump(mode=\"python\", exclude={\"role_card_sha256\"}) for item in journal)),",
+  "edit": "attempts hash leaves out role_card_sha256"
+ },
+ {
+  "id": "AH-episode_id",
+  "old": "canonical_sha256(tuple(item.model_dump(mode=\"python\") for item in journal)),",
+  "new": "canonical_sha256(tuple(item.model_dump(mode=\"python\", exclude={\"episode_id\"}) for item in journal)),",
+  "edit": "attempts hash leaves out episode_id"
+ },
+ {
+  "id": "AH-request_id",
+  "old": "canonical_sha256(tuple(item.model_dump(mode=\"python\") for item in journal)),",
+  "new": "canonical_sha256(tuple(item.model_dump(mode=\"python\", exclude={\"request_id\"}) for item in journal)),",
+  "edit": "attempts hash leaves out request_id"
+ },
+ {
+  "id": "REP-schema_id",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"schema_id\"}))",
+  "edit": "report hash leaves out schema_id"
+ },
+ {
+  "id": "REP-criteria_sha256",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"criteria_sha256\"}))",
+  "edit": "report hash leaves out criteria_sha256"
+ },
+ {
+  "id": "REP-evidence",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"evidence\"}))",
+  "edit": "report hash leaves out evidence"
+ },
+ {
+  "id": "REP-as_of_ms",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"as_of_ms\"}))",
+  "edit": "report hash leaves out as_of_ms"
+ },
+ {
+  "id": "REP-records_sha256",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"records_sha256\"}))",
+  "edit": "report hash leaves out records_sha256"
+ },
+ {
+  "id": "REP-attempts_sha256",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"attempts_sha256\"}))",
+  "edit": "report hash leaves out attempts_sha256"
+ },
+ {
+  "id": "REP-holdout_sha256",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"holdout_sha256\"}))",
+  "edit": "report hash leaves out holdout_sha256"
+ },
+ {
+  "id": "REP-cases",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"cases\"}))",
+  "edit": "report hash leaves out cases"
+ },
+ {
+  "id": "REP-baseline",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"baseline\"}))",
+  "edit": "report hash leaves out baseline"
+ },
+ {
+  "id": "REP-candidate",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"candidate\"}))",
+  "edit": "report hash leaves out candidate"
+ },
+ {
+  "id": "REP-pairs",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"pairs\"}))",
+  "edit": "report hash leaves out pairs"
+ },
+ {
+  "id": "REP-labels",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"labels\"}))",
+  "edit": "report hash leaves out labels"
+ },
+ {
+  "id": "REP-scores",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"scores\"}))",
+  "edit": "report hash leaves out scores"
+ },
+ {
+  "id": "REP-criteria",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"criteria\"}))",
+  "edit": "report hash leaves out criteria"
+ },
+ {
+  "id": "REP-flags",
+  "old": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+  "new": "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"flags\"}))",
+  "edit": "report hash leaves out flags"
+ },
+ {
+  "id": "RV01",
+  "old": "        if self.requested_ms < self.as_of_ms:",
+  "new": "        if self.requested_ms <= self.as_of_ms:",
+  "edit": "a run requested at its snapshot is refused"
+ },
+ {
+  "id": "RV02",
+  "old": "Role.FINAL: frozenset({RunOutcome.ENTER, RunOutcome.NO_TRADE}),",
+  "new": "Role.FINAL: frozenset({RunOutcome.ENTER, RunOutcome.NO_TRADE, RunOutcome.ABSTAIN}),",
+  "edit": "FINAL may ABSTAIN"
+ },
+ {
+  "id": "RV03",
+  "old": "_ADVISOR_ANSWERS: Final = frozenset({RunOutcome.ADVICE, RunOutcome.NO_TRADE, RunOutcome.ABSTAIN})",
+  "new": "_ADVISOR_ANSWERS: Final = frozenset({RunOutcome.ADVICE, RunOutcome.NO_TRADE, RunOutcome.ABSTAIN, RunOutcome.ENTER})",
+  "edit": "an advisor may ENTER"
+ },
+ {
+  "id": "RV04",
+  "old": "        Role.SCREENER: _FORECAST_ANSWERS,",
+  "new": "        Role.SCREENER: _ADVISOR_ANSWERS | _FORECAST_ANSWERS,",
+  "edit": "a SCREENER may give ADVICE / NO_TRADE"
+ },
+ {
+  "id": "RV05",
+  "old": "        void=statuses[LabelStatus.VOID],\n        excluded_late=statuses[LabelStatus.EXCLUDED_LATE],",
+  "new": "        void=statuses[LabelStatus.EXCLUDED_LATE],\n        excluded_late=statuses[LabelStatus.VOID],",
+  "edit": "VOID and EXCLUDED_LATE counts swapped"
+ },
+ {
+  "id": "RV06",
+  "old": "        latency_n=len(latencies),",
+  "new": "        latency_n=len(records),",
+  "edit": "latency_n counts runs without a latency"
+ },
+ {
+  "id": "RV07",
+  "old": "        usage_n=len(usages),",
+  "new": "        usage_n=len(records),",
+  "edit": "usage_n counts runs without a usage"
+ },
+ {
+  "id": "RV08",
+  "old": "        if max(self.asked_after_label, self.latency_n, self.usage_n) > self.runs:",
+  "new": "        if max(self.asked_after_label, self.latency_n) > self.runs:",
+  "edit": "usage_n may exceed runs"
+ },
+ {
+  "id": "RV09",
+  "old": "        if max(self.asked_after_label, self.latency_n, self.usage_n) > self.runs:",
+  "new": "        if max(self.latency_n, self.usage_n) > self.runs:",
+  "edit": "asked_after_label may exceed runs"
+ },
+ {
+  "id": "RV10",
+  "old": "    n: Annotated[Count, Field(ge=1)]\n\n\nclass LabelCounts",
+  "new": "    n: Annotated[Count, Field(ge=0)]\n\n\nclass LabelCounts",
+  "edit": "a PairOutcome may hold 0 cases"
+ },
+ {
+  "id": "RV11",
+  "old": "            if side.n_forecast + side.n_abstain != self.pairs or (\n                side.n_failed or side.n_void or side.n_late\n            ):",
+  "new": "            if side.n_forecast + side.n_abstain != self.pairs or (\n                side.n_failed\n            ):",
+  "edit": "a side may hold VOID or LATE rows"
+ },
+ {
+  "id": "RV12",
+  "old": "        if any(test is not None and test.n != self.pairs for test in (self.brier, self.log_loss)):",
+  "new": "        if any(test is not None and test.n != self.pairs for test in (self.brier,)):",
+  "edit": "the log-loss test need not pair the scored cases"
+ },
+ {
+  "id": "RV13",
+  "old": "        if (first.cell, first.as_of_ms, first.cadence_s, first.half_life_days) != (\n            second.cell,\n            second.as_of_ms,\n            second.cadence_s,\n            second.half_life_days,\n        ):",
+  "new": "        if (first.cadence_s,) != (\n            second.cadence_s,\n        ):",
+  "edit": "sides may differ in cell, as_of_ms or half-life"
+ },
+ {
+  "id": "RV14",
+  "old": "            scores.pairs > self.labels.resolved or scores.baseline.as_of_ms != self.as_of_ms",
+  "new": "            scores.baseline.as_of_ms != self.as_of_ms",
+  "edit": "more scored pairs than resolved labels"
+ },
+ {
+  "id": "RV15",
+  "old": "            self.baseline.asked_after_label or self.candidate.asked_after_label",
+  "new": "            self.baseline.asked_after_label",
+  "edit": "forward report ignores the candidate's late asks"
+ },
+ {
+  "id": "RV16",
+  "old": "    return type(value) is int and low <= value <= MAX_INT64",
+  "new": "    return type(value) is int and low <= value",
+  "edit": "as_of_ms above MAX_INT64 is not INPUT"
+ },
+ {
+  "id": "RV17",
+  "old": "    if len(value) > MAX_REVIEW_COUNT:",
+  "new": "    if len(value) >= MAX_REVIEW_COUNT:",
+  "edit": "an input of exactly MAX_REVIEW_COUNT is refused"
+ },
+ {
+  "id": "RV18",
+  "old": "    _journal(criteria, runs, attempts)\n    cases = _cases(runs)\n    labels = _holdout(cases, holdout, as_of_ms)",
+  "new": "    cases = _cases(runs)\n    labels = _holdout(cases, holdout, as_of_ms)\n    _journal(criteria, runs, attempts)",
+  "edit": "the holdout is read before the journal is checked"
+ },
+ {
+  "id": "RV19",
+  "old": "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+  "new": "    _bound(criteria, registered_sha256, as_of_ms)\n    tuple(holdout)\n    runs = _runs(criteria, records)",
+  "edit": "the holdout is read before the records are checked (after the criteria)"
+ },
+ {
+  "id": "RV20",
+  "old": "    _journal(criteria, runs, attempts)\n    cases = _cases(runs)\n",
+  "new": "    cases = _cases(runs)\n    _journal(criteria, runs, attempts)\n",
+  "edit": "pairing before the journal"
+ },
+ {
+  "id": "RV21",
+  "old": "        log_loss=_paired(baseline.log_loss, candidate.log_loss, lag),",
+  "new": "        log_loss=_paired(candidate.log_loss, baseline.log_loss, lag),",
+  "edit": "log-loss DM swapped"
+ },
+ {
+  "id": "RV22",
+  "old": "        slot = (case.key.as_of_ms, case.key.symbol)",
+  "new": "        slot = (case.key.as_of_ms,)",
+  "edit": "slot ignores the symbol"
+ },
+ {
+  "id": "RV23",
+  "old": "        _refuse(PairedRefusal.MISMATCH, case.position)",
+  "new": "        _refuse(PairedRefusal.MISMATCH, case.baseline.position)",
+  "edit": "MISMATCH reports baseline position"
+ },
+ {
+  "id": "RV24",
+  "old": "_CTX: Final = Context(prec=50, rounding=ROUND_HALF_EVEN)",
+  "new": "_CTX: Final = Context(prec=12, rounding=ROUND_HALF_EVEN)",
+  "edit": "Brier losses at 12 digits"
+ },
+ {
+  "id": "RV25",
+  "old": "    if criteria.evidence is EvidenceSource.FORWARD_SHADOW and record.asked_after_label:",
+  "new": "    if record.asked_after_label:",
+  "edit": "replay records asked late are refused"
+ },
+ {
+  "id": "RV26",
+  "old": "    return type(value) is int and low <= value <= MAX_INT64",
+  "new": "    return isinstance(value, int) and low <= value <= MAX_INT64",
+  "edit": "bool as_of_ms accepted"
+ },
+ {
+  "id": "RV27",
+  "old": "        return self.start_ms <= ms < self.end_ms",
+  "new": "        return self.start_ms < ms < self.end_ms",
+  "edit": "window excludes its start"
+ },
+ {
+  "id": "RV28",
+  "old": "    if as_of_ms < criteria.evaluation.end_ms + criteria.horizon_s * SECOND_MS:",
+  "new": "    if as_of_ms <= criteria.evaluation.end_ms + criteria.horizon_s * SECOND_MS:",
+  "edit": "OPEN_WINDOW at closing instant"
+ },
+ {
+  "id": "RV29",
+  "old": "    if as_of_ms < criteria.registered_ms:",
+  "new": "    if as_of_ms <= criteria.registered_ms:",
+  "edit": "CRITERIA at the binding instant"
+ },
+ {
+  "id": "RV30",
+  "old": "        if sum(self.count(outcome) for outcome in RunOutcome) != self.runs:",
+  "new": "        if False:",
+  "edit": "outcome counts need not sum to runs"
+ },
+ {
+  "id": "RV31",
+  "old": "            clim=probs_of_counts(label.climatology),",
+  "new": "            clim=(Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)),",
+  "edit": "ABSTAIN at uniform, not the case climatology"
+ },
+ {
+  "id": "RV32",
+  "old": "        asked_after_label=sum(1 for record in records if record.asked_after_label),",
+  "new": "        asked_after_label=0,",
+  "edit": "asked_after_label never counted"
+ },
+ {
+  "id": "RV33",
+  "old": "    if self.status is LabelStatus.PENDING:",
+  "new": "    if False:",
+  "edit": "PENDING holdout row accepted"
+ },
+ {
+  "id": "RV34",
+  "old": "        if label.label_id in labels:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "new": "        if False:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+  "edit": "duplicate holdout row accepted"
+ },
+ {
+  "id": "RV35",
+  "old": "        _refuse(PairedRefusal.DROPPED, position)",
+  "new": "        _refuse(PairedRefusal.DROPPED)",
+  "edit": "DROPPED without position"
+ },
+ {
+  "id": "RV36",
+  "old": "        if (self.later_label_ref is not None) != stated:",
+  "new": "        if False:",
+  "edit": "label ref presence unchecked"
+ },
+ {
+  "id": "RV37",
+  "old": "        if self.label_available_after_ms < self.as_of_ms + self.horizon_s * SECOND_MS:",
+  "new": "        if self.label_available_after_ms <= self.as_of_ms + self.horizon_s * SECOND_MS:",
+  "edit": "label availability exactly at window end refused"
+ },
+ {
+  "id": "RV38",
+  "old": "        if self.end_ms <= self.start_ms:",
+  "new": "        if self.end_ms < self.start_ms:",
+  "edit": "empty window accepted"
+ },
+ {
+  "id": "RV39",
+  "old": "        if selected > self.evaluation.start_ms:",
+  "new": "        if selected >= self.evaluation.start_ms:",
+  "edit": "selection labels final exactly at eval start refused"
+ },
+ {
+  "id": "RV40",
+  "old": "        if selected > self.registered_ms:",
+  "new": "        if selected >= self.registered_ms:",
+  "edit": "selection labels final exactly at binding refused"
+ },
+ {
+  "id": "RV41",
+  "old": "            and self.registered_ms > self.evaluation.start_ms",
+  "new": "            and self.registered_ms >= self.evaluation.start_ms",
+  "edit": "forward bound exactly at window start refused"
+ },
+ {
+  "id": "RV42",
+  "old": "        selected = self.selection.end_ms + self.horizon_s * SECOND_MS",
+  "new": "        selected = self.selection.end_ms",
+  "edit": "selection separation ignores the horizon"
+ },
+ {
+  "id": "RV43",
+  "old": "    if self.outcome not in _NO_RESPONSE_NEEDED and self.response_sha256 is None:",
+  "new": "    if self.outcome in _TRIPLET_OUTCOMES and self.response_sha256 is None:",
+  "edit": "ABSTAIN/ADVICE/MALFORMED/UNGROUNDED may lack a response"
+ },
+ {
+  "id": "RV44",
+  "old": "    seen.add(key)\n",
+  "new": "    pass\n",
+  "edit": "journal never marks entries seen"
+ },
+ {
+  "id": "RV45",
+  "old": "    unattempted = [run.position for key, run in by_run.items() if key not in seen]\n    if unattempted:\n        _refuse(PairedRefusal.UNATTEMPTED, min(unattempted))",
+  "new": "    unattempted = [run.position for key, run in by_run.items() if key not in seen]\n    if unattempted:\n        _refuse(PairedRefusal.UNATTEMPTED, max(unattempted))",
+  "edit": "UNATTEMPTED reports the last position"
+ },
+ {
+  "id": "RV46",
+  "old": "    missing = [case.position for ref, case in wanted.items() if ref not in labels]\n    if missing:\n        _refuse(PairedRefusal.MISSING_LABEL, min(missing))",
+  "new": "    missing = [case.position for ref, case in wanted.items() if ref not in labels]\n    if missing:\n        _refuse(PairedRefusal.MISSING_LABEL, max(missing))",
+  "edit": "MISSING_LABEL reports the last position"
+ },
+ {
+  "id": "RV47",
+  "old": "        and case.baseline.record.scored\n        and case.candidate.record.scored\n",
+  "new": "        and case.baseline.record.scored\n",
+  "edit": "candidate failures enter the score"
+ },
+ {
+  "id": "RV48",
+  "old": "        _refuse(PairedRefusal.UNPAIRED, None if lone is None else lone.position)",
+  "new": "        _refuse(PairedRefusal.UNPAIRED)",
+  "edit": "UNPAIRED without position"
+ },
+ {
+  "id": "RV49",
+  "old": "            _refuse(PairedRefusal.DUPLICATE, max(case.position, twin.position))",
+  "new": "            _refuse(PairedRefusal.DUPLICATE, case.position)",
+  "edit": "slot DUPLICATE position of the later case only"
+ },
+ {
+  "id": "RV50",
+  "old": "        if label.resolved_ms > as_of_ms:",
+  "new": "        if label.resolved_ms >= as_of_ms:",
+  "edit": "label final exactly at as_of refused"
+ },
+ {
+  "id": "RV19b",
+  "old": "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+  "new": "    _bound(criteria, registered_sha256, as_of_ms)\n    _sized(holdout)\n    runs = _runs(criteria, records)",
+  "edit": "the holdout's length is read before the records are checked"
+ },
+ {
+  "id": "FX01",
+  "old": "        return max(self.registered_ms, self.evaluation.end_ms + self.horizon_s * SECOND_MS)",
+  "new": "        return self.evaluation.end_ms + self.horizon_s * SECOND_MS",
+  "edit": "closed_ms ignores the binding"
+ },
+ {
+  "id": "FX02",
+  "old": "        return max(self.registered_ms, self.evaluation.end_ms + self.horizon_s * SECOND_MS)",
+  "new": "        return max(self.registered_ms, self.evaluation.end_ms)",
+  "edit": "closed_ms ignores the horizon"
+ },
+ {
+  "id": "FX03",
+  "old": "            and (as_of_ms - start) % (self.cadence_s * SECOND_MS) == 0\n",
+  "new": "            and True\n",
+  "edit": "a case off the cadence grid is accepted"
+ },
+ {
+  "id": "FX04",
+  "old": "            self.evaluation.holds(as_of_ms)\n            and (as_of_ms",
+  "new": "            True\n            and (as_of_ms",
+  "edit": "on_grid ignores the window"
+ },
+ {
+  "id": "FX05",
+  "old": "    if record.requested_ms + (record.latency_ms or 0) > as_of_ms:",
+  "new": "    if record.requested_ms > as_of_ms:",
+  "edit": "FUTURE ignores the latency"
+ },
+ {
+  "id": "FX06",
+  "old": "    if record.requested_ms + (record.latency_ms or 0) > as_of_ms:",
+  "new": "    if False:",
+  "edit": "a run after the evaluation is accepted"
+ },
+ {
+  "id": "FX07",
+  "old": "    if record.requested_ms + (record.latency_ms or 0) > as_of_ms:",
+  "new": "    if record.requested_ms + (record.latency_ms or 0) >= as_of_ms:",
+  "edit": "a run answered at as_of is FUTURE"
+ },
+ {
+  "id": "FX08",
+  "old": "    late = criteria.registered_ms > criteria.evaluation.start_ms",
+  "new": "    late = False",
+  "edit": "REGISTERED_AFTER_WINDOW_OPENED never set"
+ },
+ {
+  "id": "FX09",
+  "old": "    late = criteria.registered_ms > criteria.evaluation.start_ms",
+  "new": "    late = True",
+  "edit": "REGISTERED_AFTER_WINDOW_OPENED always set"
+ },
+ {
+  "id": "FX10",
+  "old": "    late = criteria.registered_ms > criteria.evaluation.start_ms",
+  "new": "    late = criteria.registered_ms >= criteria.evaluation.start_ms",
+  "edit": "bound at the opening flagged late"
+ },
+ {
+  "id": "FX11",
+  "old": "        if (self.criteria_sha256, self.evidence, self.flags) != (\n            target.sha256(),\n            target.evidence,\n            report_flags(target),\n        ):",
+  "new": "        if False:",
+  "edit": "the report's criteria are not checked"
+ },
+ {
+  "id": "FX12",
+  "old": "        if (self.criteria_sha256, self.evidence, self.flags) != (\n            target.sha256(),\n            target.evidence,\n            report_flags(target),\n        ):",
+  "new": "        if (self.criteria_sha256, self.evidence) != (\n            target.sha256(),\n            target.evidence,\n        ):",
+  "edit": "the report's flags are not checked"
+ },
+ {
+  "id": "FX13",
+  "old": "        if (self.criteria_sha256, self.evidence, self.flags) != (\n            target.sha256(),\n            target.evidence,\n            report_flags(target),\n        ):",
+  "new": "        if (self.criteria_sha256, self.flags) != (\n            target.sha256(),\n            report_flags(target),\n        ):",
+  "edit": "the report's evidence is not checked"
+ },
+ {
+  "id": "FX14",
+  "old": "        if (self.criteria_sha256, self.evidence, self.flags) != (\n            target.sha256(),\n            target.evidence,\n            report_flags(target),\n        ):",
+  "new": "        if (self.evidence, self.flags) != (\n            target.evidence,\n            report_flags(target),\n        ):",
+  "edit": "the report's criteria hash is not checked"
+ },
+ {
+  "id": "FX15",
+  "old": "        if self.as_of_ms < target.closed_ms:",
+  "new": "        if False:",
+  "edit": "a report before its window closed is accepted"
+ },
+ {
+  "id": "FX16",
+  "old": "        if cards != (target.baseline_card_sha256, target.candidate_card_sha256):",
+  "new": "        if cards[0] == cards[1]:",
+  "edit": "the sides need only be two cards, not the registered ones"
+ },
+ {
+  "id": "FX17",
+  "old": "            if self.labels.resolved:\n                raise ValueError(\"a report with a RESOLVED case has scores\")",
+  "new": "            if False:\n                raise ValueError(\"a report with a RESOLVED case has scores\")",
+  "edit": "a report with RESOLVED cases may have no scores"
+ },
+ {
+  "id": "FX18",
+  "old": "        if _rows(scores.baseline) != self.labels.resolved or scores.baseline.as_of_ms != (",
+  "new": "        if scores.baseline.as_of_ms != (",
+  "edit": "the scored rows need not be the RESOLVED cases"
+ },
+ {
+  "id": "FX19",
+  "old": "        if _rows(scores.baseline) != self.labels.resolved or scores.baseline.as_of_ms != (",
+  "new": "        if _rows(scores.baseline) != self.labels.resolved or -1 == (",
+  "edit": "the scores need not be at as_of_ms"
+ },
+ {
+  "id": "FX20",
+  "old": "            if score.n_failed > sum(side.count(outcome) for outcome in _FAILURES):",
+  "new": "            if False:",
+  "edit": "FAILED rows need not be failed runs"
+ },
+ {
+  "id": "FX21",
+  "old": "        if any(side.n_void or side.n_late for side in (first, second)):",
+  "new": "        if False:",
+  "edit": "a side may hold VOID or EXCLUDED_LATE rows"
+ },
+ {
+  "id": "FX22",
+  "old": "        if any(side.n_void or side.n_late for side in (first, second)):",
+  "new": "        if any(side.n_void for side in (first, second)):",
+  "edit": "a side may hold EXCLUDED_LATE rows"
+ },
+ {
+  "id": "FX23",
+  "old": "        if not cases or _rows(second) != cases:",
+  "new": "        if not cases:",
+  "edit": "the sides may be scored over different cases"
+ },
+ {
+  "id": "FX24",
+  "old": "        if not cases or _rows(second) != cases:",
+  "new": "        if _rows(second) != cases:",
+  "edit": "a comparison of no case is accepted"
+ },
+ {
+  "id": "FX25",
+  "old": "        if not least <= self.pairs <= min(_answered(first), _answered(second)):",
+  "new": "        if not self.pairs <= min(_answered(first), _answered(second)):",
+  "edit": "pairs below the least overlap"
+ },
+ {
+  "id": "FX26",
+  "old": "        if not least <= self.pairs <= min(_answered(first), _answered(second)):",
+  "new": "        if not least <= self.pairs:",
+  "edit": "pairs above what both answered"
+ },
+ {
+  "id": "FX27",
+  "old": "        if not least <= self.pairs <= min(_answered(first), _answered(second)):",
+  "new": "        if not least <= self.pairs <= _answered(first):",
+  "edit": "pairs bounded by the baseline only"
+ },
+ {
+  "id": "FX28",
+  "old": "        for variant, record in runs:\n            sides[variant].add(",
+  "new": "        for variant, record in runs:\n            if record.scored:\n                sides[variant].add(",
+  "edit": "failed runs are left out of the scores"
+ },
+ {
+  "id": "FX29",
+  "old": "        paired = all(record.scored for _, record in runs)",
+  "new": "        paired = any(record.scored for _, record in runs)",
+  "edit": "a case one side answered is paired"
+ },
+ {
+  "id": "FX30",
+  "old": "    if not baseline.rows:",
+  "new": "    if not baseline.brier:",
+  "edit": "INSUFFICIENT_DATA without a pair"
+ },
+ {
+  "id": "FX31",
+  "old": "    if not record.scored:\n        kind = ScoreKind.FAILED",
+  "new": "    if False:\n        kind = ScoreKind.FAILED",
+  "edit": "a failed run scored as an ABSTAIN"
+ },
+ {
+  "id": "FX32",
+  "old": "        flags=report_flags(criteria),",
+  "new": "        flags=(ReportFlag.TIMING_UNQUALIFIED, ReportFlag.CLI_MAJOR_UNQUALIFIED),",
+  "edit": "the report flags ignore a late binding"
+ },
+ {
+  "id": "FX33",
+  "old": "    if as_of_ms < criteria.closed_ms:",
+  "new": "    if as_of_ms < criteria.evaluation.end_ms:",
+  "edit": "OPEN_WINDOW at the window end, before its labels (PE03 on the current text)"
+ },
+ {
+  "id": "FX34",
+  "old": "    if as_of_ms < criteria.closed_ms:",
+  "new": "    if as_of_ms <= criteria.closed_ms:",
+  "edit": "OPEN_WINDOW at the closing instant"
+ },
+ {
+  "id": "FX35",
+  "old": "        if paired:\n            pairs += 1",
+  "new": "        if True:\n            pairs += 1",
+  "edit": "every RESOLVED case counted as a pair"
+ },
+ {
+  "id": "FX36",
+  "old": "        if paired:\n            probs: Probs",
+  "new": "        if True:\n            probs: Probs",
+  "edit": "losses of a failed row enter the paired tests"
+ },
+ {
+  "id": "FX37",
+  "old": "    if not criteria.on_grid(record.as_of_ms):",
+  "new": "    if False:",
+  "edit": "a record outside the window or off its grid is accepted (PE11 on the current text)"
+ },
+ {
+  "id": "FX38",
+  "old": "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records, as_of_ms)",
+  "new": "    tuple(holdout)\n    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records, as_of_ms)",
+  "edit": "the holdout is read before the criteria (PE04)"
+ },
+ {
+  "id": "FX39",
+  "old": "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records, as_of_ms)",
+  "new": "    _bound(criteria, registered_sha256, as_of_ms)\n    tuple(holdout)\n    runs = _runs(criteria, records, as_of_ms)",
+  "edit": "the holdout is read before the records (RV19)"
+ },
+ {
+  "id": "FX40",
+  "old": "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records, as_of_ms)",
+  "new": "    _bound(criteria, registered_sha256, as_of_ms)\n    _sized(holdout)\n    runs = _runs(criteria, records, as_of_ms)",
+  "edit": "the holdout's length is read before the records (RV19b)"
+ },
+ {
+  "id": "FX41",
+  "old": "        if label is None or label.outcome is None:  # an advisor case, VOID or EXCLUDED_LATE",
+  "new": "        if label is None:  # an advisor case, VOID or EXCLUDED_LATE",
+  "edit": "VOID and EXCLUDED_LATE cases scored (PE32 on the current text)"
+ },
+ {
+  "id": "FX42",
+  "old": "    lag = hac_lag(criteria.horizon_s, criteria.cadence_s)",
+  "new": "    lag = 0",
+  "edit": "the paired tests ignore the HAC lag"
+ },
+ {
+  "id": "FX43",
+  "old": "        baseline=cell_score(cell, baseline.rows, as_of_ms=as_of_ms, cadence_s=criteria.cadence_s),",
+  "new": "        baseline=cell_score(cell, baseline.rows, as_of_ms=as_of_ms, cadence_s=1),",
+  "edit": "the baseline is scored at another cadence"
+ },
+ {
+  "id": "FX44",
+  "old": "        criteria=criteria,\n        criteria_sha256=criteria.sha256(),",
+  "new": "        criteria=criteria.model_copy(update={'cli_major': 99}),\n        criteria_sha256=criteria.sha256(),",
+  "edit": "the report carries other criteria"
+ },
+ {
+  "id": "FX45",
+  "old": "        clim=probs_of_counts(label.climatology),",
+  "new": "        clim=(Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)),",
+  "edit": "ABSTAIN at uniform, not the case climatology (RV31 on the current text)"
+ }
+]

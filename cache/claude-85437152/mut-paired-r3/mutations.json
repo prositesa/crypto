@@ -1,0 +1,2858 @@
+[
+ {
+  "id": "PE01",
+  "edit": "the registered criteria hash is not compared",
+  "edits": [
+   [
+    "    if type(registered_sha256) is not str or registered_sha256 != criteria.sha256():",
+    "    if type(registered_sha256) is not str:"
+   ]
+  ]
+ },
+ {
+  "id": "PE02",
+  "edit": "an evaluation before the binding time is accepted",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.registered_ms:\n        _refuse(PairedRefusal.CRITERIA)",
+    "    if False:\n        _refuse(PairedRefusal.CRITERIA)"
+   ]
+  ]
+ },
+ {
+  "id": "PE03",
+  "edit": "the window counts as closed at its end, before its labels",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.evaluation.end_ms + criteria.horizon_s * SECOND_MS:",
+    "    if as_of_ms < criteria.evaluation.end_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "PE04",
+  "edit": "the holdout is read before the criteria are checked",
+  "edits": [
+   [
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+    "    tuple(holdout)\n    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)"
+   ]
+  ]
+ },
+ {
+  "id": "PE05",
+  "edit": "the pack is not a pairing key",
+  "edits": [
+   [
+    "    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",",
+    "    \"non_card_request_bytes_sha256\","
+   ]
+  ]
+ },
+ {
+  "id": "PE06",
+  "edit": "the request bytes without the card are not a pairing key",
+  "edits": [
+   [
+    "    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",",
+    "    \"calibration_snapshot_ref\","
+   ]
+  ]
+ },
+ {
+  "id": "PE07",
+  "edit": "a case with one side only passes the pairing",
+  "edits": [
+   [
+    "    if baseline is None or candidate is None:",
+    "    if baseline is None and candidate is None:"
+   ]
+  ]
+ },
+ {
+  "id": "PE08",
+  "edit": "an attempt without a record is accepted (dropped run)",
+  "edits": [
+   [
+    "        if key not in by_run:\n            _refuse(PairedRefusal.DROPPED, position)",
+    "        if False:\n            _refuse(PairedRefusal.DROPPED, position)"
+   ]
+  ]
+ },
+ {
+  "id": "PE09",
+  "edit": "a record without an attempt is accepted",
+  "edits": [
+   [
+    "    if unattempted:",
+    "    if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE10",
+  "edit": "a forward run asked exactly when its label is available passes",
+  "edits": [
+   [
+    "        return self.requested_ms >= self.label_available_after_ms",
+    "        return self.requested_ms > self.label_available_after_ms"
+   ]
+  ]
+ },
+ {
+  "id": "PE11",
+  "edit": "a record outside the evaluation window is accepted",
+  "edits": [
+   [
+    "    if not criteria.evaluation.holds(record.as_of_ms):",
+    "    if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE12",
+  "edit": "the window includes its end",
+  "edits": [
+   [
+    "        return self.start_ms <= ms < self.end_ms",
+    "        return self.start_ms <= ms <= self.end_ms"
+   ]
+  ]
+ },
+ {
+  "id": "PE13",
+  "edit": "an ABSTAIN is not scored as climatology (C20 off)",
+  "edits": [
+   [
+    "        return self.role in PROBABILITY_ROLES and self.outcome not in _FAILURES",
+    "        return self.role in PROBABILITY_ROLES and self.outcome not in _FAILURES | {RunOutcome.ABSTAIN}"
+   ]
+  ]
+ },
+ {
+  "id": "PE14",
+  "edit": "an UNAVAILABLE run may carry a response",
+  "edits": [
+   [
+    "        if self.outcome is RunOutcome.UNAVAILABLE and self.response_sha256 is not None:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE15",
+  "edit": "any answer is accepted for any role",
+  "edits": [
+   [
+    "        if self.outcome not in _FAILURES and self.outcome not in ANSWERS_OF[self.role]:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE16",
+  "edit": "selection labels may overlap the evaluation window",
+  "edits": [
+   [
+    "        if selected > self.evaluation.start_ms:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE17",
+  "edit": "forward shadow criteria may be bound after the window opens",
+  "edits": [
+   [
+    "            and self.registered_ms > self.evaluation.start_ms",
+    "            and False"
+   ]
+  ]
+ },
+ {
+  "id": "PE18",
+  "edit": "a label final exactly at its availability is refused as EARLY",
+  "edits": [
+   [
+    "        if label.resolved_ms < case.key.label_available_after_ms:",
+    "        if label.resolved_ms <= case.key.label_available_after_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "PE19",
+  "edit": "a label from after as_of_ms is accepted",
+  "edits": [
+   [
+    "        if label.resolved_ms > as_of_ms:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE20",
+  "edit": "the paired Brier test swaps baseline and candidate",
+  "edits": [
+   [
+    "        brier=_paired(baseline.brier, candidate.brier, lag),",
+    "        brier=_paired(candidate.brier, baseline.brier, lag),"
+   ]
+  ]
+ },
+ {
+  "id": "PE21",
+  "edit": "the model is not a pinned control",
+  "edits": [
+   [
+    "    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",",
+    "    \"pinned_cli_version\",\n    \"role\","
+   ]
+  ]
+ },
+ {
+  "id": "PE22",
+  "edit": "LATE runs are counted as UNAVAILABLE",
+  "edits": [
+   [
+    "        **{outcome.value.lower(): outcomes[outcome] for outcome in RunOutcome},",
+    "        **{outcome.value.lower(): (outcomes[outcome] + outcomes[RunOutcome.LATE] if outcome is RunOutcome.UNAVAILABLE else 0 if outcome is RunOutcome.LATE else outcomes[outcome]) for outcome in RunOutcome},"
+   ]
+  ]
+ },
+ {
+  "id": "PE23",
+  "edit": "UNAVAILABLE runs are counted as NO_TRADE",
+  "edits": [
+   [
+    "        **{outcome.value.lower(): outcomes[outcome] for outcome in RunOutcome},",
+    "        **{outcome.value.lower(): (outcomes[outcome] + outcomes[RunOutcome.UNAVAILABLE] if outcome is RunOutcome.NO_TRADE else 0 if outcome is RunOutcome.UNAVAILABLE else outcomes[outcome]) for outcome in RunOutcome},"
+   ]
+  ]
+ },
+ {
+  "id": "PE24",
+  "edit": "the records hash leaves out score_ref",
+  "edits": [
+   [
+    "        canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "        canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"score_ref\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "PE25",
+  "edit": "two cases may name one label",
+  "edits": [
+   [
+    "            twin = labels.get(label)",
+    "            twin = None"
+   ]
+  ]
+ },
+ {
+  "id": "PE26",
+  "edit": "a referenced label may be missing",
+  "edits": [
+   [
+    "    if missing:",
+    "    if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE27",
+  "edit": "a label may be available before its window ends",
+  "edits": [
+   [
+    "        if self.label_available_after_ms < self.as_of_ms + self.horizon_s * SECOND_MS:",
+    "        if self.label_available_after_ms < self.as_of_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "PE28",
+  "edit": "the criteria hash leaves out the evidence source",
+  "edits": [
+   [
+    "        \"\"\"The canonical JSON bytes of the criteria.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "        \"\"\"The canonical JSON bytes of the criteria.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"evidence\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "PE29",
+  "edit": "forward shadow runs asked after their label are accepted",
+  "edits": [
+   [
+    "    if criteria.evidence is EvidenceSource.FORWARD_SHADOW and record.asked_after_label:",
+    "    if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE30",
+  "edit": "two episodes at one as-of and symbol are accepted",
+  "edits": [
+   [
+    "        twin = slots.get(slot)",
+    "        twin = None"
+   ]
+  ]
+ },
+ {
+  "id": "PE31",
+  "edit": "two cards that are one card are accepted",
+  "edits": [
+   [
+    "        if self.baseline_card_sha256 == self.candidate_card_sha256:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "PE32",
+  "edit": "the scored cases need not be RESOLVED",
+  "edits": [
+   [
+    "        and labels[case.key.later_label_ref].status is LabelStatus.RESOLVED\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "PE33",
+  "edit": "the journal is matched on the case only, not its request",
+  "edits": [
+   [
+    "        if key not in by_run:",
+    "        if not any(known[:2] == key[:2] for known in by_run):"
+   ]
+  ]
+ },
+ {
+  "id": "PE34",
+  "edit": "one card may run one case twice",
+  "edits": [
+   [
+    "        if key in runs:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+    "        if False:\n            _refuse(PairedRefusal.DUPLICATE, position)"
+   ]
+  ]
+ },
+ {
+  "id": "PE35",
+  "edit": "a journal entry may repeat",
+  "edits": [
+   [
+    "        if key in seen:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+    "        if False:\n            _refuse(PairedRefusal.DUPLICATE, position)"
+   ]
+  ]
+ },
+ {
+  "id": "PIN-provider_id",
+  "edit": "provider_id is not a pinned control",
+  "edits": [
+   [
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+    "_PINNED: Final = (\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PIN-provider_family",
+  "edit": "provider_family is not a pinned control",
+  "edits": [
+   [
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PIN-model_id",
+  "edit": "model_id is not a pinned control",
+  "edits": [
+   [
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PIN-pinned_cli_version",
+  "edit": "pinned_cli_version is not a pinned control",
+  "edits": [
+   [
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PIN-role",
+  "edit": "role is not a pinned control",
+  "edits": [
+   [
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PIN-horizon_s",
+  "edit": "horizon_s is not a pinned control",
+  "edits": [
+   [
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PIN-charter_sha256",
+  "edit": "charter_sha256 is not a pinned control",
+  "edits": [
+   [
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"project_context_sha256\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PIN-project_context_sha256",
+  "edit": "project_context_sha256 is not a pinned control",
+  "edits": [
+   [
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n    \"project_context_sha256\",\n)",
+    "_PINNED: Final = (\n    \"provider_id\",\n    \"provider_family\",\n    \"model_id\",\n    \"pinned_cli_version\",\n    \"role\",\n    \"horizon_s\",\n    \"charter_sha256\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PAIR-symbol",
+  "edit": "symbol is not a pairing key",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PAIR-as_of_ms",
+  "edit": "as_of_ms is not a pairing key",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PAIR-pack_sha256",
+  "edit": "pack_sha256 is not a pairing key",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PAIR-non_card_request_bytes_sha256",
+  "edit": "non_card_request_bytes_sha256 is not a pairing key",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PAIR-calibration_snapshot_ref",
+  "edit": "calibration_snapshot_ref is not a pairing key",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PAIR-routing_snapshot_ref",
+  "edit": "routing_snapshot_ref is not a pairing key",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PAIR-label_available_after_ms",
+  "edit": "label_available_after_ms is not a pairing key",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "PAIR-later_label_ref",
+  "edit": "later_label_ref is not a pairing key",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "RH-episode_id",
+  "edit": "records hash leaves out episode_id",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"episode_id\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-symbol",
+  "edit": "records hash leaves out symbol",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"symbol\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-horizon_s",
+  "edit": "records hash leaves out horizon_s",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"horizon_s\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-as_of_ms",
+  "edit": "records hash leaves out as_of_ms",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"as_of_ms\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-provider_id",
+  "edit": "records hash leaves out provider_id",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"provider_id\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-provider_family",
+  "edit": "records hash leaves out provider_family",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"provider_family\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-model_id",
+  "edit": "records hash leaves out model_id",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"model_id\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-pinned_cli_version",
+  "edit": "records hash leaves out pinned_cli_version",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"pinned_cli_version\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-role",
+  "edit": "records hash leaves out role",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"role\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-charter_sha256",
+  "edit": "records hash leaves out charter_sha256",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"charter_sha256\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-role_card_sha256",
+  "edit": "records hash leaves out role_card_sha256",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"role_card_sha256\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-pack_sha256",
+  "edit": "records hash leaves out pack_sha256",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"pack_sha256\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-exact_role_visible_request_bytes_sha256",
+  "edit": "records hash leaves out exact_role_visible_request_bytes_sha256",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"exact_role_visible_request_bytes_sha256\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-non_card_request_bytes_sha256",
+  "edit": "records hash leaves out non_card_request_bytes_sha256",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"non_card_request_bytes_sha256\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-project_context_sha256",
+  "edit": "records hash leaves out project_context_sha256",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"project_context_sha256\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-calibration_snapshot_ref",
+  "edit": "records hash leaves out calibration_snapshot_ref",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"calibration_snapshot_ref\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-routing_snapshot_ref",
+  "edit": "records hash leaves out routing_snapshot_ref",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"routing_snapshot_ref\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-request_id",
+  "edit": "records hash leaves out request_id",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"request_id\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-requested_ms",
+  "edit": "records hash leaves out requested_ms",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"requested_ms\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-response_sha256",
+  "edit": "records hash leaves out response_sha256",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"response_sha256\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-validator_outcome",
+  "edit": "records hash leaves out validator_outcome",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"validator_outcome\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-grounding_outcome",
+  "edit": "records hash leaves out grounding_outcome",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"grounding_outcome\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-outcome",
+  "edit": "records hash leaves out outcome",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"outcome\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-triplet",
+  "edit": "records hash leaves out triplet",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"triplet\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-latency_ms",
+  "edit": "records hash leaves out latency_ms",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"latency_ms\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-usage_estimate",
+  "edit": "records hash leaves out usage_estimate",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"usage_estimate\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-label_available_after_ms",
+  "edit": "records hash leaves out label_available_after_ms",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"label_available_after_ms\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-later_label_ref",
+  "edit": "records hash leaves out later_label_ref",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"later_label_ref\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "RH-score_ref",
+  "edit": "records hash leaves out score_ref",
+  "edits": [
+   [
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\") for run in ordered)),",
+    "canonical_sha256(tuple(run.record.model_dump(mode=\"python\", exclude={\"score_ref\"}) for run in ordered)),"
+   ]
+  ]
+ },
+ {
+  "id": "HH-label_id",
+  "edit": "holdout hash leaves out label_id",
+  "edits": [
+   [
+    "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+    "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"label_id\"}) for label_id in sorted(labels))"
+   ]
+  ]
+ },
+ {
+  "id": "HH-status",
+  "edit": "holdout hash leaves out status",
+  "edits": [
+   [
+    "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+    "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"status\"}) for label_id in sorted(labels))"
+   ]
+  ]
+ },
+ {
+  "id": "HH-outcome",
+  "edit": "holdout hash leaves out outcome",
+  "edits": [
+   [
+    "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+    "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"outcome\"}) for label_id in sorted(labels))"
+   ]
+  ]
+ },
+ {
+  "id": "HH-resolved_ms",
+  "edit": "holdout hash leaves out resolved_ms",
+  "edits": [
+   [
+    "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+    "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"resolved_ms\"}) for label_id in sorted(labels))"
+   ]
+  ]
+ },
+ {
+  "id": "HH-climatology",
+  "edit": "holdout hash leaves out climatology",
+  "edits": [
+   [
+    "tuple(labels[label_id].model_dump(mode=\"python\") for label_id in sorted(labels))",
+    "tuple(labels[label_id].model_dump(mode=\"python\", exclude={\"climatology\"}) for label_id in sorted(labels))"
+   ]
+  ]
+ },
+ {
+  "id": "AH-role_card_sha256",
+  "edit": "attempts hash leaves out role_card_sha256",
+  "edits": [
+   [
+    "canonical_sha256(tuple(item.model_dump(mode=\"python\") for item in journal)),",
+    "canonical_sha256(tuple(item.model_dump(mode=\"python\", exclude={\"role_card_sha256\"}) for item in journal)),"
+   ]
+  ]
+ },
+ {
+  "id": "AH-episode_id",
+  "edit": "attempts hash leaves out episode_id",
+  "edits": [
+   [
+    "canonical_sha256(tuple(item.model_dump(mode=\"python\") for item in journal)),",
+    "canonical_sha256(tuple(item.model_dump(mode=\"python\", exclude={\"episode_id\"}) for item in journal)),"
+   ]
+  ]
+ },
+ {
+  "id": "AH-request_id",
+  "edit": "attempts hash leaves out request_id",
+  "edits": [
+   [
+    "canonical_sha256(tuple(item.model_dump(mode=\"python\") for item in journal)),",
+    "canonical_sha256(tuple(item.model_dump(mode=\"python\", exclude={\"request_id\"}) for item in journal)),"
+   ]
+  ]
+ },
+ {
+  "id": "REP-schema_id",
+  "edit": "report hash leaves out schema_id",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"schema_id\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-criteria_sha256",
+  "edit": "report hash leaves out criteria_sha256",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"criteria_sha256\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-evidence",
+  "edit": "report hash leaves out evidence",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"evidence\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-as_of_ms",
+  "edit": "report hash leaves out as_of_ms",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"as_of_ms\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-records_sha256",
+  "edit": "report hash leaves out records_sha256",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"records_sha256\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-attempts_sha256",
+  "edit": "report hash leaves out attempts_sha256",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"attempts_sha256\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-holdout_sha256",
+  "edit": "report hash leaves out holdout_sha256",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"holdout_sha256\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-cases",
+  "edit": "report hash leaves out cases",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"cases\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-baseline",
+  "edit": "report hash leaves out baseline",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"baseline\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-candidate",
+  "edit": "report hash leaves out candidate",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"candidate\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-pairs",
+  "edit": "report hash leaves out pairs",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"pairs\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-labels",
+  "edit": "report hash leaves out labels",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"labels\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-scores",
+  "edit": "report hash leaves out scores",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"scores\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-criteria",
+  "edit": "report hash leaves out criteria",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"criteria\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "REP-flags",
+  "edit": "report hash leaves out flags",
+  "edits": [
+   [
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\"))",
+    "\"\"\"The canonical JSON bytes of the report.\"\"\"\n        return canonical_bytes(self.model_dump(mode=\"python\", exclude={\"flags\"}))"
+   ]
+  ]
+ },
+ {
+  "id": "RV01",
+  "edit": "a run requested at its snapshot is refused",
+  "edits": [
+   [
+    "        if self.requested_ms < self.as_of_ms:",
+    "        if self.requested_ms <= self.as_of_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "RV02",
+  "edit": "FINAL may ABSTAIN",
+  "edits": [
+   [
+    "Role.FINAL: frozenset({RunOutcome.ENTER, RunOutcome.NO_TRADE}),",
+    "Role.FINAL: frozenset({RunOutcome.ENTER, RunOutcome.NO_TRADE, RunOutcome.ABSTAIN}),"
+   ]
+  ]
+ },
+ {
+  "id": "RV03",
+  "edit": "an advisor may ENTER",
+  "edits": [
+   [
+    "_ADVISOR_ANSWERS: Final = frozenset({RunOutcome.ADVICE, RunOutcome.NO_TRADE, RunOutcome.ABSTAIN})",
+    "_ADVISOR_ANSWERS: Final = frozenset({RunOutcome.ADVICE, RunOutcome.NO_TRADE, RunOutcome.ABSTAIN, RunOutcome.ENTER})"
+   ]
+  ]
+ },
+ {
+  "id": "RV04",
+  "edit": "a SCREENER may give ADVICE / NO_TRADE",
+  "edits": [
+   [
+    "        Role.SCREENER: _FORECAST_ANSWERS,",
+    "        Role.SCREENER: _ADVISOR_ANSWERS | _FORECAST_ANSWERS,"
+   ]
+  ]
+ },
+ {
+  "id": "RV05",
+  "edit": "VOID and EXCLUDED_LATE counts swapped",
+  "edits": [
+   [
+    "        void=statuses[LabelStatus.VOID],\n        excluded_late=statuses[LabelStatus.EXCLUDED_LATE],",
+    "        void=statuses[LabelStatus.EXCLUDED_LATE],\n        excluded_late=statuses[LabelStatus.VOID],"
+   ]
+  ]
+ },
+ {
+  "id": "RV06",
+  "edit": "latency_n counts runs without a latency",
+  "edits": [
+   [
+    "        latency_n=len(latencies),",
+    "        latency_n=len(records),"
+   ]
+  ]
+ },
+ {
+  "id": "RV07",
+  "edit": "usage_n counts runs without a usage",
+  "edits": [
+   [
+    "        usage_n=len(usages),",
+    "        usage_n=len(records),"
+   ]
+  ]
+ },
+ {
+  "id": "RV08",
+  "edit": "usage_n may exceed runs",
+  "edits": [
+   [
+    "        if max(self.asked_after_label, self.latency_n, self.usage_n) > self.runs:",
+    "        if max(self.asked_after_label, self.latency_n) > self.runs:"
+   ]
+  ]
+ },
+ {
+  "id": "RV09",
+  "edit": "asked_after_label may exceed runs",
+  "edits": [
+   [
+    "        if max(self.asked_after_label, self.latency_n, self.usage_n) > self.runs:",
+    "        if max(self.latency_n, self.usage_n) > self.runs:"
+   ]
+  ]
+ },
+ {
+  "id": "RV10",
+  "edit": "a PairOutcome may hold 0 cases",
+  "edits": [
+   [
+    "    n: Annotated[Count, Field(ge=1)]\n\n\nclass LabelCounts",
+    "    n: Annotated[Count, Field(ge=0)]\n\n\nclass LabelCounts"
+   ]
+  ]
+ },
+ {
+  "id": "RV11",
+  "edit": "a side may hold VOID or LATE rows",
+  "edits": [
+   [
+    "            if side.n_forecast + side.n_abstain != self.pairs or (\n                side.n_failed or side.n_void or side.n_late\n            ):",
+    "            if side.n_forecast + side.n_abstain != self.pairs or (\n                side.n_failed\n            ):"
+   ]
+  ]
+ },
+ {
+  "id": "RV12",
+  "edit": "the log-loss test need not pair the scored cases",
+  "edits": [
+   [
+    "        if any(test is not None and test.n != self.pairs for test in (self.brier, self.log_loss)):",
+    "        if any(test is not None and test.n != self.pairs for test in (self.brier,)):"
+   ]
+  ]
+ },
+ {
+  "id": "RV13",
+  "edit": "sides may differ in cell, as_of_ms or half-life",
+  "edits": [
+   [
+    "        if (first.cell, first.as_of_ms, first.cadence_s, first.half_life_days) != (\n            second.cell,\n            second.as_of_ms,\n            second.cadence_s,\n            second.half_life_days,\n        ):",
+    "        if (first.cadence_s,) != (\n            second.cadence_s,\n        ):"
+   ]
+  ]
+ },
+ {
+  "id": "RV14",
+  "edit": "more scored pairs than resolved labels",
+  "edits": [
+   [
+    "            scores.pairs > self.labels.resolved or scores.baseline.as_of_ms != self.as_of_ms",
+    "            scores.baseline.as_of_ms != self.as_of_ms"
+   ]
+  ]
+ },
+ {
+  "id": "RV15",
+  "edit": "forward report ignores the candidate's late asks",
+  "edits": [
+   [
+    "            self.baseline.asked_after_label or self.candidate.asked_after_label",
+    "            self.baseline.asked_after_label"
+   ]
+  ]
+ },
+ {
+  "id": "RV16",
+  "edit": "as_of_ms above MAX_INT64 is not INPUT",
+  "edits": [
+   [
+    "    return type(value) is int and low <= value <= MAX_INT64",
+    "    return type(value) is int and low <= value"
+   ]
+  ]
+ },
+ {
+  "id": "RV17",
+  "edit": "an input of exactly MAX_REVIEW_COUNT is refused",
+  "edits": [
+   [
+    "    if len(value) > MAX_REVIEW_COUNT:",
+    "    if len(value) >= MAX_REVIEW_COUNT:"
+   ]
+  ]
+ },
+ {
+  "id": "RV18",
+  "edit": "the holdout is read before the journal is checked",
+  "edits": [
+   [
+    "    _journal(criteria, runs, attempts)\n    cases = _cases(runs)\n    labels = _holdout(cases, holdout, as_of_ms)",
+    "    cases = _cases(runs)\n    labels = _holdout(cases, holdout, as_of_ms)\n    _journal(criteria, runs, attempts)"
+   ]
+  ]
+ },
+ {
+  "id": "RV19",
+  "edit": "the holdout is read before the records are checked (after the criteria)",
+  "edits": [
+   [
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    tuple(holdout)\n    runs = _runs(criteria, records)"
+   ]
+  ]
+ },
+ {
+  "id": "RV20",
+  "edit": "pairing before the journal",
+  "edits": [
+   [
+    "    _journal(criteria, runs, attempts)\n    cases = _cases(runs)\n",
+    "    cases = _cases(runs)\n    _journal(criteria, runs, attempts)\n"
+   ]
+  ]
+ },
+ {
+  "id": "RV21",
+  "edit": "log-loss DM swapped",
+  "edits": [
+   [
+    "        log_loss=_paired(baseline.log_loss, candidate.log_loss, lag),",
+    "        log_loss=_paired(candidate.log_loss, baseline.log_loss, lag),"
+   ]
+  ]
+ },
+ {
+  "id": "RV22",
+  "edit": "slot ignores the symbol",
+  "edits": [
+   [
+    "        slot = (case.key.as_of_ms, case.key.symbol)",
+    "        slot = (case.key.as_of_ms,)"
+   ]
+  ]
+ },
+ {
+  "id": "RV23",
+  "edit": "MISMATCH reports baseline position",
+  "edits": [
+   [
+    "        _refuse(PairedRefusal.MISMATCH, case.position)",
+    "        _refuse(PairedRefusal.MISMATCH, case.baseline.position)"
+   ]
+  ]
+ },
+ {
+  "id": "RV24",
+  "edit": "Brier losses at 12 digits",
+  "edits": [
+   [
+    "_CTX: Final = Context(prec=50, rounding=ROUND_HALF_EVEN)",
+    "_CTX: Final = Context(prec=12, rounding=ROUND_HALF_EVEN)"
+   ]
+  ]
+ },
+ {
+  "id": "RV25",
+  "edit": "replay records asked late are refused",
+  "edits": [
+   [
+    "    if criteria.evidence is EvidenceSource.FORWARD_SHADOW and record.asked_after_label:",
+    "    if record.asked_after_label:"
+   ]
+  ]
+ },
+ {
+  "id": "RV26",
+  "edit": "bool as_of_ms accepted",
+  "edits": [
+   [
+    "    return type(value) is int and low <= value <= MAX_INT64",
+    "    return isinstance(value, int) and low <= value <= MAX_INT64"
+   ]
+  ]
+ },
+ {
+  "id": "RV27",
+  "edit": "window excludes its start",
+  "edits": [
+   [
+    "        return self.start_ms <= ms < self.end_ms",
+    "        return self.start_ms < ms < self.end_ms"
+   ]
+  ]
+ },
+ {
+  "id": "RV28",
+  "edit": "OPEN_WINDOW at closing instant",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.evaluation.end_ms + criteria.horizon_s * SECOND_MS:",
+    "    if as_of_ms <= criteria.evaluation.end_ms + criteria.horizon_s * SECOND_MS:"
+   ]
+  ]
+ },
+ {
+  "id": "RV29",
+  "edit": "CRITERIA at the binding instant",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.registered_ms:",
+    "    if as_of_ms <= criteria.registered_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "RV30",
+  "edit": "outcome counts need not sum to runs",
+  "edits": [
+   [
+    "        if sum(self.count(outcome) for outcome in RunOutcome) != self.runs:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "RV31",
+  "edit": "ABSTAIN at uniform, not the case climatology",
+  "edits": [
+   [
+    "            clim=probs_of_counts(label.climatology),",
+    "            clim=(Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)),"
+   ]
+  ]
+ },
+ {
+  "id": "RV32",
+  "edit": "asked_after_label never counted",
+  "edits": [
+   [
+    "        asked_after_label=sum(1 for record in records if record.asked_after_label),",
+    "        asked_after_label=0,"
+   ]
+  ]
+ },
+ {
+  "id": "RV33",
+  "edit": "PENDING holdout row accepted",
+  "edits": [
+   [
+    "    if self.status is LabelStatus.PENDING:",
+    "    if False:"
+   ]
+  ]
+ },
+ {
+  "id": "RV34",
+  "edit": "duplicate holdout row accepted",
+  "edits": [
+   [
+    "        if label.label_id in labels:\n            _refuse(PairedRefusal.DUPLICATE, position)",
+    "        if False:\n            _refuse(PairedRefusal.DUPLICATE, position)"
+   ]
+  ]
+ },
+ {
+  "id": "RV35",
+  "edit": "DROPPED without position",
+  "edits": [
+   [
+    "        _refuse(PairedRefusal.DROPPED, position)",
+    "        _refuse(PairedRefusal.DROPPED)"
+   ]
+  ]
+ },
+ {
+  "id": "RV36",
+  "edit": "label ref presence unchecked",
+  "edits": [
+   [
+    "        if (self.later_label_ref is not None) != stated:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "RV37",
+  "edit": "label availability exactly at window end refused",
+  "edits": [
+   [
+    "        if self.label_available_after_ms < self.as_of_ms + self.horizon_s * SECOND_MS:",
+    "        if self.label_available_after_ms <= self.as_of_ms + self.horizon_s * SECOND_MS:"
+   ]
+  ]
+ },
+ {
+  "id": "RV38",
+  "edit": "empty window accepted",
+  "edits": [
+   [
+    "        if self.end_ms <= self.start_ms:",
+    "        if self.end_ms < self.start_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "RV39",
+  "edit": "selection labels final exactly at eval start refused",
+  "edits": [
+   [
+    "        if selected > self.evaluation.start_ms:",
+    "        if selected >= self.evaluation.start_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "RV40",
+  "edit": "selection labels final exactly at binding refused",
+  "edits": [
+   [
+    "        if selected > self.registered_ms:",
+    "        if selected >= self.registered_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "RV41",
+  "edit": "forward bound exactly at window start refused",
+  "edits": [
+   [
+    "            and self.registered_ms > self.evaluation.start_ms",
+    "            and self.registered_ms >= self.evaluation.start_ms"
+   ]
+  ]
+ },
+ {
+  "id": "RV42",
+  "edit": "selection separation ignores the horizon",
+  "edits": [
+   [
+    "        selected = self.selection.end_ms + self.horizon_s * SECOND_MS",
+    "        selected = self.selection.end_ms"
+   ]
+  ]
+ },
+ {
+  "id": "RV43",
+  "edit": "ABSTAIN/ADVICE/MALFORMED/UNGROUNDED may lack a response",
+  "edits": [
+   [
+    "    if self.outcome not in _NO_RESPONSE_NEEDED and self.response_sha256 is None:",
+    "    if self.outcome in _TRIPLET_OUTCOMES and self.response_sha256 is None:"
+   ]
+  ]
+ },
+ {
+  "id": "RV44",
+  "edit": "journal never marks entries seen",
+  "edits": [
+   [
+    "    seen.add(key)\n",
+    "    pass\n"
+   ]
+  ]
+ },
+ {
+  "id": "RV45",
+  "edit": "UNATTEMPTED reports the last position",
+  "edits": [
+   [
+    "    unattempted = [run.position for key, run in by_run.items() if key not in seen]\n    if unattempted:\n        _refuse(PairedRefusal.UNATTEMPTED, min(unattempted))",
+    "    unattempted = [run.position for key, run in by_run.items() if key not in seen]\n    if unattempted:\n        _refuse(PairedRefusal.UNATTEMPTED, max(unattempted))"
+   ]
+  ]
+ },
+ {
+  "id": "RV46",
+  "edit": "MISSING_LABEL reports the last position",
+  "edits": [
+   [
+    "    missing = [case.position for ref, case in wanted.items() if ref not in labels]\n    if missing:\n        _refuse(PairedRefusal.MISSING_LABEL, min(missing))",
+    "    missing = [case.position for ref, case in wanted.items() if ref not in labels]\n    if missing:\n        _refuse(PairedRefusal.MISSING_LABEL, max(missing))"
+   ]
+  ]
+ },
+ {
+  "id": "RV47",
+  "edit": "candidate failures enter the score",
+  "edits": [
+   [
+    "        and case.baseline.record.scored\n        and case.candidate.record.scored\n",
+    "        and case.baseline.record.scored\n"
+   ]
+  ]
+ },
+ {
+  "id": "RV48",
+  "edit": "UNPAIRED without position",
+  "edits": [
+   [
+    "        _refuse(PairedRefusal.UNPAIRED, None if lone is None else lone.position)",
+    "        _refuse(PairedRefusal.UNPAIRED)"
+   ]
+  ]
+ },
+ {
+  "id": "RV49",
+  "edit": "slot DUPLICATE position of the later case only",
+  "edits": [
+   [
+    "            _refuse(PairedRefusal.DUPLICATE, max(case.position, twin.position))",
+    "            _refuse(PairedRefusal.DUPLICATE, case.position)"
+   ]
+  ]
+ },
+ {
+  "id": "RV50",
+  "edit": "label final exactly at as_of refused",
+  "edits": [
+   [
+    "        if label.resolved_ms > as_of_ms:",
+    "        if label.resolved_ms >= as_of_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "RV19b",
+  "edit": "the holdout's length is read before the records are checked",
+  "edits": [
+   [
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records)",
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    _sized(holdout)\n    runs = _runs(criteria, records)"
+   ]
+  ]
+ },
+ {
+  "id": "FX01",
+  "edit": "closed_ms ignores the binding",
+  "edits": [
+   [
+    "        return max(self.registered_ms, self.evaluation.end_ms + self.horizon_s * SECOND_MS)",
+    "        return self.evaluation.end_ms + self.horizon_s * SECOND_MS"
+   ]
+  ]
+ },
+ {
+  "id": "FX02",
+  "edit": "closed_ms ignores the horizon",
+  "edits": [
+   [
+    "        return max(self.registered_ms, self.evaluation.end_ms + self.horizon_s * SECOND_MS)",
+    "        return max(self.registered_ms, self.evaluation.end_ms)"
+   ]
+  ]
+ },
+ {
+  "id": "FX03",
+  "edit": "a case off the cadence grid is accepted",
+  "edits": [
+   [
+    "            and (as_of_ms - start) % (self.cadence_s * SECOND_MS) == 0\n",
+    "            and True\n"
+   ]
+  ]
+ },
+ {
+  "id": "FX04",
+  "edit": "on_grid ignores the window",
+  "edits": [
+   [
+    "            self.evaluation.holds(as_of_ms)\n            and (as_of_ms",
+    "            True\n            and (as_of_ms"
+   ]
+  ]
+ },
+ {
+  "id": "FX05",
+  "edit": "FUTURE ignores the latency",
+  "edits": [
+   [
+    "    if record.requested_ms + (record.latency_ms or 0) > as_of_ms:",
+    "    if record.requested_ms > as_of_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "FX06",
+  "edit": "a run after the evaluation is accepted",
+  "edits": [
+   [
+    "    if record.requested_ms + (record.latency_ms or 0) > as_of_ms:",
+    "    if False:"
+   ]
+  ]
+ },
+ {
+  "id": "FX07",
+  "edit": "a run answered at as_of is FUTURE",
+  "edits": [
+   [
+    "    if record.requested_ms + (record.latency_ms or 0) > as_of_ms:",
+    "    if record.requested_ms + (record.latency_ms or 0) >= as_of_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "FX08",
+  "edit": "REGISTERED_AFTER_WINDOW_OPENED never set",
+  "edits": [
+   [
+    "    late = criteria.registered_ms > criteria.evaluation.start_ms",
+    "    late = False"
+   ]
+  ]
+ },
+ {
+  "id": "FX09",
+  "edit": "REGISTERED_AFTER_WINDOW_OPENED always set",
+  "edits": [
+   [
+    "    late = criteria.registered_ms > criteria.evaluation.start_ms",
+    "    late = True"
+   ]
+  ]
+ },
+ {
+  "id": "FX10",
+  "edit": "bound at the opening flagged late",
+  "edits": [
+   [
+    "    late = criteria.registered_ms > criteria.evaluation.start_ms",
+    "    late = criteria.registered_ms >= criteria.evaluation.start_ms"
+   ]
+  ]
+ },
+ {
+  "id": "FX11",
+  "edit": "the report's criteria are not checked",
+  "edits": [
+   [
+    "        if (self.criteria_sha256, self.evidence, self.flags) != (\n            target.sha256(),\n            target.evidence,\n            report_flags(target),\n        ):",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "FX12",
+  "edit": "the report's flags are not checked",
+  "edits": [
+   [
+    "        if (self.criteria_sha256, self.evidence, self.flags) != (\n            target.sha256(),\n            target.evidence,\n            report_flags(target),\n        ):",
+    "        if (self.criteria_sha256, self.evidence) != (\n            target.sha256(),\n            target.evidence,\n        ):"
+   ]
+  ]
+ },
+ {
+  "id": "FX13",
+  "edit": "the report's evidence is not checked",
+  "edits": [
+   [
+    "        if (self.criteria_sha256, self.evidence, self.flags) != (\n            target.sha256(),\n            target.evidence,\n            report_flags(target),\n        ):",
+    "        if (self.criteria_sha256, self.flags) != (\n            target.sha256(),\n            report_flags(target),\n        ):"
+   ]
+  ]
+ },
+ {
+  "id": "FX14",
+  "edit": "the report's criteria hash is not checked",
+  "edits": [
+   [
+    "        if (self.criteria_sha256, self.evidence, self.flags) != (\n            target.sha256(),\n            target.evidence,\n            report_flags(target),\n        ):",
+    "        if (self.evidence, self.flags) != (\n            target.evidence,\n            report_flags(target),\n        ):"
+   ]
+  ]
+ },
+ {
+  "id": "FX15",
+  "edit": "a report before its window closed is accepted",
+  "edits": [
+   [
+    "        if self.as_of_ms < target.closed_ms:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "FX16",
+  "edit": "the sides need only be two cards, not the registered ones",
+  "edits": [
+   [
+    "        if cards != (target.baseline_card_sha256, target.candidate_card_sha256):",
+    "        if cards[0] == cards[1]:"
+   ]
+  ]
+ },
+ {
+  "id": "FX17",
+  "edit": "a report with RESOLVED cases may have no scores",
+  "edits": [
+   [
+    "            if self.labels.resolved:\n                raise ValueError(\"a report with a RESOLVED case has scores\")",
+    "            if False:\n                raise ValueError(\"a report with a RESOLVED case has scores\")"
+   ]
+  ]
+ },
+ {
+  "id": "FX18",
+  "edit": "the scored rows need not be the RESOLVED cases",
+  "edits": [
+   [
+    "        if _rows(scores.baseline) != self.labels.resolved or scores.baseline.as_of_ms != (",
+    "        if scores.baseline.as_of_ms != ("
+   ]
+  ]
+ },
+ {
+  "id": "FX19",
+  "edit": "the scores need not be at as_of_ms",
+  "edits": [
+   [
+    "        if _rows(scores.baseline) != self.labels.resolved or scores.baseline.as_of_ms != (",
+    "        if _rows(scores.baseline) != self.labels.resolved or -1 == ("
+   ]
+  ]
+ },
+ {
+  "id": "FX20",
+  "edit": "FAILED rows need not be failed runs",
+  "edits": [
+   [
+    "            if score.n_failed > sum(side.count(outcome) for outcome in _FAILURES):",
+    "            if False:"
+   ]
+  ]
+ },
+ {
+  "id": "FX21",
+  "edit": "a side may hold VOID or EXCLUDED_LATE rows",
+  "edits": [
+   [
+    "        if any(side.n_void or side.n_late for side in (first, second)):",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "FX22",
+  "edit": "a side may hold EXCLUDED_LATE rows",
+  "edits": [
+   [
+    "        if any(side.n_void or side.n_late for side in (first, second)):",
+    "        if any(side.n_void for side in (first, second)):"
+   ]
+  ]
+ },
+ {
+  "id": "FX23",
+  "edit": "the sides may be scored over different cases",
+  "edits": [
+   [
+    "        if not cases or _rows(second) != cases:",
+    "        if not cases:"
+   ]
+  ]
+ },
+ {
+  "id": "FX24",
+  "edit": "a comparison of no case is accepted",
+  "edits": [
+   [
+    "        if not cases or _rows(second) != cases:",
+    "        if _rows(second) != cases:"
+   ]
+  ]
+ },
+ {
+  "id": "FX25",
+  "edit": "pairs below the least overlap",
+  "edits": [
+   [
+    "        if not least <= self.pairs <= min(_answered(first), _answered(second)):",
+    "        if not self.pairs <= min(_answered(first), _answered(second)):"
+   ]
+  ]
+ },
+ {
+  "id": "FX26",
+  "edit": "pairs above what both answered",
+  "edits": [
+   [
+    "        if not least <= self.pairs <= min(_answered(first), _answered(second)):",
+    "        if not least <= self.pairs:"
+   ]
+  ]
+ },
+ {
+  "id": "FX27",
+  "edit": "pairs bounded by the baseline only",
+  "edits": [
+   [
+    "        if not least <= self.pairs <= min(_answered(first), _answered(second)):",
+    "        if not least <= self.pairs <= _answered(first):"
+   ]
+  ]
+ },
+ {
+  "id": "FX28",
+  "edit": "failed runs are left out of the scores",
+  "edits": [
+   [
+    "        for variant, record in runs:\n            sides[variant].add(",
+    "        for variant, record in runs:\n            if record.scored:\n                sides[variant].add("
+   ]
+  ]
+ },
+ {
+  "id": "FX29",
+  "edit": "a case one side answered is paired",
+  "edits": [
+   [
+    "        paired = all(record.scored for _, record in runs)",
+    "        paired = any(record.scored for _, record in runs)"
+   ]
+  ]
+ },
+ {
+  "id": "FX30",
+  "edit": "INSUFFICIENT_DATA without a pair",
+  "edits": [
+   [
+    "    if not baseline.rows:",
+    "    if not baseline.brier:"
+   ]
+  ]
+ },
+ {
+  "id": "FX31",
+  "edit": "a failed run scored as an ABSTAIN",
+  "edits": [
+   [
+    "    if not record.scored:\n        kind = ScoreKind.FAILED",
+    "    if False:\n        kind = ScoreKind.FAILED"
+   ]
+  ]
+ },
+ {
+  "id": "FX32",
+  "edit": "the report flags ignore a late binding",
+  "edits": [
+   [
+    "        flags=report_flags(criteria),",
+    "        flags=(ReportFlag.TIMING_UNQUALIFIED, ReportFlag.CLI_MAJOR_UNQUALIFIED),"
+   ]
+  ]
+ },
+ {
+  "id": "FX33",
+  "edit": "OPEN_WINDOW at the window end, before its labels (PE03 on the current text)",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.closed_ms:",
+    "    if as_of_ms < criteria.evaluation.end_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "FX34",
+  "edit": "OPEN_WINDOW at the closing instant",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.closed_ms:",
+    "    if as_of_ms <= criteria.closed_ms:"
+   ]
+  ]
+ },
+ {
+  "id": "FX35",
+  "edit": "every RESOLVED case counted as a pair",
+  "edits": [
+   [
+    "        if paired:\n            pairs += 1",
+    "        if True:\n            pairs += 1"
+   ]
+  ]
+ },
+ {
+  "id": "FX36",
+  "edit": "losses of a failed row enter the paired tests",
+  "edits": [
+   [
+    "        if paired:\n            probs: Probs",
+    "        if True:\n            probs: Probs"
+   ]
+  ]
+ },
+ {
+  "id": "FX37",
+  "edit": "a record outside the window or off its grid is accepted (PE11 on the current text)",
+  "edits": [
+   [
+    "    if not criteria.on_grid(record.as_of_ms):",
+    "    if False:"
+   ]
+  ]
+ },
+ {
+  "id": "FX38",
+  "edit": "the holdout is read before the criteria (PE04)",
+  "edits": [
+   [
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records, as_of_ms)",
+    "    tuple(holdout)\n    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records, as_of_ms)"
+   ]
+  ]
+ },
+ {
+  "id": "FX39",
+  "edit": "the holdout is read before the records (RV19)",
+  "edits": [
+   [
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records, as_of_ms)",
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    tuple(holdout)\n    runs = _runs(criteria, records, as_of_ms)"
+   ]
+  ]
+ },
+ {
+  "id": "FX40",
+  "edit": "the holdout's length is read before the records (RV19b)",
+  "edits": [
+   [
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    runs = _runs(criteria, records, as_of_ms)",
+    "    _bound(criteria, registered_sha256, as_of_ms)\n    _sized(holdout)\n    runs = _runs(criteria, records, as_of_ms)"
+   ]
+  ]
+ },
+ {
+  "id": "FX41",
+  "edit": "VOID and EXCLUDED_LATE cases scored (PE32 on the current text)",
+  "edits": [
+   [
+    "        if label is None or label.outcome is None:  # an advisor case, VOID or EXCLUDED_LATE",
+    "        if label is None:  # an advisor case, VOID or EXCLUDED_LATE"
+   ]
+  ]
+ },
+ {
+  "id": "FX42",
+  "edit": "the paired tests ignore the HAC lag",
+  "edits": [
+   [
+    "    lag = hac_lag(criteria.horizon_s, criteria.cadence_s)",
+    "    lag = 0"
+   ]
+  ]
+ },
+ {
+  "id": "FX43",
+  "edit": "the baseline is scored at another cadence",
+  "edits": [
+   [
+    "        baseline=cell_score(cell, baseline.rows, as_of_ms=as_of_ms, cadence_s=criteria.cadence_s),",
+    "        baseline=cell_score(cell, baseline.rows, as_of_ms=as_of_ms, cadence_s=1),"
+   ]
+  ]
+ },
+ {
+  "id": "FX44",
+  "edit": "the report carries other criteria",
+  "edits": [
+   [
+    "        criteria=criteria,\n        criteria_sha256=criteria.sha256(),",
+    "        criteria=criteria.model_copy(update={'cli_major': 99}),\n        criteria_sha256=criteria.sha256(),"
+   ]
+  ]
+ },
+ {
+  "id": "FX45",
+  "edit": "ABSTAIN at uniform, not the case climatology (RV31 on the current text)",
+  "edits": [
+   [
+    "        clim=probs_of_counts(label.climatology),",
+    "        clim=(Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)),"
+   ]
+  ]
+ },
+ {
+  "id": "R3-01",
+  "edit": "the cadence grid is absolute, not anchored at the window start",
+  "edits": [
+   [
+    "            and (as_of_ms - start) % (self.cadence_s * SECOND_MS) == 0\n",
+    "            and as_of_ms % (self.cadence_s * SECOND_MS) == 0\n"
+   ]
+  ]
+ },
+ {
+  "id": "R3-02",
+  "edit": "cases are taken in reverse episode order",
+  "edits": [
+   [
+    "    episodes = sorted({episode for _, episode in runs})",
+    "    episodes = sorted({episode for _, episode in runs}, reverse=True)"
+   ]
+  ]
+ },
+ {
+  "id": "R3-03",
+  "edit": "OPEN_WINDOW is checked before the binding time",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.registered_ms:\n        _refuse(PairedRefusal.CRITERIA)\n    if as_of_ms < criteria.closed_ms:\n        _refuse(PairedRefusal.OPEN_WINDOW)\n",
+    "    if as_of_ms < criteria.closed_ms:\n        _refuse(PairedRefusal.OPEN_WINDOW)\n    if as_of_ms < criteria.registered_ms:\n        _refuse(PairedRefusal.CRITERIA)\n"
+   ]
+  ]
+ },
+ {
+  "id": "R3-04",
+  "edit": "an open window is refused only AFTER the holdout is read",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.closed_ms:\n        _refuse(PairedRefusal.OPEN_WINDOW)\n",
+    ""
+   ],
+   [
+    "    labels = _holdout(cases, holdout, as_of_ms)\n    sides = {",
+    "    labels = _holdout(cases, holdout, as_of_ms)\n    if as_of_ms < criteria.closed_ms:\n        _refuse(PairedRefusal.OPEN_WINDOW)\n    sides = {"
+   ]
+  ]
+ },
+ {
+  "id": "R3-05",
+  "edit": "a forward run asked after its label is refused only AFTER the holdout is read",
+  "edits": [
+   [
+    "    if criteria.evidence is EvidenceSource.FORWARD_SHADOW and record.asked_after_label:\n        _refuse(PairedRefusal.MISLABELLED, position)\n",
+    ""
+   ],
+   [
+    "    labels = _holdout(cases, holdout, as_of_ms)\n    sides = {",
+    "    labels = _holdout(cases, holdout, as_of_ms)\n    for late in sorted(runs.values(), key=lambda run: run.position):\n        if criteria.evidence is EvidenceSource.FORWARD_SHADOW and late.record.asked_after_label:\n            _refuse(PairedRefusal.MISLABELLED, late.position)\n    sides = {"
+   ]
+  ]
+ },
+ {
+  "id": "R3-06",
+  "edit": "the holdout's length is read after the journal, before pairing",
+  "edits": [
+   [
+    "    _journal(criteria, runs, attempts)\n    cases = _cases(runs)",
+    "    _journal(criteria, runs, attempts)\n    len(holdout)\n    cases = _cases(runs)"
+   ]
+  ]
+ },
+ {
+  "id": "R3-07",
+  "edit": "a side's FAILED rows must equal ALL its failed runs (refuses failures on VOID cases)",
+  "edits": [
+   [
+    "            if score.n_failed > sum(side.count(outcome) for outcome in _FAILURES):",
+    "            if score.n_failed != sum(side.count(outcome) for outcome in _FAILURES):"
+   ]
+  ]
+ },
+ {
+  "id": "R3-08",
+  "edit": "a failed run on a VOID/EXCLUDED_LATE case becomes a row",
+  "edits": [
+   [
+    "        if label is None or label.outcome is None:  # an advisor case, VOID or EXCLUDED_LATE\n",
+    "        if label is None or (label.outcome is None and all(r.scored for r in (case.baseline.record, case.candidate.record))):\n"
+   ]
+  ]
+ },
+ {
+  "id": "R3-09",
+  "edit": "a row's cycle is the request time, not the as-of",
+  "edits": [
+   [
+    "        cycle_ms=record.as_of_ms,",
+    "        cycle_ms=record.requested_ms,"
+   ]
+  ]
+ },
+ {
+  "id": "R3-10",
+  "edit": "a row's resolved time is the declared availability, not the label's",
+  "edits": [
+   [
+    "        resolved_ms=label.resolved_ms,",
+    "        resolved_ms=record.label_available_after_ms,"
+   ]
+  ]
+ },
+ {
+  "id": "R3-11",
+  "edit": "EARLY uses the window end, not the declared availability",
+  "edits": [
+   [
+    "        if label.resolved_ms < case.key.label_available_after_ms:",
+    "        if label.resolved_ms < case.key.as_of_ms + case.key.horizon_s * SECOND_MS:"
+   ]
+  ]
+ },
+ {
+  "id": "R3-12",
+  "edit": "asked_after_label uses the window end, not the declared availability",
+  "edits": [
+   [
+    "        return self.requested_ms >= self.label_available_after_ms",
+    "        return self.requested_ms >= self.as_of_ms + self.horizon_s * SECOND_MS"
+   ]
+  ]
+ },
+ {
+  "id": "R3-13",
+  "edit": "as_of_ms 0 is INPUT, not CRITERIA",
+  "edits": [
+   [
+    "    if type(criteria) is not PairedCriteria or not _in_range(as_of_ms, 0):",
+    "    if type(criteria) is not PairedCriteria or not _in_range(as_of_ms, 1):"
+   ]
+  ]
+ },
+ {
+  "id": "R3-14",
+  "edit": "the report's scores need not be at the criteria's cadence (evaluate path)",
+  "edits": [
+   [
+    "        baseline=cell_score(cell, baseline.rows, as_of_ms=as_of_ms, cadence_s=criteria.cadence_s),\n        candidate=cell_score(cell, candidate.rows, as_of_ms=as_of_ms, cadence_s=criteria.cadence_s),",
+    "        baseline=cell_score(cell, baseline.rows, as_of_ms=as_of_ms, cadence_s=criteria.horizon_s),\n        candidate=cell_score(cell, candidate.rows, as_of_ms=as_of_ms, cadence_s=criteria.horizon_s),"
+   ]
+  ]
+ },
+ {
+  "id": "R3-15",
+  "edit": "a forward run must also be ANSWERED before its label (requested+latency)",
+  "edits": [
+   [
+    "        return self.requested_ms >= self.label_available_after_ms",
+    "        return self.requested_ms + (self.latency_ms or 0) >= self.label_available_after_ms"
+   ]
+  ]
+ },
+ {
+  "id": "R3-16",
+  "edit": "the pairing ignores the label's availability when the label ref matches",
+  "edits": [
+   [
+    "    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R3-18",
+  "edit": "a FORECAST row's climatology is uniform (skill vs uniform, not the case's pack)",
+  "edits": [
+   [
+    "        clim=probs_of_counts(label.climatology),",
+    "        clim=probs_of_counts(label.climatology) if triplet is None else (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)),"
+   ]
+  ]
+ },
+ {
+  "id": "R4-01",
+  "edit": "Brier losses not quantised (the round-2 code: InvalidOperation)",
+  "edits": [
+   [
+    "quantised(_decimal(brier3(probs, outcome)))",
+    "_decimal(brier3(probs, outcome))"
+   ]
+  ]
+ },
+ {
+  "id": "R4-02",
+  "edit": "Brier losses rounded down to 1E-9",
+  "edits": [
+   [
+    "quantised(_decimal(brier3(probs, outcome)))",
+    "_decimal(brier3(probs, outcome)).quantize(Decimal('1E-9'), rounding='ROUND_DOWN')"
+   ]
+  ]
+ },
+ {
+  "id": "R4-03",
+  "edit": "the label counts are not tied to the role",
+  "edits": [
+   [
+    "        if self.labels.unlabelled != (0 if target.role in PROBABILITY_ROLES else self.cases):",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-04",
+  "edit": "an advisor report may declare labelled cases",
+  "edits": [
+   [
+    "        if self.labels.unlabelled != (0 if target.role in PROBABILITY_ROLES else self.cases):",
+    "        if target.role in PROBABILITY_ROLES and self.labels.unlabelled:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-05",
+  "edit": "a forecaster report may declare unlabelled cases",
+  "edits": [
+   [
+    "        if self.labels.unlabelled != (0 if target.role in PROBABILITY_ROLES else self.cases):",
+    "        if target.role not in PROBABILITY_ROLES and self.labels.unlabelled != self.cases:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-06",
+  "edit": "the climatology is not a pairing key",
+  "edits": [
+   [
+    "    \"climatology\",\n    \"label_available_after_ms\",",
+    "    \"label_available_after_ms\","
+   ]
+  ]
+ },
+ {
+  "id": "R4-07",
+  "edit": "a forecaster record may omit its climatology",
+  "edits": [
+   [
+    "        if (self.climatology is not None) != stated:",
+    "        if self.climatology is not None and not stated:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-08",
+  "edit": "an advisor record may carry a climatology",
+  "edits": [
+   [
+    "        if (self.climatology is not None) != stated:",
+    "        if self.climatology is None and stated:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-09",
+  "edit": "ABSTAIN at the uniform climatology, not the record's",
+  "edits": [
+   [
+    "        clim = probs_of_counts(climatology)",
+    "        clim = (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3))"
+   ]
+  ]
+ },
+ {
+  "id": "R4-10",
+  "edit": "the climatology of the candidate run, not the case key",
+  "edits": [
+   [
+    "        ref, climatology = case.key.later_label_ref, case.key.climatology",
+    "        ref, climatology = case.key.later_label_ref, case.candidate.record.climatology"
+   ]
+  ]
+ },
+ {
+  "id": "R4-11",
+  "edit": "asked_after_label from the declared availability (the round-2 rule)",
+  "edits": [
+   [
+    "        return self.requested_ms >= self.as_of_ms + self.horizon_s * SECOND_MS",
+    "        return self.requested_ms >= self.label_available_after_ms"
+   ]
+  ]
+ },
+ {
+  "id": "R4-12",
+  "edit": "asked_after_label strictly after the window end",
+  "edits": [
+   [
+    "        return self.requested_ms >= self.as_of_ms + self.horizon_s * SECOND_MS",
+    "        return self.requested_ms > self.as_of_ms + self.horizon_s * SECOND_MS"
+   ]
+  ]
+ },
+ {
+  "id": "R4-13",
+  "edit": "REGISTRATION_UNQUALIFIED never set",
+  "edits": [
+   [
+    "        flag for flag in ReportFlag if flag is not ReportFlag.REGISTERED_AFTER_WINDOW_OPENED or late",
+    "        flag for flag in ReportFlag if flag is not ReportFlag.REGISTRATION_UNQUALIFIED and (flag is not ReportFlag.REGISTERED_AFTER_WINDOW_OPENED or late)"
+   ]
+  ]
+ },
+ {
+  "id": "R4-14",
+  "edit": "CASE_SET_UNQUALIFIED never set",
+  "edits": [
+   [
+    "        flag for flag in ReportFlag if flag is not ReportFlag.REGISTERED_AFTER_WINDOW_OPENED or late",
+    "        flag for flag in ReportFlag if flag is not ReportFlag.CASE_SET_UNQUALIFIED and (flag is not ReportFlag.REGISTERED_AFTER_WINDOW_OPENED or late)"
+   ]
+  ]
+ },
+ {
+  "id": "R4-15",
+  "edit": "the scores are not bound to the criteria's cell, cadence or half-life",
+  "edits": [
+   [
+    "        if (scores.baseline.cell, scores.baseline.cadence_s, scores.baseline.half_life_days) != (\n            _cell(target),\n            target.cadence_s,\n            DEFAULT_HALF_LIFE_DAYS,\n        ):",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-16",
+  "edit": "the scores' cell is not bound",
+  "edits": [
+   [
+    "        if (scores.baseline.cell, scores.baseline.cadence_s, scores.baseline.half_life_days) != (\n            _cell(target),\n            target.cadence_s,\n            DEFAULT_HALF_LIFE_DAYS,\n        ):",
+    "        if (scores.baseline.cadence_s, scores.baseline.half_life_days) != (\n            target.cadence_s,\n            DEFAULT_HALF_LIFE_DAYS,\n        ):"
+   ]
+  ]
+ },
+ {
+  "id": "R4-17",
+  "edit": "the scores' cadence is not bound",
+  "edits": [
+   [
+    "        if (scores.baseline.cell, scores.baseline.cadence_s, scores.baseline.half_life_days) != (\n            _cell(target),\n            target.cadence_s,\n            DEFAULT_HALF_LIFE_DAYS,\n        ):",
+    "        if (scores.baseline.cell, scores.baseline.half_life_days) != (\n            _cell(target),\n            DEFAULT_HALF_LIFE_DAYS,\n        ):"
+   ]
+  ]
+ },
+ {
+  "id": "R4-18",
+  "edit": "the scores' half-life is not bound",
+  "edits": [
+   [
+    "        if (scores.baseline.cell, scores.baseline.cadence_s, scores.baseline.half_life_days) != (\n            _cell(target),\n            target.cadence_s,\n            DEFAULT_HALF_LIFE_DAYS,\n        ):",
+    "        if (scores.baseline.cell, scores.baseline.cadence_s) != (\n            _cell(target),\n            target.cadence_s,\n        ):"
+   ]
+  ]
+ },
+ {
+  "id": "R4-19",
+  "edit": "the last pairing fault in input order is refused",
+  "edits": [
+   [
+    "    if faults:\n        position, code = min(faults)\n        _refuse(code, _record(position))",
+    "    if faults:\n        position, code = max(faults)\n        _refuse(code, _record(position))"
+   ]
+  ]
+ },
+ {
+  "id": "R4-20",
+  "edit": "the first pairing fault in episode order is refused",
+  "edits": [
+   [
+    "    if faults:\n        position, code = min(faults)\n        _refuse(code, _record(position))",
+    "    if faults:\n        position, code = faults[0]\n        _refuse(code, _record(position))"
+   ]
+  ]
+ },
+ {
+  "id": "R4-21",
+  "edit": "duplicates found in episode order, not input order",
+  "edits": [
+   [
+    "    for case in sorted(cases, key=lambda item: item.position):",
+    "    for case in cases:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-22",
+  "edit": "a repeated label is not a duplicate",
+  "edits": [
+   [
+    "        if slot in slots or label in labels:",
+    "        if slot in slots:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-23",
+  "edit": "a repeated slot is not a duplicate",
+  "edits": [
+   [
+    "        if slot in slots or label in labels:",
+    "        if label in labels:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-24",
+  "edit": "an advisor case's missing label counts as a repeated one",
+  "edits": [
+   [
+    "        if label is not None:\n            labels.add(label)\n    return tuple(cases)",
+    "        labels.add(label)\n    return tuple(cases)"
+   ]
+  ]
+ },
+ {
+  "id": "R4-25",
+  "edit": "a record refusal names the attempts",
+  "edits": [
+   [
+    "    return PairedInput.RECORDS, position",
+    "    return PairedInput.ATTEMPTS, position"
+   ]
+  ]
+ },
+ {
+  "id": "R4-26",
+  "edit": "a journal refusal names the records",
+  "edits": [
+   [
+    "        item = (PairedInput.ATTEMPTS, position)",
+    "        item = (PairedInput.RECORDS, position)"
+   ]
+  ]
+ },
+ {
+  "id": "R4-27",
+  "edit": "a holdout refusal names the records",
+  "edits": [
+   [
+    "        item = (PairedInput.HOLDOUT, position)",
+    "        item = (PairedInput.RECORDS, position)"
+   ]
+  ]
+ },
+ {
+  "id": "R4-28",
+  "edit": "MISSING_LABEL names the holdout",
+  "edits": [
+   [
+    "        _refuse(PairedRefusal.MISSING_LABEL, _record(min(missing)))",
+    "        _refuse(PairedRefusal.MISSING_LABEL, (PairedInput.HOLDOUT, min(missing)))"
+   ]
+  ]
+ },
+ {
+  "id": "R4-29",
+  "edit": "the error's source is never set",
+  "edits": [
+   [
+    "        self.source = None if item is None else item[0]",
+    "        self.source = None"
+   ]
+  ]
+ },
+ {
+  "id": "R4-30",
+  "edit": "the message names no input",
+  "edits": [
+   [
+    "        where = \"\" if item is None else f\" at {item[0].value.lower()} item {item[1]}\"",
+    "        where = \"\" if item is None else f\" at item {item[1]}\""
+   ]
+  ]
+ },
+ {
+  "id": "R4-31",
+  "edit": "MISMATCH at the earlier run of the case",
+  "edits": [
+   [
+    "            faults.append((case.position, PairedRefusal.MISMATCH))",
+    "            faults.append((min(case.baseline.position, case.candidate.position), PairedRefusal.MISMATCH))"
+   ]
+  ]
+ },
+ {
+  "id": "R4-32",
+  "edit": "a mismatched case is accepted",
+  "edits": [
+   [
+    "            faults.append((case.position, PairedRefusal.MISMATCH))",
+    "            pass"
+   ]
+  ]
+ },
+ {
+  "id": "R4-33",
+  "edit": "an unpaired episode is skipped silently",
+  "edits": [
+   [
+    "            faults.append((lone.position, PairedRefusal.UNPAIRED))\n            continue",
+    "            continue"
+   ]
+  ]
+ },
+ {
+  "id": "R4-34",
+  "edit": "the advisor skip tests the label only",
+  "edits": [
+   [
+    "        if ref is None or climatology is None:  # an advisor case: no label, no climatology",
+    "        if ref is None:  # an advisor case: no label, no climatology"
+   ]
+  ]
+ },
+ {
+  "id": "R4-35",
+  "edit": "the holdout is read before the cases are paired",
+  "edits": [
+   [
+    "    _journal(criteria, runs, attempts)\n    cases = _cases(runs)",
+    "    _journal(criteria, runs, attempts)\n    tuple(holdout)\n    cases = _cases(runs)"
+   ]
+  ]
+ },
+ {
+  "id": "R4-36",
+  "edit": "OPEN_WINDOW after the holdout is read (R3-04 on the current text)",
+  "edits": [
+   [
+    "    if as_of_ms < criteria.closed_ms:\n        _refuse(PairedRefusal.OPEN_WINDOW)\n",
+    ""
+   ],
+   [
+    "    labels = _holdout(cases, holdout, as_of_ms)\n    sides = {",
+    "    labels = _holdout(cases, holdout, as_of_ms)\n    if as_of_ms < criteria.closed_ms:\n        _refuse(PairedRefusal.OPEN_WINDOW)\n    sides = {"
+   ]
+  ]
+ },
+ {
+  "id": "R4-37",
+  "edit": "MISLABELLED after the holdout is read (R3-05 on the current text)",
+  "edits": [
+   [
+    "    if criteria.evidence is EvidenceSource.FORWARD_SHADOW and record.asked_after_label:\n        _refuse(PairedRefusal.MISLABELLED, item)\n",
+    ""
+   ],
+   [
+    "    labels = _holdout(cases, holdout, as_of_ms)\n    sides = {",
+    "    labels = _holdout(cases, holdout, as_of_ms)\n    for late in sorted(runs.values(), key=lambda run: run.position):\n        if criteria.evidence is EvidenceSource.FORWARD_SHADOW and late.record.asked_after_label:\n            _refuse(PairedRefusal.MISLABELLED, _record(late.position))\n    sides = {"
+   ]
+  ]
+ },
+ {
+  "id": "R4-38",
+  "edit": "FAILED rows must equal every failed run (R3-07 on the current text)",
+  "edits": [
+   [
+    "            if score.n_failed > sum(side.count(outcome) for outcome in _FAILURES):",
+    "            if score.n_failed != sum(side.count(outcome) for outcome in _FAILURES):"
+   ]
+  ]
+ },
+ {
+  "id": "R4-39",
+  "edit": "the cadence grid is absolute (R3-01 on the current text)",
+  "edits": [
+   [
+    "            and (as_of_ms - start) % (self.cadence_s * SECOND_MS) == 0\n",
+    "            and as_of_ms % (self.cadence_s * SECOND_MS) == 0\n"
+   ]
+  ]
+ },
+ {
+  "id": "R4-40",
+  "edit": "EARLY from the window end (R3-11 on the current text)",
+  "edits": [
+   [
+    "        if label.resolved_ms < case.key.label_available_after_ms:",
+    "        if label.resolved_ms < case.key.as_of_ms + case.key.horizon_s * SECOND_MS:"
+   ]
+  ]
+ },
+ {
+  "id": "R4-41",
+  "edit": "as_of 0 is INPUT (R3-13 on the current text)",
+  "edits": [
+   [
+    "    if type(criteria) is not PairedCriteria or not _in_range(as_of_ms, 0):",
+    "    if type(criteria) is not PairedCriteria or not _in_range(as_of_ms, 1):"
+   ]
+  ]
+ },
+ {
+  "id": "R4-42",
+  "edit": "the paired lag is 0",
+  "edits": [
+   [
+    "    lag = hac_lag(criteria.horizon_s, criteria.cadence_s)",
+    "    lag = 0"
+   ]
+  ]
+ },
+ {
+  "id": "R4-43",
+  "edit": "the paired lag counted in cycles of two symbols",
+  "edits": [
+   [
+    "    lag = hac_lag(criteria.horizon_s, criteria.cadence_s)",
+    "    lag = 2 * (hac_lag(criteria.horizon_s, criteria.cadence_s) + 1) - 1"
+   ]
+  ]
+ },
+ {
+  "id": "R4-44",
+  "edit": "Brier at 12 digits before 1E-9 (RV24 on the current text)",
+  "edits": [
+   [
+    "_CTX: Final = Context(prec=50, rounding=ROUND_HALF_EVEN)",
+    "_CTX: Final = Context(prec=12, rounding=ROUND_HALF_EVEN)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-symbol",
+  "edit": "symbol is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-as_of_ms",
+  "edit": "as_of_ms is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-pack_sha256",
+  "edit": "pack_sha256 is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-non_card_request_bytes_sha256",
+  "edit": "non_card_request_bytes_sha256 is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-calibration_snapshot_ref",
+  "edit": "calibration_snapshot_ref is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-routing_snapshot_ref",
+  "edit": "routing_snapshot_ref is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-climatology",
+  "edit": "climatology is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-label_available_after_ms",
+  "edit": "label_available_after_ms is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"later_label_ref\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-PAIR-later_label_ref",
+  "edit": "later_label_ref is not a pairing key (PAIR-* on the current text)",
+  "edits": [
+   [
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n    \"later_label_ref\",\n)",
+    "_PAIRED: Final = (\n    \"symbol\",\n    \"as_of_ms\",\n    \"pack_sha256\",\n    \"non_card_request_bytes_sha256\",\n    \"calibration_snapshot_ref\",\n    \"routing_snapshot_ref\",\n    \"climatology\",\n    \"label_available_after_ms\",\n)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-07",
+  "edit": "a case with one side passes the pairing (PE07)",
+  "edits": [
+   [
+    "        if len(sides) < len(Variant):",
+    "        if not sides:"
+   ]
+  ]
+ },
+ {
+  "id": "R5-08",
+  "edit": "an attempt without a record is accepted (PE08)",
+  "edits": [
+   [
+    "        if key not in by_run:\n            _refuse(PairedRefusal.DROPPED, item)",
+    "        if False:\n            _refuse(PairedRefusal.DROPPED, item)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-34",
+  "edit": "one card may run one case twice (PE34)",
+  "edits": [
+   [
+    "        if key in runs:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "R5-35",
+  "edit": "a journal entry may repeat (PE35)",
+  "edits": [
+   [
+    "        if key in seen:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "R5-RV34",
+  "edit": "a duplicate holdout row is accepted",
+  "edits": [
+   [
+    "        if label.label_id in labels:",
+    "        if False:"
+   ]
+  ]
+ },
+ {
+  "id": "R5-RV35",
+  "edit": "DROPPED without its item",
+  "edits": [
+   [
+    "        _refuse(PairedRefusal.DROPPED, item)",
+    "        _refuse(PairedRefusal.DROPPED)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-RV45",
+  "edit": "UNATTEMPTED at the last position",
+  "edits": [
+   [
+    "_record(min(unattempted))",
+    "_record(max(unattempted))"
+   ]
+  ]
+ },
+ {
+  "id": "R5-RV46",
+  "edit": "MISSING_LABEL at the last position",
+  "edits": [
+   [
+    "_record(min(missing))",
+    "_record(max(missing))"
+   ]
+  ]
+ },
+ {
+  "id": "R5-RV48",
+  "edit": "a pairing fault without its item",
+  "edits": [
+   [
+    "    if faults:\n        position, code = min(faults)\n        _refuse(code, _record(position))",
+    "    if faults:\n        position, code = min(faults)\n        _refuse(code)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-RV49",
+  "edit": "a slot or label DUPLICATE at the earlier run of the later case",
+  "edits": [
+   [
+    "            _refuse(PairedRefusal.DUPLICATE, _record(case.position))",
+    "            _refuse(PairedRefusal.DUPLICATE, _record(min(case.baseline.position, case.candidate.position)))"
+   ]
+  ]
+ },
+ {
+  "id": "R5-FX28",
+  "edit": "failed runs are left out of the scores",
+  "edits": [
+   [
+    "            sides[variant].add(row, label.outcome, paired=paired)",
+    "            if record.scored:\n                sides[variant].add(row, label.outcome, paired=paired)"
+   ]
+  ]
+ },
+ {
+  "id": "R5-FX41",
+  "edit": "VOID and EXCLUDED_LATE cases go on to be scored",
+  "edits": [
+   [
+    "        if label.outcome is None:  # VOID or EXCLUDED_LATE\n            continue\n",
+    ""
+   ]
+  ]
+ },
+ {
+  "id": "R5-R3-08",
+  "edit": "a failed run on a VOID/EXCLUDED_LATE case goes on",
+  "edits": [
+   [
+    "        if label.outcome is None:  # VOID or EXCLUDED_LATE",
+    "        if label.outcome is None and all(r.scored for r in (case.baseline.record, case.candidate.record)):"
+   ]
+  ]
+ },
+ {
+  "id": "R5-R3-15",
+  "edit": "a forward run must also be ANSWERED before its window ends",
+  "edits": [
+   [
+    "        return self.requested_ms >= self.as_of_ms + self.horizon_s * SECOND_MS",
+    "        return self.requested_ms + (self.latency_ms or 0) >= self.as_of_ms + self.horizon_s * SECOND_MS"
+   ]
+  ]
+ },
+ {
+  "id": "R5-R3-18",
+  "edit": "a FORECAST row's climatology is uniform",
+  "edits": [
+   [
+    "        clim=clim,",
+    "        clim=clim if triplet is None else (Fraction(1, 3), Fraction(1, 3), Fraction(1, 3)),"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,96 @@
+--- preimages/src/trader/marketdata/publisher.py	2026-10-22 14:39:01.586188100 +0300
++++ epoch4/source/src/trader/marketdata/publisher.py	2026-10-23 20:31:39.099410700 +0300
+@@ -94,6 +94,7 @@
+ from trader_domain.market_source import (
+     _READ_NATIVE_QUALITY_OPERATIONS,
+     MarketControlKind,
++    _NativeQualityOperations,
+     _NativeQualityUpdate,
+     _ProducerInvocation,
+     _SourceFamily,
+@@ -326,6 +327,7 @@
+         self._seen: set[tuple[str, InputKind]] = set()
+         self._last_global: tuple[GlobalState, bool] | None = None
+         self._passes = 0
++        self._native_forget_candidate: tuple[object, ...] | None = None
+         self._native_quality_candidate: tuple[_ProducerInvocation, _NativeQualityUpdate] | None = (
+             None
+         )
+@@ -366,6 +368,8 @@
+ 
+     def forget(self, symbols: Iterable[str]) -> None:
+         """Drop what is remembered about symbols that left the universe."""
++        # Held before any Iterable callback: the same premise as _produce_native_quality.
++        native_reader = _READ_NATIVE_QUALITY_OPERATIONS
+         source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
+             _SourceFamily.QUALITY,
+             ("PASS",),
+@@ -378,6 +382,8 @@
+                 self._hysteresis.forget(symbol)
+                 self._shown.pop(symbol, None)
+             self._seen = {key for key in self._seen if key[0] not in gone}
++            # Only after all original local work succeeded; a refusal keeps history closed.
++            _offer_native_forget(self, source_operation, tuple(gone), native_reader)
+         except BaseException:
+             self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
+             raise
+@@ -958,3 +964,59 @@
+         tuple(row.snapshot.record.symbol for row in raw.symbols),
+     )
+     return NativeQualityPassPublication(time, rows, global_verdict), _copy_native_history(after)
++
++
++def _offer_native_forget(
++    publisher: VerdictPublisher,
++    invocation: _ProducerInvocation,
++    gone: tuple[str, ...],
++    reader: Callable[[], _NativeQualityOperations],
++) -> None:
++    """Offer one original forget to the bound native completion, never to a current alias.
++
++    The bound original lease validates the retained completion pointer before that same local
++    pointer is called; nothing is looked up again after the validation. Any refusal leaves the
++    native continuation closed exactly as the original forget did.
++    """
++    try:
++        kind, _run, _validate, lease_of = reader()
++    except NativeQualityUnavailableError:
++        return
++    if not _forget_descriptors_held():
++        return
++    operations = _FORGET_INV_OPERATIONS.__get__(invocation, _ProducerInvocation)
++    if type(operations) is not _SourceOperations:
++        return
++    raw = _FORGET_OPERATION_DICT.__get__(operations, _SourceOperations)
++    own = _FORGET_PUBLISHER_DICT.__get__(publisher, VerdictPublisher)
++    if any(type(key) is not str for key in (*raw, *own)) or type(raw.get("_sink")) is not kind:
++        return
++    sink = raw["_sink"]
++    handler = vars(kind).get("_complete_native_forget")
++    candidate = (invocation, gone, handler)
++    own["_native_forget_candidate"] = candidate
++    try:
++        lease = lease_of(sink, invocation, None, candidate)
++        if lease is not None and lease[0]():
++            handler(sink, invocation, gone)
++    finally:
++        if (
++            all(type(key) is str for key in own)
++            and own.get("_native_forget_candidate") is candidate
++        ):
++            own["_native_forget_candidate"] = None
++
++
++def _forget_descriptors_held() -> bool:
++    """The held C descriptors are still the defining classes' own; no donated getter runs."""
++    return bool(
++        vars(_ProducerInvocation).get("operations") is _FORGET_INV_OPERATIONS
++        and vars(_SourceOperations).get("__dict__") is _FORGET_OPERATION_DICT
++        and vars(VerdictPublisher).get("__dict__") is _FORGET_PUBLISHER_DICT
++    )
++
++
++# Native C descriptors held after the defining classes, before any owner or callback exists.
++_FORGET_INV_OPERATIONS = vars(_ProducerInvocation)["operations"]
++_FORGET_OPERATION_DICT = vars(_SourceOperations)["__dict__"]
++_FORGET_PUBLISHER_DICT = vars(VerdictPublisher)["__dict__"]

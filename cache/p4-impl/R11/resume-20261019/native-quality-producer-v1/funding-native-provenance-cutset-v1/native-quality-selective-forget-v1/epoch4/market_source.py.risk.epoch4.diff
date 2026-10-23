@@ -1,0 +1,162 @@
+--- preimages/src/trader/risk/market_source.py	2026-10-22 14:39:01.586188100 +0300
++++ epoch4/source/src/trader/risk/market_source.py	2026-10-23 20:31:39.099410700 +0300
+@@ -114,9 +114,18 @@
+ 
+ 
+ @dataclass(frozen=True, slots=True)
++class _PendingNativeForget:
++    """One original forget invocation and the continuation it closed; never public state."""
++
++    invocation: _ProducerInvocation
++    predecessor: _NativeQualityHistory
++
++
++@dataclass(frozen=True, slots=True)
+ class _NativeQualityState:
+     last_winner: _AcceptedNativeQuality | None
+     continuation: _NativeQualityHistory | None
++    pending_forget: _PendingNativeForget | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -299,6 +308,56 @@
+     return _index_blocked(_compact_fences(owned.fences), family, key)
+ 
+ 
++def _closed_native(
++    native: _NativeQualityState,
++    forget: _ProducerInvocation | None,
++    abort: _ProducerInvocation | None,
++) -> _NativeQualityState:
++    """Close the continuation; only the same original forget may later restore its predecessor."""
++    if abort is not None:
++        pending = native.pending_forget
++        # An obsolete control can neither erase a newer accepted history nor revive an old one.
++        if type(pending) is _PendingNativeForget and pending.invocation is abort:
++            return _NativeQualityState(native.last_winner, None)
++        return native
++    if forget is not None and native.continuation is not None:
++        return _NativeQualityState(
++            native.last_winner, None, _PendingNativeForget(forget, native.continuation)
++        )
++    return _NativeQualityState(native.last_winner, None)
++
++
++def _forgotten_history(
++    before: _NativeQualityHistory, gone: tuple[str, ...], present: tuple[str, ...]
++) -> _NativeQualityHistory | None:
++    """Only requested predecessor symbols absent from genuine raw snapshots leave the history.
++
++    Global, link, resume and backward-step history is preserved. A requested predecessor symbol
++    that is still present refuses the whole request instead of promoting any history.
++    """
++    if (
++        type(gone) is not tuple
++        or type(present) is not tuple
++        or any(type(value) is not str for value in (*gone, *present))
++    ):
++        return None
++    removed = frozenset(symbol for symbol in gone if symbol in before.symbols)
++    if removed.intersection(present):
++        return None
++    if not removed:
++        # Unknown or no-op requests restore the exact predecessor identity.
++        return before
++    copied = _copy_native_history(before)
++    return _NativeQualityHistory(
++        tuple(row for row in copied.tracks if row[0] not in removed),
++        tuple(row for row in copied.seen if row[0] not in removed),
++        copied.backward_steps,
++        copied.resume_epoch,
++        copied.resume_since_ns,
++        tuple(symbol for symbol in copied.symbols if symbol not in removed),
++    )
++
++
+ class OwnedMarketController:
+     """One fixed native source controller constructed by the existing repository."""
+ 
+@@ -379,6 +438,8 @@
+         kind: MarketControlKind,
+         *,
+         native_history_block: bool = False,
++        native_forget: _ProducerInvocation | None = None,
++        native_forget_abort: _ProducerInvocation | None = None,
+     ) -> "_Root":
+         from trader.risk.memory_store import _Root  # noqa: PLC0415 - same-root type cycle
+ 
+@@ -441,7 +502,7 @@
+             # still gets a new governing identity and Root, including ABA.
+             native = market.native_quality
+             if native_history_block and native is not None:
+-                native = _NativeQualityState(native.last_winner, None)
++                native = _closed_native(native, native_forget, native_forget_abort)
+             closed = _OwnedMarket(object(), rows, fences, native)
+             result = _Root(
+                 latest.head,
+@@ -534,6 +595,65 @@
+         operations._discard(completed)  # noqa: SLF001 - one consumed attempt, no retry
+         return result
+ 
++    def _publish_native_forget(
++        self,
++        owner: object,
++        expected_root: object,
++        completed: _ProducerCompletion,
++        gone: tuple[str, ...],
++        present: tuple[str, ...],
++    ) -> MarketSourcePublishStatus:
++        """Consume one original successful forget; the historical winner is never changed."""
++        from trader.risk.memory_store import _Root  # noqa: PLC0415 - same-root type cycle
++
++        if (
++            owner is not self._owner
++            or self._owner is None
++            or type(expected_root) is not _Root
++            or type(completed) is not _ProducerCompletion
++        ):
++            return MarketSourcePublishStatus.STALE
++        invocation = completed.invocation
++        native_metadata = _READ_NATIVE_QUALITY_OPERATIONS()
++        lease = _native_completion_lease(
++            owner, invocation, completed, (gone, present), native_metadata
++        )
++        if lease is None or not lease[1]() or invocation.expected_root is not expected_root:
++            return MarketSourcePublishStatus.STALE
++        market = expected_root.market
++        native = None if market is None else market.native_quality
++        pending = None if native is None else native.pending_forget
++        if (
++            market is None
++            or native is None
++            or native.continuation is not None
++            or type(pending) is not _PendingNativeForget
++            or pending.invocation is not invocation
++            or _market_blocked(market, _SourceFamily.QUALITY, ("*",))
++        ):
++            return MarketSourcePublishStatus.STALE
++        history = _forgotten_history(pending.predecessor, gone, present)
++        if history is None:
++            return MarketSourcePublishStatus.STALE
++        candidate = _Root(
++            expected_root.head,
++            expected_root.books,
++            expected_root.receipts,
++            expected_root.contexts,
++            expected_root.records,
++            expected_root.clock,
++            _OwnedMarket(
++                object(),
++                market.observations,
++                market.fences,
++                _NativeQualityState(native.last_winner, history),
++            ),
++        )
++        # The same original lease rechecks candidate, slot and header under the Root CAS.
++        result = _store_native_candidate(lease, expected_root, candidate, (True, lease[1]))
++        _discard_native_attempt(lease)
++        return result
++
+     def _publish_native(
+         self,
+         owner: object,

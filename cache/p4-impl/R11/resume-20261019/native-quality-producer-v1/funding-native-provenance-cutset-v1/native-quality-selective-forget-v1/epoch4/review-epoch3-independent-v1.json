@@ -94,6 +94,13 @@
       "where": "draft test",
       "defect": "Draft docstring said 'not imported, collected or executed'; tests did not assert pending/candidate cleanup; controller._copy_native_history is not an exported attribute (mypy attr-defined); no case for the legacy hub path.",
       "epoch4": "Rewritten as 12 cases: the 11 epoch-3 cases (same names, corrected and strengthened) plus the F2 hub case."
+    },
+    {
+      "id": "F11",
+      "severity": "MINOR",
+      "where": "admin _complete_native_forget lease acquisition",
+      "defect": "Epoch 3 built its lease with make_lease(self, invocation, None, None) for ANY invocation. Called with a live NATIVE_PASS invocation (re-entrant or replayed), that returns the native-pass lease; the later STALE path then runs that lease's abort and closes the foreign native pass. Fail-closed, but a forget completion must never abort another scope. The first epoch-4 draft had the same exposure; found in the author pass and fixed before the final runs.",
+      "epoch4": "_complete_native_forget obtains a lease only when _nq_forget_scope(invocation) is true (any NativeQualityUnavailableError -> no lease -> STALE, nothing aborted)."
     }
   ],
   "known_remaining_review_items": [

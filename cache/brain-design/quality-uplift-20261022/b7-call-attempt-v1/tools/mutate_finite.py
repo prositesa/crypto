@@ -5,7 +5,9 @@ one stated property. The candidate tests/unit/brain/test_records.py runs once pe
 private work tree; a mutant is KILLED when pytest exits 1 with at least one failed test, and the
 first failing test ids are kept. Usage:
 
-    python mutate_finite.py <b7-call-attempt-v1 folder> <out.json>   (run with the venv python)
+    python mutate_finite.py <b7-call-attempt-v1 folder> <out.json> [--all-failures]
+
+(run with the venv python). --all-failures runs without -x and keeps every failing test id.
 """
 
 import json
@@ -106,6 +108,7 @@ MUTANTS: list[tuple[str, str, str, str]] = [
 
 def main() -> int:
     root, out = Path(sys.argv[1]), Path(sys.argv[2])
+    stop_first = sys.argv[3:] != ["--all-failures"]
     work = root / "mutwork"
     if work.exists():
         shutil.rmtree(work)
@@ -125,8 +128,8 @@ def main() -> int:
             raise SystemExit(f"{ident}: anchor found {original.count(old)} times")
         module.write_text(original.replace(old, new) if old else original, encoding="utf-8")
         done = subprocess.run(
-            [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q", "-x",
-             "tests/unit/brain/test_records.py"],
+            [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-q",
+             *(["-x"] if stop_first else []), "tests/unit/brain/test_records.py"],
             cwd=work, env=env, capture_output=True, text=True, check=False, timeout=900,
         )  # fmt: skip
         failed = re.findall(r"^FAILED (\S+)", done.stdout, flags=re.MULTILINE)
@@ -138,7 +141,7 @@ def main() -> int:
                 "breaks": meaning,
                 "exit": done.returncode,
                 "summary": summary,
-                "first_failed": failed[:1],
+                "failed": failed[:1] if stop_first else failed,
                 "verdict": "BASELINE" if ident == "CM00" else ("KILLED" if killed else "SURVIVED"),
             }
         )
@@ -148,6 +151,7 @@ def main() -> int:
     killed = sum(1 for item in results[1:] if item["verdict"] == "KILLED")
     report = {
         "scope": "Windows-only finite causal observation of the candidate tests; not Linux authority",
+        "pytest_x": stop_first,
         "baseline_green": baseline_ok,
         "mutants": len(MUTANTS),
         "killed": killed,

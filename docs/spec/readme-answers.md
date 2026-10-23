@@ -651,3 +651,11 @@ ever". Unchanged: one Risk Engine and his SAFE BOX ceilings over everything, not
 the brains, every phase gate, withdrawals stay HUMAN, no DeFi/MEV. The phases, tasks, order and
 safety defaults (for example how short options and margin borrowing are bounded) are written in
 .cache/fv-design/PLAN.md and listed here when it is accepted; he may change any default.
+
+Clarification the same day (user): «احنا نبيه بالفيوتشر يلعب بس لكن ضيف كل المنصات بس برضو ضيف كل الخيارات،
+لكن انا اللي احدد من البوابه وش يلعب فيه يعني اطفي كذا واشغل كذا ... الفكره ضيف كل المنصات الاربع بشكل كامل».
+So: all four exchanges are BUILT completely with every product, but the bot TRADES FUTURES ONLY by
+default. Every other product (spot, margin, options, ...) is built and stays OFF; only the user
+turns a product on or off per exchange in the portal (a HUMAN switch the AI can never change). The
+bot trades only what he has switched on, and only after that product's own checks pass.
+The user also states (same day) that all four exchanges are allowed for him in Saudi Arabia, so no availability research is needed («مسموح بالسعوديه»).

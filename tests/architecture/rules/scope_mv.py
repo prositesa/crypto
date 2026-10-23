@@ -23,8 +23,66 @@ MV_PLAN = ".cache/mv-design/PLAN.md"
 MV_PACKAGES = frozenset({"trader.adapters.bybit", "trader.adapters.okx"})
 """The packages whose docstring names the multi-venue plan and that may therefore hold code."""
 
-MV_GRANTS: tuple[Grant, ...] = ()
-"""The scope findings the multi-venue tasks own, one exact row each. Empty after task MV0."""
+_KEY_HELP_LINKS = "src/trader_domain/key_help_links.py"
+_MV3 = f"{MV_PLAN} task MV3 (VENUE_LINKS, U-15)"
+_MV3_MANAGE = (
+    "his API-management page (readme row 'Per-exchange trading switches': a direct link), as an "
+    "official page states it; shown on the venue card as text and an anchor; never fetched, never "
+    "signed, never taken from data (read on 2026-10-23)"
+)
+_MV3_HELP = (
+    "a pinned official help page shown on the venue card as text and an anchor; never fetched, "
+    "never signed, never taken from data (read on 2026-10-23)"
+)
+
+MV_GRANTS: tuple[Grant, ...] = (
+    # task MV3: the pinned pages of VENUE_LINKS, his API-management page and the venue's help page
+    # of each of the three venues (Kraken's row and its two grants are task KR3's)
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.binance.com/en/my/settings/api-management'",
+        _MV3,
+        _MV3_MANAGE,
+    ),
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.binance.com/en/support/faq/how-to-create-api-key'",
+        _MV3,
+        _MV3_HELP,
+    ),
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.bybit.com/app/user/api-management'",
+        _MV3,
+        _MV3_MANAGE,
+    ),
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.bybit.com/en/help-center/article/How-to-create-y'",
+        _MV3,
+        _MV3_HELP,
+    ),
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.okx.com/account/my-api'",
+        _MV3,
+        _MV3_MANAGE,
+    ),
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.okx.com/help/api-faq'",
+        _MV3,
+        _MV3_HELP,
+    ),
+)
+"""The scope findings the multi-venue tasks own, one exact row each. Empty after task MV0; task MV3
+added the six SCOPE-URL rows of the pinned API-management and help pages (no restricted rule)."""
 
 PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
 """The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail). Empty after task MV0."""

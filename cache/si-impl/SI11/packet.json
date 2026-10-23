@@ -1,0 +1,321 @@
+{
+ "task": "SB-SI11",
+ "candidate_sha256": {
+  "src/trader_domain/release_model.py": "fa9cdc6e5da925f713442c411eb5e63696dc2f16c0256fa5c0076cfd1aa66f0a",
+  "src/trader_domain/si_metrics.py": "809966aa349e2e3e7aff7d38736b1190460ec63d373ad01518993179eec58819",
+  "src/trader_domain/si_model.py": "dbcf64752d85781d46033f90c8971217cd7f8dbe43fc56c45ac58d5020ff59a0",
+  "src/trader_domain/si_promotion.py": "4a157f7f12f37c8c7d860cbea90ddd6b6ca23fc5dc8bf317eecb504abaf2a33b",
+  "src/trader_domain/si_selection.py": "fd2811732a14af954bf57d15d0e3c3e7d42accf1a6e4aa3c7a1471b062b5e05b",
+  "src/trader_domain/si_shards.py": "9ea11b5a14713d1c88f18b4fdd4bfed86d1cd67c052d811c074e0fc28ab33511",
+  "src/trader_domain/si_verdict.py": "4a2831349ae7aec6c6fb036e970e48a29ef15b4ba0bae9703595699962a46aad",
+  "tests/unit/si/__init__.py": "a238f020df6accd14e7306cae3f177e9674469e04dde81caa2b46c14f3b8d73c",
+  "tests/unit/si/si_builders.py": "9a0a4b9a5a0da23a397224987083445a79b76d76820a53cfe1d5f61d9de78314",
+  "tests/unit/si/test_release_model.py": "fd73530f26a82d9fc98fc6e62afdd1720fcee8626a3b741310b5c9aa322ce8d0",
+  "tests/unit/si/test_si_metrics.py": "323c48505cd6b043ebc96f0b3fae2e2c9061fb70728f92435c79208c559cc783",
+  "tests/unit/si/test_si_model.py": "4b6d5457d7c02627fd766755d8d856d81dcbeb2265600f9e4955ffa8d15cd419",
+  "tests/unit/si/test_si_promotion.py": "9fbb94ab951c104826f8d2022075b60228f0e7d445ee90acfcd1558e06ec9719",
+  "tests/unit/si/test_si_properties.py": "ed6119cb23e556b8fac304444349d53ee4e661ba73ec6fddd56ff581b703ffca",
+  "tests/unit/si/test_si_selection.py": "efe3e81d364c559e32f4cf66016ab55dbab1801e1cecb5b3a2a6dc65898c92c1",
+  "tests/unit/si/test_si_shards.py": "ff8aa61c00d2afb89040c0fd2ff6edcd44794cb9c3777f05825aa92e2dfd60c3",
+  "tests/unit/si/test_si_verdict.py": "1eb4cf3394fc7a4a37d05a313978ff12ed2b2536de454b2c03a47493c2ad018d"
+ },
+ "overlay_bases": {
+  "first": "0e11b73aaa79ad3e39371cd8a227bfe6720fa64b",
+  "second": "2d28a5767b0607d9e5df7d71216e100c23620938"
+ },
+ "linux": {
+  "evidence-linux-broad-B.log": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 17.1
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 5.0
+   },
+   "pytest-B": {
+    "exit": 1,
+    "seconds": 332.5,
+    "report": {
+     "exit_status": 1,
+     "outcomes": {
+      "failed": 4,
+      "passed": 1560
+     },
+     "deselected": 0,
+     "failures": [
+      {
+       "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+       "kind": "failed",
+       "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+       "lines": [
+        "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+        "E",
+        "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+        "E         +     'distribution provides it',",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+        "E         +     'distribution provides it',",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+        "E         +     'distribution provides it',",
+        "E         + ]"
+       ]
+      },
+      {
+       "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+       "kind": "failed",
+       "fingerprint": "ddc1f55b1439645a9cc2f43549748823d9defae2fa55cd5df918acd5283eb55b",
+       "lines": [
+        "E       AssertionError: seed 1:",
+        "E",
+        "E         ==================================== ERRORS ====================================",
+        "E         ________ ERROR collecting tests/unit/scanner/test_scanner_properties.py ________",
+        "E         ImportError while importing test module '/work/tests/unit/scanner/test_scanner_properties.py'.",
+        "E         Hint: make sure your test modules/packages have valid Python names.",
+        "E         Traceback:",
+        "E         tests/unit/scanner/test_scanner_properties.py:N: in <module>",
+        "E             from trader_domain.regime_v1 import (",
+        "E         src/trader_domain/regime_v1.py:N: in <module>",
+        "E             from trader_domain.scan_vocab import ValueLabel",
+        "E         E   ModuleNotFoundError: No module named 'trader_domain.scan_vocab'",
+        "E         =========================== short test summary info ============================",
+        "E         ERROR tests/unit/scanner/test_scanner_properties.py",
+        "E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!",
+        "E         1 error in 7.98s",
+        "E",
+        "E",
+        "E       assert 2 == 0",
+        "E        +  where 2 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rul"
+       ]
+      },
+      {
+       "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+       "kind": "failed",
+       "fingerprint": "4aa908ee5f116511234bf229177206130c99f3a21dabdf7199efc1bf9a9860fe",
+       "lines": [
+        "E       AssertionError: seed 2:",
+        "E",
+        "E         ==================================== ERRORS ====================================",
+        "E         ________ ERROR collecting tests/unit/scanner/test_scanner_properties.py ________",
+        "E         ImportError while importing test module '/work/tests/unit/scanner/test_scanner_properties.py'.",
+        "E         Hint: make sure your test modules/packages have valid Python names.",
+        "E         Traceback:",
+        "E         tests/unit/scanner/test_scanner_properties.py:N: in <module>",
+        "E             from trader_domain.regime_v1 import (",
+        "E         src/trader_domain/regime_v1.py:N: in <module>",
+        "E             from trader_domain.scan_vocab import ValueLabel",
+        "E         E   ModuleNotFoundError: No module named 'trader_domain.scan_vocab'",
+        "E         =========================== short test summary info ============================",
+        "E         ERROR tests/unit/scanner/test_scanner_properties.py",
+        "E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!",
+        "E         1 error in 4.10s",
+        "E",
+        "E",
+        "E       assert 2 == 0",
+        "E        +  where 2 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rul"
+       ]
+      },
+      {
+       "id": "tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree",
+       "kind": "failed",
+       "fingerprint": "d885fc83ebce16b1b925e15d7e5d69561865ad8d45714a8e2ce85ef55e8a1109",
+       "lines": [
+        "E       AssertionError: assert ['OVERLAY.json'] == []",
+        "E",
+        "E         Left contains one more item: 'OVERLAY.json'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'OVERLAY.json',",
+        "E         + ]"
+       ]
+      }
+     ],
+     "skips": {}
+    }
+   },
+   "started_utc": "2026-10-23T18:21:19.851752+00:00",
+   "python": "3.14.8"
+  },
+  "evidence-linux-broad-B-2.log": {
+   "snapshot": {
+    "exit": 0,
+    "seconds": 75.1
+   },
+   "install": {
+    "exit": 0,
+    "seconds": 4.5
+   },
+   "pytest-B": {
+    "exit": 1,
+    "seconds": 1142.7,
+    "report": {
+     "exit_status": 1,
+     "outcomes": {
+      "failed": 2,
+      "passed": 1562
+     },
+     "deselected": 0,
+     "failures": [
+      {
+       "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+       "kind": "failed",
+       "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+       "lines": [
+        "E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []",
+        "E",
+        "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '",
+        "E         +     'distribution provides it',",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '",
+        "E         +     'distribution provides it',",
+        "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '",
+        "E         +     'distribution provides it',",
+        "E         + ]"
+       ]
+      },
+      {
+       "id": "tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree",
+       "kind": "failed",
+       "fingerprint": "469973a2d9cd18bfd5f6f3790885c9d318a9f2342e2c1451aed600b201e96408",
+       "lines": [
+        "E       AssertionError: assert ['tmpc591vrcb', 'tmpphf7jayb'] == []",
+        "E",
+        "E         Left contains 2 more items, first extra item: 'tmpc591vrcb'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'tmpc591vrcb',",
+        "E         +     'tmpphf7jayb',",
+        "E         + ]"
+       ]
+      }
+     ],
+     "skips": {}
+    }
+   },
+   "started_utc": "2026-10-23T18:28:24.410686+00:00",
+   "python": "3.14.8"
+  }
+ },
+ "mutations": {
+  "baseline": {
+   "exit": 0,
+   "failed": 0,
+   "passed": 303,
+   "tail": "303 passed in 41.27s"
+  },
+  "rounds": [
+   {
+    "SI11-M1": "KILLED",
+    "SI11-M2": "KILLED",
+    "SI11-M3": "KILLED",
+    "SI11-M4a": "KILLED",
+    "SI11-M4b": "KILLED",
+    "SI11-M4c": "KILLED",
+    "SI11-M5": "KILLED",
+    "SI11-M6a": "KILLED",
+    "SI11-M6b": "KILLED",
+    "SI11-X1": "KILLED",
+    "SI11-X2": "KILLED",
+    "SI11-X3": "KILLED",
+    "SI11-X4": "KILLED",
+    "SI11-X5": "KILLED",
+    "SI11-X6": "KILLED",
+    "SI11-X7": "KILLED",
+    "SI11-X8": "KILLED",
+    "SI11-X9": "KILLED",
+    "SI11-X10": "KILLED",
+    "SI11-X11": "KILLED",
+    "SI11-X12": "KILLED",
+    "SI11-X13": "KILLED",
+    "SI11-X14": "KILLED",
+    "SI11-X15": "KILLED"
+   },
+   {
+    "SI11-M1": "KILLED",
+    "SI11-M2": "KILLED",
+    "SI11-M3": "KILLED",
+    "SI11-M4a": "KILLED",
+    "SI11-M4b": "KILLED",
+    "SI11-M4c": "KILLED",
+    "SI11-M5": "KILLED",
+    "SI11-M6a": "KILLED",
+    "SI11-M6b": "KILLED",
+    "SI11-X1": "KILLED",
+    "SI11-X2": "KILLED",
+    "SI11-X3": "KILLED",
+    "SI11-X4": "KILLED",
+    "SI11-X5": "KILLED",
+    "SI11-X6": "KILLED",
+    "SI11-X7": "KILLED",
+    "SI11-X8": "KILLED",
+    "SI11-X9": "KILLED",
+    "SI11-X10": "KILLED",
+    "SI11-X11": "KILLED",
+    "SI11-X12": "KILLED",
+    "SI11-X13": "KILLED",
+    "SI11-X14": "KILLED",
+    "SI11-X15": "KILLED"
+   }
+  ],
+  "all_killed_every_round": true
+ },
+ "linux_focused_not_logged_to_file": {
+  "SI11-CACHE (leg B, tests/unit/si, base 0e11b73a, started 2026-10-23T18:17:10Z)": {
+   "passed": 327,
+   "failed": 0,
+   "pytest_seconds": 16.4,
+   "verdict": "GREEN"
+  },
+  "SI11-CACHE-A (leg A, tests/unit/si, base 0e11b73a, started 2026-10-23T18:21:22Z)": {
+   "passed": 327,
+   "failed": 0,
+   "pytest_seconds": 13.4,
+   "verdict": "GREEN"
+  }
+ },
+ "windows": {
+  "tests/unit/si (base 0e11b73a)": {
+   "passed": 327,
+   "failed": 0
+  },
+  "tests/unit/si + tests/architecture (base 0e11b73a)": {
+   "passed": 1015,
+   "failed": 2,
+   "failed_ids": [
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (fcntl, Windows)",
+    "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST] (same on the pristine base)"
+   ]
+  },
+  "pristine base 0e11b73a, the two failing architecture files": {
+   "passed": 124,
+   "failed": 2
+  },
+  "tests/unit/si + tests/unit/scaffold/test_layout.py (base 2d28a5767)": {
+   "passed": 397,
+   "failed": 2,
+   "failed_ids": [
+    "test_layout trader.store (fcntl)",
+    "test_layout top-level names: transient tmp* dirs"
+   ]
+  },
+  "ruff check + ruff format --check (17 files)": "clean",
+  "mypy --strict (17 files)": "Success: no issues found in 17 source files"
+ },
+ "linux_layout_alone": {
+  "label": "SI11-CACHE-LAYOUT",
+  "passed": 72,
+  "verdict": "GREEN"
+ }
+}

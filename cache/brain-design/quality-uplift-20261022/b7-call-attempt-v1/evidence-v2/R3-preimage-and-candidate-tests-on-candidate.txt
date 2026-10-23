@@ -1,0 +1,68 @@
+F.................F.................F................F.................. [ 25%]
+...F.................................................................... [ 51%]
+........................................................................ [ 77%]
+..............................................................           [100%]
+================================== FAILURES ===================================
+____________________ test_every_kind_has_exactly_one_model ____________________
+
+    def test_every_kind_has_exactly_one_model() -> None:
+        assert set(RECORD_MODELS) == set(RecordKind)
+>       assert set(SAMPLES) == set(RecordKind)
+E       AssertionError: assert {<RecordKind....BORTED'>, ...} == {<RecordKind....KPOINT'>, ...}
+E         
+E         Extra items in the right set:
+E         <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+E         Use -v to get more diff
+
+tests\unit\brain\test_records_preimage_inverse.py:104: AssertionError
+____________ test_every_record_reads_back_to_itself[CALL_ATTEMPT] _____________
+
+kind = <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+    @pytest.mark.parametrize("kind", list(RecordKind))
+    def test_every_record_reads_back_to_itself(kind: RecordKind) -> None:
+>       record = SAMPLES[kind]
+                 ^^^^^^^^^^^^^
+E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+tests\unit\brain\test_records_preimage_inverse.py:111: KeyError
+______ test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT] _______
+
+kind = <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+    @pytest.mark.parametrize("kind", list(RecordKind))
+    def test_a_record_refuses_an_unknown_field_and_a_float(kind: RecordKind) -> None:
+>       body = SAMPLES[kind].body()
+               ^^^^^^^^^^^^^
+E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+tests\unit\brain\test_records_preimage_inverse.py:121: KeyError
+_________________ test_a_whole_journal_verifies_from_genesis __________________
+
+    def test_a_whole_journal_verifies_from_genesis() -> None:
+        chained = verify_chain(LINES)
+>       assert [entry.record.kind for entry in chained] == list(RecordKind)
+E       AssertionError: assert [<RecordKind....DIDATE'>, ...] == [<RecordKind....DIDATE'>, ...]
+E         
+E         Right contains one more item: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+E         Use -v to get more diff
+
+tests\unit\brain\test_records_preimage_inverse.py:397: AssertionError
+____ test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17] _____
+
+target = 17
+
+    @pytest.mark.parametrize("target", range(len(RecordKind)))
+    def test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there(target: int) -> None:
+>       line = LINES[target]
+               ^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\unit\brain\test_records_preimage_inverse.py:433: IndexError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]
+5 failed, 273 passed in 32.76s

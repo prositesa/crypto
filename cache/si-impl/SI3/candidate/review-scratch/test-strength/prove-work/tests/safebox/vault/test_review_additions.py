@@ -158,3 +158,38 @@ def test_subkeys_reduce_refuses_directly() -> None:
     held = derive(VaultKey(PUBLIC_MASTER))
     with pytest.raises(TypeError, match="cannot be pickled or copied"):
         held.__reduce__()
+
+
+# --- vaultkey: reason taxonomy, buffer release on refusal, exact equality, copy refusal --------
+def test_second_dot_in_the_check_segment_is_charset_not_check() -> None:
+    from trader_safebox.vault.vaultkey import KEY_PREFIX, KeyMalformedReason, VaultKeyMalformedError
+
+    text = VaultKey(PUBLIC_MASTER).render_text()
+    encoded, check = text[len(KEY_PREFIX):].split(".")
+    bad = KEY_PREFIX + encoded + "." + check[:2] + "." + check[3:]
+    assert len(bad) == len(text)
+    with pytest.raises(VaultKeyMalformedError) as caught:
+        VaultKey.parse(bad)
+    assert caught.value.reason is KeyMalformedReason.CHARSET
+
+
+def test_length_refusal_releases_the_callers_buffer() -> None:
+    from trader_safebox.vault.vaultkey import VaultKeyMalformedError
+
+    source = bytearray(31)
+    with pytest.raises(VaultKeyMalformedError) as caught:
+        VaultKey(source)
+    source.extend(b"\0")  # BufferError while a memoryview export of `source` is still held
+    assert len(source) == 32
+    del caught
+
+
+def test_wiped_vault_key_equality_is_exactly_false() -> None:
+    first, second = VaultKey(PUBLIC_MASTER), VaultKey(PUBLIC_MASTER)
+    first.wipe()
+    assert (first == second) is False
+
+
+def test_vault_key_reduce_refuses_directly() -> None:
+    with pytest.raises(TypeError):
+        VaultKey(PUBLIC_MASTER).__reduce__()

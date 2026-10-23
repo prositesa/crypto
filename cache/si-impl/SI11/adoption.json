@@ -1,0 +1,86 @@
+{
+ "task": "SB-SI11 (si-design PLAN task SI11, SI L0 vocabulary)",
+ "status": "CACHE DRAFT ONLY. Nothing is adopted; no tracked file was written. Tests ran on a scratch overlay (git archive of the PR #4 branch HEAD plus this candidate).",
+ "author": "Claude 85437152 (engineer for SB-SI11), 2026-10-23",
+ "candidate_root": ".cache/si-impl/SI11/candidate",
+ "target_paths": {
+  "note": "Every target path is NEW on main (7561752d4) and on the PR #4 branch (2d28a5767, checked 2026-10-23): no file is replaced. Adoption copies candidate/<path> to <path> unchanged.",
+  "src": [
+   "src/trader_domain/si_metrics.py",
+   "src/trader_domain/si_model.py",
+   "src/trader_domain/si_selection.py",
+   "src/trader_domain/si_shards.py",
+   "src/trader_domain/si_verdict.py",
+   "src/trader_domain/si_promotion.py",
+   "src/trader_domain/release_model.py"
+  ],
+  "tests": [
+   "tests/unit/si/__init__.py",
+   "tests/unit/si/si_builders.py",
+   "tests/unit/si/test_si_metrics.py",
+   "tests/unit/si/test_si_model.py",
+   "tests/unit/si/test_si_selection.py",
+   "tests/unit/si/test_si_shards.py",
+   "tests/unit/si/test_si_verdict.py",
+   "tests/unit/si/test_si_promotion.py",
+   "tests/unit/si/test_release_model.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ "no_tracked_edit_needed": [
+  "No change to tests/architecture/rules/scope.py, scope_kr.py, scope_mv.py, test_tripwires.py, pyproject.toml (import contracts), MANIFEST.toml or any safe-box file: the modules import only the stdlib and each other, hold no network, credential, process, trade, stream or later-phase name, read no clock and hold no float (the architecture suite passes on the overlay apart from the ledger's IMP-3 entry).",
+  "No ledger edit: the new tests add passes only."
+ ],
+ "slot_and_gate": {
+  "slot": "si-design PLAN 6 / ROADMAP (SB-L2 rows): SI11 'after SI0, worktree-eligible'. SI0 is done (f5e474cf).",
+  "gate": "C:/Python314/python.exe -I scripts/linux_gate.py gate --label SI11 (gate a), GREEN and ledger-exact, run by the lead after the files are copied in; then the mutation table .cache/si-impl/SI11/mutations.json re-run twice by the verifier.",
+  "class": "Ordinary program code (trader_domain), normal lead flow; not SAFE_BOX. release_model is on the CORE_PREFIXES v1 list (si 4.9), which matters only for changes made later through the pipeline."
+ },
+ "decisions_needed_by_the_lead": [
+  {
+   "id": "SI11-A1",
+   "subject": "release_model.py does not exist yet; P17 FN31 owns it (activation states INSTALLED, ACTIVATING, HEALTH_WAIT, ACTIVE, ROLLED_BACK, STUCK_SAFE and gates G1-G8).",
+   "draft_does": "Creates src/trader_domain/release_model.py with ReleaseState = the 9 SI states plus ROLLED_BACK, SUPERSEDED, STUCK_SAFE (the plan's 'kept' states), SI_STATES, KEPT_STATES and WINDOW_STATES (4.12 CIJ retention). No transition (SI22 adds them).",
+   "options": [
+    "1 (recommended): adopt as is; FN31 later appends INSTALLED, ACTIVATING, HEALTH_WAIT, ACTIVE and the gates to the same module and enum (append-only).",
+    "2: FN31 first, SI11's states appended after it (SI11 waits for Phase 20)."
+   ]
+  },
+  {
+   "id": "SI11-A2",
+   "subject": "The plan's property 'any evidence shortfall gives NOT_EXERCISED or INCONCLUSIVE, never PASS' is kept as 'never PASS'.",
+   "draft_does": "Shadow: PENDING while the 72 h window is open, then NOT_EXERCISED (exercise) or INCONCLUSIVE (no decisions, no changed function, no primary bound). Canary: PENDING, then UNPROVEN at 24 h (4.13 C11). Gain: NO_GAIN at the horizon (P11). Strict: INCONCLUSIVE for RESOURCE_CAP and a missing shard report, VOID_PAUSED for a paused run.",
+   "recommended": "accept (each word is the plan's own outcome for that window)"
+  }
+ ],
+ "design_choices_for_review": [
+  "Outcome is one closed enum of every verdict word of 4.11-4.13 and P11 plus PENDING; RED is the strict verdict's failure, FAIL the shadow's and the canary's (the plan uses both words).",
+  "judged_class returns the computed class whatever the claim (4.9 'advisory only'); an over-claim does not raise it; under_claimed names the under-claim to record.",
+  "counts_as_attempt and feeds_flake_rule are False for VOID_PAUSED (4.11) and also for INCONCLUSIVE (an infra or harness outcome is not charged to the candidate).",
+  "Strict verdict order: the run's end first (PAUSED -> VOID_PAUSED; RESOURCE_CAP, INCOMPLETE -> INCONCLUSIVE); then RED reasons (a hard failure, a skip above the base for its reason, passed below base minus retirements) beat FLAKY.",
+  "Shadow order: CALIBRATION (>1% control divergence) -> INCONCLUSIVE first; then FAIL; then shortfalls. An empty changed-function list is a shortfall; a change with no pre-registered primary metric has no non-inferiority condition; the primary bound is oriented so that larger is better.",
+  "Canary: FAIL (categorical refusal, release-attributable backstop, non-market HUMAN-only trip) beats USER_ABORTED, which beats VOID_MARKET; the 4xx rate and the heartbeat are PASS conditions (PENDING -> UNPROVEN), not failures; callers leave MARKET_BACKSTOP out of every count.",
+  "Rollback: P1-P8 thresholds are computed from WatchFacts ('above X for M minutes' = Sustained(lowest level over the trailing window, minutes)); H/S/P9/P10/R facts arrive as booleans from their evaluators; R1 only for IDENTITY kinds; P11 never rolls back; a zero baseline makes any positive value 'above k x baseline'.",
+  "Probation: MEASURED ends at the pre-registered n or horizon_days_max, PASS only with n reached and the gain significant, else NO_GAIN; UNMEASURED ends UNMEASURED and no-claim kinds PASS at 14 days.",
+  "measurability_n rounds up; measured_claim: exactly 30 days is MEASURED, more is UNMEASURED, a zero event rate is UNMEASURED; measurability_factor treats a kind without a gain claim as 1.",
+  "Selection: nodes are repository-relative POSIX paths; the 60% limit is a share of test FUNCTIONS (the plan's 4.8% and 31% figures); 'a lock' is any path ending in .lock; ALWAYS entries ending in / are directory prefixes. The 6 dynamic-import files are added by the caller from SI13's graph.",
+  "SIProposal: expected_decision_diff is a tuple of decision field names (SI18 fixes the wire form); window_utc is a pair of UTC milliseconds; proposer.provider is a token, not bound to brain_catalog.ProviderId (brain_catalog.py is busy; SI18 may bind it)."
+ ],
+ "hand_offs": [
+  "SI12: the safe box keeps its own copies of SI11's enums (ChangeClass, Flag, Outcome, ProposalKind, HARD_GUARD_METRICS ...) with a parity test; SAFE_BOX review rule applies there, not here.",
+  "SI13: builds ImportGraph (scripts/si_graph.py) and flags the dynamic-import test files that join DEFAULT_ALWAYS.",
+  "SI14: uses shard_count, plan_shards, shard_budget_s, WALL_CAP_S, strict_verdict, counts_as_attempt, feeds_flake_rule.",
+  "SI15: imports .cache/si-impl/SI11/mutations.json into tests/mutations/catalogue.",
+  "SI17: src/trader/si/data/metrics.toml starts from si_metrics.CATALOGUE_V1 and only appends; priority_score and measurability_factor for the queue.",
+  "SI18: F3 uses measurability_n, measured_claim, in_catalogue and SIProposal; binds the wire (JSON) form.",
+  "SI21: shadow_verdict inputs (EXERCISE counts by sys.monitoring, calibration divergence).",
+  "SI22: ReleaseState transitions; SI23: canary_verdict, rollback_trigger, fired_triggers, probation_verdict.",
+  "docs/GLOSSARY.md (busy now): the lead may add the SI outcome words and release states after the busy window; no test requires it."
+ ],
+ "known_failures_seen_not_caused_by_the_candidate": [
+  "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries: ledger IMP-3 (pywin32) on Linux (fingerprint 035b2369...); fcntl on Windows.",
+  "Windows only: tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST] at base 0e11b73a (fails the same on a pristine copy of that base without the candidate); tests/unit/scaffold/test_layout.py fcntl (trader.store) and transient tmp* directories that Windows pytest runs of this shell create in the tree root.",
+  "Broad Linux run 1 (base 0e11b73a, 1560 passed, 4 failed): the two seeded property runs failed on a base-commit gap (regime_v1.py imported the then-untracked scan_vocab.py; tracked from 2d28a5767), test_layout failed on the overlay's own OVERLAY.json record, plus IMP-3. Kept as RED in evidence.",
+  "Broad Linux run 2 (base 2d28a5767, overlay record moved outside the tree): 1562 passed, 2 failed: IMP-3 and test_layout naming two tmp* directories that a concurrent Windows pytest run of mine had created in the overlay root during the 75 s snapshot. test_layout alone on Linux afterwards: 72 passed (GREEN). The seeded property runs (every property file, seeds 1 and 2, this candidate's included) passed."
+ ]
+}

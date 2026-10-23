@@ -1,0 +1,52 @@
+{
+ "module": "src/trader_safebox/vault/errors.py",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "tests": [
+  "tests/safebox/vault",
+  "tests/safebox/test_duration.py"
+ ],
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "M000-BASELINE-unparsed",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 22.29s"
+   ],
+   "first_failure": "",
+   "mutant": "baseline",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M001",
+   "exit": 1,
+   "tail": [
+    "1 failed, 467 passed in 17.49s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+   "mutant": "L114 drop call statement",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M002",
+   "exit": 1,
+   "tail": [
+    "1 failed, 470 passed in 13.56s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_lexical_path_rejected_before_io[/]",
+   "mutant": "L121 drop call statement",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M003",
+   "exit": 1,
+   "tail": [
+    "1 failed, 467 passed in 14.00s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_file_vault_read.py::test_absent_primary_is_not_missing_ancestor_or_prev_fallback",
+   "mutant": "L128 drop call statement",
+   "outcome": "KILLED_ON_LINUX"
+  }
+ ],
+ "stderr_tail": ""
+}

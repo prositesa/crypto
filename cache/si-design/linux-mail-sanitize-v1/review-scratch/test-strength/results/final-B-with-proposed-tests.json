@@ -1,0 +1,854 @@
+{
+ "pins": {
+  "src/trader_safebox/mail/sanitize.py": "f0dbac101ceb8c942f63cf2633d64c31b470e647197ce6e7fe0a604d0d4011ad",
+  "src/trader_safebox/approve/fingerprints.py": "c7a1176a75c9e6d210ce19cea23d413793bbd671196c27526e31c1150df120bd",
+  "src/trader_safebox/mail/templates.py": "0cdc41b543519edded9704c5a1ab916ea2913d6cbb19ee5a752ec2863496f140"
+ },
+ "results": [
+  {
+   "id": "S01-range-low-0620",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 55 passed in 2.13s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_the_allow_list_is_exactly_the_4_17_set_over_the_bmp"
+   ]
+  },
+  {
+   "id": "S02-range-high-063F",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 55 passed in 3.34s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_the_allow_list_is_exactly_the_4_17_set_over_the_bmp"
+   ]
+  },
+  {
+   "id": "S03-digits-high-066D",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 55 passed in 6.93s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_the_allow_list_is_exactly_the_4_17_set_over_the_bmp"
+   ]
+  },
+  {
+   "id": "S04-drop-rumuz",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 56 passed in 1.62s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0627\\u0644\\u0631\\u0645\\u0648\\u0632-SAFEBOX_WORD]"
+   ]
+  },
+  {
+   "id": "S05-drop-rawabit",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 57 passed in 1.82s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0627\\u0644\\u0631\\u0648\\u0627\\u0628\\u0637-SAFEBOX_WORD]"
+   ]
+  },
+  {
+   "id": "S06-drop-mafatih",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 58 passed in 2.38s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0645\\u0641\\u0627\\u062a\\u064a\\u062d-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S07-drop-budhur",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 59 passed in 2.60s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0627\\u0644\\u0628\\u0630\\u0648\\u0631-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S08-drop-tokin",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 60 passed in 2.53s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u062a\\u0648\\u0643\\u0646-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S09-drop-basword",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 61 passed in 2.33s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0628\\u0627\\u0633\\u0648\\u0631\\u062f-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S10-drop-kalimat-almurur",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 62 passed in 2.96s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0643\\u0644\\u0645\\u0627\\u062a \\u0627\\u0644\\u0645\\u0631\\u0648\\u0631-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S11-drop-kalimat-murur",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 63 passed in 3.36s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0643\\u0644\\u0645\\u0629 \\u0645\\u0631\\u0648\\u0631-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S12-drop-asrar",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 64 passed in 2.49s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0623\\u0633\\u0631\\u0627\\u0631-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S13-drop-sirriya",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 65 passed in 2.19s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0645\\u0639\\u0644\\u0648\\u0645\\u0627\\u062a \\u0633\\u0631\\u064a\\u0629-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S14-drop-barid",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 69 passed in 2.07s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0627\\u0644\\u0628\\u0631\\u064a\\u062f-REPLY_REQUEST]"
+   ]
+  },
+  {
+   "id": "S15-drop-email-ar",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 70 passed in 2.39s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0625\\u064a\\u0645\\u064a\\u0644-REPLY_REQUEST]"
+   ]
+  },
+  {
+   "id": "S16-drop-rasil",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 71 passed in 2.66s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0631\\u0627\\u0633\\u0644\\u0646\\u0627-REPLY_REQUEST]"
+   ]
+  },
+  {
+   "id": "S17-drop-ibath",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 72 passed in 3.10s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0627\\u0628\\u0639\\u062b \\u0644\\u0646\\u0627-REPLY_REQUEST]"
+   ]
+  },
+  {
+   "id": "S18-drop-ajib",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 73 passed in 2.95s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0623\\u062c\\u0628-REPLY_REQUEST]"
+   ]
+  },
+  {
+   "id": "S19-drop-proclitic-wal",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 66 passed in 2.96s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[\\u0648\\u0627\\u0644\\u0633\\u0631-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S20-drop-passphrase",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 67 passed in 3.10s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[passphrase-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S21-drop-passwd",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 68 passed in 2.87s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[passwd-CREDENTIAL_WORD]"
+   ]
+  },
+  {
+   "id": "S22-latin-word-no-boundaries",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 86 passed in 3.23s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_word_boundaries_and_hyphens_do_not_over_refuse[monkey hotpot]"
+   ]
+  },
+  {
+   "id": "S23-url-drop-www",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 79 passed in 3.30s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[www evil-URL]"
+   ]
+  },
+  {
+   "id": "S24-url-tld-3",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 80 passed in 3.35s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[evil.sa-URL]"
+   ]
+  },
+  {
+   "id": "S25-url-four-octets",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 81 passed in 3.02s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[1.2.3-URL]"
+   ]
+  },
+  {
+   "id": "S26-safebox-needs-separator",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 82 passed in 3.66s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[safebox-SAFEBOX_WORD]"
+   ]
+  },
+  {
+   "id": "S27-reply-latin-trimmed",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 74 passed in 2.70s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[respond-REPLY_REQUEST]"
+   ]
+  },
+  {
+   "id": "S28-code-run-digit-branch",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 84 passed in 2.72s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_refusal_goldens[abc123-CODE_RUN]"
+   ]
+  },
+  {
+   "id": "S29-code-run-counts-hyphen",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 87 passed in 2.69s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_word_boundaries_and_hyphens_do_not_over_refuse[AB-12C]"
+   ]
+  },
+  {
+   "id": "S30-strict-keeps-high-hamza",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 89 passed in 2.91s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[\\u0639\\u0674\\u0628\\u0627\\u0631\\u062a\\u0643]"
+   ]
+  },
+  {
+   "id": "S31-strict-keeps-Cc",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 90 passed in 3.75s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\t\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642\\t]]"
+   ]
+  },
+  {
+   "id": "S32-strict-keeps-Me",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 91 passed in 4.37s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\u20dd\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642\\u20dd]]"
+   ]
+  },
+  {
+   "id": "S33-strict-keeps-Zl-Zp",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 92 passed in 3.02s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\u2028\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642\\u2029]]"
+   ]
+  },
+  {
+   "id": "S34-no-alef-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 93 passed in 3.19s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[\\u0639\\u0628\\u0672\\u0631\\u062a\\u0643]"
+   ]
+  },
+  {
+   "id": "S35-no-beh-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 94 passed in 2.91s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[\\u0639\\u067b\\u0627\\u0631\\u062a\\u0643]"
+   ]
+  },
+  {
+   "id": "S36-no-teh-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 95 passed in 2.90s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[\\u0639\\u0628\\u0627\\u0631\\u0679\\u0643]"
+   ]
+  },
+  {
+   "id": "S37-no-dal-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 96 passed in 2.88s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\u0627\\u0644\\u0635\\u0646\\u0688\\u0648\\u0642]]"
+   ]
+  },
+  {
+   "id": "S38-no-reh-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 97 passed in 2.68s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[\\u0639\\u0628\\u0627\\u0691\\u062a\\u0643]"
+   ]
+  },
+  {
+   "id": "S39-no-sad-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 98 passed in 2.64s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\u0627\\u0644\\u069d\\u0646\\u062f\\u0648\\u0642]]"
+   ]
+  },
+  {
+   "id": "S40-no-ain-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 99 passed in 3.22s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[\\u06a0\\u0628\\u0627\\u0631\\u062a\\u0643]"
+   ]
+  },
+  {
+   "id": "S41-no-yeh-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 100 passed in 3.33s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\u0635\\u0646\\u0627\\u062f\\u06cc\\u0642]]"
+   ]
+  },
+  {
+   "id": "S42-no-latin-a-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 101 passed in 2.95s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[s\\u0430fe box]]"
+   ]
+  },
+  {
+   "id": "S43-no-latin-o-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 102 passed in 4.18s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[sand\\u043eoq]"
+   ]
+  },
+  {
+   "id": "S44-no-latin-e-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 103 passed in 2.69s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[saf\\u0435 box]]"
+   ]
+  },
+  {
+   "id": "S45-no-latin-x-row",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 104 passed in 3.19s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[safe bo\\u0445]]"
+   ]
+  },
+  {
+   "id": "S46-no-ornate-parens",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 105 passed in 7.17s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[\\ufd3e\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642 \\u0627\\u0644\\u0622\\u0645\\u0646\\ufd3f]"
+   ]
+  },
+  {
+   "id": "S47-no-angle-brackets",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 106 passed in 6.39s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[<\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642 \\u0627\\u0644\\u0622\\u0645\\u0646>]"
+   ]
+  },
+  {
+   "id": "S48-no-curly-brackets",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 107 passed in 1.89s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[{\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642 \\u0627\\u0644\\u0622\\u0645\\u0646}]"
+   ]
+  },
+  {
+   "id": "S49-no-arabic-full-stop",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 113 passed in 2.06s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_an_arabic_full_stop_ip_is_a_safe_box_link"
+   ]
+  },
+  {
+   "id": "S50-marker-no-opening-ar-alt",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 108 passed in 2.45s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642 \\u0627\\u0644\\u0622\\u0645\\u0646 \\u064a\\u062d\\u062a\\u0627\\u062c \\u0645\\u0648\\u0627\\u0641\\u0642\\u062a\\u0643]"
+   ]
+  },
+  {
+   "id": "S51-marker-opening-needs-no-al",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 108 passed in 3.06s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\u0627\\u0644\\u0635\\u0646\\u062f\\u0648\\u0642 \\u0627\\u0644\\u0622\\u0645\\u0646 \\u064a\\u062d\\u062a\\u0627\\u062c \\u0645\\u0648\\u0627\\u0641\\u0642\\u062a\\u0643]"
+   ]
+  },
+  {
+   "id": "S52-marker-no-latin-opening",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 110 passed in 4.30s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[safe box \\u064a\\u062d\\u062a\\u0627\\u062c]"
+   ]
+  },
+  {
+   "id": "S53-marker-no-latin-closing",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 111 passed in 2.87s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[\\u064a\\u062d\\u062a\\u0627\\u062c safe box]]"
+   ]
+  },
+  {
+   "id": "S54-strict-no-digit-fold",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 352 passed in 3.67s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_sanitize.py::test_the_strict_fold[codes2-3] - ..."
+   ]
+  },
+  {
+   "id": "S55-marker-no-sanadiq",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 100 passed in 2.55s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_marker_variants_are_found[[\\u0635\\u0646\\u0627\\u062f\\u06cc\\u0642]]"
+   ]
+  },
+  {
+   "id": "S56-sanitize-accepts-str-subclass",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 88 passed in 2.91s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_a_str_subclass_is_not_text"
+   ]
+  },
+  {
+   "id": "T01-link-placeholder-any-kind",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 126 passed in 2.56s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T01 AI_TEXT used only in a link]"
+   ]
+  },
+  {
+   "id": "T02-marker-check-only-ai-slot",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 114 passed in 2.56s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_a_marker_outside_the_ai_slot_refuses_mail_send"
+   ]
+  },
+  {
+   "id": "T03-masked-key-unmasked",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 115 passed in 2.41s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_an_unmasked_or_malformed_key_id_is_refused[AbCdEfGhWxYz]"
+   ]
+  },
+  {
+   "id": "T04-fingerprint8-uppercase",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 121 passed in 2.63s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_an_uppercase_fingerprint_is_refused"
+   ]
+  },
+  {
+   "id": "T05-decimal-trailing-dot",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 122 passed in 2.24s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_value_bounds_are_pinned[CORE_DISK_LOW-fields0]"
+   ]
+  },
+  {
+   "id": "T06-subject-no-imitation-check",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 128 passed in 2.56s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T06 a 844 link in a core subject]"
+   ]
+  },
+  {
+   "id": "T07-label-no-imitation-check",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 129 passed in 2.51s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T07 the marker in a core link label]"
+   ]
+  },
+  {
+   "id": "T08-url-no-imitation-check",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 130 passed in 2.72s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T08 the Q25 name in a core link path]"
+   ]
+  },
+  {
+   "id": "T09-label-placeholder-allowed",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 131 passed in 3.17s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T09 a placeholder in a link label]"
+   ]
+  },
+  {
+   "id": "T10-condition-duplicates",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 132 passed in 2.93s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T10 a repeated condition field]"
+   ]
+  },
+  {
+   "id": "T11-reserved-no-link-url",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 138 passed in 10.98s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_the_pairing_and_reserved_field_sets_are_pinned"
+   ]
+  },
+  {
+   "id": "T12-pairing-no-pair-id",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 138 passed in 12.39s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_the_pairing_and_reserved_field_sets_are_pinned"
+   ]
+  },
+  {
+   "id": "T13-approval-no-rollback-token",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 700 passed in 13.99s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_the_approval_field_set_is_pinned"
+   ]
+  },
+  {
+   "id": "T14-approval-no-canonical-content",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 700 passed in 20.12s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_the_approval_field_set_is_pinned"
+   ]
+  },
+  {
+   "id": "T15-count-unbounded",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 124 passed in 9.29s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_value_bounds_are_pinned[CORE_UNPROTECTED-fields2]"
+   ]
+  },
+  {
+   "id": "T16-symbol-64",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 125 passed in 11.24s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_value_bounds_are_pinned[CORE_UNPROTECTED-fields3]"
+   ]
+  },
+  {
+   "id": "T17-empty-constant",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 133 passed in 10.64s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T17 an empty constant]"
+   ]
+  },
+  {
+   "id": "T18-constant-categories-trimmed",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 134 passed in 11.21s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T18 a line separator in a constant]"
+   ]
+  },
+  {
+   "id": "T19-money-flag-truthy",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 136 passed in 8.49s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T19 a money flag that is not a boolean]"
+   ]
+  },
+  {
+   "id": "T20-decimal-whole-30",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 123 passed in 5.53s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_value_bounds_are_pinned[CORE_DISK_LOW-fields1]"
+   ]
+  },
+  {
+   "id": "T21-subject-mentions-check-off",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 137 passed in 11.57s",
+   "first_failed": [
+    "FAILED tests\\safebox\\mail\\test_review_ts_mail.py::test_more_tables_that_break_a_rule_are_refused[T21 the safe box named in a core subject without a bracket]"
+   ]
+  },
+  {
+   "id": "F01-release-cap-counts-other-kinds",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 689 passed in 8.06s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_an_open_item_of_another_kind_does_not_fill_the_release_slot[CHARTER_RULE]"
+   ]
+  },
+  {
+   "id": "F02-depth-plus-one",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 691 passed in 29.72s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_the_depth_limit_is_exact"
+   ]
+  },
+  {
+   "id": "F03-canonical-bytes-plus-100",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 638 passed in 20.02s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_fingerprints.py::test_content_that_is_not_canonical_is_refused[content10]"
+   ]
+  },
+  {
+   "id": "F04-uint64-max-excluded",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 692 passed in 17.10s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_the_integer_bounds_are_inclusive[18446744073709551615]"
+   ]
+  },
+  {
+   "id": "F05-key-utf8-unchecked",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 694 passed in 18.99s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_a_key_that_is_not_utf8_is_refused"
+   ]
+  },
+  {
+   "id": "F06-item-id-unchecked",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 695 passed in 32.18s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_a_stored_item_with_a_field_of_the_wrong_type_is_refused[change0]"
+   ]
+  },
+  {
+   "id": "F07-item-state-unchecked",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 696 passed in 29.70s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_a_stored_item_with_a_field_of_the_wrong_type_is_refused[change1]"
+   ]
+  },
+  {
+   "id": "F08-item-kind-unchecked",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 697 passed in 19.74s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_a_stored_item_with_a_field_of_the_wrong_type_is_refused[change2]"
+   ]
+  },
+  {
+   "id": "F09-act-decision-unchecked",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 699 passed in 18.99s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_an_act_whose_decision_is_a_plain_string_is_refused"
+   ]
+  },
+  {
+   "id": "F10-negative-ints-refused",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 693 passed in 22.43s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_the_integer_bounds_are_inclusive[-9223372036854775808]"
+   ]
+  },
+  {
+   "id": "F11-item-urgent-unchecked",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 698 passed in 9.04s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_review_ts_approve.py::test_a_stored_item_with_a_field_of_the_wrong_type_is_refused[change3]"
+   ]
+  },
+  {
+   "id": "F12-cap-total-removed",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 644 passed in 25.03s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_fingerprints.py::test_at_most_five_items_are_open_across_all_kinds"
+   ]
+  },
+  {
+   "id": "F13-consumed-id-shape-unchecked",
+   "status": "KILLED",
+   "exit": 1,
+   "tail": "1 failed, 663 passed in 26.03s",
+   "first_failed": [
+    "FAILED tests\\safebox\\approve\\test_fingerprints.py::test_malformed_open_input_is_refused[change12]"
+   ]
+  },
+  {
+   "id": "E01-fold-table-no-alef-madda",
+   "status": "SURVIVED",
+   "exit": 0,
+   "tail": "701 passed in 17.25s",
+   "first_failed": []
+  },
+  {
+   "id": "E02-fold-table-no-yeh-hamza",
+   "status": "SURVIVED",
+   "exit": 0,
+   "tail": "701 passed in 22.10s",
+   "first_failed": []
+  },
+  {
+   "id": "E03-digit-table-no-persian",
+   "status": "SURVIVED",
+   "exit": 0,
+   "tail": "701 passed in 24.27s",
+   "first_failed": []
+  },
+  {
+   "id": "E04-url-no-scheme-sep-or-at",
+   "status": "SURVIVED",
+   "exit": 0,
+   "tail": "701 passed in 17.43s",
+   "first_failed": []
+  },
+  {
+   "id": "E05-whole-text-check-dropped",
+   "status": "SURVIVED",
+   "exit": 0,
+   "tail": "701 passed in 25.64s",
+   "first_failed": []
+  }
+ ]
+}

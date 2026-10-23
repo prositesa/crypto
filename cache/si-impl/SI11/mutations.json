@@ -1,0 +1,256 @@
+[
+ {
+  "id": "SI11-M1",
+  "edit": "the ALWAYS set dropped",
+  "path": "src/trader_domain/si_selection.py",
+  "old": "        if _in_always(test, always)\n        or (test in reached",
+  "new": "        if False\n        or (test in reached",
+  "tests": [
+   "tests/unit/si/test_si_selection.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-M2",
+  "edit": "a file in two shards",
+  "path": "src/trader_domain/si_shards.py",
+  "old": "            files[target].append(path)\n",
+  "new": "            files[target].append(path)\n            files[(target + 1) % n].append(path)\n",
+  "tests": [
+   "tests/unit/si/test_si_shards.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-M3",
+  "edit": "skips ignored by the verdict",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "    if any(count > base.skipped.get(reason, 0) for reason, count in run.skipped.items()):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-M4a",
+  "edit": "INCONCLUSIVE counted as PASS (the pass test)",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "    return outcome is Outcome.PASS\n",
+  "new": "    return outcome in {Outcome.PASS, Outcome.INCONCLUSIVE}\n",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py"
+  ]
+ },
+ {
+  "id": "SI11-M4b",
+  "edit": "INCONCLUSIVE counted as PASS (an infra kill)",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "        return Verdict(Outcome.INCONCLUSIVE, (VerdictReason.RESOURCE_CAP,))",
+  "new": "        return Verdict(Outcome.PASS, ())",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-M4c",
+  "edit": "INCONCLUSIVE counted as PASS (a shadow shortfall at the end of the window)",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "        return Verdict(Outcome.INCONCLUSIVE, _ordered(shortfalls))",
+  "new": "        return Verdict(Outcome.PASS, ())",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-M5",
+  "edit": "the claimed class used",
+  "path": "src/trader_domain/si_model.py",
+  "old": "        _enum(claimed, ChangeClass, \"claimed\")\n    return computed\n",
+  "new": "        _enum(claimed, ChangeClass, \"claimed\")\n    return claimed if claimed is not None else computed\n",
+  "tests": [
+   "tests/unit/si/test_si_model.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-M6a",
+  "edit": "VOID_PAUSED counted as RED (the strict verdict)",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "        return Verdict(Outcome.VOID_PAUSED, (VerdictReason.PAUSED,))",
+  "new": "        return Verdict(Outcome.RED, (VerdictReason.PAUSED,))",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-M6b",
+  "edit": "VOID_PAUSED counted as RED (an attempt that feeds the flake rule)",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "    return outcome in {Outcome.PASS, Outcome.RED, Outcome.FLAKY}\n",
+  "new": "    return outcome in {Outcome.PASS, Outcome.RED, Outcome.FLAKY, Outcome.VOID_PAUSED}\n",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py"
+  ]
+ },
+ {
+  "id": "SI11-X1",
+  "edit": "shadow EXERCISE threshold off",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "    if any(count < floor for count in evidence.exercise.values()):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-X2",
+  "edit": "shadow CALIBRATION check off",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "    if _above_share(evidence.calibration_divergent, evidence.decision_points, CALIBRATION_MAX):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py"
+  ]
+ },
+ {
+  "id": "SI11-X3",
+  "edit": "P11 NO_GAIN rolls back",
+  "path": "src/trader_domain/si_promotion.py",
+  "old": "    trigger for trigger in RollbackTrigger if trigger is not RollbackTrigger.P11\n",
+  "new": "    trigger for trigger in RollbackTrigger\n",
+  "tests": [
+   "tests/unit/si/test_si_promotion.py"
+  ]
+ },
+ {
+  "id": "SI11-X4",
+  "edit": "R1 applied to BEHAVIOUR kinds",
+  "path": "src/trader_domain/si_promotion.py",
+  "old": "(RollbackTrigger.R1, facts.twin_diff and mode is ChangeMode.IDENTITY),",
+  "new": "(RollbackTrigger.R1, facts.twin_diff),",
+  "tests": [
+   "tests/unit/si/test_si_promotion.py"
+  ]
+ },
+ {
+  "id": "SI11-X5",
+  "edit": "S1 ignored",
+  "path": "src/trader_domain/si_promotion.py",
+  "old": "(RollbackTrigger.S1, facts.sbox_release_suspect),",
+  "new": "(RollbackTrigger.S1, False),",
+  "tests": [
+   "tests/unit/si/test_si_promotion.py"
+  ]
+ },
+ {
+  "id": "SI11-X6",
+  "edit": "measurability n rounded down",
+  "path": "src/trader_domain/si_model.py",
+  "old": "        return int(n.to_integral_value(rounding=ROUND_CEILING))",
+  "new": "        return int(n.to_integral_value(rounding=\"ROUND_FLOOR\"))",
+  "tests": [
+   "tests/unit/si/test_si_model.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-X7",
+  "edit": "a claim needing exactly 30 days made UNMEASURED",
+  "path": "src/trader_domain/si_model.py",
+  "old": "n <= MEASURABILITY_WINDOW_DAYS * events_per_day:",
+  "new": "n < MEASURABILITY_WINDOW_DAYS * events_per_day:",
+  "tests": [
+   "tests/unit/si/test_si_model.py"
+  ]
+ },
+ {
+  "id": "SI11-X8",
+  "edit": "the waiting factor uncapped",
+  "path": "src/trader_domain/si_model.py",
+  "old": "        wait = min(WAIT_FACTOR_CAP, 1 + WAIT_BONUS_PER_DAY * days_waiting)",
+  "new": "        wait = 1 + WAIT_BONUS_PER_DAY * days_waiting",
+  "tests": [
+   "tests/unit/si/test_si_model.py"
+  ]
+ },
+ {
+  "id": "SI11-X9",
+  "edit": "a canary shortfall at 24 h passes",
+  "path": "src/trader_domain/si_promotion.py",
+  "old": "        outcome = Outcome.UNPROVEN if evidence.hours >= CANARY_UNPROVEN_H else Outcome.PENDING",
+  "new": "        outcome = Outcome.PASS if evidence.hours >= CANARY_UNPROVEN_H else Outcome.PENDING",
+  "tests": [
+   "tests/unit/si/test_si_promotion.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-X10",
+  "edit": "a gain passes before its n",
+  "path": "src/trader_domain/si_promotion.py",
+  "old": "    if reached and facts.gain_significant:",
+  "new": "    if facts.gain_significant:",
+  "tests": [
+   "tests/unit/si/test_si_promotion.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-X11",
+  "edit": "a deleted module does not force the FULL suite",
+  "path": "src/trader_domain/si_selection.py",
+  "old": "        if kind is ChangeKind.DELETED and path.endswith(\".py\"):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/si/test_si_selection.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-X12",
+  "edit": "exactly 60% forces the FULL suite",
+  "path": "src/trader_domain/si_selection.py",
+  "old": "    if share > FULL_SHARE_LIMIT:",
+  "new": "    if share >= FULL_SHARE_LIMIT:",
+  "tests": [
+   "tests/unit/si/test_si_selection.py"
+  ]
+ },
+ {
+  "id": "SI11-X13",
+  "edit": "the R1 twin left out of the shard count",
+  "path": "src/trader_domain/si_shards.py",
+  "old": "    room = memory_high - bench_rss - twin_rss - HEADROOM_BYTES",
+  "new": "    room = memory_high - bench_rss - HEADROOM_BYTES",
+  "tests": [
+   "tests/unit/si/test_si_shards.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-X14",
+  "edit": "a flaky run counted as PASS",
+  "path": "src/trader_domain/si_verdict.py",
+  "old": "    elif failing:\n        found.add(VerdictReason.FLAKY)\n",
+  "new": "    elif failing:\n        pass\n",
+  "tests": [
+   "tests/unit/si/test_si_verdict.py",
+   "tests/unit/si/test_si_properties.py"
+  ]
+ },
+ {
+  "id": "SI11-X15",
+  "edit": "a lifecycle without a verified stop counts",
+  "path": "src/trader_domain/si_promotion.py",
+  "old": "    if not lifecycle.stop_verified:\n        return False\n",
+  "new": "    if False:\n        return False\n",
+  "tests": [
+   "tests/unit/si/test_si_promotion.py"
+  ]
+ }
+]

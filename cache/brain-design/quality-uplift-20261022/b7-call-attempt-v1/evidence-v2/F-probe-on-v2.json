@@ -1,0 +1,127 @@
+{
+ "F2_reviewed_text_with_plain_pack": {
+  "outcome": {
+   "ValueError": "pack is not the pack the request names and its user text embeds"
+  },
+  "full_pack_is_plain_pack": false,
+  "full_pack_is_offered_pack": false
+ },
+ "F3_day2_refusal_alone": {
+  "AttemptError": [
+   0,
+   "REFUSAL_WITHOUT_BEGIN"
+  ]
+ },
+ "F3_day2_result_alone": {
+  "AttemptError": [
+   0,
+   "RESULT_WITHOUT_BEGIN"
+  ]
+ },
+ "F3_day1_begin_alone": {
+  "ok": [
+   [
+    "OPEN_MAYBE_SENT",
+    [
+     0
+    ]
+   ]
+  ]
+ },
+ "F3_first_seen_duplicate": {
+  "outcome": {
+   "AttemptError": [
+    0,
+    "DUPLICATE_WITHOUT_USE"
+   ]
+  },
+  "in_NOT_SENT": false
+ },
+ "F3_dup_then_result": {
+  "AttemptError": [
+   0,
+   "DUPLICATE_WITHOUT_USE"
+  ]
+ },
+ "F8_begin_dup": {
+  "ok": [
+   [
+    "OPEN_MAYBE_SENT",
+    [
+     0,
+     1
+    ]
+   ]
+  ]
+ },
+ "F8_begin_dup_result": {
+  "ok": [
+   [
+    "RESULT",
+    [
+     0,
+     1,
+     2
+    ]
+   ]
+  ]
+ },
+ "F8_begin_dup_noresponse": {
+  "ok": [
+   [
+    "REFUSED_MAYBE_SENT",
+    [
+     0,
+     1,
+     2
+    ]
+   ]
+  ]
+ },
+ "F8_begin_linkfailed_dup": {
+  "ok": [
+   [
+    "REFUSED_MAYBE_SENT",
+    [
+     0,
+     1,
+     2
+    ]
+   ]
+  ]
+ },
+ "F9_refusal_handoff_null": {
+  "ValidationError": "1 validation error for CallAttemptRecord"
+ },
+ "F10_forecaster_call_with_advisor_schema_constructs": true,
+ "F10_mismatches": [
+  "output_schema_id"
+ ],
+ "F10_replay": {
+  "AttemptError": [
+   1,
+   "RESULT_MISMATCH"
+  ]
+ },
+ "F18_refusal_before_begin_time": {
+  "ok": [
+   [
+    "REFUSED_MAYBE_SENT",
+    [
+     0,
+     1
+    ]
+   ]
+  ]
+ },
+ "F18_begin_after_deadline": {
+  "ok": [
+   [
+    "OPEN_MAYBE_SENT",
+    [
+     0
+    ]
+   ]
+  ]
+ }
+}

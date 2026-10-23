@@ -1,0 +1,166 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/si tests/unit/scaffold -q -p no:cacheprovider
+........................................................................ [  4%]
+........................................................................ [  9%]
+....................F................................................... [ 13%]
+........................................................................ [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+................Timeout (0:02:00)!
+Thread 0x000074ef4bdb7380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 129 in run_under_seed
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 148 in test_every_property_test_passes_under_a_fixed_seed
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000074ef4bdb7380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 129 in run_under_seed
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 148 in test_every_property_test_passes_under_a_fixed_seed
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+....................................................... [ 69%]
+................F....................................................... [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed distribution provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed '
+E         +     'distribution provides it',
+E         + ]
+
+tests/architecture/test_process_boundaries.py:113: AssertionError
+_____ test_section_6_names_every_top_level_directory_and_file_of_the_tree ______
+
+    def test_section_6_names_every_top_level_directory_and_file_of_the_tree() -> None:
+        words = _words(_section_6())
+        present = {
+            entry.name
+            for entry in PROJECT_ROOT.iterdir()
+            if not entry.name.startswith(".") and entry.name not in NOT_PRODUCT_DIRECTORIES
+        }
+>       assert sorted(name for name in present if name not in words and name != "__pycache__") == []
+E       AssertionError: assert ['tmpc591vrcb', 'tmpphf7jayb'] == []
+E         
+E         Left contains 2 more items, first extra item: 'tmpc591vrcb'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tmpc591vrcb',
+E         +     'tmpphf7jayb',
+E         + ]
+
+tests/unit/scaffold/test_layout.py:310: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T18:28:24.410686+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 205888, "steps": {"snapshot": {"exit": 0, "seconds": 75.1, "tail": "{\"files\": 1112, \"directories\": 126, \"skipped\": 0}", "files": 1112, "directories": 126, "skipped": 0}, "install": {"exit": 0, "seconds": 4.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1142.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1562}, "deselected": 0, "failures": [{"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47", "lines": ["E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '", "E         +     'distribution provides it',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree", "kind": "failed", "fingerprint": "469973a2d9cd18bfd5f6f3790885c9d318a9f2342e2c1451aed600b201e96408", "lines": ["E       AssertionError: assert ['tmpc591vrcb', 'tmpphf7jayb'] == []", "E", "E         Left contains 2 more items, first extra item: 'tmpc591vrcb'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tmpc591vrcb',", "E         +     'tmpphf7jayb',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+  - failed: tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree
+RED SI11-CACHE-BROAD: pytest-B: 3 finding(s)
+exit 1

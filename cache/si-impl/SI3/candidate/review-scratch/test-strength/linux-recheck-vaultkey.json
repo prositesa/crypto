@@ -1,0 +1,672 @@
+{
+ "module": "src/trader_safebox/vault/vaultkey.py",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "tests": [
+  "tests/safebox/vault",
+  "tests/safebox/test_duration.py"
+ ],
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "M000-BASELINE-unparsed",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 21.38s"
+   ],
+   "first_failure": "",
+   "mutant": "baseline",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M001",
+   "exit": 1,
+   "tail": [
+    "1 failed, 762 passed in 7.30s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024]",
+   "mutant": "L36 int 1024->1025",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M002",
+   "exit": 1,
+   "tail": [
+    "1 failed, 762 passed in 7.35s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024]",
+   "mutant": "L36 int 1024->1023",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M003",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 10.91s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L37 int 3->4",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M004",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 10.63s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L37 int 3->2",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M005",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 6.55s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L267 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M006",
+   "exit": 1,
+   "tail": [
+    "1 failed, 736 passed in 5.58s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+   "mutant": "L271 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M007",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 9.64s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L278 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M008",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 7.49s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L300 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M009",
+   "exit": 1,
+   "tail": [
+    "1 failed, 736 passed in 9.60s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+   "mutant": "L302 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M010",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 6.89s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L313 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M011",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 11.53s"
+   ],
+   "first_failure": "",
+   "mutant": "L86 return -> None",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M012",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 13.84s"
+   ],
+   "first_failure": "",
+   "mutant": "L87 boolop Or swap",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M013",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 12.81s"
+   ],
+   "first_failure": "",
+   "mutant": "L231 raise -> pass",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M014",
+   "exit": 1,
+   "tail": [
+    "1 failed, 736 passed in 5.41s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+   "mutant": "L271 drop not",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M015",
+   "exit": 1,
+   "tail": [
+    "1 failed, 747 passed in 5.41s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_bad_content_returns_closed_problems_with_no_partial_keys[]",
+   "mutant": "L272 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M016",
+   "exit": 1,
+   "tail": [
+    "1 failed, 768 passed in 4.41s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_payload_bytearray_is_wiped_after_success_and_refusal[False]",
+   "mutant": "L279 boolop Or swap",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M017",
+   "exit": 1,
+   "tail": [
+    "1 failed, 749 passed in 7.98s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_bad_content_returns_closed_problems_with_no_partial_keys[current=\\n]",
+   "mutant": "L284 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M018",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 4.54s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L290 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M019",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 8.30s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L292 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M020",
+   "exit": 1,
+   "tail": [
+    "1 failed, 736 passed in 9.40s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+   "mutant": "L300 boolop And swap",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M021",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 7.94s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L301 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M022",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 6.81s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L313 compare IsNot->Is",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M023",
+   "exit": 1,
+   "tail": [
+    "1 failed, 742 passed in 8.36s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_noninteger_inputs_are_not_coerced_or_echoed[None]",
+   "mutant": "L314 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M024",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 5.59s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L321 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M025",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 7.08s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L337 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M026",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 7.56s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L339 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M027",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 11.17s"
+   ],
+   "first_failure": "",
+   "mutant": "L103 return -> None",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M028",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 10.95s"
+   ],
+   "first_failure": "",
+   "mutant": "L133 drop call statement",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M029",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 13.60s"
+   ],
+   "first_failure": "",
+   "mutant": "L151 raise -> pass",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M030",
+   "exit": 1,
+   "tail": [
+    "1 failed, 772 passed in 6.06s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_registration_masks_raw_and_complete_tvk1_renderings",
+   "mutant": "L188 drop call statement",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M031",
+   "exit": 1,
+   "tail": [
+    "1 failed, 772 passed in 11.74s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_registration_masks_raw_and_complete_tvk1_renderings",
+   "mutant": "L189 drop call statement",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M032",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 15.39s"
+   ],
+   "first_failure": "",
+   "mutant": "L213 return -> None",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M033",
+   "exit": 1,
+   "tail": [
+    "1 failed, 757 passed in 10.15s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_bad_content_returns_closed_problems_with_no_partial_keys[current=\\xff\\nnext=\\n]",
+   "mutant": "L276 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M034",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 11.41s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L279 compare NotEq->Eq",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M035",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 10.54s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L280 compare NotEq->Eq",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M036",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 12.05s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L281 drop not",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M037",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 16.82s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L282 drop not",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M038",
+   "exit": 1,
+   "tail": [
+    "1 failed, 756 passed in 13.73s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_bad_content_returns_closed_problems_with_no_partial_keys[current=\\r\\nnext=\\r\\n]",
+   "mutant": "L295 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M039",
+   "exit": 1,
+   "tail": [
+    "1 failed, 756 passed in 10.07s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_bad_content_returns_closed_problems_with_no_partial_keys[current=\\r\\nnext=\\r\\n]",
+   "mutant": "L297 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M040",
+   "exit": 1,
+   "tail": [
+    "1 failed, 756 passed in 13.09s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_bad_content_returns_closed_problems_with_no_partial_keys[current=\\r\\nnext=\\r\\n]",
+   "mutant": "L299 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M041",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 9.47s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L300 compare Is->IsNot",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M042",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 4.36s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L321 drop not",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M043",
+   "exit": 1,
+   "tail": [
+    "1 failed, 739 passed in 5.21s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_regular_fd_is_refused_and_closed_without_reading",
+   "mutant": "L322 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M044",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 11.25s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L337 compare Eq->NotEq",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M045",
+   "exit": 1,
+   "tail": [
+    "1 failed, 762 passed in 8.75s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024]",
+   "mutant": "L338 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M046",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 8.46s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L343 drop call statement",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M047",
+   "exit": 1,
+   "tail": [
+    "1 failed, 736 passed in 8.41s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+   "mutant": "L285 int 0->1",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M048",
+   "exit": 1,
+   "tail": [
+    "1 failed, 737 passed in 10.92s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[tvk1.Hx4dHBsaGRgXFhUUExIREA8ODQwLCgkIBwYFBAMCAQA.bIccLQ-None]",
+   "mutant": "L286 int 1->2",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M049",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 5.74s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L286 int 1->0",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M050",
+   "exit": 1,
+   "tail": [
+    "1 failed, 756 passed in 9.72s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_bad_content_returns_closed_problems_with_no_partial_keys[current=\\r\\nnext=\\r\\n]",
+   "mutant": "L295 compare IsNot->Is",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M051",
+   "exit": 1,
+   "tail": [
+    "1 failed, 770 passed in 7.56s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_a_valid_current_key_is_wiped_when_next_key_parse_fails",
+   "mutant": "L296 drop call statement",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M052",
+   "exit": 1,
+   "tail": [
+    "1 failed, 756 passed in 5.96s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_bad_content_returns_closed_problems_with_no_partial_keys[current=\\r\\nnext=\\r\\n]",
+   "mutant": "L297 compare IsNot->Is",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M053",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 26.84s"
+   ],
+   "first_failure": "",
+   "mutant": "L298 drop call statement",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M054",
+   "exit": 1,
+   "tail": [
+    "1 failed, 741 passed in 16.20s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_already_closed_fd_and_negative_fd_give_key_missing",
+   "mutant": "L320 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M055",
+   "exit": 1,
+   "tail": [
+    "1 failed, 762 passed in 14.18s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_cap_filling_or_overflow_payload_never_reads_more_than_one_kib[1024]",
+   "mutant": "L324 compare Lt->LtE",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M056",
+   "exit": 1,
+   "tail": [
+    "1 failed, 736 passed in 7.54s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+   "mutant": "L326 negate if",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M057",
+   "exit": 1,
+   "tail": [
+    "1 failed, 736 passed in 7.75s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+   "mutant": "L328 drop call statement",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M058",
+   "exit": 1,
+   "tail": [
+    "1 failed, 766 passed in 5.48s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_read_errors_close_the_fd_and_never_carry_foreign_exception_text[5]",
+   "mutant": "L336 return -> None",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M059",
+   "exit": 1,
+   "tail": [
+    "1 failed, 736 passed in 6.46s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+   "mutant": "L326 drop not",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M060",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 6.09s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L280 int 1->2",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M061",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 7.87s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L280 int 1->0",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M062",
+   "exit": 1,
+   "tail": [
+    "1 failed, 766 passed in 11.13s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_read_errors_close_the_fd_and_never_carry_foreign_exception_text[5]",
+   "mutant": "L333 compare Eq->NotEq",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M063",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 7.14s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L281 int 0->1",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M064",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 6.24s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L282 int 1->2",
+   "outcome": "KILLED_ON_LINUX"
+  },
+  {
+   "id": "M065",
+   "exit": 1,
+   "tail": [
+    "1 failed, 735 passed in 6.18s"
+   ],
+   "first_failure": "FAILED tests/safebox/vault/test_key_intake.py::test_real_pipe_accepts_documented_optional_current_and_next[None-None]",
+   "mutant": "L282 int 1->0",
+   "outcome": "KILLED_ON_LINUX"
+  }
+ ],
+ "stderr_tail": ""
+}

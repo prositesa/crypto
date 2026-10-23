@@ -1,0 +1,124 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_records_preimage_inverse.py tests/unit/brain/test_records.py
+F.................F.................F................F.................. [ 25%]
+...F.................................................................... [ 51%]
+........................................................................ [ 77%]
+..............................................................           [100%]
+=================================== FAILURES ===================================
+____________________ test_every_kind_has_exactly_one_model _____________________
+
+    def test_every_kind_has_exactly_one_model() -> None:
+        assert set(RECORD_MODELS) == set(RecordKind)
+>       assert set(SAMPLES) == set(RecordKind)
+E       AssertionError: assert {<RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.POOL: 'POOL'>, <RecordKind.DECISION: 'DECISION'>} == {<RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.POOL: 'POOL'>, <RecordKind.DECISION: 'DECISION'>}
+E         
+E         Extra items in the right set:
+E         <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+E         
+E         Full diff:
+E           {
+E               <RecordKind.AI_CALL: 'AI_CALL'>,
+E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,
+E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,
+E         -     <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>,
+E               <RecordKind.CANDIDATE: 'CANDIDATE'>,
+E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,
+E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,
+E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,
+E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,
+E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,
+E               <RecordKind.DECISION: 'DECISION'>,
+E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,
+E               <RecordKind.POOL: 'POOL'>,
+E               <RecordKind.PREDICTION: 'PREDICTION'>,
+E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,
+E               <RecordKind.SCORE: 'SCORE'>,
+E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,
+E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,
+E           }
+
+tests/unit/brain/test_records_preimage_inverse.py:104: AssertionError
+_____________ test_every_record_reads_back_to_itself[CALL_ATTEMPT] _____________
+
+kind = <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+    @pytest.mark.parametrize("kind", list(RecordKind))
+    def test_every_record_reads_back_to_itself(kind: RecordKind) -> None:
+>       record = SAMPLES[kind]
+                 ^^^^^^^^^^^^^
+E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+tests/unit/brain/test_records_preimage_inverse.py:111: KeyError
+_______ test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT] _______
+
+kind = <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+    @pytest.mark.parametrize("kind", list(RecordKind))
+    def test_a_record_refuses_an_unknown_field_and_a_float(kind: RecordKind) -> None:
+>       body = SAMPLES[kind].body()
+               ^^^^^^^^^^^^^
+E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+tests/unit/brain/test_records_preimage_inverse.py:121: KeyError
+__________________ test_a_whole_journal_verifies_from_genesis __________________
+
+    def test_a_whole_journal_verifies_from_genesis() -> None:
+        chained = verify_chain(LINES)
+>       assert [entry.record.kind for entry in chained] == list(RecordKind)
+E       AssertionError: assert [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>] == [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>, <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>, <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>]
+E         
+E         Right contains one more item: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+E         
+E         Full diff:
+E           [
+E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,
+E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,
+E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,
+E               <RecordKind.AI_CALL: 'AI_CALL'>,
+E               <RecordKind.POOL: 'POOL'>,
+E               <RecordKind.CANDIDATE: 'CANDIDATE'>,
+E               <RecordKind.DECISION: 'DECISION'>,
+E               <RecordKind.PREDICTION: 'PREDICTION'>,
+E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,
+E               <RecordKind.SCORE: 'SCORE'>,
+E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,
+E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,
+E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,
+E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,
+E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,
+E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,
+E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,
+E         -     <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>,
+E           ]
+
+tests/unit/brain/test_records_preimage_inverse.py:397: AssertionError
+_____ test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17] _____
+
+target = 17
+
+    @pytest.mark.parametrize("target", range(len(RecordKind)))
+    def test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there(target: int) -> None:
+>       line = LINES[target]
+               ^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/unit/brain/test_records_preimage_inverse.py:433: IndexError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]
+5 failed, 273 passed in 25.53s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T19:04:08.752892+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89088, "steps": {"snapshot": {"exit": 0, "seconds": 53.0, "tail": "{\"files\": 1094, \"directories\": 125, \"skipped\": 0}", "files": 1094, "directories": 125, "skipped": 0}, "install": {"exit": 0, "seconds": 20.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 33.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 273}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model", "kind": "failed", "fingerprint": "a7b7d126dd690739a54be427f51a1dc2dd16d1dda6cb8f2fc3a3acfbf42c4ce2", "lines": ["E       AssertionError: assert {<RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.SECURITY_EVE", "E", "E         Extra items in the right set:", "E         <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>", "E", "E         Full diff:", "E           {", "E               <RecordKind.AI_CALL: 'AI_CALL'>,", "E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,", "E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,", "E         -     <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>,", "E               <RecordKind.CANDIDATE: 'CANDIDATE'>,", "E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,", "E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,", "E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,", "E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,", "E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,", "E               <RecordKind.DECISION: 'DECISION'>,", "E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,", "E               <RecordKind.POOL: 'POOL'>,", "E               <RecordKind.PREDICTION: 'PREDICTION'>,", "E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,", "E               <RecordKind.SCORE: 'SCORE'>,", "E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,", "E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,", "E           }"]}, {"id": "tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]", "kind": "failed", "fingerprint": "7860cf526ffbef7ec4eb483dcce08bf7ee9f100a9db0ce43647a92b5c78d510c", "lines": ["E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>"]}, {"id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]", "kind": "failed", "fingerprint": "7860cf526ffbef7ec4eb483dcce08bf7ee9f100a9db0ce43647a92b5c78d510c", "lines": ["E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>"]}, {"id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis", "kind": "failed", "fingerprint": "992f6f425ed584cd22b3dbd1f4da26ae64eb4c7afda0e6ae7c8b297069a42fe3", "lines": ["E       AssertionError: assert [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE", "E", "E         Right contains one more item: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>", "E", "E         Full diff:", "E           [", "E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,", "E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,", "E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,", "E               <RecordKind.AI_CALL: 'AI_CALL'>,", "E               <RecordKind.POOL: 'POOL'>,", "E               <RecordKind.CANDIDATE: 'CANDIDATE'>,", "E               <RecordKind.DECISION: 'DECISION'>,", "E               <RecordKind.PREDICTION: 'PREDICTION'>,", "E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,", "E               <RecordKind.SCORE: 'SCORE'>,", "E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,", "E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,", "E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,", "E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,", "E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,", "E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,", "E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,", "E         -     <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>,", "E           ]"]}, {"id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]", "kind": "failed", "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c", "lines": ["E       IndexError: list index out of range"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model
+  - failed: tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]
+  - failed: tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]
+  - failed: tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis
+  - failed: tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]
+RED adhoc: pytest-B: 6 finding(s)
+exit=1

@@ -51,6 +51,18 @@ MUTANTS = [
     ("subkeys L61 __reduce__ raise->pass", V + "subkeys.py",
      "    def __reduce__(self) -> NoReturn:\n        raise TypeError(_NOT_COPYABLE)",
      "    def __reduce__(self) -> NoReturn:\n        pass", "reduce_refuses"),
+    ("vaultkey L86 CHARSET->None", V + "vaultkey.py",
+     "    if not separator or \".\" in check:\n        return KeyMalformedReason.CHARSET",
+     "    if not separator or \".\" in check:\n        return None", "second_dot"),
+    ("vaultkey L133 drop window.release()", V + "vaultkey.py",
+     "            self._wiped = False\n        finally:\n            window.release()",
+     "            self._wiped = False\n        finally:\n            pass", "releases_the_callers"),
+    ("vaultkey L213 False->None", V + "vaultkey.py",
+     "        if self._wiped or other.is_wiped:\n            return False",
+     "        if self._wiped or other.is_wiped:\n            return None", "wiped_vault_key"),
+    ("vaultkey L231 __reduce__ raise->pass", V + "vaultkey.py",
+     "    def __reduce__(self) -> NoReturn:\n        raise TypeError(_NOT_COPYABLE)",
+     "    def __reduce__(self) -> NoReturn:\n        pass", "vault_key_reduce"),
 ]
 
 

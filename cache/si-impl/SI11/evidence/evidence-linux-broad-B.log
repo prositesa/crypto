@@ -1,0 +1,155 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/si tests/unit/scaffold -q -p no:cacheprovider
+........................................................................ [  4%]
+........................................................................ [  9%]
+....................F................................................... [ 13%]
+........................................................................ [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+................FF...................................................... [ 69%]
+................F....................................................... [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed distribution provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed '
+E         +     'distribution provides it',
+E         + ]
+
+tests/architecture/test_process_boundaries.py:113: AssertionError
+____________ test_every_property_test_passes_under_a_fixed_seed[1] _____________
+
+seed = 1
+tmp_path = PosixPath('/scratch/basetemp/test_every_property_test_passe0')
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_every_property_test_passes_under_a_fixed_seed(seed: int, tmp_path: Path) -> None:
+        files = property_test_files()
+        assert files
+        done = run_under_seed(files, seed, cwd=PROJECT_ROOT, basetemp=tmp_path / "nested")
+>       assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+E       AssertionError: seed 1:
+E         
+E         ==================================== ERRORS ====================================
+E         ________ ERROR collecting tests/unit/scanner/test_scanner_properties.py ________
+E         ImportError while importing test module '/work/tests/unit/scanner/test_scanner_properties.py'.
+E         Hint: make sure your test modules/packages have valid Python names.
+E         Traceback:
+E         tests/unit/scanner/test_scanner_properties.py:38: in <module>
+E             from trader_domain.regime_v1 import (
+E         src/trader_domain/regime_v1.py:87: in <module>
+E             from trader_domain.scan_vocab import ValueLabel
+E         E   ModuleNotFoundError: No module named 'trader_domain.scan_vocab'
+E         =========================== short test summary info ============================
+E         ERROR tests/unit/scanner/test_scanner_properties.py
+E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+E         1 error in 7.98s
+E         
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rule.py', '/work/tests/unit/brain/test_ensemble_properties.py', '/work/tests/unit/brain/test_output_properties.py', '/work/tests/unit/brain/test_scoring_properties.py', '/work/tests/unit/clock/test_offset_alarm_default.py', '/work/tests/unit/clock/test_offset_estimator.py', '/work/tests/unit/clock/test_offset_snapshot.py', '/work/tests/unit/config/test_bootstrap.py', '/work/tests/unit/config/test_export_and_scan.py', '/work/tests/unit/config/test_posture_and_phase_gate.py', '/work/tests/unit/config/test_properties.py', '/work/tests/unit/config/test_secret_names_and_depth.py', '/work/tests/unit/ctl/test_coin_m_check.py', '/work/tests/unit/ctl/test_margin_type_check.py', '/work/tests/unit/ctl/test_preflight_checks.py', '/work/tests/unit/ctl/test_render.py', '/work/tests/unit/ctl/test_trading_status_check.py', '/work/tests/unit/domain/test_candles_properties.py', '/work/tests/unit/domain/test_contract_segments.py', '/work/tests/unit/domain/test_market_quality_properties.py', '/work/tests/unit/domain/test_order_book_properties.py', '/work/tests/unit/domain/test_venues.py', '/work/tests/unit/domain/test_ws_book_properties.py', '/work/tests/unit/exchange_core/test_outcomes.py', '/work/tests/unit/position/test_position_properties.py', '/work/tests/unit/risk/test_engine_gate_properties.py', '/work/tests/unit/risk/test_engine_limit_properties.py', '/work/tests/unit/risk/test_risk_math_properties.py', '/work/tests/unit/scanner/test_scanner_properties.py', '/work/tests/unit/si/test_si_properties.py', '/work/tests/unit/store/test_grade.py', '/work/tests/unit/store/test_store_properties.py', '/work/tests/unit/store/test_volume.py', '/work/tests/unit/store/test_writer_lock.py', '/work/tests/unit/transport/test_encoding.py', '/work/tests/unit/transport/test_ratelimit_headers.py', '/work/tests/unit/transport/test_scrubber.py', '/work/tests/unit/transport/test_secret.py', '/work/tests/unit/trigger/test_trigger_properties.py', '/work/tests/unit/vault/test_names.py', '/work/tests/unit/vault/test_scrub.py', '/work/tests/unit/vault/test_secret.py', '/work/tests/unit/venues/test_coin_map.py', '-p', 'no:cacheprovider', '-q', '--hypothesis-seed=1', '--basetemp=/scratch/basetemp/test_every_property_test_passe0/nested'], returncode=2, stdout="\n==================================== ERRORS ====================================\n________ ERROR collecting tests/unit/scanner/test_scanner_properties.py ________\nImportError while importing test module '/work/tests/unit/scanner/test_scanner_properties.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\ntests/unit/scanner/test_scanner_properties.py:38: in <module>\n    from trader_domain.regime_v1 import (\nsrc/trader_domain/regime_v1.py:87: in <module>\n    from trader_domain.scan_vocab import ValueLabel\nE   ModuleNotFoundError: No module named 'trader_domain.scan_vocab'\n=========================== short test summary info ============================\nERROR tests/unit/scanner/test_scanner_properties.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 7.98s\n", stderr='').returncode
+
+tests/unit/scaffold/test_hypothesis.py:149: AssertionError
+____________ test_every_property_test_passes_under_a_fixed_seed[2] _____________
+
+seed = 2
+tmp_path = PosixPath('/scratch/basetemp/test_every_property_test_passe1')
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_every_property_test_passes_under_a_fixed_seed(seed: int, tmp_path: Path) -> None:
+        files = property_test_files()
+        assert files
+        done = run_under_seed(files, seed, cwd=PROJECT_ROOT, basetemp=tmp_path / "nested")
+>       assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+E       AssertionError: seed 2:
+E         
+E         ==================================== ERRORS ====================================
+E         ________ ERROR collecting tests/unit/scanner/test_scanner_properties.py ________
+E         ImportError while importing test module '/work/tests/unit/scanner/test_scanner_properties.py'.
+E         Hint: make sure your test modules/packages have valid Python names.
+E         Traceback:
+E         tests/unit/scanner/test_scanner_properties.py:38: in <module>
+E             from trader_domain.regime_v1 import (
+E         src/trader_domain/regime_v1.py:87: in <module>
+E             from trader_domain.scan_vocab import ValueLabel
+E         E   ModuleNotFoundError: No module named 'trader_domain.scan_vocab'
+E         =========================== short test summary info ============================
+E         ERROR tests/unit/scanner/test_scanner_properties.py
+E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+E         1 error in 4.10s
+E         
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rule.py', '/work/tests/unit/brain/test_ensemble_properties.py', '/work/tests/unit/brain/test_output_properties.py', '/work/tests/unit/brain/test_scoring_properties.py', '/work/tests/unit/clock/test_offset_alarm_default.py', '/work/tests/unit/clock/test_offset_estimator.py', '/work/tests/unit/clock/test_offset_snapshot.py', '/work/tests/unit/config/test_bootstrap.py', '/work/tests/unit/config/test_export_and_scan.py', '/work/tests/unit/config/test_posture_and_phase_gate.py', '/work/tests/unit/config/test_properties.py', '/work/tests/unit/config/test_secret_names_and_depth.py', '/work/tests/unit/ctl/test_coin_m_check.py', '/work/tests/unit/ctl/test_margin_type_check.py', '/work/tests/unit/ctl/test_preflight_checks.py', '/work/tests/unit/ctl/test_render.py', '/work/tests/unit/ctl/test_trading_status_check.py', '/work/tests/unit/domain/test_candles_properties.py', '/work/tests/unit/domain/test_contract_segments.py', '/work/tests/unit/domain/test_market_quality_properties.py', '/work/tests/unit/domain/test_order_book_properties.py', '/work/tests/unit/domain/test_venues.py', '/work/tests/unit/domain/test_ws_book_properties.py', '/work/tests/unit/exchange_core/test_outcomes.py', '/work/tests/unit/position/test_position_properties.py', '/work/tests/unit/risk/test_engine_gate_properties.py', '/work/tests/unit/risk/test_engine_limit_properties.py', '/work/tests/unit/risk/test_risk_math_properties.py', '/work/tests/unit/scanner/test_scanner_properties.py', '/work/tests/unit/si/test_si_properties.py', '/work/tests/unit/store/test_grade.py', '/work/tests/unit/store/test_store_properties.py', '/work/tests/unit/store/test_volume.py', '/work/tests/unit/store/test_writer_lock.py', '/work/tests/unit/transport/test_encoding.py', '/work/tests/unit/transport/test_ratelimit_headers.py', '/work/tests/unit/transport/test_scrubber.py', '/work/tests/unit/transport/test_secret.py', '/work/tests/unit/trigger/test_trigger_properties.py', '/work/tests/unit/vault/test_names.py', '/work/tests/unit/vault/test_scrub.py', '/work/tests/unit/vault/test_secret.py', '/work/tests/unit/venues/test_coin_map.py', '-p', 'no:cacheprovider', '-q', '--hypothesis-seed=2', '--basetemp=/scratch/basetemp/test_every_property_test_passe1/nested'], returncode=2, stdout="\n==================================== ERRORS ====================================\n________ ERROR collecting tests/unit/scanner/test_scanner_properties.py ________\nImportError while importing test module '/work/tests/unit/scanner/test_scanner_properties.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\ntests/unit/scanner/test_scanner_properties.py:38: in <module>\n    from trader_domain.regime_v1 import (\nsrc/trader_domain/regime_v1.py:87: in <module>\n    from trader_domain.scan_vocab import ValueLabel\nE   ModuleNotFoundError: No module named 'trader_domain.scan_vocab'\n=========================== short test summary info ============================\nERROR tests/unit/scanner/test_scanner_properties.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 4.10s\n", stderr='').returncode
+
+tests/unit/scaffold/test_hypothesis.py:149: AssertionError
+_____ test_section_6_names_every_top_level_directory_and_file_of_the_tree ______
+
+    def test_section_6_names_every_top_level_directory_and_file_of_the_tree() -> None:
+        words = _words(_section_6())
+        present = {
+            entry.name
+            for entry in PROJECT_ROOT.iterdir()
+            if not entry.name.startswith(".") and entry.name not in NOT_PRODUCT_DIRECTORIES
+        }
+>       assert sorted(name for name in present if name not in words and name != "__pycache__") == []
+E       AssertionError: assert ['OVERLAY.json'] == []
+E         
+E         Left contains one more item: 'OVERLAY.json'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'OVERLAY.json',
+E         + ]
+
+tests/unit/scaffold/test_layout.py:310: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+FAILED tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+FAILED tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T18:21:19.851752+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 158632, "steps": {"snapshot": {"exit": 0, "seconds": 17.1, "tail": "{\"files\": 1110, \"directories\": 126, \"skipped\": 0}", "files": 1110, "directories": 126, "skipped": 0}, "install": {"exit": 0, "seconds": 5.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 332.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1560}, "deselected": 0, "failures": [{"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47", "lines": ["E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '", "E         +     'distribution provides it',", "E         + ]"]}, {"id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]", "kind": "failed", "fingerprint": "ddc1f55b1439645a9cc2f43549748823d9defae2fa55cd5df918acd5283eb55b", "lines": ["E       AssertionError: seed 1:", "E", "E         ==================================== ERRORS ====================================", "E         ________ ERROR collecting tests/unit/scanner/test_scanner_properties.py ________", "E         ImportError while importing test module '/work/tests/unit/scanner/test_scanner_properties.py'.", "E         Hint: make sure your test modules/packages have valid Python names.", "E         Traceback:", "E         tests/unit/scanner/test_scanner_properties.py:N: in <module>", "E             from trader_domain.regime_v1 import (", "E         src/trader_domain/regime_v1.py:N: in <module>", "E             from trader_domain.scan_vocab import ValueLabel", "E         E   ModuleNotFoundError: No module named 'trader_domain.scan_vocab'", "E         =========================== short test summary info ============================", "E         ERROR tests/unit/scanner/test_scanner_properties.py", "E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!", "E         1 error in 7.98s", "E", "E", "E       assert 2 == 0", "E        +  where 2 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rul"]}, {"id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]", "kind": "failed", "fingerprint": "4aa908ee5f116511234bf229177206130c99f3a21dabdf7199efc1bf9a9860fe", "lines": ["E       AssertionError: seed 2:", "E", "E         ==================================== ERRORS ====================================", "E         ________ ERROR collecting tests/unit/scanner/test_scanner_properties.py ________", "E         ImportError while importing test module '/work/tests/unit/scanner/test_scanner_properties.py'.", "E         Hint: make sure your test modules/packages have valid Python names.", "E         Traceback:", "E         tests/unit/scanner/test_scanner_properties.py:N: in <module>", "E             from trader_domain.regime_v1 import (", "E         src/trader_domain/regime_v1.py:N: in <module>", "E             from trader_domain.scan_vocab import ValueLabel", "E         E   ModuleNotFoundError: No module named 'trader_domain.scan_vocab'", "E         =========================== short test summary info ============================", "E         ERROR tests/unit/scanner/test_scanner_properties.py", "E         !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!", "E         1 error in 4.10s", "E", "E", "E       assert 2 == 0", "E        +  where 2 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rul"]}, {"id": "tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree", "kind": "failed", "fingerprint": "d885fc83ebce16b1b925e15d7e5d69561865ad8d45714a8e2ce85ef55e8a1109", "lines": ["E       AssertionError: assert ['OVERLAY.json'] == []", "E", "E         Left contains one more item: 'OVERLAY.json'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'OVERLAY.json',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+  - failed: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+  - failed: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+  - failed: tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree
+RED SI11-CACHE-BROAD: pytest-B: 5 finding(s)
+exit 1

@@ -1,0 +1,32 @@
+{
+ "task": "SB-SI7-CACHE",
+ "role": "independent reviewer (test strength)",
+ "date": "2026-10-23",
+ "packet_sha256": "4c93bfbb7e3e83a21b87807093a8e26a9ca552096fa601fbd8d1617a9568c53d",
+ "tree_sources_equal_packet": {
+  "src/trader_safebox/mail/sanitize.py": true,
+  "src/trader_safebox/mail/templates.py": true,
+  "src/trader_safebox/approve/fingerprints.py": true,
+  "src/trader_safebox/mail/data/templates.toml": true,
+  "tests/safebox/mail/test_sanitize.py": true,
+  "tests/safebox/mail/test_templates.py": true,
+  "tests/safebox/approve/test_fingerprints.py": true
+ },
+ "python": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe (Windows, PYTHONPATH=tree/src)",
+ "files": {
+  "proposed-tests/test_review_ts_approve.py": "fb8c89e88c545e0e203e64f7818cd5586785f80b914b1ca42d562417a12e0a8e",
+  "proposed-tests/test_review_ts_mail.py": "4a3bccd6b837dddc07261394087656431bc8e7474c102da1bdd9caad71fb0fdb",
+  "results/baseline-with-proposed-tests.txt": "c9b6c46fd333a4f9a3b57e34a4b52b4ee1924508837d0bf71440ac929235599b",
+  "results/final-A-packet-tests-only.json": "dcf0f656c9d7966d58fa62ecbde03a17231ead98c2e6d1c294f8a3bbed374c5b",
+  "results/final-B-with-proposed-tests.json": "65d248993a2a3ee9fe519f9e22e66b176b7cad14b444db3f3c95e648d63acd8c",
+  "results/final-B.log": "d23e74209b7f4cdba00550cec02454a62e7bb5554becaaaf7f52fd67dc7a21d6",
+  "results/review-mutants-run3-equivalents.json": "c7399c0d6a46d98ba7396f2c84e20978d1a67d002f07e121bd7b44675392428f",
+  "tools/review_mutants.py": "b94374f3430a37f040dc054f293e39a452e7bb27a85a2699529bcd924675b767"
+ },
+ "summary": {
+  "baseline_packet_tests": "605 passed",
+  "baseline_with_proposed_tests": "701 passed (96 added cases)",
+  "run_A_packet_tests_only": "95 mutants: 4 killed, 86 behavioural survived, 5 equivalent survived",
+  "run_B_with_proposed_tests": "95 mutants: 90 killed, 5 equivalent survived (E01-E05)"
+ }
+}

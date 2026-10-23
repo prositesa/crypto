@@ -612,6 +612,9 @@ def test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark() ->
 # or through a type alias. The same contract applies to function arguments and returns. Local
 # assignment aliases and calls through local helpers propagate units. A mixed "+" or sum()
 # before to_aggregate_unit is a finding. The converter's result is the common aggregate unit.
+# If branches join both outcomes. For/while loops join the zero-iteration state and reach a
+# fixed point of possible units, including values carried between iterations. Correlations
+# between uncertain paths are not inferred: a possible mixed sum is conservatively refused.
 # Untyped values remain unknown: this check cannot prove the units of arbitrary runtime data.
 class _SettlementScan:
     def __init__(self, tree: ast.Module, label: str) -> None:
@@ -663,7 +666,7 @@ class _SettlementScan:
         if node is None:
             return set()
         if isinstance(node, ast.Name):
-            return env.get(node.id, set())
+            return set(env.get(node.id, set()))
         if isinstance(node, ast.Call):
             args = [self.expression(arg, env, stack) for arg in node.args]
             keywords = {
@@ -716,7 +719,65 @@ class _SettlementScan:
             )
         )
 
-    def body(  # noqa: C901 - one statement-kind dispatch with assignment bindings
+    @staticmethod
+    def join(*paths: dict[str, set[str]]) -> dict[str, set[str]]:
+        names = set().union(*(path.keys() for path in paths))
+        return {name: set().union(*(path.get(name, set()) for path in paths)) for name in names}
+
+    def branches(self, node: ast.If, env: dict[str, set[str]], stack: frozenset[str]) -> set[str]:
+        self.expression(node.test, env, stack)
+        taken, other = self.join(env), self.join(env)
+        returns = self.body(node.body, taken, stack) | self.body(node.orelse, other, stack)
+        joined = self.join(taken, other)
+        env.clear()
+        env.update(joined)
+        return returns
+
+    def loop(
+        self, node: ast.For | ast.While, env: dict[str, set[str]], stack: frozenset[str]
+    ) -> set[str]:
+        state = self.join(env)
+        returns: set[str] = set()
+        while True:
+            iteration = self.join(state)
+            if isinstance(node, ast.For):
+                units = self.expression(node.iter, state, stack)
+                if isinstance(node.target, ast.Name):
+                    iteration[node.target.id] = units
+            else:
+                self.expression(node.test, state, stack)
+            returns |= self.body(node.body, iteration, stack)
+            # Never discard the original/zero-iteration path. The finite asset sets grow
+            # monotonically until loop-carried aliases no longer introduce another unit.
+            joined = self.join(state, iteration)
+            if joined == state:
+                break
+            state = joined
+        other = self.join(state)
+        returns |= self.body(node.orelse, other, stack)
+        env.clear()
+        env.update(self.join(state, other))
+        return returns
+
+    def assignment(
+        self,
+        node: ast.Assign | ast.AnnAssign | ast.AugAssign,
+        env: dict[str, set[str]],
+        stack: frozenset[str],
+    ) -> None:
+        units = self.expression(node.value, env, stack)
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        if isinstance(node, ast.AnnAssign):
+            units |= self.annotation(node.annotation)
+        elif isinstance(node, ast.AugAssign):
+            units |= self.expression(node.target, env, stack)
+            if isinstance(node.op, ast.Add):
+                self.mixed(node.value, units)
+        for target in targets:
+            if isinstance(target, ast.Name):
+                env[target.id] = units
+
+    def body(
         self,
         statements: list[ast.stmt],
         env: dict[str, set[str]],
@@ -724,30 +785,20 @@ class _SettlementScan:
     ) -> set[str]:
         returns: set[str] = set()
         for node in statements:
-            if isinstance(node, ast.Assign | ast.AnnAssign):
-                units = self.expression(node.value, env, stack)
-                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                if isinstance(node, ast.AnnAssign):
-                    units |= self.annotation(node.annotation)
-                for target in targets:
-                    if isinstance(target, ast.Name):
-                        env[target.id] = units
-            elif isinstance(node, ast.AugAssign):
-                units = self.expression(node.target, env, stack) | self.expression(
-                    node.value, env, stack
-                )
-                if isinstance(node.op, ast.Add):
-                    self.mixed(node.value, units)
-                if isinstance(node.target, ast.Name):
-                    env[node.target.id] = units
+            if isinstance(node, ast.Assign | ast.AnnAssign | ast.AugAssign):
+                self.assignment(node, env, stack)
             elif isinstance(node, ast.Return):
                 returns |= self.expression(node.value, env, stack)
             elif isinstance(node, ast.Expr):
                 self.expression(node.value, env, stack)
-            elif isinstance(node, ast.If | ast.For | ast.While | ast.With):
-                returns |= self.body(node.body, dict(env), stack)
-                if isinstance(node, ast.If | ast.For | ast.While):
-                    returns |= self.body(node.orelse, dict(env), stack)
+            elif isinstance(node, ast.If):
+                returns |= self.branches(node, env, stack)
+            elif isinstance(node, ast.For | ast.While):
+                returns |= self.loop(node, env, stack)
+            elif isinstance(node, ast.With):
+                for item in node.items:
+                    self.expression(item.context_expr, env, stack)
+                returns |= self.body(node.body, env, stack)
         return returns
 
 
@@ -808,6 +859,63 @@ def test_set_1_catches_a_mixed_sum_including_through_a_helper(body: str) -> None
     ],
 )
 def test_set_1_allows_same_units_and_explicit_conversion(body: str) -> None:
+    assert scan_text(scan_settlement_static, SETTLEMENT_SEED + body) == []
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        (
+            "def f(a: Dollars, b: Tokens, flag: bool):\n"
+            "    x = a\n    if flag:\n        x = b\n    return x + a\n"
+        ),
+        (
+            "def f(a: Dollars, b: Tokens, flag: bool):\n"
+            "    if flag:\n        x = a\n    else:\n        x = b\n    return x + a\n"
+        ),
+        (
+            "def f(a: Dollars, b: Tokens):\n"
+            "    x = a\n    for item in [a, b]:\n        x = item\n    return x + a\n"
+        ),
+        (
+            "def f(a: Dollars, b: Tokens, flag: bool):\n"
+            "    x = a\n    y = a\n    while flag:\n"
+            "        x = y\n        y = b\n    return x + a\n"
+        ),
+        (
+            "def f(a: Dollars, b: Tokens, items):\n"
+            "    x = b\n    for item in items:\n        x = a\n    return x + a\n"
+        ),
+    ],
+)
+def test_set_1_joins_typed_aliases_across_branches_and_loops(body: str) -> None:
+    assert rules_of(scan_text(scan_settlement_static, SETTLEMENT_SEED + body)) == {"SET-1"}
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        (
+            "def f(a: Dollars, c: Dollars, flag: bool):\n"
+            "    x = a\n    if flag:\n        x = c\n    return x + a\n"
+        ),
+        (
+            "def f(a: Dollars, b: Tokens, flag: bool):\n"
+            "    x = a\n    if flag:\n        x = convert(a, Asset.USD)\n"
+            "    else:\n        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n"
+        ),
+        (
+            "def f(a: Dollars, c: Dollars, items):\n"
+            "    x = a\n    for item in items:\n        x = c\n    return x + a\n"
+        ),
+        (
+            "def f(a: Dollars, b: Tokens, items):\n"
+            "    x = convert(a, Asset.USD)\n    for item in items:\n"
+            "        x = convert(b, Asset.USDT)\n    return x + convert(a, Asset.USD)\n"
+        ),
+    ],
+)
+def test_set_1_control_flow_keeps_same_unit_and_converted_positive_controls(body: str) -> None:
     assert scan_text(scan_settlement_static, SETTLEMENT_SEED + body) == []
 
 

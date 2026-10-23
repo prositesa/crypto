@@ -1,0 +1,2465 @@
+--- a/src/trader/config/consistency.py
++++ b/src/trader/config/consistency.py
+@@ -14,7 +14,20 @@
+     added the ten rules between the user-owned hard limits (``LIMIT_ORDERINGS`` and rule 8, the
+     margin budget). The fix of the chunk A review (2026-10-18, finding F1) moved rules 1 to 9 to
+     L0 (``trader_domain.risk_limits``), where every limit set obeys them; this module applies that
+-    one definition and keeps rule 10. Later phases add the rules between keys they introduce.
++    one definition and keeps rule 10. Kraken task KR1 (.cache/kr-design/PLAN.md; P4 AMENDMENT 10)
++    added the settlement ordering (``risk.limits.settlement.two_leg_max_basis`` at most
++    ``risk.limits.settlement.max_usdt_usd_basis``, the L0 definition of
++    ``trader_domain.settlement``) and the two refusals against the safe box's ceilings
++    (``ceiling_issues``): the Kraken taker-fee cap at most the guard's fee ceiling ``f_v(KRAKEN) x
++    10000`` and the basis limit at most the guard's basis ceiling ``b``, checked by the loader
++    (``build_settings``) and again at start-up against a changed view
++    (``require_within_ceilings``). Later phases add the rules between keys they introduce.
++
++THE GAP (task KR1): the guard's ``CeilingView`` holds ``f_v`` per venue but no basis ceiling in
++this tree (the safe box's ``USDT_USD_BASIS_B`` constant arrives with task KR15), so the basis
++refusal takes the ceiling as its own argument (``basis_ceiling``), which no caller can fill yet; the
++fee refusal reads ``CeilingView.f_v``. A view without a Kraken fee ceiling checks nothing (the
++guard then approves no Kraken order at all).
+ 
+ Every rule is evaluated only when all the keys it reads are present, so a registry that lacks a
+ key (a test registry, or a later phase not yet merged) does not trip an unrelated rule.
+@@ -26,7 +39,8 @@
+ from typing import Final
+ 
+ from trader.config import keys
+-from trader.config.errors import ConfigIssue, IssueKind
++from trader.config.errors import ConfigError, ConfigIssue, IssueKind
++from trader_domain.guard_wire import CeilingView
+ from trader_domain.market_ports import (
+     DEPTH_SNAPSHOT_WEIGHTS,
+     SHARED_POOL_WEIGHT_PER_MINUTE,
+@@ -45,6 +59,13 @@
+     limit_contradictions,
+     ordering_contradictions,
+ )
++from trader_domain.settlement import (
++    MAX_BASIS_KEY,
++    TWO_LEG_MAX_BASIS_KEY,
++    basis_ordering_broken,
++)
++from trader_domain.venue_status import Words
++from trader_domain.venues import VenueId
+ 
+ # The key of the mark price push speed (Phase 3, task T11). A registry without the key does not
+ # trip the rule below.
+@@ -75,7 +96,102 @@
+     issues += _book_keys(values)
+     issues += _history_pace(values)
+     issues += _hard_limits(values)
++    issues += _settlement(values)
+     return issues
++
++
++# --- the settlement limits and the safe box's ceilings (Kraken task KR1) -----------------------
++FEE_CAP_KEY: Final = keys.VENUE_KRAKEN_FEE_MAX_TAKER_BPS.name
++BPS_PER_UNIT: Final = Decimal(10_000)
++FEE_CEILING_NEEDS_YOU: Final = Words(
++    "حد رسوم كراكن أعلى من سقف الرسوم في الصندوق الآمن",
++    "Kraken fee cap above the safe box's fee ceiling",
++)
++"""The NEEDS_YOU line of a fee cap above the guard's fee ceiling (Kraken plan task KR1); never
++KC26's consumer-schedule message."""
++FEE_CEILING_FIX: Final = Words(
++    "اخفض حد رسوم كراكن venue.kraken.fee_max_taker_bps إلى سقف الرسوم في الصندوق الآمن أو أقل",
++    "lower venue.kraken.fee_max_taker_bps to the safe box's fee ceiling or below",
++)
++"""His fix line for it."""
++BASIS_CEILING_NEEDS_YOU: Final = Words(
++    "حد فرق سعر USDT مقابل USD أعلى من سقف الصندوق الآمن",
++    "USD/USDT basis limit above the safe box's basis ceiling",
++)
++"""The NEEDS_YOU line of a basis limit above the guard's basis ceiling: core's EXTREME latch is
++never looser than the guard's."""
++BASIS_CEILING_FIX: Final = Words(
++    "اخفض risk.limits.settlement.max_usdt_usd_basis إلى سقف الصندوق الآمن أو أقل",
++    "lower risk.limits.settlement.max_usdt_usd_basis to the safe box's basis ceiling or below",
++)
++"""His fix line for it."""
++
++
++def _settlement(values: Mapping[str, object]) -> list[ConfigIssue]:
++    """The two-leg basis limit at most the EXTREME basis limit (the L0 definition), judged only
++    when both keys hold numbers."""
++    if not basis_ordering_broken(values):
++        return []
++    return [
++        ConfigIssue(
++            IssueKind.CONTRADICTION,
++            TWO_LEG_MAX_BASIS_KEY,
++            f"{TWO_LEG_MAX_BASIS_KEY} must not exceed {MAX_BASIS_KEY}",
++        )
++    ]
++
++
++def _decimal(value: object) -> Decimal | None:
++    return value if isinstance(value, Decimal) and value.is_finite() else None
++
++
++def ceiling_issues(
++    values: Mapping[str, object], view: CeilingView | None, *, basis_ceiling: Decimal | None
++) -> list[ConfigIssue]:
++    """The refusals of ``values`` against the safe box's ceilings (Kraken task KR1, module
++    docstring): the Kraken taker-fee cap above ``view.f_v[KRAKEN] x 10000`` (bps), and the basis
++    limit above ``basis_ceiling``. Each is one CONTRADICTION that names its key and carries its
++    NEEDS_YOU line and fix line, never a value. A rule whose key or ceiling is absent is not
++    judged (a view without a Kraken fee ceiling, no basis ceiling: the gap of the module
++    docstring).
++    """
++    issues: list[ConfigIssue] = []
++    fee_cap = _decimal(values.get(FEE_CAP_KEY))
++    ceiling = None if view is None else _decimal(view.f_v.get(VenueId.KRAKEN))
++    if fee_cap is not None and ceiling is not None and fee_cap > ceiling * BPS_PER_UNIT:
++        issues.append(
++            ConfigIssue(
++                IssueKind.CONTRADICTION,
++                FEE_CAP_KEY,
++                f"{FEE_CEILING_NEEDS_YOU.en}: {FEE_CEILING_FIX.en}",
++            )
++        )
++    basis = _decimal(values.get(MAX_BASIS_KEY))
++    bound = _decimal(basis_ceiling)
++    if basis is not None and bound is not None and basis > bound:
++        issues.append(
++            ConfigIssue(
++                IssueKind.CONTRADICTION,
++                MAX_BASIS_KEY,
++                f"{BASIS_CEILING_NEEDS_YOU.en}: {BASIS_CEILING_FIX.en}",
++            )
++        )
++    return issues
++
++
++def require_within_ceilings(
++    values: Mapping[str, object], view: CeilingView | None, *, basis_ceiling: Decimal | None
++) -> None:
++    """The start-up check against a CHANGED view of the ceilings (Kraken task KR1): the same
++    rules as the loader's (``ceiling_issues``), so an order of edits can never leave the fee cap
++    above the guard's fee ceiling, nor core's basis latch looser than the guard's.
++
++    Raises:
++        ConfigError: one CONTRADICTION per broken rule.
++    """
++    issues = ceiling_issues(values, view, basis_ceiling=basis_ceiling)
++    if issues:
++        raise ConfigError(issues)
+ 
+ 
+ # --- the hard limits of the risk engine (Phase 4, task R1) ----------------------------------------
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -28,7 +28,11 @@
+     ``AGGREGATE_LAYER_KEYS``: the one-bet rule ``risk.limits.agg.one_venue_per_underlying`` (a hard
+     limit held outside the hashed limit set), ``exec.manual.lock_scope`` and the user's switch of
+     each venue ``venue.<venue>.trading_enabled`` (the new GL 2.14 row ``venue.*``), all class H with
+-    AI reach NEVER. A later phase adds the keys it
++    AI reach NEVER. Kraken task KR1 (.cache/kr-design/PLAN.md; P4 AMENDMENT 10) added
++    ``SETTLEMENT_KEYS``: the two settlement limits ``risk.limits.settlement.*`` and the Kraken
++    taker-fee cap and fixed IP (class H, AI reach NEVER), and the settlement method constants
++    ``risk.inv.settlement.*`` and four Kraken venue constants (class C, AI reach NEVER, their own
++    GL 2.14 rows). A later phase adds the keys it
+     owns here and nowhere else (GL 4.1 single-definition rule), and removes their rows from
+     ``trader.config.deferred`` in the same change. Keys of a later phase are NOT registered yet, so
+     they are refused as unknown until their phase adds them. The documented keys of EXECUTION
+@@ -42,6 +46,7 @@
+ when the registry is built, so a wrong default cannot ship.
+ """
+ 
++import ipaddress
+ import re
+ from decimal import Decimal
+ from enum import StrEnum
+@@ -86,7 +91,16 @@
+     ONE_VENUE_PER_UNDERLYING_KEY,
+     DrawdownAction,
+     LockScope,
++    venue_fee_cap_key,
+     venue_switch_key,
++)
++from trader_domain.settlement import (
++    CLEAR_S_KEY,
++    MAX_BASIS_HIGH,
++    MAX_BASIS_KEY,
++    MAX_BASIS_LOW,
++    QUOTE_MAX_AGE_KEY,
++    TWO_LEG_MAX_BASIS_KEY,
+ )
+ from trader_domain.venues import VenueId
+ 
+@@ -2266,6 +2280,150 @@
+     *VENUE_SWITCH_KEYS,
+ )
+ 
++
++# --- the settlement and Kraken keys (.cache/kr-design/PLAN.md, task KR1; P4 AMENDMENT 10) -------
++# ``trader_domain.settlement.SettlementLimits`` reads the four settlement keys by their exact names;
++# their tighter directions, and the fee cap's, are ``risk_limits.SETTLEMENT_DIRECTIONS``. The two
++# settlement limits are the user's hard limits (GL 2.14 row ``risk.limits.*``: HUMAN rows only),
++# held outside the hashed limit set, whose hash is unchanged. The method constants and the four
++# Kraken venue constants are class C with AI reach NEVER (the plan's law 5: no AI path and no
++# learning layer reads or writes a settlement threshold or a venue setting), so they have their
++# own GL 2.14 rows. The fee cap and the fixed IP are class H under ``venue.*``. The loader holds the
++# fee cap at or below the safe box's fee ceiling and the basis limit at or below its basis ceiling
++# (``trader.config.consistency.ceiling_issues``).
++_KR_LABEL: Final = (
++    "proposed default, not financial advice, to be calibrated (Kraken plan task KR1)"
++)
++_C_KR: Final = KeyClass.C
++COLLAR_MARGIN_MAX: Final = Decimal("0.2")
++"""The emergency close limits at mark +- (0.20 - collar margin): the margin lies in (0, 0.2)."""
++TRAILING_MAX_CAP: Final = 50
++"""Kraken allows at most 50 active trailing stops per account (DOC trailing-stop-orders)."""
++FEE_CAP_MAX_BPS: Final = Decimal(10_000)
++"""A taker fee in basis points lies in (0, 10000]: the technical range only."""
++
++
++def _ipv4(value: object) -> str | None:
++    """A dotted-quad IPv4 address in its canonical spelling."""
++    try:
++        address = ipaddress.IPv4Address(value) if isinstance(value, str) else None
++    except ValueError:
++        address = None
++    if address is None or str(address) != value:
++        return "an IPv4 address in dotted-quad form"
++    return None
++
++
++RISK_SETTLEMENT_MAX_BASIS: Final = decimal_key(
++    MAX_BASIS_KEY,
++    default=Decimal("0.02"),
++    source=(
++        f"{_KR_LABEL}. The USD/USDT basis at which the state is EXTREME (no new entry on the "
++        "USD-settled venue, plan 4.4) and the worst case of a stale quote; at most the safe box's "
++        "basis ceiling; smaller is tighter"
++    ),
++    ge=MAX_BASIS_LOW,
++    le=MAX_BASIS_HIGH,
++)
++RISK_SETTLEMENT_TWO_LEG_MAX_BASIS: Final = decimal_key(
++    TWO_LEG_MAX_BASIS_KEY,
++    default=Decimal("0.01"),
++    source=(
++        f"{_KR_LABEL}. The basis at which a new two-leg plan mixing USD and USDT legs is refused "
++        "(TWO_LEG_BLOCKED); at most risk.limits.settlement.max_usdt_usd_basis; smaller is tighter"
++    ),
++    gt=_ZERO,
++    le=MAX_BASIS_HIGH,
++)
++RISK_INV_SETTLEMENT_QUOTE_MAX_AGE_MS: Final = int_key(
++    QUOTE_MAX_AGE_KEY,
++    default=120_000,
++    source=f"{_KR_LABEL}. A USDT price in USD older than this is stale (UNKNOWN)",
++    cls=_C_KR,
++)
++RISK_INV_SETTLEMENT_CLEAR_S: Final = int_key(
++    CLEAR_S_KEY,
++    default=3600,
++    source=(
++        f"{_KR_LABEL}. How long the basis stays below half a held level before the level clears, "
++        "one level at a time"
++    ),
++    cls=_C_KR,
++)
++VENUE_KRAKEN_FEE_MAX_TAKER_BPS: Final = decimal_key(
++    venue_fee_cap_key(VenueId.KRAKEN),
++    default=Decimal(10),
++    source=(
++        f"{_KR_LABEL}. A measured Kraken taker fee above this, in basis points, blocks Kraken "
++        "(KC26); at most the safe box's fee ceiling f_v(KRAKEN) x 10000; smaller is tighter"
++    ),
++    gt=_ZERO,
++    le=FEE_CAP_MAX_BPS,
++)
++VENUE_KRAKEN_FUNDING_RESERVE_H: Final = int_key(
++    "venue.kraken.funding_reserve_h",
++    default=24,
++    source=(
++        f"{_KR_LABEL}. Hours of adverse hourly funding kept back from the available balance for "
++        "each open Kraken position (R9: isolated funding is paid from the general wallet)"
++    ),
++    cls=_C_KR,
++)
++VENUE_KRAKEN_FUNDING_RISK_H: Final = int_key(
++    "venue.kraken.funding_risk_h",
++    default=24,
++    source=(
++        f"{_KR_LABEL}. The hours of adverse funding in the loss per unit on the CONTINUOUS_HOURLY "
++        "row (the wall-clock horizon of 3 x 8 h; risk.inv.funding_intervals is for DISCRETE rows)"
++    ),
++    cls=_C_KR,
++)
++VENUE_KRAKEN_COLLAR_MARGIN: Final[Key[Decimal]] = Key(
++    name="venue.kraken.collar_margin",
++    cls=_C_KR,
++    annotation=Annotated[
++        Decimal,
++        BeforeValidator(_decimal_from_text),
++        Field(strict=True, gt=_ZERO, lt=COLLAR_MARGIN_MAX, allow_inf_nan=False),
++    ],
++    type_name="decimal",
++    default=with_default(Decimal("0.02")),
++    source=(
++        f"{_KR_LABEL}. The distance the emergency close keeps inside Kraken's 20 percent price "
++        "collar (its limit at mark +- 0.20 minus this)"
++    ),
++)
++VENUE_KRAKEN_TRAILING_MAX: Final = int_key(
++    "venue.kraken.trailing_max",
++    default=30,
++    source=f"{_KR_LABEL}. The most trailing stops the bot keeps on Kraken (Kraken allows 50)",
++    le=TRAILING_MAX_CAP,
++    cls=_C_KR,
++)
++VENUE_FIXED_IP: Final = text_key(
++    "venue.fixed_ip",
++    default="84.8.101.215",
++    source=(
++        f"{_KR_LABEL}. The fixed IP the Kraken key is bound to alone (readme-answers :160), "
++        "consumed by the key verdict judge_kraken; the safe box holds its own copy"
++    ),
++    max_length=15,
++    check=_ipv4,
++)
++SETTLEMENT_KEYS: Final[tuple[AnyKey, ...]] = (
++    RISK_SETTLEMENT_MAX_BASIS,
++    RISK_SETTLEMENT_TWO_LEG_MAX_BASIS,
++    RISK_INV_SETTLEMENT_QUOTE_MAX_AGE_MS,
++    RISK_INV_SETTLEMENT_CLEAR_S,
++    VENUE_KRAKEN_FEE_MAX_TAKER_BPS,
++    VENUE_KRAKEN_FUNDING_RESERVE_H,
++    VENUE_KRAKEN_FUNDING_RISK_H,
++    VENUE_KRAKEN_COLLAR_MARGIN,
++    VENUE_KRAKEN_TRAILING_MAX,
++    VENUE_FIXED_IP,
++)
++"""The keys of the Kraken task KR1, in the order of the plan."""
++
+ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
+     *STEP_1B_KEYS,
+     *PHASE_2_KEYS,
+@@ -2275,6 +2433,7 @@
+     *PHASE_4_KEYS,
+     *MV_KEYS,
+     *AGGREGATE_LAYER_KEYS,
++    *SETTLEMENT_KEYS,
+ )
+ 
+ 
+--- a/src/trader/config/registry.py
++++ b/src/trader/config/registry.py
+@@ -228,6 +228,16 @@
+         human_rows_only=True,
+     ),
+     NamespaceRule("risk.inv.", KeyClass.C, AiReach.READ, "RISK_PORTFOLIO"),
++    # The Kraken build (.cache/kr-design/PLAN.md, task KR1): the settlement method constants are
++    # code constants that no AI path reads (the plan's law 5: no learning layer or AI path reads or
++    # writes a settlement threshold), unlike the other ``risk.inv.*`` keys.
++    NamespaceRule(
++        "risk.inv.settlement.",
++        KeyClass.C,
++        AiReach.NEVER,
++        "RISK_PORTFOLIO",
++        note="settlement method constants: Kraken plan task KR1, law 5",
++    ),
+     NamespaceRule(
+         "risk.guard.",
+         KeyClass.H,
+@@ -274,6 +284,19 @@
+     # switch (the plan's section 5.1, law 3).
+     NamespaceRule(
+         "venue.", KeyClass.H, AiReach.NEVER, "EXECUTION", note="the user's switch of each venue"
++    ),
++    # The Kraken build (task KR1): four Kraken venue constants are class C, never AI-reachable (the
++    # plan's law 5), one exact row each beside the class H ``venue.*`` row.
++    *(
++        NamespaceRule(
++            name, KeyClass.C, AiReach.NEVER, "EXECUTION", note="Kraken venue constant: task KR1"
++        )
++        for name in (
++            "venue.kraken.funding_reserve_h",
++            "venue.kraken.funding_risk_h",
++            "venue.kraken.collar_margin",
++            "venue.kraken.trailing_max",
++        )
+     ),
+ )
+ 
+--- a/src/trader/config/settings.py
++++ b/src/trader/config/settings.py
+@@ -10,7 +10,9 @@
+     added the rule that a ``risk.limits.*`` row is written by a HUMAN actor only, and the early
+     brain (brain plan task B0, 2026-10-15) the same rule for ``promo.*``; since the merge of the two
+     (2026-10-16) ONE mechanism carries both: the ``human_rows_only`` flag of the namespace row
+-    (``trader.config.registry.NAMESPACE_RULES``).
++    (``trader.config.registry.NAMESPACE_RULES``). Kraken task KR1 gave ``build_settings`` and
++    ``load_settings`` the safe box's ceilings (``ceilings``, ``basis_ceiling``): given, the values
++    must lie within them (``trader.config.consistency.ceiling_issues``).
+ 
+ Fail closed: every problem found is collected and raised together as one ``ConfigError``; the
+ function returns settings only if there is none. Environment variables and files other than the
+@@ -19,18 +21,20 @@
+ 
+ from collections.abc import Collection, Iterable, Mapping
+ from dataclasses import dataclass
++from decimal import Decimal
+ from pathlib import Path
+ from types import MappingProxyType
+ from typing import cast
+ 
+ from trader.config.bootstrap import BootstrapConfig, directories_within, load_bootstrap
+-from trader.config.consistency import check_consistency
++from trader.config.consistency import ceiling_issues, check_consistency
+ from trader.config.errors import ConfigError, ConfigIssue, IssueKind, single_issue
+ from trader.config.keys import RUNTIME_HARNESS_ROOT, default_registry
+ from trader.config.posture import CODE_CONSTANTS, START_POSTURE, CodeConstants, Posture
+ from trader.config.registry import AnyKey, DefaultKind, Key, NamespaceRule, Registry
+ from trader.config.rows import ConfigRow
+ from trader.config.vocab import ActorKind, KeyClass
++from trader_domain.guard_wire import CeilingView
+ 
+ DEFAULT_VERSION = 0
+ """Version reported for a value that comes from the registry default (no row exists)."""
+@@ -226,8 +230,14 @@
+     rows: Iterable[ConfigRow] = (),
+     *,
+     registry: Registry | None = None,
++    ceilings: CeilingView | None = None,
++    basis_ceiling: Decimal | None = None,
+ ) -> Settings:
+     """Merge defaults and rows, validate everything, and return the settings or refuse.
++
++    ``ceilings`` is the safe box's view of his ceilings and ``basis_ceiling`` its basis ceiling
++    ``b`` (Kraken task KR1); given, a value above them is refused (``ceiling_issues``). Without
++    them nothing is compared (the start-up check ``require_within_ceilings`` compares later).
+ 
+     Raises:
+         ConfigError: any problem; ``issues`` lists all of them.
+@@ -251,6 +261,7 @@
+     _apply_defaults(reg, values, versions, issues, groups.keys())
+     if not issues:
+         issues.extend(check_consistency(values))
++        issues.extend(ceiling_issues(values, ceilings, basis_ceiling=basis_ceiling))
+         # The bootstrap directories against the AI tools' directory as configured (Linux port,
+         # task L5): the bootstrap rule names /home/trader, the key may name another directory.
+         issues.extend(directories_within(bootstrap, values.get(HARNESS_ROOT_KEY)))
+@@ -264,6 +275,14 @@
+     rows: Iterable[ConfigRow] = (),
+     *,
+     registry: Registry | None = None,
++    ceilings: CeilingView | None = None,
++    basis_ceiling: Decimal | None = None,
+ ) -> Settings:
+     """Read ``bootstrap.toml`` and build the settings; any refusal means "do not start"."""
+-    return build_settings(load_bootstrap(bootstrap_path), rows, registry=registry)
++    return build_settings(
++        load_bootstrap(bootstrap_path),
++        rows,
++        registry=registry,
++        ceilings=ceilings,
++        basis_ceiling=basis_ceiling,
++    )
+--- a/src/trader_domain/risk_codes.py
++++ b/src/trader_domain/risk_codes.py
+@@ -4,8 +4,11 @@
+     ``RISK.*`` with their kind R reject, C clip, I information, ``MODE.*`` and ``SYS.*``);
+     RISK_PORTFOLIO.md section 3 (which code each step of the evaluation gives); the Phase 4 plan of
+     2026-10-15 (task R2, decisions D-03 and D-25, amendments 1 and 3); the multi-venue plan of
+-    2026-10-16 (.cache/mv-design/PLAN.md, task MV1: the venue codes).
+-Filled in: Phase 4 (AR-P-04), task R2; multi-venue task MV1 appended the venue codes.
++    2026-10-16 (.cache/mv-design/PLAN.md, task MV1: the venue codes); the Kraken plan of
++    2026-10-16 (.cache/kr-design/PLAN.md, task KR1; P4 AMENDMENT 10, R10: the settlement and
++    venue-cap codes).
++Filled in: Phase 4 (AR-P-04), task R2; multi-venue task MV1 appended the venue codes; Kraken task
++    KR1 appended five codes (after those of P4 amendments 8 and 9).
+ 
+ ``RiskCode`` is every code the risk engine can put into a verdict, and nothing else. Its order is
+ the catalogue order: GLOSSARY 2.12 lists the no-trade conditions first, then the other domains, so
+@@ -26,6 +29,17 @@
+ cap in Phase 4), ``LIMIT_AAL_MULTIPLIER`` (D-08: the AAL factor has no producer yet) and
+ ``STOP_LOOSENING_REFUSED`` (a widening stop runs the whole chain instead; the order manager of
+ Phase 5 adds that code).
++
++Kraken task KR1 appended, in the order of the plan and with their meanings fixed there:
++``RISK.SETTLEMENT_BASIS_EXTREME`` (the USD/USDT basis is EXTREME: no new entry on a USD-settled
++venue), ``NTC.SETTLEMENT_FX_UNKNOWN`` (the USDT price in USD is stale or missing: such entries and
++new mixed two-legs wait), ``NTC.SETTLEMENT_BASIS_TWO_LEG`` (no new two-leg plan that mixes USD and
++USDT legs), ``RISK.INSTRUMENT_DISLOCATED`` (the venue reports the instrument as experiencing a
++dislocation; entries only) and ``RISK.VENUE_POSITION_CAP`` (the venue's position or open-interest
++cap clips or refuses the quantity, kind R/C). ``RISK.ACCOUNT_MODE_UNSUPPORTED`` keeps its meaning
++(an account mode the engine does not trade under), now also for the modes of a multi-collateral
++wallet (P4 AMENDMENT 10: other collateral, a unified wallet, a symbol whose PnL currency is not
++USD).
+ 
+ Each code has a kind (``code_kind``) and one fixed sentence (``message``) that carries no value: a
+ number, a name or a limit never enters the text, so the text can be shown to anyone. No I/O, no
+@@ -155,6 +169,12 @@
+     GUARD_BLOCKED = "NTC.GUARD_BLOCKED"
+     CEILING_HEADROOM = "RISK.CEILING_HEADROOM"
+     LIMIT_COIN_COLLATERAL = "RISK.LIMIT_COIN_COLLATERAL"
++    # Kraken plan task KR1 (P4 AMENDMENT 10, R10), appended in the order of the plan.
++    SETTLEMENT_BASIS_EXTREME = "RISK.SETTLEMENT_BASIS_EXTREME"
++    SETTLEMENT_FX_UNKNOWN = "NTC.SETTLEMENT_FX_UNKNOWN"
++    SETTLEMENT_BASIS_TWO_LEG = "NTC.SETTLEMENT_BASIS_TWO_LEG"
++    INSTRUMENT_DISLOCATED = "RISK.INSTRUMENT_DISLOCATED"
++    VENUE_POSITION_CAP = "RISK.VENUE_POSITION_CAP"
+ 
+     @property
+     def domain(self) -> CodeDomain:
+@@ -201,6 +221,7 @@
+         RiskCode.DEPTH_TOO_THIN,
+         RiskCode.CEILING_HEADROOM,
+         RiskCode.LIMIT_COIN_COLLATERAL,
++        RiskCode.VENUE_POSITION_CAP,
+     }
+ )
+ _INFORMATION: Final = frozenset({RiskCode.SIZE_CLIPPED, RiskCode.DUPLICATE_INTENT})
+@@ -343,5 +364,14 @@
+         RiskCode.GUARD_BLOCKED: "The guard blocks new entries.",
+         RiskCode.CEILING_HEADROOM: "The guard headroom limit applies.",
+         RiskCode.LIMIT_COIN_COLLATERAL: "The separate coin collateral allowance applies.",
++        RiskCode.SETTLEMENT_BASIS_EXTREME: (
++            "The USD and USDT prices are too far apart for a new entry on this exchange."
++        ),
++        RiskCode.SETTLEMENT_FX_UNKNOWN: "The USDT price in USD is not fresh; such entries wait.",
++        RiskCode.SETTLEMENT_BASIS_TWO_LEG: (
++            "The USD and USDT prices are too far apart for a new mixed two-leg plan."
++        ),
++        RiskCode.INSTRUMENT_DISLOCATED: "The exchange reports this instrument as dislocated.",
++        RiskCode.VENUE_POSITION_CAP: "The position or open interest cap of the exchange applies.",
+     }
+ )
+--- a/src/trader_domain/risk_evaluate.py
++++ b/src/trader_domain/risk_evaluate.py
+@@ -104,6 +104,7 @@
+     venue_binding_code,
+ )
+ from trader_domain.risk_intent import (
++    ENTRY_ACTIONS,
+     REGISTERED_KIND,
+     IntentAction,
+     IntentEffect,
+@@ -1275,8 +1276,12 @@
+         if account is None:
+             self.codes.add(RiskCode.CALC_FAILURE)
+             return
++        # one-way and single-asset (D-10); on a multi-collateral wallet an ENTRY also needs a
++        # wallet that is not unified and a symbol whose PnL currency is USD (Kraken task KR1)
+         self.require(
+-            account.modes.one_way is True and account.modes.single_asset_ok is True,
++            account.modes_supported(
++                self.intent.instrument_key, entry=self.intent.action in ENTRY_ACTIONS
++            ),
+             RiskCode.ACCOUNT_MODE_UNSUPPORTED,
+         )
+         self.require(account.modes.trading_locked is False, RiskCode.EXCHANGE_DEGRADED)
+--- a/src/trader_domain/risk_inputs.py
++++ b/src/trader_domain/risk_inputs.py
+@@ -7,13 +7,25 @@
+     D-16, D-17 and D-24; amendment 1 (liquidity inputs), amendment 2 (price impact and the
+     market-integrity input) and the hand-off H-5 of amendment 4); the multi-venue plan of
+     2026-10-16 (.cache/mv-design/PLAN.md section 4.4 and task MV1; P4 AMENDMENT 5: "nothing is
+-    keyed by a bare symbol").
++    keyed by a bare symbol"); the Kraken plan of 2026-10-16 (.cache/kr-design/PLAN.md section 4.4
++    and task KR1; P4 AMENDMENT 10).
+ Filled in: Phase 4 (AR-P-04), task R3; multi-venue task MV1 keyed every per-instrument fact by
+     ``venues.InstrumentKey`` (listing segment and symbol), made the instrument rules one TOTAL
+     per-segment table, split the account and the operating facts per venue (``AccountState`` per
+     ``VenueId`` with its ``AccountModes``, ``VenueOperatingFacts``), and added
+     ``VenueAuthorization`` and ``venue_binding_code``; the chunk-B residual of hand-off H-5 added
+-    ``authority_admissible`` beside ``liquidity_input_admissible``.
++    ``authority_admissible`` beside ``liquidity_input_admissible``. Kraken task KR1 gave the
++    KRAKEN_PF segment its rule (crypto perpetuals, the minimum quantity is the step, one USD pool),
++    gave ``AccountModes`` the two modes of a multi-collateral wallet (``unified_wallet``,
++    ``pnl_usd_symbols``) and ``AccountState.modes_supported``, and gave ``RiskInputs`` the
++    settlement quote and the basis state (``settlement``, ``basis``).
++
++LEGACY BYTES (Kraken task KR1): ``AccountModes.unified_wallet`` and ``.pnl_usd_symbols`` and
++``RiskInputs.settlement`` and ``.basis`` are the only fields with a default: None, and a None is
++left out of the model's dump. So the inputs of a book without Kraken hash exactly as before (every
++P4 golden byte-identical, plan check MVP-7), and a stored record written before KR1 reads back.
++None means "not known" there too: the engine refuses what needs the value (an entry on a venue
++whose account reports these modes), and every reader of the basis treats None as UNKNOWN.
+ 
+ THE KEY (multi-venue task MV1): the USD-M segment and Bybit both list ``BTCUSDT``, so a symbol alone
+ names no instrument. Every per-instrument input carries its listing segment (the field ``venue``,
+@@ -124,6 +136,7 @@
+ )
+ from trader_domain.risk_limits import LIMIT_LABEL, LeverageCap
+ from trader_domain.risk_records import ExactDecimal, Sha256Hex
++from trader_domain.settlement import BasisState, SettlementAsset, SettlementQuote
+ from trader_domain.venues import (
+     SEGMENTS_OF,
+     VENUE_DESCRIPTORS,
+@@ -385,6 +398,12 @@
+     """The coin quantity of one contract (a linear contract sized in contracts)."""
+     min_notional: bool
+     """A minimum order notional the venue states for the contract."""
++    min_qty_is_step: bool
++    """The minimum quantity is the quantity step (and the market minimum the market step): the
++    venue states no other minimum (Kraken plan 4.4: "size step only")."""
++    usd_settled: bool
++    """The segment settles in USD: its account holds USD pools only, and no other segment holds a
++    USD pool (Kraken plan 4.4; P4 AMENDMENT 10: "one pool (KRAKEN_PF, "USD")")."""
+ 
+ 
+ _SEGMENT_RULES: Final = MappingProxyType(
+@@ -402,6 +421,8 @@
+             contract_size=False,
+             contract_value=False,
+             min_notional=True,
++            min_qty_is_step=False,
++            usd_settled=False,
+         ),
+         ContractVenue.COIN_M: _SegmentRule(
+             label="a COIN-M",
+@@ -415,6 +436,8 @@
+             contract_size=True,
+             contract_value=False,
+             min_notional=False,
++            min_qty_is_step=False,
++            usd_settled=False,
+         ),
+         ContractVenue.BYBIT_LINEAR: _SegmentRule(
+             label="a Bybit linear",
+@@ -422,6 +445,8 @@
+             contract_size=False,
+             contract_value=False,
+             min_notional=True,
++            min_qty_is_step=False,
++            usd_settled=False,
+         ),
+         ContractVenue.OKX_SWAP: _SegmentRule(
+             label="an OKX swap",
+@@ -429,13 +454,17 @@
+             contract_size=False,
+             contract_value=True,
+             min_notional=False,
++            min_qty_is_step=False,
++            usd_settled=False,
+         ),
+         ContractVenue.KRAKEN_PF: _SegmentRule(
+             label="a Kraken perpetual",
+-            families=frozenset({ContractFamily.UNKNOWN}),
++            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),
+             contract_size=False,
+             contract_value=False,
+             min_notional=False,
++            min_qty_is_step=True,
++            usd_settled=True,
+         ),
+     }
+ )
+@@ -446,10 +475,11 @@
+ answer Q1 of the multi-venue plan), a minimum notional (``minNotionalValue``), no size field. OKX
+ swap: crypto perpetuals only, a contract value (``ctVal x ctMult`` coin per contract) and no
+ minimum notional (the venue's minimum is ``minSz`` contracts, that is ``min_qty x
+-contract_value`` coin). Kraken PF (Kraken plan task KR0): a fail-closed PLACEHOLDER until task
+-KR1, family UNKNOWN only, so every Kraken instrument is refused for entries; no size field (one
+-contract is one base unit) and no minimum notional. UNKNOWN is allowed everywhere (it is never
+-traded). A segment without a row is REFUSED by the spec, never a lookup error
++contract_value`` coin). Kraken PF (Kraken plan task KR1, which replaced the KR0 placeholder):
++crypto perpetuals only (the user's Q-KR1), no size field (one contract is one base unit, BASE),
++no minimum notional, the minimum quantity is the step (``10^-contractValueTradePrecision``, BTC
++0.0001), and the segment settles in USD (its pools are USD). UNKNOWN is allowed everywhere (it
++is never traded). A segment without a row is REFUSED by the spec, never a lookup error
+ (tests/unit/risk/test_venue_inputs.py)."""
+ _DIRECTIONS: Final = frozenset({PositionDirection.LONG, PositionDirection.SHORT})
+ 
+@@ -544,6 +574,10 @@
+                 problems.append(f"{rule.label} contract has no {name}")
+         if self.family.is_delivery and self.delivery_ms is None:
+             problems.append("a delivery contract carries its delivery time")
++        if rule.min_qty_is_step and (
++            self.min_qty != self.step or self.market_min_qty != self.market_step
++        ):
++            problems.append(f"{rule.label} contract's minimum quantity is its step")
+         return problems
+ 
+     def _filter_problems(self) -> list[str]:
+@@ -975,6 +1009,31 @@
+         return InstrumentKey(self.venue, self.symbol)
+ 
+ 
++def _absent(value: object) -> bool:
++    """True for None: a LEGACY BYTES field (module docstring) is left out of the dump then."""
++    return value is None
++
++
++def _distinct_symbols(value: tuple[str, ...] | None) -> tuple[str, ...] | None:
++    """The symbols sorted and without a repeat (one canonical form, so one hash)."""
++    if value is None:
++        return None
++    if len(set(value)) != len(value):
++        raise ValueError("a symbol repeats")
++    return tuple(sorted(value))
++
++
++COLLATERAL_WALLET_ASSETS: Final = frozenset(
++    {SettlementAsset.USD.value, SettlementAsset.USDT.value}
++)
++"""The only collateral a multi-collateral wallet may hold for ``single_asset_ok`` (Kraken plan 4.4,
++the user's Q-KR2: never other coins; a USDC balance is refused too, so no USDC quote is needed)."""
++COLLATERAL_FIX_LINE: Final = "keep only USDT or USD in the Kraken derivatives wallet"
++"""The fix line of the ACCOUNT_MODE_UNSUPPORTED refusal of other collateral (Kraken plan 4.4)."""
++FULL_ACCESS: Final = "FULL_ACCESS"
++"""The general permission of a key that may trade; any other (or none) locks trading."""
++
++
+ class AccountModes(_Input):
+     """The modes of one venue's account that the engine trades under (multi-venue task MV1).
+ 
+@@ -987,11 +1046,58 @@
+     OKX in the multi-venue tasks MV9 and MV10); ``of_flags`` maps the flags of an account that
+     reports a hedge-mode flag, a multi-asset margin flag and an API trading lock (USD-M and
+     COIN-M: ``dualSidePosition``, ``multiAssetsMargin`` and the ``apiTradingStatus`` lock).
++
++    The two modes of a multi-collateral wallet (Kraken task KR1; plan 4.4, U-KR-27 and KC6), given
++    only on the account of a venue whose wallet reports them (``wallet_modes_of``: KRAKEN), None on
++    every other account and then left out of the dump (LEGACY BYTES, module docstring):
++    ``unified_wallet`` is True on the venue's opt-in unified wallet, where every spot stablecoin
++    balance would become collateral, so an ENTRY is refused while it is True or not known (None:
++    the field absent from the venue's feed, refused until his one-time recorded confirmation makes
++    it False; a later True latches the refusal in the adapter); protection, reductions and
++    cancellations stay allowed. ``pnl_usd_symbols`` are the symbols whose effective PnL currency is
++    USD (the symbol's preference, else the account-wide one): an entry on any other symbol is
++    refused until mode_setup has written and read back USD for it; None is not known.
++    ``of_collateral_wallet`` builds the modes of such an account.
+     """
+ 
+     one_way: StrictBool | None
+     single_asset_ok: StrictBool | None
+     trading_locked: StrictBool | None
++    unified_wallet: StrictBool | None = Field(default=None, exclude_if=_absent)
++    pnl_usd_symbols: (
++        Annotated[tuple[Symbol, ...], AfterValidator(_distinct_symbols)] | None
++    ) = Field(default=None, exclude_if=_absent)
++
++    @classmethod
++    def of_collateral_wallet(
++        cls,
++        *,
++        collateral_assets: Iterable[str] | None,
++        unified_wallet: bool | None,
++        general_permission: str | None,
++        pnl_usd_symbols: Iterable[str] | None,
++    ) -> Self:
++        """The modes of a multi-collateral wallet account (Kraken task KR1, plan 4.4).
++
++        Net only, so ``one_way`` is True (DOC S-FAQ). ``single_asset_ok`` is True only when every
++        asset that holds collateral (``collateral_assets``, those with a balance) is USD or USDT
++        (``COLLATERAL_WALLET_ASSETS``), else None, which refuses an entry with
++        ``RISK.ACCOUNT_MODE_UNSUPPORTED`` and ``COLLATERAL_FIX_LINE``; None too when the assets are
++        not known. ``trading_locked`` is True unless the key's general permission is
++        ``FULL_ACCESS`` (None when not known). The two wallet modes as given.
++        """
++        assets = None if collateral_assets is None else frozenset(collateral_assets)
++        return cls(
++            one_way=True,
++            single_asset_ok=(
++                True if assets is not None and assets <= COLLATERAL_WALLET_ASSETS else None
++            ),
++            trading_locked=(
++                None if general_permission is None else general_permission != FULL_ACCESS
++            ),
++            unified_wallet=unified_wallet,
++            pnl_usd_symbols=None if pnl_usd_symbols is None else tuple(pnl_usd_symbols),
++        )
+ 
+     @classmethod
+     def of_flags(
+@@ -1009,6 +1115,20 @@
+             single_asset_ok=None if multi_assets_margin is None else not multi_assets_margin,
+             trading_locked=api_trading_locked,
+         )
++
++
++_WALLET_MODES: Final = MappingProxyType(
++    {VenueId.BINANCE: False, VenueId.BYBIT: False, VenueId.OKX: False, VenueId.KRAKEN: True}
++)
++"""Per venue: whether its account reports the two modes of a multi-collateral wallet
++(``AccountModes.unified_wallet`` and ``.pnl_usd_symbols``; Kraken task KR1)."""
++
++
++def wallet_modes_of(venue: VenueId) -> bool:
++    """True when the account of ``venue`` reports the wallet modes (``_WALLET_MODES``). A venue
++    without a row (one appended later) counts as reporting them, so an entry there is refused
++    until its adapter does (fail closed)."""
++    return _WALLET_MODES.get(venue, True)
+ 
+ 
+ class AccountState(_Input):
+@@ -1071,6 +1191,16 @@
+         rows += [entry.venue for entry in self.working_entries]
+         if any(segment not in own for segment in rows):
+             raise ValueError("a pool, position or entry belongs to another venue's segment")
++        for pool in self.pools:
++            rule = _SEGMENT_RULES.get(pool.venue)
++            if rule is None or (pool.asset == SettlementAsset.USD.value) != rule.usd_settled:
++                raise ValueError(
++                    "a USD pool belongs to a USD-settled segment, which holds no other pool"
++                )
++        if not wallet_modes_of(self.venue_id) and (
++            self.modes.unified_wallet is not None or self.modes.pnl_usd_symbols is not None
++        ):
++            raise ValueError("only a multi-collateral wallet account reports its wallet modes")
+         _distinct(((pool.venue, pool.asset) for pool in self.pools), "a margin pool")
+         _distinct((position.key for position in self.positions), "a position instrument")
+         _distinct((entry.client_order_id for entry in self.working_entries), "a client order id")
+@@ -1086,6 +1216,28 @@
+         return next(
+             (item for item in self.pools if item.venue is venue and item.asset == asset), None
+         )
++
++    def modes_supported(self, key: InstrumentKey, *, entry: bool) -> bool:
++        """True when the account's modes allow a risk-increasing intent on ``key``.
++
++        One-way and single-asset, both known (decision D-10, ``RISK.ACCOUNT_MODE_UNSUPPORTED``
++        otherwise). For an ENTRY (``entry``: an entry action; a protection move is not one) on the
++        account of a venue that reports the wallet modes (``wallet_modes_of``), also not a unified
++        wallet (False, never None) and ``key``'s symbol among ``pnl_usd_symbols`` (Kraken task KR1,
++        plan 4.4 and KC6).
++
++        Raises:
++            ValueError: ``key`` is not an instrument of this account's venue.
++        """
++        if key.venue is not self.venue_id:
++            raise ValueError("the instrument belongs to another venue's account")
++        modes = self.modes
++        if modes.one_way is not True or modes.single_asset_ok is not True:
++            return False
++        if not entry or not wallet_modes_of(self.venue_id):
++            return True
++        symbols = modes.pnl_usd_symbols
++        return modes.unified_wallet is False and symbols is not None and key.symbol in symbols
+ 
+ 
+ class ReconciliationStatus(StrEnum):
+@@ -1787,6 +1939,11 @@
+     instrument of the book, keyed by ``InstrumentKey`` (one each per instrument, one bracket table
+     per instrument and source); an instrument with no entry is not known (the engine rejects an
+     entry that needs it). The closed bars go to the statistics stage separately (plan section 2).
++    ``settlement`` is the price of one USDT in USD as last read and ``basis`` the basis state the
++    composition root holds for it (``settlement.basis_state``; Kraken task KR1): both None on a
++    book without a USD-settled venue (LEGACY BYTES, module docstring); without a quote the basis
++    is UNKNOWN or None, and a quote comes with its basis. ``settlement_basis`` reads None as
++    UNKNOWN.
+     """
+ 
+     book: RiskBook
+@@ -1806,6 +1963,8 @@
+     # Every input is explicit: an empty projection means UNKNOWN, never ACTIVE/MATCHED.
+     venue_activations: tuple[VenueActivationFacts, ...]
+     coin_mappings: tuple[CoinMappingFacts, ...]
++    settlement: SettlementQuote | None = Field(default=None, exclude_if=_absent)
++    basis: BasisState | None = Field(default=None, exclude_if=_absent)
+ 
+     @field_serializer(
+         "accounts",
+@@ -1901,6 +2060,19 @@
+             raise ValueError("every outcome belongs to the book of the inputs")
+         return self
+ 
++    @model_validator(mode="after")
++    def _basis_of_the_quote(self) -> Self:
++        if self.settlement is None and self.basis not in {None, BasisState.UNKNOWN}:
++            raise ValueError("without a settlement quote the basis is UNKNOWN or not given")
++        if self.settlement is not None and self.basis is None:
++            raise ValueError("a settlement quote comes with its basis state")
++        return self
++
++    @property
++    def settlement_basis(self) -> BasisState:
++        """The basis state; UNKNOWN when none was given (never OK by default)."""
++        return BasisState.UNKNOWN if self.basis is None else self.basis
++
+     def account(self, venue: VenueId) -> AccountState | None:
+         """The account of ``venue``, or None when it could not be read (or is not connected)."""
+         return next((item for item in self.accounts if item.venue_id is venue), None)
+--- a/src/trader_domain/risk_limits.py
++++ b/src/trader_domain/risk_limits.py
+@@ -14,6 +14,9 @@
+     (.cache/mv-design/PLAN.md, task MV14: "tighter_or_equal direction rows for each") added the
+     direction rows of the aggregate layer's keys (``AGGREGATE_DIRECTIONS``,
+     ``aggregate_looser_keys``) with ``LockScope``, the value type of ``exec.manual.lock_scope``.
++    Kraken task KR1 (.cache/kr-design/PLAN.md: "tighter_or_equal direction rows (P4 R2 law)")
++    added the direction rows of its two settlement limits and of the venue fee cap
++    (``SETTLEMENT_DIRECTIONS``, ``venue_fee_cap_key``, ``settlement_looser_keys``).
+ 
+ The aggregate layer's keys (task MV14) are NOT part of the limit set: ``risk.limits.agg.*``,
+ ``exec.manual.lock_scope`` and ``venue.<venue>.trading_enabled`` are read by
+@@ -22,7 +25,9 @@
+ keeps the P4 goldens byte-identical with Binance alone. So ``from_values`` accepts the
+ ``AGGREGATE_LIMIT_KEYS`` among its values and leaves them alone (any other unknown
+ ``risk.limits.*`` key is still refused), and ``aggregate_looser_keys`` applies the P4 R2 law
+-(tighter or equal) to the aggregate keys beside ``looser_keys``.
++(tighter or equal) to the aggregate keys beside ``looser_keys``. The two settlement limits of the
++Kraken task KR1 (``risk.limits.settlement.*``, read by ``settlement.SettlementLimits``) are held
++outside the set in the same way, with ``settlement_looser_keys`` for the same law.
+ 
+ The keys and their defaults are defined once, in the configuration registry (``trader.config.keys``,
+ GL 4.1); the registry checks each value's type and range and the orderings between them
+@@ -79,6 +84,12 @@
+     limit_set_object_hash,
+     limit_values_hash,
+     plain_object,
++)
++from trader_domain.settlement import (
++    MAX_BASIS_KEY,
++    SETTLEMENT_LIMIT_KEYS,
++    SETTLEMENT_METHOD_KEYS,
++    TWO_LEG_MAX_BASIS_KEY,
+ )
+ from trader_domain.venues import VenueId
+ 
+@@ -346,7 +357,8 @@
+     @classmethod
+     def from_values(cls, values: Mapping[str, object], *, status: LimitSetStatus) -> Self:
+         """Build the set from registry values (key name -> value); other namespaces are ignored,
+-        and so are the ``AGGREGATE_LIMIT_KEYS`` (the aggregate layer reads them, MV14).
++        and so are the ``AGGREGATE_LIMIT_KEYS`` (the aggregate layer reads them, MV14) and the
++        ``SETTLEMENT_LIMIT_KEYS`` (``settlement.SettlementLimits`` reads them, Kraken task KR1).
+ 
+         Raises:
+             ValueError: a ``risk.limits.*`` key is missing or unknown, or a value is out of range
+@@ -501,7 +513,34 @@
+ )
+ """Every key of the aggregate layer, in this order: the one-bet rule, the lock scope, then the
+ switch of each venue in ``VenueId`` order."""
+-_KNOWN_KEYS: Final = frozenset((*LIMIT_KEYS, *AGGREGATE_LIMIT_KEYS))
++FEE_CAP_SUFFIX: Final = ".fee_max_taker_bps"
++FEE_CAP_VENUES: Final = (VenueId.KRAKEN,)
++"""The venues with a taker-fee cap key (Kraken plan KC26: a measured taker fee above it blocks the
++venue; the loader holds it at or below the guard's fee ceiling)."""
++
++
++def venue_fee_cap_key(venue: VenueId) -> str:
++    """``venue.<venue>.fee_max_taker_bps``, the venue in lower case: the user's cap on the venue's
++    taker fee in basis points (Kraken plan task KR1).
++
++    Raises:
++        TypeError: ``venue`` is not a ``VenueId``.
++        ValueError: ``venue`` has no fee cap (``FEE_CAP_VENUES``).
++    """
++    if not isinstance(venue, VenueId):
++        raise TypeError("a fee cap names a VenueId")
++    if venue not in FEE_CAP_VENUES:
++        raise ValueError(f"{venue.value} has no taker-fee cap key")
++    return f"{VENUE_SWITCH_PREFIX}{venue.value.lower()}{FEE_CAP_SUFFIX}"
++
++
++SETTLEMENT_DIRECTION_KEYS: Final = (
++    *SETTLEMENT_LIMIT_KEYS,
++    *(venue_fee_cap_key(venue) for venue in FEE_CAP_VENUES),
++)
++"""The keys of the Kraken task KR1 that have a tighter direction: the two settlement limits, then
++the fee cap of each venue that has one."""
++_KNOWN_KEYS: Final = frozenset((*LIMIT_KEYS, *AGGREGATE_LIMIT_KEYS, *SETTLEMENT_LIMIT_KEYS))
+ _RECORD_MEMBERS: Final = frozenset(
+     {"v", "status", "label", "limit_set_hash", "limits", LIMIT_SET_OBJECT_HASH}
+ )
+@@ -699,6 +738,19 @@
+ )
+ """The tighter direction of every key of the aggregate layer (MV14: "tighter_or_equal direction
+ rows for each"; a test checks that it names exactly ``AGGREGATE_KEYS``)."""
++SETTLEMENT_DIRECTIONS: Final = MappingProxyType(
++    {
++        # EXTREME sooner, and the worst case of a stale quote smaller
++        MAX_BASIS_KEY: _LOWER,
++        # a mixed two-leg refused sooner
++        TWO_LEG_MAX_BASIS_KEY: _LOWER,
++        # a smaller taker fee blocks the venue sooner (Kraken plan KC26)
++        **{venue_fee_cap_key(venue): _LOWER for venue in FEE_CAP_VENUES},
++    }
++)
++"""The tighter direction of the keys of the Kraken task KR1 that have one ("smaller is tighter"
++for all three; a test checks that it names exactly ``SETTLEMENT_DIRECTION_KEYS``). Its class C
++keys take no row from anyone, so they have no direction."""
+ _DRAWDOWN_RANK: Final = MappingProxyType({DrawdownAction.BLOCK_ONLY: 0, DrawdownAction.FLATTEN: 1})
+ _LOCK_SCOPE_RANK: Final = MappingProxyType({LockScope.SYMBOL: 0, LockScope.UNDERLYING: 1})
+ 
+@@ -780,6 +832,30 @@
+         key
+         for key in AGGREGATE_KEYS
+         if not _aggregate_not_looser(AGGREGATE_DIRECTIONS[key], candidate[key], reference[key])
++    )
++
++
++def settlement_looser_keys(
++    candidate: Mapping[str, object], reference: Mapping[str, object]
++) -> tuple[str, ...]:
++    """The keys of ``SETTLEMENT_DIRECTION_KEYS`` on which ``candidate`` allows more than
++    ``reference``, in that order (the P4 R2 law for the keys of the Kraken task KR1, which the
++    limit set does not hold). Other keys of the mappings are ignored. No caller yet: like the
++    aggregate keys, the LIVE confirmation binds them later (the hand-off of D-MV14a-1).
++
++    Raises:
++        ValueError: either mapping lacks one of the keys (nothing is defaulted).
++        TypeError: a value is not a number.
++    """
++    missing = sorted(
++        key for key in SETTLEMENT_DIRECTION_KEYS if key not in candidate or key not in reference
++    )
++    if missing:
++        raise ValueError("settlement keys missing: " + ", ".join(missing))
++    return tuple(
++        key
++        for key in SETTLEMENT_DIRECTION_KEYS
++        if not _not_looser(SETTLEMENT_DIRECTIONS[key], candidate[key], reference[key])
+     )
+ 
+ 
+@@ -877,14 +953,20 @@
+ 
+     @classmethod
+     def from_values(cls, values: Mapping[str, object]) -> Self:
+-        """Build the constants from registry values (key name -> value).
++        """Build the constants from registry values (key name -> value); the
++        ``SETTLEMENT_METHOD_KEYS`` (``risk.inv.settlement.*``, read by
++        ``settlement.SettlementLimits``, Kraken task KR1) are left alone.
+ 
+         Raises:
+             ValueError: a ``risk.inv.*`` key is missing or unknown, or a value is out of range.
+         """
+         missing = [key for key in METHOD_KEYS if key not in values]
+         unknown = sorted(
+-            key for key in values if key.startswith(METHOD_PREFIX) and key not in METHOD_KEYS
++            key
++            for key in values
++            if key.startswith(METHOD_PREFIX)
++            and key not in METHOD_KEYS
++            and key not in SETTLEMENT_METHOD_KEYS
+         )
+         if missing or unknown:
+             raise ValueError(
+--- a/src/trader_domain/risk_money.py
++++ b/src/trader_domain/risk_money.py
+@@ -5,8 +5,11 @@
+     funding or bracket is never defaulted) and RK-44 (the pre-trade liquidation estimate);
+     research/binance.md BX-ACC-08 (the exchange's ``liquidationPrice`` is the authority after a
+     fill) and BX-FLT-01 to BX-FLT-03 (tick and step); GLOSSARY.md 0.5 (money is Decimal); the
+-    Phase 4 plan of 2026-10-15 (task R4, decisions D-11 and D-21).
+-Filled in: Phase 4 (AR-P-04), task R4.
++    Phase 4 plan of 2026-10-15 (task R4, decisions D-11 and D-21); the Kraken plan of 2026-10-16
++    (.cache/kr-design/PLAN.md sections 4.4 and 4.5, task KR1) and P4 AMENDMENT 10.
++Filled in: Phase 4 (AR-P-04), task R4; Kraken task KR1 gave KRAKEN_PF its row (the liquidation
++    line, the CONTINUOUS_HOURLY funding model, its loss-per-unit terms and reserve, and the venue's
++    position caps).
+ 
+ The formulas (evidence tags of the Phase 4 design, 2026-10-15):
+ 
+@@ -38,13 +41,25 @@
+   contracts of ``contract_value`` coin each, so its notional is ``contracts x contract_value x
+   price`` (CONTRACT_LINEAR, ``contract_linear_notional``). The plan gives no cost-to-open row for
+   either venue, so ``cost_to_open`` refuses them (fail closed: an unknown is never a default).
+-* KRAKEN_PF (Kraken plan task KR0, a fail-closed PLACEHOLDER until task KR1): linear in the base
+-  coin with no contract value (``_CONTRACT_TERMS``), and no formula yet (``PLACEHOLDER_ROWS``):
+-  ``liquidation_price`` answers CALC_FAILURE, and ``cost_to_open`` and ``funding_estimate`` refuse
+-  it (Kraken funding is continuous and hourly, which task KR1 builds). An unknown is never a
+-  default (RK-43); the engine's caller turns the refusals into ``RISK.CALC_FAILURE``.
+-* The funding INTERVAL always comes from the venue's data (``funding_times_within``), never from
+-  an assumed 8 h.
++* KRAKEN_PF (Kraken plan 4.4 and 4.5, task KR1; ESTIMATE until P5 H5-07): linear in the base
++  coin with no contract value (``_CONTRACT_TERMS``), a venue row whose liquidation line is
++  ``venue_liquidation.isolated_line`` (``C = isolated margin + extra``, ``m = mmr + taker fee``),
++  on a USD NOTIONAL tier table only (``_ROW_BASIS``: a table of another basis is CALC_FAILURE);
++  no cost-to-open row (refused, as for the other venue rows). Its funding is CONTINUOUS_HOURLY
++  (``FUNDING_MODELS``): ``funding_estimate`` counts HOURS at an hourly relative rate, pro rata (no
++  funding times, no 8 h payments), the rate clamped into the instrument's
++  ``maxRelativeFundingRate`` and ``minRelativeFundingRate`` (``FundingCaps``, never a constant);
++  the loss per unit takes the larger adverse of ``relativeFundingRate`` and
++  ``relativeFundingRatePrediction`` over ``venue.kraken.funding_risk_h`` hours
++  (``hourly_cost_terms``; ``risk.inv.funding_intervals`` is for DISCRETE rows only, P4 AMENDMENT
++  10); the isolated funding reserve of R9 is ``hourly_funding_reserve``. The ABSOLUTE
++  ``fundingRate`` and ``fundingRatePrediction`` (USD per contract per hour) are never a rate here
++  (``HourlyFunding``: a logged cross-check only, plan 4.5). ``venue_position_cap`` applies the
++  venue's ``maxPositionSize``, ``maxOpenInterestUsd`` and ``maxOpenInterestShare``
++  (``RISK.VENUE_POSITION_CAP``). An unknown is never a default (RK-43); the engine's caller turns a
++  refusal into ``RISK.CALC_FAILURE``.
++* The funding INTERVAL of a DISCRETE row always comes from the venue's data
++  (``funding_times_within``), never from an assumed 8 h.
+ 
+ How numbers are kept (plan section 3 and D-21): every intermediate value is an exact rational
+ (``fractions.Fraction`` built exactly from the Decimal inputs), so no Decimal context, the global
+@@ -85,14 +100,14 @@
+ 
+ from trader_domain.contract_family import COIN_VALUE_QUANTUM, ContractVenue
+ from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
++from trader_domain.risk_codes import RiskCode
+ from trader_domain.risk_inputs import BracketBasis, BracketSource, BracketTable, BracketTier
+ from trader_domain.risk_intent import OrderKind
+ from trader_domain.risk_records import ExactDecimal
+ from trader_domain.venue_liquidation import (
+     TierLine,
+     VenueMarginTerms,
+-    bybit_isolated_line,
+-    okx_isolated_line,
++    isolated_line,
+ )
+ from trader_domain.venues import MarginModel
+ 
+@@ -138,13 +153,45 @@
+ """Per margin model: whether it has a ``contract_size`` (the USD of one inverse contract) and
+ whether it has a ``contract_value`` (the coin of one CONTRACT_LINEAR contract). A model with no row
+ here (a member appended later) is refused, never computed as another."""
+-VENUE_ROWS: Final = frozenset({MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP})
+-"""The margin models of the multi-venue plan's rows (4.4): ISOLATED only, with
+-``VenueMarginTerms``, ESTIMATE until Phase 5 compares the venue's own liquidation price."""
+-PLACEHOLDER_ROWS: Final = frozenset({MarginModel.KRAKEN_PF})
+-"""The margin models that have a row here but no formula yet (Kraken plan task KR0, until task KR1
+-gives KRAKEN_PF its line): the liquidation estimate is CALC_FAILURE, and the cost to open and the
+-funding estimate are refused. Never computed as another row."""
++VENUE_ROWS: Final = frozenset(
++    {MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP, MarginModel.KRAKEN_PF}
++)
++"""The margin models of the venue rows (multi-venue plan 4.4; Kraken plan 4.4, task KR1): ISOLATED
++only, with ``VenueMarginTerms``, their line in ``venue_liquidation``, ESTIMATE until Phase 5
++compares the venue's own liquidation price."""
++PLACEHOLDER_ROWS: Final[frozenset[MarginModel]] = frozenset()
++"""The margin models that have a row here but no formula yet: the liquidation estimate is
++CALC_FAILURE, and the cost to open and the funding estimate are refused, never computed as another
++row. Empty since Kraken task KR1 gave KRAKEN_PF its line (task KR0 had put it here)."""
++_ROW_BASIS: Final = MappingProxyType({MarginModel.KRAKEN_PF: BracketBasis.NOTIONAL})
++"""The one tier basis a row's line is written for, where it has one (Kraken plan 4.4: the margin
++levels are USD NOTIONAL tiers, ``numNonContractUnits``): a table of another basis is CALC_FAILURE
++for that row, never read in another unit."""
++
++
++class FundingModel(StrEnum):
++    """How a venue charges funding (Kraken plan 4.5).
++
++    DISCRETE: payments at the venue's funding times, the interval from its data (Binance, Bybit,
++    OKX). CONTINUOUS_HOURLY: a relative rate per hour that accrues pro rata as unrealised PnL and
++    settles hourly or when the position changes (KRAKEN_PF; known an hour ahead, capped per
++    instrument).
++    """
++
++    DISCRETE = "DISCRETE"
++    CONTINUOUS_HOURLY = "CONTINUOUS_HOURLY"
++
++
++FUNDING_MODELS: Final = MappingProxyType(
++    {
++        MarginModel.BINANCE_USDM: FundingModel.DISCRETE,
++        MarginModel.BINANCE_COINM: FundingModel.DISCRETE,
++        MarginModel.BYBIT_LINEAR: FundingModel.DISCRETE,
++        MarginModel.OKX_SWAP: FundingModel.DISCRETE,
++        MarginModel.KRAKEN_PF: FundingModel.CONTINUOUS_HOURLY,
++    }
++)
++"""The funding model of each margin model (a model without a row is refused)."""
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -663,13 +710,11 @@
+ ) -> TierLine | None:
+     """The collateral and the rate of ``tier``'s line for ``model``, or None when the row cannot
+     use the tier. The two Binance rows: ``(W + cum, MMR)``, ``balance`` being WB - TMM1 + UPNL1;
+-    the venue rows: ``venue_liquidation`` (``terms`` is given exactly for them)."""
++    the venue rows: ``venue_liquidation.isolated_line`` (``terms`` is given exactly for them)."""
+     if terms is None:
+         collateral = balance + Fraction(tier.cum)
+         return collateral, Fraction(tier.maint_margin_ratio)
+-    if model is MarginModel.OKX_SWAP:
+-        return okx_isolated_line(side, balance, tier, terms)
+-    return bybit_isolated_line(side, balance, tier, terms)
++    return isolated_line(model, side, balance, tier, terms)
+ 
+ 
+ def _root(
+@@ -747,8 +792,10 @@
+     overshoot the consistent size, so the last tier still finds a root that lies inside the table),
+     and only the last tier's own price beyond its cap is CALC_FAILURE. The exchange's
+     ``liquidationPrice`` is the authority after a fill (BX-ACC-08); this is the estimate before
+-    one. A row of ``PLACEHOLDER_ROWS`` (KRAKEN_PF until Kraken task KR1) is CALC_FAILURE after its
+-    arguments are checked (it takes no ``VenueMarginTerms`` yet), whatever its wallet or pool.
++    one. A row of ``PLACEHOLDER_ROWS`` (none since Kraken task KR1) is CALC_FAILURE after its
++    arguments are checked, whatever its wallet or pool; so is a KRAKEN_PF table whose basis is not
++    NOTIONAL (``_ROW_BASIS``). For KRAKEN_PF ``wallet`` is the isolated margin at open, as for the
++    other venue rows.
+ 
+     Raises:
+         ValueError: ``model`` has no row here; ``side`` is FLAT; ``quantity``, ``entry_price``,
+@@ -770,11 +817,12 @@
+         balance = balance - Fraction(cross.other_maintenance) + Fraction(cross.other_upnl)
+     inverse = cs is not None
+     scale = _ONE if cv is None else cv
+-    # a placeholder row has no line (Kraken task KR1 gives it one): no tier is ever tried, so the
+-    # estimate is unknown, never another row's (RK-43)
++    # a placeholder row has no line, and a row's line is written for one tier basis: no tier is
++    # ever tried, so the estimate is unknown, never another row's (RK-43)
+     index = (
+         None
+         if margin_model in PLACEHOLDER_ROWS
++        or _ROW_BASIS.get(margin_model, table.basis) is not table.basis
+         else _tier_index(table, _size_at(table.basis, size, entry, cs, scale))
+     )
+     if index is None:
+@@ -905,9 +953,9 @@
+     as the USD-M rule (the COIN-M document names the entry price only; UNVERIFIED).
+ 
+     The rows are BINANCE_USDM (``contract_size`` None) and BINANCE_COINM (``contract_size`` the USD
+-    of one contract). The multi-venue plan gives no cost row for BYBIT_LINEAR or OKX_SWAP, and
+-    KRAKEN_PF is a placeholder row (Kraken task KR0), so they are refused: an unknown cost is never
+-    a default (RK-43); the engine's caller turns the refusal into ``RISK.CALC_FAILURE``.
++    of one contract). The venue plans give no cost row for BYBIT_LINEAR, OKX_SWAP or KRAKEN_PF
++    (``VENUE_ROWS``), so they are refused: an unknown cost is never a default (RK-43); the engine's
++    caller turns the refusal into ``RISK.CALC_FAILURE``.
+ 
+     Raises:
+         ValueError: a model with no cost row; a contract size the model does not take, or a missing
+@@ -916,9 +964,7 @@
+     sign = _sign(side)
+     margin_model = _margin_model(model)
+     if margin_model in VENUE_ROWS:
+-        raise ValueError(
+-            f"no cost-to-open row for {margin_model} (multi-venue plan 4.4 gives none)"
+-        )
++        raise ValueError(f"no cost-to-open row for {margin_model} (the venue plans give none)")
+     if margin_model in PLACEHOLDER_ROWS:
+         raise ValueError(f"no cost-to-open row for {margin_model} (a placeholder row)")
+     size = _not_negative(quantity, "the quantity")
+@@ -958,7 +1004,89 @@
+     return _up(notional * _any_sign(rate, "the fee rate"))
+ 
+ 
+-def funding_estimate(  # noqa: PLR0913 - the model, the position, the rate and its count
++def funding_model_of(model: MarginModel) -> FundingModel:
++    """The funding model of ``model`` (``FUNDING_MODELS``).
++
++    Raises:
++        ValueError: a model with no row here.
++    """
++    return FUNDING_MODELS[_margin_model(model)]
++
++
++class FundingCaps(_Value):
++    """The instrument's bounds of its hourly relative funding rate (Kraken plan 4.5; kept on the
++    instrument by task KR6): ``max_rate`` is ``maxRelativeFundingRate``, "the absolute value of the
++    maximum permissible funding rate" (above zero; 0.5% per hour on most perpetuals today, 1-2% on a
++    few, LIVE 2026-10-16), and ``min_rate`` is ``minRelativeFundingRate`` where the instrument has
++    one (pre-IPO perpetuals), else None: the bound below is then ``-max_rate``. Never a constant of
++    this module."""
++
++    max_rate: ExactDecimal
++    min_rate: ExactDecimal | None
++
++    @model_validator(mode="after")
++    def _bounds(self) -> Self:
++        if not 0 < self.max_rate < 1:
++            raise ValueError("the maximum relative funding rate lies in (0, 1)")
++        if self.min_rate is not None and not -1 < self.min_rate <= self.max_rate:
++            raise ValueError("the minimum relative funding rate lies in (-1, max_rate]")
++        return self
++
++    @property
++    def lower(self) -> Decimal:
++        """The lowest permissible rate: ``min_rate``, else ``-max_rate``."""
++        return -self.max_rate if self.min_rate is None else self.min_rate
++
++
++def capped_hourly_rate(rate: Decimal, caps: FundingCaps) -> Decimal:
++    """``rate`` (relative, per hour) clamped into ``[caps.lower, caps.max_rate]``, exactly.
++
++    Raises:
++        ValueError: ``rate`` is not a finite Decimal, or ``caps`` is not a FundingCaps.
++    """
++    value = _finite(rate, "the hourly funding rate")
++    if not isinstance(caps, FundingCaps):
++        raise ValueError("the caps are a FundingCaps")
++    return min(max(value, caps.lower), caps.max_rate)
++
++
++class HourlyFunding(_Value):
++    """The funding fields of one CONTINUOUS_HOURLY ticker row (Kraken plan 4.5, REST ``/tickers``
++    or the WS ticker).
++
++    ``relative_rate`` is ``relativeFundingRate`` (the rate of the current hour, relative, per hour)
++    and ``relative_prediction`` ``relativeFundingRatePrediction`` (the next hour's), None for a
++    REST row without it (the rate alone then; a WS frame without the field means 0, which the
++    adapter writes). ``absolute_rate`` and ``absolute_prediction`` are ``fundingRate`` and
++    ``fundingRatePrediction``: USD per contract per hour, the relative value times the index at
++    calculation time (LIVE PF_XBTUSD 1.5668 against 1.91e-05). They are a logged cross-check only
++    and NEVER a rate: nothing in this module reads them.
++    """
++
++    relative_rate: ExactDecimal
++    relative_prediction: ExactDecimal | None
++    absolute_rate: ExactDecimal | None
++    absolute_prediction: ExactDecimal | None
++
++
++def adverse_hourly_rate(side: PositionDirection, funding: HourlyFunding, caps: FundingCaps) -> Decimal:
++    """``r_h``: the larger ADVERSE of the relative rate and the relative prediction, per hour, each
++    clamped by ``caps`` first (Kraken plan 4.4 R9 and 4.5): ``max(0, side x capped rate)`` over the
++    two (a long pays a rate above zero, a short one below). Zero when both favour the side.
++
++    Raises:
++        ValueError: a FLAT side, or as ``capped_hourly_rate``.
++    """
++    sign = _sign(side)
++    if not isinstance(funding, HourlyFunding):
++        raise ValueError("the funding is an HourlyFunding")
++    rates = [funding.relative_rate]
++    if funding.relative_prediction is not None:
++        rates.append(funding.relative_prediction)
++    return max(Decimal(0), *(sign * capped_hourly_rate(rate, caps) for rate in rates))
++
++
++def funding_estimate(  # noqa: PLR0913 - the model, the position, the rate, its count and caps
+     *,
+     model: MarginModel,
+     side: PositionDirection,
+@@ -968,25 +1096,31 @@
+     intervals: int,
+     contract_size: Decimal | None,
+     contract_value: Decimal | None,
++    caps: FundingCaps | None = None,
+ ) -> Decimal:
+-    """What the position PAYS over ``intervals`` funding payments at ``rate`` (above zero: it pays;
+-    below zero: it receives), in the margin asset, rounded up to ``MONEY_QUANTUM``, on the row of
+-    ``model``.
+-
+-    One payment is the position value at the mark times the rate, in the margin asset: ``mark x q x
+-    rate`` for BINANCE_USDM (DOC 2026-03-06) and BYBIT_LINEAR (ESTIMATE); ``N x CS / mark x rate``
+-    in the coin for BINANCE_COINM (DOC); ``n x contract_value x mark x rate`` for OKX_SWAP (n
+-    contracts, ESTIMATE). A long pays when the rate is above zero, a short when it is below.
+-    ``intervals`` is counted from the venue's own funding times (``funding_times_within``), never
+-    from an assumed 8 h interval. A row of ``PLACEHOLDER_ROWS`` is refused: KRAKEN_PF funding is
+-    continuous and hourly (Kraken plan 4.5), a model that Kraken task KR1 builds, never a count of
+-    discrete payments.
++    """What the position PAYS over ``intervals`` at ``rate`` (above zero: it pays; below zero: it
++    receives), in the margin asset, rounded up to ``MONEY_QUANTUM``, on the row of ``model``.
++
++    DISCRETE rows (``FUNDING_MODELS``; ``caps`` None, which a DISCRETE caller may leave out: the
++    one keyword with a default, so the P4 callers are unchanged): ``intervals`` funding payments,
++    one payment being the position value at the mark times the rate, in the margin asset: ``mark x
++    q x rate`` for BINANCE_USDM (DOC 2026-03-06) and BYBIT_LINEAR (ESTIMATE); ``N x CS / mark x
++    rate`` in the coin for BINANCE_COINM (DOC); ``n x contract_value x mark x rate`` for OKX_SWAP
++    (n contracts, ESTIMATE). ``intervals`` is counted from the venue's own funding times
++    (``funding_times_within``), never from an assumed 8 h interval.
++
++    CONTINUOUS_HOURLY (KRAKEN_PF; Kraken plan 4.5): ``rate`` is the relative rate PER HOUR,
++    clamped into the instrument's ``caps`` (given exactly for this model), and ``intervals`` is a
++    number of HOURS: ``mark x q x capped rate x hours``, pro rata, with no funding time and no
++    payment count (a partial hour is given as one more hour, the cautious side). A long pays when
++    the rate is above zero, a short when it is below. A row of ``PLACEHOLDER_ROWS`` is refused.
+ 
+     Raises:
+         ValueError: a model with no row or a placeholder row, a FLAT side, ``quantity`` negative,
+             ``mark_price``, the contract size or the contract value not above zero (or given to a
+-            model that does not take it, or missing), ``rate`` not finite, or ``intervals`` not an
+-            integer of zero or more.
++            model that does not take it, or missing), ``rate`` not finite, ``intervals`` not an
++            integer of zero or more, or ``caps`` given to a DISCRETE row or missing for a
++            CONTINUOUS_HOURLY one.
+     """
+     sign = _sign(side)
+     margin_model = _margin_model(model)
+@@ -996,7 +1130,15 @@
+     payments = _integer(intervals, 0, "the number of funding intervals")
+     size = _not_negative(quantity, "the quantity") * (_ONE if cv is None else cv)
+     notional = _margin_notional(size, _positive(mark_price, "the mark price"), cs)
+-    return _up(sign * _any_sign(rate, "the funding rate") * notional * payments)
++    hourly = FUNDING_MODELS[margin_model] is FundingModel.CONTINUOUS_HOURLY
++    if hourly != (caps is not None):
++        raise ValueError(
++            f"{margin_model} {'needs' if hourly else 'takes no'} funding caps (Kraken plan 4.5)"
++        )
++    paid = _any_sign(rate, "the funding rate")
++    if caps is not None:
++        paid = Fraction(capped_hourly_rate(rate, caps))
++    return _up(sign * paid * notional * payments)
+ 
+ 
+ def funding_times_within(
+@@ -1027,9 +1169,10 @@
+ class CostTerms(_Value):
+     """The cost inputs of the loss per unit (RK-42): the entry and exit fee rates (taker unless the
+     entry is post-only), the funding rate of one interval (signed, as the exchange sends it), the
+-    number of intervals ``n_fund`` (``risk.inv.funding_intervals``; 0 for a delivery contract) and
+-    the stop-slippage multiplier ``k_s`` (``risk.inv.slippage_k``). Unknown is not a value here: the
+-    engine refuses the entry before it asks (RK-43)."""
++    number of intervals ``n_fund`` (``risk.inv.funding_intervals`` on a DISCRETE row, 0 for a
++    delivery contract; on a CONTINUOUS_HOURLY row the hours of ``venue.kraken.funding_risk_h``,
++    ``hourly_cost_terms``) and the stop-slippage multiplier ``k_s`` (``risk.inv.slippage_k``).
++    Unknown is not a value here: the engine refuses the entry before it asks (RK-43)."""
+ 
+     entry_fee_rate: ExactDecimal
+     exit_fee_rate: ExactDecimal
+@@ -1092,3 +1235,149 @@
+         loss = abs(entry - exit_price) + carry * entry + exit_fee * exit_price
+         return _exact_decimal(loss)
+     return _up(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee))
++
++
++# ---------------------------------------------------------------------------------------------
++# The CONTINUOUS_HOURLY rows of R4 and R9, and the venue position caps (Kraken task KR1)
++# ---------------------------------------------------------------------------------------------
++
++
++def funding_intervals_of(model: MarginModel, *, discrete: int, hourly_horizon_h: int) -> int:
++    """``n_fund`` of the loss per unit on the row of ``model`` (P4 AMENDMENT 10): ``discrete``
++    (``risk.inv.funding_intervals``) on a DISCRETE row, ``hourly_horizon_h`` (the wall-clock horizon
++    ``venue.kraken.funding_risk_h``, P4's 3 x 8 h) on a CONTINUOUS_HOURLY row. The planned hold is
++    not added on either, as DISCRETE's count ignores it.
++
++    Raises:
++        ValueError: a model with no row; a count not an integer of zero or more.
++    """
++    count = _integer(discrete, 0, "the discrete funding intervals")
++    hours = _integer(hourly_horizon_h, 0, "the hourly funding horizon")
++    if funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY:
++        return hours
++    return count
++
++
++def hourly_cost_terms(  # noqa: PLR0913 - the side, the funding and its caps, the fees and k_s
++    *,
++    side: PositionDirection,
++    funding: HourlyFunding,
++    caps: FundingCaps,
++    entry_fee_rate: Decimal,
++    exit_fee_rate: Decimal,
++    slippage_k: Decimal,
++    horizon_h: int,
++) -> CostTerms:
++    """The ``CostTerms`` of the loss per unit on a CONTINUOUS_HOURLY row (Kraken plan 4.5; R9
++    builds them, ``loss_per_unit``'s code is unchanged): the funding rate is ``side x r_h``
++    (``adverse_hourly_rate``: the larger adverse of the relative rate and its prediction, each
++    capped), so the term the loss counts is ``r_h`` per hour, and the intervals are ``horizon_h``
++    HOURS (``venue.kraken.funding_risk_h``, never ``risk.inv.funding_intervals``).
++
++    Raises:
++        ValueError: as ``adverse_hourly_rate``, a negative horizon, or a term ``CostTerms`` refuses.
++    """
++    adverse = adverse_hourly_rate(side, funding, caps)
++    return CostTerms(
++        entry_fee_rate=entry_fee_rate,
++        exit_fee_rate=exit_fee_rate,
++        funding_rate=_exact_decimal(_sign(side) * Fraction(adverse)),
++        funding_intervals=_integer(horizon_h, 0, "the hourly funding horizon"),
++        slippage_k=slippage_k,
++    )
++
++
++def hourly_funding_reserve(
++    *,
++    side: PositionDirection,
++    funding: HourlyFunding,
++    caps: FundingCaps,
++    mark_notional: Decimal,
++    hours: int,
++) -> Decimal:
++    """What R9 keeps back for one open CONTINUOUS_HOURLY position, because isolated funding is paid
++    from the general wallet (Kraken plan 4.4, DOC S-MARGIN): ``r_h x N_mark x hours``, ``r_h`` the
++    adverse rate of ``adverse_hourly_rate`` and ``hours`` ``venue.kraken.funding_reserve_h``,
++    rounded up to ``MONEY_QUANTUM``. COMPUTED (LIVE 2026-10-16T03:51:10Z): a PF_XBTUSD long of
++    N 49 USD keeps about 0.022 USD (the absolute prediction 1.5668 would keep 1,842 USD).
++
++    Raises:
++        ValueError: as ``adverse_hourly_rate``; a negative notional or hour count.
++    """
++    adverse = Fraction(adverse_hourly_rate(side, funding, caps))
++    notional = _not_negative(mark_notional, "the mark notional")
++    return _up(adverse * notional * _integer(hours, 0, "the reserve hours"))
++
++
++class PositionCaps(_Value):
++    """The venue's caps on one instrument (Kraken plan 4.4; kept on the instrument by task KR6),
++    each None when the instrument has none: ``max_position_size`` (``maxPositionSize``, the most
++    contracts one position may hold; one contract is one base unit), ``max_open_interest_usd``
++    (``maxOpenInterestUsd``, a hard cap on the market-wide open interest in USD) and
++    ``max_open_interest_share`` (``maxOpenInterestShare``, the largest share of the market-wide
++    open interest one user may hold on either side), with ``open_interest`` the market-wide open
++    interest in base units (the ticker's ``openInterest``), needed exactly when an open-interest cap
++    is given."""
++
++    max_position_size: ExactDecimal | None
++    max_open_interest_usd: ExactDecimal | None
++    max_open_interest_share: ExactDecimal | None
++    open_interest: ExactDecimal | None
++
++    @model_validator(mode="after")
++    def _ranges(self) -> Self:
++        for value in (self.max_position_size, self.max_open_interest_usd):
++            if value is not None and value <= 0:
++                raise ValueError("a position or open-interest cap lies above zero")
++        share = self.max_open_interest_share
++        if share is not None and not 0 < share <= 1:
++            raise ValueError("an open-interest share lies in (0, 1]")
++        if self.open_interest is not None and self.open_interest < 0:
++            raise ValueError("the open interest is zero or more")
++        capped = self.max_open_interest_usd is not None or share is not None
++        if capped and self.open_interest is None:
++            raise ValueError("an open-interest cap needs the open interest")
++        return self
++
++
++def venue_position_cap(  # noqa: PLR0913 - the side, the request, the position, price, caps, step
++    *,
++    side: PositionDirection,
++    quantity: Decimal,
++    held: Decimal,
++    price: Decimal,
++    caps: PositionCaps,
++    step: Decimal,
++) -> tuple[Decimal, RiskCode | None]:
++    """The largest quantity of ``quantity`` that the venue's caps allow on top of ``held`` (the
++    signed position in base units: above zero long), rounded DOWN to ``step``, and
++    ``RISK.VENUE_POSITION_CAP`` when that is less than asked (Kraken plan 4.4, P4 AMENDMENT 10 R9).
++
++    The resulting position ``held + side x q`` stays within ``max_position_size`` and within
++    ``max_open_interest_share x open_interest`` in size, and ``q`` adds no more than
++    ``max_open_interest_usd / price - open_interest`` to the market's open interest (every unit
++    counted as new interest: the cautious side). A cap that is None does not bind.
++
++    Raises:
++        ValueError: a FLAT side; ``quantity``, ``price`` or ``step`` not above zero; ``held`` not a
++            finite Decimal; ``caps`` not a PositionCaps.
++    """
++    sign = _sign(side)
++    wanted = _positive(quantity, "the quantity")
++    position = _any_sign(held, "the held position")
++    at = _positive(price, "the price")
++    _positive(step, "the step")
++    if not isinstance(caps, PositionCaps):
++        raise ValueError("the caps are a PositionCaps")
++    room = wanted
++    size_caps = [caps.max_position_size]
++    if caps.max_open_interest_share is not None and caps.open_interest is not None:
++        size_caps.append(caps.max_open_interest_share * caps.open_interest)
++    for cap in size_caps:
++        if cap is not None:
++            room = min(room, max(_ZERO, Fraction(cap) - sign * position))
++    if caps.max_open_interest_usd is not None and caps.open_interest is not None:
++        headroom = Fraction(caps.max_open_interest_usd) / at - Fraction(caps.open_interest)
++        room = min(room, max(_ZERO, headroom))
++    allowed = _snap(room, step, ROUND_FLOOR)
++    return allowed, (None if allowed >= quantity else RiskCode.VENUE_POSITION_CAP)
+--- /dev/null
++++ b/src/trader_domain/settlement.py
+@@ -0,0 +1,478 @@
++"""Settlement assets, the aggregate unit and the USD/USDT basis state (L0).
++
++Owner document: the fourth-exchange plan of 2026-10-16 (.cache/kr-design/PLAN.md section 4.4
++    "Money math across USD and USDT", rule 8 of section 5.1 and task KR1) and the Phase 4 plan's
++    AMENDMENT 10 (.cache/p4-design/PLAN.md, "every aggregate sum passes through
++    trader_domain.settlement.to_aggregate_unit").
++Filled in: task KR1 of that plan (the vocabulary, the conversion and the basis state). Its task
++    KR12 routes the aggregate sums through ``to_aggregate_unit``; nothing here sums a book.
++
++The aggregate unit is USDT, so the venues settled in USDT stay byte-identical: a USDT amount is
++returned exactly as given (a USDC amount too, the status quo the Phase 4 owners have not changed:
++Phase 4 AMENDMENT 10, "USDC pools ... still count USDC as USDT"). Only a USD amount converts, with
++``p`` the price of one USDT in USD (``SettlementQuote.usdt_usd``):
++
++* ``conv(x)`` for equity is ``x x min(1, 1/p)``; for exposure and loss ``x x max(1, 1/p)``, so a
++  move of ``p`` can only make the aggregate view more cautious (``FxRole``). The reference capital
++  R (REFERENCE) and a deposit, withdrawal or activation (FLOW) take the EQUITY factor, so a flow is
++  NAV-neutral (the multi-venue NavLedger law, plan check MVP-6).
++* A quote older than ``risk.inv.settlement.quote_max_age_ms``, from the future, or missing, is not
++  fresh: the factor is then the worse of the worst case within the basis limit ``b``
++  (``risk.limits.settlement.max_usdt_usd_basis``) and the factor at ``p_last``, the last fresh
++  quote: equity ``x x min(1/(1+b), min(1, 1/p_last))``, exposure and loss ``x x max(1/(1-b),
++  max(1, 1/p_last))`` (with no ``p_last``, the worst case alone). This factor is for approvals and
++  new-risk headroom only; trips and FLATTEN are judged at ``p_last`` (task KR12).
++* A converted amount is rounded once to ``MONEY_QUANTUM``: down for EQUITY, REFERENCE and FLOW,
++  up for EXPOSURE and LOSS (each toward caution, the house rule of ``risk_money``).
++
++The basis state (``basis_state``) is the hysteresis of section 4.4, one level at a time. With
++``d = |1 - p|`` at a fresh quote: EXTREME at ``d >= b``, TWO_LEG_BLOCKED at ``d >=
++risk.limits.settlement.two_leg_max_basis``, else OK; a level is entered at once. A held level
++clears only after ``risk.inv.settlement.clear_s`` of ``d`` below HALF its entering limit (EXTREME
++below ``b / 2`` to TWO_LEG_BLOCKED, TWO_LEG_BLOCKED below ``two_leg_max_basis / 2`` to OK: 0.01 and
++0.005 at the defaults); the clear clock restarts whenever ``d`` is at or above the half, and on a
++stale quote. A stale or missing quote gives UNKNOWN for that call, and the held level is kept, so
++UNKNOWN returns to the state held before staleness, with its hysteresis.
++
++Rule 8 of the plan: no code adds an amount of one settlement asset to an amount of another except
++through ``to_aggregate_unit``; the static rule SET-1 of tests/architecture/test_risk_static.py
++holds every L0 risk and venue module to it (this module is the one place that may). No I/O, no
++clock (the moment is ``now_ms``, given), no configuration value (``SettlementLimits.from_values``
++reads each key by its exact name), no float: exact rationals inside.
++"""
++
++import math
++from collections.abc import Mapping
++from dataclasses import dataclass
++from decimal import Context, Decimal, DivisionByZero, Inexact, InvalidOperation
++from enum import StrEnum
++from fractions import Fraction
++from types import MappingProxyType
++from typing import Annotated, Final, Self
++
++from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
++
++from trader_domain.contract_family import COIN_VALUE_QUANTUM
++from trader_domain.market_models import MAX_INT64
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_records import ExactDecimal
++
++__all__ = [
++    "AGGREGATE_ASSET",
++    "MAX_BASIS_KEY",
++    "MONEY_QUANTUM",
++    "QUOTE_MAX_AGE_KEY",
++    "SETTLEMENT_KEYS",
++    "SETTLEMENT_LIMIT_KEYS",
++    "SETTLEMENT_METHOD_KEYS",
++    "TWO_LEG_MAX_BASIS_KEY",
++    "BasisReading",
++    "BasisState",
++    "CLEAR_S_KEY",
++    "FxRole",
++    "SettlementAsset",
++    "SettlementLimits",
++    "SettlementQuote",
++    "basis_ordering_broken",
++    "basis_state",
++    "entry_code",
++    "fx_factor",
++    "quote_is_fresh",
++    "to_aggregate_unit",
++    "two_leg_code",
++]
++
++
++class SettlementAsset(StrEnum):
++    """The assets a venue settles its futures in (plan 4.4). USDT is the aggregate unit."""
++
++    USDT = "USDT"
++    USDC = "USDC"
++    USD = "USD"
++
++
++AGGREGATE_ASSET: Final = SettlementAsset.USDT
++"""The unit of every aggregate sum: the three USDT venues stay byte-identical (plan MVP-7)."""
++
++
++class FxRole(StrEnum):
++    """What a converted amount is, which fixes the side of caution of its factor (plan 4.4).
++
++    EQUITY: an equity or a balance, ``min(1, 1/p)``. EXPOSURE: a notional or a price exposure,
++    ``max(1, 1/p)``. LOSS: a loss or a requirement, ``max(1, 1/p)``. REFERENCE: the reference capital
++    R, and FLOW: a deposit, a withdrawal or an activation, both at the EQUITY factor, so a flow
++    changes R and E alike and never NAV, drawdown or R - E (plan MVP-6).
++    """
++
++    EQUITY = "EQUITY"
++    EXPOSURE = "EXPOSURE"
++    LOSS = "LOSS"
++    REFERENCE = "REFERENCE"
++    FLOW = "FLOW"
++
++
++_DOWN_ROLES: Final = frozenset({FxRole.EQUITY, FxRole.REFERENCE, FxRole.FLOW})
++"""The roles that take the EQUITY factor and are rounded down."""
++_ONE_TO_ONE: Final = frozenset({SettlementAsset.USDT, SettlementAsset.USDC})
++"""The assets counted 1:1 in the aggregate unit (USDC: the status quo, module docstring)."""
++
++MONEY_QUANTUM: Final = COIN_VALUE_QUANTUM
++"""A converted amount is kept to 8 decimals, the quantum of ``risk_money.MONEY_QUANTUM``."""
++
++# --- the keys (their classes, defaults and ranges live in the configuration registry) ----------
++MAX_BASIS_KEY: Final = "risk.limits.settlement.max_usdt_usd_basis"
++"""The basis ``b`` at which the state is EXTREME and the worst case of a stale quote (class H)."""
++TWO_LEG_MAX_BASIS_KEY: Final = "risk.limits.settlement.two_leg_max_basis"
++"""The basis at which a new mixed two-leg plan is refused (TWO_LEG_BLOCKED; class H)."""
++QUOTE_MAX_AGE_KEY: Final = "risk.inv.settlement.quote_max_age_ms"
++"""The oldest quote that is fresh, in ms (class C)."""
++CLEAR_S_KEY: Final = "risk.inv.settlement.clear_s"
++"""How long the basis stays below the half of a held level before it clears one level (class C)."""
++SETTLEMENT_LIMIT_KEYS: Final = (MAX_BASIS_KEY, TWO_LEG_MAX_BASIS_KEY)
++"""The two hard limits (``risk.limits.settlement.*``), held outside the hashed limit set."""
++SETTLEMENT_METHOD_KEYS: Final = (QUOTE_MAX_AGE_KEY, CLEAR_S_KEY)
++"""The two method constants (``risk.inv.settlement.*``)."""
++SETTLEMENT_KEYS: Final = MappingProxyType(
++    {
++        MAX_BASIS_KEY: "max_usdt_usd_basis",
++        TWO_LEG_MAX_BASIS_KEY: "two_leg_max_basis",
++        QUOTE_MAX_AGE_KEY: "quote_max_age_ms",
++        CLEAR_S_KEY: "clear_s",
++    }
++)
++"""Every settlement key and the ``SettlementLimits`` field that holds it."""
++
++MAX_BASIS_LOW: Final = Decimal("0.005")
++MAX_BASIS_HIGH: Final = Decimal("0.05")
++"""The technical range of ``b`` (task KR1: 0.005 to 0.05)."""
++
++_EXACT: Final = Context(prec=400, traps=[InvalidOperation, DivisionByZero, Inexact])
++"""The context of the one rounding (traps ``Inexact``: a count of quanta is exact)."""
++_ZERO: Final = Fraction(0)
++_ONE: Final = Fraction(1)
++_HALF: Final = Fraction(1, 2)
++_MS_PER_S: Final = 1000
++
++
++class _Model(BaseModel):
++    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
++
++
++class SettlementQuote(_Model):
++    """The price of one USDT in USD (``usdt_usd``, above zero), where it was read (``source``, a
++    short label such as the feed's name) and when (``as_of_ms``, ms UTC of the exchange-corrected
++    clock)."""
++
++    usdt_usd: ExactDecimal
++    source: Annotated[StrictStr, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_.:-]+$")]
++    as_of_ms: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
++
++    @model_validator(mode="after")
++    def _a_price(self) -> Self:
++        if self.usdt_usd <= 0:
++            raise ValueError("the USDT price in USD lies above zero")
++        return self
++
++
++def basis_ordering_broken(values: Mapping[str, object]) -> bool:
++    """True when the two-leg basis limit exceeds the EXTREME basis limit (key name -> value; task
++    KR1: "at most the first"): the one definition the registry and ``SettlementLimits`` apply. A
++    rule whose keys do not both hold finite Decimals is not judged here (the registry checks the
++    types first)."""
++    two_leg, extreme = values.get(TWO_LEG_MAX_BASIS_KEY), values.get(MAX_BASIS_KEY)
++    if not isinstance(two_leg, Decimal) or not isinstance(extreme, Decimal):
++        return False
++    if not two_leg.is_finite() or not extreme.is_finite():
++        return False
++    return two_leg > extreme
++
++
++class SettlementLimits(_Model):
++    """The four settlement values (``SETTLEMENT_KEYS``), from the composition root.
++
++    ``max_usdt_usd_basis`` is ``b`` (0.005 to 0.05); ``two_leg_max_basis`` lies in (0, 0.05] and is
++    at most ``b`` (the registry refuses the same contradiction); ``quote_max_age_ms`` and
++    ``clear_s`` are whole numbers of at least 1.
++    """
++
++    max_usdt_usd_basis: ExactDecimal
++    two_leg_max_basis: ExactDecimal
++    quote_max_age_ms: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
++    clear_s: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
++
++    @model_validator(mode="after")
++    def _ranges(self) -> Self:
++        if not MAX_BASIS_LOW <= self.max_usdt_usd_basis <= MAX_BASIS_HIGH:
++            raise ValueError("max_usdt_usd_basis lies in [0.005, 0.05]")
++        if not 0 < self.two_leg_max_basis <= MAX_BASIS_HIGH:
++            raise ValueError("two_leg_max_basis lies in (0, 0.05]")
++        if basis_ordering_broken(
++            {MAX_BASIS_KEY: self.max_usdt_usd_basis, TWO_LEG_MAX_BASIS_KEY: self.two_leg_max_basis}
++        ):
++            raise ValueError("two_leg_max_basis must not exceed max_usdt_usd_basis")
++        return self
++
++    @classmethod
++    def from_values(cls, values: Mapping[str, object]) -> Self:
++        """The limits from registry values (key name -> value), each read by its exact name;
++        other keys are ignored.
++
++        Raises:
++            ValueError: a settlement key is missing (nothing is defaulted) or a value is out of
++                range.
++        """
++        missing = [key for key in SETTLEMENT_KEYS if key not in values]
++        if missing:
++            raise ValueError("settlement keys missing: " + ", ".join(missing))
++        return cls.model_validate({field: values[key] for key, field in SETTLEMENT_KEYS.items()})
++
++
++# ---------------------------------------------------------------------------------------------
++# The conversion
++# ---------------------------------------------------------------------------------------------
++
++
++def _time(value: object, what: str) -> int:
++    if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= MAX_INT64:
++        raise ValueError(f"{what} is an integer number of ms, 0 or more")
++    return value
++
++
++def _limits(value: object) -> SettlementLimits:
++    if not isinstance(value, SettlementLimits):
++        raise ValueError("the settlement limits are a SettlementLimits")
++    return value
++
++
++def _quote(value: object) -> SettlementQuote | None:
++    if value is not None and not isinstance(value, SettlementQuote):
++        raise ValueError("a quote is a SettlementQuote or None")
++    return value
++
++
++def _price(value: object, what: str) -> Fraction | None:
++    if value is None:
++        return None
++    if not isinstance(value, Decimal) or not value.is_finite() or value <= 0:
++        raise ValueError(f"{what} is a finite Decimal above zero")
++    return Fraction(value)
++
++
++def quote_is_fresh(quote: SettlementQuote | None, now_ms: int, limits: SettlementLimits) -> bool:
++    """True when ``quote`` is no older than ``quote_max_age_ms`` at ``now_ms`` (a quote from the
++    future, or none, is not fresh).
++
++    Raises:
++        ValueError: an argument of the wrong kind.
++    """
++    known = _quote(quote)
++    now = _time(now_ms, "now")
++    maximum = _limits(limits).quote_max_age_ms
++    return known is not None and 0 <= now - known.as_of_ms <= maximum
++
++
++def fx_factor(  # noqa: PLR0913 - the asset, its role, the two prices, the moment and the limits
++    asset: SettlementAsset,
++    role: FxRole,
++    quote: SettlementQuote | None,
++    p_last: Decimal | None,
++    now_ms: int,
++    limits: SettlementLimits,
++) -> Fraction:
++    """The exact factor that takes an amount of ``asset`` in ``role`` to the aggregate unit (module
++    docstring): 1 for USDT and USDC; for USD, ``min(1, 1/p)`` (EQUITY, REFERENCE, FLOW) or ``max(1,
++    1/p)`` (EXPOSURE, LOSS) at a fresh quote, and at a stale or missing one the worse of the worst
++    case within ``b`` and the factor at ``p_last``.
++
++    Raises:
++        ValueError: an asset, a role, a quote, a price, a moment or limits of the wrong kind.
++    """
++    if not isinstance(asset, SettlementAsset):
++        raise ValueError("an asset is a SettlementAsset")
++    if not isinstance(role, FxRole):
++        raise ValueError("a role is an FxRole")
++    known = _quote(quote)
++    last = _price(p_last, "p_last")
++    settled = _limits(limits)
++    fresh = quote_is_fresh(known, now_ms, settled)
++    if asset in _ONE_TO_ONE:
++        return _ONE
++    down = role in _DOWN_ROLES
++    if fresh and known is not None:
++        inverse = _ONE / Fraction(known.usdt_usd)
++        return min(_ONE, inverse) if down else max(_ONE, inverse)
++    basis = Fraction(settled.max_usdt_usd_basis)
++    if down:
++        worst = _ONE / (_ONE + basis)
++        return worst if last is None else min(worst, min(_ONE, _ONE / last))
++    worst = _ONE / (_ONE - basis)
++    return worst if last is None else max(worst, max(_ONE, _ONE / last))
++
++
++def _snap(value: Fraction, *, down: bool) -> Decimal:
++    """``value`` as a whole number of ``MONEY_QUANTUM``, rounded down or up, exactly."""
++    count = value / Fraction(MONEY_QUANTUM)
++    whole = math.floor(count) if down else math.ceil(count)
++    return _EXACT.multiply(Decimal(whole), MONEY_QUANTUM)
++
++
++def to_aggregate_unit(  # noqa: PLR0913 - the amount, its asset and role, the prices, now, limits
++    amount: Decimal,
++    asset: SettlementAsset,
++    role: FxRole,
++    quote: SettlementQuote | None,
++    p_last: Decimal | None,
++    now_ms: int,
++    limits: SettlementLimits,
++) -> Decimal:
++    """``amount`` of ``asset`` in the aggregate unit (USDT), as ``role`` (module docstring).
++
++    A USDT or USDC amount is returned exactly as given (no rounding: the USDT venues stay
++    byte-identical). A USD amount is ``amount x fx_factor(...)``, rounded once to
++    ``MONEY_QUANTUM``: down (toward minus infinity) for EQUITY, REFERENCE and FLOW, up for
++    EXPOSURE and LOSS.
++
++    Raises:
++        ValueError: ``amount`` is not a finite Decimal, or as ``fx_factor``.
++    """
++    if not isinstance(amount, Decimal) or not amount.is_finite():
++        raise ValueError("an amount is a finite Decimal")
++    factor = fx_factor(asset, role, quote, p_last, now_ms, limits)
++    if asset in _ONE_TO_ONE:
++        return amount
++    return _snap(Fraction(amount) * factor, down=role in _DOWN_ROLES)
++
++
++# ---------------------------------------------------------------------------------------------
++# The basis state (hysteresis, one level at a time)
++# ---------------------------------------------------------------------------------------------
++
++
++class BasisState(StrEnum):
++    """The state of the USD/USDT basis (plan 4.4). OK: none. TWO_LEG_BLOCKED: no new plan that
++    mixes USD and USDT legs. EXTREME: also no new entry on a USD-settled venue. UNKNOWN: the quote
++    is stale or missing (the worst case converts, the entries of a USD-settled venue wait)."""
++
++    OK = "OK"
++    TWO_LEG_BLOCKED = "TWO_LEG_BLOCKED"
++    EXTREME = "EXTREME"
++    UNKNOWN = "UNKNOWN"
++
++
++_RANK: Final = MappingProxyType(
++    {BasisState.OK: 0, BasisState.TWO_LEG_BLOCKED: 1, BasisState.EXTREME: 2}
++)
++"""The order of the held levels (UNKNOWN is never held)."""
++_BELOW: Final = MappingProxyType(
++    {BasisState.EXTREME: BasisState.TWO_LEG_BLOCKED, BasisState.TWO_LEG_BLOCKED: BasisState.OK}
++)
++"""The level a held level clears to: one level at a time."""
++
++
++@dataclass(frozen=True, slots=True)
++class BasisReading:
++    """One reading of the basis state.
++
++    ``state`` is what the engine acts on now (UNKNOWN while the quote is stale or missing);
++    ``held`` the level the hysteresis holds (never UNKNOWN), which the next call takes as
++    ``previous``; ``since_ms`` the start of the clear clock of ``held`` (None while it does not
++    run), which the next call takes as ``since_ms``.
++    """
++
++    state: BasisState
++    held: BasisState
++    since_ms: int | None
++
++
++def _entering(level: BasisState, limits: SettlementLimits) -> Fraction:
++    """The basis at which ``level`` is entered (``b`` for EXTREME, the two-leg limit else)."""
++    if level is BasisState.EXTREME:
++        return Fraction(limits.max_usdt_usd_basis)
++    return Fraction(limits.two_leg_max_basis)
++
++
++def _level_of(distance: Fraction, limits: SettlementLimits) -> BasisState:
++    if distance >= Fraction(limits.max_usdt_usd_basis):
++        return BasisState.EXTREME
++    if distance >= Fraction(limits.two_leg_max_basis):
++        return BasisState.TWO_LEG_BLOCKED
++    return BasisState.OK
++
++
++def basis_state(
++    quote: SettlementQuote | None,
++    now_ms: int,
++    limits: SettlementLimits,
++    previous: BasisState,
++    since_ms: int | None,
++) -> BasisReading:
++    """The basis state at ``now_ms`` after the held level ``previous`` and its clear clock
++    ``since_ms`` (module docstring; start with OK and None).
++
++    A stale or missing quote: UNKNOWN, ``previous`` still held, the clock stopped. A fresh quote
++    whose level ``_level_of(|1 - p|)`` is at or above ``previous``: that level, held, clock
++    stopped. Below a held level: while ``|1 - p|`` is at or above half the held level's entering
++    limit the clock stops; below it the clock runs from ``since_ms`` (or starts now), and once it
++    has run ``clear_s`` the held level clears ONE level, whose own clock starts now when ``|1 -
++    p|`` is already below its half.
++
++    Raises:
++        ValueError: ``previous`` is UNKNOWN or not a BasisState, ``since_ms`` is after
++            ``now_ms``, or an argument of the wrong kind.
++    """
++    if not isinstance(previous, BasisState) or previous not in _RANK:
++        raise ValueError("the held level is OK, TWO_LEG_BLOCKED or EXTREME")
++    now = _time(now_ms, "now")
++    if since_ms is not None and _time(since_ms, "the clear clock") > now:
++        raise ValueError("the clear clock starts no later than now")
++    settled = _limits(limits)
++    known = _quote(quote)
++    if known is None or not quote_is_fresh(known, now, settled):
++        return BasisReading(BasisState.UNKNOWN, previous, None)
++    distance = abs(_ONE - Fraction(known.usdt_usd))
++    level = _level_of(distance, settled)
++    if _RANK[level] >= _RANK[previous]:
++        return BasisReading(level, level, None)
++    if distance >= _entering(previous, settled) * _HALF:
++        return BasisReading(previous, previous, None)
++    start = now if since_ms is None else since_ms
++    if now - start < settled.clear_s * _MS_PER_S:
++        return BasisReading(previous, previous, start)
++    cleared = _BELOW[previous]
++    runs = cleared is not BasisState.OK and distance < _entering(cleared, settled) * _HALF
++    return BasisReading(cleared, cleared, now if runs else None)
++
++
++def entry_code(state: BasisState | None) -> RiskCode | None:
++    """The refusal of a NEW entry on a USD-settled venue under the basis ``state`` (plan 4.4
++    table): EXTREME gives ``RISK.SETTLEMENT_BASIS_EXTREME``, UNKNOWN or no state
++    ``NTC.SETTLEMENT_FX_UNKNOWN``, OK and TWO_LEG_BLOCKED none. A USDT-settled venue and a risk
++    reduction never ask (the caller's rule, INV-20; task KR12 applies it).
++
++    Raises:
++        ValueError: ``state`` is neither a BasisState nor None.
++    """
++    if state is not None and not isinstance(state, BasisState):
++        raise ValueError("a basis state is a BasisState or None")
++    if state is None or state is BasisState.UNKNOWN:
++        return RiskCode.SETTLEMENT_FX_UNKNOWN
++    if state is BasisState.EXTREME:
++        return RiskCode.SETTLEMENT_BASIS_EXTREME
++    return None
++
++
++def two_leg_code(state: BasisState | None) -> RiskCode | None:
++    """The refusal of a NEW two-leg plan that mixes USD and USDT legs under the basis ``state``
++    (plan 4.4 table): TWO_LEG_BLOCKED and EXTREME give ``NTC.SETTLEMENT_BASIS_TWO_LEG``, UNKNOWN or
++    no state ``NTC.SETTLEMENT_FX_UNKNOWN``, OK none (tasks KR12 and KR13 apply it).
++
++    Raises:
++        ValueError: ``state`` is neither a BasisState nor None.
++    """
++    if state is not None and not isinstance(state, BasisState):
++        raise ValueError("a basis state is a BasisState or None")
++    if state is None or state is BasisState.UNKNOWN:
++        return RiskCode.SETTLEMENT_FX_UNKNOWN
++    if state is BasisState.OK:
++        return None
++    return RiskCode.SETTLEMENT_BASIS_TWO_LEG
+--- a/src/trader_domain/venue_liquidation.py
++++ b/src/trader_domain/venue_liquidation.py
+@@ -1,13 +1,16 @@
+-"""The Bybit and OKX rows of the liquidation estimate (L0): how each venue's ISOLATED margin and
+-the tier of a position make the line whose root is the liquidation price.
++"""The Bybit, OKX and Kraken rows of the liquidation estimate (L0): how each venue's ISOLATED
++margin and the tier of a position make the line whose root is the liquidation price.
+ 
+ Owner document: the multi-venue plan of 2026-10-16, section 4.4 "Liquidation estimates" (both rows
+     are ESTIMATE until Phase 5 compares them with the venue's own ``liqPrice`` / ``liqPx`` within
+     0.5% after every fill, hand-off H5-07); the Phase 4 plan of 2026-10-15, P4 AMENDMENT 5 (task
+     R4: "R4 implements the Binance rows as planned and the Bybit and OKX rows of 4.4, marked
+-    ESTIMATE").
+-Filled in: Phase 4 (AR-P-04), task R4. ``risk_money.liquidation_price`` is the one caller: it finds
+-    the tier, solves the line, iterates and rounds to the tick exactly as for the other rows.
++    ESTIMATE") and P4 AMENDMENT 10 (the KRAKEN_PF row); the Kraken plan of 2026-10-16
++    (.cache/kr-design/PLAN.md section 4.4, "Kraken-specific risk rows", and task KR1).
++Filled in: Phase 4 (AR-P-04), task R4; Kraken task KR1 added the KRAKEN_PF row
++    (``kraken_isolated_line``) and ``isolated_line``, the one table that names the row of each
++    margin model. ``risk_money.liquidation_price`` is the one caller: it finds the tier, solves the
++    line, iterates and rounds to the tick exactly as for the other rows.
+ 
+ Every isolated LINEAR formula of the three venues has one shape. With ``Q`` the position in the
+ base asset, ``EP`` the entry price, ``side`` +1 for a long and -1 for a short, ``C`` the collateral
+@@ -28,13 +31,23 @@
+   mmr + f``: the closing fee is part of the rate. The tiers are the venue's position tiers, on a
+   QUANTITY basis in contracts, and they have NO maintenance deduction: a tier with a non-zero
+   ``cum`` has no OKX line (the estimate is then CALC_FAILURE, never a guess).
++* KRAKEN_PF (Kraken plan 4.4; ESTIMATE until P5 H5-07 compares it with the open_positions feed's
++  liquidation_threshold within 0.5%): ``C = isolated margin + extra`` and ``m = mmr_band +
++  f_taker``, so ``long LP = (Q EP - C) / (Q (1 - m))`` and ``short LP = (Q EP + C) / (Q (1 +
++  m))``. The tiers are the instrument's margin levels on a USD NOTIONAL basis
++  (``numNonContractUnits``; ``risk_money`` refuses a table of another basis for this row) and they
++  have NO deduction: a tier with a non-zero ``cum`` has no Kraken line (CALC_FAILURE). Partial
++  liquidation starts at maintenance (DOC Liquidation FAQ), so the line is conservative. COMPUTED
++  golden: long 0.0006 BTC at 81,871.5, L 5, C 9.8246, m 0.0055 gives LP about 65,859.
+ 
+-Both are ISOLATED only (the program never uses cross margin on these venues, multi-venue decision
+-Q7). Exact rationals throughout; no I/O, no clock, no float.
++All three are ISOLATED only (the program never uses cross margin on these venues, multi-venue
++decision Q7). Exact rationals throughout; no I/O, no clock, no float.
+ """
+ 
++from collections.abc import Callable
+ from decimal import Decimal
+ from fractions import Fraction
++from types import MappingProxyType
+ from typing import Final, Self
+ 
+ from pydantic import BaseModel, ConfigDict, model_validator
+@@ -42,6 +55,7 @@
+ from trader_domain.exchange_models import PositionDirection
+ from trader_domain.risk_inputs import BracketTier
+ from trader_domain.risk_records import ExactDecimal
++from trader_domain.venues import MarginModel
+ 
+ type TierLine = tuple[Fraction, Fraction]
+ """The collateral ``C`` and the rate ``m`` of one tier's liquidation line, exactly."""
+@@ -50,13 +64,13 @@
+ 
+ 
+ class VenueMarginTerms(BaseModel):
+-    """What only the Bybit and OKX rows read (multi-venue plan 4.4).
++    """What only the Bybit, OKX and Kraken rows read (multi-venue plan 4.4; Kraken plan 4.4).
+ 
+-    ``taker_fee_rate`` is the f of both formulas: the venue's taker rate of the account, from the
+-    fee source of the venue, never a default (RK-43). A taker fee is never a rebate, so it lies in
+-    [0, 1). ``extra_margin`` is the margin added to the position after its open (Bybit's Extra; for
+-    OKX a part of the position's margin): zero for every estimate before a fill, because the
+-    program never adds margin to a position (hand-off H5-07).
++    ``taker_fee_rate`` is the f of the three formulas: the venue's taker rate of the account, from
++    the fee source of the venue, never a default (RK-43). A taker fee is never a rebate, so it lies
++    in [0, 1). ``extra_margin`` is the margin added to the position after its open (Bybit's Extra;
++    for OKX and Kraken a part of the position's margin): zero for every estimate before a fill,
++    because the program never adds margin to a position (hand-off H5-07).
+     """
+ 
+     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+@@ -108,3 +122,55 @@
+         return None
+     collateral = margin + Fraction(terms.extra_margin)
+     return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)
++
++
++def kraken_isolated_line(
++    side: PositionDirection, margin: Fraction, tier: BracketTier, terms: VenueMarginTerms
++) -> TierLine | None:
++    """The KRAKEN_PF line of ``tier`` (ESTIMATE, Kraken plan 4.4): ``C = margin + extra margin``
++    and ``m = mmr + f``, with ``margin`` the position's isolated margin at open (EP Q / L) and f
++    the taker fee rate; None when the tier carries a maintenance deduction, which Kraken's margin
++    levels do not have.
++
++    Raises:
++        ValueError: ``side`` is FLAT.
++    """
++    _sign(side)
++    if tier.cum != 0:
++        return None
++    collateral = margin + Fraction(terms.extra_margin)
++    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)
++
++
++type _Line = Callable[[PositionDirection, Fraction, BracketTier, VenueMarginTerms], TierLine | None]
++
++_LINES: Final[MappingProxyType[MarginModel, _Line]] = MappingProxyType(
++    {
++        MarginModel.BYBIT_LINEAR: bybit_isolated_line,
++        MarginModel.OKX_SWAP: okx_isolated_line,
++        MarginModel.KRAKEN_PF: kraken_isolated_line,
++    }
++)
++"""The isolated line of each margin model that has a venue row here (the Binance rows are
++``risk_money``'s own)."""
++LINE_MODELS: Final = frozenset(_LINES)
++"""The margin models whose line lives here."""
++
++
++def isolated_line(
++    model: MarginModel,
++    side: PositionDirection,
++    margin: Fraction,
++    tier: BracketTier,
++    terms: VenueMarginTerms,
++) -> TierLine | None:
++    """The line of ``tier`` on the row of ``model`` (``_LINES``); None when the row cannot use the
++    tier.
++
++    Raises:
++        ValueError: ``model`` has no venue row here, or ``side`` is FLAT.
++    """
++    line = _LINES.get(model)
++    if line is None:
++        raise ValueError(f"no venue liquidation row for {model}")
++    return line(side, margin, tier, terms)
+--- a/tests/architecture/test_venue_static.py
++++ b/tests/architecture/test_venue_static.py
+@@ -24,9 +24,10 @@
+            or risk module (``risk_*.py``, ``venue*.py``, ``coin_map.py``, ``two_leg.py``,
+            ``settlement.py``, ``xv.py``); docstrings are prose and are not scanned, the guard's
+            own name ``require_binance_segment`` is allowed, and so is each exact (file,
+-           identifier) pair of ``ALLOWED_KRAKEN_KERNELS`` (today the five Kraken spot-margin
+-           kernels of ``risk_cash.py``, FV plan task FV2, written before the Kraken words
+-           joined; pinned below, each must still be defined in its file).
++           identifier) pair of ``ALLOWED_KRAKEN_KERNELS`` (the five Kraken spot-margin kernels
++           of ``risk_cash.py``, FV plan task FV2, written before the Kraken words joined, and
++           the KRAKEN_PF liquidation line ``kraken_isolated_line`` of ``venue_liquidation.py``,
++           named by Kraken task KR1; pinned below, each must still be defined in its file).
+ 
+ A MEMBER is any spelling of one (mutation review of MV0, finding MUT-MV-02: three planted two-way
+ branches, by a value string, through an alias of the enum and by a ``match`` on ``venue.value``,
+@@ -145,13 +146,15 @@
+ KRAKEN_WORDS: Final = re.compile(r"kraken|(?i:xbt|futures\.kraken)")
+ ALLOWED_IDENTIFIERS: Final = frozenset({GUARD})
+ _RISK_CASH = "src/trader_domain/risk_cash.py"
++_VENUE_LIQUIDATION = "src/trader_domain/venue_liquidation.py"
+ # The exact (file, identifier) pairs that may hold a Kraken word: identifiers only (never a string
+ # or a comment), each pinned below and each still defined in its own file (a test below), so a
+ # row can never hide a new name. Today: the Kraken spot-margin kernels of the FV plan
+ # (.cache/fv-design/PLAN.md sections 7.1 and 7.2, task FV2), named before task KR0 made
+-# ``kraken`` a VEN-4 word. A later task that names a Kraken function in an L0 venue module
+-# (KR1: ``kraken_isolated_line`` of venue_liquidation.py) adds its pair here and to the pin, or
+-# uses a venue-neutral name; the KR0 review hands that choice to the lead.
++# ``kraken`` a VEN-4 word. A later task that names a Kraken function in an L0 venue module adds
++# its pair here and to the pin, or uses a venue-neutral name: Kraken task KR1 added the KRAKEN_PF
++# liquidation line of venue_liquidation.py under the name its plan gives it, and every other
++# module reaches it through the venue-neutral ``isolated_line`` table (no other pair needed).
+ ALLOWED_KRAKEN_KERNELS: Final = frozenset(
+     {
+         (_RISK_CASH, "kraken_hourly_rate"),
+@@ -159,6 +162,7 @@
+         (_RISK_CASH, "kraken_ml_short"),
+         (_RISK_CASH, "kraken_margin_level"),
+         (_RISK_CASH, "_kraken_stop"),
++        (_VENUE_LIQUIDATION, "kraken_isolated_line"),
+     }
+ )
+ 
+@@ -910,7 +914,8 @@
+ 
+ 
+ def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one() -> None:
+-    """Kraken task KR0: the allowed pairs are exactly these, each a function of its own file."""
++    """Kraken tasks KR0 and KR1: the allowed pairs are exactly these, each a function of its own
++    file."""
+     assert (
+         frozenset(
+             {
+@@ -919,6 +924,7 @@
+                 (_RISK_CASH, "kraken_ml_short"),
+                 (_RISK_CASH, "kraken_margin_level"),
+                 (_RISK_CASH, "_kraken_stop"),
++                (_VENUE_LIQUIDATION, "kraken_isolated_line"),
+             }
+         )
+         == ALLOWED_KRAKEN_KERNELS
+--- a/tests/unit/domain/test_venues.py
++++ b/tests/unit/domain/test_venues.py
+@@ -3,8 +3,10 @@
+ The expected tables are written out here from the plan (section 4.1 "Identity" and 4.6), never
+ read from the module under test: a mutation such as ``venue_of(OKX_SWAP) = BINANCE`` (M0-2) must
+ disagree with them. The Kraken rows come from the Kraken plan (.cache/kr-design/PLAN.md section
+-4.1 and task KR0), with its fail-closed risk placeholders until task KR1 (mutations K0-1, K0-2,
+-K0-6 and K0-10 must disagree with them).
++4.1 and task KR0; mutations K0-1, K0-2 and K0-6 must disagree with them), and its risk rows from
++task KR1, which replaced the fail-closed placeholders of KR0 (K0-10's placeholder admitted only
++UNKNOWN; KR1 admits crypto perpetuals and nothing else, its own goldens are in
++tests/unit/risk/test_kraken_rows.py).
+ """
+ 
+ import dataclasses
+@@ -455,9 +457,13 @@
+     )
+ 
+ 
++TAKER: Final = VenueMarginTerms(taker_fee_rate=Decimal("0.0005"), extra_margin=Decimal(0))
++"""Kraken's published base-tier taker fee, 5.0 bps (plan 4.5), and no added margin."""
++
++
+ def _kraken_estimate(**changes: object) -> risk_money.LiquidationEstimate:
+     """The Kraken plan's golden position (4.4): long 0.0006 BTC at 81,871.5, isolated 9.8246 USD;
+-    KR1 gives it LP about 65,859, KR0 has no line for it."""
++    KR1 gives it LP about 65,859 (task KR0 had no line for it)."""
+     arguments: dict[str, object] = {
+         "model": MarginModel.KRAKEN_PF,
+         "side": PositionDirection.LONG,
+@@ -468,28 +474,23 @@
+         "contract_value": None,
+         "tick": Decimal(1),
+         "cross": None,
+-        "venue_terms": None,
++        "venue_terms": TAKER,
+     }
+     arguments.update(changes)
+     return risk_money.liquidation_price(_kraken_table(), **arguments)  # type: ignore[arg-type]
+ 
+ 
+-def test_the_kraken_liquidation_estimate_is_a_calc_failure_until_kr1() -> None:
+-    assert MarginModel.KRAKEN_PF in risk_money.PLACEHOLDER_ROWS
+-    assert set(risk_money.PLACEHOLDER_ROWS) == {MarginModel.KRAKEN_PF}
+-    assert MarginModel.KRAKEN_PF not in risk_money.VENUE_ROWS
++def test_the_kraken_row_is_a_venue_row_with_its_line_since_kr1() -> None:
++    assert set(risk_money.PLACEHOLDER_ROWS) == set()
++    assert MarginModel.KRAKEN_PF in risk_money.VENUE_ROWS
+     estimate = _kraken_estimate()
+-    assert estimate.status is risk_money.LiquidationStatus.CALC_FAILURE
+-    assert (estimate.price, estimate.tier_index, estimate.iterations) == (None, None, 0)
+-    # a short, a cross pool or a wallet under water gets no other answer
+-    assert _kraken_estimate(side=PositionDirection.SHORT).status is (
+-        risk_money.LiquidationStatus.CALC_FAILURE
+-    )
++    assert estimate.status is risk_money.LiquidationStatus.PRICE
++    assert estimate.price == Decimal(65860)  # 65,859.59 on the tick of 1, toward the entry
++    assert (estimate.tier_index, estimate.iterations) == (0, 1)
++    # the row is ISOLATED only: a cross pool is refused, as on the other venue rows
+     pool = risk_money.CrossPool(other_maintenance=Decimal(1), other_upnl=Decimal(-1))
+-    assert _kraken_estimate(cross=pool).status is risk_money.LiquidationStatus.CALC_FAILURE
+-    assert _kraken_estimate(wallet=Decimal(-5)).status is (
+-        risk_money.LiquidationStatus.CALC_FAILURE
+-    )
++    with pytest.raises(ValueError, match="ISOLATED only"):
++        _kraken_estimate(cross=pool)
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -500,25 +501,18 @@
+         ({"side": PositionDirection.FLAT}, "LONG or SHORT"),
+         ({"quantity": Decimal(0)}, "quantity"),
+         ({"tick": Decimal(0)}, "tick"),
+-        # no venue terms before task KR1 gives the row its line (C = margin + extra, m = mmr + f)
+-        (
+-            {
+-                "venue_terms": VenueMarginTerms(
+-                    taker_fee_rate=Decimal("0.0005"), extra_margin=Decimal(0)
+-                )
+-            },
+-            "takes no VenueMarginTerms",
+-        ),
++        # the line needs the taker fee and the added margin (C = margin + extra, m = mmr + f)
++        ({"venue_terms": None}, "needs its VenueMarginTerms"),
+     ],
+ )
+-def test_the_kraken_liquidation_estimate_still_checks_its_arguments(
++def test_the_kraken_liquidation_estimate_checks_its_arguments(
+     changes: dict[str, object], message: str
+ ) -> None:
+     with pytest.raises(ValueError, match=message):
+         _kraken_estimate(**changes)
+ 
+ 
+-def test_the_kraken_cost_to_open_and_funding_are_refused_until_kr1() -> None:
++def test_the_kraken_cost_to_open_is_refused_and_its_funding_needs_its_caps() -> None:
+     with pytest.raises(ValueError, match="no cost-to-open row for KRAKEN_PF"):
+         risk_money.cost_to_open(
+             OrderKind.LIMIT,
+@@ -531,7 +525,7 @@
+             leverage=5,
+             contract_size=None,
+         )
+-    with pytest.raises(ValueError, match="no funding row for KRAKEN_PF"):
++    with pytest.raises(ValueError, match="KRAKEN_PF needs funding caps"):
+         risk_money.funding_estimate(
+             model=MarginModel.KRAKEN_PF,
+             side=PositionDirection.LONG,
+@@ -541,6 +535,7 @@
+             intervals=24,
+             contract_size=None,
+             contract_value=None,
++            caps=None,
+         )
+ 
+ 
+@@ -552,7 +547,11 @@
+         MarginModel.OKX_SWAP: (False, True),
+         MarginModel.KRAKEN_PF: (False, False),
+     }
+-    assert set(risk_money.VENUE_ROWS) == {MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP}
++    assert set(risk_money.VENUE_ROWS) == {
++        MarginModel.BYBIT_LINEAR,
++        MarginModel.OKX_SWAP,
++        MarginModel.KRAKEN_PF,
++    }
+ 
+ 
+ def _kraken_spec(**changes: object) -> InstrumentRiskSpec:
+@@ -593,21 +592,34 @@
+     return InstrumentRiskSpec(**fields)  # type: ignore[arg-type]
+ 
+ 
+-def test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown() -> None:
+-    """Until task KR1 every Kraken instrument is family UNKNOWN for the risk engine, so an entry is
+-    refused (mutation K0-10 admits CRYPTO_PERPETUAL)."""
+-    assert segment_families(KRAKEN_PF) == frozenset({ContractFamily.UNKNOWN})
++def test_the_kraken_instrument_rule_admits_crypto_perpetuals_only() -> None:
++    """Kraken task KR1 (the KR0 placeholder admitted UNKNOWN only): crypto perpetuals and UNKNOWN
++    (the user's Q-KR1), no size field, no minimum notional, the minimum quantity is the step, and
++    the segment settles in USD."""
++    assert segment_families(KRAKEN_PF) == frozenset(
++        {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}
++    )
+     rule = risk_inputs._SEGMENT_RULES[KRAKEN_PF]
+     assert (rule.contract_size, rule.contract_value, rule.min_notional) == (False, False, False)
++    assert (rule.min_qty_is_step, rule.usd_settled) == (True, True)
+     spec = _kraken_spec()
+     assert spec.venue_id is VenueId.KRAKEN
+     assert spec.margin_model is MarginModel.KRAKEN_PF
+     assert not spec.is_inverse
++    assert _kraken_spec(family=ContractFamily.CRYPTO_PERPETUAL).family is (
++        ContractFamily.CRYPTO_PERPETUAL
++    )
+     for family in ContractFamily:
+-        if family is ContractFamily.UNKNOWN:
++        if family in {ContractFamily.UNKNOWN, ContractFamily.CRYPTO_PERPETUAL}:
+             continue
+         with pytest.raises(ValidationError, match="the family does not belong"):
+             _kraken_spec(family=family)
++
++
++def test_only_the_kraken_segment_has_the_step_minimum_and_the_usd_pool() -> None:
++    rules = risk_inputs._SEGMENT_RULES
++    assert {segment for segment, rule in rules.items() if rule.min_qty_is_step} == {KRAKEN_PF}
++    assert {segment for segment, rule in rules.items() if rule.usd_settled} == {KRAKEN_PF}
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -617,6 +629,10 @@
+         ({"contract_size": Decimal(1)}, "a Kraken perpetual contract has no contract size"),
+         ({"contract_value": Decimal(1)}, "a Kraken perpetual contract has no contract value"),
+         ({"quantity_unit": QuantityUnit.CONTRACT_LINEAR}, "the quantity unit"),
++        # Kraken task KR1: the minimum quantity is the step (plan 4.4, "size step only")
++        ({"min_qty": Decimal("0.0002")}, "minimum quantity is its step"),
++        ({"min_qty": Decimal(0)}, "minimum quantity is its step"),
++        ({"market_min_qty": Decimal("0.001")}, "minimum quantity is its step"),
+     ],
+ )
+ def test_a_kraken_spec_carries_no_size_field_and_no_minimum_notional(
+--- a/tests/unit/risk/test_risk_math_golden.py
++++ b/tests/unit/risk/test_risk_math_golden.py
+@@ -73,6 +73,8 @@
+     VENUE_ROWS,
+     CostTerms,
+     CrossPool,
++    FundingCaps,
++    FundingModel,
+     LiquidationEstimate,
+     LiquidationStatus,
+     TickRounding,
+@@ -86,6 +88,7 @@
+     fee_estimate,
+     floor_to_step,
+     funding_estimate,
++    funding_model_of,
+     funding_times_within,
+     initial_margin,
+     inverse_notional_usd,
+@@ -1649,32 +1652,22 @@
+     COINM: (Decimal(100), None),
+     BYBIT: (None, None),
+     OKX: (None, OKX_BTC_CONTRACT),
++    # Kraken task KR1 (.cache/kr-design/PLAN.md) gave KRAKEN_PF its rows (task KR0 had a
++    # placeholder row, refused whatever its terms): linear in the base coin, no contract term
++    MarginModel.KRAKEN_PF: (None, None),
+ }
++HOURLY_CAPS: Final = FundingCaps(max_rate=Decimal("0.005"), min_rate=None)
++"""The LIVE PF_XBTUSD ``maxRelativeFundingRate`` (0.5% per hour, 2026-10-16), the caps a
++CONTINUOUS_HOURLY row needs."""
+ 
+ 
+ @pytest.mark.parametrize("model", list(MarginModel))
+ def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
+     model: MarginModel,
+ ) -> None:
+-    if model in PLACEHOLDER_ROWS:
+-        # Kraken task KR0 (.cache/kr-design/PLAN.md): a row with no formula until task KR1, so
+-        # its funding is refused whatever the contract terms, never computed as another row's
+-        assert model is MarginModel.KRAKEN_PF
+-        assert model not in CONTRACT_ARGUMENTS
+-        for size, value in ((None, None), (Decimal(10), None), (None, Decimal(1))):
+-            with pytest.raises(ValueError, match="no funding row for KRAKEN_PF"):
+-                funding_estimate(
+-                    model=model,
+-                    side=SHORT,
+-                    quantity=Decimal(1),
+-                    mark_price=Decimal(100),
+-                    rate=Decimal("-0.0001"),
+-                    intervals=1,
+-                    contract_size=size,
+-                    contract_value=value,
+-                )
+-        return
++    assert model not in PLACEHOLDER_ROWS  # none is left since Kraken task KR1
+     cs, cv = CONTRACT_ARGUMENTS[model]
++    hourly = funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY
+ 
+     def funding(size: Decimal | None, value: Decimal | None) -> Decimal:
+         return funding_estimate(
+@@ -1686,6 +1679,7 @@
+             intervals=1,
+             contract_size=size,
+             contract_value=value,
++            caps=HOURLY_CAPS if hourly else None,
+         )
+ 
+     assert funding(cs, cv) > 0  # a short pays a negative rate

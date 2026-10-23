@@ -19,6 +19,7 @@ Run: C:/Python314/python.exe -I verify_part_pins.py
 
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -66,7 +67,10 @@ PARTS = [
         ],
         "links": [("root", "packet_sha256", "packet")],
         "source_pins": [("packet", "candidate_pins", "source")],
-        "tree_pins_also": [("runtime-reuse-final.json", "production_raw_exact", "source")],
+        "tree_pins_also": [
+            ("runtime-reuse-final.json", "production_raw_exact", "source"),
+            ("runs/run0003/receipt.json", "source_before", "source"),
+        ],
     },
     {
         "name": "keyintake",
@@ -314,19 +318,18 @@ def walk_pins(value: object, path: str = ""):
 CACHE_ROOT = CRYPTO / ".cache"
 
 
+_CACHE_PREFIX = os.path.normcase(os.path.normpath(str(CACHE_ROOT))) + os.sep
+
+
 def candidate(base: Path, relative: str) -> Path | None:
     """``base/relative`` when it is a file inside .cache (never the tracked tree)."""
     relative = relative.replace("\\", "/")
     if relative.startswith("/") or ":" in relative:
         return None
-    path = Path(*(base / relative).parts)
-    try:
-        resolved = path.resolve()
-        if not resolved.is_relative_to(CACHE_ROOT.resolve()) or not resolved.is_file():
-            return None
-    except OSError:
+    joined = os.path.normpath(os.path.join(str(base), relative))
+    if not os.path.normcase(joined).startswith(_CACHE_PREFIX) or not os.path.isfile(joined):
         return None
-    return resolved
+    return Path(joined)
 
 
 def search_bases(part_dir: Path, doc_dir: Path) -> list[Path]:
@@ -397,8 +400,16 @@ def check_part(spec: dict) -> dict:
     ]
     for role, key, tree_rel in pin_specs:
         if role.startswith("@file:"):
-            pins = pins_of(dotted(load(part_dir / role[6:]), key))
-            label = f"{role[6:]}:{key}"
+            anchor = role[6:]
+            anchored = [
+                doc_role for doc_role, document in loaded.items()
+                if any(rel == anchor and digest == sha(part_dir / anchor)
+                       for _, rel, digest in walk_pins(document))
+            ]
+            if not anchored:
+                problems.append(f"{anchor} is not pinned by any closure document")
+            pins = pins_of(dotted(load(part_dir / anchor), key))
+            label = f"{anchor}:{key} (file pinned by {anchored})"
         elif key.startswith("@"):
             ref = dotted(loaded[role], key[1:])
             assert isinstance(ref, dict)
@@ -435,6 +446,11 @@ def check_part(spec: dict) -> dict:
     missing: list[dict] = []
     preimages: list[dict] = []
     closure_paths = [part_dir / r for _, r, _ in spec["docs"] if (part_dir / r).is_file()]
+    role_paths = {role: part_dir / r for role, r, _ in spec["docs"]}
+    source_groups = {
+        (role_paths[role], "/" + key.replace(".", "/"))
+        for role, key, _ in spec["source_pins"] if not key.startswith("@")
+    }
     queue = list(closure_paths)
     followed: list[Path] = []
     bases_cache: list[Path] | None = None
@@ -446,14 +462,18 @@ def check_part(spec: dict) -> dict:
                 groups.setdefault(json_path.rsplit("/", 1)[0], []).append(
                     (json_path, relative, digest))
         for group, items in groups.items():
+            if (doc_path, group) in source_groups:
+                continue
             plain = [doc_path.parent, part_dir, BASE, CRYPTO]
 
-            def score(base: Path, sample: list[tuple[str, str, str]]) -> int:
-                return sum(1 for _, r, _ in sample if candidate(base, r) is not None)
+            def score(base: Path, sample: list[tuple[str, str, str]]) -> tuple[int, int]:
+                found = [(candidate(base, r), h) for _, r, h in sample]
+                return (sum(1 for f, h in found if f is not None and sha(f) == h),
+                        sum(1 for f, _ in found if f is not None))
 
             best = None
             for base in plain:
-                if score(base, items) == len(items):
+                if score(base, items)[0] == len(items):
                     best = base
                     break
             if best is None:
@@ -464,7 +484,7 @@ def check_part(spec: dict) -> dict:
                     ((score(b, sample), -i, b) for i, b in enumerate(plain + bases_cache)),
                     reverse=True,
                 )
-                best = ranked[0][2] if ranked and ranked[0][0] > 0 else None
+                best = ranked[0][2] if ranked and ranked[0][0][1] > 0 else None
             for json_path, relative, digest in items:
                 where = {"doc": doc_path.relative_to(BASE).as_posix(), "json": json_path,
                          "path": relative,

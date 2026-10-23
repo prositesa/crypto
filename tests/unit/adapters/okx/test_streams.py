@@ -6,6 +6,7 @@ from decimal import Decimal
 import pytest
 
 from tests.unit.adapters.okx.support import capture
+from trader.adapters.okx.endpoints import TIMEFRAME_OF_INTERVAL
 from trader.adapters.okx.parse_market import OkxCandle, OkxFunding, OkxMarkPrice, OkxTicker
 from trader.adapters.okx.stream_catalog import OkxTopic, candle_topic, plan_controls
 from trader.adapters.okx.stream_codec import (
@@ -125,6 +126,28 @@ def test_native_okx_controls_encode_objects_and_keep_business_public_separate() 
     assert candle_topic("BTC-USDT-SWAP", Timeframe.D1).channel == "candle1Dutc"
     with pytest.raises(ValueError, match="route"):
         plan_controls((ticker.name, candle.name), route=StreamRoute.OKX_PUBLIC, first_request_id=1)
+
+
+@pytest.mark.parametrize("interval", tuple(TIMEFRAME_OF_INTERVAL))
+def test_bare_interval_is_never_a_vendor_channel_and_prefixed_candle_is_business(
+    interval: str,
+) -> None:
+    symbol = "BTC-USDT-SWAP"
+    with pytest.raises(ValueError, match="unknown public OKX channel"):
+        OkxTopic(interval, symbol)
+    with pytest.raises(ValueError, match="unknown public OKX channel"):
+        OkxTopic.parse(f"{interval}:{symbol}")
+    with pytest.raises(ValueError, match="unknown public OKX channel"):
+        plan_controls((f"{interval}:{symbol}",), route=StreamRoute.OKX_PUBLIC, first_request_id=1)
+    raw = capture("ws_candle1m_btc_business.json")["frames"][0]["msg"]
+    raw["arg"]["channel"] = interval
+    assert isinstance(decode_frame(json.dumps(raw)), UnknownEvent)
+    candle = OkxTopic(f"candle{interval}", symbol)
+    assert candle.timeframe is TIMEFRAME_OF_INTERVAL[interval]
+    assert candle.route is StreamRoute.OKX_BUSINESS
+    assert OkxTopic.parse(candle.name) == candle
+    controls = plan_controls((candle.name,), route=StreamRoute.OKX_BUSINESS, first_request_id=1)
+    assert json.loads(encode_control(controls[0]))["args"][0]["channel"] == f"candle{interval}"
 
 
 @pytest.mark.parametrize(

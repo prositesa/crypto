@@ -4,6 +4,12 @@ AMENDMENT 3 with AMD8 M2 (Phase4 property file three).
 The AI-origin generators live here: a flaw is one way the authority of an AI entry fails, drawn
 from literal ids, scopes and deadlines. Every flawed entry is judged beside its control, the same
 entry under a valid registered authority, so a rejection can only come from the flaw.
+
+Multi-venue task MV14c appends the AGGREGATE layer's rule and scope properties across venues
+(.cache/mv-design/PLAN.md task MV14; P4 AMENDMENT 7): MVP-3 (one bet per coin, with the
+aggregate keys at their registered defaults) and MVP-5 (a stop refuses exactly the venues its
+scope covers, and its inverse: a reduction always passes), on books built by construction across
+one to three venues (``strategies.mv_draws``, ``strategies.mv_world``).
 """
 
 import re
@@ -12,7 +18,7 @@ from decimal import Decimal
 from functools import cache
 from typing import Any, Final
 
-from hypothesis import event, given
+from hypothesis import event, example, given, settings
 from hypothesis import strategies as st
 
 from tests.unit.risk.engine_support import entry_case, on_book, registered_for
@@ -30,6 +36,17 @@ from tests.unit.risk.input_support import (
     make_venue_operating,
     make_working_entry,
 )
+from tests.unit.risk.strategies import (
+    MvDraw,
+    MvRow,
+    MvVenue,
+    MvWorld,
+    mv_draws,
+    mv_examples,
+    mv_policy,
+    mv_world,
+    mv_world_of,
+)
 from tests.unit.risk.support import (
     ARMING_ID,
     CLIENT_ORDER_ID,
@@ -43,6 +60,7 @@ from trader_domain.exchange_models import PositionDirection
 from trader_domain.guard_wire import AuthorityKind as GuardAuthorityKind
 from trader_domain.guard_wire import AuthoritySide
 from trader_domain.market_quality import DataState, GlobalState, InputKind
+from trader_domain.risk_book import ExposureKind, RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import decide, evaluate, evaluate_gates
 from trader_domain.risk_inputs import ReconciliationStatus
@@ -53,7 +71,16 @@ from trader_domain.risk_intent import (
     RiskBook,
     TradeIntent,
 )
-from trader_domain.risk_state import Trip, TripKind, TripSource
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_state import (
+    RiskObservation,
+    RiskPolicy,
+    RiskState,
+    Trip,
+    TripKind,
+    TripSource,
+    evaluate_trips,
+)
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venues import VenueId
 
@@ -748,3 +775,182 @@ def test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved(
     )
     exempt = decide(manual, *case[1:])
     assert exempt.verdict.decision in APPROVALS, exempt.verdict.reason_codes
+
+
+# --- multi-venue task MV14c: MVP-3 and MVP-5 (the AGGREGATE layer's coin rule and stop scopes) --
+
+_MV_BINANCE: Final = VenueId.BINANCE
+_MV_BYBIT: Final = VenueId.BYBIT
+_MV_OKX: Final = VenueId.OKX
+_MV_TEN_K: Final = MvVenue(_MV_BINANCE, D(10_000))
+# A stale OKX holding a PEPE-USDT-SWAP short while Binance trades 1000PEPEUSDT: one coin, PEPE.
+_MVP3_PEPE: Final = MvDraw(
+    venues=(_MV_TEN_K, MvVenue(_MV_OKX, D(5_000), "old")),
+    rows=(MvRow(_MV_OKX, ExposureKind.POSITION, "PEPE", SHORT, 300, 500, 2),),
+    coin="PEPE",
+    request_bp=1_000,
+)
+# A Bybit reservation of a BTC short: a hedge on another venue is a second bet, never a credit.
+_MVP3_HEDGE: Final = MvDraw(
+    venues=(_MV_TEN_K, MvVenue(_MV_BYBIT, D(1_000))),
+    rows=(MvRow(_MV_BYBIT, ExposureKind.RESERVATION, "BTC", SHORT, 100, 500, 1),),
+    coin="BTC",
+    request_bp=1_000,
+)
+# Bybit holds ETH and Binance's own book holds PEPE: BTC is held on no other venue.
+_MVP3_FREE: Final = MvDraw(
+    venues=(_MV_TEN_K, MvVenue(_MV_BYBIT, D(1_000))),
+    rows=(
+        MvRow(_MV_BYBIT, ExposureKind.WORKING_ENTRY, "ETH", LONG, 100, 500, 1),
+        MvRow(_MV_BINANCE, ExposureKind.POSITION, "PEPE", LONG, 500, 500, 5),
+    ),
+    coin="BTC",
+    request_bp=1_000,
+)
+
+
+@settings(max_examples=mv_examples(4))
+@given(draw=mv_draws(), registered=st.booleans())
+@example(draw=_MVP3_PEPE, registered=True)
+@example(draw=_MVP3_HEDGE, registered=True)
+@example(draw=_MVP3_FREE, registered=True)
+@example(draw=_MVP3_HEDGE, registered=False)
+def test_mvp3_one_bet_per_coin_across_venues(draw: MvDraw, registered: bool) -> None:
+    """MVP-3 (conflict C8, Q10): with the aggregate keys at their REGISTERED defaults (read by
+    name from trader.config.keys, as the composition root reads them: one bet per coin), an entry
+    on Binance is refused with exactly RISK.UNDERLYING_HELD_ON_OTHER_VENUE when ANOTHER venue holds
+    its coin: as a position, a resting entry or a reservation, long or short (a hedge is a second
+    bet, never a credit), on a stale venue too (at its last snapshot), and through a multiplier
+    instrument (1000PEPEUSDT and PEPE-USDT-SWAP are one coin). Otherwise the rule never refuses,
+    and with his key OFF it never does."""
+    world = mv_world_of(draw)
+    policy = mv_policy() if registered else mv_policy(one_venue_per_underlying=False)
+    case = world.entry(_MV_BINANCE, draw.coin, draw.request_bp)
+    answer = decide(*case, aggregate=world.scope(policy))
+    held = {
+        row.venue for row in draw.rows if row.coin == draw.coin and row.venue is not _MV_BINANCE
+    }
+    if registered and held:
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert answer.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+        assert answer.approval is None
+    else:
+        assert RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE not in answer.verdict.reason_codes
+
+
+_MVP5_SLOTS: Final = (None, _MV_BINANCE, _MV_BYBIT, _MV_OKX)
+"""The state slots of the MVP-5 book: AGGREGATE and each venue's."""
+_MVP5_CODES: Final = {
+    TripKind.DAILY_LOSS: RiskCode.LIMIT_DAILY_LOSS,
+    TripKind.DRAWDOWN: RiskCode.LIMIT_DRAWDOWN,
+    TripKind.LOSS_VELOCITY: RiskCode.LIMIT_LOSS_VELOCITY,
+    TripKind.CONSECUTIVE_LOSSES: RiskCode.LIMIT_CONSECUTIVE_LOSSES,
+}
+"""The reason code a stop of each loss kind adds beside RISK.KILL_SWITCH_ACTIVE (plan R8)."""
+_MVP5_HELD: Final = MvRow(_MV_BINANCE, ExposureKind.POSITION, "ETH", LONG, 500, 500, 5)
+"""Binance's own ETH long, which the reduction of MVP-5 closes."""
+_MVP5_STOPS: Final = st.tuples(
+    st.lists(st.sampled_from(tuple(TripKind)), unique=True, max_size=3),
+    st.integers(min_value=0, max_value=100),
+)
+"""What a slot is observed with: the conditions its caller reports (any stop kind) and how far
+its equity fell, in percent."""
+
+
+@cache
+def _mvp5_world() -> MvWorld:
+    """The MVP-5 book (frozen facts, built once): Binance's 10,000 USD holding its ETH long,
+    Bybit's 1,000 and OKX's 5,000, every fact read now."""
+    return mv_world(
+        (_MV_TEN_K, MvVenue(_MV_BYBIT, D(1_000)), MvVenue(_MV_OKX, D(5_000))), (_MVP5_HELD,)
+    )
+
+
+@cache
+def _mvp5_clean() -> GateAnswer:
+    """The BTC entry on Binance under the MVP-5 book's clean slots (computed once)."""
+    world = _mvp5_world()
+    return decide(*world.entry(_MV_BINANCE, "BTC", 1_000), aggregate=world.scope(mv_policy()))
+
+
+def _mvp5_slot(
+    world: MvWorld, venue: VenueId | None, kinds: list[TripKind], loss: int
+) -> RiskState:
+    """The slot of ``venue`` (AGGREGATE for None) observed now with ``kinds`` reported and its
+    equity ``loss`` percent below its start. Binance's own slot is never marked down: a loss there
+    moves its venue layer's own sizing (the drawdown brake), which is P4's, not MVP-5's."""
+    if venue is None:
+        start = next(item for item in world.states if item.scope == RiskScope.aggregate())
+    else:
+        start = world.state(venue)
+    if venue is _MV_BINANCE:
+        loss = 0
+    equity = start.ledger.equity * (100 - loss) / 100
+    observation = RiskObservation(now_ns=NOW_UTC_NS, equity=equity, active_conditions=tuple(kinds))
+    return evaluate_trips(start, observation, RiskPolicy()).state
+
+
+@settings(max_examples=mv_examples(4))
+@given(stops=st.tuples(*(st.one_of(st.just(([], 0)), _MVP5_STOPS) for _ in _MVP5_SLOTS)))
+@example(stops=(([], 0), ([], 0), ([], 15), ([], 0)))
+@example(stops=(([], 40), ([], 0), ([], 0), ([], 0)))
+@example(stops=(([], 0), ([], 0), ([TripKind.USER_STOP], 0), ([], 0)))
+@example(stops=(([], 0), ([], 0), ([TripKind.DATA_OUTAGE, TripKind.LOSS_VELOCITY], 10), ([], 0)))
+@example(stops=(([], 0), ([TripKind.EXCHANGE_FAULT], 0), ([], 0), ([], 0)))
+def test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes(
+    stops: tuple[tuple[list[TripKind], int], ...],
+) -> None:
+    """MVP-5 (P4 AMENDMENT 7, each exchange stops alone): with stops engaged on the AGGREGATE slot
+    and on each venue's slot (any kind a caller reports, and the loss trips and daily latch of a
+    fall in equity), an entry on Binance is refused RISK.KILL_SWITCH_ACTIVE, with the code of each
+    loss kind among them, exactly when some stop's scope covers Binance (AGGREGATE, or Binance
+    itself: the HUMAN-only stops and the total-loss stop are AGGREGATE-scoped wherever they
+    engaged); a stop scoped to Bybit or OKX alone leaves the answer the clean book's, size and
+    rows. The inverse: a reduction of Binance's own position (a CLOSE) passes under the same stops,
+    exactly as it does without the AGGREGATE layer."""
+    world = _mvp5_world()
+    slots = tuple(
+        _mvp5_slot(world, venue, kinds, loss)
+        for venue, (kinds, loss) in zip(_MVP5_SLOTS, stops, strict=True)
+    )
+    policy = mv_policy()
+    intent, inputs, limits, _, derived, entry_policy = world.entry(_MV_BINANCE, "BTC", 1_000)
+    own = next(item for item in slots if item.scope == RiskScope.of_venue(_MV_BINANCE))
+    stopped = world.scope(policy, states=slots)
+    answer = decide(intent, inputs, limits, own, derived, entry_policy, aggregate=stopped)
+    clean = _mvp5_clean()
+    trips = [trip for slot in slots for trip in slot.trips]
+    covering = [trip for trip in trips if trip.scope.venue in {None, _MV_BINANCE}]
+    codes = set(answer.verdict.reason_codes)
+    if covering:
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert RiskCode.KILL_SWITCH_ACTIVE in codes
+        expected = {_MVP5_CODES[trip.kind] for trip in covering if trip.kind in _MVP5_CODES}
+        assert expected <= codes
+        others = {_MVP5_CODES[trip.kind] for trip in trips if trip.kind in _MVP5_CODES}
+        assert not (others - expected) & codes
+    else:
+        fields = ("decision", "reason_codes", "approved_quantity", "binding_constraint")
+        assert {name: getattr(answer.verdict, name) for name in fields} == {
+            name: getattr(clean.verdict, name) for name in fields
+        }
+        assert answer.verdict.utilization == clean.verdict.utilization
+        assert answer.verdict.decision in APPROVALS
+    close = make_intent(
+        action="CLOSE",
+        trade_ref="trd_01JF0000000000000000000000",
+        symbol="ETHUSDT",
+        reference_symbol="ETHUSDT",
+        leg=2,
+        sizing=None,
+        leverage_request=None,
+        margin_type_pref=None,
+        invalidation_price=None,
+        protection=None,
+        timeframe=None,
+    )
+    plain = evaluate(close, inputs, limits, own, derived, entry_policy)
+    reduced = evaluate(close, inputs, limits, own, derived, entry_policy, aggregate=stopped)
+    assert reduced.verdict.effect is IntentEffect.RISK_REDUCING
+    assert reduced.verdict.decision is VerdictDecision.APPROVED
+    assert reduced == plain

@@ -35,3 +35,8 @@ HANDOFF before every pause. He explicitly says not to ask him again for routine 
 described ("everything is on GitHub and local"), and said Claude must do exactly what Codex does:
 after EVERY step write in HANDOFF what was finished and the exact next step, then commit and sync.
 Start from HANDOFF's NEXT line and the existing plan files; read only the files a step changes.
+
+2026-10-23: Claude and Codex BALANCE the work in parallel without asking him for hand-overs
+(«انت وياه تتوازنون مع بعض كافي هالكلام وحتى هو لازم تعلمه هالشي»). Rule in AGENTS.md section 3:
+claims on the HANDOFF board; a claim idle 6 hours may be taken over (say so in "Now"); never the
+same files at once. He also said "work more in parallel", including other phases.

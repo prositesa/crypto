@@ -133,6 +133,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~15:00 local, Claude 85437152: lane D DONE (wf_1ac4dd8a-e62): 259 UNVERIFIED facts of
+  the MV, KR, brain, P10, P12, P17, Linux, SI and FV plans checked on official sources: 98 VERIFIED,
+  16 CONTRADICTED, 28 STILL UNVERIFIED, 117 NOT WEB-VERIFIABLE (need his account/key/router or a
+  drill). Each plan got an append-only "VERIFICATION 2026-10-23 (lane D)" section (byte-checked:
+  plan == backup + section); evidence in .cache/verify-20261023/<group>/ (copied to the original
+  checkout's .cache). Contradictions that change near-term work: Binance documents NO 90-day key
+  expiry (MV Q15/U-19, P17 FN16, LX); Bybit keys must carry ContractTrade {Order, Position}
+  (Derivatives deprecated; MV2 judge_bybit); OKX fees read feeGroup (makerU/takerU deprecated);
+  SI guard view must read leverage/margin type from GET /fapi/v1/symbolConfig, not v3
+  account/positionRisk (SI U20); Bybit spread orders need Cross/PM (FV MAIN cannot); Kraken FF_
+  settlement and option settlement fees = taker rate; OKX publishes option history (FV26); BR2 DNS
+  list needs api-gcp/api1-4/data-api.binance.vision/stream/ws-fapi; Claude 2.1.292 runs on the
+  CCR2116 (no SIGILL); COIN-M /futures/data endpoints weigh 1. Reviewers found 40 points (two wrong
+  or overstated verdicts in P10/P12, one in FV); correction round RUNNING (wf_d8ef3078-475),
+  append-only addenda.
+
 - 2026-10-23 ~14:00 local, Claude 85437152: R11 mutation acceptance, first pass: 261 KILLED, 0
   SURVIVED, 5 INFRA (exit 1 without a failing test: C4-M22, C4-M24, C4-M06, RV-M08, C5-M06; re-run
   them alone). Both runs were STOPPED after about 70 minutes by the session's limit on background

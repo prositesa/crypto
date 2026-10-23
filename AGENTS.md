@@ -132,6 +132,15 @@ and ask for access to the existing source, rather than claiming automatic contin
 
 ## 3. Rules while working
 
+- Claude and Codex balance the work (user, 2026-10-23: «انت وياه تتوازنون مع بعض كافي هالكلام وحتى هو
+  لازم تعلمه هالشي»): both work IN PARALLEL on the same project and split the work between them
+  WITHOUT asking the user for hand-overs. Each takes unclaimed tasks from the plans (ROADMAP and the
+  phase plans) and claims them on the HANDOFF work board (assistant + session + machine). A claim
+  whose owner recorded no progress in HANDOFF for 6 hours may be taken over by updating its row and
+  saying so in "Now"; the previous owner then picks other work. Never edit the same files at the
+  same time; when both need one file, the later one waits or works on a branch/PR. Before starting,
+  read the other assistant's latest "Now" entries and last messages (cross-memory rule below).
+
 - Pull requests (user, 2026-10-23): work under review goes to a branch and a GitHub PR into main;
   main does not get that work until the user merges the PR. At session start run
   `gh pr list --repo prositesa/crypto --state open` (gh is `C:\Program Files\GitHub CLI\gh.exe` on

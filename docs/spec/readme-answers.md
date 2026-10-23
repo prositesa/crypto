@@ -725,3 +725,13 @@ GO LIVE, which keeps his rule "everything is programmed before launch, afterward
 ESTIMATE +1 to 3 weeks to GO LIVE. B: futures first, the rest after), the user answered «أ».
 So GO LIVE waits until every FV product is built (switched OFF); it does not wait for the drills
 of OFF products or for options history. Futures stay the only product the bot trades by default.
+
+## 2026-10-23 — Claude and Codex balance the work; Claude takes over SAFE BOX and decision quality
+
+Asked whether Claude should take over the two lanes claimed by Codex 01a16039 (Linux SAFE BOX
+foundation SI3/SI7; decision-quality uplift B2/B3/B6/B8/LE), the user answered «أستلمهم: أضيفهم
+للتوازي الحين» and added «انت وياه تتوازنون مع بعض كافي هالكلام وحتى هو لازم تعلمه هالشي».
+So Claude takes both lanes now and runs them in parallel; from now on Claude and Codex split and
+balance the work between themselves without asking him for hand-overs (rule in AGENTS.md section
+3: claims on the HANDOFF board, a claim idle for 6 hours may be taken over, never the same files
+at the same time). Codex learns this from AGENTS.md, this row and the shared memory.

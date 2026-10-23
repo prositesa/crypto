@@ -1,0 +1,18 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown __
+
+    def test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown() -> None:
+        """Until task KR1 every Kraken instrument is family UNKNOWN for the risk engine, so an entry is
+        refused (mutation K0-10 admits CRYPTO_PERPETUAL)."""
+>       assert segment_families(KRAKEN_PF) == frozenset({ContractFamily.UNKNOWN})
+E       AssertionError: assert frozenset({<C...: 'UNKNOWN'>}) == frozenset({<C...: 'UNKNOWN'>})
+E         
+E         Extra items in the left set:
+E         <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>
+E         Use -v to get more diff
+
+tests\unit\domain\test_venues.py:599: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown
+1 failed in 2.35s

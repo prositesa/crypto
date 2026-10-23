@@ -1,0 +1,28 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one _
+
+    def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one() -> None:
+        """Kraken task KR0: the allowed pairs are exactly these, each a function of its own file."""
+>       assert (
+            frozenset(
+                {
+                    (_RISK_CASH, "kraken_hourly_rate"),
+                    (_RISK_CASH, "kraken_ml_long"),
+                    (_RISK_CASH, "kraken_ml_short"),
+                    (_RISK_CASH, "kraken_margin_level"),
+                    (_RISK_CASH, "_kraken_stop"),
+                }
+            )
+            == ALLOWED_KRAKEN_KERNELS
+        )
+E       AssertionError: assert frozenset({('...n_ml_short')}) == frozenset({('...lated_line')})
+E         
+E         Extra items in the right set:
+E         ('src/trader_domain/venue_liquidation.py', 'kraken_isolated_line')
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:915: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one
+1 failed in 2.19s

@@ -1,0 +1,58 @@
+--- a/src/trader_domain/coin_map.py
++++ b/src/trader_domain/coin_map.py
+@@ -220,6 +220,9 @@
+         ContractVenue.COIN_M: None,
+         ContractVenue.BYBIT_LINEAR: _ReferenceRule(1, _SymbolStyle.VENUE_SYMBOL),
+         ContractVenue.OKX_SWAP: _ReferenceRule(2, _SymbolStyle.COIN_USDT),
++        # Kraken (task KR0 of .cache/kr-design/PLAN.md): a fail-closed placeholder until task KR3
++        # gives the segment its rank (after OKX) and its symbol style: never a reference yet
++        ContractVenue.KRAKEN_PF: None,
+     }
+ )
+ """Which listing segments may hold a reference instrument, in which order, and how its symbol is
+--- a/src/trader_safebox/wire.py
++++ b/src/trader_safebox/wire.py
+@@ -22,8 +22,9 @@
+ refused with ``WireError``.
+ 
+ The venue dimension: ``Venue`` holds the venues of ``trader_domain.venues.VenueId`` (BINANCE,
+-BYBIT, OKX). Kraken (si-design C25, 6.D) is added here when ``VenueId`` gains it; the parity test
+-keeps the two sets equal.
++BYBIT, OKX, KRAKEN). Kraken (si-design C25, 6.D) joined when ``VenueId`` gained it (Kraken task
++KR0); the parity test keeps the two sets equal. Until KR15 builds its rows, the guard refuses every
++Kraken write (fail closed, si-design C25).
+ """
+ 
+ import json
+@@ -76,6 +77,7 @@
+     BINANCE = "BINANCE"
+     BYBIT = "BYBIT"
+     OKX = "OKX"
++    KRAKEN = "KRAKEN"
+ 
+ 
+ class Family(StrEnum):
+--- a/src/trader_domain/guard_wire.py
++++ b/src/trader_domain/guard_wire.py
+@@ -13,8 +13,8 @@
+ enum values, the same GUARD codes with the same kinds, and the same canonical bytes for the same
+ value. Where the safe box has a venue (``Venue``) or a contract family (``Family``) of its own,
+ this mirror uses the L0 enums ``venues.VenueId`` and ``contract_family.ContractFamily``, whose
+-values the parity test requires to be equal. Kraken (si-design C25 and 6.D) is not a member of
+-``VenueId`` yet; the per-venue maps are keyed by the existing ``VenueId``.
++values the parity test requires to be equal. Kraken (si-design C25 and 6.D) is a member of both
++since Kraken task KR0; the per-venue maps are keyed by ``VenueId``.
+ 
+ The codec writes with ``canonical_json.canonical_bytes`` and reads with
+ ``canonical_json.loads_strict`` (one canonical encoder for the program, GL 4.1), and refuses
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -60,7 +60,7 @@
+ [[file]]
+ path = "src/trader_safebox/wire.py"
+ kind = "FILE"
+-sha256 = "0ffb8a930a71d82fce793e6163e87519751351c7f36aa28ed38ff06066647261"
++sha256 = "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+ 
+ [[file]]
+ path = "tests/invariants/__init__.py"

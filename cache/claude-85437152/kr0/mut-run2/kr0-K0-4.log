@@ -1,0 +1,51 @@
+F.................................F.....................                 [100%]
+================================== FAILURES ===================================
+_____________ test_the_read_tables_are_exactly_the_reviewed_ones ______________
+
+    def test_the_read_tables_are_exactly_the_reviewed_ones() -> None:
+        """A row is added only by the task of the plan that names that read (plan law 11)."""
+        assert dict(KRAKEN_READ_GROUPS) == {
+            "derivatives/api/v3": {"tickers", "instruments"},
+            "api/history/v3": {"market"},
+            "api/auth/v1": set(),
+            "api/charts/v1": {KRAKEN_ANY_PATH},
+        }
+>       assert dict(KRAKEN_READS) == {
+            "derivatives/api/v3": {
+                "orderbook",
+                "history",
+                "historical-funding-rates",
+                "accounts",
+                "openpositions",
+                "openorders",
+                "fills",
+                "notifications",
+                "trading/instruments",
+            },
+            "api/history/v3": {"executions", "orders", "triggers", "positions", "account-log"},
+            "api/auth/v1": {"api-keys/v3/check"},
+            "api/charts/v1": set(),
+        }
+E       AssertionError: assert {'derivatives...: frozenset()} == {'derivatives...ts/v1': set()}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'derivatives/api/v3': frozenset({'accounts', 'fills', 'historical-funding-rates', 'history', 'notifications', 'openorders', ...})} != {'derivatives/api/v3': {'accounts', 'fills', 'historical-funding-rates', 'history', 'notifications', 'openorders', ...}}
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:375: AssertionError
+_ test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/sendorder] _
+
+path = '/derivatives/api/v3/sendorder'
+
+    @pytest.mark.parametrize("path", DENIED)
+    def test_every_write_and_refused_path_is_a_stream_finding(path: str) -> None:
+>       assert kraken_path_denied(path)
+E       AssertionError: assert False
+E        +  where False = kraken_path_denied('/derivatives/api/v3/sendorder')
+
+tests\unit\boundary\test_scope_kr_rule.py:206: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding[/derivatives/api/v3/sendorder]
+2 failed, 54 passed in 1.18s

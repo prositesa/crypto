@@ -1,0 +1,1141 @@
+........................................................................ [ 39%]
+........................................................................ [ 78%]
+........................................                                 [100%]
+=================================== ERRORS ====================================
+_________________ ERROR collecting tests/unit/ctl/test_app.py _________________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_app.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_app.py:12: in <module>
+    from tests.unit.ctl.support import LABEL, clean_wiring, run_ctl
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:127: in <module>
+    from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_USAGE, exit_code_for
+src\trader\admin\ctl\exit_codes.py:35: in <module>
+    from trader.sys.preflight.model import PreflightReport
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+____________ ERROR collecting tests/unit/ctl/test_coin_m_check.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_coin_m_check.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_coin_m_check.py:34: in <module>
+    from tests.unit.ctl.support import (
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+________________ ERROR collecting tests/unit/ctl/test_entry.py ________________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_entry.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_entry.py:17: in <module>
+    from tests.unit.ctl.support import LABEL
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_exchange_commands.py __________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_exchange_commands.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_exchange_commands.py:14: in <module>
+    from tests.unit.ctl.support import (
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_________ ERROR collecting tests/unit/ctl/test_integration_binance.py _________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_integration_binance.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_integration_binance.py:31: in <module>
+    from tests.unit.ctl.support import LABEL, NO_READ_IN_PHASE_2, unknown_check_ids
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_key_model_checks.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_key_model_checks.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_key_model_checks.py:31: in <module>
+    from tests.unit.ctl.support import clean_facts, read_failure
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_key_model_report.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_key_model_report.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_key_model_report.py:19: in <module>
+    from tests.unit.ctl.support import (
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_key_model_wiring.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_key_model_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_key_model_wiring.py:14: in <module>
+    from tests.unit.ctl.support import LABEL, clean_wiring, new_clock, run_ctl
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+____________ ERROR collecting tests/unit/ctl/test_listing_check.py ____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_listing_check.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_listing_check.py:15: in <module>
+    from tests.unit.ctl.support import read_failure
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_margin_type_check.py __________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_margin_type_check.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_margin_type_check.py:19: in <module>
+    from tests.unit.ctl.support import (
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_____________ ERROR collecting tests/unit/ctl/test_market_args.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_args.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_args.py:10: in <module>
+    from trader.admin.ctl.market_args import (
+src\trader\admin\ctl\market_args.py:21: in <module>
+    from trader.admin.ctl.render import MAX_ROWS
+src\trader\admin\ctl\render.py:31: in <module>
+    from trader.admin.ctl.wiring import ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______ ERROR collecting tests/unit/ctl/test_market_args_diagnostics.py _______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_args_diagnostics.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_args_diagnostics.py:11: in <module>
+    from trader.admin.ctl.market_args import (
+src\trader\admin\ctl\market_args.py:21: in <module>
+    from trader.admin.ctl.render import MAX_ROWS
+src\trader\admin\ctl\render.py:31: in <module>
+    from trader.admin.ctl.wiring import ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_____________ ERROR collecting tests/unit/ctl/test_market_book.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_book.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_book.py:17: in <module>
+    from tests.unit.ctl.market_support import (
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_market_bootstrap.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_bootstrap.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_bootstrap.py:18: in <module>
+    from tests.unit.ctl.market_support import (
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+___________ ERROR collecting tests/unit/ctl/test_market_candles.py ____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_candles.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_candles.py:19: in <module>
+    from tests.unit.ctl.market_support import (
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+____________ ERROR collecting tests/unit/ctl/test_market_checks.py ____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_checks.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_checks.py:16: in <module>
+    from tests.unit.marketcheck.support import healthy_facts, record_of
+tests\unit\marketcheck\support.py:42: in <module>
+    from trader.sys.marketcheck.facts import (
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:37: in <module>
+    from trader.sys.marketcheck.checks_hub import (
+src\trader\sys\marketcheck\checks_hub.py:42: in <module>
+    from trader.sys.preflight import checks as preflight_checks
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+___________ ERROR collecting tests/unit/ctl/test_market_commands.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_commands.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_commands.py:16: in <module>
+    from tests.unit.ctl.market_support import (
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+______ ERROR collecting tests/unit/ctl/test_market_diagnostics_common.py ______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_diagnostics_common.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_diagnostics_common.py:13: in <module>
+    from tests.unit.ctl.market_support import make_wiring, run_market_ctl
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+____________ ERROR collecting tests/unit/ctl/test_market_entry.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_entry.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_entry.py:17: in <module>
+    from tests.unit.ctl.market_support import ScenarioMarketWiring, make_wiring
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+________ ERROR collecting tests/unit/ctl/test_market_listing_unread.py ________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_listing_unread.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_listing_unread.py:16: in <module>
+    from tests.unit.ctl.market_support import ScenarioMarketWiring, make_wiring, run_market_ctl
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_________ ERROR collecting tests/unit/ctl/test_market_loopback_hub.py _________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_loopback_hub.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_loopback_hub.py:31: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_____________ ERROR collecting tests/unit/ctl/test_market_plan.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_plan.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_plan.py:12: in <module>
+    from tests.unit.ctl.market_support import make_wiring, run_market_ctl
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______ ERROR collecting tests/unit/ctl/test_market_plan_diagnostics.py _______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_plan_diagnostics.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_plan_diagnostics.py:11: in <module>
+    from tests.unit.ctl.market_support import make_wiring, run_market_ctl
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_________ ERROR collecting tests/unit/ctl/test_market_real_wiring.py __________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_real_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_real_wiring.py:34: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+____________ ERROR collecting tests/unit/ctl/test_market_render.py ____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_render.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_render.py:24: in <module>
+    from trader.admin.ctl import market_render as render
+src\trader\admin\ctl\market_render.py:30: in <module>
+    from trader.admin.ctl.render import (
+src\trader\admin\ctl\render.py:31: in <module>
+    from trader.admin.ctl.wiring import ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+________ ERROR collecting tests/unit/ctl/test_market_render_observe.py ________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_render_observe.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_render_observe.py:22: in <module>
+    from trader.admin.ctl import market_render_observe as render
+src\trader\admin\ctl\market_render_observe.py:20: in <module>
+    from trader.admin.ctl.market_render import (
+src\trader\admin\ctl\market_render.py:30: in <module>
+    from trader.admin.ctl.render import (
+src\trader\admin\ctl\render.py:31: in <module>
+    from trader.admin.ctl.wiring import ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+____________ ERROR collecting tests/unit/ctl/test_market_scope.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_scope.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_scope.py:24: in <module>
+    from trader.admin.ctl import (
+src\trader\admin\ctl\market.py:75: in <module>
+    from trader.admin.ctl import market_plan
+src\trader\admin\ctl\market_plan.py:43: in <module>
+    from trader.admin.ctl.render import LINE_WIDTH
+src\trader\admin\ctl\render.py:31: in <module>
+    from trader.admin.ctl.wiring import ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+____________ ERROR collecting tests/unit/ctl/test_market_watch.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_market_watch.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_watch.py:20: in <module>
+    from tests.unit.ctl.market_support import MarketResult, make_wiring, run_market_ctl
+tests\unit\ctl\market_support.py:25: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_____ ERROR collecting tests/unit/ctl/test_native_guard_policy_binding.py _____
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_native_guard_policy_binding.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_native_guard_policy_binding.py:17: in <module>
+    from tests.unit.ctl import test_native_risk_config_source as native_risk
+tests\unit\ctl\test_native_risk_config_source.py:20: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as prior
+tests\unit\ctl\test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__ ERROR collecting tests/unit/ctl/test_native_quality_operation_binding.py ___
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_native_quality_operation_binding.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_native_quality_operation_binding.py:12: in <module>
+    from tests.unit.ctl import test_stage_a_wiring as prior
+tests\unit\ctl\test_stage_a_wiring.py:22: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as prior
+tests\unit\ctl\test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______ ERROR collecting tests/unit/ctl/test_native_quality_producer.py _______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_native_quality_producer.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_native_quality_producer.py:10: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as financial_prior
+tests\unit\ctl\test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+______ ERROR collecting tests/unit/ctl/test_native_risk_config_source.py ______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_native_risk_config_source.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_native_risk_config_source.py:20: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as prior
+tests\unit\ctl\test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_____ ERROR collecting tests/unit/ctl/test_native_risk_policy_binding.py ______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_native_risk_policy_binding.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_native_risk_policy_binding.py:16: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as prior
+tests\unit\ctl\test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______________ ERROR collecting tests/unit/ctl/test_no_leak.py _______________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_no_leak.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_no_leak.py:14: in <module>
+    from tests.unit.ctl.support import ScenarioWiring, clean_wiring, not_ready, run_ctl, sqlite_record
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_________ ERROR collecting tests/unit/ctl/test_paper_config_wiring.py _________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_paper_config_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______ ERROR collecting tests/unit/ctl/test_paper_engine_end_to_end.py _______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_paper_engine_end_to_end.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_paper_engine_end_to_end.py:19: in <module>
+    from tests.unit.ctl.test_risk_engine_wiring import APPROVED, Rig, _collector_of, _rig, _runtime
+tests\unit\ctl\test_risk_engine_wiring.py:46: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_paper_fee_wiring.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_paper_fee_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_paper_fee_wiring.py:17: in <module>
+    from tests.unit.ctl.test_paper_guard_wiring import _on_return
+tests\unit\ctl\test_paper_guard_wiring.py:32: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_________ ERROR collecting tests/unit/ctl/test_paper_guard_wiring.py __________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_paper_guard_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_paper_guard_wiring.py:32: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_preflight_checks.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_preflight_checks.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_preflight_checks.py:15: in <module>
+    from tests.unit.ctl.support import clean_facts, ok_offset, read_failure, sqlite_record
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_preflight_gather.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_preflight_gather.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_preflight_gather.py:11: in <module>
+    from tests.unit.ctl.support import ScenarioAdapter, new_clock, ok_offset, sqlite_record
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_preflight_report.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_preflight_report.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_preflight_report.py:12: in <module>
+    from tests.unit.ctl.support import clean_facts, read_failure, sqlite_record
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_____________ ERROR collecting tests/unit/ctl/test_read_notes.py ______________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_read_notes.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_read_notes.py:20: in <module>
+    from tests.unit.ctl.support import ScenarioAdapter, key_info, new_clock, sqlite_record
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_____________ ERROR collecting tests/unit/ctl/test_real_wiring.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_real_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_real_wiring.py:26: in <module>
+    from tests.unit.ctl.support import LABEL, new_clock
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______________ ERROR collecting tests/unit/ctl/test_render.py ________________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_render.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_render.py:13: in <module>
+    from tests.unit.ctl.support import (
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_________ ERROR collecting tests/unit/ctl/test_risk_engine_wiring.py __________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_risk_engine_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_risk_engine_wiring.py:46: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+___________ ERROR collecting tests/unit/ctl/test_stage_a_wiring.py ____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_stage_a_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_stage_a_wiring.py:23: in <module>
+    from tests.unit.ctl.test_paper_guard_wiring import _on_return
+E   ImportError: cannot import name '_on_return' from 'tests.unit.ctl.test_paper_guard_wiring' (C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_paper_guard_wiring.py)
+________ ERROR collecting tests/unit/ctl/test_trading_status_check.py _________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_trading_status_check.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_trading_status_check.py:27: in <module>
+    from tests.unit.ctl.support import (
+tests\unit\ctl\support.py:29: in <module>
+    from trader.admin.ctl import app
+src\trader\admin\ctl\app.py:22: in <module>
+    from trader.admin.ctl import exchange, market
+src\trader\admin\ctl\exchange.py:128: in <module>
+    from trader.admin.ctl.real_wiring import ConfigValues, RegistryDefaults
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+__________ ERROR collecting tests/unit/ctl/test_verdict_and_wait.py ___________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_verdict_and_wait.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_verdict_and_wait.py:19: in <module>
+    from trader.admin.ctl import render
+src\trader\admin\ctl\render.py:31: in <module>
+    from trader.admin.ctl.wiring import ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______ ERROR collecting tests/unit/ctl/test_virtual_account_wiring.py ________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\ctl\test_virtual_account_wiring.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_virtual_account_wiring.py:23: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+=========================== short test summary info ===========================
+ERROR tests/unit/ctl/test_app.py
+ERROR tests/unit/ctl/test_coin_m_check.py
+ERROR tests/unit/ctl/test_entry.py
+ERROR tests/unit/ctl/test_exchange_commands.py
+ERROR tests/unit/ctl/test_integration_binance.py
+ERROR tests/unit/ctl/test_key_model_checks.py
+ERROR tests/unit/ctl/test_key_model_report.py
+ERROR tests/unit/ctl/test_key_model_wiring.py
+ERROR tests/unit/ctl/test_listing_check.py
+ERROR tests/unit/ctl/test_margin_type_check.py
+ERROR tests/unit/ctl/test_market_args.py
+ERROR tests/unit/ctl/test_market_args_diagnostics.py
+ERROR tests/unit/ctl/test_market_book.py
+ERROR tests/unit/ctl/test_market_bootstrap.py
+ERROR tests/unit/ctl/test_market_candles.py
+ERROR tests/unit/ctl/test_market_checks.py
+ERROR tests/unit/ctl/test_market_commands.py
+ERROR tests/unit/ctl/test_market_diagnostics_common.py
+ERROR tests/unit/ctl/test_market_entry.py
+ERROR tests/unit/ctl/test_market_listing_unread.py
+ERROR tests/unit/ctl/test_market_loopback_hub.py
+ERROR tests/unit/ctl/test_market_plan.py
+ERROR tests/unit/ctl/test_market_plan_diagnostics.py
+ERROR tests/unit/ctl/test_market_real_wiring.py
+ERROR tests/unit/ctl/test_market_render.py
+ERROR tests/unit/ctl/test_market_render_observe.py
+ERROR tests/unit/ctl/test_market_scope.py
+ERROR tests/unit/ctl/test_market_watch.py
+ERROR tests/unit/ctl/test_native_guard_policy_binding.py
+ERROR tests/unit/ctl/test_native_quality_operation_binding.py
+ERROR tests/unit/ctl/test_native_quality_producer.py
+ERROR tests/unit/ctl/test_native_risk_config_source.py
+ERROR tests/unit/ctl/test_native_risk_policy_binding.py
+ERROR tests/unit/ctl/test_no_leak.py
+ERROR tests/unit/ctl/test_paper_config_wiring.py
+ERROR tests/unit/ctl/test_paper_engine_end_to_end.py
+ERROR tests/unit/ctl/test_paper_fee_wiring.py
+ERROR tests/unit/ctl/test_paper_guard_wiring.py
+ERROR tests/unit/ctl/test_preflight_checks.py
+ERROR tests/unit/ctl/test_preflight_gather.py
+ERROR tests/unit/ctl/test_preflight_report.py
+ERROR tests/unit/ctl/test_read_notes.py
+ERROR tests/unit/ctl/test_real_wiring.py
+ERROR tests/unit/ctl/test_render.py
+ERROR tests/unit/ctl/test_risk_engine_wiring.py
+ERROR tests/unit/ctl/test_stage_a_wiring.py
+ERROR tests/unit/ctl/test_trading_status_check.py
+ERROR tests/unit/ctl/test_verdict_and_wait.py
+ERROR tests/unit/ctl/test_virtual_account_wiring.py
+184 passed, 49 errors in 26.05s
+exit=1

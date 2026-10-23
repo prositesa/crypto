@@ -1,0 +1,212 @@
+
+=================================== ERRORS ====================================
+_________ ERROR collecting tests/unit/marketcheck/test_checks_data.py _________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_checks_data.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_checks_data.py:16: in <module>
+    from tests.unit.marketcheck.support import (
+tests\unit\marketcheck\support.py:42: in <module>
+    from trader.sys.marketcheck.facts import (
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:27: in <module>
+    from trader.sys.marketcheck.checks_data import (
+src\trader\sys\marketcheck\checks_data.py:27: in <module>
+    from trader.sys.marketcheck.common import (
+src\trader\sys\marketcheck\common.py:27: in <module>
+    from trader.sys.preflight.model import MAX_TEXT_CHARS, CheckResult, CheckStatus
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_________ ERROR collecting tests/unit/marketcheck/test_checks_hub.py __________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_checks_hub.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_checks_hub.py:16: in <module>
+    from tests.unit.marketcheck.support import (
+tests\unit\marketcheck\support.py:42: in <module>
+    from trader.sys.marketcheck.facts import (
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:37: in <module>
+    from trader.sys.marketcheck.checks_hub import (
+src\trader\sys\marketcheck\checks_hub.py:42: in <module>
+    from trader.sys.preflight import checks as preflight_checks
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______ ERROR collecting tests/unit/marketcheck/test_checks_listing.py ________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_checks_listing.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_checks_listing.py:28: in <module>
+    from trader.sys.marketcheck.checks_listing import (
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:37: in <module>
+    from trader.sys.marketcheck.checks_hub import (
+src\trader\sys\marketcheck\checks_hub.py:42: in <module>
+    from trader.sys.preflight import checks as preflight_checks
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_______ ERROR collecting tests/unit/marketcheck/test_checks_streams.py ________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_checks_streams.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_checks_streams.py:23: in <module>
+    from trader.sys.marketcheck.checks_streams import (
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:37: in <module>
+    from trader.sys.marketcheck.checks_hub import (
+src\trader\sys\marketcheck\checks_hub.py:42: in <module>
+    from trader.sys.preflight import checks as preflight_checks
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+___________ ERROR collecting tests/unit/marketcheck/test_gather.py ____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_gather.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_gather.py:22: in <module>
+    from trader.sys.marketcheck.gather import (
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:37: in <module>
+    from trader.sys.marketcheck.checks_hub import (
+src\trader\sys\marketcheck\checks_hub.py:42: in <module>
+    from trader.sys.preflight import checks as preflight_checks
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+___________ ERROR collecting tests/unit/marketcheck/test_report.py ____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_report.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_report.py:34: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:37: in <module>
+    from trader.sys.marketcheck.checks_hub import (
+src\trader\sys\marketcheck\checks_hub.py:42: in <module>
+    from trader.sys.preflight import checks as preflight_checks
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+___________ ERROR collecting tests/unit/marketcheck/test_runner.py ____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_runner.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_runner.py:24: in <module>
+    from trader.sys.marketcheck.report import evaluate_market_check
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:37: in <module>
+    from trader.sys.marketcheck.checks_hub import (
+src\trader\sys\marketcheck\checks_hub.py:42: in <module>
+    from trader.sys.preflight import checks as preflight_checks
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+_____ ERROR collecting tests/unit/marketcheck/test_runner_observation.py ______
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_runner_observation.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_runner_observation.py:16: in <module>
+    from tests.unit.marketcheck.test_runner import Runtime, drive, push_session, runtime_of
+E   ImportError: cannot import name 'Runtime' from 'tests.unit.marketcheck.test_runner' (C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_runner.py)
+________ ERROR collecting tests/unit/marketcheck/test_static_rules.py _________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\marketcheck\test_static_rules.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\marketcheck\test_static_rules.py:18: in <module>
+    import trader.sys.marketcheck as package
+src\trader\sys\marketcheck\__init__.py:25: in <module>
+    from trader.sys.marketcheck.checks import all_checks
+src\trader\sys\marketcheck\checks.py:37: in <module>
+    from trader.sys.marketcheck.checks_hub import (
+src\trader\sys\marketcheck\checks_hub.py:42: in <module>
+    from trader.sys.preflight import checks as preflight_checks
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+=========================== short test summary info ===========================
+ERROR tests/unit/marketcheck/test_checks_data.py
+ERROR tests/unit/marketcheck/test_checks_hub.py
+ERROR tests/unit/marketcheck/test_checks_listing.py
+ERROR tests/unit/marketcheck/test_checks_streams.py
+ERROR tests/unit/marketcheck/test_gather.py
+ERROR tests/unit/marketcheck/test_report.py
+ERROR tests/unit/marketcheck/test_runner.py
+ERROR tests/unit/marketcheck/test_runner_observation.py
+ERROR tests/unit/marketcheck/test_static_rules.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 9 errors during collection !!!!!!!!!!!!!!!!!!!
+9 errors in 12.85s
+exit=2

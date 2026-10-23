@@ -1,0 +1,94 @@
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 46%]
+........................................................................ [ 62%]
+....................................F................................... [ 77%]
+........................................................................ [ 93%]
+...............................                                          [100%]
+================================== FAILURES ===================================
+_ test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-10/test_fresh_child_executes_stor0')
+
+    def test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof(
+        tmp_path: Path,
+    ) -> None:
+        context = _capture(_case())
+        record = context.cited_record().to_json()
+        external_hash = context.context_hash
+        root = Path(__file__).resolve().parents[3]
+        cache = tmp_path / "fresh-bytecode"
+        assert not cache.exists()
+        packet = canonical_bytes(
+            {
+                "context": context.to_bytes().decode("ascii"),
+                "expected_context_hash": external_hash,
+                "expected_release_sha256": _RELEASE,
+                "expected_record": record,
+            }
+        )
+        program = r"""
+    import hashlib,json,sys,time,types
+    from pathlib import Path
+    root=Path(sys.argv[1]).resolve()
+    sys.path.insert(0,str(root/'src'))
+    from trader_domain import risk_evaluate,risk_replay,risk_verify,risk_ports
+    from trader_domain.risk_records import canonical_json
+    assert not any(n=='tests' or n.startswith('tests.') for n in sys.modules)
+    def walk(code):
+        yield code
+        for c in code.co_consts:
+            if isinstance(c,types.CodeType): yield from walk(c)
+    imports={}
+    for module,func in ((risk_replay,risk_replay.DecisionContextV2.capture.__func__),
+                        (risk_evaluate,risk_evaluate.evaluate),(risk_verify,risk_verify.verify_approval)):
+        path=Path(module.__file__).resolve()
+        assert path==root/'src'/Path(*module.__name__.split('.')).with_suffix('.py')
+        source=path.read_bytes()
+        compiled=compile(source,func.__code__.co_filename,'exec',dont_inherit=True)
+        code=next(c for c in walk(compiled) if c.co_qualname==func.__code__.co_qualname)
+        assert code==func.__code__
+        cached=Path(module.__cached__).resolve()
+        assert cached.is_relative_to(Path(sys.pycache_prefix).resolve()) and cached.is_file()
+        imports[module.__name__]={'source_sha256':hashlib.sha256(source).hexdigest(),
+            'path':str(path),'cached':str(cached),'runtime_code_equal_fresh_source':True}
+    def bomb(*args,**kwargs):
+        raise AssertionError('stored v2 replay touched StageA/clock/latest producer')
+    for n in ('derive_inputs','vol_estimate','wilder_atr','fhs_scenarios','correlation_matrix'):
+        setattr(risk_evaluate,n,bomb)
+    for n in ('time','time_ns','monotonic','monotonic_ns','perf_counter','perf_counter_ns'):
+        setattr(time,n,bomb)
+    risk_ports.CeilingSource.ceilings=bomb
+    risk_ports.GuardFactsSource.facts=bomb
+    p=json.loads(sys.stdin.buffer.read())
+    context=risk_replay.DecisionContextV2.from_bytes(p['context'].encode('ascii'),
+        expected_context_hash=p['expected_context_hash'])
+    result=context.replay(expected_context_hash=p['expected_context_hash'],
+        expected_release_sha256=p['expected_release_sha256'],
+        expected_record_bytes=p['expected_record'].encode('ascii'))
+    print(canonical_json({'context_hash':result.context_hash,'answer':canonical_json(result.answer),
+        'record':result.record.to_json(),'imports':imports,'python':sys.version,'platform':sys.platform}))
+    """
+        child = subprocess.run(
+            [sys.executable, "-I", "-X", f"pycache_prefix={cache}", "-c", program, str(root)],
+            cwd=root,
+            input=packet,
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+>       assert child.returncode == 0, child.stderr.decode("utf-8")
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 23, in <module>
+E             assert cached.is_relative_to(Path(sys.pycache_prefix).resolve()) and cached.is_file()
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         AssertionError
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe', '-I', '-X', 'pycache_prefix=C:\\Users\\...()\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError\r\n').returncode
+
+tests\unit\risk\test_r11_context_v2.py:625: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_r11_context_v2.py::test_fresh_child_executes_stored_only_context_with_private_bytecode_and_code_proof
+1 failed, 462 passed in 123.96s (0:02:03)
+exit=1

@@ -1,0 +1,49 @@
+........FFF                                                              [100%]
+================================== FAILURES ===================================
+_ test_the_private_frames_written_as_python_data_are_stream_findings[frame.original_challenge = c\n] _
+
+source = 'frame.original_challenge = c\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:248: AssertionError
+_ test_the_private_frames_written_as_python_data_are_stream_findings[def sign(signed_challenge: str) -> str: ...\n] _
+
+source = 'def sign(signed_challenge: str) -> str: ...\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:248: AssertionError
+_ test_the_private_frames_written_as_python_data_are_stream_findings[originalChallenge = 1\n] _
+
+source = 'originalChallenge = 1\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:248: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[frame.original_challenge = c\n]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[def sign(signed_challenge: str) -> str: ...\n]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[originalChallenge = 1\n]
+3 failed, 8 passed in 1.05s

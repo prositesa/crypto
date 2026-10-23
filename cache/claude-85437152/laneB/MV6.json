@@ -1,0 +1,691 @@
+{
+ "id": "MV6",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "src/trader_domain/ws_book.py (NEW, L0: BybitBookSync, OkxBookSync, BookSyncState, Resync, ResyncReason, BybitBookFrame, OkxBookFrame, OkxBookChannel, OkxBookAction, BybitFrameKind, BookSyncCounters)",
+   "tests/unit/domain/ws_book_support.py (NEW: wire->frame converters as MV7/MV8 codecs will do, synthetic builders, naive dict OracleBook)",
+   "tests/unit/domain/test_ws_book.py (NEW, 94 tests: every rule, frame validation, views/frontiers, counters)",
+   "tests/unit/domain/test_ws_book_replay.py (NEW, 19 tests: LA-MV1 replays vs oracle after every frame, faults and documented events derived from real frames)",
+   "tests/unit/domain/test_ws_book_properties.py (NEW, 5 hypothesis properties: model venue window vs dict oracle, one fault, arbitrary frames)",
+   "tests/unit/domain/data/ws_book/README.md (NEW, provenance)",
+   "tests/unit/domain/data/ws_book/bybit_orderbook50_btcusdt.json, bybit_orderbook1_btcusdt.json, okx_books_btc.json, okx_books5_btc.json, okx_bbo_tbt_btc.json (NEW, byte-identical copies of the LA-MV1 captures in C:/Users/NSDAA/CRYPTO/.cache/mv-design/fixtures; sha256 checked)"
+  ],
+  "windows_result": "MV6 files alone: 118 passed in 2.49 s (94 unit, 19 replay, 5 property). Property file also passed with --hypothesis-seed=1 and =2. Coverage of ws_book.py is 100% for lines and branches (401 statements, 122 branches). Broader tests/unit/domain: 2676 passed, 1 failed. The failure is test_market_quality.py::test_the_status_words_are_the_words_of_the_preflight_report, which fails because Windows has no fcntl (trader/store/writer_lock.py:68); it already failed before MV6. tests/architecture: 685 passed, 5 failed, none in MV6 files: test_process_boundaries (pywin32 IMP-3, already known); two test_tripwires failures on stream_seam.py:297 literal '/ws/v5/business' [SCOPE-STREAM]; test_venue_static VEN-3 on coin_map.py:218 _REFERENCE_RULES; and test_venue_static[market_render_observe.py-_REST_HOST], which fails only on Windows (fcntl).",
+  "linux_result": "Focused leg B (label MV6-focused) on the final tree: GREEN, 118 passed, 0 failed. The first try was RED at the snapshot step: '/src/tmpfm9ljypa' vanished while being copied. That was a race with empty tmp* files that other gate runs create in the worktree root. The retry was GREEN, and so was a re-run after a final docstring-only edit. Broad leg B (label MV6-broad: tests/architecture + tests/unit/domain): 3363 passed, 4 failed, none in MV6 files: test_process_boundaries pywin32 IMP-3 (in the ledger); test_tripwires::test_step_1b_scope_law_holds_in_src and test_tripwires::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it (both on src/trader_domain/stream_seam.py:297 literal '/ws/v5/business', MV5 track); test_venue_static::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped (src/trader_domain/coin_map.py:218 _REFERENCE_RULES keyed by BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M, another track). All of tests/unit/domain passed on Linux.",
+  "lint_types": "ruff check: all checks passed on all 5 Python files. ruff format --check: 5 files already formatted. mypy --strict (PYTHONPATH=worktree src): no issues in 5 source files. Every type: ignore in the tests is used (warn_unused_ignores is on).",
+  "deviations_from_plan": "1) Frame types: no decoded Bybit or OKX book frame existed (MV7/MV8 are not written), so MV6 defines the L0 inputs BybitBookFrame (symbol, depth, kind, update_id=u, ts_ms=top-level ts, bids, asks) and OkxBookFrame (channel, inst_id, action or None, seq_id, prev_seq_id or None, ts_ms, bids, asks). They are validated on construction. seq and cts are not carried; the OKX checksum is not carried, which is how 'the checksum is ignored' is implemented and tested. The LA-MV1 frames did exist, so no fallback to .cache/fv-fixtures was needed. 2) Resync carries resubscribe: bool. It is True when a frame finds an inconsistency. It is False only for AWAITING_SNAPSHOT, meaning a non-snapshot frame was dropped while the sync was already waiting. This avoids a resubscription storm from in-flight deltas. apply still returns exactly BookView | Resync. 3) Conservative additions under the plan's 'any inconsistency resyncs': a Bybit snapshot with u below the book and not 1 is SNAPSHOT_BEHIND, which is what makes 'u=1 resets' observable. Also treated as inconsistencies: delete of an unknown level (UNKNOWN_LEVEL), a side larger than the stream depth (OVER_DEPTH), an empty side (EMPTY_SIDE), bid >= ask (CROSSED), a frame of another symbol/depth/channel (WRONG_STREAM), and a malformed frame (INVALID_FRAME). The window rules are backed by a replay I ran of every untrimmed LA-MV1 frame: Bybit held 50/50 levels after all 2103 frames, OKX held 400/400 after all 522, there were 0 unknown deletes and 0 crossings. 4) OKX seqId < prevSeqId (the documented maintenance reset, never seen LIVE) gives VENUE_RESET: the book is dropped, state RESET_PENDING, and a resubscribe is requested (law 13 conservative branch), instead of applying the message inline. A Bybit delta with u=1 does the same. A Bybit snapshot with u=1 replaces the book. 5) OKX books5 and bbo-tbt are supported as snapshot-only channels, because MV12 uses books5 for depth. Bybit depths accepted are {1,25,50,100,200,1000}, which includes the option depths for the FV amendment. 6) last_confirmed_ms is the venue's frame ts (Bybit top-level ts, OKX data ts), not the local receive time; MV12 must age it against the venue-corrected clock. 7) Mutation scratch went under the worktree .cache/claude-85437152/mut/mv6/ as the task requires, not .cache/mv-impl/MV6/. No .md note was written. 8) The plan's gate (b) arm64 and the full gate (a) were not run (the lead's step).",
+  "open_issues": "Not mine but RED in the broad Linux run: stream_seam.py:297 '/ws/v5/business' trips SCOPE-STREAM in two test_tripwires tests (MV5 track), and coin_map.py:218 _REFERENCE_RULES trips VEN-3 in test_venue_static (another track). Empty tmp* files keep appearing in the worktree root (4 seen at 16:00-16:01 local, made by other gate runs). One of them vanishing during a snapshot made my first Linux run RED at the snapshot step. Hand-offs: (a) MV7 stream_codec must build BybitBookFrame from orderbook.{depth}.{symbol} (depth and symbol from the topic, type, data.u, top-level ts, b/a as Decimal pairs). (b) MV8 stream_codec must build OkxBookFrame from books, books5 and bbo-tbt: arg.channel, arg.instId, action or None, seqId, prevSeqId or None, int(ts), and only [px, sz] of each level. (c) MV12 must: call reset() on every reconnect; resubscribe on Resync.resubscribe with rationing (OKX allows 480 subscribe ops/h); put its own deadline on AWAITING_SNAPSHOT; age last_confirmed_ms against the venue clock. A quiet Bybit depth-50 book sends no heartbeat, so its age grows while the book is still right. (d) KR5 appends KrakenBookSync to ws_book.py and can reuse _BookSync/_Window. Kraken books are full depth, so it needs a depth bound such as MAX_LEVELS_PER_SIDE, or OVER_DEPTH would fire. (e) U-11 stays unverified; MV6 resyncs on any skip. (f) tests/unit/scaffold/test_hypothesis.py will run the new property file under seeds 1 and 2; both pass. (g) Gate (a), gate (b) arm64 and the lead's commit are still open.",
+  "mutations": [
+   {
+    "id": "M6-1",
+    "edit": "a gap accepted: a Bybit delta that skips u is applied",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if update_id != last_id + 1:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_skipped_bybit_update_id_is_a_gap_that_asks_to_resubscribe",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_lost_bybit_delta_is_a_gap_and_the_next_snapshot_recovers",
+     "tests/unit/domain/test_ws_book_properties.py::test_one_lost_repeated_or_swapped_bybit_delta_is_reported_where_it_shows"
+    ],
+    "verified": "KILLED by all 3 (rc=1: 1 failed; 4 failed; 1 failed)"
+   },
+   {
+    "id": "M6-2a",
+    "edit": "u=1 not treated as a reset (snapshot path): a u=1 snapshot over a synced book becomes SNAPSHOT_BEHIND",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            and update_id != BYBIT_RESTART_UPDATE_ID\n",
+    "new": "            and True\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_restart_snapshot_with_u_1_replaces_the_book_and_the_chain_restarts",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_bybit_restart_mid_stream_replaces_the_captured_book"
+    ],
+    "verified": "KILLED by both"
+   },
+   {
+    "id": "M6-2b",
+    "edit": "u=1 not treated as a reset (delta path): a u=1 delta becomes NOT_INCREASING instead of VENUE_RESET/RESET_PENDING",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if update_id == BYBIT_RESTART_UPDATE_ID:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_delta_with_u_1_is_a_venue_reset_that_waits_for_a_new_snapshot",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_bybit_restart_mid_stream_replaces_the_captured_book"
+    ],
+    "verified": "KILLED by both"
+   },
+   {
+    "id": "M6-3",
+    "edit": "OKX seqId continuity unchecked: prevSeqId is not compared with the last seqId",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if previous is None or previous != last_id:\n",
+    "new": "        if previous is None:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_prev_seq_id_that_is_not_the_last_seq_id_is_a_gap",
+     "tests/unit/domain/test_ws_book.py::test_an_okx_heartbeat_off_the_chain_is_a_gap",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_lost_okx_update_breaks_the_prev_seq_id_chain",
+     "tests/unit/domain/test_ws_book_properties.py::test_one_lost_or_repeated_okx_update_is_a_gap_unless_it_was_a_heartbeat"
+    ],
+    "verified": "KILLED by all 4"
+   },
+   {
+    "id": "M6-4",
+    "edit": "a repeated Bybit u is not NOT_INCREASING",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if update_id <= last_id:\n",
+    "new": "        if update_id < last_id:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_repeated_or_older_bybit_update_id_is_not_increasing",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_repeated_or_late_bybit_delta_is_not_increasing"
+    ],
+    "verified": "KILLED by both"
+   },
+   {
+    "id": "M6-5",
+    "edit": "an OKX sequence reset (seqId below prevSeqId) is applied inline",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if seq_id < previous:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_seq_id_below_its_prev_seq_id_is_a_venue_reset",
+     "tests/unit/domain/test_ws_book_replay.py::test_an_okx_sequence_reset_after_the_captured_updates_waits_for_a_new_snapshot"
+    ],
+    "verified": "KILLED by both"
+   },
+   {
+    "id": "M6-6",
+    "edit": "the OKX heartbeat does not refresh last_confirmed_ms",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        self._heartbeats += 1\n        return self._confirm(ts_ms)\n",
+    "new": "        self._heartbeats += 1\n        return self._window.view(None)\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_the_okx_empty_heartbeat_proves_liveness_without_changing_the_book",
+     "tests/unit/domain/test_ws_book_replay.py::test_an_okx_heartbeat_after_the_captured_updates_keeps_the_book_and_proves_liveness"
+    ],
+    "verified": "KILLED by both"
+   },
+   {
+    "id": "M6-7",
+    "edit": "a book with best bid equal to best ask is not CROSSED",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if self._bids.best() >= self._asks.best():\n",
+    "new": "        if self._bids.best() > self._asks.best():\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_crossed_book_is_an_inconsistency_from_a_delta_or_a_snapshot"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M6-8",
+    "edit": "a delete of an unknown level is accepted",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            if price not in self.quantities:\n                return False\n",
+    "new": "            if price not in self.quantities:\n                return True\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_delete_of_an_unknown_level_is_an_inconsistency"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M6-9",
+    "edit": "a side beyond the stream depth is accepted",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if len(bids) > self._depth or len(asks) > self._depth:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_side_beyond_the_depth_of_the_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M6-10",
+    "edit": "a Bybit snapshot behind the book is accepted",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            and update_id < last_id\n",
+    "new": "            and update_id < 0\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_snapshot_behind_the_book_is_an_inconsistency"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M6-11",
+    "edit": "a full window claims to be the whole side (no frontier)",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if held >= self._depth or count < held:\n",
+    "new": "        if count < held:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_full_window_is_cut_at_its_worst_price_and_a_shorter_side_is_complete",
+     "tests/unit/domain/test_ws_book_replay.py::test_bybit_orderbook50_replays_into_the_oracle_book_after_every_frame",
+     "tests/unit/domain/test_ws_book_properties.py::test_a_clean_bybit_stream_is_the_model_window_after_every_frame"
+    ],
+    "verified": "KILLED by all 3"
+   },
+   {
+    "id": "M6-12",
+    "edit": "AWAITING_SNAPSHOT also asks to resubscribe (a resubscription storm)",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            resubscribe=reason is not ResyncReason.AWAITING_SNAPSHOT,\n",
+    "new": "            resubscribe=True,\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_after_a_resync_bybit_deltas_are_dropped_until_the_snapshot_arrives",
+     "tests/unit/domain/test_ws_book_properties.py::test_one_lost_repeated_or_swapped_bybit_delta_is_reported_where_it_shows"
+    ],
+    "verified": "KILLED by both"
+   },
+   {
+    "id": "M6-13",
+    "edit": "the OKX channel of a frame is not checked",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if frame.inst_id != self._symbol or frame.channel is not self._channel:\n",
+    "new": "        if frame.inst_id != self._symbol:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_frame_of_another_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "M6-14",
+    "edit": "the Bybit depth of a frame is not checked",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if frame.symbol != self._symbol or frame.depth != self._depth:\n",
+    "new": "        if frame.symbol != self._symbol:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_frame_of_another_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED"
+   }
+  ],
+  "needs_other_files": "None: no file outside my own new files was edited. The lead may want to record MV6 in docs/HANDOFF and the docs once the MV14/R12 docs edits settle. Mutation scratch is at C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/mv6/ (mutations.json, results.json, src copy restored). Runner script: C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/mv6/mutate.py. It ran on a scratch COPY of src (import path checked once), with baseline 34 passed, all 15 mutations killed by every named test, and 34 passed again after restore.",
+  "tests_added": [
+   "tests/unit/domain/test_ws_book.py (94 tests)",
+   "tests/unit/domain/test_ws_book_replay.py (19 tests)",
+   "tests/unit/domain/test_ws_book_properties.py (5 hypothesis properties)",
+   "tests/unit/domain/ws_book_support.py (helpers and oracle)",
+   "tests/unit/domain/data/ws_book/ (5 LA-MV1 captures + README)"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "MV6 conforms to the plan (PLAN.md:1099-1125). I found no correctness defect in the sync rules, and the only findings are two minor ones. What I checked:\n- **Public names:** BybitBookSync, OkxBookSync, BookSyncState {SYNCED, RESET_PENDING, GAP} and apply() -> BookView | Resync are present, and the view is the shared order_book.BookView.\n- **Bybit rules:** a snapshot replaces the book; u=1 resets (a snapshot is installed, a delta gives VENUE_RESET/RESET_PENDING); a non-increasing or skipped u gives GAP and a resubscribe.\n- **OKX rules:** prevSeqId must equal the last seqId; seqId < prevSeqId takes the conservative reset; the empty heartbeat (seqId = prevSeqId) refreshes last_confirmed_ms; the checksum is not carried.\n- **last_confirmed_ms** is set only after continuity is proven.\n- **Engineer's deviations:** all are documented and conservative (SNAPSHOT_BEHIND, window faults, resubscribe flag, books5/bbo-tbt as snapshot-only channels).\n\nIndependent evidence, all on a scratch copy at C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-MV6. The shared tree was not edited; the scratch file was restored and checked identical.\n- **Untrimmed captures replayed.** I replayed every frame in .cache/mv-design/fixtures/raw/raw/{bybit/ws_public_linear.json, okx/ws_public.json} through the code:\n  - orderbook.50: 2103 frames, every delta step u+1, 50/50 levels, no resync.\n  - orderbook.1: 1371 snapshots, u step 1.\n  - OKX books: 522 frames, 400/400 levels, checksum 0 on all.\n  - books5: 430 frames, bbo-tbt: 977 frames, none with action or prevSeqId.\n- **Fixture copies:** the 5 test captures are byte-identical to the LA-MV1 files (sha256 matched).\n- **Tests:** 118 passed. ws_book.py coverage is 100% for lines and branches (401 statements, 122 branches). The property file passed under --hypothesis-seed 1 to 5.\n- **Plan mutations:** M6-1, M6-2a, M6-2b and M6-3 were re-run and all killed.\n- **Scope law:** scan_scope_law finds nothing in ws_book.py.\n\nOpen, not defects of the code:\n- Plan acceptance GATE (a) and GATE (b) arm64 have not been run (the lead's step).\n- The broad Linux run is RED in other tracks only: stream_seam.py:297 SCOPE-STREAM, coin_map.py:218 VEN-3, and IMP-3 pywin32.\n- The MV6 files are now untracked (??) in the worktree index. At session start they were staged (A); a merge commit d2015158 at 17:51 reset the index. The lead must git add them before committing.\n- Hand-offs to MV12 that must be honoured: reset() on reconnect; resubscribe rationing; an AWAITING_SNAPSHOT deadline; venue-clock ageing of last_confirmed_ms. A quiet Bybit depth-50 book sends nothing, so it ages while still correct.\n\nNote for the lead on the relayed user question: AGENTS.md section 3 says the router server is the container `trader-vps` on the user's MikroTik CCR2116 (trader@172.31.0.2). It does not describe a RouterOS v7 Python runtime.",
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/ws_book.py",
+     "problem": "A window fault found on a snapshot always sets resubscribe=True (line 707: resubscribe = reason is not AWAITING_SNAPSHOT). This happens on every push of a snapshot-only stream (OKX books5 and bbo-tbt, Bybit depth 1), where the next push replaces the book anyway, and on every new snapshot of an incremental stream that is still crossed. OKX documents a crossed book as a legitimate state during pre-open. A persistent crossed or empty-side book therefore asks the hub to resubscribe on every push or every snapshot, without end. The OKX limit is 480 subscribe/unsubscribe/login operations per connection per hour. The module's only guard is MV8 admitting instruments in state live (PLAN.md:1178). That is checked when an instrument is admitted, not while it is held.",
+     "evidence": "Run on the scratch copy:\n- 5 crossed books5 pushes gave 5 x Resync(CROSSED, resubscribe=True).\n- 3 Bybit depth-1 snapshots with an empty ask gave 3 x Resync(EMPTY_SIDE, resubscribe=True).\n\nOKX doc lines:\n- L29705: 'Best ask price may be lower than the best bid price during the pre-open period'.\n- L29947: 'updated around once a second during the call auction'.\n- L1900: 480 subscribe/unsubscribe/login requests per connection per hour.\n\nThe engineer's own docstring (lines 68-70) acknowledges the pre-open crossing.",
+     "fix": "When the window fault comes from a frame that is itself a snapshot, withhold the view (state GAP) but return resubscribe=False:\n- for a snapshot-only stream, the next push replaces the book;\n- for an incremental stream, that snapshot is exactly what a resubscription would deliver, so the caller's AWAITING deadline should decide when to retry.\n\nKeep resubscribe=True for faults found by a delta or update. Add tests: repeated crossed books5 pushes, and a crossed books snapshot followed by updates, each asking to resubscribe at most once. If the current behaviour is kept instead, record the resubscription loop explicitly as a tested MV12 obligation."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/domain/test_ws_book.py",
+     "problem": "Plan rule PLAN.md:1116 says last_confirmed_ms is the last frame with continuity proven, and routing freshness (4.5 E3) reads it. The tests do not check that a frame which fails the window check leaves last_confirmed_ms unchanged. They also do not check that it survives AWAITING_SNAPSHOT drops, although the docstring promises it is 'kept after the book is dropped'. Two reviewer mutants survive all 118 tests.",
+     "evidence": "HYPOTHESIS_PROFILE=ci, scratch copy:\n- RV-1: in _Window/_BookSync._confirm (ws_book.py:714-721), `self._last_confirmed_ms = ts_ms` was moved before the window-fault check, so a CROSSED, EMPTY_SIDE or OVER_DEPTH frame refreshes the time. Result: SURVIVED, '118 passed'.\n- RV-4: _resync was changed to set _last_confirmed_ms = None on AWAITING_SNAPSHOT. Result: SURVIVED, '118 passed'.\n\nThe current code behaves correctly: a crossed snapshot after one at ts 5000 left last_confirmed_ms at 5000. Only the test pin is missing.",
+     "fix": "In assert_dropped (test_ws_book.py:66), take last_confirmed_ms before the faulty frame and assert it is unchanged after it. The window-fault tests (UNKNOWN_LEVEL, OVER_DEPTH, EMPTY_SIDE, CROSSED) all go through assert_dropped, so they gain the check. In test_after_a_resync_bybit_deltas_are_dropped_until_the_snapshot_arrives, assert that last_confirmed_ms keeps the value it had before the gap. Re-run RV-1 and RV-4 to confirm both are killed."
+    }
+   ]
+  },
+  {
+   "findings": [
+    {
+     "severity": "major",
+     "file": "tests/unit/domain/test_ws_book.py",
+     "problem": "The WRONG_STREAM guard is only tested with deltas and updates, never with snapshots. A snapshot replaces the whole book, so this is the case that does the most damage. A mutant that skips the symbol/depth check (Bybit, ws_book.py:775) or the instId check (OKX, ws_book.py:841) for snapshots passes all 118 tests. It also passes with HYPOTHESIS_PROFILE=ci (500 examples). If that regression happened, another instrument's prices would be published under this symbol as a SYNCED view.",
+     "evidence": "Mutant TS-02 changes line 775 to `if frame.kind is BybitFrameKind.DELTA and (frame.symbol != ... or frame.depth != ...)`. Mutant TS-03 changes line 841 to `(frame.inst_id != self._symbol and not frame.is_snapshot) or frame.channel is not self._channel`. Both SURVIVED (118 passed, dev and ci profiles). Probe on the scratch copy: a BTCUSDT sync at u 10 gets an ETHUSDT snapshot (bid 3000 / ask 3001). Real code: Resync(WRONG_STREAM, GAP, resubscribe=True). Mutant: BookView(symbol=BTCUSDT, best_bid=3000, best_ask=3001). OKX shows the same with an ETH-USDT-SWAP books snapshot. test_a_frame_of_another_stream_is_an_inconsistency (test_ws_book.py:262-273) uses only bybit_delta, okx_update, and a books5 push into a books sync. That last case tests the channel check, not the instId check.",
+     "fix": "Extend test_a_frame_of_another_stream_is_an_inconsistency with three cases: a Bybit snapshot of another symbol, a Bybit snapshot of another depth, and an OKX books snapshot (action snapshot, prevSeqId -1) of another instId. Assert WRONG_STREAM, state GAP, and that view() is None, not the foreign prices."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/domain/test_ws_book_replay.py",
+     "problem": "OKX's 'drop in-flight updates until the snapshot arrives' rule is untested in the GAP state. This is the OKX side of M6-12, the resubscription storm the engineer guarded against for Bybit only. If the AWAITING_SNAPSHOT branch fires only in RESET_PENDING, every in-flight OKX update after a gap becomes a new SEQUENCE_GAP with resubscribe=True, against OKX's 480 subscribe operations per hour. The suite stays green.",
+     "evidence": "Mutant TS-04 changes ws_book.py:829 from `if self._state is not BookSyncState.SYNCED:` to `if self._state is BookSyncState.RESET_PENDING:`. It SURVIVED (118 passed, dev and ci). Probe: OKX synced at seqId 100, then a gap, then 5 chained in-flight updates. Real code: 0 resubscribe requests (AWAITING_SNAPSHOT). Mutant: 5 resubscribe requests (SEQUENCE_GAP each). test_a_lost_okx_update_breaks_the_prev_seq_id_chain (replay :250-260) stops after the gap frame, unlike the Bybit test at :217-219, which feeds frames[lost+2:]. The OKX property test (properties :272-295) also stops at the fault. The only OKX AWAITING test (test_ws_book.py:350) is in RESET_PENDING after a VENUE_RESET.",
+     "fix": "Add an OKX twin of test_after_a_resync_bybit_deltas_are_dropped_until_the_snapshot_arrives. After a SEQUENCE_GAP, feed chained updates and assert AWAITING_SNAPSHOT, state GAP, resubscribe False, and counters.resyncs[SEQUENCE_GAP] == 1. In the OKX lost-update replay, feed frames[lost+2:] and assert AWAITING_SNAPSHOT for each, as the Bybit replay does."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/domain/test_ws_book.py",
+     "problem": "The plan defines last_confirmed_ms as 'the last frame with continuity proven', and routing freshness reads it (4.5 E3). Tests check that it stays put only after sequence faults (gap, prevSeqId mismatch), which are rejected before the book is touched. They never check it after window faults (CROSSED, UNKNOWN_LEVEL, OVER_DEPTH, EMPTY_SIDE), which are found after the frame was applied. A mutant that stamps ts before the window check survives.",
+     "evidence": "Mutant TS-06 inserts `self._last_confirmed_ms = ts_ms` before `fault = self._window.fault()` in _confirm (ws_book.py:716). It SURVIVED (dev and ci). Probe: a Bybit snapshot at ts 1000, then a crossing delta at ts 5000. Real code: last_confirmed_ms=1000. Mutant: last_confirmed_ms=5000 on a dropped book. assert_dropped (test_ws_book.py:66-81) does not check last_confirmed_ms.",
+     "fix": "Give the window-fault tests (unknown level, over depth, empty side, crossed) a later ts_ms on the faulty frame and assert that last_confirmed_ms is unchanged. Alternatively, make assert_dropped take the expected last_confirmed_ms."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/domain/test_ws_book_replay.py",
+     "problem": "known_depth_bps_ask is never asserted on a full ask side. Every unit test that checks bps uses a short ask side (frontier None), and the replay checks the frontiers but not the bps. Dropping abs() makes the ask-side depth negative and passes all tests. The field is read downstream (src/trader/admin/ctl/market_render_observe.py:359).",
+     "evidence": "Mutant TS-05 changes ws_book.py:507 to `distance = (touch - frontier) * _BPS_PER_UNIT / touch`. It SURVIVED (dev and ci). Probe with a 50/50 Bybit snapshot: real bps_ask=489.51, mutant bps_ask=-489.51.",
+     "fix": "Make the asks full in test_a_full_window_is_cut_at_its_worst_price_and_a_shorter_side_is_complete, or assert both known_depth_bps_* in the orderbook50 replay. Expected value: abs(touch - frontier) * 10000 / touch, which is positive."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/domain/test_ws_book.py",
+     "problem": "The OKX reset rule (seqId < prevSeqId gives VENUE_RESET, checked after continuity and before the heartbeat test) is pinned by a single wide example (prevSeqId 15, seqId 3, with levels). Three non-equivalent mutants survive. (a) The boundary seqId = prevSeqId - 1 is applied inline. (b) A reset message with empty asks and bids, which is the shape of the DOC L29960 example, is taken as a heartbeat: the book is kept across maintenance with last id 3, against module rule OKX-2. (c) Reset checked before continuity: prevSeqId != last now reports VENUE_RESET instead of SEQUENCE_GAP. The Bybit SNAPSHOT_BEHIND boundary (u = last - 1) is also unpinned.",
+     "evidence": "All SURVIVED, dev and ci profiles. TS-07: `if seq_id + 1 < previous:`. Probe at prev 15, seq 14: real VENUE_RESET, mutant BookView last_id=14. TS-09: heartbeat check moved before the reset check. Probe at prev 15, seq 3, no levels: real VENUE_RESET/RESET_PENDING, mutant BookView last_id=3. TS-12: reset check moved first. Probe at last 100, prev 50, seq 3: real SEQUENCE_GAP/GAP, mutant VENUE_RESET/RESET_PENDING. TS-08: `and update_id + 1 < last_id`. Probe of a snapshot at u 10 after u 11: real SNAPSHOT_BEHIND, mutant installs it. Tests at test_ws_book.py:161-165 use 9 vs 11, and at :340-351 use 15/3 with bids.",
+     "fix": "Parametrize test_an_okx_seq_id_below_its_prev_seq_id_is_a_venue_reset over three cases: seqId = prevSeqId - 1; prevSeqId 15, seqId 3 with bids=() and asks=() (the DOC example); and seqId < prevSeqId with prevSeqId != last, expecting SEQUENCE_GAP. Add u = last - 1 to test_a_bybit_snapshot_behind_the_book_is_an_inconsistency."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader_domain/ws_book.py",
+     "problem": "Snapshot-only streams (OKX books5 and bbo-tbt, Bybit orderbook.1) answer a window fault (CROSSED, EMPTY_SIDE) with Resync(resubscribe=True). A resubscription cannot repair these streams: the next push is again a complete snapshot. A persistent market state therefore asks to resubscribe on every push. bbo-tbt pushes about every 10 ms; OKX allows 480 subscribe ops per hour. The same holds for an EMPTY_SIDE snapshot on any channel: the venue answers the resubscribe with the same snapshot. The plan asks for a resubscribe only on Bybit sequence faults ('a non-increasing or skipped u gives GAP and a resubscribe').",
+     "evidence": "_install -> _confirm -> _window.fault() -> _resync(fault) (ws_book.py:714-728) sets resubscribe = reason is not AWAITING_SNAPSHOT (line 707) whatever the channel. test_a_crossed_book_is_an_inconsistency_from_a_delta_or_a_snapshot (test_ws_book.py:256-259) pins resubscribe=True for a books5 push. The hand-off pushes rationing to MV12, but the L0 contract tells MV12 that the resubscribe is required.",
+     "fix": "For streams where every frame is a snapshot (OKX channels outside OKX_INCREMENTAL_CHANNELS, Bybit depth 1), and for faults found in a snapshot itself, return resubscribe=False (or a distinct reason) and wait for the next push. Test it. Otherwise record the decision in the plan and in the MV12 hand-off as an explicit rate-limit risk."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/domain/test_ws_book.py",
+     "problem": "test_counters_are_a_copy does not check that the counters are a copy. It only checks that the mapping cannot be assigned. Returning a live MappingProxyType over the sync's own dict passes. last_resync after an AWAITING_SNAPSHOT answer is also never asserted. The quantity exponent bound is untested (only a price of 1e40 is).",
+     "evidence": "TS-10 (`resyncs=MappingProxyType(self._resyncs)`, line 673): SURVIVED. Probe: counters taken before a gap later show SEQUENCE_GAP=1 instead of 0. TS-11 (record last_resync only when resubscribe, line 711): SURVIVED. Probe: last_resync stays SEQUENCE_GAP after an AWAITING answer. TS-15 (bound only the price exponent, line 244): SURVIVED. Probe: a delta quantity of 1e-40 is accepted instead of ValueError 'price or quantity is out of range'.",
+     "fix": "Take counters, apply a gap, and assert the earlier copy is unchanged. Assert sync.last_resync is the AWAITING answer in test_after_a_resync_bybit_deltas_are_dropped_until_the_snapshot_arrives. Add ({'bids': ((Decimal(1), Decimal('1e-40')),)}, 'out of range') to the malformed-frame cases."
+    }
+   ],
+   "verdict": "CHANGES REQUESTED (tests only). The ws_book.py code matches the plan's MV6 rules as far as I probed, but 12 non-equivalent mutants survive the full 118-test suite, two groups of them major.\n\nVerified independently on my own scratch copy (C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-MV6/ts/; the shared tree was not touched):\n- Baseline: 118 passed.\n- The plan's mutations are KILLED, plus the engineer's M6-5, the heartbeat mutation and M6-12:\n  - M6-1 (gap accepted)\n  - M6-2a and M6-2b (u=1 not a reset)\n  - M6-3 (OKX prevSeqId continuity unchecked)\n- ruff check, ruff format --check and mypy --strict are clean on the 5 files.\n- The 5 fixtures are byte-identical to the LA-MV1 captures in C:/Users/NSDAA/CRYPTO/.cache/mv-design/fixtures/{bybit,okx}/ws_*.json (sha256).\n- The OKX rules match the saved doc at lines 29929-29972: checksum fixed to 0, heartbeat with seqId = prevSeqId, reset with seqId below prevSeqId.\n\nSurviving mutants (results_ts_dev.json and results_ts_ci.json in the scratch directory; all still survive with HYPOTHESIS_PROFILE=ci at 500 examples):\n- TS-02 and TS-03 (major): a snapshot of another symbol, depth or instId replaces the book.\n- TS-04 (major): OKX in GAP state resubscribes on every in-flight update.\n- TS-06: last_confirmed_ms is stamped by a frame later found inconsistent.\n- TS-05: known_depth_bps_ask is negative.\n- TS-07, TS-08, TS-09, TS-12: boundaries and ordering of the reset and snapshot-behind rules.\n- TS-10, TS-11, TS-15: counters copy, last_resync record, quantity exponent bound.\n\nEach survivor has a probe (scratchpad rv-mv6-ts/probe.py) showing concrete inputs where the real code and the mutant give different outputs.\n\nEquivalent mutants I set aside:\n- My own TS-16.\n- Several from the earlier rv-MV6 run on byte-identical files (R4, R17, R19, R20, all equivalent).\n\nThat earlier run's survivors S5, S6, R27, R5, S1, S2, R6, R9 and R30 agree with mine. R30 (last_confirmed_ms clamped with max()) is behaviour no rule defines, so I did not count it.\n\nNot checked by me: gate (a) and gate (b) on arm64 (lead's step), coverage numbers, and the architecture suite.\n\nThe user's relayed question (Docker container on the MikroTik vs RouterOS v7 Python) is outside this review step and is not answered here."
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/ws_book.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/domain/test_ws_book.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/domain/test_ws_book_replay.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/domain/test_ws_book_properties.py"
+  ],
+  "windows_result": "MV6 suite (test_ws_book.py, test_ws_book_replay.py, test_ws_book_properties.py), PYTHONPATH=worktree/src: 139 passed in 1.92s with the dev profile and 139 passed in 12.25s with HYPOTHESIS_PROFILE=ci. The baseline before the fixes was 118 passed. Before any edit I checked the reviewer's mutants on the scratch copy (mut/mv6/src): all 13 survived the old 118 tests under both dev and ci (TS-02, -03, -04, -05, -06, -07, -08, -09, -10, -11, -12, -15, RV-4). That confirms every test-gap finding.",
+  "linux_result": "Focused run (linux_gate.py pytest --leg B, the three MV6 files): 139 passed, GREEN, exit 0, started 2026-10-23T15:20:06Z. Log: .cache/claude-85437152/mut/mv6/mv6-r2-linux-focused.log.\n\nBroad run (tests/architecture and tests/unit/domain): 3373 passed, 15 failed. Every tests/unit/domain test passed, MV6 included. None of the 15 failures is in an MV6 file:\n- 1 is the known ledger failure: test_process_boundaries, pywin32 IMP-3.\n- 2 are in test_tripwires: SCOPE-TRADE withdraw_cleared in src/trader/risk/inputs.py and src/trader_domain/risk_verify.py (the MV14/R12 track), and the SCOPE-STREAM literal '/ws/v5/business' in src/trader_domain/stream_seam.py.\n- 1 is test_venue_static VEN-3 on src/trader_domain/coin_map.py _REFERENCE_RULES.\n- 11 are in test_working_limits_writers. They follow from WLW-3 'AggregateContext.from_record reaches RiskState.model_validate' at src/trader_domain/risk_evaluate.py:638 (MV14/R12, being written now).\n\nLog: .cache/claude-85437152/mut/mv6/mv6-r2-linux-broad.log.",
+  "lint_types": "- ruff check on ws_book.py, test_ws_book.py, test_ws_book_replay.py, test_ws_book_properties.py and ws_book_support.py: All checks passed.\n- ruff format --check: 5 files already formatted.\n- mypy --strict on the same 5 files: Success, no issues found in 5 source files.\n- One ruff TC003 hit came up while editing: Callable is used only in an annotation. I moved that import under `if TYPE_CHECKING:`, the same pattern as tests/unit/binance_market/test_stream_names.py.",
+  "findings_resolution": "All 9 findings are real. Two are code fixes (findings 1 and 8 are the same issue). Seven are missing tests, now added, and each one's mutant is killed.\n\nF1 and F8, minor, code (a snapshot that fails the window check asks to resubscribe on every push). Real; the probe on the old code gave:\n- 5 crossed books5 pushes: 5 x (CROSSED, resubscribe=True).\n- 3 Bybit depth-1 snapshots with an empty ask: 3 x (EMPTY_SIDE, True).\nFixed in ws_book.py. `_confirm` now takes `snapshot=` and `_resync` takes `in_snapshot=`, so `resubscribe = reason is not AWAITING_SNAPSHOT and not in_snapshot`. An EMPTY_SIDE or CROSSED found in a snapshot drops the book (state GAP, view None, `last_confirmed_ms` kept) with `resubscribe=False`. Its detail now reads 'snapshot <fault> at id N'; a fault found by a delta still reads 'book ...' and keeps `resubscribe=True`. Sequence, WRONG_STREAM and INVALID_FRAME faults on snapshots still resubscribe. I updated the module docstring with a new 'One exception' rule citing DOC L29705 and L1900, plus the Resync and ResyncReason docstrings. New tests:\n- `test_a_lasting_crossed_okx_snapshot_stream_never_asks_to_resubscribe` (books5 and bbo-tbt: 5 pushes, 0 asks, then a sound push gives a view);\n- `test_a_lasting_empty_side_on_bybit_depth_1_never_asks_to_resubscribe`;\n- `test_a_crossed_okx_books_snapshot_and_its_updates_never_ask_to_resubscribe`;\n- `test_a_snapshot_that_is_not_a_window_drops_a_synced_book_without_a_resubscription`.\nThe property oracle `assert_sound` now encodes the rule. New mutants M6-15 (the old behaviour) and M6-16 (delta-found faults stop resubscribing) are both killed.\n\nF2 and F5, minor (`last_confirmed_ms` not pinned after window faults or across AWAITING). Real: RV-1/TS-06 and RV-4 survived. `assert_dropped` now takes the frame, reads `last_confirmed_ms` before applying it, and asserts it is unchanged after. Every window-fault frame now carries `ts_ms=FAULT_MS` (5000), so a wrong stamp shows. The Bybit and OKX AWAITING tests assert `last_confirmed_ms == 1000` after every dropped frame. The OKX lost-update replay asserts it too. TS-06 and RV-4 are killed.\n\nF3, major (WRONG_STREAM never tested on snapshots). Real: TS-02 and TS-03 survived. I split the test into `test_a_bybit_frame_of_another_stream_is_an_inconsistency` and `test_an_okx_frame_of_another_stream_is_an_inconsistency`, both parametrized:\n- Bybit: delta and snapshot, each of another symbol or another depth.\n- OKX: an update and a books snapshot of another instId, a books5 push into a books sync, and a books5 push of another instId into a books5 sync.\nEach asserts WRONG_STREAM, state GAP and view None. TS-02 and TS-03 are killed (2 failing cases each).\n\nF4, major (OKX in-flight updates after a gap). Real: TS-04 survived. Added `test_after_a_resync_okx_updates_are_dropped_until_the_snapshot_arrives`: a normal update, a heartbeat shape and a reset shape all give AWAITING_SNAPSHOT with resubscribe False, `last_resync` is the answer, and the counters show SEQUENCE_GAP 1, AWAITING 3, VENUE_RESET 0. The OKX lost-update replay now feeds `frames[lost+2:]`, asserting AWAITING for each, the GAP state and the counters. The OKX property test now checks the frames after the gap the same way. TS-04 is killed (5 failures).\n\nF6, minor (`known_depth_bps_ask` not tested on a full side). Real: TS-05 survived. Added `test_the_known_depth_of_a_full_ask_side_is_counted_up_from_the_touch`, which expects 49*10000/1001 = 489.51. The Bybit orderbook50 and OKX books replays now check both known depths against an independent float formula, and that they are positive, after every frame. TS-05 and S7 are killed.\n\nF7, minor (reset and behind boundaries). Real: TS-07, TS-08, TS-09 and TS-12 survived.\n- The OKX venue-reset test is parametrized over seqId 3 with levels, seqId 14 (one below prevSeqId 15), and seqId 3 with no levels.\n- The prevSeqId gap test gains (prev 50, seq 3) with last 100, which gives SEQUENCE_GAP.\n- The Bybit SNAPSHOT_BEHIND test is parametrized over u 10 (last - 1), 9 and 2.\nAll four mutants are killed.\n\nF9, minor (counters copy, `last_resync` after AWAITING, quantity exponent). Real: TS-10, TS-11 and TS-15 survived.\n- `test_counters_are_a_copy` now applies a gap after taking the counters and asserts the earlier copy still shows 0.\n- The new `assert_waiting` helper asserts `sync.last_resync is answer`; it is used in the AWAITING tests.\n- The malformed-snapshot cases gain quantities 1e40 and 1e-40.\nAll three mutants are killed.\n\nMutation verification on the scratch copy (.cache/claude-85437152/mut/mv6/src): 31 mutants (the plan's M6-1..M6-14, new M6-15 and M6-16, the reviewer's TS-02..TS-12, TS-15, RV-4 and S7), all KILLED under both the dev and ci profiles, and each is killed by every test named for it. The copy was restored and checked identical afterwards. Results: .cache/claude-85437152/mut/mv6/results-r2.json, mutations-r2.json and run-r2-part1.log / run-r2-part2.log. The first runner pass crashed on TS-05 because pytest output contained a non-UTF-8 byte; I made the runner decode with errors=replace and resumed from TS-05. No result was lost.",
+  "mutations": [
+   {
+    "id": "M6-1",
+    "edit": "a gap accepted: a Bybit delta that skips u is applied",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if update_id != last_id + 1:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_skipped_bybit_update_id_is_a_gap_that_asks_to_resubscribe",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_lost_bybit_delta_is_a_gap_and_the_next_snapshot_recovers",
+     "tests/unit/domain/test_ws_book_properties.py::test_one_lost_repeated_or_swapped_bybit_delta_is_reported_where_it_shows"
+    ],
+    "verified": "KILLED: dev 8 failed, ci 8 failed; every named test fails"
+   },
+   {
+    "id": "M6-2a",
+    "edit": "u=1 not treated as a reset (snapshot)",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            and update_id != BYBIT_RESTART_UPDATE_ID\n",
+    "new": "            and True\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_restart_snapshot_with_u_1_replaces_the_book_and_the_chain_restarts",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_bybit_restart_mid_stream_replaces_the_captured_book"
+    ],
+    "verified": "KILLED: dev 2 failed, ci 2 failed; every named test fails"
+   },
+   {
+    "id": "M6-2b",
+    "edit": "u=1 not treated as a reset (delta)",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if update_id == BYBIT_RESTART_UPDATE_ID:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_delta_with_u_1_is_a_venue_reset_that_waits_for_a_new_snapshot",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_bybit_restart_mid_stream_replaces_the_captured_book"
+    ],
+    "verified": "KILLED: dev 2 failed, ci 2 failed; every named test fails"
+   },
+   {
+    "id": "M6-3",
+    "edit": "OKX seqId continuity unchecked",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if previous is None or previous != last_id:\n",
+    "new": "        if previous is None:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_prev_seq_id_that_is_not_the_last_seq_id_is_a_gap",
+     "tests/unit/domain/test_ws_book.py::test_an_okx_heartbeat_off_the_chain_is_a_gap",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_lost_okx_update_breaks_the_prev_seq_id_chain",
+     "tests/unit/domain/test_ws_book_properties.py::test_one_lost_or_repeated_okx_update_is_a_gap_unless_it_was_a_heartbeat"
+    ],
+    "verified": "KILLED: dev 11 failed, ci 11 failed; every named test fails"
+   },
+   {
+    "id": "M6-4",
+    "edit": "a repeated Bybit u is not NOT_INCREASING",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if update_id <= last_id:\n",
+    "new": "        if update_id < last_id:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_repeated_or_older_bybit_update_id_is_not_increasing",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_repeated_or_late_bybit_delta_is_not_increasing"
+    ],
+    "verified": "KILLED: dev 3 failed, ci 3 failed; every named test fails"
+   },
+   {
+    "id": "M6-5",
+    "edit": "an OKX sequence reset is applied inline",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if seq_id < previous:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_seq_id_below_its_prev_seq_id_is_a_venue_reset",
+     "tests/unit/domain/test_ws_book_replay.py::test_an_okx_sequence_reset_after_the_captured_updates_waits_for_a_new_snapshot"
+    ],
+    "verified": "KILLED: dev 4 failed, ci 4 failed; every named test fails"
+   },
+   {
+    "id": "M6-6",
+    "edit": "the OKX heartbeat does not refresh last_confirmed_ms",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        self._heartbeats += 1\n        return self._confirm(ts_ms, snapshot=False)\n",
+    "new": "        self._heartbeats += 1\n        return self._window.view(None)\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_the_okx_empty_heartbeat_proves_liveness_without_changing_the_book",
+     "tests/unit/domain/test_ws_book_replay.py::test_an_okx_heartbeat_after_the_captured_updates_keeps_the_book_and_proves_liveness"
+    ],
+    "verified": "KILLED: dev 3 failed, ci 3 failed; every named test fails"
+   },
+   {
+    "id": "M6-7",
+    "edit": "best bid equal to best ask is not CROSSED",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if self._bids.best() >= self._asks.best():\n",
+    "new": "        if self._bids.best() > self._asks.best():\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_crossed_book_is_an_inconsistency_from_a_delta_or_a_snapshot"
+    ],
+    "verified": "KILLED: dev 2 failed, ci 2 failed; every named test fails"
+   },
+   {
+    "id": "M6-8",
+    "edit": "a delete of an unknown level is accepted",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            if price not in self.quantities:\n                return False\n",
+    "new": "            if price not in self.quantities:\n                return True\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_delete_of_an_unknown_level_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 1 failed, ci 1 failed; every named test fails"
+   },
+   {
+    "id": "M6-9",
+    "edit": "a side beyond the stream depth is accepted",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if len(bids) > self._depth or len(asks) > self._depth:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_side_beyond_the_depth_of_the_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 2 failed, ci 2 failed; every named test fails"
+   },
+   {
+    "id": "M6-10",
+    "edit": "a Bybit snapshot behind the book is accepted",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            and update_id < last_id\n",
+    "new": "            and update_id < 0\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_snapshot_behind_the_book_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 3 failed, ci 3 failed; every named test fails"
+   },
+   {
+    "id": "M6-11",
+    "edit": "a full window claims to be the whole side",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if held >= self._depth or count < held:\n",
+    "new": "        if count < held:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_full_window_is_cut_at_its_worst_price_and_a_shorter_side_is_complete",
+     "tests/unit/domain/test_ws_book_replay.py::test_bybit_orderbook50_replays_into_the_oracle_book_after_every_frame",
+     "tests/unit/domain/test_ws_book_properties.py::test_a_clean_bybit_stream_is_the_model_window_after_every_frame"
+    ],
+    "verified": "KILLED: dev 7 failed, ci 7 failed; every named test fails"
+   },
+   {
+    "id": "M6-12",
+    "edit": "AWAITING_SNAPSHOT also asks to resubscribe (resubscription storm)",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            resubscribe=reason is not ResyncReason.AWAITING_SNAPSHOT and not in_snapshot,\n",
+    "new": "            resubscribe=not in_snapshot,\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_after_a_resync_bybit_deltas_are_dropped_until_the_snapshot_arrives",
+     "tests/unit/domain/test_ws_book_properties.py::test_one_lost_repeated_or_swapped_bybit_delta_is_reported_where_it_shows"
+    ],
+    "verified": "KILLED: dev 14 failed, ci 14 failed; every named test fails"
+   },
+   {
+    "id": "M6-13",
+    "edit": "the OKX channel of a frame is not checked",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if frame.inst_id != self._symbol or frame.channel is not self._channel:\n",
+    "new": "        if frame.inst_id != self._symbol:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_frame_of_another_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 1 failed, ci 1 failed; every named test fails"
+   },
+   {
+    "id": "M6-14",
+    "edit": "the Bybit depth of a frame is not checked",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if frame.symbol != self._symbol or frame.depth != self._depth:\n",
+    "new": "        if frame.symbol != self._symbol:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_frame_of_another_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 2 failed, ci 2 failed; every named test fails"
+   },
+   {
+    "id": "M6-15",
+    "edit": "a snapshot that is itself not a window asks to resubscribe (one resubscription per push)",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            resubscribe=reason is not ResyncReason.AWAITING_SNAPSHOT and not in_snapshot,\n",
+    "new": "            resubscribe=reason is not ResyncReason.AWAITING_SNAPSHOT,\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_lasting_crossed_okx_snapshot_stream_never_asks_to_resubscribe",
+     "tests/unit/domain/test_ws_book.py::test_a_lasting_empty_side_on_bybit_depth_1_never_asks_to_resubscribe",
+     "tests/unit/domain/test_ws_book.py::test_a_crossed_okx_books_snapshot_and_its_updates_never_ask_to_resubscribe",
+     "tests/unit/domain/test_ws_book.py::test_a_snapshot_that_is_not_a_window_drops_a_synced_book_without_a_resubscription",
+     "tests/unit/domain/test_ws_book_properties.py::test_arbitrary_bybit_frames_never_raise_and_never_leave_a_broken_view"
+    ],
+    "verified": "KILLED: dev 8 failed, ci 8 failed; every named test fails"
+   },
+   {
+    "id": "M6-16",
+    "edit": "a window fault found by a delta no longer asks to resubscribe",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        self._deltas += 1\n        return self._confirm(ts_ms, snapshot=False)\n",
+    "new": "        self._deltas += 1\n        return self._confirm(ts_ms, snapshot=True)\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_crossed_book_is_an_inconsistency_from_a_delta_or_a_snapshot",
+     "tests/unit/domain/test_ws_book.py::test_an_empty_side_is_an_inconsistency_from_a_delta_or_a_snapshot",
+     "tests/unit/domain/test_ws_book.py::test_a_side_beyond_the_depth_of_the_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 4 failed, ci 4 failed; every named test fails"
+   },
+   {
+    "id": "TS-02",
+    "edit": "the Bybit symbol and depth check skipped for snapshots",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if frame.symbol != self._symbol or frame.depth != self._depth:\n",
+    "new": "        if frame.kind is BybitFrameKind.DELTA and (frame.symbol != self._symbol or frame.depth != self._depth):\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_frame_of_another_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 2 failed, ci 2 failed; every named test fails"
+   },
+   {
+    "id": "TS-03",
+    "edit": "the OKX instId check skipped for snapshots",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if frame.inst_id != self._symbol or frame.channel is not self._channel:\n",
+    "new": "        if (frame.inst_id != self._symbol and not frame.is_snapshot) or frame.channel is not self._channel:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_frame_of_another_stream_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 2 failed, ci 2 failed; every named test fails"
+   },
+   {
+    "id": "TS-04",
+    "edit": "OKX updates wait only in RESET_PENDING, not in GAP",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if self._state is not BookSyncState.SYNCED:\n            return self._resync(\n                ResyncReason.AWAITING_SNAPSHOT, f\"update seqId",
+    "new": "        if self._state is BookSyncState.RESET_PENDING:\n            return self._resync(\n                ResyncReason.AWAITING_SNAPSHOT, f\"update seqId",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_after_a_resync_okx_updates_are_dropped_until_the_snapshot_arrives",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_lost_okx_update_breaks_the_prev_seq_id_chain",
+     "tests/unit/domain/test_ws_book_properties.py::test_one_lost_or_repeated_okx_update_is_a_gap_unless_it_was_a_heartbeat"
+    ],
+    "verified": "KILLED: dev 5 failed, ci 5 failed; every named test fails"
+   },
+   {
+    "id": "TS-05",
+    "edit": "known depth without abs(): negative on the ask side",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        distance = abs(touch - frontier) * _BPS_PER_UNIT / touch\n",
+    "new": "        distance = (touch - frontier) * _BPS_PER_UNIT / touch\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_the_known_depth_of_a_full_ask_side_is_counted_up_from_the_touch",
+     "tests/unit/domain/test_ws_book_replay.py::test_bybit_orderbook50_replays_into_the_oracle_book_after_every_frame",
+     "tests/unit/domain/test_ws_book_replay.py::test_okx_books_replays_into_the_oracle_book_after_every_frame"
+    ],
+    "verified": "KILLED: dev 3 failed, ci 3 failed; every named test fails"
+   },
+   {
+    "id": "TS-06",
+    "edit": "last_confirmed_ms stamped before the window check",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        fault = self._window.fault()\n",
+    "new": "        self._last_confirmed_ms = ts_ms\n        fault = self._window.fault()\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_crossed_book_is_an_inconsistency_from_a_delta_or_a_snapshot",
+     "tests/unit/domain/test_ws_book.py::test_an_empty_side_is_an_inconsistency_from_a_delta_or_a_snapshot",
+     "tests/unit/domain/test_ws_book.py::test_a_side_beyond_the_depth_of_the_stream_is_an_inconsistency",
+     "tests/unit/domain/test_ws_book.py::test_a_snapshot_that_is_not_a_window_drops_a_synced_book_without_a_resubscription"
+    ],
+    "verified": "KILLED: dev 6 failed, ci 6 failed; every named test fails"
+   },
+   {
+    "id": "TS-07",
+    "edit": "OKX reset boundary: seqId one below prevSeqId applied inline",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if seq_id < previous:\n",
+    "new": "        if seq_id + 1 < previous:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_seq_id_below_its_prev_seq_id_is_a_venue_reset"
+    ],
+    "verified": "KILLED: dev 1 failed, ci 1 failed; every named test fails"
+   },
+   {
+    "id": "TS-08",
+    "edit": "Bybit snapshot-behind boundary: u = last - 1 installed",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            and update_id < last_id\n",
+    "new": "            and update_id + 1 < last_id\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_bybit_snapshot_behind_the_book_is_an_inconsistency"
+    ],
+    "verified": "KILLED: dev 1 failed, ci 1 failed; every named test fails"
+   },
+   {
+    "id": "TS-09",
+    "edit": "heartbeat checked before the reset: a reset without levels keeps the book",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if seq_id < previous:\n            return self._resync(\n                ResyncReason.VENUE_RESET, f\"seqId {seq_id} below prevSeqId {previous}\"\n            )\n        if not frame.bids and not frame.asks:\n            return self._heartbeat(seq_id, frame.ts_ms)\n",
+    "new": "        if not frame.bids and not frame.asks:\n            return self._heartbeat(seq_id, frame.ts_ms)\n        if seq_id < previous:\n            return self._resync(\n                ResyncReason.VENUE_RESET, f\"seqId {seq_id} below prevSeqId {previous}\"\n            )\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_seq_id_below_its_prev_seq_id_is_a_venue_reset"
+    ],
+    "verified": "KILLED: dev 1 failed, ci 1 failed; every named test fails"
+   },
+   {
+    "id": "TS-10",
+    "edit": "counters hand out the live dict",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "            resyncs=MappingProxyType(dict(self._resyncs)),\n",
+    "new": "            resyncs=MappingProxyType(self._resyncs),\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_counters_are_a_copy"
+    ],
+    "verified": "KILLED: dev 1 failed, ci 1 failed; every named test fails"
+   },
+   {
+    "id": "TS-11",
+    "edit": "last_resync recorded only when it asks to resubscribe",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        self._last_resync = answer\n",
+    "new": "        if answer.resubscribe:\n            self._last_resync = answer\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_after_a_resync_bybit_deltas_are_dropped_until_the_snapshot_arrives",
+     "tests/unit/domain/test_ws_book.py::test_after_a_resync_okx_updates_are_dropped_until_the_snapshot_arrives",
+     "tests/unit/domain/test_ws_book_properties.py::test_arbitrary_bybit_frames_never_raise_and_never_leave_a_broken_view"
+    ],
+    "verified": "KILLED: dev 11 failed, ci 11 failed; every named test fails"
+   },
+   {
+    "id": "TS-12",
+    "edit": "the OKX reset checked before continuity",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if previous is None or previous != last_id:\n            return self._resync(\n                ResyncReason.SEQUENCE_GAP, f\"prevSeqId {previous} but last seqId {last_id}\"\n            )\n        if seq_id < previous:\n            return self._resync(\n                ResyncReason.VENUE_RESET, f\"seqId {seq_id} below prevSeqId {previous}\"\n            )\n",
+    "new": "        if previous is not None and seq_id < previous:\n            return self._resync(\n                ResyncReason.VENUE_RESET, f\"seqId {seq_id} below prevSeqId {previous}\"\n            )\n        if previous is None or previous != last_id:\n            return self._resync(\n                ResyncReason.SEQUENCE_GAP, f\"prevSeqId {previous} but last seqId {last_id}\"\n            )\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_an_okx_prev_seq_id_that_is_not_the_last_seq_id_is_a_gap"
+    ],
+    "verified": "KILLED: dev 1 failed, ci 1 failed; every named test fails"
+   },
+   {
+    "id": "TS-15",
+    "edit": "only the price exponent is bounded",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "    if max(abs(price.adjusted()), abs(quantity.adjusted())) > DECIMAL_MAX_EXPONENT:\n",
+    "new": "    if abs(price.adjusted()) > DECIMAL_MAX_EXPONENT:\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_malformed_bybit_snapshot_is_refused"
+    ],
+    "verified": "KILLED: dev 2 failed, ci 2 failed; every named test fails"
+   },
+   {
+    "id": "RV-4",
+    "edit": "AWAITING_SNAPSHOT forgets last_confirmed_ms",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        if reason is not ResyncReason.AWAITING_SNAPSHOT:\n            self._window.clear()\n",
+    "new": "        if reason is ResyncReason.AWAITING_SNAPSHOT:\n            self._last_confirmed_ms = None\n        if reason is not ResyncReason.AWAITING_SNAPSHOT:\n            self._window.clear()\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_after_a_resync_bybit_deltas_are_dropped_until_the_snapshot_arrives",
+     "tests/unit/domain/test_ws_book.py::test_after_a_resync_okx_updates_are_dropped_until_the_snapshot_arrives",
+     "tests/unit/domain/test_ws_book_replay.py::test_a_lost_okx_update_breaks_the_prev_seq_id_chain"
+    ],
+    "verified": "KILLED: dev 4 failed, ci 4 failed; every named test fails"
+   },
+   {
+    "id": "S7",
+    "edit": "known depth divided by the frontier instead of the touch",
+    "path": "src/trader_domain/ws_book.py",
+    "old": "        distance = abs(touch - frontier) * _BPS_PER_UNIT / touch\n",
+    "new": "        distance = abs(touch - frontier) * _BPS_PER_UNIT / frontier\n",
+    "tests": [
+     "tests/unit/domain/test_ws_book.py::test_a_full_window_is_cut_at_its_worst_price_and_a_shorter_side_is_complete",
+     "tests/unit/domain/test_ws_book.py::test_the_known_depth_of_a_full_ask_side_is_counted_up_from_the_touch"
+    ],
+    "verified": "KILLED: dev 5 failed, ci 5 failed; every named test fails"
+   }
+  ],
+  "tests_added": [
+   "tests/unit/domain/test_ws_book.py::test_a_snapshot_that_is_not_a_window_drops_a_synced_book_without_a_resubscription",
+   "tests/unit/domain/test_ws_book.py::test_a_lasting_crossed_okx_snapshot_stream_never_asks_to_resubscribe[books5|bbo-tbt]",
+   "tests/unit/domain/test_ws_book.py::test_a_lasting_empty_side_on_bybit_depth_1_never_asks_to_resubscribe",
+   "tests/unit/domain/test_ws_book.py::test_a_crossed_okx_books_snapshot_and_its_updates_never_ask_to_resubscribe",
+   "tests/unit/domain/test_ws_book.py::test_a_bybit_frame_of_another_stream_is_an_inconsistency[delta-symbol|delta-depth|snapshot-symbol|snapshot-depth]",
+   "tests/unit/domain/test_ws_book.py::test_an_okx_frame_of_another_stream_is_an_inconsistency[update-inst|snapshot-inst|channel|push-inst]",
+   "tests/unit/domain/test_ws_book.py::test_after_a_resync_okx_updates_are_dropped_until_the_snapshot_arrives",
+   "tests/unit/domain/test_ws_book.py::test_the_known_depth_of_a_full_ask_side_is_counted_up_from_the_touch",
+   "tests/unit/domain/test_ws_book.py::test_an_okx_seq_id_below_its_prev_seq_id_is_a_venue_reset[below|one-below|without-levels] (was one case)",
+   "tests/unit/domain/test_ws_book.py::test_an_okx_prev_seq_id_that_is_not_the_last_seq_id_is_a_gap[a-reset-off-the-chain] (new case)",
+   "tests/unit/domain/test_ws_book.py::test_a_bybit_snapshot_behind_the_book_is_an_inconsistency[10|9|2] (was one case)",
+   "tests/unit/domain/test_ws_book.py::test_a_malformed_bybit_snapshot_is_refused (+ quantity 1e40 and 1e-40)",
+   "tests/unit/domain/test_ws_book.py::test_counters_are_a_copy (now checks that an earlier copy does not change)",
+   "assert_dropped now applies the frame and pins last_confirmed_ms; the new assert_waiting pins last_resync; window-fault frames carry ts_ms=FAULT_MS",
+   "tests/unit/domain/test_ws_book_replay.py: assert_known_depth on every frame of the Bybit orderbook50 and OKX books replays; the OKX lost-update replay feeds frames[lost+2:] as AWAITING and checks last_confirmed_ms and the counters",
+   "tests/unit/domain/test_ws_book_properties.py: assert_sound encodes the snapshot-fault resubscribe rule and last_resync; the OKX fault property checks the in-flight frames after a gap"
+  ],
+  "deviations_from_plan": "The plan text has no rule for window faults found in a snapshot. It asks for 'GAP and a resubscribe' only for Bybit sequence faults. The new rule is: an EMPTY_SIDE or CROSSED found in a snapshot drops the book with resubscribe=False. It narrows the old any-inconsistency-resubscribes behaviour and stays inside the plan; it is documented in the module docstring ('One exception').\n\nTest structure changes:\n- `assert_dropped` now takes the frame instead of the result.\n- `test_a_frame_of_another_stream_is_an_inconsistency` was split into the Bybit and OKX parametrized tests. The M6-13 and M6-14 test references were updated to match.\n- `test_only_awaiting_snapshot_leaves_the_resubscription_to_the_caller` was renamed to `test_a_refused_frame_asks_to_resubscribe_and_a_sync_without_a_book_does_not`, because AWAITING is no longer the only reason without a resubscribe.\n\nThe Resync detail for a window fault found in a snapshot now reads 'snapshot <fault> at id N'; a fault found by a delta keeps 'book <fault> at id N'.\n\nNo file outside the MV6-owned set was edited. Nothing was committed.",
+  "open_issues": "MV12 obligation (hand-off): after a CROSSED or EMPTY_SIDE snapshot on an incremental stream (OKX books, Bybit orderbook.50), the sync returns state GAP with resubscribe=False. Every later delta answers AWAITING_SNAPSHOT. The hub must therefore resubscribe on its own AWAITING deadline, rationed below OKX's 480 subscribe/unsubscribe/login operations per connection per hour (DOC L1900). On snapshot-only streams (OKX books5 and bbo-tbt, Bybit depth 1) a lasting crossed or empty book just withholds the view until a sound push arrives. I did not edit the plan files (C:/Users/NSDAA/CRYPTO/.cache/mv-design/PLAN.md MV6/MV12), which are outside this track's workspace; the lead should add this line to MV12's behaviour and tests.\n\nThe broad Linux run is RED only on other tracks' files (listed in linux_result). The MV14/R12 risk_evaluate WLW-3 and the risk inputs.py / risk_verify.py SCOPE-TRADE failures belong to the engineers currently writing those files. The stream_seam.py '/ws/v5/business' SCOPE-STREAM and coin_map.py VEN-3 failures are outside MV6.\n\nRelayed user question (not part of this step; for the orchestrator to answer in Arabic): AGENTS.md section 3 says the router-side program is the container `trader-vps` on the MikroTik CCR2116 (`trader@172.31.0.2`). That is the RouterOS container route (a Docker-style image), not RouterOS scripting. This step did not check or change anything about the router.",
+  "needs_other_files": "none"
+ }
+}

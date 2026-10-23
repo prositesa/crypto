@@ -1,0 +1,42 @@
+..F..FF                                                                  [100%]
+================================== FAILURES ===================================
+______ test_venue_of_names_the_account_of_each_segment[KRAKEN_PF-KRAKEN] ______
+
+segment = <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>
+venue = <VenueId.KRAKEN: 'KRAKEN'>
+
+    @pytest.mark.parametrize(("segment", "venue"), sorted(VENUE_OF.items()))
+    def test_venue_of_names_the_account_of_each_segment(segment: ContractVenue, venue: VenueId) -> None:
+>       assert venue_of(segment) is venue
+E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.KRAKEN: 'KRAKEN'>
+E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>)
+
+tests\unit\domain\test_venues.py:124: AssertionError
+____________ test_the_kraken_segment_is_kraken_s_and_kraken_s_only ____________
+
+    def test_the_kraken_segment_is_kraken_s_and_kraken_s_only() -> None:
+        """Mutation K0-1 (venue_of(KRAKEN_PF) = BINANCE) and K0-2 (its unit CONTRACT_LINEAR) disagree
+        with these; the Binance guard refuses it before anything is read (plan 4.1, MV K1)."""
+>       assert venue_of(KRAKEN_PF) is VenueId.KRAKEN
+E       AssertionError: assert <VenueId.BINANCE: 'BINANCE'> is <VenueId.KRAKEN: 'KRAKEN'>
+E        +  where <VenueId.BINANCE: 'BINANCE'> = venue_of(<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>)
+E        +  and   <VenueId.KRAKEN: 'KRAKEN'> = VenueId.KRAKEN
+
+tests\unit\domain\test_venues.py:417: AssertionError
+___________ test_the_venue_and_segment_tables_are_total_and_inverse ___________
+
+    def test_the_venue_and_segment_tables_are_total_and_inverse() -> None:
+        assert set(SEGMENTS_OF) == set(VenueId)
+        listed = [segment for segments in SEGMENTS_OF.values() for segment in segments]
+        assert sorted(listed) == sorted(ContractVenue)  # each segment exactly once
+        for venue, segments in SEGMENTS_OF.items():
+>           assert all(venue_of(segment) is venue for segment in segments)
+E           assert False
+E            +  where False = all(<generator object test_the_venue_and_segment_tables_are_total_and_inverse.<locals>.<genexpr> at 0x00000143A2A2B840>)
+
+tests\architecture\test_venue_static.py:925: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment[KRAKEN_PF-KRAKEN]
+FAILED tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only
+FAILED tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse
+3 failed, 4 passed in 2.15s

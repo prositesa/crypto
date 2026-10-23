@@ -1,0 +1,94 @@
+.........FFFFFF                                                          [100%]
+================================== FAILURES ===================================
+_ test_the_private_websocket_login_and_feeds_are_stream_findings[{"event": "challenge", "api_key": "k"}] _
+
+text = '{"event": "challenge", "api_key": "k"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:243: AssertionError
+_ test_the_private_websocket_login_and_feeds_are_stream_findings[{"event": "subscribe", "feed": "open_orders"}] _
+
+text = '{"event": "subscribe", "feed": "open_orders"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:243: AssertionError
+_ test_the_private_websocket_login_and_feeds_are_stream_findings[{"feed": "fills"}] _
+
+text = '{"feed": "fills"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:243: AssertionError
+_ test_the_private_websocket_login_and_feeds_are_stream_findings[{"feed": "balances"}] _
+
+text = '{"feed": "balances"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:243: AssertionError
+_ test_the_private_websocket_login_and_feeds_are_stream_findings[{'feed': 'open_positions'}] _
+
+text = "{'feed': 'open_positions'}"
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:243: AssertionError
+_ test_the_private_websocket_login_and_feeds_are_stream_findings[{"feed" : "notifications_auth"}] _
+
+text = '{"feed" : "notifications_auth"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:243: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings[{"event": "challenge", "api_key": "k"}]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings[{"event": "subscribe", "feed": "open_orders"}]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings[{"feed": "fills"}]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings[{"feed": "balances"}]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings[{'feed': 'open_positions'}]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings[{"feed" : "notifications_auth"}]
+6 failed, 9 passed in 1.03s

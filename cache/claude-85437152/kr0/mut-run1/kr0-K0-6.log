@@ -1,0 +1,37 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________________ test_the_descriptor_of_each_venue ______________________
+
+    def test_the_descriptor_of_each_venue() -> None:
+        assert list(VENUE_DESCRIPTORS) == list(VenueId)
+        binance, bybit, okx, kraken = (VENUE_DESCRIPTORS[venue] for venue in VenueId)
+        assert (binance.display_name, binance.segments, binance.credential_kinds) == (
+            "Binance",
+            (USD_M, COIN_M),
+            (CredentialKind.KEYPAIR_ED25519,),
+        )
+        assert (bybit.display_name, bybit.segments, bybit.credential_kinds) == (
+            "Bybit",
+            (BYBIT_LINEAR,),
+            (CredentialKind.KEYPAIR_RSA2048, CredentialKind.HMAC),
+        )
+        assert (okx.display_name, okx.segments, okx.credential_kinds) == (
+            "OKX",
+            (OKX_SWAP,),
+            (CredentialKind.HMAC_PASSPHRASE,),
+        )
+        # Kraken plan 4.1 and 4.7: an API key with its base64 private key, HMAC-SHA512, the only kind
+>       assert (kraken.display_name, kraken.segments, kraken.credential_kinds) == (
+            "Kraken",
+            (KRAKEN_PF,),
+            (CredentialKind.HMAC_SHA512,),
+        )
+E       AssertionError: assert ('Kraken', (<...AC: 'HMAC'>,)) == ('Kraken', (<...AC_SHA512'>,))
+E         
+E         At index 2 diff: (<CredentialKind.HMAC: 'HMAC'>,) != (<CredentialKind.HMAC_SHA512: 'HMAC_SHA512'>,)
+E         Use -v to get more diff
+
+tests\unit\domain\test_venues.py:349: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue - ...
+1 failed in 1.80s

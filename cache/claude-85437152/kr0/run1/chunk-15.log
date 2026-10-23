@@ -1,0 +1,88 @@
+........FFF...........                                                   [100%]
+================================== FAILURES ===================================
+________________ test_source_links_are_not_followed_or_removed ________________
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_source_links_are_not_foll0')
+
+    def test_source_links_are_not_followed_or_removed(tmp_path: Path) -> None:
+        outside = put(tmp_path / "outside", b"private")
+        source = tmp_path / "source"
+        source.mkdir()
+>       (source / "link").symlink_to(outside)
+
+tests\unit\test_laptop_consolidation.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_source_links_are_not_foll0/source/link')
+target = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_source_links_are_not_foll0/outside')
+target_is_directory = False
+
+    def symlink_to(self, target, target_is_directory=False):
+        """
+        Make this path a symlink pointing to the target path.
+        Note the order of arguments (link, target) is the reverse of os.symlink.
+        """
+>       os.symlink(target, self, target_is_directory)
+E       OSError: [WinError 1314] A required privilege is not held by the client: 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\pt\\kr0-15\\test_source_links_are_not_foll0\\outside' -> 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\pt\\kr0-15\\test_source_links_are_not_foll0\\source\\link'
+
+C:\Python314\Lib\pathlib\__init__.py:1213: OSError
+_______________ test_destination_link_does_not_redirect_a_copy ________________
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_destination_link_does_not0')
+
+    def test_destination_link_does_not_redirect_a_copy(tmp_path: Path) -> None:
+        source = put(tmp_path / "source", b"incoming")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        alias = tmp_path / "alias"
+>       alias.symlink_to(outside, target_is_directory=True)
+
+tests\unit\test_laptop_consolidation.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_destination_link_does_not0/alias')
+target = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_destination_link_does_not0/outside')
+target_is_directory = True
+
+    def symlink_to(self, target, target_is_directory=False):
+        """
+        Make this path a symlink pointing to the target path.
+        Note the order of arguments (link, target) is the reverse of os.symlink.
+        """
+>       os.symlink(target, self, target_is_directory)
+E       OSError: [WinError 1314] A required privilege is not held by the client: 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\pt\\kr0-15\\test_destination_link_does_not0\\outside' -> 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\pt\\kr0-15\\test_destination_link_does_not0\\alias'
+
+C:\Python314\Lib\pathlib\__init__.py:1213: OSError
+_________ test_review_does_not_delete_a_file_based_on_linked_original _________
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_review_does_not_delete_a_0')
+
+    def test_review_does_not_delete_a_file_based_on_linked_original(tmp_path: Path) -> None:
+        home = tmp_path / "home"
+        review = home / "REVIEW"
+        outside = put(tmp_path / "outside", b"same")
+        home.mkdir()
+>       (home / "a").symlink_to(outside)
+
+tests\unit\test_laptop_consolidation.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_review_does_not_delete_a_0/home/a')
+target = WindowsPath('C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/pt/kr0-15/test_review_does_not_delete_a_0/outside')
+target_is_directory = False
+
+    def symlink_to(self, target, target_is_directory=False):
+        """
+        Make this path a symlink pointing to the target path.
+        Note the order of arguments (link, target) is the reverse of os.symlink.
+        """
+>       os.symlink(target, self, target_is_directory)
+E       OSError: [WinError 1314] A required privilege is not held by the client: 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\pt\\kr0-15\\test_review_does_not_delete_a_0\\outside' -> 'C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\pt\\kr0-15\\test_review_does_not_delete_a_0\\home\\a'
+
+C:\Python314\Lib\pathlib\__init__.py:1213: OSError
+=========================== short test summary info ===========================
+FAILED tests/unit/test_laptop_consolidation.py::test_source_links_are_not_followed_or_removed
+FAILED tests/unit/test_laptop_consolidation.py::test_destination_link_does_not_redirect_a_copy
+FAILED tests/unit/test_laptop_consolidation.py::test_review_does_not_delete_a_file_based_on_linked_original
+3 failed, 19 passed in 17.05s
+exit=1

@@ -1,0 +1,122 @@
+........................................................................ [ 12%]
+..............................F......................................... [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+........................................................................ [ 72%]
+........................................................................ [ 84%]
+........................................................................ [ 96%]
+......................                                                   [100%]
+================================== FAILURES ===================================
+____ test_a_paper_approval_is_rechecked_through_the_production_composition ____
+
+    def test_a_paper_approval_is_rechecked_through_the_production_composition() -> None:
+        """The PAPER runtime of the native factory (Linux: it imports fcntl, and no platform skip
+        hides that), its virtual account, configured model, paper guard and owned clock, composed by
+        build_risk_engine: an approved entry, then the instrument's listing moves (its maximum
+        quantity doubles, not binding here; decision D4) and the recheck, on a fresh read, commits
+        one replacement unit through the virtual book's own commit checks. The paper guard's facts
+        leave undispatched reservations to the reserved terms (paper_account_of), so the prior is
+        counted nowhere once revoked: one live reservation and one cash hold remain."""
+>       from tests.unit.ctl import test_risk_engine_wiring as wiring  # noqa: PLC0415 - Linux only
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\risk\test_engine_recheck.py:1635: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\.venv\Lib\site-packages\_pytest\assertion\rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests\unit\ctl\test_risk_engine_wiring.py:31: in <module>
+    from tests.unit.ctl import test_paper_config_wiring as wiring
+..\..\..\.venv\Lib\site-packages\_pytest\assertion\rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests\unit\ctl\test_paper_config_wiring.py:29: in <module>
+    from trader.admin.ctl import virtual_account as native
+src\trader\admin\ctl\virtual_account.py:54: in <module>
+    from trader.admin.ctl.market_real_wiring import production_read_settings
+src\trader\admin\ctl\market_real_wiring.py:60: in <module>
+    from trader.admin.ctl.real_wiring import (
+src\trader\admin\ctl\real_wiring.py:57: in <module>
+    from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    """OS-level writer lock of one database file (ARCHITECTURE.md AR-D-07 SW-1 and SW-5).
+    
+    Exactly one handle at a time may hold the lock of ``core.db`` or of ``market.db``. Every
+    read-write open goes through ``WriterLock.acquire`` first, in ``core`` and in ``core --emergency``
+    (which also takes the D-01 single-instance lock) and in any maintenance tool (SW-5: ``ctl
+    restore`` and by-hand migrations run only while ``core`` is stopped, because they cannot get this
+    lock while it runs).
+    
+    Mechanism (Linux, the only platform since the decision of 2026-10-15; Linux port task L3):
+    ``fcntl.flock(LOCK_EX | LOCK_NB)`` on the sidecar file ``<database>.writer-lock``. The kernel owns
+    the truth:
+    
+    * a ``flock`` lock belongs to the open file description, so a second acquisition is refused even
+      from the same process: a second ``WriterLock`` object opens the sidecar again, gets a
+      description of its own, and the kernel refuses it while the first one holds the lock;
+    * the kernel releases it when the last descriptor of that description is closed. That is part of
+      the holder's death however it dies (SIGKILL, a crash, the OOM killer) and happens before the
+      death is reported to anyone, so a stale lock file never blocks the next start. The descriptor
+      is opened ``O_CLOEXEC``: a program the holder starts would otherwise inherit it and keep the
+      lock after the holder has died;
+    * the lock is advisory and covers the whole file, so the diagnostic record can be read while the
+      lock is held.
+    
+    Never ``fcntl.lockf`` or ``F_SETLK``: those POSIX record locks belong to the PROCESS. A second
+    ``WriterLock`` of the same process would be granted, and closing ANY descriptor of the file in
+    that process drops them all, so the probe of ``verify_still_held`` would silently give away the
+    lock it checks. For the same reason only the sidecar is ever opened here, never the database
+    file: SQLite holds POSIX record locks on the database file, and closing any descriptor of that
+    file in this process would drop them (sqlite.org "How To Corrupt An SQLite Database File", 2.2).
+    
+    The sidecar is the SIBLING of the database file, in the same directory: a directory bind mount
+    that gives the directory a second path reaches the same sidecar (one inode, one lock). It is named
+    after the CANONICAL path of the database file (``database_file.resolve_database_file``, which
+    refuses a symbolic link, a ``..`` segment, a hard link and a file bind mount, because a second
+    name of the file would otherwise get its own lock). The sidecar itself is opened ``O_NOFOLLOW``
+    (a symbolic link planted on its name is refused), must be a regular file with exactly ONE name,
+    is created owner-only (``WRITER_LOCK_FILE_MODE``: an account that could open it could take the
+    lock and keep ``core`` from starting), and must still be the file under its name once the lock is
+    held: a sidecar replaced in between would leave this process holding the lock of a file that
+    nobody else opens.
+    
+    One name, because ``O_NOFOLLOW`` stops only a symbolic link: a hard link of ANOTHER file planted on
+    the sidecar name (``os.link(market.db, core.db.writer-lock)`` needs nothing but write access to
+    the directory) opens as a regular file, and taking the lock writes the record into it, so the
+    first open would truncate that other file (review finding SA-1: ``market.db`` lost every row). A
+    sidecar with ``st_nlink != 1`` is therefore refused before it is locked, read or truncated, a link
+    made while it is being locked is refused once the lock is held, one made later makes
+    ``verify_still_held`` answer False (the lock no longer provably guards only this database), and
+    ``release`` never truncates a file that has another name.
+    
+    Restarts and the emergency path. The kernel frees the lock of a dead holder at once, but a holder
+    that is still dying (blocked in uninterruptible I/O on the disk, it ends only when that I/O does)
+    still holds it. Every restart and ``core --emergency`` path must therefore call
+    ``open_writer(wait_for_dead_holder=True)``: at most ``WRITER_LOCK_ATTEMPTS`` attempts,
+    ``WRITER_LOCK_RETRY_INTERVAL_NS`` apart on the injected ``LockWaiter`` (never ``time.sleep``),
+    ending in ``WriterLockHeldError`` when the holder is alive. Only a refusal that survives the wait
+    means "another instance is running".
+    
+    The diagnostic record (pid, acquisition time) is written after the lock is held and blanked on a
+    clean release. A record found while the lock is free means the previous holder did not release
+    cleanly. It is DIAGNOSTIC ONLY: it is never used to decide whether the lock is free, and a clean
+    exit is not proven by a blank record (a power loss can lose the blanking or the writing of the
+    record). Recovery after a start must run unconditionally, whatever ``previous_exit_unclean`` says.
+    """
+    
+    import contextlib
+    import errno
+>   import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+
+src\trader\store\writer_lock.py:68: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_recheck.py::test_a_paper_approval_is_rechecked_through_the_production_composition
+1 failed, 597 passed in 552.46s (0:09:12)
+exit=1

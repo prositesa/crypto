@@ -1,0 +1,26 @@
+--- a/tests/unit/venues/test_coin_map.py
++++ b/tests/unit/venues/test_coin_map.py
+@@ -898,6 +898,23 @@
+     ranked = sorted((rule.rank, segment) for segment, rule in rules.items() if rule is not None)
+     assert [segment for _, segment in ranked] == [USD_M, BYBIT, OKX]
+     assert rules[COIN_M] is None
++    # Kraken (task KR0 of .cache/kr-design/PLAN.md): a fail-closed placeholder until task KR3
++    assert rules[ContractVenue.KRAKEN_PF] is None
++
++
++def test_a_kraken_listing_is_never_a_reference_until_kr3() -> None:
++    """Kraken plan KC31: the placeholder row refuses. A lone Kraken listing that would otherwise
++    qualify (a trading USDT crypto perpetual) has no reference and stays UNMAPPED, never a
++    KeyError; beside a Binance listing the reference stays Binance's."""
++    kraken = listing(ContractVenue.KRAKEN_PF, "PF_AAAUSD", "AAA")
++    lone = build([kraken])
++    assert "AAA" not in lone.references
++    assert state(lone, ContractVenue.KRAKEN_PF, "PF_AAAUSD") == (
++        MatchState.UNMAPPED,
++        MatchReason.NO_REFERENCE,
++    )
++    both = build([kraken, listing(USD_M, "AAAUSDT", "AAA")])
++    assert both.references["AAA"] == key(USD_M, "AAAUSDT")
+
+
+ def test_an_entry_refuses_fields_that_contradict_each_other() -> None:

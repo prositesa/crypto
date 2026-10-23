@@ -1,0 +1,37 @@
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+..............................................................F......... [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+..........                                                               [100%]
+================================== FAILURES ===================================
+_______ test_the_specs_of_the_four_segments_are_valid_with_their_units ________
+
+    def test_the_specs_of_the_four_segments_are_valid_with_their_units() -> None:
+        specs = (make_spec(), make_coin_m_spec(), make_bybit_spec(), make_okx_spec())
+        assert [spec.quantity_unit for spec in specs] == [
+            QuantityUnit.BASE,
+            QuantityUnit.CONTRACT_INVERSE,
+            QuantityUnit.BASE,
+            QuantityUnit.CONTRACT_LINEAR,
+        ]
+        assert [spec.is_inverse for spec in specs] == [False, True, False, False]
+        assert [spec.venue_id for spec in specs] == [
+            VenueId.BINANCE,
+            VenueId.BINANCE,
+            VenueId.BYBIT,
+            VenueId.OKX,
+        ]
+>       assert [spec.margin_model for spec in specs] == list(MarginModel)
+E       AssertionError: assert [<MarginModel...: 'OKX_SWAP'>] == [<MarginModel... 'KRAKEN_PF'>]
+E         
+E         Right contains one more item: <MarginModel.KRAKEN_PF: 'KRAKEN_PF'>
+E         Use -v to get more diff
+
+tests\unit\risk\test_venue_inputs.py:202: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_venue_inputs.py::test_the_specs_of_the_four_segments_are_valid_with_their_units
+1 failed, 513 passed in 20.70s
+exit=1

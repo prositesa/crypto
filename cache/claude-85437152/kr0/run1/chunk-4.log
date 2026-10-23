@@ -1,0 +1,11 @@
+ImportError while loading conftest 'C:\Users\NSDAA\CRYPTO\.claude\worktrees\project-status-remaining-dd262f\tests\unit\store\conftest.py'.
+tests\unit\store\conftest.py:9: in <module>
+    from trader.store import DatabaseSettings, core_database_settings, market_database_settings
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+exit=4

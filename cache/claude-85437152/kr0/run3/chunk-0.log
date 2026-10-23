@@ -1,0 +1,206 @@
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+....................F................................................... [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 52%]
+........................................................FF..F........... [ 62%]
+........................................................................ [ 73%]
+..........................F....F........................................ [ 83%]
+........................................................................ [ 94%]
+.........................................                                [100%]
+================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries ______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/...re of trader'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes (pywin32) not in the lock closure of trader'
+E         Use -v to get more diff
+
+tests\architecture\test_process_boundaries.py:113: AssertionError
+_______________________ test_no_float_in_a_money_field ________________________
+
+    def test_no_float_in_a_money_field() -> None:
+>       assert _render(scan_files(scan_money_floats, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader_...loat literal'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader_domain/scan_features.py:763 [MON-2] _mark = float literal'
+E         Use -v to get more diff
+
+tests\architecture\test_tripwires.py:144: AssertionError
+_____________________ test_step_1b_scope_law_holds_in_src _____________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       assert ["src/trader_...v5/business'"] == []
+E         
+E         Left contains one more item: "src/trader_domain/stream_seam.py:292 [SCOPE-STREAM] literal '/ws/v5/business'"
+E         Use -v to get more diff
+
+tests\architecture\test_tripwires.py:159: AssertionError
+_ test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it _
+
+    def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it() -> None:
+        """SCOPE-STREAM (Phase 3): no listenKey, user-data stream, private path or HTTP write verb.
+    
+        Checked on the raw findings, before any grant is applied: the rule has no grant at all, and
+        the standing test below keeps it that way. The probe sentences of the Phase 2 preflight report
+        that say "listenKey" are prose (whitespace) and docstrings; they are not findings.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render([finding for finding in findings if finding.rule == "SCOPE-STREAM"]) == []
+E       assert ["src/trader_...v5/business'"] == []
+E         
+E         Left contains one more item: "src/trader_domain/stream_seam.py:292 [SCOPE-STREAM] literal '/ws/v5/business'"
+E         Use -v to get more diff
+
+tests\architecture\test_tripwires.py:187: AssertionError
+_______ test_every_mapping_keyed_by_segments_is_total_or_binance_scoped _______
+
+    def test_every_mapping_keyed_by_segments_is_total_or_binance_scoped() -> None:
+>       assert _render(scan_files(scan_mappings, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader_..._SWAP, USD_M'] == []
+E         
+E         Left contains one more item: 'src/trader_domain/coin_map.py:218 [VEN-3] _REFERENCE_RULES keyed by BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M'
+E         Use -v to get more diff
+
+tests\architecture\test_venue_static.py:890: AssertionError
+_ test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST] _
+
+label = 'src/trader/admin/ctl/market_render_observe.py', name = '_REST_HOST'
+
+    @pytest.mark.parametrize(("label", "name"), sorted(BINANCE_SCOPED_MAPPINGS))
+    def test_a_binance_scoped_mapping_has_exactly_the_binance_segments(label: str, name: str) -> None:
+>       mapping = getattr(importlib.import_module(_module_of(label)), name)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\architecture\test_venue_static.py:899: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1406: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+<frozen importlib._bootstrap_external>:759: in exec_module
+    ???
+<frozen importlib._bootstrap>:491: in _call_with_frames_removed
+    ???
+src\trader\admin\ctl\market_render_observe.py:20: in <module>
+    from trader.admin.ctl.market_render import (
+src\trader\admin\ctl\market_render.py:29: in <module>
+    from trader.admin.ctl.exit_codes import EXIT_OK, EXIT_UNVERIFIED, exit_code_for
+src\trader\admin\ctl\exit_codes.py:35: in <module>
+    from trader.sys.preflight.model import PreflightReport
+src\trader\sys\preflight\__init__.py:39: in <module>
+    from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+src\trader\sys\preflight\runner.py:16: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    """OS-level writer lock of one database file (ARCHITECTURE.md AR-D-07 SW-1 and SW-5).
+    
+    Exactly one handle at a time may hold the lock of ``core.db`` or of ``market.db``. Every
+    read-write open goes through ``WriterLock.acquire`` first, in ``core`` and in ``core --emergency``
+    (which also takes the D-01 single-instance lock) and in any maintenance tool (SW-5: ``ctl
+    restore`` and by-hand migrations run only while ``core`` is stopped, because they cannot get this
+    lock while it runs).
+    
+    Mechanism (Linux, the only platform since the decision of 2026-10-15; Linux port task L3):
+    ``fcntl.flock(LOCK_EX | LOCK_NB)`` on the sidecar file ``<database>.writer-lock``. The kernel owns
+    the truth:
+    
+    * a ``flock`` lock belongs to the open file description, so a second acquisition is refused even
+      from the same process: a second ``WriterLock`` object opens the sidecar again, gets a
+      description of its own, and the kernel refuses it while the first one holds the lock;
+    * the kernel releases it when the last descriptor of that description is closed. That is part of
+      the holder's death however it dies (SIGKILL, a crash, the OOM killer) and happens before the
+      death is reported to anyone, so a stale lock file never blocks the next start. The descriptor
+      is opened ``O_CLOEXEC``: a program the holder starts would otherwise inherit it and keep the
+      lock after the holder has died;
+    * the lock is advisory and covers the whole file, so the diagnostic record can be read while the
+      lock is held.
+    
+    Never ``fcntl.lockf`` or ``F_SETLK``: those POSIX record locks belong to the PROCESS. A second
+    ``WriterLock`` of the same process would be granted, and closing ANY descriptor of the file in
+    that process drops them all, so the probe of ``verify_still_held`` would silently give away the
+    lock it checks. For the same reason only the sidecar is ever opened here, never the database
+    file: SQLite holds POSIX record locks on the database file, and closing any descriptor of that
+    file in this process would drop them (sqlite.org "How To Corrupt An SQLite Database File", 2.2).
+    
+    The sidecar is the SIBLING of the database file, in the same directory: a directory bind mount
+    that gives the directory a second path reaches the same sidecar (one inode, one lock). It is named
+    after the CANONICAL path of the database file (``database_file.resolve_database_file``, which
+    refuses a symbolic link, a ``..`` segment, a hard link and a file bind mount, because a second
+    name of the file would otherwise get its own lock). The sidecar itself is opened ``O_NOFOLLOW``
+    (a symbolic link planted on its name is refused), must be a regular file with exactly ONE name,
+    is created owner-only (``WRITER_LOCK_FILE_MODE``: an account that could open it could take the
+    lock and keep ``core`` from starting), and must still be the file under its name once the lock is
+    held: a sidecar replaced in between would leave this process holding the lock of a file that
+    nobody else opens.
+    
+    One name, because ``O_NOFOLLOW`` stops only a symbolic link: a hard link of ANOTHER file planted on
+    the sidecar name (``os.link(market.db, core.db.writer-lock)`` needs nothing but write access to
+    the directory) opens as a regular file, and taking the lock writes the record into it, so the
+    first open would truncate that other file (review finding SA-1: ``market.db`` lost every row). A
+    sidecar with ``st_nlink != 1`` is therefore refused before it is locked, read or truncated, a link
+    made while it is being locked is refused once the lock is held, one made later makes
+    ``verify_still_held`` answer False (the lock no longer provably guards only this database), and
+    ``release`` never truncates a file that has another name.
+    
+    Restarts and the emergency path. The kernel frees the lock of a dead holder at once, but a holder
+    that is still dying (blocked in uninterruptible I/O on the disk, it ends only when that I/O does)
+    still holds it. Every restart and ``core --emergency`` path must therefore call
+    ``open_writer(wait_for_dead_holder=True)``: at most ``WRITER_LOCK_ATTEMPTS`` attempts,
+    ``WRITER_LOCK_RETRY_INTERVAL_NS`` apart on the injected ``LockWaiter`` (never ``time.sleep``),
+    ending in ``WriterLockHeldError`` when the holder is alive. Only a refusal that survives the wait
+    means "another instance is running".
+    
+    The diagnostic record (pid, acquisition time) is written after the lock is held and blanked on a
+    clean release. A record found while the lock is free means the previous holder did not release
+    cleanly. It is DIAGNOSTIC ONLY: it is never used to decide whether the lock is free, and a clean
+    exit is not proven by a blank record (a power loss can lose the blanking or the writing of the
+    record). Recovery after a start must run unconditionally, whatever ``previous_exit_unclean`` says.
+    """
+    
+    import contextlib
+    import errno
+>   import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+
+src\trader\store\writer_lock.py:68: ModuleNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/architecture/test_tripwires.py::test_no_float_in_a_money_field
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped
+FAILED tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]
+6 failed, 683 passed in 306.74s (0:05:06)
+exit=1

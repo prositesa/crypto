@@ -1,0 +1,576 @@
+{
+ "id": "KR0",
+ "impl": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "src/trader_domain/venues.py",
+   "src/trader_domain/contract_family.py",
+   "src/trader_domain/risk_money.py",
+   "src/trader_domain/risk_inputs.py",
+   "src/trader/adapters/kraken/__init__.py (NEW)",
+   "pyproject.toml",
+   "tests/architecture/rules/scope.py",
+   "tests/architecture/rules/scope_kr.py (NEW)",
+   "tests/architecture/rules/contracts.py",
+   "tests/architecture/test_tripwires.py",
+   "tests/architecture/test_import_contracts.py",
+   "tests/architecture/test_import_contracts_mv.py",
+   "tests/architecture/test_venue_static.py",
+   "tests/unit/boundary/test_scope_kr_rule.py (NEW)",
+   "tests/unit/boundary/data/kraken_paths.txt (NEW)",
+   "tests/unit/boundary/data/README.md",
+   "tests/unit/domain/test_venues.py",
+   "tests/unit/domain/test_contract_segments.py",
+   "tests/unit/domain/test_contract_family.py",
+   "tests/unit/venues/test_segment_guards.py",
+   "tests/unit/risk/test_book.py (four-venue enumeration fix)",
+   "tests/unit/risk/test_venue_inputs.py (four-venue enumeration fix)",
+   "tests/unit/risk/test_risk_math_golden.py (four-venue enumeration fix)"
+  ],
+  "windows_result": "This leg is partial, because Windows cannot import trader.store (fcntl) or anything under trader.admin.ctl.\n- Rule tests: tests/unit/boundary/test_scope_kr_rule.py, test_scope_mv_rule.py and test_scope_rule.py gave 1189 passed.\n- Focused run: tests/unit/domain, tests/unit/boundary and the risk files test_risk_math_golden, test_venue_inputs, test_book and test_sizing gave 4452 passed and 1 failed. The failure is test_market_quality, an fcntl import.\n- Full parallel rerun (run3: 16 chunks, --continue-on-collection-errors). The chunks of unit/risk, marketdata and boundary passed, apart from fcntl cases. Of the remaining failures, only six come from the fourth venue, and all six need files I do not own: VEN-3 test_every_mapping_keyed_by_segments_is_total_or_binance_scoped and test_coin_map::test_the_reference_table_is_total_and_ordered (coin_map.py), and 4 x tests/safebox/test_wire_parity.py (trader_safebox/wire.py).\n- Every other failure is environment or another track:\n  - environment: fcntl; \"system CA bundle cannot be loaded\" (288 contract/transport and 84 binance_read/market); WinError 1314 symlinks; git push in test_sync_state; pycache_prefix in test_r11_context_v2; the known IMP-3 in test_process_boundaries;\n  - another track: scan_features.py MON-2 x3; stream_seam.py:292 '/ws/v5/business' SCOPE-STREAM; a stream-route canary test.\n- Mutation baseline on the scratch copy: 146 passed.",
+  "linux_result": "All runs use linux_gate.py pytest --leg B.\n- Focused run (scope_kr, scope_mv, test_venues, test_contract_segments, test_contract_family, tests/unit/venues, tests/architecture, test_book, test_venue_inputs, test_risk_math_golden, tests/safebox): 2347 passed, 10 failed. test_segment_guards passed, including every KRAKEN_PF case.\n- Broad run (tests/architecture, tests/unit/boundary, tests/unit/domain, tests/unit/venues, tests/unit/risk, tests/safebox): 12,269 passed, 10 failed. The same 10 failures:\n  - 1 known ledger failure: test_process_boundaries IMP-3, pywin32;\n  - 3 from other tracks: test_no_float_in_a_money_field (scan_features.py:763/834/835 MON-2), and test_step_1b_scope_law_holds_in_src plus test_src_never_names_the_private_side... (stream_seam.py:292 '/ws/v5/business');\n  - 6 that need non-owned files: VEN-3 coin_map._REFERENCE_RULES, test_coin_map::test_the_reference_table_is_total_and_ordered, and 4 x test_wire_parity.\n- Extra run over packages Windows cannot import (tests/unit/ctl, config, store, brain, marketcheck, tests/integration): 8,552 passed, 1 skipped, 3 collect errors. The collect errors are the known ledger ones (test_entry.py, test_key_model_wiring.py, test_market_entry.py). No breakage from the fourth venue there.\n- The full gate was not run (forbidden for me).",
+  "lint_types": "ruff check: All checks passed on the 20 changed Python files. ruff format --check: 20 files already formatted. mypy --strict on the same 20 files: \"Success: no issues found in 20 source files\". The import-linter contracts are kept on the real tree: test_import_contracts::test_the_real_tree_keeps_every_contract passed on Linux in the broad run. Each new contract fixture breaks only its own contract (AR-D-06-SEAM-KR, AR-D-06-WS-KR).",
+  "deviations_from_plan": "1. _STREAM_STRING. The plan's case-insensitive regex as written turns the tree RED: it would flag six Binance READ-name constants \"open_orders\" (interface.py:61, adapter.py:161, render.py:729, checks.py:951, gather.py:77, report.py:75) and four constants \"OPEN_POSITIONS\" / \"GUARD.OPEN_POSITIONS\" (paper_guard.py:357, guard_wire.py:160/226, trader_safebox codes.py and wire.py). SCOPE-STREAM findings cannot be granted. What I did instead:\n   - the feed words are matched case-sensitively through (?-i:...);\n   - a bare open_orders is matched only as '\"feed\":\"open_orders\"';\n   - original_challenge, signed_challenge, open_orders_verbose, open_positions, account_log, notifications_auth and '\"event\":\"challenge\"' are matched as the plan says. Every authenticated Kraken subscription carries the two challenge fields.\n2. KRAKEN_READS leaves out self-trade-strategy, although KR0 lists it. [J] refuses \"PUT self-trade-strategy\" by name, and the plan's own rule keeps a GET/PUT shared path flagged (as for leveragepreferences and pnlpreferences). I took the fail-closed side.\n3. Table shape. KRAKEN_READ_GROUPS and KRAKEN_READS map base -> groups / exact paths. The charts service's \"all\" is written as the new public constant KRAKEN_ANY_PATH = \"*\". A bare base is a finding for every service, charts included. So GET /api/charts/v1/ (the tick-type list) will need a grant or a row in KR6.\n4. VEN-4 Kraken words (\"kraken\" lower case; \"xbt\" and \"futures.kraken\" in any case; settlement.py and xv.py added to the globs). risk_cash.py already defines five FV2 kernel identifiers containing \"kraken\": kraken_hourly_rate, kraken_ml_long, kraken_ml_short, kraken_margin_level, _kraken_stop. They are exempted by the pinned ALLOWED_KRAKEN_KERNELS: identifiers only, that one file only, plus a test that each one still exists. Without it the tree is RED.\n5. risk_money placeholder. The new public PLACEHOLDER_ROWS = {KRAKEN_PF}:\n   - liquidation_price answers CALC_FAILURE (iterations 0, tier None) after checking its arguments, so venue_terms given for it is refused;\n   - cost_to_open is refused (it would otherwise run Binance's assumed-price formula);\n   - funding_estimate is refused (it would otherwise compute discrete payments, which is KR1's mutation K1-8).\n   The plan named only the liquidation placeholder.\n6. AR-SB-03 source_modules and contracts.SB03_SOURCES gain trader.adapters.kraken. test_import_contracts_sb::test_every_package_is_a_source_of_ar_sb_03... requires every new package to be listed. test_import_contracts.ENFORCED_CONTRACT_IDS (the second pin) gains AR-D-06-SEAM-KR and AR-D-06-WS-KR.\n7. Existing four-venue enumerations fixed by the plan's KC31 rule, not weakened:\n   - test_book::test_the_venues_join_the_bucket...: iterates VenueId; the three held venues are checked as before, and Kraken must have no rows;\n   - test_venue_inputs::test_the_specs_of_the_four_segments...: names the four models and pins the fifth as KRAKEN_PF;\n   - test_risk_math_golden::test_every_margin_model_has_its_rows...[KRAKEN_PF]: the placeholder must refuse funding under every set of contract terms;\n   - test_segment_guards: OTHER_SEGMENTS is now derived as every non-Binance segment (the plan's text).\n8. The KR0 risk-placeholder tests (K0-10, liquidation, cost and funding) live in tests/unit/domain/test_venues.py. The H-FV9 rule (Kraken MAIN never unified, never portfolio-margined, options never enabled) is written into the venues module docstring and the MarginModel.KRAKEN_PF docstring, and pinned by a docstring test. Its enforcement is KR19 and sbox.\n9. docs/GLOSSARY.md is not edited, because another engineer owns it now. A patch is ready.\n10. No .cache/kr-impl/KR0 note is written (workspace rule).",
+  "open_issues": "- The Kraken path rule follows the plan's regex. It does not see the signing endpointPath form \"/api/v3/<name>\" (the path with \"/derivatives\" removed) or URL-encoded traversal. So a bare \"api/v3/transfer\" or \"api/v3/withdrawal\" is clean unless the name is one of the write names. This is a finding for the HX-KR hardening round.\n- Mutations were checked only on the Windows scratch copy, because linux_gate snapshots the live tree.\n  - K0-7's Linux-only test (test_segment_guards::test_the_host_of_a_segment[KRAKEN_PF]) passes unmutated on Linux. On the mutated scratch, _host_of(KRAKEN_PF) returns FUTURES where the baseline refuses it.\n  - K0-3 is killed by the host tests written without a scheme. A URL with a scheme is still SCOPE-URL through _URL.\n- Interaction with MV14 (in progress): risk_limits.AGGREGATE_KEYS and AGGREGATE_DIRECTIONS iterate VenueId, so they now include venue.kraken.trading_enabled. The Linux config/ctl run passed at this point, but MV14 must cover KRAKEN.\n- Interaction with other risk_* and venue* files: a lower-case \"kraken\" literal or identifier in them is now a VEN-4 finding.\n- Other tracks' RED items now in the tree (not KR0): scan_features.py MON-2 x3, and stream_seam.py:292 '/ws/v5/business' SCOPE-STREAM.\n- Gate (a) for KR0 can be GREEN only after the three non-owned edits below are applied. KR1 stays the next task: kraken_isolated_line, the USD pool, CONTINUOUS_HOURLY funding, and replacing PLACEHOLDER_ROWS and the UNKNOWN-only segment row.",
+  "needs_other_files": "Exact changes, also saved as a patch at C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/kr0/proposed-nonowned.patch. Verified on the scratch copy .cache/claude-85437152/mut/kr0-fixes: test_venue_static, test_coin_map and tests/safebox gave 573 passed and 1 failed, the failure being a Windows fcntl import.\n(1) src/trader_domain/coin_map.py, _REFERENCE_RULES: after \"ContractVenue.OKX_SWAP: _ReferenceRule(2, _SymbolStyle.COIN_USDT),\" add \"ContractVenue.KRAKEN_PF: None,\" with a comment \"Kraken (task KR0): a fail-closed placeholder until task KR3 gives the segment its rank (after OKX) and its symbol style: never a reference yet\". This is the KC31 placeholder; it fixes VEN-3 and test_coin_map total.\n(2) src/trader_safebox/wire.py: append KRAKEN = \"KRAKEN\" to class Venue, after OKX. In the module docstring, the venue paragraph becomes: \"(BINANCE, BYBIT, OKX, KRAKEN). Kraken (si-design C25, 6.D) joined when VenueId gained it (Kraken task KR0); the parity test keeps the two sets equal. Until KR15 builds its rows, the guard refuses every Kraken write (fail closed, si-design C25).\" This is the frozen-manifest row: in src/trader_safebox/data/MANIFEST.toml, the sha256 of src/trader_safebox/wire.py changes from 0ffb8a930a71d82fce793e6163e87519751351c7f36aa28ed38ff06066647261 to df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894 (for exactly the patched text). It fixes the 4 test_wire_parity failures, and the frozen test_boundary stays green. The matching docstring change in src/trader_domain/guard_wire.py (\"Kraken ... is a member of both since Kraken task KR0\") is optional.\n(3) docs/GLOSSARY.md: patch at .cache/claude-85437152/kr0/proposed-glossary.patch.\n   - The Venue and listing-segment rows gain KRAKEN and KRAKEN_PF.\n   - The MarginModel/CredentialKind row gains KRAKEN_PF and HMAC_SHA512.\n   - Three new rows: KRAKEN_PF, HMAC_SHA512 and \"XBT is BTC\".",
+  "mutations": [
+   {
+    "id": "K0-1",
+    "edit": "venue_of(KRAKEN_PF) = BINANCE",
+    "path": "src/trader_domain/venues.py",
+    "old": "        ContractVenue.KRAKEN_PF: VenueId.KRAKEN,\n",
+    "new": "        ContractVenue.KRAKEN_PF: VenueId.BINANCE,\n",
+    "tests": [
+     "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+     "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+     "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+    ],
+    "verified": "KILLED on Windows scratch: 3 failed, 4 passed"
+   },
+   {
+    "id": "K0-2",
+    "edit": "KRAKEN_PF unit CONTRACT_LINEAR",
+    "path": "src/trader_domain/contract_family.py",
+    "old": "        ContractVenue.KRAKEN_PF: QuantityUnit.BASE,\n",
+    "new": "        ContractVenue.KRAKEN_PF: QuantityUnit.CONTRACT_LINEAR,\n",
+    "tests": [
+     "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+     "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+     "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+     "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price"
+    ],
+    "verified": "KILLED on Windows scratch: 6 failed, 4 passed"
+   },
+   {
+    "id": "K0-3",
+    "edit": "kraken dropped from _PROVIDER_HOST",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"|kraken|cryptofacilities)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+    "new": "    r\"|cryptofacilities)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean"
+    ],
+    "verified": "KILLED on Windows scratch: 4 failed (futures/api/demo-futures/api.futures .kraken.com host cases), 29 passed"
+   },
+   {
+    "id": "K0-4",
+    "edit": "sendorder put on KRAKEN_READS",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "                \"openorders\", \"fills\", \"notifications\", \"trading/instruments\",\n",
+    "new": "                \"openorders\", \"fills\", \"notifications\", \"trading/instruments\", \"sendorder\",\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding"
+    ],
+    "verified": "KILLED on Windows scratch: 2 failed, 28 passed"
+   },
+   {
+    "id": "K0-5",
+    "edit": "kraken missing from AR-MV-INDEP",
+    "path": "pyproject.toml",
+    "old": "modules = [\n  \"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\",\n  \"trader.adapters.kraken\",\n]\n",
+    "new": "modules = [\"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\"]\n",
+    "tests": [
+     "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+     "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+     "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+    ],
+    "verified": "KILLED on Windows scratch: 5 failed, 33 passed"
+   },
+   {
+    "id": "K0-6",
+    "edit": "the descriptor uses CredentialKind.HMAC",
+    "path": "src/trader_domain/venues.py",
+    "old": "            credential_kinds=(CredentialKind.HMAC_SHA512,),\n",
+    "new": "            credential_kinds=(CredentialKind.HMAC,),\n",
+    "tests": [
+     "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue"
+    ],
+    "verified": "KILLED on Windows scratch: 1 failed"
+   },
+   {
+    "id": "K0-7",
+    "edit": "a guarded Binance site rewritten as != ContractVenue.COIN_M",
+    "path": "src/trader/adapters/binance/market_endpoints.py",
+    "old": "    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm\n    return HostKind.FUTURES if venue is ContractVenue.USD_M else HostKind.COIN_M\n",
+    "new": "    return HostKind.FUTURES if venue != ContractVenue.COIN_M else HostKind.COIN_M\n",
+    "tests": [
+     "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+     "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment"
+    ],
+    "verified": "KILLED on Windows scratch by VEN-1 (1 failed). test_segment_guards cannot be imported on Windows (fcntl); on the mutated scratch _host_of(KRAKEN_PF) returns FUTURES where the baseline raises ValueError, and the unmutated Linux run passes test_the_host_of_a_segment[KRAKEN_PF]"
+   },
+   {
+    "id": "K0-8",
+    "edit": "derivatives/api/v4/sendorder not flagged (the trading API rule reads v3 only)",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"(?i)(?<![\\w.-])(?P<base>derivatives/api/v[0-9]+|api/history/v[0-9]+|api/auth/v[0-9]+\"\n",
+    "new": "    r\"(?i)(?<![\\w.-])(?P<base>derivatives/api/v3|api/history/v[0-9]+|api/auth/v[0-9]+\"\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing"
+    ],
+    "verified": "KILLED on Windows scratch: 6 failed, 49 passed"
+   },
+   {
+    "id": "K0-9",
+    "edit": "api/auth/v1/api-keys/v3/create not flagged (the key-check API read as a group)",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "        \"api/auth/v1\": frozenset(),\n        # the charts API: candles and analytics, all public\n",
+    "new": "        \"api/auth/v1\": frozenset({\"api-keys\"}),\n        # the charts API: candles and analytics, all public\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+    ],
+    "verified": "KILLED on Windows scratch: 5 failed, 50 passed"
+   },
+   {
+    "id": "K0-10",
+    "edit": "the placeholder _SEGMENT_RULES row admits CRYPTO_PERPETUAL",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.UNKNOWN}),\n",
+    "new": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n",
+    "tests": [
+     "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+    ],
+    "verified": "KILLED on Windows scratch: 1 failed"
+   }
+  ],
+  "tests_added": [
+   "tests/unit/boundary/test_scope_kr_rule.py (NEW): path list pin; every Kraken host is SCOPE-URL; every [J]/DOC write or refused path in kraken_paths.txt is SCOPE-STREAM (bare, upper case, URL with query); every listed read stays clean; order/bulk names; private WS login and feeds; look-alikes stay clean (Binance open_orders, OPEN_POSITIONS); bases, traversals, other versions, v4 and other auth paths; 3 hypothesis properties (unlisted trading path, any service, any version); table pins and read-only; shared reads need grants; the MV rule untouched; reserved KrakenTradeFace/KrakenUserStream; KR table empty",
+   "tests/unit/boundary/data/kraken_paths.txt (NEW, 32 DENY rows / 29 paths, 27 READ rows) and a Kraken section in data/README.md",
+   "tests/architecture/test_tripwires.py: test_the_kraken_grants_name_a_file_that_exists_and_the_plan, test_the_kraken_build_adds_exactly_its_pinned_restricted_grants, test_the_kraken_package_is_new_exists_and_names_the_plan",
+   "tests/architecture/test_import_contracts_mv.py: the Kraken forbidden lists equal the pinned ones, the four-adapter pin, 7 new Kraken door cases",
+   "tests/architecture/test_venue_static.py: Kraken VEN-4 cases, test_the_allowed_kraken_kernel_names_are_identifiers_of_one_file_only, test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one, new VEN-3 (old four-member mapping) and VEN-1 (K0-7 shape) snippets",
+   "tests/unit/domain/test_venues.py: Kraken rows in every table and member pin, guard refusal for KRAKEN_PF, test_the_kraken_segment_is_kraken_s_and_kraken_s_only, test_the_kraken_main_account_rule_is_written_on_its_margin_model (H-FV9), test_the_kraken_liquidation_estimate_is_a_calc_failure_until_kr1, test_the_kraken_liquidation_estimate_still_checks_its_arguments, test_the_kraken_cost_to_open_and_funding_are_refused_until_kr1, test_the_other_rows_of_the_margin_arithmetic_are_unchanged, test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown, test_a_kraken_spec_carries_no_size_field_and_no_minimum_notional",
+   "tests/unit/domain/test_contract_segments.py: kraken_record builder, size-field cases, test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price (Fraction oracle; 0.0006 BTC at 81,871.5), test_the_kraken_steps_follow_the_trade_precision, KRAKEN_PF in the family-row tests, rule-table pin of 10 rows",
+   "tests/unit/domain/test_contract_family.py: ContractVenue member pin of 5",
+   "tests/unit/venues/test_segment_guards.py: every Binance-only site parametrized over BYBIT_LINEAR, OKX_SWAP and KRAKEN_PF; test_the_other_segments_are_every_segment_of_another_venue"
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "KR0 is not ready to accept. In the files KR0 owns, the code does what the plan asks. VenueId.KRAKEN, KRAKEN_PF and its rows, MarginModel.KRAKEN_PF, CredentialKind.HMAC_SHA512 and its descriptor are all in place. So are the placeholders: liquidation answers CALC_FAILURE, and the instrument rule admits only family UNKNOWN, which risk_evaluate:1100 and risk_verify:344 refuse. The new import contracts, the tripwires, the empty KR grant table, the reserved classes and the H-FV9 docstrings are also in place. Two checks of my own back this, both on my scratch copy .cache/claude-85437152/mut/rv-KR0. First, a scope scan of src finds one ungranted finding only: stream_seam.py:294 '/ws/v5/business', which belongs to another track. So the KR0 rules add no finding to the real tree. Second, a focused Windows run gave 1391 passed and 5 failed. The 5 are the known VEN-3 coin_map failure, an fcntl import error, MON-2 and the stream_seam failure twice. ruff check and ruff format are clean on the 20 changed files. The Binance, Bybit and OKX goldens are unchanged, and each test changed for the fourth venue keeps its strength (test_book, test_venue_inputs, test_risk_math_golden, OTHER_SEGMENTS). Two things block acceptance. (1) Gate (a) cannot be GREEN without edits to files KR0 does not own: coin_map.py, trader_safebox/wire.py and the frozen safe-box MANIFEST. (2) One deviation, the narrowed _STREAM_STRING, leaves a gap I reproduced: a private-feed subscription written as dict(...) with keyword arguments gets no finding at all. The other deviations are reasonable and fail closed, but the lead must ratify them under law 11 (self-trade-strategy left out, the VEN-4 kernel exemption, the extra cost and funding refusals). Several smaller list and documentation gaps remain, listed below.",
+   "findings": [
+    {
+     "severity": "blocker",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/coin_map.py",
+     "problem": "KR0 leaves gate (a) RED. Adding the fourth venue breaks six tests in files KR0 does not own: VEN-3 on coin_map._REFERENCE_RULES (no longer total), test_coin_map::test_the_reference_table_is_total_and_ordered, and four tests/safebox/test_wire_parity cases (trader_safebox.wire.Venue no longer equals VenueId). The plan's KR0 file list does not include these files, yet acceptance requires 'GATE (a) GREEN'.",
+     "evidence": "My scratch run without the patch: test_every_mapping_keyed_by_segments_is_total_or_binance_scoped FAILED with 'src/trader_domain/coin_map.py:218 [VEN-3] _REFERENCE_RULES keyed by BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M'. I applied .cache/claude-85437152/kr0/proposed-nonowned.patch to a second scratch copy (rv-KR0-np). The current wire.py sha256 is 0ffb8a93...6647261, which matches MANIFEST.toml. The patched wire.py is df1dc009...7ab7894, exactly the value the engineer gave. Then test_venue_static, tests/unit/venues/test_coin_map.py and tests/safebox gave 573 passed and 1 failed, the failure being an fcntl import on Windows.",
+     "fix": "Apply the proposed patch under the KC31 rule, with the approval of each file's owner: the coin_map row 'ContractVenue.KRAKEN_PF: None', Venue.KRAKEN in wire.py, and the MANIFEST sha. The safe-box manifest is frozen, so its owner must approve that change. Then run the KR0 gate once. Record in the plan that KR0's file list omitted these rows."
+    },
+    {
+     "severity": "major",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/rules/scope.py",
+     "problem": "Deviation 1 narrows _STREAM_STRING: bare 'open_orders' is no longer a finding, and the words are matched case-sensitively. The cause is real: the plan's case-insensitive \\bopen_orders\\b would flag six Binance READ constants and the OPEN_POSITIONS codes. But the narrowing leaves a gap that the plan's text would have caught. A full Kraken private-feed subscription written with keyword arguments contains no flagged constant, because the challenge fields are identifiers and _STREAM_IDENTIFIER covers only listenKey and user-data-stream. Separately, and already true under the plan's own text, the challenge login written as a Python dict ({\"event\": \"challenge\", \"api_key\": k}) is never flagged, because only a whitespace-free JSON text matches '\"event\":\"challenge\"'.",
+     "evidence": "I probed scan_scope_law on the scratch copy. Each of the following gave no finding: 'F = dict(event=\"subscribe\", feed=\"open_orders\", api_key=k, original_challenge=c, signed_challenge=s)', 'F = {\"event\": \"subscribe\", \"feed\": \"open_orders\", \"api_key\": k}', 'F = {\"event\": \"challenge\", \"api_key\": k}' and 'F = dict(event=\"challenge\", api_key=k)'. Under the plan's regex, the \"open_orders\" constant in the first one would be SCOPE-STREAM.",
+     "fix": "Apply the private-feed words to identifiers too. Extend _STREAM_IDENTIFIER, or add a Kraken identifier pattern, with original_challenge|signed_challenge, so keyword arguments and attributes are caught. No identifier in src uses them today, and the Binance READ names are untouched. Add the four probes above to test_scope_kr_rule.py. Record the case-sensitive narrowing as a plan amendment (law 11), and give the dict-form challenge login to HX-KR."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/rules/scope.py",
+     "problem": "KRAKEN_READS leaves out derivatives/api/v3/self-trade-strategy, which the plan lists by name at PLAN.md:1033 (deviation 2). The reason holds: [J] refuses PUT self-trade-strategy, and this path is shared by a GET and a PUT. But KR7 reads GET self-trade-strategy (:1385, :1390), while its file list (:1378) names exact grants only for leveragepreferences and pnlpreferences. So KR7 will meet a finding its plan does not foresee. Worse, test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it checks raw SCOPE-STREAM findings, so no grant can hide them. That collision also affects the plan's 'exact grants (KR7, KR16, KR19)' for leveragepreferences, pnlpreferences and orders/status.",
+     "evidence": "git diff of scope.py: KRAKEN_READS['derivatives/api/v3'] has 9 names and no self-trade-strategy. test_tripwires.py:179-187 asserts that the SCOPE-STREAM findings, before any grant, are [].",
+     "fix": "The lead either ratifies the narrowing and amends KR7, adding the self-trade-strategy read to its grants and stating how a SCOPE-STREAM grant is to be allowed, or restores the row as the plan text has it. In both cases, plan now how a later KR task may grant a SCOPE-STREAM finding, given the standing test."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/test_venue_static.py",
+     "problem": "ALLOWED_KRAKEN_KERNELS exempts five risk_cash.py identifiers from the new VEN-4 'kraken' word (kraken_hourly_rate, kraken_ml_long, kraken_ml_short, kraken_margin_level, _kraken_stop). The plan has no such exemption, and law 11 says 'Never widen a table to make a test pass'. The two plans genuinely conflict: FV2 wrote those names before KR0 made 'kraken' a VEN-4 word. Only the lead can settle that.",
+     "evidence": "src/trader_domain/risk_cash.py:609, :1312, :1320, :1333 and :1348 define the five names. The FV plan's FV2 public-name list (fv-design PLAN.md:1558-1562) names okx_* kernels but none of the kraken_* ones. The exemption is pinned narrowly: identifiers only, that one file only, and a test that each name still exists.",
+     "fix": "The lead decides between two options. One: ratify the exemption in the KR plan, for example in the KR AMENDMENT FV. Two: the FV owner renames the kernels to venue-neutral names, and KR0 then drops ALLOWED_KRAKEN_KERNELS."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/boundary/data/kraken_paths.txt",
+     "problem": "The plan says this file lists every write and deny path named in [J] and in the saved DOC copies. Some DOC paths have no row. The rule denies them by default, so this is a gap in the list, not in the rule.",
+     "evidence": "exchange_guides_futures_ratelimits.md:32 names withdrawaltospotwallet, and the file has no /derivatives/api/v3/withdrawaltospotwallet row. exchange_guides_general_subaccounts.md:130 names GET /derivatives/api/v3/subaccounts, which has no row. exchange_guides_general_historical-data.md:151 names /derivatives/api/v3/historicalfundingrates, which has no row. My probe shows subaccounts and historicalfundingrates are SCOPE-STREAM.",
+     "fix": "Add DENY rows for these three paths, and update the counts that test_the_path_list_is_the_reviewed_one pins."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/rules/scope.py",
+     "problem": "kraken_path_denied stops at any character outside [\\w.-]. So a traversal hidden behind a read group by '%2F', ';' or a backslash is clean, and so is the signing form of a path ('/api/v3/<name>', with '/derivatives' removed). The plan's regex has these gaps too; the engineer reported part of this as an open issue.",
+     "evidence": "My probe gave no finding for each of: '/api/v3/withdrawal', '/api/v3/transfer', '/derivatives/api/v3/tickers%2F..%2Ftransfer', '/derivatives/api/v3/tickers;/../transfer' and the same path with backslashes.",
+     "fix": "In this file, or in the HX-KR round: when a path that a group admitted is followed straight away by '%', ';' or a backslash, treat it as a finding. Bring the signing form 'api/v3/' under the rule, scoped to the files that build Kraken paths, after checking that no other venue's 'api/v3' constant breaks."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_verify.py",
+     "problem": "Outside risk_money, two MarginModel branches send KRAKEN_PF down the Binance arm instead of refusing it. risk_verify._liquidation_line (:1386-1393) gives Kraken the Binance line with no fee term, and the guard-fence maintenance at risk_evaluate.py:2812 adds F_V for OKX only. Neither is reachable today, because family UNKNOWN is refused first (risk_evaluate.py:1100, risk_verify.py:344). But KR1's file list (PLAN.md:1101-1112) names neither file, and no static rule covers MarginModel branches (VEN-1 covers ContractVenue only). So when KR1 admits CRYPTO_PERPETUAL, the independent verifier would compute the K1-5 shape: 'the Kraken line without the fee term'.",
+     "evidence": "risk_verify.py:1388: 'if self.spec.margin_model in {MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP}: ...', with no arm for KRAKEN_PF. risk_evaluate.py:2812: 'if self.spec.margin_model is MarginModel.OKX_SWAP: maintenance = ... + f_v'.",
+     "fix": "Hand this to KR1: add the Kraken arms in risk_verify and risk_evaluate, or make an unknown MarginModel there refuse with CALC_FAILURE now, as PLACEHOLDER_ROWS does in risk_money."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/docs/GLOSSARY.md",
+     "problem": "The plan item 'docs/GLOSSARY.md rows: KRAKEN_PF, HMAC_SHA512, XBT is BTC' is not done, because another engineer owns that file. The prepared patch is also incomplete: it leaves the 'Binance guard' row saying 'a Bybit or OKX segment raises ValueError', and the 'Quantity unit' row listing BASE for 'USD-M, Bybit linear' only.",
+     "evidence": "docs/GLOSSARY.md is not in git status. In .cache/claude-85437152/kr0/proposed-glossary.patch, those two rows are context lines that the patch does not change.",
+     "fix": "Have the file's owner apply the patch, adding Kraken to the 'Binance guard' row and 'Kraken PF' to the BASE entry of the 'Quantity unit' row."
+    },
+    {
+     "severity": "minor",
+     "file": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader_domain/risk_limits.py",
+     "problem": "Coordination with MV14, which is in progress and uncommitted. AGGREGATE_KEYS and AGGREGATE_DIRECTIONS iterate VenueId, so with KR0 they now include 'venue.kraken.trading_enabled'. AggregatePolicy.from_values raises AggregateError when any aggregate key is missing. So once MV14 wires it in, the registry must define the Kraken switch, or the policy cannot be built for any venue. KR0's 'Must NOT add a key' is respected on paper, but the key name appears implicitly.",
+     "evidence": "risk_limits.py (working tree): '*(venue_switch_key(venue) for venue in VenueId)'. risk_aggregate.py:198-200: 'missing = [key for key in AGGREGATE_KEYS if key not in values]; if missing: raise AggregateError'. src/trader/config does not register 'trading_enabled' yet.",
+     "fix": "MV14, running after KR0, covers Kraken natively as KC31 requires: it registers venue.kraken.trading_enabled (law 5 allows a venue.* switch) and tests it. Note this on the MV14 claim."
+    }
+   ]
+  },
+  {
+   "verdict": "PARTIAL: not acceptable as GREEN yet. Every KR0 row the plan names is in place: VenueId.KRAKEN, KRAKEN_PF in every table, MarginModel.KRAKEN_PF, CredentialKind.HMAC_SHA512, the descriptor, and the placeholders that answer CALC_FAILURE or UNKNOWN (with cost and funding refused as well). Existing Binance, Bybit and OKX results are unchanged. All ten planned mutations K0-1 to K0-10 are killed by real assertions; I traced each one, and also several mutations of my own (unwiring kraken_path_denied, case changes, a group-prefix check without the slash, dropping the bare-base rule, comment scanning, the label check of the allow-list): all killed. The tree is still RED on three edits to files KR0 does not own. My Windows rerun of the focused tests gave 742 passed and 3 failed: VEN-3 on coin_map._REFERENCE_RULES, test_coin_map totality, and an fcntl failure that is environment only. The engineer's Linux logs also show 4 test_wire_parity failures. KR0's VEN-4 'kraken' rule also blocks the name KR1 plans to add. The other findings are coverage gaps and surviving mutations in KR0's own additions. Experiments ran only under .cache/claude-85437152/mut/rv-KR0/; the shared tree was not edited.",
+   "findings": [
+    {
+     "severity": "blocker",
+     "file": "src/trader_domain/coin_map.py",
+     "problem": "Gate (a) is RED because of KR0. coin_map._REFERENCE_RULES has no KRAKEN_PF row, so VEN-3 and test_coin_map's totality test fail. Lookups at coin_map.py:793, 863 and 872 index _REFERENCE_RULES[segment] directly, so the first Kraken listing that reaches coin_map raises KeyError instead of being refused. Separately, trader_safebox.wire.Venue lacks KRAKEN, which gives 4 test_wire_parity failures on Linux. docs/GLOSSARY.md (a KR0 file in the plan) is not edited either.",
+     "evidence": "My rerun on the worktree sources (PYTHONPATH=worktree/src): '3 failed, 742 passed'. The failures were test_venue_static::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped ('src/trader_domain/coin_map.py:218 [VEN-3] _REFERENCE_RULES keyed by BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M'), test_coin_map::test_the_reference_table_is_total_and_ordered ('Extra items in the right set: KRAKEN_PF'), and one fcntl failure that is environment only. The engineer's linux-broad-1.log and linux-focused-1.log list the 4 tests/safebox/test_wire_parity.py failures, including test_the_venues_of_the_wire_are_exactly_those_of_venue_id.",
+     "fix": "Have the owners apply .cache/claude-85437152/kr0/proposed-nonowned.patch. coin_map gets 'ContractVenue.KRAKEN_PF: None' (the KC31 placeholder). safebox wire.py gets Venue.KRAKEN, with the MANIFEST.toml sha256 updated by the safe-box owner. Also apply proposed-glossary.patch. Then rerun gate (a). Until then KR0 stays PARTIAL."
+    },
+    {
+     "severity": "major",
+     "file": "tests/architecture/test_venue_static.py",
+     "problem": "The new VEN-4 rule matches the lower-case word 'kraken' in every venue*.py file. KR1 (PLAN.md:1111) adds the public name kraken_isolated_line to src/trader_domain/venue_liquidation.py, next to the existing bybit_isolated_line and okx_isolated_line. Under KR0's rule that name is a finding. The only exemption, ALLOWED_KRAKEN_KERNELS, is pinned to risk_cash.py alone and to exactly 5 names, so KR1 cannot land as written without changing KR0's pins.",
+     "evidence": "Probe: scan_venue_text on 'def kraken_isolated_line(x): ...' labelled src/trader_domain/venue_liquidation.py gives [Violation(..., 'VEN-4', 'name kraken_isolated_line')]. A literal 'venue.kraken.funding_risk_h' in risk_money.py is also VEN-4. The two tests asserting {label for label, _ in ALLOWED_KRAKEN_KERNELS} == {_RISK_CASH} and len(ALLOWED_KRAKEN_KERNELS) == 5 block extending the list.",
+     "fix": "Settle it now in the plan or HANDOFF. Either allow (venue_liquidation.py, 'kraken_isolated_line') as a pinned row and change the one-file and count pins to an exact pinned set of (file, name) pairs, or rename KR1's function. Record which in the plan so KR1 does not have to weaken the test."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_venue_static.py",
+     "problem": "A mutation of KR0's own addition survives. Nothing pins L0_VENUE_GLOBS, and settlement.py and xv.py do not exist yet (KR1 creates settlement.py), so dropping either from the globs (KR0 adds both) breaks no test. When KR1 lands settlement.py, VEN-4 would silently not scan it.",
+     "evidence": "L0_VENUE_GLOBS is referenced only at its definition (lines 131-138) and in _l0_venue_files (line 504), which globs src/trader_domain non-recursively. Neither settlement.py nor xv.py exists under src.",
+     "fix": "Pin the exact tuple in a test. Better, also test _l0_venue_files or scan on a temporary root with a planted settlement.py and xv.py that contain 'xbt', and assert that VEN-4 fires."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/rules/scope.py",
+     "problem": "Several path forms escape the deny-by-default Kraken path rule. (1) The documented signing endpointPath form '/api/v3/<name>' (DOC exchange_guides_futures_rest.md:46-48, example '/api/v3/orderbook'). (2) Double slashes. (3) Percent-encoded or ';' traversal, because the rest-of-path regex stops at the first '%' or ';' and empty segments are dropped. The test even pins 'api/v3' as a clean look-alike. The engineer flagged (1) and the encoded traversal; the double-slash and ';' forms are new. The package docstring claims every unlisted Kraken path in the package is a finding, which these forms contradict.",
+     "evidence": "Probe through scan_text(scan_scope_law, ...): rules=[] and kraken_path_denied=False for each of: '/api/v3/transfer', '/api/v3/withdrawal', '/api/v3/leveragepreferences', '/api/v3/subaccount/x/trading-enabled', 'derivatives//api/v3/transfer', 'derivatives/api//v3/transfer', '/derivatives/api/v3/tickers/%2e%2e/transfer', '/derivatives/api/v3/tickers%2F..%2Ftransfer', '/derivatives/api/v3/tickers;/../transfer'. In src only fapi/v3 occurs, never a bare api/v3, so adding the short form would not flag Binance.",
+     "fix": "Hardening round (HX-KR), or now. Also match (?<![\\w.-])api/v3/ against the same tables. Treat an empty segment, a '%2e' or '%2f' (any case) or a ';' inside a matched path as a finding. Replace the 'api/v3' clean look-alike with these denied cases."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/rules/scope.py",
+     "problem": "_stream_literal_hit ignores every constant that contains whitespace. So the plan's '\"event\"\\s*:\\s*\"challenge\"' and the engineer's '\"feed\"\\s*:\\s*\"open_orders\"' never match the json.dumps default form, which has a space after the colon. The tests check only the compact form, so the claim that the private login frame is a finding holds only for compact JSON. The subscription stays covered, because original_challenge and signed_challenge are matched alone.",
+     "evidence": "Probe: '{\"event\": \"challenge\", \"api_key\": \"k\"}' gives [], and '{\"feed\": \"open_orders\"}' gives []. The compact forms in PRIVATE_STREAM give SCOPE-STREAM. _stream_literal_hit starts with 'return not _WHITESPACE.search(text) and ...'.",
+     "fix": "Add the spaced forms to the tests and either exempt these JSON-frame patterns from the whitespace gate or write in the rule comment that only compact frames are seen and that the challenge fields are the binding catch."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/boundary/data/kraken_paths.txt",
+     "problem": "The README and the plan say the file lists every write and deny path of [J] and of the saved DOC copies, but several DOC-named futures paths are missing. One row has the wrong method and one uses a path shape the DOC does not have. Spot-rest writes in the same DOC copies match no rule at all, which matters for the amended law 4 ('never ... withdrawal or address paths' on api.kraken.com), which binds KR0.",
+     "evidence": "From the DOC copies under .cache/kr-design/account-costs-history/evidence/docs (global-intro.html, exchange_guides_general_subaccounts.md), these are absent: post /assignmentprogram/delete, get /assignmentprogram/history, post /rfqs/open-rfqs, post /rfqs/place-offer/{rfqUid}, delete /rfqs/cancel-offer/{rfqUid}, delete /rfqs/open-rfqs/{rfqUid}, put /rfq-assignment/max-leverage, GET /derivatives/api/v3/subaccounts, get /accountlogcsv. The DOC accept-offer path is post /rfqs/open-rfqs/accept-offer/{rfqUid}, but the row is the invented '/rfqs/0b8a7c3e-uid/accept-offer'. The DOC says 'get /unwindqueue', but the row says POST. Probe: '/funding/v1/withdrawals' and '/funding/v1/addresses' (spot-rest.yaml) give rules=[]. All the futures ones are denied by default today.",
+     "fix": "Regenerate the DENY rows from the DOC OpenAPI lines and correct the method and path shapes. Either add a static rule for the Kraken spot funding, transfer and withdrawal paths, or record that law-4 path enforcement belongs to FV21 or FV31, with an owner."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/rules/scope.py",
+     "problem": "KRAKEN_READS leaves out self-trade-strategy, which plan line 1033 lists. The fail-closed choice is defensible, but it is not recorded as a plan amendment. KR7 (PLAN.md:1378) names exact grants only for the GET reads of leveragepreferences and pnlpreferences, yet it reads self-trade-strategy (1385, 1390). KR7 as written would therefore meet an ungranted SCOPE-STREAM finding that law 11 forbids it to add.",
+     "evidence": "test_scope_kr_rule::test_the_read_tables_are_exactly_the_reviewed_ones pins the deviated table. test_the_shared_reads_and_the_read_sent_by_post_need_exact_grants asserts kraken_path_denied('/derivatives/api/v3/self-trade-strategy').",
+     "fix": "Record the deviation as a KR plan amendment that adds 'self-trade-strategy' to KR7's exact grants, or restore the plan row. Write it in HANDOFF in the same commit."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "PARTIAL",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/rules/scope.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/boundary/test_scope_kr_rule.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/boundary/data/kraken_paths.txt",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/boundary/data/README.md",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/test_venue_static.py",
+   "(scratch, untracked) C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/kr0/proposed-nonowned-tests.patch (new: the KC31 refusal test for test_coin_map)",
+   "(scratch) .../.cache/claude-85437152/kr0/proposed-glossary.patch (regenerated: adds the Binance guard and Quantity unit rows)",
+   "(scratch) .../.cache/claude-85437152/kr0/mutations-r2.json, mut-run2/, mut-run2.out, linux-focused-2.log, linux-broad-2.log, rv-np/, rv-np-testonly/, rv-gl/"
+  ],
+  "windows_result": "Focused runs on the worktree src (PYTHONPATH=worktree/src):\n- tests/unit/boundary/test_scope_kr_rule.py: 234 passed.\n- tests/unit/boundary/ as a whole: 1545 passed. This includes test_scope_rule.py's equivalence tests for _stream_findings, which still pass because the new Kraken checks are in a separate _kraken_findings that only scan_scope_law calls.\n- test_venue_static.py + test_tripwires.py: 131 passed, 4 failed, none caused by this round:\n  - VEN-3 on coin_map._REFERENCE_RULES: a file I do not own; the patch is ready.\n  - market_render_observe _REST_HOST: needs fcntl, so it fails on Windows only.\n  - test_step_1b_scope_law_holds_in_src and test_src_never_names_the_private_side...: both fire on the literal '/ws/v5/business' at src/trader_domain/stream_seam.py:297. Another track added that line and has not committed it (absent from HEAD). The MV0 V5 rule catches it, not a Kraken rule.\n\nScratch copy with the proposed changes to files I do not own (rv-np: coin_map row, wire.py Venue.KRAKEN, guard_wire docstring, MANIFEST sha, plus the new test_coin_map test):\n- test_coin_map.py, test_venue_static.py and tests/safebox: 575 passed, 1 failed (the same fcntl failure).\n- The patched wire.py sha256 is df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894, which equals the MANIFEST value in the patch.\n- Copy with only the test (rv-np-testonly): test_a_kraken_listing_is_never_a_reference_until_kr3 fails with KeyError: KRAKEN_PF. This confirms the reviewer's KeyError claim, and the test kills the missing row.\n\nMutations (Windows, each on its own scratch copy under .cache/claude-85437152/mut/kr0-<id>): the baseline gave 235 passed, and all 20 of 20 were KILLED (K0-1..K0-10 and KR0R-1..KR0R-10).",
+  "linux_result": "Linux leg B, linux_gate.py pytest (queued, then ran):\n\nFocused run (test_scope_kr_rule, test_scope_rule, test_scope_mv_rule, test_venue_static, test_tripwires): exit 1, outcomes {failed: 3, passed: 1426}.\n- coin_map VEN-3: file I do not own; patch ready.\n- tripwires x2: the '/ws/v5/business' literal in another track's uncommitted stream_seam.py.\n\nBroad run (tests/architecture, tests/unit/boundary, domain, venues, risk, tests/safebox): exit 1, outcomes {failed: 9, passed: 12376}.\n- test_process_boundaries IMP-3 (pywin32): a known ledger entry.\n- tripwires x2: stream_seam '/ws/v5/business', another track.\n- test_venue_static VEN-3 coin_map and test_coin_map test_the_reference_table_is_total_and_ordered: the coin_map row is not applied yet.\n- 4 x tests/safebox/test_wire_parity: wire.Venue has no KRAKEN yet.\n\nThe earlier broad run's MON-2 scan_features failure (another track) is gone. No failure comes from this round's changes. Logs: .cache/claude-85437152/kr0/linux-focused-2.log and linux-broad-2.log.",
+  "lint_types": "ruff check: \"All checks passed!\". ruff format --check: \"3 files already formatted\". mypy --strict: \"Success: no issues found in 3 source files\". All three ran on tests/architecture/rules/scope.py, tests/unit/boundary/test_scope_kr_rule.py and tests/architecture/test_venue_static.py (Windows venv, PYTHONPATH=worktree/src).",
+  "deviations_from_plan": "1. Kept fail-closed (the reviewers left this to the lead): KRAKEN_READS still omits derivatives/api/v3/self-trade-strategy, which plan line 1033 lists. [J] refuses its PUT by name, and the path rule cannot tell methods apart. So the GET joins leveragepreferences and pnlpreferences as a read that needs an exact grant. This adds no new kind of problem for KR7, which already has to grant leveragepreferences and pnlpreferences (see open issues).\n\n2. The _STREAM_STRING narrowing still applies: the feed words are case-sensitive, and bare open_orders is caught only inside a feed field (it is the Binance READ name in 6 src constants). Recorded for the lead as a plan amendment (law 11).\n\n3. Additions beyond the plan text, every one stricter (more findings, never fewer), each from a review finding:\n- A path segment may hold only [\\w.-]: %, ;, \\, :, { and the like are findings. A doubled separator in a base is a finding.\n- funding/vN (the Kraken spot funding API) is a deny-all base, under law 4 as amended by KR AMENDMENT FV.\n- Inside KRAKEN_PATH_FILES = (\"src/trader/adapters/kraken/\",), the signing form /api/v3/<name> is judged by the derivatives/api/v3 tables. It is scoped and not global because FV13 adds Binance spot api/v3 reads (FV plan lines 1803 and 1878).\n- The JSON private frames (\"event\":\"challenge\", and \"feed\" with any of the 9 private feed spellings from [J] and the DOC) are matched even when they contain white space.\n- Frames written as Python data (a dict display, keyword arguments, a subscript assignment) are findings.\n- original_challenge and signed_challenge are now identifiers of _STREAM_IDENTIFIER.\n\n4. kraken_paths.txt was regenerated: 114 rows (67 DENY / 29 READ / 18 SPOT; 55 distinct denied paths). It covers every one of the 71 futures OpenAPI lines and the 15 funding lines of the saved DOC (a scratch check found 0 missing). It also corrects the accept-offer path to /rfqs/open-rfqs/accept-offer/{uid} and unwindqueue to GET, as the DOC has them. A SPOT kind was added for the /0/private transfer, withdraw, deposit, Earn and CreateSubaccount paths of law 4.\n\n5. ALLOWED_KRAKEN_KERNELS is now an exact pinned set of (file, name) pairs, and each pair must be defined in its own file. This replaces the one-file and count pins. The set still holds only the 5 risk_cash.py kernels; whether the exemption is ratified still needs the lead.",
+  "open_issues": "Gate (a) stays RED until other owners apply changes to files outside my track:\n\n1. coin_map.py (owner: coin_map/MV): add `ContractVenue.KRAKEN_PF: None` (proposed-nonowned.patch). Add the KC31 refusal test from proposed-nonowned-tests.patch (rules[KRAKEN_PF] is None, plus test_a_kraken_listing_is_never_a_reference_until_kr3). The reviewer was right: without the row, coin_map.py:793/863/872 raise KeyError.\n2. trader_safebox/wire.py (safe-box owner, frozen manifest): add Venue.KRAKEN and set MANIFEST.toml sha256 to df1dc009...7ab7894. guard_wire.py needs its docstring line changed too.\n3. docs/GLOSSARY.md (owner MV14/R12): apply the regenerated proposed-glossary.patch. It now also covers the Binance guard row (\"Bybit, OKX or Kraken\") and \"BASE (USD-M, Bybit linear, Kraken PF)\".\n4. The plan should record that KR0's file list left out these rows.\n\nLead decisions and plan amendments needed:\n5. SCOPE-STREAM grants cannot work as planned: test_src_never_names_the_private_side... asserts raw SCOPE-STREAM findings before any grant, so the \"exact grants\" for KR7 (leveragepreferences, pnlpreferences and now self-trade-strategy), KR16 and KR19 (orders/status) cannot be applied. The lead must plan a mechanism, e.g. a pinned identity-checked Kraken stream grant table. Separately, KR7's grants must add GET self-trade-strategy, or the plan row is restored.\n6. ALLOWED_KRAKEN_KERNELS: either ratify the 5 FV2 kraken_* names in the KR AMENDMENT FV, or have the FV owner rename them. KR1's kraken_isolated_line in venue_liquidation.py would be a VEN-4 finding. Either KR1's file list gains tests/architecture/test_venue_static.py so it can add its pair to the pin, or KR1 uses a venue-neutral name. KR1 must also not write the literal 'venue.kraken.funding_risk_h' in risk_money.py (VEN-4); it should take the value as a parameter.\n7. KRAKEN_PATH_FILES: KR15 adds the safe-box Kraken files that build or sign endpointPath.\n\nHand-offs:\n8. KR1: risk_verify._liquidation_line (:1386-1393) sends KRAKEN_PF to the Binance line with no fee term. The guard-fence maintenance at risk_evaluate.py:2812 adds F_V for OKX only. risk_verify.py:2042 has an OKX-only close_fee. None of these is reachable today: family UNKNOWN is refused first (risk_evaluate.py:1100, risk_verify.py:344). KR1's file list must add both files, or an unknown MarginModel must give CALC_FAILURE.\n9. MV14: AGGREGATE_KEYS (risk_limits.py:497-500) and AGGREGATE_DIRECTIONS iterate VenueId. AggregatePolicy.from_values (risk_aggregate.py:198) raises AggregateError when venue.kraken.trading_enabled is missing, so MV14 must register and test that key.\n10. Other tracks: the uncommitted '/ws/v5/business' in stream_seam.py:297 trips both tripwire tests. It needs a VENUE_READ_GROUPS row from its owning MV task, or a change of form.\n\nHX-KR leftovers:\n11. Not yet caught:\n- an encoded slash inside a base (derivatives%2Fapi%2Fv3...);\n- frames built some other way (dict() over a list of tuples, or a frame assembled across statements);\n- the signing form in safe-box files until KR15 lists them.",
+  "findings_resolution": "Each reviewer finding, in order:\n\n1. Coin map / wire parity / gate (a), BLOCKER, listed twice (#1, #10): CONFIRMED. The fix is outside my files.\n- The VEN-3 and totality failures reproduce on Windows and Linux; the wire parity failures (4) reproduce on Linux.\n- The KeyError is real: the new test fails with KeyError without the row.\n- The prepared fixes are proposed-nonowned.patch plus the new proposed-nonowned-tests.patch. With both applied on a scratch copy, the run gives 575 passed, 1 failed (fcntl, Windows only).\n- I did not apply them, because the task says to stop and report on files I do not own. Status stays PARTIAL.\n\n2. _STREAM_STRING narrowing gap, MAJOR: FIXED.\n- original_challenge and signed_challenge were added to _STREAM_IDENTIFIER.\n- New structural checks catch the Kraken frames written as Python data (dict, keywords, subscript assignment).\n- All four probes are now findings and are tests, plus more (PYTHON_FRAMES, CLEAN_FRAMES). The dict-form challenge is caught as well, so it is not left for HX-KR.\n- The case narrowing is reported for a plan amendment.\n\n3. self-trade-strategy left out of KRAKEN_READS, MINOR, listed twice (#3, #16): verified, KEPT fail-closed with reasons (deviations 1 and open issue 5). KR7 must add the GET grant, and SCOPE-STREAM grants are impossible under the standing test; that one is a plan issue for the lead.\n\n4. ALLOWED_KRAKEN_KERNELS and KR1's kraken_isolated_line, MINOR (#4) and MAJOR (#11): CONFIRMED.\n- Probe: def kraken_isolated_line in venue_liquidation.py is a VEN-4 finding.\n- The pins are now an exact (file, name) set, and each pair must be defined in its own file. A future pair is one explicit row; mutation KR0R-9 is killed.\n- The ratify or rename decision is left to the lead (open issue 6).\n\n5. kraken_paths.txt incomplete or wrong, MINOR (#5, #15): FIXED.\n- The list was regenerated from the DOC OpenAPI lines; all 71 futures and 15 funding lines are covered (0 missing by the scratch check).\n- Added withdrawaltospotwallet, subaccounts, historicalfundingrates, accountlogcsv, assignmentprogram/history and /delete, and every rfqs and rfq-assignment form.\n- Corrected the accept-offer shape and the GET method of unwindqueue.\n- The spot funding paths are now caught by the new funding/vN deny base, and the /0/private law-4 paths are SPOT rows (caught by /private). Counts were updated: 114, 67, 55, 29, 18.\n\n6. Path-rule escapes (%2F, ;, backslash, signing form, double slash), MINOR (#6, #13): FIXED.\n- A segment holding a character outside [\\w.-] is a finding, and so is a doubled separator in a base.\n- The signing form is judged inside KRAKEN_PATH_FILES. It is not global, because the reviewer's claim that \"no other venue's api/v3 breaks\" fails against FV13's planned Binance spot reads.\n- Every probe the reviewers listed is now a test, plus a hypothesis property; the 'api/v3' look-alike stays clean only outside the Kraken package.\n\n7. MarginModel branches in risk_verify and risk_evaluate, MINOR: CONFIRMED and unreachable today. Handed to KR1 (open issue 8); the files are not mine.\n\n8. GLOSSARY, MINOR: CONFIRMED. The patch was regenerated with both missing rows; the owner applies it.\n\n9. MV14 venue.kraken.trading_enabled, MINOR: CONFIRMED (risk_limits.py:497-500, risk_aggregate.py:198). Handed to MV14.\n\n10. L0_VENUE_GLOBS unpinned, MINOR: FIXED. The tuple is pinned exactly, and a tmp_path test plants settlement.py, xv.py and the other globbed files and requires VEN-4 on each. Mutation KR0R-8 is killed.\n\n11. Whitespace gate on JSON frames, MINOR: FIXED. The frame patterns are checked with or without white space, and spaced json.dumps forms are tests. Mutation KR0R-2 is killed.",
+  "mutations": [
+   {
+    "id": "K0-1",
+    "edit": "venue_of(KRAKEN_PF) = BINANCE",
+    "path": "src/trader_domain/venues.py",
+    "old": "        ContractVenue.KRAKEN_PF: VenueId.KRAKEN,\n",
+    "new": "        ContractVenue.KRAKEN_PF: VenueId.BINANCE,\n",
+    "tests": [
+     "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+     "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+     "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+    ],
+    "verified": "KILLED (3 failed, 4 passed)"
+   },
+   {
+    "id": "K0-2",
+    "edit": "KRAKEN_PF unit CONTRACT_LINEAR",
+    "path": "src/trader_domain/contract_family.py",
+    "old": "        ContractVenue.KRAKEN_PF: QuantityUnit.BASE,\n",
+    "new": "        ContractVenue.KRAKEN_PF: QuantityUnit.CONTRACT_LINEAR,\n",
+    "tests": [
+     "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+     "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price"
+    ],
+    "verified": "KILLED (6 failed, 4 passed)"
+   },
+   {
+    "id": "K0-3",
+    "edit": "kraken dropped from _PROVIDER_HOST",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"|kraken|cryptofacilities)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+    "new": "    r\"|cryptofacilities)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean"
+    ],
+    "verified": "KILLED (4 failed, 31 passed)"
+   },
+   {
+    "id": "K0-4",
+    "edit": "sendorder put on KRAKEN_READS",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "                \"openorders\", \"fills\", \"notifications\", \"trading/instruments\",\n",
+    "new": "                \"openorders\", \"fills\", \"notifications\", \"trading/instruments\", \"sendorder\",\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding"
+    ],
+    "verified": "KILLED (2 failed, 54 passed)"
+   },
+   {
+    "id": "K0-5",
+    "edit": "kraken missing from AR-MV-INDEP",
+    "path": "pyproject.toml",
+    "old": "modules = [\n  \"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\",\n  \"trader.adapters.kraken\",\n]\n",
+    "new": "modules = [\"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\"]\n",
+    "tests": [
+     "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+     "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+    ],
+    "verified": "KILLED (5 failed, 33 passed)"
+   },
+   {
+    "id": "K0-6",
+    "edit": "the descriptor uses CredentialKind.HMAC",
+    "path": "src/trader_domain/venues.py",
+    "old": "            credential_kinds=(CredentialKind.HMAC_SHA512,),\n",
+    "new": "            credential_kinds=(CredentialKind.HMAC,),\n",
+    "tests": [
+     "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "K0-7",
+    "edit": "a guarded Binance site rewritten as != ContractVenue.COIN_M",
+    "path": "src/trader/adapters/binance/market_endpoints.py",
+    "old": "    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm\n    return HostKind.FUTURES if venue is ContractVenue.USD_M else HostKind.COIN_M\n",
+    "new": "    return HostKind.FUTURES if venue != ContractVenue.COIN_M else HostKind.COIN_M\n",
+    "tests": [
+     "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "K0-8",
+    "edit": "derivatives/api/v4/sendorder not flagged (the trading base reads v3 only); old string updated for the review's /+ separators",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"(?i)(?<![\\w.-])(?P<base>derivatives/+api/+v[0-9]+|api/+history/+v[0-9]+\"\n",
+    "new": "    r\"(?i)(?<![\\w.-])(?P<base>derivatives/+api/+v3|api/+history/+v[0-9]+\"\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing"
+    ],
+    "verified": "KILLED (7 failed, 89 passed)"
+   },
+   {
+    "id": "K0-9",
+    "edit": "api/auth/v1/api-keys/v3/create not flagged",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "        \"api/auth/v1\": frozenset(),\n        # the charts API: candles and analytics, all public\n",
+    "new": "        \"api/auth/v1\": frozenset({\"api-keys\"}),\n        # the charts API: candles and analytics, all public\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+    ],
+    "verified": "KILLED (5 failed, 91 passed)"
+   },
+   {
+    "id": "K0-10",
+    "edit": "the placeholder _SEGMENT_RULES row admits CRYPTO_PERPETUAL",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.UNKNOWN}),\n",
+    "new": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n",
+    "tests": [
+     "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "KR0R-1",
+    "edit": "the challenge fields dropped from _STREAM_IDENTIFIER",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"|original_?challenge|signed_?challenge\"\n",
+    "new": "    r\"\"\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+    ],
+    "verified": "KILLED (3 failed, 8 passed)"
+   },
+   {
+    "id": "KR0R-2",
+    "edit": "the JSON frames put back under the whitespace gate",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    if _KRAKEN_FRAME.search(text):\n        return True\n",
+    "new": "    if _KRAKEN_FRAME.search(text) and not _WHITESPACE.search(text):\n        return True\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings"
+    ],
+    "verified": "KILLED (6 failed, 9 passed)"
+   },
+   {
+    "id": "KR0R-3",
+    "edit": "frames written as Python data no longer found",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    return [str(key) for key, value in pairs if _kraken_frame_pair(key, value)]\n",
+    "new": "    return []\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+    ],
+    "verified": "KILLED (5 failed, 6 passed)"
+   },
+   {
+    "id": "KR0R-4",
+    "edit": "a segment may hold any character",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "            or not all(_KRAKEN_SEGMENT.fullmatch(part) for part in segments)\n",
+    "new": "            or False\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group"
+    ],
+    "verified": "KILLED (4 failed, 37 passed)"
+   },
+   {
+    "id": "KR0R-5",
+    "edit": "a doubled separator in a base is accepted",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "        if \"//\" in written:\n            return True\n",
+    "new": "        if False:\n            return True\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package"
+    ],
+    "verified": "KILLED (1 failed, 15 passed)"
+   },
+   {
+    "id": "KR0R-6",
+    "edit": "the spot funding API dropped from the path rule",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+|funding/+v[0-9]+)\"\n",
+    "new": "    r\"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+)\"\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings"
+    ],
+    "verified": "KILLED (16 failed, 79 passed)"
+   },
+   {
+    "id": "KR0R-7",
+    "edit": "the signing form never judged",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    signing = label.startswith(KRAKEN_PATH_FILES)\n",
+    "new": "    signing = False\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package"
+    ],
+    "verified": "KILLED (12 failed, 5 passed)"
+   },
+   {
+    "id": "KR0R-8",
+    "edit": "settlement.py dropped from the VEN-4 files",
+    "path": "tests/architecture/test_venue_static.py",
+    "old": "    \"two_leg.py\",\n    \"settlement.py\",\n    \"xv.py\",\n)\nFAPI_DAPI",
+    "new": "    \"two_leg.py\",\n    \"xv.py\",\n)\nFAPI_DAPI",
+    "tests": [
+     "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "KR0R-9",
+    "edit": "a Kraken pair allowed ahead of its task",
+    "path": "tests/architecture/test_venue_static.py",
+    "old": "        (_RISK_CASH, \"_kraken_stop\"),\n    }\n)\n",
+    "new": "        (_RISK_CASH, \"_kraken_stop\"),\n        (\"src/trader_domain/venue_liquidation.py\", \"kraken_isolated_line\"),\n    }\n)\n",
+    "tests": [
+     "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one"
+    ],
+    "verified": "KILLED (1 failed)"
+   },
+   {
+    "id": "KR0R-10",
+    "edit": "the private feed fills dropped from the frame feeds",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "        \"open_orders\", \"open_orders_verbose\", \"fills\", \"open_positions\", \"open_position\",\n",
+    "new": "        \"open_orders\", \"open_orders_verbose\", \"open_positions\", \"open_position\",\n",
+    "tests": [
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+     "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+    ],
+    "verified": "KILLED (2 failed, 24 passed)"
+   },
+   {
+    "id": "KR0R-NP",
+    "edit": "the coin_map KRAKEN_PF placeholder row absent (file I do not own; the proposed test only)",
+    "path": "src/trader_domain/coin_map.py",
+    "old": "        ContractVenue.KRAKEN_PF: None,\n",
+    "new": "",
+    "tests": [
+     "tests/unit/venues/test_coin_map.py::test_a_kraken_listing_is_never_a_reference_until_kr3",
+     "tests/unit/venues/test_coin_map.py::test_the_reference_table_is_total_and_ordered"
+    ],
+    "verified": "KILLED on scratch rv-np-testonly (2 failed; KeyError: KRAKEN_PF)"
+   }
+  ],
+  "tests_added": [
+   "tests/unit/boundary/test_scope_kr_rule.py::test_every_spot_transfer_withdrawal_address_and_earn_path_is_a_finding (18 SPOT rows)",
+   "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings (11 cases, incl. the 4 reviewer probes)",
+   "tests/unit/boundary/test_scope_kr_rule.py::test_public_frames_and_unrelated_pairs_stay_clean (8 cases)",
+   "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group (hypothesis)",
+   "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package (16 cases)",
+   "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package",
+   "tests/unit/boundary/test_scope_kr_rule.py: PRIVATE_STREAM gained 6 spaced or quoted JSON frames; the base/traversal list gained 15 encoded, separator, double-slash and funding paths; test_every_version... covers funding; test_the_path_list_is_the_reviewed_one re-pinned (114/67/55/29/18)",
+   "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files (pins L0_VENUE_GLOBS; planted tmp files)",
+   "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one (rewritten: exact pair set, each defined in its own file)",
+   "PROPOSED for an owner (not applied): tests/unit/venues/test_coin_map.py::test_a_kraken_listing_is_never_a_reference_until_kr3 and the KRAKEN_PF line in test_the_reference_table_is_total_and_ordered (.cache/claude-85437152/kr0/proposed-nonowned-tests.patch)"
+  ],
+  "needs_other_files": "Exact changes, verified on scratch copies:\n\n(1) src/trader_domain/coin_map.py:218, inside _REFERENCE_RULES after the OKX_SWAP row: `ContractVenue.KRAKEN_PF: None,` with its comment (KC31 placeholder until KR3), together with tests/unit/venues/test_coin_map.py from proposed-nonowned-tests.patch.\n\n(2) src/trader_safebox/wire.py:\n- add `KRAKEN = \"KRAKEN\"` to class Venue and update the docstring;\n- set src/trader_safebox/data/MANIFEST.toml wire.py sha256 to df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894. The safe-box owner must approve, because the manifest is frozen.\n- src/trader_domain/guard_wire.py docstring: \"Kraken ... is a member of both since Kraken task KR0\".\n\n(3) docs/GLOSSARY.md: apply .cache/claude-85437152/kr0/proposed-glossary.patch (owner MV14/R12).\n\nPatch files for (1) and (2): C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/kr0/proposed-nonowned.patch and proposed-nonowned-tests.patch.\n\nAfter (1) and (2), run the KR0 gate (a) once.\n\nPlan or HANDOFF texts for the lead are in open_issues 4-7 (I cannot edit .cache/kr-design/PLAN.md from this workspace)."
+ }
+}

@@ -1,0 +1,39 @@
+..........F.....                                                         [100%]
+================================== FAILURES ===================================
+_ test_the_signing_form_is_a_trading_path_in_the_kraken_package[api//v3/tickers-True] _
+
+path = 'api//v3/tickers', denied = True
+
+    @pytest.mark.parametrize(
+        ("path", "denied"),
+        [
+            ("/api/v3/transfer", True),
+            ("/api/v3/withdrawal", True),
+            ("/api/v3/leveragepreferences", True),
+            ("/api/v3/subaccount/0b8a7c3e-uid/trading-enabled", True),
+            ("/api/v3/self-trade-strategy", True),
+            ("/api/v3", True),
+            ("/api/v3/", True),
+            ("/API/V3/TRANSFER", True),
+            ("/api/v3/tickers%2F..%2Ftransfer", True),
+            ("/api/v3/tickers/../transfer", True),
+            ("api//v3/tickers", True),
+            ("/api/v3/orderbook", False),
+            ("/api/v3/tickers", False),
+            ("/api/v3/tickers/PF_XBTUSD", False),
+            ("/api/v3/instruments/status", False),
+            ("/api/v3/openpositions", False),
+        ],
+    )
+    def test_the_signing_form_is_a_trading_path_in_the_kraken_package(path: str, denied: bool) -> None:
+        """Review of KR0: Kraken signs ``endpointPath``, the trading path without ``/derivatives``
+        (DOC futures REST "Endpoint Path": ``/api/v3/orderbook``). In the Kraken adapter package it is
+        judged by the trading tables, whole or as a ``+`` chain; elsewhere the rule leaves it alone."""
+>       assert kraken_path_denied(path, signing=True) is denied
+E       AssertionError: assert False is True
+E        +  where False = kraken_path_denied('api//v3/tickers', signing=True)
+
+tests\unit\boundary\test_scope_kr_rule.py:444: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package[api//v3/tickers-True]
+1 failed, 15 passed in 1.02s

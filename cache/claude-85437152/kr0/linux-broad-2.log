@@ -1,0 +1,535 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture tests/unit/boundary tests/unit/domain tests/unit/venues tests/unit/risk tests/safebox -q -p no:cacheprovider
+........................................................................ [  0%]
+........................................................................ [  1%]
+....................F................................................... [  1%]
+........................................................................ [  2%]
+........................................................................ [  2%]
+.........................................................F..F........... [  3%]
+........................................................................ [  4%]
+..........................F............................................. [  4%]
+........................................................................ [  5%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 38%]
+........................................F............................... [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+..................................FFF.F................................. [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed distribution provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed '
+E         +     'distribution provides it',
+E         + ]
+
+tests/architecture/test_process_boundaries.py:113: AssertionError
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       assert ["src/trader_domain/stream_seam.py:297 [SCOPE-STREAM] literal '/ws/v5/business'"] == []
+E         
+E         Left contains one more item: "src/trader_domain/stream_seam.py:297 [SCOPE-STREAM] literal '/ws/v5/business'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/stream_seam.py:297 [SCOPE-STREAM] literal '
+E         +     "'/ws/v5/business'",
+E         + ]
+
+tests/architecture/test_tripwires.py:159: AssertionError
+_ test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it _
+
+    def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it() -> None:
+        """SCOPE-STREAM (Phase 3): no listenKey, user-data stream, private path or HTTP write verb.
+    
+        Checked on the raw findings, before any grant is applied: the rule has no grant at all, and
+        the standing test below keeps it that way. The probe sentences of the Phase 2 preflight report
+        that say "listenKey" are prose (whitespace) and docstrings; they are not findings.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render([finding for finding in findings if finding.rule == "SCOPE-STREAM"]) == []
+E       assert ["src/trader_domain/stream_seam.py:297 [SCOPE-STREAM] literal '/ws/v5/business'"] == []
+E         
+E         Left contains one more item: "src/trader_domain/stream_seam.py:297 [SCOPE-STREAM] literal '/ws/v5/business'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/stream_seam.py:297 [SCOPE-STREAM] literal '
+E         +     "'/ws/v5/business'",
+E         + ]
+
+tests/architecture/test_tripwires.py:187: AssertionError
+_______ test_every_mapping_keyed_by_segments_is_total_or_binance_scoped ________
+
+    def test_every_mapping_keyed_by_segments_is_total_or_binance_scoped() -> None:
+>       assert _render(scan_files(scan_mappings, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader_domain/coin_map.py:218 [VEN-3] _REFERENCE_RULES keyed by BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M'] == []
+E         
+E         Left contains one more item: 'src/trader_domain/coin_map.py:218 [VEN-3] _REFERENCE_RULES keyed by BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/coin_map.py:218 [VEN-3] _REFERENCE_RULES keyed by '
+E         +     'BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M',
+E         + ]
+
+tests/architecture/test_venue_static.py:894: AssertionError
+________________ test_the_reference_table_is_total_and_ordered _________________
+
+    def test_the_reference_table_is_total_and_ordered() -> None:
+        rules = coin_map._REFERENCE_RULES
+>       assert set(rules) == set(ContractVenue)
+E       AssertionError: assert {<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, <ContractVenue.COIN_M: 'COIN_M'>, <ContractVenue.USD_M: 'USD_M'>} == {<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, <ContractVenue.USD_M: 'USD_M'>, <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, <ContractVenue.COIN_M: 'COIN_M'>}
+E         
+E         Extra items in the right set:
+E         <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>
+E         
+E         Full diff:
+E           {
+E               <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>,
+E               <ContractVenue.COIN_M: 'COIN_M'>,
+E         -     <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>,
+E               <ContractVenue.OKX_SWAP: 'OKX_SWAP'>,
+E               <ContractVenue.USD_M: 'USD_M'>,
+E           }
+
+tests/unit/venues/test_coin_map.py:897: AssertionError
+__________ test_every_wire_field_is_in_the_mirror_with_the_same_type ___________
+
+    def test_every_wire_field_is_in_the_mirror_with_the_same_type() -> None:
+        mirror = _schema(guard_wire)
+        for record, schema in _schema(wire).items():
+>           assert schema == mirror[record], record
+E           AssertionError: LadderStep
+E           assert [('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))), ('enum', (('GLOBAL', 'GLOBAL'),))))), ('ladder', ('enum', (('RISK_PER_TRADE', 'RISK_PER_TRADE'), ('DAILY_LOSS', 'DAILY_LOSS'), ('DRAWDOWN', 'DRAWDOWN'), ('FAST', 'FAST')))), ('step', ('scalar', 'Decimal'))] == [('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN'))), ('enum', (('GLOBAL', 'GLOBAL'),))))), ('ladder', ('enum', (('RISK_PER_TRADE', 'RISK_PER_TRADE'), ('DAILY_LOSS', 'DAILY_LOSS'), ('DRAWDOWN', 'DRAWDOWN'), ('FAST', 'FAST')))), ('step', ('scalar', 'Decimal'))]
+E             
+E             At index 0 diff: ('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))), ('enum', (('GLOBAL', 'GLOBAL'),))))) != ('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN'))), ('enum', (('GLOBAL', 'GLOBAL'),)))))
+E             
+E             Full diff:
+E               [
+E                   (
+E                       'scope',
+E                       (
+E                           'union',
+E                           (
+E                               (
+E                                   'enum',
+E                                   (
+E                                       (
+E                                           'BINANCE',
+E                                           'BINANCE',
+E                                       ),
+E                                       (
+E                                           'BYBIT',
+E                                           'BYBIT',
+E                                       ),
+E                                       (
+E                                           'OKX',
+E                                           'OKX',
+E             -                         ),
+E             -                         (
+E             -                             'KRAKEN',
+E             -                             'KRAKEN',
+E                                       ),
+E                                   ),
+E                               ),
+E                               (
+E                                   'enum',
+E                                   (
+E                                       (
+E                                           'GLOBAL',
+E                                           'GLOBAL',
+E                                       ),
+E                                   ),
+E                               ),
+E                           ),
+E                       ),
+E                   ),
+E                   (
+E                       'ladder',
+E                       (
+E                           'enum',
+E                           (
+E                               (
+E                                   'RISK_PER_TRADE',
+E                                   'RISK_PER_TRADE',
+E                               ),
+E                               (
+E                                   'DAILY_LOSS',
+E                                   'DAILY_LOSS',
+E                               ),
+E                               (
+E                                   'DRAWDOWN',
+E                                   'DRAWDOWN',
+E                               ),
+E                               (
+E                                   'FAST',
+E                                   'FAST',
+E                               ),
+E                           ),
+E                       ),
+E                   ),
+E                   (
+E                       'step',
+E                       (
+E                           'scalar',
+E                           'Decimal',
+E                       ),
+E                   ),
+E               ]
+
+tests/safebox/test_wire_parity.py:87: AssertionError
+__________ test_every_mirror_field_is_in_the_wire_with_the_same_type ___________
+
+    def test_every_mirror_field_is_in_the_wire_with_the_same_type() -> None:
+        box = _schema(wire)
+        for record, schema in _schema(guard_wire).items():
+>           assert schema == box[record], record
+E           AssertionError: LadderStep
+E           assert [('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN'))), ('enum', (('GLOBAL', 'GLOBAL'),))))), ('ladder', ('enum', (('RISK_PER_TRADE', 'RISK_PER_TRADE'), ('DAILY_LOSS', 'DAILY_LOSS'), ('DRAWDOWN', 'DRAWDOWN'), ('FAST', 'FAST')))), ('step', ('scalar', 'Decimal'))] == [('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))), ('enum', (('GLOBAL', 'GLOBAL'),))))), ('ladder', ('enum', (('RISK_PER_TRADE', 'RISK_PER_TRADE'), ('DAILY_LOSS', 'DAILY_LOSS'), ('DRAWDOWN', 'DRAWDOWN'), ('FAST', 'FAST')))), ('step', ('scalar', 'Decimal'))]
+E             
+E             At index 0 diff: ('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN'))), ('enum', (('GLOBAL', 'GLOBAL'),))))) != ('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))), ('enum', (('GLOBAL', 'GLOBAL'),)))))
+E             
+E             Full diff:
+E               [
+E                   (
+E                       'scope',
+E                       (
+E                           'union',
+E                           (
+E                               (
+E                                   'enum',
+E                                   (
+E                                       (
+E                                           'BINANCE',
+E                                           'BINANCE',
+E                                       ),
+E                                       (
+E                                           'BYBIT',
+E                                           'BYBIT',
+E                                       ),
+E                                       (
+E                                           'OKX',
+E                                           'OKX',
+E             +                         ),
+E             +                         (
+E             +                             'KRAKEN',
+E             +                             'KRAKEN',
+E                                       ),
+E                                   ),
+E                               ),
+E                               (
+E                                   'enum',
+E                                   (
+E                                       (
+E                                           'GLOBAL',
+E                                           'GLOBAL',
+E                                       ),
+E                                   ),
+E                               ),
+E                           ),
+E                       ),
+E                   ),
+E                   (
+E                       'ladder',
+E                       (
+E                           'enum',
+E                           (
+E                               (
+E                                   'RISK_PER_TRADE',
+E                                   'RISK_PER_TRADE',
+E                               ),
+E                               (
+E                                   'DAILY_LOSS',
+E                                   'DAILY_LOSS',
+E                               ),
+E                               (
+E                                   'DRAWDOWN',
+E                                   'DRAWDOWN',
+E                               ),
+E                               (
+E                                   'FAST',
+E                                   'FAST',
+E                               ),
+E                           ),
+E                       ),
+E                   ),
+E                   (
+E                       'step',
+E                       (
+E                           'scalar',
+E                           'Decimal',
+E                       ),
+E                   ),
+E               ]
+
+tests/safebox/test_wire_parity.py:93: AssertionError
+___________ test_every_wire_enum_has_its_mirror_with_the_same_values ___________
+
+    def test_every_wire_enum_has_its_mirror_with_the_same_values() -> None:
+        mirror = _enums(guard_wire)
+        for name, members in _enums(wire).items():
+            if name in RENAMED_ENUMS:
+                l0 = RENAMED_ENUMS[name]
+>               assert tuple((member.name, member.value) for member in l0) == members, name
+E               AssertionError: Venue
+E               assert (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN')) == (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))
+E                 
+E                 Left contains one more item: ('KRAKEN', 'KRAKEN')
+E                 
+E                 Full diff:
+E                   (
+E                       (
+E                           'BINANCE',
+E                           'BINANCE',
+E                       ),
+E                       (
+E                           'BYBIT',
+E                           'BYBIT',
+E                       ),
+E                       (
+E                           'OKX',
+E                           'OKX',
+E                       ),
+E                 +     (
+E                 +         'KRAKEN',
+E                 +         'KRAKEN',
+E                 +     ),
+E                   )
+
+tests/safebox/test_wire_parity.py:101: AssertionError
+__________ test_the_venues_of_the_wire_are_exactly_those_of_venue_id ___________
+
+    def test_the_venues_of_the_wire_are_exactly_those_of_venue_id() -> None:
+        # Kraken (si-design C25, 6.D) joins both at once, when VenueId gains it.
+>       assert [venue.value for venue in wire.Venue] == [venue.value for venue in VenueId]
+E       AssertionError: assert ['BINANCE', 'BYBIT', 'OKX'] == ['BINANCE', 'BYBIT', 'OKX', 'KRAKEN']
+E         
+E         Right contains one more item: 'KRAKEN'
+E         
+E         Full diff:
+E           [
+E               'BINANCE',
+E               'BYBIT',
+E               'OKX',
+E         -     'KRAKEN',
+E           ]
+
+tests/safebox/test_wire_parity.py:117: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+FAILED tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped
+FAILED tests/unit/venues/test_coin_map.py::test_the_reference_table_is_total_and_ordered
+FAILED tests/safebox/test_wire_parity.py::test_every_wire_field_is_in_the_mirror_with_the_same_type
+FAILED tests/safebox/test_wire_parity.py::test_every_mirror_field_is_in_the_wire_with_the_same_type
+FAILED tests/safebox/test_wire_parity.py::test_every_wire_enum_has_its_mirror_with_the_same_values
+FAILED tests/safebox/test_wire_parity.py::test_the_venues_of_the_wire_are_exactly_those_of_venue_id
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T12:14:43.179074+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 349468, "steps": {"snapshot": {"exit": 0, "seconds": 12.2, "tail": "{\"files\": 1084, \"directories\": 124, \"skipped\": 0}", "files": 1084, "directories": 124, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1016.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 12376}, "deselected": 0, "failures": [{"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47", "lines": ["E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '", "E         +     'distribution provides it',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "35ff720c701034f8072de6416c5c24187c03a02230d8a637d700aab16b5f8e66", "lines": ["E       assert [\"src/trader_domain/stream_seam.py:N [SCOPE-STREAM] literal '/ws/v5/business'\"] == []", "E", "E         Left contains one more item: \"src/trader_domain/stream_seam.py:N [SCOPE-STREAM] literal '/ws/v5/business'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/stream_seam.py:N [SCOPE-STREAM] literal '", "E         +     \"'/ws/v5/business'\",", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it", "kind": "failed", "fingerprint": "35ff720c701034f8072de6416c5c24187c03a02230d8a637d700aab16b5f8e66", "lines": ["E       assert [\"src/trader_domain/stream_seam.py:N [SCOPE-STREAM] literal '/ws/v5/business'\"] == []", "E", "E         Left contains one more item: \"src/trader_domain/stream_seam.py:N [SCOPE-STREAM] literal '/ws/v5/business'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/stream_seam.py:N [SCOPE-STREAM] literal '", "E         +     \"'/ws/v5/business'\",", "E         + ]"]}, {"id": "tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped", "kind": "failed", "fingerprint": "96b336dc668d57640d5a28f4e2f692b432d78298d7b19e235a5e3cc17414a4a6", "lines": ["E       AssertionError: assert ['src/trader_domain/coin_map.py:N [VEN-3] _REFERENCE_RULES keyed by BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M'] == []", "E", "E         Left contains one more item: 'src/trader_domain/coin_map.py:N [VEN-3] _REFERENCE_RULES keyed by BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/coin_map.py:N [VEN-3] _REFERENCE_RULES keyed by '", "E         +     'BYBIT_LINEAR, COIN_M, OKX_SWAP, USD_M',", "E         + ]"]}, {"id": "tests/unit/venues/test_coin_map.py::test_the_reference_table_is_total_and_ordered", "kind": "failed", "fingerprint": "602e8068c40451e86cf7580c0cc664a9db758e0d820705976caaf35d4c7d6920", "lines": ["E       AssertionError: assert {<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, <ContractVenue.COIN_M: 'COIN_M'>, <ContractVenue.USD_M: 'USD_M'>} == {<ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>, <ContractVenue.USD_M: 'USD_M'>, <ContractVenue.OKX_SWAP: 'OKX_SWAP'>, <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, <ContractVenue.COIN_M: 'COIN_M'>}", "E", "E         Extra items in the right set:", "E         <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>", "E", "E         Full diff:", "E           {", "E               <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>,", "E               <ContractVenue.COIN_M: 'COIN_M'>,", "E         -     <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>,", "E               <ContractVenue.OKX_SWAP: 'OKX_SWAP'>,", "E               <ContractVenue.USD_M: 'USD_M'>,", "E           }"]}, {"id": "tests/safebox/test_wire_parity.py::test_every_wire_field_is_in_the_mirror_with_the_same_type", "kind": "failed", "fingerprint": "eb38da6a87c4577698f85d3b6fa6049d8c9f22c9e8e50b58a908a3f26f2dcfe8", "lines": ["E           AssertionError: LadderStep", "E           assert [('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))), ('enum', (('GLOBAL', 'GLOBAL'),))))), ('ladder', ('enum', (('RISK_PER_TRADE', 'RISK_PER_TRADE'), ('DAILY_LOSS', 'DAILY_LOSS'), ('DRAWDOWN', 'DRAWDOWN'), ('FAST', 'FAST')))), ('step', ('scalar', 'Decimal'))] == [('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), (", "E", "E             At index 0 diff: ('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))), ('enum', (('GLOBAL', 'GLOBAL'),))))) != ('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN'))), ('enum', (('GLOBAL', 'GLOBAL'),)))))", "E", "E             Full diff:", "E               [", "E                   (", "E                       'scope',", "E                       (", "E                           'union',", "E                           (", "E                               (", "E                                   'enum',", "E                                   (", "E                                       (", "E                                           'BINANCE',", "E                                           'BINANCE',", "E                                       ),", "E                                       (", "E                                           'BYBIT',", "E                                           'BYBIT',", "E                                       ),", "E                                       (", "E                                           'OKX',", "E                                           'OKX',", "E             -                         ),", "E             -                         (", "E             -                             'KRAKEN',", "E             -                             'KRAKEN',", "E                                       ),", "E                                   ),", "E                               ),", "E                               (", "E                                   'enum',", "E                                   (", "E                                       (", "E                                           'GLOBAL',", "E                                           'GLOBAL',", "E                                       ),", "E                                   ),", "E                               ),", "E                           ),", "E                       ),", "E                   ),", "E                   (", "E                       'ladder',", "E                       (", "E                           'enum',", "E                           (", "E                               (", "E                                   'RISK_PER_TRADE',", "E                                   'RISK_PER_TRADE',", "E                               ),", "E                               (", "E                                   'DAILY_LOSS',", "E                                   'DAILY_LOSS',", "E                               ),", "E                               (", "E                                   'DRAWDOWN',", "E                                   'DRAWDOWN',", "E                               ),", "E                               (", "E                                   'FAST',", "E                                   'FAST',", "E                               ),", "E                           ),", "E                       ),", "E                   ),", "E                   (", "E                       'step',", "E                       (", "E                           'scalar',", "E                           'Decimal',", "E                       ),", "E                   ),", "E               ]"]}, {"id": "tests/safebox/test_wire_parity.py::test_every_mirror_field_is_in_the_wire_with_the_same_type", "kind": "failed", "fingerprint": "c15d121e3609332d368ae962bce8ec46ae31292ad9543afd19937c6a219bb168", "lines": ["E           AssertionError: LadderStep", "E           assert [('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN'))), ('enum', (('GLOBAL', 'GLOBAL'),))))), ('ladder', ('enum', (('RISK_PER_TRADE', 'RISK_PER_TRADE'), ('DAILY_LOSS', 'DAILY_LOSS'), ('DRAWDOWN', 'DRAWDOWN'), ('FAST', 'FAST')))), ('step', ('scalar', 'Decimal'))] == [('scope', ('union', (('enum', (('BINANCE', 'BINANCE'),", "E", "E             At index 0 diff: ('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN'))), ('enum', (('GLOBAL', 'GLOBAL'),))))) != ('scope', ('union', (('enum', (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))), ('enum', (('GLOBAL', 'GLOBAL'),)))))", "E", "E             Full diff:", "E               [", "E                   (", "E                       'scope',", "E                       (", "E                           'union',", "E                           (", "E                               (", "E                                   'enum',", "E                                   (", "E                                       (", "E                                           'BINANCE',", "E                                           'BINANCE',", "E                                       ),", "E                                       (", "E                                           'BYBIT',", "E                                           'BYBIT',", "E                                       ),", "E                                       (", "E                                           'OKX',", "E                                           'OKX',", "E             +                         ),", "E             +                         (", "E             +                             'KRAKEN',", "E             +                             'KRAKEN',", "E                                       ),", "E                                   ),", "E                               ),", "E                               (", "E                                   'enum',", "E                                   (", "E                                       (", "E                                           'GLOBAL',", "E                                           'GLOBAL',", "E                                       ),", "E                                   ),", "E                               ),", "E                           ),", "E                       ),", "E                   ),", "E                   (", "E                       'ladder',", "E                       (", "E                           'enum',", "E                           (", "E                               (", "E                                   'RISK_PER_TRADE',", "E                                   'RISK_PER_TRADE',", "E                               ),", "E                               (", "E                                   'DAILY_LOSS',", "E                                   'DAILY_LOSS',", "E                               ),", "E                               (", "E                                   'DRAWDOWN',", "E                                   'DRAWDOWN',", "E                               ),", "E                               (", "E                                   'FAST',", "E                                   'FAST',", "E                               ),", "E                           ),", "E                       ),", "E                   ),", "E                   (", "E                       'step',", "E                       (", "E                           'scalar',", "E                           'Decimal',", "E                       ),", "E                   ),", "E               ]"]}, {"id": "tests/safebox/test_wire_parity.py::test_every_wire_enum_has_its_mirror_with_the_same_values", "kind": "failed", "fingerprint": "24e4ae41889917bbf484d7b6c8d08793d8c3d66b0cf20d71522f808f42cfe2be", "lines": ["E               AssertionError: Venue", "E               assert (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'), ('KRAKEN', 'KRAKEN')) == (('BINANCE', 'BINANCE'), ('BYBIT', 'BYBIT'), ('OKX', 'OKX'))", "E", "E                 Left contains one more item: ('KRAKEN', 'KRAKEN')", "E", "E                 Full diff:", "E                   (", "E                       (", "E                           'BINANCE',", "E                           'BINANCE',", "E                       ),", "E                       (", "E                           'BYBIT',", "E                           'BYBIT',", "E                       ),", "E                       (", "E                           'OKX',", "E                           'OKX',", "E                       ),", "E                 +     (", "E                 +         'KRAKEN',", "E                 +         'KRAKEN',", "E                 +     ),", "E                   )"]}, {"id": "tests/safebox/test_wire_parity.py::test_the_venues_of_the_wire_are_exactly_those_of_venue_id", "kind": "failed", "fingerprint": "f279a211cdb89e5ab1ef843d4de60597ba5f6dc7601ff4199d27eb35e68296ed", "lines": ["E       AssertionError: assert ['BINANCE', 'BYBIT', 'OKX'] == ['BINANCE', 'BYBIT', 'OKX', 'KRAKEN']", "E", "E         Right contains one more item: 'KRAKEN'", "E", "E         Full diff:", "E           [", "E               'BINANCE',", "E               'BYBIT',", "E               'OKX',", "E         -     'KRAKEN',", "E           ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+  - failed: tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped
+  - failed: tests/unit/venues/test_coin_map.py::test_the_reference_table_is_total_and_ordered
+  - failed: tests/safebox/test_wire_parity.py::test_every_wire_field_is_in_the_mirror_with_the_same_type
+  - failed: tests/safebox/test_wire_parity.py::test_every_mirror_field_is_in_the_wire_with_the_same_type
+  - failed: tests/safebox/test_wire_parity.py::test_every_wire_enum_has_its_mirror_with_the_same_values
+  - failed: tests/safebox/test_wire_parity.py::test_the_venues_of_the_wire_are_exactly_those_of_venue_id
+RED adhoc: pytest-B: 10 finding(s)
+exit 1

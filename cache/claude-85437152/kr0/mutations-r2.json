@@ -1,0 +1,223 @@
+[
+  {
+    "id": "K0-1",
+    "edit": "venue_of(KRAKEN_PF) = BINANCE",
+    "path": "src/trader_domain/venues.py",
+    "old": "        ContractVenue.KRAKEN_PF: VenueId.KRAKEN,\n",
+    "new": "        ContractVenue.KRAKEN_PF: VenueId.BINANCE,\n",
+    "tests": [
+      "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+      "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+      "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+    ]
+  },
+  {
+    "id": "K0-2",
+    "edit": "KRAKEN_PF unit CONTRACT_LINEAR",
+    "path": "src/trader_domain/contract_family.py",
+    "old": "        ContractVenue.KRAKEN_PF: QuantityUnit.BASE,\n",
+    "new": "        ContractVenue.KRAKEN_PF: QuantityUnit.CONTRACT_LINEAR,\n",
+    "tests": [
+      "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+      "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+      "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+      "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price"
+    ]
+  },
+  {
+    "id": "K0-3",
+    "edit": "kraken dropped from _PROVIDER_HOST",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"|kraken|cryptofacilities)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+    "new": "    r\"|cryptofacilities)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean"
+    ]
+  },
+  {
+    "id": "K0-4",
+    "edit": "sendorder put on KRAKEN_READS",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "                \"openorders\", \"fills\", \"notifications\", \"trading/instruments\",\n",
+    "new": "                \"openorders\", \"fills\", \"notifications\", \"trading/instruments\", \"sendorder\",\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding"
+    ]
+  },
+  {
+    "id": "K0-5",
+    "edit": "kraken missing from AR-MV-INDEP",
+    "path": "pyproject.toml",
+    "old": "modules = [\n  \"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\",\n  \"trader.adapters.kraken\",\n]\n",
+    "new": "modules = [\"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\"]\n",
+    "tests": [
+      "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+      "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+      "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+    ]
+  },
+  {
+    "id": "K0-6",
+    "edit": "the descriptor uses CredentialKind.HMAC",
+    "path": "src/trader_domain/venues.py",
+    "old": "            credential_kinds=(CredentialKind.HMAC_SHA512,),\n",
+    "new": "            credential_kinds=(CredentialKind.HMAC,),\n",
+    "tests": [
+      "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue"
+    ]
+  },
+  {
+    "id": "K0-7",
+    "edit": "a guarded Binance site rewritten as != ContractVenue.COIN_M",
+    "path": "src/trader/adapters/binance/market_endpoints.py",
+    "old": "    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm\n    return HostKind.FUTURES if venue is ContractVenue.USD_M else HostKind.COIN_M\n",
+    "new": "    return HostKind.FUTURES if venue != ContractVenue.COIN_M else HostKind.COIN_M\n",
+    "tests": [
+      "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment"
+    ],
+    "windows_tests": [
+      "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded"
+    ]
+  },
+  {
+    "id": "K0-8",
+    "edit": "derivatives/api/v4/sendorder not flagged (the trading API rule reads v3 only)",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"(?i)(?<![\\w.-])(?P<base>derivatives/+api/+v[0-9]+|api/+history/+v[0-9]+\"\n",
+    "new": "    r\"(?i)(?<![\\w.-])(?P<base>derivatives/+api/+v3|api/+history/+v[0-9]+\"\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing"
+    ]
+  },
+  {
+    "id": "K0-9",
+    "edit": "api/auth/v1/api-keys/v3/create not flagged (the key-check API read as a group)",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "        \"api/auth/v1\": frozenset(),\n        # the charts API: candles and analytics, all public\n",
+    "new": "        \"api/auth/v1\": frozenset({\"api-keys\"}),\n        # the charts API: candles and analytics, all public\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+    ]
+  },
+  {
+    "id": "K0-10",
+    "edit": "the placeholder _SEGMENT_RULES row admits CRYPTO_PERPETUAL",
+    "path": "src/trader_domain/risk_inputs.py",
+    "old": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.UNKNOWN}),\n",
+    "new": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n",
+    "tests": [
+      "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+    ]
+  },
+  {
+    "id": "KR0R-1",
+    "edit": "the challenge fields dropped from _STREAM_IDENTIFIER",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"|original_?challenge|signed_?challenge\"\n",
+    "new": "    r\"\"\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+    ]
+  },
+  {
+    "id": "KR0R-2",
+    "edit": "the JSON frames put back under the whitespace gate",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    if _KRAKEN_FRAME.search(text):\n        return True\n",
+    "new": "    if _KRAKEN_FRAME.search(text) and not _WHITESPACE.search(text):\n        return True\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings"
+    ]
+  },
+  {
+    "id": "KR0R-3",
+    "edit": "frames written as Python data no longer found",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    return [str(key) for key, value in pairs if _kraken_frame_pair(key, value)]\n",
+    "new": "    return []\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+    ]
+  },
+  {
+    "id": "KR0R-4",
+    "edit": "a segment may hold any character",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "            or not all(_KRAKEN_SEGMENT.fullmatch(part) for part in segments)\n",
+    "new": "            or False\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group"
+    ]
+  },
+  {
+    "id": "KR0R-5",
+    "edit": "a doubled separator in a base is accepted",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "        if \"//\" in written:\n            return True\n",
+    "new": "        if False:\n            return True\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package"
+    ]
+  },
+  {
+    "id": "KR0R-6",
+    "edit": "the spot funding API dropped from the path rule",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    r\"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+|funding/+v[0-9]+)\"\n",
+    "new": "    r\"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+)\"\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings"
+    ]
+  },
+  {
+    "id": "KR0R-7",
+    "edit": "the signing form never judged",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "    signing = label.startswith(KRAKEN_PATH_FILES)\n",
+    "new": "    signing = False\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package"
+    ]
+  },
+  {
+    "id": "KR0R-8",
+    "edit": "settlement.py dropped from the VEN-4 files",
+    "path": "tests/architecture/test_venue_static.py",
+    "old": "    \"two_leg.py\",\n    \"settlement.py\",\n    \"xv.py\",\n)\nFAPI_DAPI",
+    "new": "    \"two_leg.py\",\n    \"xv.py\",\n)\nFAPI_DAPI",
+    "tests": [
+      "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files"
+    ]
+  },
+  {
+    "id": "KR0R-9",
+    "edit": "a Kraken pair allowed ahead of its task",
+    "path": "tests/architecture/test_venue_static.py",
+    "old": "        (_RISK_CASH, \"_kraken_stop\"),\n    }\n)\n",
+    "new": "        (_RISK_CASH, \"_kraken_stop\"),\n        (\"src/trader_domain/venue_liquidation.py\", \"kraken_isolated_line\"),\n    }\n)\n",
+    "tests": [
+      "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one"
+    ]
+  },
+  {
+    "id": "KR0R-10",
+    "edit": "the private feed fills dropped from the frame feeds",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "        \"open_orders\", \"open_orders_verbose\", \"fills\", \"open_positions\", \"open_position\",\n",
+    "new": "        \"open_orders\", \"open_orders_verbose\", \"open_positions\", \"open_position\",\n",
+    "tests": [
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+      "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+    ]
+  }
+]

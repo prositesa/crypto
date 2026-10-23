@@ -1,0 +1,56 @@
+FFFF.............................                                        [100%]
+================================== FAILURES ===================================
+_________ test_every_kraken_host_is_a_url_finding[futures.kraken.com] _________
+
+host = 'futures.kraken.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_kraken_host_is_a_url_finding(host: str) -> None:
+>       assert "SCOPE-URL" in rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n"))
+E       assert 'SCOPE-URL' in set()
+E        +  where set() = rules_of([])
+E        +    where [] = scan_text(scan_scope_law, "HOST = 'futures.kraken.com'\n")
+
+tests\unit\boundary\test_scope_kr_rule.py:134: AssertionError
+___________ test_every_kraken_host_is_a_url_finding[api.kraken.com] ___________
+
+host = 'api.kraken.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_kraken_host_is_a_url_finding(host: str) -> None:
+>       assert "SCOPE-URL" in rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n"))
+E       assert 'SCOPE-URL' in set()
+E        +  where set() = rules_of([])
+E        +    where [] = scan_text(scan_scope_law, "HOST = 'api.kraken.com'\n")
+
+tests\unit\boundary\test_scope_kr_rule.py:134: AssertionError
+______ test_every_kraken_host_is_a_url_finding[demo-futures.kraken.com] _______
+
+host = 'demo-futures.kraken.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_kraken_host_is_a_url_finding(host: str) -> None:
+>       assert "SCOPE-URL" in rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n"))
+E       assert 'SCOPE-URL' in set()
+E        +  where set() = rules_of([])
+E        +    where [] = scan_text(scan_scope_law, "HOST = 'demo-futures.kraken.com'\n")
+
+tests\unit\boundary\test_scope_kr_rule.py:134: AssertionError
+_______ test_every_kraken_host_is_a_url_finding[api.futures.kraken.com] _______
+
+host = 'api.futures.kraken.com'
+
+    @pytest.mark.parametrize("host", HOSTS)
+    def test_every_kraken_host_is_a_url_finding(host: str) -> None:
+>       assert "SCOPE-URL" in rules_of(scan_text(scan_scope_law, f"HOST = {host!r}\n"))
+E       assert 'SCOPE-URL' in set()
+E        +  where set() = rules_of([])
+E        +    where [] = scan_text(scan_scope_law, "HOST = 'api.futures.kraken.com'\n")
+
+tests\unit\boundary\test_scope_kr_rule.py:134: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding[futures.kraken.com]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding[api.kraken.com]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding[demo-futures.kraken.com]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding[api.futures.kraken.com]
+4 failed, 29 passed in 0.57s

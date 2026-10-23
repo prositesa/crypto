@@ -1,0 +1,34 @@
+...........F.........F....                                               [100%]
+================================== FAILURES ===================================
+_ test_the_private_websocket_login_and_feeds_are_stream_findings[{"feed": "fills"}] _
+
+text = '{"feed": "fills"}'
+
+    @pytest.mark.parametrize("text", PRIVATE_STREAM)
+    def test_the_private_websocket_login_and_feeds_are_stream_findings(text: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, f"FRAME = {text!r}\n")) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:243: AssertionError
+_ test_the_private_frames_written_as_python_data_are_stream_findings[send(feed="fills")\n] _
+
+source = 'send(feed="fills")\n'
+
+    @pytest.mark.parametrize("source", PYTHON_FRAMES)
+    def test_the_private_frames_written_as_python_data_are_stream_findings(source: str) -> None:
+>       assert rules_of(scan_text(scan_scope_law, source)) == {"SCOPE-STREAM"}
+E       AssertionError: assert set() == {'SCOPE-STREAM'}
+E         
+E         Extra items in the right set:
+E         'SCOPE-STREAM'
+E         Use -v to get more diff
+
+tests\unit\boundary\test_scope_kr_rule.py:248: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings[{"feed": "fills"}]
+FAILED tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings[send(feed="fills")\n]
+2 failed, 24 passed in 1.14s

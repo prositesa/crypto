@@ -201,6 +201,9 @@ ARM64_SPOT_TESTS: Final = (
     "tests/unit/store/test_fault_kill.py",
     "tests/unit/transport/test_wire_and_tls.py",
     "tests/contract/stream/test_ws_transport_live.py",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py",
+    "tests/unit/risk/test_determinism.py",
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------

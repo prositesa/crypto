@@ -1,0 +1,119 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rfEs --durations=15 tests/unit/ctl/test_native_quality_selective_forget.py tests/unit/ctl/test_native_quality_producer.py tests/unit/ctl/test_native_quality_operation_binding.py tests/unit/ctl/test_stage_a_wiring.py tests/unit/ctl/test_market_source_wiring.py tests/unit/marketdata tests/unit/risk/test_market_source.py tests/unit/risk/test_memory_store.py tests/unit/risk/test_collector.py tests/unit/risk/test_owned_account_source.py tests/unit/risk/test_stage_a.py tests/architecture tests/unit/boundary
+........................................................................ [  1%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 16%]
+...................................Timeout (0:02:00)!
+Thread 0x000071f190d2d380 [python] (most recent call first):
+  File "/work/src/trader_domain/market_quality.py", line ??? in __post_init__
+  <invalid frame>
+..................................... [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+..................................................F..................... [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+.................................                                        [100%]
+=================================== FAILURES ===================================
+______________ test_every_import_respects_the_process_boundaries _______________
+
+    def test_every_import_respects_the_process_boundaries() -> None:
+        distributions = installed_distributions()
+        closures = {package: lock_closure(group) for package, group in LOCK_GROUP_OF.items()}
+        findings = []
+        for path in SOURCE_FILES:
+            package = owner_package(path)
+            label = label_of(path)
+            tree = parse_source(path.read_bytes(), label)
+            findings += scan_process_boundary(tree, label, package, closures[package], distributions)
+>       assert [finding.render() for finding in findings] == []
+E       AssertionError: assert ['src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed distribution provides it'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed distribution provides it'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/vault/windows.py:54 [IMP-3] pywintypes: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:55 [IMP-3] win32cred: no installed '
+E         +     'distribution provides it',
+E         +     'src/trader/admin/vault/windows.py:56 [IMP-3] win32crypt: no installed '
+E         +     'distribution provides it',
+E         + ]
+
+tests/architecture/test_process_boundaries.py:113: AssertionError
+============================= slowest 15 durations =============================
+122.37s call     tests/unit/marketdata/test_hub_day.py::test_a_supervisor_style_owner_runs_the_hub_for_hours_of_simulated_time
+85.72s call     tests/unit/marketdata/test_hub_scale.py::test_the_proofs_of_the_whole_universe_are_read_with_two_requests_and_no_symbol_is_a_ghost
+75.39s call     tests/unit/marketdata/test_hub_candles.py::test_an_hour_of_stream_builds_the_coarser_bars_and_the_closed_hour_is_compared_with_rest
+27.40s call     tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+24.50s call     tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach
+21.18s call     tests/unit/marketdata/test_hub_scale.py::test_every_trading_symbol_of_the_whole_universe_gets_a_verdict_and_the_rest_are_excluded
+19.78s call     tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+15.09s call     tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]
+13.44s call     tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module
+11.18s call     tests/unit/marketdata/test_hub_candles.py::test_a_minute_the_stream_misses_is_looked_up_in_rest_and_the_coarser_bars_follow
+9.78s call     tests/unit/marketdata/test_hub_candles.py::test_the_minutes_that_a_lost_link_missed_are_read_when_it_is_back
+9.71s call     tests/architecture/test_tripwires.py::test_the_encoding_scan_recognises_real_opens
+9.70s call     tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+7.96s call     tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_retains_originals_for_anchored_historical_context_without_reads
+7.79s call     tests/architecture/test_venue_static.py::test_only_the_vocabulary_iterates_the_segments
+=========================== short test summary info ============================
+FAILED tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries
+1 failed, 4424 passed in 1379.44s (0:22:59)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T17:45:42.707750+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 228868, "steps": {"snapshot": {"exit": 0, "seconds": 15.1, "tail": "{\"files\": 1093, \"directories\": 125, \"skipped\": 0}", "files": 1093, "directories": 125, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1383.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 4424}, "deselected": 0, "failures": [{"id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries", "kind": "failed", "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47", "lines": ["E       AssertionError: assert ['src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed distribution provides it', 'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed distribution provides it'] == []", "E", "E         Left contains 3 more items, first extra item: 'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed distribution provides it'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] pywintypes: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32cred: no installed '", "E         +     'distribution provides it',", "E         +     'src/trader/admin/vault/windows.py:N [IMP-3] win32crypt: no installed '", "E         +     'distribution provides it',", "E         + ]"]}], "skips": {}}}}}

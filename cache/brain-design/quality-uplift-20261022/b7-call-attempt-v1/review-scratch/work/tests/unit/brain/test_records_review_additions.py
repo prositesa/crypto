@@ -18,9 +18,9 @@ from tests.unit.brain.test_records import (
     BEGIN,
     BOUND,
     RESULT,
+    ST,
     R,
     S,
-    ST,
     attempt_request,
     binding,
     forecaster,
@@ -31,6 +31,7 @@ from trader_domain.brain_catalog import ProviderId as P
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ids import cycle_id_of, episode_id_of, request_id_of
 from trader_domain.brain_records import (
+    AiCallRecord,
     AttemptBinding,
     AttemptError,
     AttemptFault,
@@ -51,14 +52,16 @@ def advisor_request_id(round_no: int = 1, symbol: str = SYMBOL) -> str:
 
 
 ADVISOR: Final = binding(
-    attempt_request(request_id=advisor_request_id(), role=Role.RISK, output_schema_id=ADVISOR_SCHEMA),
+    attempt_request(
+        request_id=advisor_request_id(), role=Role.RISK, output_schema_id=ADVISOR_SCHEMA
+    ),
     provider=P.CODEX_CLI,
     symbol=SYMBOL,
     round_no=1,
 )
 
 
-def advisor_call(round_no: int = 1, symbol: str = SYMBOL):  # type: ignore[no-untyped-def]
+def advisor_call(round_no: int = 1, symbol: str = SYMBOL) -> AiCallRecord:
     request = advisor_request_id(round_no, symbol)
     return ai_call(
         request_id=request, episode_id=episode_id_of(CYCLE, symbol), symbol=symbol, role=Role.RISK,
@@ -68,7 +71,7 @@ def advisor_call(round_no: int = 1, symbol: str = SYMBOL):  # type: ignore[no-un
     )  # fmt: skip
 
 
-def forecast_call_as(role: Role, provider: P, cycle: str = CYCLE):  # type: ignore[no-untyped-def]
+def forecast_call_as(role: Role, provider: P, cycle: str = CYCLE) -> AiCallRecord:
     request = request_id_of(cycle, role, provider, 0)
     return ai_call(
         request_id=request, cycle_id=cycle, role=role,

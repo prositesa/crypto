@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -rA tests/unit/ctl/test_native_quality_selective_forget.py
+............                                                             [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_original_removed_symbol_preserves_remaining_and_global_history
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_unknown_noop_restores_same_original_history_without_new_winner
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_still_present_requested_symbol_cannot_gain_new_history
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_reset_then_forget_cannot_resurrect_previous_winner_history
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_failed_iterator_preserves_active_control_identity_and_burns_history
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_inflight_forget_cannot_publish_or_revive_after_overlapping_pass
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_other_root_winner_during_history_copy_stales_control_without_retry
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_successful_completion_is_consumed_once_and_ended_replay_is_stale
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_callback_donation_is_refused_before_any_foreign_dispatch[False]
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_callback_donation_is_refused_before_any_foreign_dispatch[True]
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_clone_publisher_cannot_borrow_original_operations_for_history_promotion
+PASSED tests/unit/ctl/test_native_quality_selective_forget.py::test_utc_dependent_listing_removal_keeps_legacy_forget_and_burns_history
+12 passed in 23.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T18:09:26.333701+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 140336, "steps": {"snapshot": {"exit": 0, "seconds": 29.2, "tail": "{\"files\": 1093, \"directories\": 125, \"skipped\": 0}", "files": 1093, "directories": 125, "skipped": 0}, "install": {"exit": 0, "seconds": 6.4, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 27.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 12}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN DQ-NQ-FORGET-E4-FINAL-NEWTEST: pytest-B
+exit 0

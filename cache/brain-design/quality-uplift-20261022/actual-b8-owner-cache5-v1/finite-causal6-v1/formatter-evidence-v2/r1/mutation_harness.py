@@ -575,6 +575,13 @@ MUTANTS: Final = (
         "    if shape != expected or any(set(report) != _PHASE_KEYS for report in reports):",
         "    if shape != expected:",
     ),
+    Mutant(
+        "N28_legacy_kill_call_site_ignores_structure",
+        "r1",
+        "        legacy_kill=legacy_replay_kill(epoch.legacy_rule, rejected, verdict),",
+        "        legacy_kill=not rejected,",
+        archive_level=True,
+    ),
 )
 
 

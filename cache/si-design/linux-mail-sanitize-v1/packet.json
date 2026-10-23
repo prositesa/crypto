@@ -1,0 +1,477 @@
+{
+  "task": "SB-SI7-CACHE",
+  "status": "ENGINEER_GREEN_CACHE_ONLY_PENDING_ROOT_AND_INDEPENDENT_REVIEW",
+  "author": "Claude (subagent of session 85437152, win-naji), 2026-10-23",
+  "scope": "SI7 pure mail and approval primitives: AI_TEXT sanitizer with marker and link folds; closed templates with loader and renderer (mail.send and sbox's own); approval fingerprints and the approval-item rules. Reuses the closed core_budget unchanged.",
+  "plan_refs": ".cache/si-design/PLAN.md SI7 (2008-2051), 4.17 (1448-1503), 4.8 (847), 4.13 steps 2-3, 4.16; P17 FN12; linux-mail-core-budget-20261022/packet.json",
+  "owned_files": {
+    "src/trader_safebox/mail/sanitize.py": "f0dbac101ceb8c942f63cf2633d64c31b470e647197ce6e7fe0a604d0d4011ad",
+    "src/trader_safebox/mail/templates.py": "0cdc41b543519edded9704c5a1ab916ea2913d6cbb19ee5a752ec2863496f140",
+    "src/trader_safebox/mail/data/__init__.py": "ad918e7dc1be1519909399cd2d98e2e4a6537c7607ac9fa7e1730757a83d153d",
+    "src/trader_safebox/mail/data/templates.toml": "accd1ec69614111e3c15793f75caadf49d9c0fb0618c5ecc6f7437e40aec4674",
+    "src/trader_safebox/approve/__init__.py": "2f5d7d24e9feec1db15aa71a38e1c968f44058a0c63a46b195b38125ec859fb2",
+    "src/trader_safebox/approve/fingerprints.py": "c7a1176a75c9e6d210ce19cea23d413793bbd671196c27526e31c1150df120bd",
+    "tests/safebox/mail/test_sanitize.py": "376e23aea9d1dcc7b3f2a6ba6bfde3034031125231c940ef76324e8c1a3c49ce",
+    "tests/safebox/mail/test_templates.py": "ca0de26457ed9cfbf88ee97faf7a67296a1e95f412194a72ec3773f0a8574ba6",
+    "tests/safebox/approve/__init__.py": "770ba8798b81a6f13185d1537504e207ed75d842b8a764f37e9c73a64be517fb",
+    "tests/safebox/approve/test_fingerprints.py": "db51028d66553f8b89e1c4b53fa60d9f055181cd4e7a41d6db654afbc4bfbc9e"
+  },
+  "reused_unchanged": {
+    "src/trader_safebox/mail/__init__.py": "bf4a96d5b9059be682a689b6f7a8b74b2b4288083f1aad63bce3f34c68b5f79b",
+    "src/trader_safebox/mail/core_budget.py": "aa5984761d4f8db03a89b4545b8ebd01032ba7e0b23d14a37542e2ef643fe44d",
+    "tests/safebox/mail/__init__.py": "094f4834f63dec2e6c4c8c65041b13ade29c5c98566352a164d15bd0eb387728",
+    "tests/safebox/mail/test_core_budget.py": "a54ae0aa863e0a79948fadad245937413dc6a1750cc5a5237cdce40c1e153f2e"
+  },
+  "tools": {
+    "build_packet.py": "39d585be25f912108db7cef735ee60bb65eae70c31cd3406c72cdccea1381ed1",
+    "container_inner.py": "160026797c3007f7971ec0e78e13eea3d05a4181d7a45c60b991a4a4e0f18a8d",
+    "make_scratch.py": "77c34dae77f8c9d89fe467737e5396660d91e612fbab106f49b1759f5d9dfef7",
+    "manifest_rows.py": "892ffdba0d4ee33b1c88c5c6ccd0b374eab6551b619595e28f63e56eafba351c",
+    "mutants.py": "2d57224536a26f399ecd4ea3c8fb26e6b56a368b7e26ab6bde39c47671a21e21",
+    "recount_linux.py": "7e9b63868cabd568e828047c2e3ccab9006914643184f4a8290ccf002aecff0d",
+    "run_container.py": "6f11753d207b3728b5178fb01294fb7e34d0d82809ff96ffb7620b6659945003",
+    "run_linux.py": "0e0da29a2ab90f34ff650badc338dc0994c484c51507aefc0e17155411e1814e",
+    "run_windows.py": "93fba268b0a6845c28c079b2b0232a171aac86515117bb39202e58341393742f"
+  },
+  "manifest_proposal": {
+    "toml_sha256": "3bbd67471153ee01b4444a3da534f578687de614b3b7053f3415e8c10933521c",
+    "json_sha256": "c3e948c4df916f52fdfb4e8975a076b10289d99ca6d88c80f2887975818e5819",
+    "applied_to_tracked_tree": false
+  },
+  "worktree_head_of_final_tree": "0e11b73aaa79ad3e39371cd8a227bfe6720fa64b",
+  "final_evidence": {
+    "windows": {
+      "receipt_sha256": "fd2beb8f064954856492d727400302770987371d80ca3f202f235024ebff7f87",
+      "steps": {
+        "pytest-project": 0,
+        "pytest-safebox-ini": 0,
+        "ruff-check": 0,
+        "ruff-format": 0,
+        "mypy-strict": 0
+      },
+      "pytest_project": {
+        "cases": 605,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases_by_module": {
+          "test_core_budget": 55,
+          "test_sanitize": 288,
+          "test_templates": 197,
+          "test_fingerprints": 65
+        }
+      },
+      "pytest_safebox_ini": {
+        "cases": 605,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases_by_module": {
+          "test_core_budget": 55,
+          "test_sanitize": 288,
+          "test_templates": 197,
+          "test_fingerprints": 65
+        }
+      },
+      "python": "Python 3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]"
+    },
+    "linux_legs": {
+      "receipt_sha256": "c837b2ae9fff420a916de4c1c6cc71d123424cb00b57168e41fa4050bfa9ded5",
+      "tool": "scripts/linux_gate.py pytest (single leg, no ledger verdict), run from the tree",
+      "pytest_args": [
+        "-rA",
+        "tests/safebox"
+      ],
+      "legs": {
+        "B": {
+          "verdict": "GREEN",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "step_exit": 0,
+          "outcomes": {
+            "passed": 899
+          },
+          "unique_passed": 899,
+          "passed_by_file": {
+            "tests/safebox/approve/test_fingerprints.py": 65,
+            "tests/safebox/frozen/test_boundary.py": 14,
+            "tests/safebox/mail/test_core_budget.py": 55,
+            "tests/safebox/mail/test_sanitize.py": 288,
+            "tests/safebox/mail/test_templates.py": 197,
+            "tests/safebox/test_wire_codec.py": 240,
+            "tests/safebox/test_wire_parity.py": 40
+          },
+          "skips": {},
+          "deselected": 0,
+          "seconds": 6.7
+        },
+        "A": {
+          "verdict": "GREEN",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "step_exit": 0,
+          "outcomes": {
+            "passed": 899
+          },
+          "unique_passed": 899,
+          "passed_by_file": {
+            "tests/safebox/approve/test_fingerprints.py": 65,
+            "tests/safebox/frozen/test_boundary.py": 14,
+            "tests/safebox/mail/test_core_budget.py": 55,
+            "tests/safebox/mail/test_sanitize.py": 288,
+            "tests/safebox/mail/test_templates.py": 197,
+            "tests/safebox/test_wire_codec.py": 240,
+            "tests/safebox/test_wire_parity.py": 40
+          },
+          "skips": {},
+          "deselected": 0,
+          "seconds": 9.2
+        }
+      },
+      "same_passed_ids_both_legs": true,
+      "sources_unchanged": true
+    },
+    "linux_statics": {
+      "receipt_sha256": "7d790511c83388e3a32db41d6fa3e02a07766b2421816a9e353d65599a321211",
+      "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "tools": [
+        {
+          "command": "/opt/venv/bin/ruff check --no-cache",
+          "exit": 0,
+          "tail": "All checks passed!"
+        },
+        {
+          "command": "/opt/venv/bin/ruff format --check",
+          "exit": 0,
+          "tail": "13 files already formatted"
+        },
+        {
+          "command": "/opt/venv/bin/mypy --strict --no-incremental",
+          "exit": 0,
+          "tail": "Success: no issues found in 13 source files"
+        }
+      ]
+    },
+    "mutations": {
+      "receipt_sha256": "181e013a8278678c0666680b8169d072e69a8236389925da0b2b8fde9b82a6b8",
+      "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "baseline": [
+        "550 passed in 2.67s"
+      ],
+      "killed": 32,
+      "total": 32,
+      "rows": [
+        {
+          "id": "M01-sanitizer-lets-a-url-through",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "6 failed, 544 passed in 2.66s"
+          ]
+        },
+        {
+          "id": "M02-marker-allowed-through-mail-send",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "16 failed, 534 passed in 2.32s"
+          ]
+        },
+        {
+          "id": "M03-approval-not-bound-to-content",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "1 failed, 549 passed in 2.29s"
+          ]
+        },
+        {
+          "id": "M04-presented-fingerprint-not-compared",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "3 failed, 547 passed in 2.74s"
+          ]
+        },
+        {
+          "id": "M05-fingerprint-ignores-the-content",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "6 failed, 544 passed in 2.55s"
+          ]
+        },
+        {
+          "id": "M06-safebox-link-allowed-through-mail-send",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "3 failed, 547 passed in 2.91s"
+          ]
+        },
+        {
+          "id": "M07-raw-ai-text-not-checked",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "17 failed, 533 passed in 3.17s"
+          ]
+        },
+        {
+          "id": "M08-tatweel-kept-by-the-strict-fold",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "7 failed, 543 passed in 2.75s"
+          ]
+        },
+        {
+          "id": "M09-no-compatibility-fold-for-homoglyphs",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "8 failed, 542 passed in 2.78s"
+          ]
+        },
+        {
+          "id": "M10-brackets-dots-colons-latin-not-folded",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "15 failed, 535 passed in 2.37s"
+          ]
+        },
+        {
+          "id": "M11-teh-marbuta-not-folded",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "6 failed, 544 passed in 2.06s"
+          ]
+        },
+        {
+          "id": "M12-alef-maksura-not-folded",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "2 failed, 548 passed in 2.04s"
+          ]
+        },
+        {
+          "id": "M13-allow-list-admits-tatweel",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "2 failed, 548 passed in 2.57s"
+          ]
+        },
+        {
+          "id": "M14-code-run-of-seven",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "9 failed, 541 passed in 2.49s"
+          ]
+        },
+        {
+          "id": "M15-secret-words-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "15 failed, 535 passed in 2.52s"
+          ]
+        },
+        {
+          "id": "M16-reply-requests-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "10 failed, 540 passed in 2.15s"
+          ]
+        },
+        {
+          "id": "M17-safebox-words-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "16 failed, 534 passed in 2.58s"
+          ]
+        },
+        {
+          "id": "M18-extra-field-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "9 failed, 541 passed in 2.30s"
+          ]
+        },
+        {
+          "id": "M19-free-text-in-a-subject",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "2 failed, 548 passed in 1.94s"
+          ]
+        },
+        {
+          "id": "M20-another-origins-template-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "4 failed, 546 passed in 1.98s"
+          ]
+        },
+        {
+          "id": "M21-urgency-not-from-the-template",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "2 failed, 548 passed in 2.52s"
+          ]
+        },
+        {
+          "id": "M22-money-lines-kept-with-amounts-off",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "1 failed, 549 passed in 2.95s"
+          ]
+        },
+        {
+          "id": "M23-approval-not-single-use",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "1 failed, 549 passed in 2.82s"
+          ]
+        },
+        {
+          "id": "M24-approvable-at-its-expiry",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "1 failed, 549 passed in 2.63s"
+          ]
+        },
+        {
+          "id": "M25-forged-id-accepted",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "1 failed, 549 passed in 2.77s"
+          ]
+        },
+        {
+          "id": "M26-six-open-items",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "2 failed, 548 passed in 2.58s"
+          ]
+        },
+        {
+          "id": "M27-two-releases-per-class",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "1 failed, 549 passed in 2.55s"
+          ]
+        },
+        {
+          "id": "M28-urgent-charter-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "1 failed, 549 passed in 3.15s"
+          ]
+        },
+        {
+          "id": "M29-ai-text-shown-unsanitized",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "5 failed, 545 passed in 2.40s"
+          ]
+        },
+        {
+          "id": "M30-approval-field-names-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "5 failed, 545 passed in 3.12s"
+          ]
+        },
+        {
+          "id": "M31-link-off-the-origin-page-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "1 failed, 549 passed in 3.60s"
+          ]
+        },
+        {
+          "id": "M32-marker-in-core-constants-allowed",
+          "killed": true,
+          "restored": true,
+          "summary": [
+            "3 failed, 547 passed in 2.77s"
+          ]
+        }
+      ],
+      "si7_named": [
+        "M01-sanitizer-lets-a-url-through",
+        "M02-marker-allowed-through-mail-send",
+        "M03-approval-not-bound-to-content"
+      ]
+    }
+  },
+  "history": {
+    "win-run0001": "604 passed x2, statics 0/0/0 (before the relative-link case)",
+    "linux-run0001": "B and A GREEN 898 passed each (recount 898 unique, same ids)",
+    "linux-statics-run0001": "ruff check 0, ruff format 0, mypy --strict 0",
+    "mutation-run0001": "31/32 killed (M31 survived; fixed by a new loader case)"
+  },
+  "spec_to_tests": {
+    "sanitizer goldens: URLs": "test_sanitize REFUSED (URL rows: www, a bare domain, HTTP, an IP in ASCII and Arabic-Indic digits; scheme and @ refused as code points)",
+    "sanitizer goldens: code-like runs": "test_sanitize REFUSED (CODE_RUN rows) and test_the_code_run_boundary_is_six",
+    "sanitizer goldens: secret words in English and Arabic": "test_sanitize REFUSED (CREDENTIAL_WORD rows)",
+    "sanitizer goldens: folded homoglyphs": "test_sanitize REFUSED rows caught only after the 4.17 fold (hamza alef, alef maksura, teh marbuta) and test_the_fold_of_4_17",
+    "tatweel and homoglyph variants of the safe-box marker refused": "test_sanitize test_marker_variants_are_found; test_templates test_the_safe_box_marker_in_any_spelling_refuses_mail_send",
+    "a link to 844 refused": "test_sanitize test_links_to_the_safe_box_page_are_found; test_templates test_a_link_to_the_safe_box_page_refuses_mail_send and the loader cases 'a 844 link in a core template/line'",
+    "free text refused in non-AI fields": "test_templates test_free_text_or_a_malformed_value_in_a_non_ai_field_is_refused",
+    "free text refused in subjects": "loader: subject placeholders ENUM only (cases 'free text (AI_TEXT) in a subject', 'an id in a subject', 'a decimal in a subject'); mail.send: a 'subject' field is EXTRA_FIELD",
+    "closed templates: no field from the pairing or approval tables": "test_templates test_no_template_carries_a_field_of_the_pairing_or_approval_tables, the loader refusal test_a_field_named_after_an_address_a_constant_or_a_handle_is_refused and test_the_approval_mail_carries_the_display_fingerprint_only",
+    "approvals bound to content by fingerprint": "test_fingerprints test_a_content_swapped_approval_is_refused, test_a_fingerprint_mismatch_is_refused, test_a_presented_display_prefix_is_not_enough",
+    "approvals: expiry": "test_an_item_is_approvable_until_its_expiry (boundary -1/0/+1), test_expire_items_marks_only_open_items_whose_expiry_came",
+    "approvals: single use": "test_a_replayed_approval_is_refused, test_an_id_is_never_reused",
+    "approvals: at most 5 open, at most 1 normal and 1 URGENT release": "test_at_most_five_items_are_open_across_all_kinds, test_an_expired_item_no_longer_counts, test_one_normal_and_one_urgent_release_at_most, test_only_a_release_may_be_urgent",
+    "forged, replayed or content-swapped approvals refused": "test_a_forged_approval_is_refused, test_a_replayed_approval_is_refused, test_a_content_swapped_approval_is_refused",
+    "reuses the closed core_budget": "core_budget.py and test_core_budget.py byte-identical to linux-mail-core-budget-20261022 (aa598476, a54ae0aa); render_mail_send returns the CoreMailAttempt; test_the_attempt_goes_through_the_closed_core_budget",
+    "no SMTP, queue, network, clock or router": "no import of smtplib, socket, ssl, time, asyncio or subprocess in the three modules; the only file read is the packaged templates.toml (load_template_table); every time is a parameter"
+  },
+  "decisions_open_for_review": [
+    "The marker is sbox's bracketed subject tag, not the bare words: the plan's own CORE promotion mail must say that the safe box did not change, and core mails tell him to open the safe-box page. So the whole-mail check refuses a bracket (any script, either side, because right-to-left text mirrors brackets) next to the safe-box word, the word for 'your phrase', the bracketed Latin tag and the Q25 name; and a core or sictl SUBJECT may not name the safe box at all. The composer adds his phrase line and the footer after the check.",
+    "The marker and link checks run on the whole mail twice, with the raw AI text and with what the slot shows; a marker or a 844 link anywhere refuses the WHOLE mail (MAIL.SCHEMA, SECURITY_EVENT). Any other sanitizer failure only replaces the slot with the fallback, as 4.17 says.",
+    "The 'pairing or approval table' fields an e-mail may never carry are the handles and secrets (approval_id, the full content sha256, presented sha256, tokens, signatures, the pairing display id, pre-pair token, device cookie and its hash, CSRF token, the phrase). The approval mail carries only the 8-hex display fingerprint; the pairing receipt carries the source and the device class as closed enums, because 4.8 requires them. Open for review.",
+    "Code-like run: at least 6 ASCII letters or digits (Arabic-Indic digits count; runs join across single hyphens) holding a digit or a capital after the first character, or digit groups joined by single spaces holding at least 6 digits. Deliberately conservative: a symbol such as BTCUSDT or a date reads the fallback.",
+    "The sanitizer also refuses a bare domain (x.yz) and a dotted IP as URLs (mail clients auto-link them), beyond the four patterns 4.17 names.",
+    "Approval kinds: SAFEBOX_RELEASE, CHARTER_RULE, LAPTOP_BUNDLE (Q17); only a release may be URGENT; 30-day expiry for every kind (4.17 states it for the release mail); approvable while now < expiry; ids are 32 lowercase hex and never reused; REJECT is never blocked by a content swap (rejecting is safe) but still needs the presented fingerprint.",
+    "The approval fingerprint covers a domain tag, the kind and the canonical JSON of the content (sorted keys, no spaces, ASCII escapes; no floats); decisions compare the FULL sha256, the 8 hex are display only.",
+    "templates.toml v1 holds 17 templates (4 sictl, 7 core FN12 events, 6 sbox) as a closed, extendable set; FN12 and KR15 (6.D Kraken) add rows. Arabic wording is a proposal."
+  ],
+  "limits": [
+    "Cache only: nothing is adopted into src/trader_safebox; no MANIFEST row, no tracked file, no grant. Adoption needs his approval (si-design 4.9) and the SI7 slot after SI6 and FV1.",
+    "Not built: SMTP and STARTTLS, the queue, batching, reminders, the sbox 150 reserve, mail identity, the composer (phrase line and footer), REBASED re-opening, INSTALL and ROLLBACK tokens, devices, pairing, the phrase, cards, sbweb (SI8).",
+    "The frozen-test requirement ('no e-mail template contains a field from the pairing or approval tables') is a test in tests/safebox/mail/test_templates.py; at adoption it moves to tests/safebox/frozen/ with '# FROZEN: pin src/trader_safebox/mail/data/templates.toml' and a PIN MANIFEST row (a LOCKED-kind decision for the lead).",
+    "manifest-proposed.toml is only a proposal (FILE rows for the 14 packet files); the frozen test_boundary.py passed in both Linux legs against it in the scratch tree only.",
+    "No ARM run (SI7 is gate a; the ARM rule of the lane is untouched)."
+  ],
+  "deviations": [
+    "The scratch trees (whole worktree plus the packet sources at their tracked paths) live in the session scratchpad (si7cache/lin1, lin2), not in the cache folder: about 1,100 files there would be mirrored to sync-state and could not be removed later without crossing the sync's 100-deletion guard. All evidence, logs and receipts are in this folder.",
+    "The project venv cannot write in the scratchpad, so Windows pytest and mypy ran with TMP, TEMP and the mypy cache in this folder's tmp/ and with PYTHONPATH at the tree's src (the venv's editable install points at the original checkout); receipts record the import paths. One early probe of tempfile.gettempdir() without TMP made and removed its probe file in the worktree root; nothing else touched the worktree.",
+    "linux-run0001 counted unique passed ids with ^PASSED (\\S+), which collapses ids holding a space; recount_linux.py recomputed them from the same raw logs (sha-checked) into receipt.json 'recount'. run_linux.py is fixed; run0002 is right first time.",
+    "mutation-run0001: 31/32; M31 (link prefix check removed) survived because the only test link was also refused by the path-character rule. A relative-link loader case was added; all final runs (win-run0002, linux-run0002, linux-statics-run0002, mutation-run0002) are on the final sources.",
+    "The editing tool decoded some backslash-u escapes into literal characters; the test files now build every invisible or look-alike character with chr() (u()), and sanitize.py's tables were dumped as code points and checked."
+  ],
+  "next": "Root review and an independent review of this packet; then the owner's approval and the SI7 slot (after SI6 and FV1) for adoption with the MANIFEST rows and the frozen PIN test."
+}

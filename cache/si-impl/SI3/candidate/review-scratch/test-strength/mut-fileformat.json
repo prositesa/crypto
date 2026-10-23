@@ -1,0 +1,426 @@
+{
+ "module": "src/trader_safebox/vault/fileformat.py",
+ "tests": [
+  "tests/safebox/vault/test_authenticated_payload.py",
+  "tests/safebox/vault/test_composition.py",
+  "tests/safebox/vault/test_entry_payload.py",
+  "tests/safebox/vault/test_file_header.py",
+  "tests/safebox/vault/test_index_codec.py",
+  "tests/safebox/vault/test_masker_floor.py",
+  "tests/safebox/vault/test_names.py",
+  "tests/safebox/vault/test_portable_contract.py",
+  "tests/safebox/vault/test_scrub.py",
+  "tests/safebox/vault/test_secret.py",
+  "tests/safebox/vault/test_secret_scan.py",
+  "tests/safebox/vault/test_subkeys.py",
+  "tests/safebox/vault/test_vault_contract.py",
+  "tests/safebox/vault/test_vault_key.py"
+ ],
+ "candidate_sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+ "baseline_unparsed": {
+  "exit": 0,
+  "tail": "........................................................................ [ 94%] | .................................................................        [100%] | 1217 passed, 2 deselected in 7.41s",
+  "seconds": 8.8
+ },
+ "mutants": [
+  {
+   "mutant": "L18 int 1->2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.02s",
+   "diff": [
+    [
+     "FORMAT_VERSION = 1",
+     "FORMAT_VERSION = 2"
+    ]
+   ]
+  },
+  {
+   "mutant": "L18 int 1->0",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.73s",
+   "diff": [
+    [
+     "FORMAT_VERSION = 1",
+     "FORMAT_VERSION = 0"
+    ]
+   ]
+  },
+  {
+   "mutant": "L19 int 1->2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.86s",
+   "diff": [
+    [
+     "AEAD_AES_256_GCM = 1",
+     "AEAD_AES_256_GCM = 2"
+    ]
+   ]
+  },
+  {
+   "mutant": "L19 int 1->0",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.98s",
+   "diff": [
+    [
+     "AEAD_AES_256_GCM = 1",
+     "AEAD_AES_256_GCM = 0"
+    ]
+   ]
+  },
+  {
+   "mutant": "L20 int 1->2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.05s",
+   "diff": [
+    [
+     "KDF_HKDF_SHA256 = 1",
+     "KDF_HKDF_SHA256 = 2"
+    ]
+   ]
+  },
+  {
+   "mutant": "L20 int 1->0",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.62s",
+   "diff": [
+    [
+     "KDF_HKDF_SHA256 = 1",
+     "KDF_HKDF_SHA256 = 0"
+    ]
+   ]
+  },
+  {
+   "mutant": "L21 int 64->65",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.05s",
+   "diff": [
+    [
+     "HEADER_BYTES = 64",
+     "HEADER_BYTES = 65"
+    ]
+   ]
+  },
+  {
+   "mutant": "L21 int 64->63",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.18s",
+   "diff": [
+    [
+     "HEADER_BYTES = 64",
+     "HEADER_BYTES = 63"
+    ]
+   ]
+  },
+  {
+   "mutant": "L49 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.90s",
+   "diff": [
+    [
+     "    if type(data) is not bytes:",
+     "    if not type(data) is not bytes:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L53 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.99s",
+   "diff": [
+    [
+     "    if size < HEADER_BYTES or size > MAX_FILE_BYTES:",
+     "    if not (size < HEADER_BYTES or size > MAX_FILE_BYTES):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L58 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.83s",
+   "diff": [
+    [
+     "    if size != HEADER_BYTES + header.body_len:",
+     "    if not size != HEADER_BYTES + header.body_len:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L61 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.86s",
+   "diff": [
+    [
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):",
+     "    if not (header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0)):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L70 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.52s",
+   "diff": [
+    [
+     "    return header",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L22 int 1024->1025",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_file_header.py::test_one_byte_above_documented_mib_limit_is_corrupt | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 396 passed, 2 deselected in 2.94s",
+   "diff": [
+    [
+     "MAX_FILE_BYTES = 1024 * 1024",
+     "MAX_FILE_BYTES = 1025 * 1024"
+    ]
+   ]
+  },
+  {
+   "mutant": "L22 int 1024->1023",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_file_header.py::test_exact_documented_mib_file_limit_includes_the_header | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 395 passed, 2 deselected in 3.20s",
+   "diff": [
+    [
+     "MAX_FILE_BYTES = 1024 * 1024",
+     "MAX_FILE_BYTES = 1023 * 1024"
+    ]
+   ]
+  },
+  {
+   "mutant": "L22 int 1024->1025",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_file_header.py::test_one_byte_above_documented_mib_limit_is_corrupt | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 396 passed, 2 deselected in 3.70s",
+   "diff": [
+    [
+     "MAX_FILE_BYTES = 1024 * 1024",
+     "MAX_FILE_BYTES = 1024 * 1025"
+    ]
+   ]
+  },
+  {
+   "mutant": "L22 int 1024->1023",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_file_header.py::test_exact_documented_mib_file_limit_includes_the_header | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 395 passed, 2 deselected in 3.40s",
+   "diff": [
+    [
+     "MAX_FILE_BYTES = 1024 * 1024",
+     "MAX_FILE_BYTES = 1024 * 1023"
+    ]
+   ]
+  },
+  {
+   "mutant": "L49 compare IsNot->Is",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.10s",
+   "diff": [
+    [
+     "    if type(data) is not bytes:",
+     "    if type(data) is bytes:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L51 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_original_parser_runs_before_candidate_validation[None] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 9 passed, 2 deselected in 2.43s",
+   "diff": [
+    [
+     "        raise VaultFileCorruptError",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L53 boolop Or swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_every_truncation_extra_and_wrong_body_length_is_corrupt | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 67 passed, 2 deselected in 2.27s",
+   "diff": [
+    [
+     "    if size < HEADER_BYTES or size > MAX_FILE_BYTES:",
+     "    if size < HEADER_BYTES and size > MAX_FILE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L55 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_documented_physical_mib_limit_includes_header_and_tag_before_nonce | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 66 passed, 2 deselected in 2.58s",
+   "diff": [
+    [
+     "        raise VaultFileCorruptError",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L58 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.58s",
+   "diff": [
+    [
+     "    if size != HEADER_BYTES + header.body_len:",
+     "    if size == HEADER_BYTES + header.body_len:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L60 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_every_truncation_extra_and_wrong_body_length_is_corrupt | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 67 passed, 2 deselected in 2.41s",
+   "diff": [
+    [
+     "        raise VaultFileCorruptError",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L62 boolop Or swap",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_unsupported_ids_precede_invalid_candidates[0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 15 passed, 2 deselected in 2.29s",
+   "diff": [
+    [
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):",
+     "    if header.magic != MAGIC and header.format_version != FORMAT_VERSION and (header.aead_id != AEAD_AES_256_GCM) and (header.kdf_id != KDF_HKDF_SHA256) and (header.flags != 0):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L69 raise -> pass",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_unsupported_ids_precede_invalid_candidates[0] | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 15 passed, 2 deselected in 2.84s",
+   "diff": [
+    [
+     "        raise VaultFormatError",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L53 compare Lt->LtE",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_every_truncation_extra_and_wrong_body_length_is_corrupt | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 67 passed, 2 deselected in 2.41s",
+   "diff": [
+    [
+     "    if size < HEADER_BYTES or size > MAX_FILE_BYTES:",
+     "    if size <= HEADER_BYTES or size > MAX_FILE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L53 compare Gt->GtE",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_documented_physical_mib_limit_includes_header_and_tag_before_nonce | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 66 passed, 2 deselected in 1.93s",
+   "diff": [
+    [
+     "    if size < HEADER_BYTES or size > MAX_FILE_BYTES:",
+     "    if size < HEADER_BYTES or size >= MAX_FILE_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L62 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.87s",
+   "diff": [
+    [
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):",
+     "    if header.magic == MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L63 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.93s",
+   "diff": [
+    [
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):",
+     "    if header.magic != MAGIC or header.format_version == FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L64 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.02s",
+   "diff": [
+    [
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):",
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id == AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L65 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.00s",
+   "diff": [
+    [
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):",
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id == KDF_HKDF_SHA256) or (header.flags != 0):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L66 compare NotEq->Eq",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 1.94s",
+   "diff": [
+    [
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):",
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags == 0):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L66 int 0->1",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_authenticated_payload.py::test_independent_fixed_offset_header_and_ciphertext_golden | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 2 deselected in 2.02s",
+   "diff": [
+    [
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 0):",
+     "    if header.magic != MAGIC or header.format_version != FORMAT_VERSION or header.aead_id != AEAD_AES_256_GCM or (header.kdf_id != KDF_HKDF_SHA256) or (header.flags != 1):"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "KILLED": 33
+ }
+}

@@ -133,6 +133,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~13:40 local, Claude 85437152 (user: "work more in parallel"; Q-FV-29 answered A, in
+  readme-answers on main dc1cfa45 and merged): SEVEN parallel tracks, file-disjoint:
+  (1)(2) R11 mutation acceptance on tree copies mutroot-a/-b; (3) wf_06a21247-e3c MV14a->b->c and
+  R12-1/2/3; (4)-(7) wf_2c186454-679 lane B: MV5 transport/stream seam then MV6 L0 WS book sync,
+  KR0 Kraken vocabulary (slot NOW, overdue), P5-P1 official checks of the P5 UNVERIFIED Binance facts
+  (.cache/p5-design-work/verify/), P5-P2 FakeBinance wire_facts and RC-FT/EX-T tables
+  (.cache/p5-design-work/tables/). LA-KR4 done: the Kraken P4 amendment appended to
+  .cache/p4-design/PLAN.md as AMENDMENT 10 (renumbered from "9", decision D6; backup
+  .cache/claude-85437152/p4-plan-before-LA-KR4.md). WAITING for MV14a (keys.py): KR1 settlement,
+  then MV2 completion (the unreviewed .cache/reconciliation/pending/lane-newfiles.patch: coin_map.py
+  is partly in main, venue_keys.py not; review and three-way merge, never apply blindly), then MV3.
+  NEXT: start KR1 and MV2 when MV14a ends; integrate each track; one whole gate per integrated set.
+
 - 2026-10-23 ~13:05 local, Claude 85437152: MV14 + R12 STARTED in the session worktree
   (wf_06a21247-e3c): MV14a L0 aggregate layer + keys -> MV14b decide = min(venue, aggregate) ->
   MV14c MVP-1..7 properties + 3-venue RK-T06; R12-1 `ctl risk limits` after MV14a; R12-2

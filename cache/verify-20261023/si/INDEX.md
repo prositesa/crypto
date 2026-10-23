@@ -2,18 +2,18 @@
 
 Plan: C:/Users/NSDAA/CRYPTO/.cache/si-design/PLAN.md (lines with UNVERIFIED: 302, 410, 2106, 3087, 3369 section 10 table U1-U32, 3584; none in the appended amendments).
 Backup of the original bytes: backup/PLAN.md (sha256 482a5b3593403f166a799f7ceff81ef8abefc0aec45f3bb3d61a2959280f7af6).
-Totals: 12 VERIFIED, 2 CONTRADICTED, 5 STILL UNVERIFIED, 31 NOT WEB-VERIFIABLE.
+Totals (after the review corrections of 2026-10-23): 11 VERIFIED, 2 CONTRADICTED, 6 STILL UNVERIFIED, 31 NOT WEB-VERIFIABLE (first pass: 12 / 2 / 5 / 31; V08 downgraded).
 
 | Id | Plan line(s) | Item | Fact | Verdict | File |
 |---|---|---|---|---|---|
 | V01 | 302 (also 3376, 2184) | U3 | RouterOS over-committed memory maxima | NOT WEB-VERIFIABLE (needs the SI10 router measurement on his CCR2116 (set the maxima, read /container print and memory-current)) | V01-U3-overcommit.md |
 | V02 | 2106, 3584 (PC2-10), 3376 | U3 | /container/envs set list= on an existing entry | NOT WEB-VERIFIABLE (needs /console/inspect on his router in SI9 V0) | V02-U3-envs-set-list.md |
-| V03 | 2106 (PC2-16), 3293, 312, 3376 | U3 | global vs per-container limit: the lower value applies; memory-max kills (swap off) | VERIFIED | V03-U3-lower-value-and-memory-max.md |
+| V03 | 2106 (PC2-16), 3293, 311, 3376 | U3 | global vs per-container limit: the lower value applies; memory-max kills (swap off) | VERIFIED | V03-U3-lower-value-and-memory-max.md |
 | V04 | 308, 309, 3376, 2184 | U3 | memory files visibility, per-veth address-lists, root-dir, mounts across re-create | NOT WEB-VERIFIABLE (needs SI10 and the SI9/SI14 kits on his router (C-SB27)) | V04-U3-router-only-items.md |
 | V05 | 341, 342, 3376 (C-SB14) | U3 | container root remounting a mode=ro mount rw | NOT WEB-VERIFIABLE (needs C-SB14 on the router) | V05-U3-ro-mount-remount.md |
 | V06 | 314, 3399 | U26 | healthcheck by exit code; status shows probe output | VERIFIED | V06-U26-healthcheck-exit-code.md |
 | V07 | 3399, 2169 | U26 | healthcheck-cmd and /container/shell PID namespace and uid | NOT WEB-VERIFIABLE (needs the SI9 acceptance check (readlink /proc/self/ns/pid against /proc/1/ns/pid) and SI10) | V07-U26-pid-namespace.md |
-| V08 | 410 | - | no hardware key store on the CCR2116 | VERIFIED | V08-L410-hardware-key-store.md |
+| V08 | 410 | - | no hardware key store on the CCR2116 | STILL UNVERIFIED (consistent with the official spec page; settled by the SI9/SI10 kits) | V08-L410-hardware-key-store.md |
 | V09 | 3087 (RS-KR) | U8 / U-KR-30 | Kraken documents no stop uniqueness error (REPLACE_UNVERIFIED is an answer code) | VERIFIED | V09-L3087-kraken-no-uniqueness-error.md |
 | V10 | 3374 | U1 | router pytest factor | NOT WEB-VERIFIABLE (needs the SI10 benchmark on the router) | V10-U1-router-pytest-factor.md |
 | V11 | 3375 | U2 | RSS per shard and twin | NOT WEB-VERIFIABLE (needs SI10 and SI21 measurements) | V11-U2-rss-per-shard.md |
@@ -56,3 +56,14 @@ Totals: 12 VERIFIED, 2 CONTRADICTED, 5 STILL UNVERIFIED, 31 NOT WEB-VERIFIABLE.
 | V48 | 3404 | U30 | sbweb/sbgk VmData peaks | NOT WEB-VERIFIABLE (needs the SI8 load test and SI10) | V48-U30-vmdata-peaks.md |
 | V49 | 3405, 791 | U31 | argv CLIs taking the prompt from stdin or a file | NOT WEB-VERIFIABLE (needs the SI19 --help capture and probe on the pinned versions) | V49-U31-argv-cli-stdin-or-file.md |
 | V50 | 3406 | U32 | Kraken fee schedule above F_V | NOT WEB-VERIFIABLE (needs his account's fee tier: DR-9-V D6 and G6K's first DRILL fill) | V50-U32-kraken-fee-schedule.md |
+
+## Review corrections (2026-10-23)
+Reviewer findings for group si (review-findings.json), each re-checked against the official source on 2026-10-23: 7 REAL, 0 REJECTED. Files as they were before this review: pre-review/. Plan bytes before the appended corrections: backup-r2/PLAN.md. Text appended to the plan: appended-lane-D-review.txt.
+
+- V03: line 312 corrected to 311 (verdict VERIFIED unchanged).
+- V08: VERIFIED downgraded to STILL UNVERIFIED (consistent with the official spec page); the '(UNVERIFIED)' tag at line 410 stays until SI9/SI10.
+- V13: the joined cli-reference quote split into two flag-labelled quotes (verdict unchanged).
+- V14: second official source learn.chatgpt.com/docs/agent-approvals-security added (CONTRADICTED unchanged).
+- V20: -4137 and -4138 added; FakeBinance and the drill probe cover them (verdict unchanged).
+- V24: OKX evidence note for the 2026-10-23 re-check and the saved official copy (VERIFIED unchanged).
+- V31: plan-impact wording corrected (verdict unchanged).

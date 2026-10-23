@@ -21,3 +21,6 @@ VERIFIED
 
 ## What it changes in the plan
 None. Confirms C23 and line 2809: a logged-on session is a bearer trading capability and stays in sbox.
+
+## Review note (2026-10-23)
+OKX re-check on 2026-10-23. A direct fetch of https://www.okx.com/docs-v5/en/ again stops before the 'WS / Place order' section (the converted page ends inside the REST Place order section), but it shows the WebSocket request example with "op": "order" (Transaction Timeouts, which lists WS Place order among the supported endpoints) and "Private channels -- including account channel, order channel, and position channel, etc -- require log in." An okx.com-restricted search showed '/ws/v5/private (required login)' as the URL path of the sibling WS Trade sections, not of Place order itself. The project's saved copy of the same official page (C:/Users/NSDAA/CRYPTO/.cache/mv-design/okx-v5/okx-docs-v5-en.txt, served 2026-10-15, last-modified 2026-10-13) has under '### WS / Place order': "URL Path /ws/v5/private (required login)" and "op": "order". Verdict unchanged. Original file: pre-review/V24-U12-trade-websockets.md.

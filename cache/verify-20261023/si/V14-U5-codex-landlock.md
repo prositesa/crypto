@@ -14,6 +14,9 @@ Out of date. The official Codex linux-sandbox README makes bubblewrap the defaul
 ## Sources (official, accessed 2026-10-23)
 - https://github.com/openai/codex/blob/main/codex-rs/linux-sandbox/README.md : "Bubblewrap is the default filesystem sandbox."
 - https://docs.kernel.org/userspace-api/landlock.html : "Landlock was first introduced in Linux 5.13"
+- https://learn.chatgpt.com/docs/agent-approvals-security : "Linux uses `bwrap` plus `seccomp` by default."
+- https://learn.chatgpt.com/docs/agent-approvals-security : "starting in `0.115`, the Linux sandbox moved to `bwrap`, so WSL1 is no longer supported."
+- https://learn.chatgpt.com/docs/agent-approvals-security (containers such as Docker): "the sandbox may not work if the host or container configuration blocks the namespace, setuid `bwrap`, or `seccomp` operations that Codex needs."
 
 ## Verdict
 CONTRADICTED
@@ -26,3 +29,6 @@ Line 159 '(Codex without Landlock on 5.6.3)' and the U5 row (3378) 'Codex edit-o
 
 ## What it changes in the plan
 Task text of line 159, the U5 row and the SI19 probe list changes (see corrected fact).
+
+## Review addition (2026-10-23)
+Second, stronger official source: OpenAI's Codex documentation (developers.openai.com/codex/security answers 308 to learn.chatgpt.com/docs/security, so learn.chatgpt.com is the official docs host). It makes bwrap plus seccomp the Linux default since Codex 0.115 and warns that the sandbox may not work inside a container that blocks namespace, setuid bwrap or seccomp operations. That supports the plan's edit-only or review-only outcome inside trader-workshop; the SI19 probe should also record whether the pinned Codex sandbox starts there at all. Verdict unchanged. Original file: pre-review/V14-U5-codex-landlock.md.

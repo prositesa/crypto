@@ -138,6 +138,15 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~23:25 local, Claude 85437152 (user: fix router access for every assistant): ROUTER SSH FIXED.
+  Cause: the key ~/.ssh/trader_vps_ed25519 is passphrase-protected and held by the Windows ssh-agent
+  service (Automatic); the router accepts it, but a sync run from Git Bash used Git's own ssh, which
+  cannot reach that agent -> "Permission denied (publickey)". Fix c8c8b2756 (branch) = 2ed0dad63 (main,
+  cherry-picked so Codex/Kimi get it now): sync_state.py names <SystemRoot>\System32\OpenSSH\ssh.exe and
+  scp.exe in full on Windows; AGENTS.md section 3 tells every assistant (no passphrase removal, no key
+  copy). Checks: Linux 197 passed; `sync_state.py router inventory` from Git Bash: reachable, drift 5
+  files (not deployed; router files change only through deploy). Two independent reviews: no findings.
+
 - 2026-10-23 ~23:00 local, Claude 85437152: STARTED in parallel, each in its own scratch copy of bb5d6a6f7
   so no shared file is edited twice: KR1 -> KR2 (wf_6b241e45-565; tree .cache/claude-85437152/kr1/tree,
   pristine .cache/claude-85437152/kr1/base) and the Phase 4 hardening adversaries H1, H2 (with the

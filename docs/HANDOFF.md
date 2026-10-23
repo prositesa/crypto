@@ -154,8 +154,10 @@ commit. History stays in git; this file says only what is true now.
   KR1/run-0001 and source/.cache/kr1-gate-console.log; launcher.json records status and pins.
   No full-gate result or acceptance is claimed yet. Financial collector adoption (KR6/KR9),
   guard basis-ceiling publication (KR15) and aggregate conversion (KR12) remain explicit debts.
-  NEXT: open the root-authorized draft PR into main, dependent on PR4; monitor this same gate,
-  preserve every raw outcome and update the draft/board. Do not launch another broad run.
+  Draft PR7 https://github.com/prositesa/crypto/pull/7 is open into main, dependent on PR4;
+  its description records the RUNNING full gate and the remaining collector/guard integrations.
+  NEXT: monitor this same gate, preserve every raw outcome and update the draft/board.
+  Do not launch another broad run; only the user merges the PR.
 
 - 2026-10-24, KR1 independent-review repair (Codex 01a16a93 / agent mv14c_review): the
   reviewer found six further SET-1 typed-flow misses before a gate started: Try/TryStar/Match,

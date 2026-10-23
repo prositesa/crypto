@@ -1,0 +1,18 @@
+{
+ "matcher_sha256": "bcbd669e0dce8a3e20888184378eb6f7fb5852a3b11402920858d9e6a981ba83",
+ "receipt_sha256_expected": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a",
+ "pinned_files": 101,
+ "copy_outcome": "ACCEPTED:7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a",
+ "byte_flips_run": 101,
+ "byte_flips_refused": 101,
+ "byte_flips_accepted": [],
+ "semantic_tampers": {
+  "A19_aggregate_credited_list_changed": "REFUSED:EvidenceError",
+  "A20_aggregate_terminal_pin_changed": "REFUSED:EvidenceError",
+  "A17_BC03_control_test_pin_changed": "REFUSED:EvidenceError",
+  "N06_BC04_control_module_pin_changed": "REFUSED:EvidenceError",
+  "A15_BC03_plan_contract_statement_changed": "REFUSED:EvidenceError",
+  "N07_BC05_control_case_json_changed": "REFUSED:EvidenceError"
+ },
+ "all_expectations_hold": true
+}

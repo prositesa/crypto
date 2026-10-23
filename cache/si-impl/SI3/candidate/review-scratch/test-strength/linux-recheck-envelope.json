@@ -1,0 +1,62 @@
+{
+ "module": "src/trader_safebox/vault/envelope.py",
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "tests": [
+  "tests/safebox/vault",
+  "tests/safebox/test_duration.py"
+ ],
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "M000-BASELINE-unparsed",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 8.27s"
+   ],
+   "first_failure": "",
+   "mutant": "baseline",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M001",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 9.09s"
+   ],
+   "first_failure": "",
+   "mutant": "L44 int 1->0",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M002",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 7.51s"
+   ],
+   "first_failure": "",
+   "mutant": "L44 int 2->3",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M003",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 7.10s"
+   ],
+   "first_failure": "",
+   "mutant": "L44 int 64->65",
+   "outcome": "SURVIVED_ON_LINUX"
+  },
+  {
+   "id": "M004",
+   "exit": 0,
+   "tail": [
+    "1429 passed in 7.53s"
+   ],
+   "first_failure": "",
+   "mutant": "L122 boolop And swap",
+   "outcome": "SURVIVED_ON_LINUX"
+  }
+ ],
+ "stderr_tail": ""
+}

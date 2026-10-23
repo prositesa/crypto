@@ -1,0 +1,145 @@
+F.................F.................F................F.................. [ 86%]
+...F.......                                                              [100%]
+================================== FAILURES ===================================
+____________________ test_every_kind_has_exactly_one_model ____________________
+
+    def test_every_kind_has_exactly_one_model() -> None:
+        assert set(RECORD_MODELS) == set(RecordKind)
+>       assert set(SAMPLES) == set(RecordKind)
+E       AssertionError: assert {<RecordKind....BORTED'>, ...} == {<RecordKind....KPOINT'>, ...}
+E         
+E         Extra items in the right set:
+E         <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+E         Use -v to get more diff
+
+tests\unit\brain\test_records_preimage_inverse.py:104: AssertionError
+____________ test_every_record_reads_back_to_itself[CALL_ATTEMPT] _____________
+
+kind = <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+    @pytest.mark.parametrize("kind", list(RecordKind))
+    def test_every_record_reads_back_to_itself(kind: RecordKind) -> None:
+>       record = SAMPLES[kind]
+                 ^^^^^^^^^^^^^
+E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+tests\unit\brain\test_records_preimage_inverse.py:111: KeyError
+______ test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT] _______
+
+kind = <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+    @pytest.mark.parametrize("kind", list(RecordKind))
+    def test_a_record_refuses_an_unknown_field_and_a_float(kind: RecordKind) -> None:
+>       body = SAMPLES[kind].body()
+               ^^^^^^^^^^^^^
+E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+
+tests\unit\brain\test_records_preimage_inverse.py:121: KeyError
+_________________ test_a_whole_journal_verifies_from_genesis __________________
+
+    def test_a_whole_journal_verifies_from_genesis() -> None:
+        chained = verify_chain(LINES)
+>       assert [entry.record.kind for entry in chained] == list(RecordKind)
+E       AssertionError: assert [<RecordKind....DIDATE'>, ...] == [<RecordKind....DIDATE'>, ...]
+E         
+E         Right contains one more item: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>
+E         Use -v to get more diff
+
+tests\unit\brain\test_records_preimage_inverse.py:397: AssertionError
+____ test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17] _____
+
+target = 17
+
+    @pytest.mark.parametrize("target", range(len(RecordKind)))
+    def test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there(target: int) -> None:
+>       line = LINES[target]
+               ^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\unit\brain\test_records_preimage_inverse.py:433: IndexError
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CYCLE_STARTED]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CYCLE_SKIPPED]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CYCLE_ABORTED]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[AI_CALL]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[POOL]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CANDIDATE]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[DECISION]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[PREDICTION]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[OUTCOME_LABEL]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[SCORE]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[WEIGHT_SNAPSHOT]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALIBRATION_SNAPSHOT]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[PROVIDER_STATE]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[BRAIN_ADMIN]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[SECURITY_EVENT]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[DAY_ANCHOR]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CHECKPOINT]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CYCLE_STARTED]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CYCLE_SKIPPED]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CYCLE_ABORTED]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_CALL]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[POOL]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CANDIDATE]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[DECISION]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[PREDICTION]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[OUTCOME_LABEL]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[SCORE]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[WEIGHT_SNAPSHOT]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALIBRATION_SNAPSHOT]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[PROVIDER_STATE]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[BRAIN_ADMIN]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[SECURITY_EVENT]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[DAY_ANCHOR]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CHECKPOINT]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_cycle_record_names_its_own_boundary_and_pack
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_an_ai_call_record_names_its_own_request
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_an_ai_call_record_checks_answers_and_only_answers
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_discussion_call_is_in_its_episode_and_round
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_prediction_names_its_own_id_and_keeps_no_free_text
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_an_abstain_prediction_carries_no_probability_and_no_side
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_the_pool_record_is_the_pool_and_its_hash
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_the_candidate_record_holds_the_gates_verdict
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_the_decision_record_is_the_outcome_with_its_ids
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_vetoed_decision_is_recorded_as_the_systems_no_trade
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_an_outcome_view_never_holds_an_abstain_vote_or_a_no_decision_action
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_label_record_names_its_own_id_and_is_never_pending
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_snapshot_record_carries_the_hash_of_its_snapshot
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_provider_state_record_is_a_transition
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_an_admin_record_never_holds_a_code_only_its_length
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_the_record_hash_is_the_sha256_of_prev_hash_and_record
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_missing_or_moved_line_breaks_the_link_after_it
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_one_flipped_byte_anywhere_in_a_line_breaks_the_chain_at_that_line[2]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_one_flipped_byte_anywhere_in_a_line_breaks_the_chain_at_that_line[3]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_one_flipped_byte_anywhere_in_a_line_breaks_the_chain_at_that_line[6]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[0]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[1]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[2]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[3]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[4]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[5]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[6]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[7]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[8]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[9]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[10]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[11]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[12]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[13]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[14]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[15]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[16]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_line_that_is_not_an_entry_is_refused[not-json]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_line_that_is_not_an_entry_is_refused[not-an-entry]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_line_that_is_not_an_entry_is_refused[unknown-kind]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_line_that_is_not_an_entry_is_refused[bad-record]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_line_that_is_not_an_entry_is_refused[too-large]
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_a_line_must_be_canonical_and_carry_its_own_hash
+PASSED tests/unit/brain/test_records_preimage_inverse.py::test_the_sample_journal_has_a_pinned_tip
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis
+FAILED tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]
+5 failed, 78 passed in 1.58s

@@ -1,0 +1,45 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\NSDAA\CRYPTO\.venv\Scripts\python.exe
+hypothesis profile 'dev' -> deadline=None, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: C:\Users\NSDAA\CRYPTO\.cache\brain-design\quality-uplift-20261022\actual-b8-owner-cache5-v1\finite-causal6-v1\formatter-evidence-v2\private-runtime\t
+configfile: pyproject.toml
+plugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0
+collecting ... collected 35 items
+
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_predicted_variant_is_what_the_running_pytest_renders[assert 18000000000 == (5 * 1000000000)] PASSED [  2%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_predicted_variant_is_what_the_running_pytest_renders[assert SystemExit('a') is SystemExit('b')] PASSED [  5%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_predicted_variant_is_what_the_running_pytest_renders[assert 'x' != 'x'\n +  where 'x' = f(b'{"body":1}')] PASSED [  8%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_predicted_variant_is_what_the_running_pytest_renders[assert "x" == "y"] PASSED [ 11%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_predicted_variant_is_what_the_running_pytest_renders[assert caught.value is original\n +  where x = <ExceptionInfo X('a') tblen=7>.value] PASSED [ 14%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_pytest_version_and_did_not_raise_names_the_class_only PASSED [ 17%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_bc01_bare_rewritten_assert_without_class_literal_matches PASSED [ 20%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_bc03_bare_assert_without_quotes_matches PASSED [ 22%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_bc06_class_prefixed_assert_matches_when_repr_rule_predicts_it PASSED [ 25%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_raises_short_class_name_matches[BC02] PASSED [ 28%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_raises_short_class_name_matches[BC04] PASSED [ 31%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_raises_short_class_name_matches[BC05] PASSED [ 34%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_assert_format_refusals[AssertionError: assert 'a' == '"b"'-ASSERT_PREFIX_CONTRADICTS_REPR_RULE] PASSED [ 37%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_assert_format_refusals[AssertionError: assert 1 == 2-ASSERT_PREFIX_CONTRADICTS_REPR_RULE] PASSED [ 40%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_assert_format_refusals[assert SystemExit('a') is SystemExit('b')-ASSERT_PREFIX_CONTRADICTS_REPR_RULE] PASSED [ 42%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_assert_format_refusals[KeyError: 'x'-ASSERT_MESSAGE_NOT_NATIVE] PASSED [ 45%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_assert_format_refusals[AssertionError: boom-ASSERT_MESSAGE_NOT_NATIVE] PASSED [ 48%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_assert_format_refusals[Failed: DID NOT RAISE GroundingContractError-ASSERT_MESSAGE_NOT_NATIVE] PASSED [ 51%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_raises_format_refusals[Failed: DID NOT RAISE <class 'trader_domain.brain_grounding.GroundingContractError'>] PASSED [ 54%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_raises_format_refusals[Failed: DID NOT RAISE ValueError] PASSED [ 57%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_raises_format_refusals[Failed: DID NOT RAISE any of (GroundingContractError, ValueError)] PASSED [ 60%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_raises_format_refusals[AssertionError: assert False] PASSED [ 62%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_trace_structure_refusals PASSED [ 65%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_source_refusals PASSED [ 68%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_raises_source_refusals PASSED [ 71%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_unknown_contract_and_invalid_input_are_refused PASSED [ 74%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_legacy_v1_needs_the_class_literal_that_bare_assert_text_lacks PASSED [ 77%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_legacy_v2_needs_the_qualified_repr_that_pytest_9_omits PASSED [ 80%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_legacy_v3_prefix_rule PASSED [ 82%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_project_row_keeps_official_zero_and_separates_the_artifact_match PASSED [ 85%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_project_row_for_credited_and_unverified_cases PASSED [ 88%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_receipt_complete_needs_every_count PASSED [ 91%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_canonical_sha256_ignores_key_order PASSED [ 94%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_archive_reader_refuses_missing_or_altered_anchor PASSED [ 97%]
+tests/unit/finite6_cache/test_native_variant_matcher.py::test_cli_refuses_bad_output_name_and_bad_archive PASSED [100%]
+
+============================= 35 passed in 0.13s ==============================

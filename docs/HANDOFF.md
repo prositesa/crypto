@@ -219,7 +219,14 @@ commit. History stays in git; this file says only what is true now.
   .cache/verify-20261023/p10-p12/KIMI-archive-sample-F29-F30.md; group INDEX updated. Most of
   the 28 are documented as not web-verifiable or source-conflicted; next spot-checks: F32
   (COIN-M liquidation formula), MV-11 (Bybit batch size), MV-04 (OKX cancel-all-after algo
-  scope).
+  scope). 
+  PROGRESS 2026-10-24 ~00:05: F32 VERIFIED - read the official COIN-M liquidation formula from
+  the FAQ's formula IMAGE (the evidence lane D could not use): in one-way mode it reduces
+  term-by-term to P4 PLAN:694's derived form; hedge terms follow the same pattern. The P5
+  positionRisk comparison stays as an implementation check. MV-11: Bybit v5 changelog re-read
+  through 2026-10-14 - still no linear/spot batch-size change, the 20-vs-10 docs conflict
+  persists (plan uses no batch anyway). MV-04: nothing web-addable (CAA never wired; live test
+  only). Evidence: KIMI-f32-formula-image.md, INDEX appends in p10-p12 and mv-kr.
 
 - 2026-10-23 ~04:10 local, Claude 85437152, POINTER: the current R11 state lives on the PR #4 branch
   claude/project-status-remaining-dd262f (docs/HANDOFF.md there, first entries). Batch 2 committed

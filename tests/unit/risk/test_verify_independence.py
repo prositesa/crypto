@@ -570,7 +570,12 @@ def test_guard_maintenance_covers_the_bound_tier_after_entry() -> None:
         )
 
 
-def test_fresher_real_bracket_source_wins_before_source_tie_breaking() -> None:
+@pytest.mark.parametrize(
+    "newer_source", (BracketSource.CONTRACT_INFO_PUSH, BracketSource.VENUE_PUBLIC_READ)
+)
+def test_fresher_real_bracket_source_wins_before_source_tie_breaking(
+    newer_source: BracketSource,
+) -> None:
     intent, inputs, limits, current, derived, policy, answer = _case()
     assert answer.approval is not None
     assert answer.approval.provenance is not None
@@ -580,7 +585,7 @@ def test_fresher_real_bracket_source_wins_before_source_tie_breaking() -> None:
         update={"source": BracketSource.SIGNED_READ, "as_of_utc_ns": NOW_UTC_NS - 2}
     )
     pushed = table.model_copy(
-        update={"source": BracketSource.CONTRACT_INFO_PUSH, "as_of_utc_ns": NOW_UTC_NS - 1}
+        update={"source": newer_source, "as_of_utc_ns": NOW_UTC_NS - 1}
     )
     inputs = inputs.model_copy(update={"brackets": (signed, pushed, table)})
     for cited, expected in ((pushed, True), (signed, False)):
@@ -609,6 +614,52 @@ def test_fresher_real_bracket_source_wins_before_source_tie_breaking() -> None:
                 current,
                 derived,
                 policy,
+                GateAnswer(verdict=verdict, approval=approval),
+            )
+            is expected
+        )
+
+
+@pytest.mark.parametrize(
+    ("preferred", "other"),
+    (
+        (BracketSource.SIGNED_READ, BracketSource.VENUE_PUBLIC_READ),
+        (BracketSource.VENUE_PUBLIC_READ, BracketSource.CONTRACT_INFO_PUSH),
+    ),
+)
+@pytest.mark.parametrize("reverse", (False, True))
+def test_independent_verifier_pins_public_bracket_provenance_at_equal_time(
+    preferred: BracketSource, other: BracketSource, *, reverse: bool
+) -> None:
+    intent, inputs, limits, current, derived, policy, answer = _case()
+    assert answer.approval is not None and answer.approval.provenance is not None
+    assert policy.guard_leverage is not None
+    original = inputs.brackets[0]
+    high = original.model_copy(update={"source": preferred, "as_of_utc_ns": NOW_UTC_NS})
+    low = original.model_copy(update={"source": other, "as_of_utc_ns": NOW_UTC_NS})
+    tables = (low, high, original) if reverse else (high, low, original)
+    inputs = inputs.model_copy(update={"brackets": tables})
+    for cited, expected in ((high, True), (low, False)):
+        bracket_hash = canonical_sha256(cited.model_dump())
+        bound = policy.guard_leverage.model_copy(update={"bracket_sha256": bracket_hash})
+        policy = replace(policy, guard_leverage=bound)
+        verdict = answer.verdict.model_copy(
+            update={
+                "inputs_hash": canonical_sha256(inputs.model_dump()),
+                "policy_hash": policy.policy_hash,
+            }
+        )
+        provenance = answer.approval.provenance.model_copy(update={"bracket_sha256": bracket_hash})
+        approval = answer.approval.model_copy(
+            update={
+                "inputs_hash": verdict.inputs_hash,
+                "verdict_hash": verdict.verdict_hash,
+                "provenance": provenance,
+            }
+        ).sealed()
+        assert (
+            verify_approval(
+                intent, inputs, limits, current, derived, policy,
                 GateAnswer(verdict=verdict, approval=approval),
             )
             is expected

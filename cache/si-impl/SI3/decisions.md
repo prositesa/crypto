@@ -630,3 +630,5 @@ INVARIANT node; they are put to the user (A1) or left for him if ever needed (B3
 | 15 | Arabic texts inexact | accepted. Section 1 and section 7 rewritten |
 | 16 | smaller imprecisions (grant documents, ctypes bans, :21-26, design JSON, sha) | accepted. Grant documents: the restricted rows cite ARCHITECTURE AR-P-02 or AR-P-04 and SECURITY ids (scope.py HEAD `_PHASE_2` :542, rows :582-585, :617-636, :711-726; main :375, :415-418, :450-469, :543-551); the Phase 2 block records the user's approval as readme-answers RD-Q-01 (HEAD :548, main :381) and the keypairs row also cites RD-Q-28 (HEAD :627, main :460); L6's planned row cites readme-answers rows by name (linux:325); b12; b8; condition 6; section 8 |
 | 17 | missing tests for the defaults | accepted. Importer test drafted and mutated (condition 5); B6 and B2 tests specified (3.3); the A2b client pin specified (2.2) |
+
+## 10. ANSWERED 2026-10-23: Q-SI3-1 = 1 (A3: the program's own vault until SI9; no lock opened). Recorded in docs/spec/readme-answers.md.

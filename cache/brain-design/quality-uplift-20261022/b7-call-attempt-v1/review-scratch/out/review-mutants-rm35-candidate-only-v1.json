@@ -4,16 +4,26 @@
   "tests/unit/brain/test_records.py"
  ],
  "baseline_exit": 0,
- "survived": [],
+ "survived": [
+  "RM35"
+ ],
  "killed": [],
  "results": [
   {
    "id": "RM00",
    "breaks": "unmutated candidate",
    "exit": 0,
-   "summary": "162 passed in 4.36s",
+   "summary": "162 passed in 4.73s",
    "failed": [],
    "verdict": "BASELINE"
+  },
+  {
+   "id": "RM35",
+   "breaks": "double mutant RM25+RM26: a LOCAL_REFUSAL may omit its handoff (then reads NOT SENT)",
+   "exit": 0,
+   "summary": "162 passed in 5.95s",
+   "failed": [],
+   "verdict": "SURVIVED"
   }
  ]
 }

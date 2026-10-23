@@ -1,0 +1,39 @@
+{
+ "label": "SB-SI7-CACHE",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-23T18:04:02.248600+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 87300,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.3,
+   "tail": "{\"files\": 1131, \"directories\": 130, \"skipped\": 0}",
+   "files": 1131,
+   "directories": 130,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 9.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 899
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

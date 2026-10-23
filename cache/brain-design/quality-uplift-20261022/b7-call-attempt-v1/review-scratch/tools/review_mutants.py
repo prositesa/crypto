@@ -126,7 +126,18 @@ MUTANTS: list[tuple[str, str, str, str, int]] = [
     ("RM33", "the binding's deadline is not part of the refusal/BEGIN equality (deadline dropped)",
      "            deadline_utc_ns=request.deadline_utc_ns,\n            pack_sha256=request.pack_sha256,\n",
      "            deadline_utc_ns=0,\n            pack_sha256=request.pack_sha256,\n", 1),
-    ("RM34", "a BEGIN may be refused at ADMISSION after a RESULT_WITHOUT_BEGIN with DEADLINE (no use check)",
+    ("RM35", "double mutant RM25+RM26: a LOCAL_REFUSAL may omit its handoff (then reads NOT SENT)",
+     "        if self.stage is None or self.reason is None or self.handoff is None:\n"
+     "            raise ValueError(\"a LOCAL_REFUSAL names its stage, reason and handoff\")\n"
+     "        if self.reason not in ATTEMPT_REASONS[self.stage]:\n"
+     "            raise ValueError(\"the reason is not one of its stage\")\n"
+     "        if self.handoff is not HANDOFF_OF_STAGE[self.stage]:\n",
+     "        if self.stage is None or self.reason is None:\n"
+     "            raise ValueError(\"a LOCAL_REFUSAL names its stage, reason and handoff\")\n"
+     "        if self.reason not in ATTEMPT_REASONS[self.stage]:\n"
+     "            raise ValueError(\"the reason is not one of its stage\")\n"
+     "        if self.handoff is not None and self.handoff is not HANDOFF_OF_STAGE[self.stage]:\n", 1),
+    ("RM34","a BEGIN may be refused at ADMISSION after a RESULT_WITHOUT_BEGIN with DEADLINE (no use check)",
      "    return AttemptFault.ADMISSION_AFTER_USE\n",
      "    return state\n", 1),
 ]

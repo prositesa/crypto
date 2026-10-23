@@ -225,3 +225,12 @@ def test_the_hash_helpers_refuse_values_of_another_type() -> None:
             request.model_dump(), frame_of(request), None,  # type: ignore[arg-type]
             provider_id=P.CLAUDE_CLI, symbol=None, round_no=0, attempt=0,
         )  # fmt: skip
+
+
+# --- RM25, RM35: a LOCAL_REFUSAL always names its handoff (a missing one never reads NOT SENT) --
+
+
+def test_a_refusal_without_its_handoff_is_refused() -> None:
+    body = json.loads(canonical_bytes(refused(S.EXCHANGE, R.NO_RESPONSE).body()))
+    with pytest.raises(ValidationError, match="names its stage, reason and handoff"):
+        CallAttemptRecord.model_validate_json(canonical_bytes({**body, "handoff": None}))

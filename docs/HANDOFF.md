@@ -138,6 +138,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: public native composition checkpoint ready for
+  Linux, not accepted as a completed phase. Neutral public_settings/output now retain the
+  original hosts/settings/output semantics; optional signing exports stay lazy and preserve
+  native class identities even after public export/key-callback swaps. The native virtual
+  factory takes validated static_positions before its original genesis; no donor root/account.
+  Windows70 distinct PASS, scoped18-file Ruff/mypy PASS; Linux-native cases remain pending.
+  Evidence public-composition/result.json. Loopback fixture now obeys independent depth
+  sequences and real SUB/LIST/UNSUB set semantics; bounded real-hub diagnostics added while
+  all original4connections/timeouts/security/control/cleanup assertions remain unchanged.
+  Linux focus runs on an immutable committed source archive, logs only under cache; no whole
+  R11 gate repeat before the current R12 changes are coherent.
+
+  Parallel KR1/MV8 branches are published and released to their claimed owners. Canonical
+  sync EXIT0/up18/conflicts0 after archiving the complete local sync memo and removing ONLY
+  two stale unsafe .git memo names from the abandoned cache locations (not in remote tree).
+  Source guards/filters/history unchanged; worktrees moved intact to .claude/worktrees/.
+  sync-path-repair/result.json records hashes; mass deletions remain refused, never authorized.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;
   do not move or discard them. Additional claimed review branches from0d3f753f:

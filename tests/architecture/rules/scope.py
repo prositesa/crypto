@@ -640,15 +640,15 @@ PHASE_2_GRANTS: tuple[Grant, ...] = (
     ),
     # --- the command line: the production hosts, fixed in code, no option to change them ---
     Grant(
-        "src/trader/admin/ctl/real_wiring.py", "SCOPE-URL", "literal 'https://fapi.binance.com'",
+        "src/trader/admin/ctl/public_settings.py", "SCOPE-URL", "literal 'https://fapi.binance.com'",
         f"{_PHASE_2}; BX-ENV-01", "the production futures host (BX-CFG-01: composition root only)",
     ),
     Grant(
-        "src/trader/admin/ctl/real_wiring.py", "SCOPE-URL", "literal 'https://api.binance.com'",
+        "src/trader/admin/ctl/public_settings.py", "SCOPE-URL", "literal 'https://api.binance.com'",
         f"{_PHASE_2}; BX-SEC-05", "the host of apiRestrictions (composition root only)",
     ),
     Grant(
-        "src/trader/admin/ctl/real_wiring.py", "SCOPE-URL", "literal 'https://dapi.binance.com'",
+        "src/trader/admin/ctl/public_settings.py", "SCOPE-URL", "literal 'https://dapi.binance.com'",
         f"{_PHASE_2}; BX-ACC-01, BX-DC-13", "the COIN-M host of the flat read (composition root)",
     ),
 )  # fmt: skip

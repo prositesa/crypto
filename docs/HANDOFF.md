@@ -138,6 +138,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~23:10 local, Claude 85437152 (after the usage-limit pause): COMMITTED 7942bc07f on the PR #4
+  branch: DS-REMOVE, MV2, MV3, MV14a (+registration-r2 patch, venue.kraken export lines), MV14b
+  (+hand-off: risk_replay stores the AGGREGATE scope, engine binds it), R12-1 (+D-R12-2: __main__.py
+  sends `risk` straight to risk.main; new test test_the_module_command_sends_the_risk_group_to_its_route).
+  Evidence: Linux leg B of the keys group 5952 passed (.cache/claude-85437152/lead-keysgroup-linux.log);
+  Windows 382 passed on R12-1/MV14b after the hand-offs. Defaults taken (readme-answers 2026-10-23
+  "MV14b C26 vs AMD7" and "R12 offline ceilings"). The final gate P4-R11 on 54578b2b9 ended INFRA:
+  both pytest legs killed at 3600 s (a whole leg takes 3093-3365 s alone; other slots were busy).
+  FIX 26e5f6157: PYTEST_TIMEOUT_S 7200 (infrastructure budget only, no product or ledger limit).
+  FINAL GATE P4-R11 RUNNING on a clean copy of 26e5f6157 (.cache/claude-85437152/gate-root-P4-R11-r2,
+  log gate-run.log there; detached pythonw). GREEN + ledger-exact => R11 DONE and the keys group is
+  gated with it. Resumed after the limit: wf_06a21247-e3c (MV14c, R12-2, R12-3), wf_fdeb48ce-fd3 (MV7
+  -> MV8/MV9 with the partial Bybit files in the tree, KR4 fix -> KR5, SB-SI1, SB-SI2, SB-ARM and SB-SI11
+  reviews/fixes), wf_422cafed-ace (DQ forget/B7/SI3-CONS fixes, SB-SI3-OWNER, SB-SI7). Uncommitted in
+  the tree and owned by those runs: KR4 stream files, Bybit adapter files, MV14c property tests.
+  NEXT: read the gate verdict; when the runs finish, review and commit each GREEN slice, then KR1, R14.
+
 - 2026-10-23 ~21:45 local, Claude 85437152: R11 MUTATION ACCEPTANCE DONE: all 468 entries of the merged R11
   table KILLED, 0 SURVIVED (clean runs only; the 5 INFRA rows with stale test ids re-run against their
   whole test files, all KILLED); 41 entries excluded with reasons (.cache/p4-impl/R11/excluded.json:

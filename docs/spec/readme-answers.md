@@ -806,3 +806,18 @@ safe-box vault directly. The user chose 1 («1: the program uses its own vault u
 opening any lock»). So: no TMP-SB-L6 shim, no ignore_imports on AR-SB-02, the LOCKED INVARIANT
 assertion and test_boundary.py stay untouched; L6 builds a program-side vault until SI9 and SI9
 migrates its data; no risk limit or the 5-second vault budget changes.
+
+## 2026-10-23 — Defaults taken for MV14b and R12-1 (Claude 85437152, continue-without-asking rule)
+
+Two open choices from the MV14b and R12-1 reviews were settled with the safer default; the user may
+change either.
+- MV14b C26 vs P4 AMENDMENT 7: the mv-design trip table lets his one tap resume the other venues
+  after a withdraw/transfer permission is seen on one venue, while AMENDMENT 7 (risk_state.py,
+  WITHDRAWALS_ENABLED engaged AGGREGATE-scoped) stops every venue until he clears it. Kept AMENDMENT
+  7, the stricter reading: once the trip engages his tap does not release the other venues; the tap
+  only clears the raw-fact pause (permission unknown, operating row missing or stale) before or
+  without the trip. Option (b), a VENUE-scoped trip, stays available if he asks for it.
+- R12-1 offline ceilings (extension of D-R12-1): `ctl risk limits` offline reads the ceiling copy
+  of the limit set in force (the file's when one is given), as paper_guard repeats configured_limits,
+  so offline only the ten fixed ceilings bound a file. D-R12-2 applied: `python -m trader.admin.ctl
+  risk ...` goes straight to trader.admin.ctl.risk.main and loads no Vault, store, signing or adapter.

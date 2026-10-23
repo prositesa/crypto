@@ -238,7 +238,7 @@ def test_every_post_path_of_the_okx_doc_copy_is_a_stream_finding(path: str) -> N
         "/v5",
         "/v5/",
         "/ws/v5",
-        "/ws/v5/business",  # candles AND the private algo-order channels
+        "/ws/v5/business/x",  # MV5 grants the exact business route only, nothing under it
         "/ws/v5/private",
         "/v5/trade",  # the Bybit order-entry WebSocket
         "/v5/market/../order/create",
@@ -299,7 +299,7 @@ def test_the_read_tables_are_exactly_the_reviewed_ones() -> None:
             "trade/fills",
             "asset/balances",
         },
-        "ws/": set(),
+        "ws/": {"business"},
     }
     okx_posts = {path.removeprefix("/api/v5/") for path in OKX_DOC_POST_PATHS}
     assert VENUE_READS["api/"].isdisjoint(okx_posts)

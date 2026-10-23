@@ -70,7 +70,16 @@ Rules:
                   user-data-stream); and, DENY BY DEFAULT, every path of the Bybit or OKX V5 API
                   (``v5/...``, ``api/v5/...``, ``ws/v5/...``) that is not a named public or
                   account READ of ``VENUE_READ_GROUPS`` or ``VENUE_READS`` (multi-venue plan,
-                  task MV0; mutation review MUT-MV-01)
+                  task MV0; mutation review MUT-MV-01), and every path of the Kraken Derivatives
+                  APIs (``derivatives/api/vN``, ``api/history/vN``, ``api/auth/vN``,
+                  ``api/charts/vN``) and of the Kraken spot funding API (``funding/vN``) that is
+                  not a named READ of ``KRAKEN_READ_GROUPS`` or ``KRAKEN_READS``, and in the
+                  files of ``KRAKEN_PATH_FILES`` also the signing form ``api/v3/...`` of a
+                  trading path (Kraken plan, task KR0, and its review); the Kraken private
+                  WebSocket login and its private feeds: the challenge fields (as a constant or
+                  as an identifier), a JSON frame (``"event": "challenge"``, ``"feed":
+                  "open_orders"``; with or without white space) and the same frame written as
+                  Python data (a dict display, keyword arguments or a subscript assignment)
     SCOPE-EMPTY   a package whose owner phase is not Phase 1, 2 or 3 (PHASE_2_PACKAGES,
                   PHASE_3_PACKAGES) contains more than its docstring
     SCOPE-DYNAMIC an import that cannot be analysed statically, or a call of importlib or
@@ -161,7 +170,11 @@ _PROVIDER_HOST = re.compile(
     r"|stlouisfed|alternative\.me"
     # the multi-venue plan (.cache/mv-design/PLAN.md, task MV0, check K5): api.bybit.com,
     # api.bytick.com, stream.bybit.com, openapi.okx.com, www.okx.com and ws.okx.com
-    r"|bybit|bytick|okx)\.(?:com|vision|org|ai|me|io|fi)\b"
+    r"|bybit|bytick|okx"
+    # the Kraken plan (.cache/kr-design/PLAN.md, task KR0; law 4): futures.kraken.com,
+    # api.kraken.com, demo-futures.kraken.com and the former Kraken Futures domain
+    # www.cryptofacilities.com
+    r"|kraken|cryptofacilities)\.(?:com|vision|org|ai|me|io|fi)\b"
 )
 TRADE_VERBS = frozenset(
     {
@@ -212,6 +225,8 @@ LATER_PHASE_CLASSES = frozenset(
         # the multi-venue build (.cache/mv-design/PLAN.md, task MV0): reserved for MV12 to MV23
         "VenueRouter", "VenueRegistry", "VenueSupervisor", "LinearVenueHub", "BybitTradeFace",
         "OkxTradeFace", "TwoLegCoordinator", "VenueEventReader",
+        # the Kraken build (.cache/kr-design/PLAN.md, task KR0): reserved for KR16 and KR17
+        "KrakenTradeFace", "KrakenUserStream",
     }
 )  # fmt: skip
 _FILLED_IN = re.compile(r"Filled in:(?P<text>.*?)(?:\n(?=\S)|\Z)", re.DOTALL)
@@ -229,9 +244,45 @@ _STREAM_STRING = re.compile(
     r"|\border\.(place|modify|cancel|status)\b|\balgoorder\.|account\.position|\bsession\.logon"
     # the Bybit trade WebSocket operations (multi-venue plan, task MV0, check K5)
     r"|\border\.(create|amend|create-batch|amend-batch|cancel-batch)\b"
+    # the Kraken private WebSocket (Kraken plan, task KR0): the fields and feeds of an
+    # authenticated subscription. The feed words are matched as Kraken spells them, in lower case:
+    # in upper case they are the names of guard codes and limit keys ("GUARD.OPEN_POSITIONS",
+    # "OPEN_POSITIONS"). The bare feed word open_orders is matched only inside a feed field
+    # (_KRAKEN_FRAME below), because it is also the Phase 2 READ name of the Binance
+    # working-orders query (six constants of src, EXECUTION 10); every authenticated Kraken
+    # subscription carries original_challenge and signed_challenge, which are matched alone, here
+    # and as identifiers (_STREAM_IDENTIFIER). Both narrowings of the plan's text (case and the
+    # bare open_orders) are recorded for the lead in the KR0 review.
+    r"|(?-i:\b(?:original_challenge|signed_challenge|open_orders_verbose|open_positions"
+    r"|account_log|notifications_auth)\b)"
+)
+# The Kraken private WebSocket frames as JSON text (Kraken plan, task KR0, and its review): the
+# challenge login and a subscription to a private feed ([J] "Private WS": open_orders,
+# open_orders_verbose, fills, open_positions, balances, account_log, notifications_auth; the DOC
+# catalogue also spells open_position and notifications). These are matched with or without white
+# space (``json.dumps`` writes ``": "``), because a frame is not prose.
+_KRAKEN_PRIVATE_FEEDS = frozenset(
+    {
+        "open_orders", "open_orders_verbose", "fills", "open_positions", "open_position",
+        "balances", "account_log", "notifications_auth", "notifications",
+    }
+)  # fmt: skip
+_KRAKEN_FRAME = re.compile(
+    r"(?i)[\"']event[\"']\s*:\s*[\"']challenge[\"']"
+    r"|[\"']feed[\"']\s*:\s*[\"'](?:" + "|".join(sorted(_KRAKEN_PRIVATE_FEEDS)) + r")[\"']"
+)
+# The same frames written as Python data (a dict display, keyword arguments or a subscript
+# assignment): a key on the left, the constant it must never be paired with on the right.
+_KRAKEN_FRAME_PAIRS: Mapping[str, frozenset[str]] = MappingProxyType(
+    {"event": frozenset({"challenge"}), "feed": _KRAKEN_PRIVATE_FEEDS}
 )
 _STREAM_WRITE_VERBS = frozenset({"POST", "PUT", "DELETE", "PATCH"})
-_STREAM_IDENTIFIER = re.compile(r"(?i)listen_?key|user_?data_?stream")
+_STREAM_IDENTIFIER = re.compile(
+    r"(?i)listen_?key|user_?data_?stream"
+    # the challenge fields of an authenticated Kraken subscription (Kraken plan, task KR0, and its
+    # review: ``dict(original_challenge=c)`` and ``frame.signed_challenge`` hold no constant)
+    r"|original_?challenge|signed_?challenge"
+)
 # The REST write paths of the exchange (review of 2026-10-10: none of them was caught outside the
 # transport package). Only the path forms are named, never a bare ``leverage`` or ``marginType``,
 # which are field names of the READ models (``symbolConfig``); ``v1/leverageBracket``,
@@ -250,9 +301,12 @@ _STREAM_WRITE_PATH = re.compile(
 # segment, the bare base path (``/api/v5``, ``/v5/``) and a ``ws/v5`` route other than the public
 # one are findings too. The reads that share their path with a write (Bybit v5/order/realtime and
 # v5/order/history, the OKX GET api/v5/trade/order) are NOT listed: each needs an exact grant of
-# the task that owns it. A row is added here only by the task of the plan that names that read
-# (plan section 5.1, law 9); tests/unit/boundary/test_scope_mv_rule.py pins these tables and
-# checks every one of the 142 OKX POST paths against them.
+# the task that owns it. The OKX ``/ws/v5/business`` route is granted EXACTLY (no path under it) by
+# task MV5, which names it (``StreamRoute.OKX_BUSINESS``: the public candles of MV8); the private
+# algo-order channels it also carries need a login, which the stream seam cannot send. A row is
+# added here only by the task of the plan that names that read (plan section 5.1, law 9);
+# tests/unit/boundary/test_scope_mv_rule.py pins these tables and checks every one of the 142 OKX
+# POST paths against them.
 _VENUE_PATH = re.compile(r"(?i)(?<![\w.-])(?P<prefix>(?:api|ws)/)?v5(?P<rest>(?:/[\w.-]*)*)")
 VENUE_READ_GROUPS: Mapping[str, frozenset[str]] = MappingProxyType(
     {
@@ -280,9 +334,118 @@ VENUE_READS: Mapping[str, frozenset[str]] = MappingProxyType(
                 "trade/orders-algo-pending", "trade/fills", "asset/balances",
             }
         ),
-        "ws/": frozenset(),
+        "ws/": frozenset({"business"}),
     }
 )  # fmt: skip
+
+
+# The Kraken Derivatives APIs (Kraken plan .cache/kr-design/PLAN.md, task KR0), DENY BY DEFAULT on
+# the lesson of MUT-MV-01 (an enumerated write list leaks): every constant without white space
+# that holds a path of the four Kraken Derivatives services (the trading API
+# ``derivatives/api/vN``, the history API ``api/history/vN``, the key-check API ``api/auth/vN`` and
+# the charts API ``api/charts/vN``; bare, inside a URL, in upper case or with a query string) is a
+# SCOPE-STREAM finding unless it is a named READ: a read group (every path under it) or one exact
+# read endpoint. A bare base, a ``..`` segment, every version that the tables do not name (every
+# ``derivatives/api/v4`` path among them) and every other ``api/auth/v1`` path are findings. The
+# reads that share a path with a write (GET and PUT ``leveragepreferences`` and
+# ``pnlpreferences``; GET ``self-trade-strategy``, whose PUT the plan's safe-box rows [J] refuse by
+# name, so it is not listed either) and the read sent by POST (``orders/status``) are NOT listed:
+# each needs an exact grant of the task that owns it (KR7, KR16, KR19). A row is added here only
+# by the task of the Kraken plan that names that read (plan section 5.1, law 11);
+# tests/unit/boundary/test_scope_kr_rule.py pins these tables and checks every write and refused
+# path of the plan's safe-box rows ([J]) and of the saved DOC copies against them.
+# The review of KR0 closed the forms that escaped the first rule:
+# - a path runs to white space, a quote, ``?``, ``#``, ``<`` or ``>``, and a segment holding any
+#   character other than a letter, a digit, ``_``, ``.`` or ``-`` is a finding (``%2F``,
+#   ``%2e%2e``, ``;``, a backslash or ``:`` could hide a traversal behind a read group);
+# - a doubled separator inside the base (``derivatives//api/v3``) is a finding;
+# - the Kraken spot funding API ``funding/vN`` (law 4 as amended by KR AMENDMENT FV: never a
+#   withdrawal or address path) is a base without reads, so every path of it is a finding (the
+#   classic spot paths ``/0/private/...`` are findings of ``/private`` above);
+# - in the files of ``KRAKEN_PATH_FILES`` the signing form of a trading path (``endpointPath``,
+#   ``/api/v3/<name>``: the trading path without ``/derivatives``, DOC futures REST
+#   "Endpoint Path") is judged by the ``derivatives/api/v3`` tables. Elsewhere ``api/v3`` is
+#   the Binance spot API, whose reads the FV plan adds (.cache/fv-design/PLAN.md task FV13).
+_KRAKEN_PATH = re.compile(
+    r"(?i)(?<![\w.-])(?P<base>derivatives/+api/+v[0-9]+|api/+history/+v[0-9]+"
+    r"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+|funding/+v[0-9]+)"
+    r"(?P<rest>(?:/[^/\s?#\"'<>]*)*)"
+)
+_KRAKEN_SIGNING_PATH = re.compile(r"(?i)(?<![\w.-])(?P<base>api/+v3)(?P<rest>(?:/[^/\s?#\"'<>]*)*)")
+_KRAKEN_SIGNING_BASE = "derivatives/api/v3"
+"""The trading API, whose tables judge the signing form ``api/v3/<name>``."""
+_KRAKEN_SEGMENT = re.compile(r"[\w.-]+")
+KRAKEN_PATH_FILES = ("src/trader/adapters/kraken/",)
+"""The files in which the signing form ``api/v3/<name>`` is a Kraken path (finding labels start
+with one of these). The Kraken safe-box rows (KR15) add their files here in the task that writes
+them (plan law 11)."""
+KRAKEN_ANY_PATH = "*"
+"""A read group that admits every path under its base (the public charts service)."""
+KRAKEN_READ_GROUPS: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        # the trading API: the public tickers and the public instruments (and their status)
+        "derivatives/api/v3": frozenset({"tickers", "instruments"}),
+        # the history API: the public market history (executions, orders, mark prices)
+        "api/history/v3": frozenset({"market"}),
+        # the key-check API: no group, one exact read below
+        "api/auth/v1": frozenset(),
+        # the charts API: candles and analytics, all public
+        "api/charts/v1": frozenset({KRAKEN_ANY_PATH}),
+    }
+)
+KRAKEN_READS: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        "derivatives/api/v3": frozenset(
+            {
+                "orderbook", "history", "historical-funding-rates", "accounts", "openpositions",
+                "openorders", "fills", "notifications", "trading/instruments",
+            }
+        ),
+        "api/history/v3": frozenset(
+            {"executions", "orders", "triggers", "positions", "account-log"}
+        ),
+        "api/auth/v1": frozenset({"api-keys/v3/check"}),
+        "api/charts/v1": frozenset(),
+    }
+)  # fmt: skip
+
+
+def kraken_path_denied(text: str, *, signing: bool = False) -> bool:
+    """True if ``text`` names a path of the Kraken Derivatives APIs (or of the Kraken spot funding
+    API) that is not a listed READ.
+
+    A base that the tables do not name (another version, the funding API) admits nothing. With
+    ``signing`` (a file of ``KRAKEN_PATH_FILES``), the signing form ``api/v3/<name>`` is judged
+    as ``derivatives/api/v3/<name>``.
+    """
+    matches = [
+        (match["base"], match["base"].lower(), match["rest"])
+        for match in _KRAKEN_PATH.finditer(text)
+    ]
+    if signing:
+        matches += [
+            (match["base"], _KRAKEN_SIGNING_BASE, match["rest"])
+            for match in _KRAKEN_SIGNING_PATH.finditer(text)
+        ]
+    for written, base, rest in matches:
+        if "//" in written:
+            return True
+        segments = [part.lower() for part in rest.split("/") if part not in {"", "."}]
+        if (
+            not segments
+            or ".." in segments
+            or not all(_KRAKEN_SEGMENT.fullmatch(part) for part in segments)
+        ):
+            return True
+        path = "/".join(segments)
+        groups = KRAKEN_READ_GROUPS.get(base, frozenset())
+        if KRAKEN_ANY_PATH in groups or any(
+            path == group or path.startswith(f"{group}/") for group in groups
+        ):
+            continue
+        if path not in KRAKEN_READS.get(base, frozenset()):
+            return True
+    return False
 
 
 def venue_path_denied(text: str) -> bool:
@@ -310,6 +473,10 @@ _STREAM_WRITE_NAME = re.compile(
     r"(?i)cancelallopenorders|allopenorders|countdowncancelall|neworder|batchorders"
     # the bulk and batch names of Bybit and OKX (multi-venue plan, task MV0)
     r"|cancel-all|mass-cancel|cancel-all-after|disconnected-cancel-all|create-batch|batch-orders"
+    # the Kraken write names (Kraken plan, task KR0): orders, bulk cancels, the dead man's switch,
+    # the withdrawal to the spot wallet, the unwind queue and the assignment program
+    r"|sendorder|editorder|cancelorder|batchorder|cancelallorders(?:after)?|withdrawaltospotwallet"
+    r"|unwindqueue|assignmentprogram"
 )
 # Calls whose receiver is named like an HTTP client, session or connection and whose method is a
 # write verb (``client.post(url)``, ``self._http.delete(url)``). ``put`` is included for these
@@ -849,14 +1016,18 @@ def _folded(node: ast.expr) -> str | bytes | None:
 
 
 def _stream_literal_hit(value: str | bytes) -> bool:
-    """True if a constant without whitespace names the private or order side of the exchange."""
+    """True if a constant without whitespace names the private or order side of the exchange, or
+    if any constant holds a Kraken private WebSocket frame (a frame is never prose)."""
     text = value if isinstance(value, str) else value.decode("latin-1")
+    if _KRAKEN_FRAME.search(text):
+        return True
     return not _WHITESPACE.search(text) and bool(
         _STREAM_STRING.search(text)
         or _STREAM_WRITE_PATH.search(text)
         or _STREAM_WRITE_NAME.search(text)
         or text in _STREAM_WRITE_VERBS
         or venue_path_denied(text)
+        or kraken_path_denied(text)
     )
 
 
@@ -943,6 +1114,72 @@ def _stream_findings(tree: ast.Module, label: str) -> list[Violation]:
     return findings
 
 
+def _kraken_frame_pair(key: object, value: ast.expr | None) -> bool:
+    """True if ``key`` and the constant ``value`` are a pair of a Kraken private frame."""
+    return (
+        isinstance(key, str)
+        and isinstance(value, ast.Constant)
+        and isinstance(value.value, str)
+        and value.value in _KRAKEN_FRAME_PAIRS.get(key, frozenset())
+    )
+
+
+def _kraken_frame_keys(node: ast.AST) -> list[str]:
+    """The keys of the Kraken private-frame pairs that ``node`` writes as Python data."""
+    pairs: list[tuple[object, ast.expr | None]] = []
+    if isinstance(node, ast.Dict):
+        pairs = [
+            (key.value, value)
+            for key, value in zip(node.keys, node.values, strict=True)
+            if isinstance(key, ast.Constant)
+        ]
+    elif isinstance(node, ast.Call):
+        pairs = [(keyword.arg, keyword.value) for keyword in node.keywords]
+    elif isinstance(node, ast.Assign):
+        pairs = [
+            (target.slice.value, node.value)
+            for target in node.targets
+            if isinstance(target, ast.Subscript) and isinstance(target.slice, ast.Constant)
+        ]
+    return [str(key) for key, value in pairs if _kraken_frame_pair(key, value)]
+
+
+def _kraken_findings(tree: ast.Module, label: str) -> list[Violation]:
+    """SCOPE-STREAM, Kraken (plan task KR0 and its review): a private WebSocket frame written as
+    Python data (``{"event": "challenge"}``, ``dict(feed="fills")``, ``frame["event"] =
+    "challenge"``), and, in a file of ``KRAKEN_PATH_FILES``, a constant naming the signing form
+    of an unlisted trading path (``/api/v3/transfer``)."""
+    signing = label.startswith(KRAKEN_PATH_FILES)
+    skip = _docstring_ids(tree)
+    # as in _stream_findings: a ``+`` chain is judged whole, never by its pieces
+    skip |= {
+        id(child)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.BinOp) and _folded(node) is not None
+        for child in (node.left, node.right)
+    }
+    findings: list[Violation] = []
+    for node in ast.walk(tree):
+        line = getattr(node, "lineno", 0)
+        findings.extend(
+            Violation(label, line, "SCOPE-STREAM", f"kraken frame {key}")
+            for key in _kraken_frame_keys(node)
+        )
+        if not signing or id(node) in skip:
+            continue
+        value: str | bytes | None = None
+        if isinstance(node, ast.Constant | ast.BinOp):
+            value = _folded(node)
+        elif isinstance(node, ast.JoinedStr):
+            value = _joined(node, "")
+        if value is None:
+            continue
+        text = value if isinstance(value, str) else value.decode("latin-1")
+        if not _WHITESPACE.search(text) and kraken_path_denied(text, signing=True):
+            findings.append(Violation(label, line, "SCOPE-STREAM", f"literal {value[:60]!r}"))
+    return findings
+
+
 def scan_scope_law(tree: ast.Module, label: str) -> list[Violation]:
     """Flag every scope-law breach in one module of ``src/`` (Step 1b rules plus SCOPE-STREAM)."""
     resolver = Resolver(tree)
@@ -953,6 +1190,7 @@ def scan_scope_law(tree: ast.Module, label: str) -> list[Violation]:
     findings += _name_findings(tree, resolver, label)
     findings += _environment_subscripts(tree, resolver, label)
     findings += _stream_findings(tree, label)
+    findings += _kraken_findings(tree, label)
     return sorted(set(findings))
 
 

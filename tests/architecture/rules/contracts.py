@@ -71,7 +71,11 @@ RISK_FORBIDDEN = (CORE_PACKAGES - {RISK_PACKAGE}) | SATELLITES
 # untouched), and the three venue adapters are independent of one another.
 BINANCE_ADAPTER = "trader.adapters.binance"
 VENUE_ADAPTERS_MV = frozenset({"trader.adapters.bybit", "trader.adapters.okx"})
-VENUE_ADAPTERS = VENUE_ADAPTERS_MV | {BINANCE_ADAPTER}
+# The Kraken plan (.cache/kr-design/PLAN.md, task KR0): the Kraken adapter gets the same two
+# forbidden lists in two contracts of its own (the pinned four stay untouched) and joins the
+# independence contract of the venue adapters.
+KRAKEN_ADAPTER = "trader.adapters.kraken"
+VENUE_ADAPTERS = VENUE_ADAPTERS_MV | {BINANCE_ADAPTER, KRAKEN_ADAPTER}
 SEAM_FORBIDDEN = HTTP_LIBRARIES | TRANSPORT_IMPLEMENTATIONS
 WS_FORBIDDEN = WEBSOCKET_LIBRARIES | {WEBSOCKET_IMPLEMENTATION}
 # The safe box (.cache/si-design/PLAN.md conflict C28, section 4.9 TW3, task SI0): trader_safebox
@@ -88,7 +92,8 @@ SB03_SOURCES = (
     | (CORE_PACKAGES - {"trader.adapters", "trader.admin"})
     | {
         "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
-        "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl",
+        "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim",
+        "trader.admin.ctl",
     }
 )  # fmt: skip
 
@@ -292,11 +297,36 @@ CONTRACTS: tuple[ContractSpec, ...] = (
     ),
     ContractSpec(
         contract_id="AR-MV-INDEP",
-        name="AR-MV: the three venue adapters do not import each other",
+        name="AR-MV: the four venue adapters do not import each other",
         kind="independence",
-        document="multi-venue plan (.cache/mv-design/PLAN.md) section 4.2, task MV0",
+        document=(
+            "multi-venue plan (.cache/mv-design/PLAN.md) section 4.2, task MV0; Kraken plan "
+            "(.cache/kr-design/PLAN.md) task KR0"
+        ),
         options={"modules": VENUE_ADAPTERS},
         fixture={"trader/adapters/bybit/leak.py": "import trader.adapters.binance\n"},
+    ),
+    ContractSpec(
+        contract_id="AR-D-06-SEAM-KR",
+        name="AR-D-06: the Kraken adapter reaches HTTP only through the seam",
+        kind="forbidden",
+        document="ARCHITECTURE AR-D-06; Kraken plan (.cache/kr-design/PLAN.md) task KR0",
+        options={
+            "source_modules": frozenset({KRAKEN_ADAPTER}),
+            "forbidden_modules": SEAM_FORBIDDEN,
+        },
+        fixture={"trader/adapters/kraken/leak.py": "import httpx2\n"},
+        scalars={"allow_indirect_imports": True},
+    ),
+    ContractSpec(
+        contract_id="AR-D-06-WS-KR",
+        name="AR-D-06: the Kraken adapter does not speak WebSocket itself",
+        kind="forbidden",
+        document="ARCHITECTURE AR-D-06, AR-T-05; Kraken plan task KR0",
+        options={"source_modules": frozenset({KRAKEN_ADAPTER}), "forbidden_modules": WS_FORBIDDEN},
+        # ctypes is in this list and not in the HTTP list, so this contract alone breaks
+        fixture={"trader/adapters/kraken/leak.py": "import ctypes\n"},
+        scalars={"allow_indirect_imports": True},
     ),
     ContractSpec(
         contract_id="AR-SB-01",

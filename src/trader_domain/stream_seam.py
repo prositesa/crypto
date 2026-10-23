@@ -13,14 +13,19 @@ Owner document: ARCHITECTURE.md AR-D-06 (the seam), AR-T-05 (the WebSocket libra
     D17).
 Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. PUBLIC streams only: there is no private route, no
     free path, no raw "send this text" method, and a control message can only subscribe,
-    unsubscribe or list. Nothing here opens a socket, reads the host clock or sleeps.
+    unsubscribe, list (Binance) or PING (Bybit, OKX). Nothing here opens a socket, reads the host
+    clock or sleeps.
+    Multi-venue plan task MV5 (.cache/mv-design/PLAN.md) adds the Bybit and OKX PUBLIC routes,
+    the control DIALECT of each venue (``ControlDialect``), the PING message, the per-connection
+    budgets of the two venues and the decoder of their control replies. The Binance encoding is
+    byte-identical to Phase 3. Private routes are task MV19's and are still not written down.
 
 Design facts (LIVE 2026-10-10 unless marked; Phase 3 design, stream investigators):
 
 * The URL carries no stream list: a connection is made to ``origin`` + a ROUTE path, and the
-  streams are chosen afterwards by SUBSCRIBE (decision D8). ``StreamRoute`` has exactly the two
-  routes of the Futures hosts, so ``/private``, the order WebSocket API and the legacy ``/ws``
-  and ``/stream`` paths cannot be written down.
+  streams are chosen afterwards by SUBSCRIBE (decision D8). ``StreamRoute`` has the two routes of
+  the Binance Futures hosts and the public routes of Bybit linear and OKX (MV5), so ``/private``,
+  the order WebSocket API and the legacy ``/ws`` and ``/stream`` paths cannot be written down.
 * The server acknowledges a SUBSCRIBE for ANY string (invalid names, a wrong route, upper case, an
   expired contract), so an acknowledgement proves nothing (decision D17); an empty SUBSCRIBE gets
   error code 2 and the server drops the connection, and a non-string parameter closes the
@@ -74,6 +79,22 @@ Behavioural contract of a session (proved for every implementation by the shared
   first (the library would raise its own ``ConcurrencyError``, which is not part of the seam).
 * ``close`` is idempotent and returns the same ``CloseInfo``; ``abort`` is synchronous and
   idempotent and never raises.
+
+The venue dialects (MV5; frames captured keyless on 2026-10-15, .cache/mv-design/fixtures, and the
+venue documents named at each constant):
+
+* BINANCE ``{"method":"SUBSCRIBE","params":[names],"id":n}``. The server pings; the WebSocket
+  library answers, so the dialect has no PING message.
+* BYBIT ``{"op":"subscribe","req_id":"n","args":[topics]}`` and ``{"op":"ping"}`` every 20 s
+  (acknowledged by ``{"success":true,"ret_msg":"pong",...,"op":"ping"}``). The args of one
+  connection hold at most 21,000 characters; this program keeps the JSON list of the topics it
+  holds at 18,000.
+* OKX ``{"id":"n","op":"subscribe","args":[{"channel":c,"instId":i}]}`` and the TEXT ``ping``
+  when nothing has arrived for 25 s (answered by the text ``pong``; the server cuts a connection
+  that was silent for 30 s). One request holds at most 64 KB and a connection may send 480
+  subscribe, unsubscribe and login requests an hour. A stream NAME of the OKX dialect is the
+  canonical text of an ``OkxChannelArg`` (``channel:instId``); the encoder turns each into the
+  JSON OBJECT the venue reads, never into the text.
 """
 
 import json
@@ -83,10 +104,10 @@ from collections import deque
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Final, Protocol
+from typing import Final, Protocol, Self
 from urllib.parse import urlsplit
 
-from trader_domain.clock import NS_PER_S, Clock
+from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock
 
 # ---------------------------------------------------------------------------------------------
 # Engineering bounds (no document id unless stated)
@@ -140,6 +161,43 @@ without a Close frame."""
 MIN_CLOSE_CODE: Final = 1000
 MAX_CLOSE_CODE: Final = 4999
 
+# Venue bounds of the Bybit and OKX dialects (multi-venue plan MV5).
+BYBIT_MAX_ARGS_CHARS_PER_CONNECTION: Final = 21_000
+"""Bybit v5 (DOC v5/ws/connect, research fv-design bybit.md section 9): the topics of one public
+connection hold at most 21,000 characters."""
+BYBIT_ARGS_CHARS_CEILING: Final = 18_000
+"""Engineering bound (MV5): what this program keeps the args of one Bybit connection at, counted
+as the compact JSON list of the topics held (``["a","b"]``: quotes, commas and brackets
+included), so the venue's 21,000 holds with 3,000 to spare whether it counts the topic text or the
+JSON text, however many short topics there are."""
+OKX_MAX_REQUEST_BYTES: Final = 64 * 1024
+"""OKX v5 (DOC "Subscribe": "the total length of multiple channels cannot exceed 64 KB"): the
+UTF-8 bytes of one control request."""
+OKX_MAX_REQUESTS_PER_HOUR: Final = 480
+"""OKX v5 (DOC "Connect", request limit): subscribe, unsubscribe and login requests per connection
+per hour."""
+OKX_SERVER_IDLE_CUT_MS: Final = 30_000
+"""OKX v5 (DOC "Connect"): the server breaks a connection on which nothing was pushed for more
+than 30 s; the client pings after N seconds of silence, N less than 30."""
+BYBIT_PING_INTERVAL_MS: Final = 20_000
+"""Bybit v5 (DOC v5/ws/connect, "send the ping heartbeat packet every 20 seconds")."""
+OKX_IDLE_PING_MS: Final = 25_000
+"""Multi-venue plan MV5, inside the OKX rule (N less than 30 s): ping after 25 s without a
+frame."""
+MIN_PING_INTERVAL_MS: Final = 1_000
+MAX_PING_INTERVAL_MS: Final = 60_000
+"""Engineering bounds: a ping more often than once a second is a flood, a ping rarer than once a
+minute keeps no venue's connection alive."""
+OKX_PING_TEXT: Final = "ping"
+OKX_PONG_TEXT: Final = "pong"
+MAX_REPLY_CHARS: Final = 2_048
+"""Engineering bound: the longest frame that ``decode_dialect_reply`` reads. Every control reply
+captured on 2026-10-15 was under 300 characters; a longer frame is market data and is left to the
+venue's own decoder without being parsed twice."""
+MAX_OKX_FIELD_CHARS: Final = 64
+"""Engineering bound: characters of one field of an OKX channel argument (the longest instrument id
+of the OKX captures of 2026-10-15 has 24, ``HOME-USD_UM_XPERP-310808``)."""
+
 # Local refusals: ``StreamRefusedError.rule`` values shared by every implementation and the suite.
 REFUSED_CONTROL_RATE: Final = "control-rate"
 REFUSED_ORIGIN: Final = "origin-not-allowed"
@@ -164,8 +222,22 @@ _PRINTABLE_ASCII_LAST: Final = 0x7E
 
 
 # ---------------------------------------------------------------------------------------------
-# Route, access, target
+# Dialect, route, access, target
 # ---------------------------------------------------------------------------------------------
+
+
+class ControlDialect(StrEnum):
+    """How a venue spells its control messages (multi-venue plan MV5). Members are appended only.
+
+    The dialect is a field of every ``StreamControl`` and the key of every per-venue table of this
+    module (methods, encoder, ping rule, subscribe budget, reply decoder), so a venue added later
+    is one member and one row in each table. See the module docstring for the frames of each
+    dialect.
+    """
+
+    BINANCE = "BINANCE"
+    BYBIT = "BYBIT"
+    OKX = "OKX"
 
 
 class StreamAccess(StrEnum):
@@ -179,30 +251,60 @@ class StreamAccess(StrEnum):
 
 
 class StreamRoute(StrEnum):
-    """The route of a Futures stream host (LIVE 2026-10-10, decision D8).
+    """The route of a stream host (LIVE 2026-10-10, decision D8; MV5). Members are appended only.
 
-    ``PUBLIC`` carries book streams (bookTicker, !bookTicker, depth); ``MARKET`` carries mark
-    price, kline and trading-session streams. The Futures production host ENFORCES the split: a
-    stream asked for on the wrong route is acknowledged and silent. There is no free path string
-    anywhere in the seam: a route is one of these two members.
+    Binance Futures: ``PUBLIC`` carries book streams (bookTicker, !bookTicker, depth); ``MARKET``
+    carries mark price, kline and trading-session streams. The Futures production host ENFORCES
+    the split: a stream asked for on the wrong route is acknowledged and silent.
+    MV5: ``BYBIT_LINEAR_PUBLIC`` is the public stream of Bybit USDT linear contracts
+    (``/v5/public/linear``); ``OKX_PUBLIC`` (``/ws/v5/public``) and ``OKX_BUSINESS``
+    (``/ws/v5/business``, where OKX serves candles) are the two public OKX services; the business
+    route also carries private algo-order channels behind a login, which this seam cannot send.
+    LIVE 2026-10-15: each route answered its subscribes; ``candle1m`` on ``/ws/v5/public`` is an
+    error.
+    There is no free path string anywhere in the seam: a route is one of these members, and each
+    route has exactly one dialect.
     """
 
     PUBLIC = "PUBLIC"
     MARKET = "MARKET"
+    BYBIT_LINEAR_PUBLIC = "BYBIT_LINEAR_PUBLIC"
+    OKX_PUBLIC = "OKX_PUBLIC"
+    OKX_BUSINESS = "OKX_BUSINESS"
 
     @property
     def path(self) -> str:
-        """The URL path of the combined-stream endpoint of this route."""
+        """The URL path of the stream endpoint of this route."""
         return _ROUTE_PATHS[self]
 
     @property
     def access(self) -> StreamAccess:
-        """Both routes carry public data only (PUBLIC in a route name says which streams)."""
+        """Every route carries public data only (private routes are task MV19's)."""
         return StreamAccess.PUBLIC
+
+    @property
+    def dialect(self) -> ControlDialect:
+        """The control dialect spoken on this route."""
+        return _ROUTE_DIALECTS[self]
 
 
 _ROUTE_PATHS: Final = MappingProxyType(
-    {StreamRoute.PUBLIC: "/public/stream", StreamRoute.MARKET: "/market/stream"}
+    {
+        StreamRoute.PUBLIC: "/public/stream",
+        StreamRoute.MARKET: "/market/stream",
+        StreamRoute.BYBIT_LINEAR_PUBLIC: "/v5/public/linear",
+        StreamRoute.OKX_PUBLIC: "/ws/v5/public",
+        StreamRoute.OKX_BUSINESS: "/ws/v5/business",
+    }
+)
+_ROUTE_DIALECTS: Final = MappingProxyType(
+    {
+        StreamRoute.PUBLIC: ControlDialect.BINANCE,
+        StreamRoute.MARKET: ControlDialect.BINANCE,
+        StreamRoute.BYBIT_LINEAR_PUBLIC: ControlDialect.BYBIT,
+        StreamRoute.OKX_PUBLIC: ControlDialect.OKX,
+        StreamRoute.OKX_BUSINESS: ControlDialect.OKX,
+    }
 )
 
 
@@ -277,11 +379,41 @@ class StreamTarget:
 
 
 class ControlMethod(StrEnum):
-    """The only control methods the seam can send (exactly three)."""
+    """The only control methods the seam can send. Which ones a dialect has is
+    ``DIALECT_METHODS``: Binance subscribes, unsubscribes and lists; Bybit and OKX subscribe,
+    unsubscribe and PING (MV5). PING carries no parameter and is encoded per dialect."""
 
     SUBSCRIBE = "SUBSCRIBE"
     UNSUBSCRIBE = "UNSUBSCRIBE"
     LIST_SUBSCRIPTIONS = "LIST_SUBSCRIPTIONS"
+    PING = "PING"
+
+
+DIALECT_METHODS: Final = MappingProxyType(
+    {
+        ControlDialect.BINANCE: frozenset(
+            {ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE, ControlMethod.LIST_SUBSCRIPTIONS}
+        ),
+        ControlDialect.BYBIT: frozenset(
+            {ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE, ControlMethod.PING}
+        ),
+        ControlDialect.OKX: frozenset(
+            {ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE, ControlMethod.PING}
+        ),
+    }
+)
+"""The control methods of each dialect (a total table)."""
+
+_BARE_METHODS: Final = frozenset({ControlMethod.LIST_SUBSCRIPTIONS, ControlMethod.PING})
+_VENUE_OPS: Final = MappingProxyType(
+    {
+        ControlMethod.SUBSCRIBE: "subscribe",
+        ControlMethod.UNSUBSCRIBE: "unsubscribe",
+        ControlMethod.PING: "ping",
+    }
+)
+"""The ``op`` word of a method in the Bybit and OKX dialects."""
+_METHOD_OF_OP: Final = MappingProxyType({op: method for method, op in _VENUE_OPS.items()})
 
 
 def _require_int(value: object, name: str, minimum: int, maximum: int | None = None) -> None:
@@ -307,52 +439,210 @@ def _check_stream_name(name: object, index: int) -> None:
             )
 
 
+# The characters of an OKX channel name and of an instrument type, family or id: ASCII letters
+# and digits, the CJK ideographs of the non-ASCII symbol addendum (accepted, not refused), and the
+# separators that OKX uses. ``:``, ``,`` and ``=`` are never part of a field: they spell the name.
+_CJK: Final = "\u3400-\u4dbf\u4e00-\u9fff"
+_OKX_CHANNEL: Final = re.compile(rf"[A-Za-z0-9][A-Za-z0-9_-]{{0,{MAX_OKX_FIELD_CHARS - 1}}}")
+_OKX_FIELD: Final = re.compile(
+    rf"[A-Za-z0-9{_CJK}][A-Za-z0-9_.{_CJK}-]{{0,{MAX_OKX_FIELD_CHARS - 1}}}"
+)
+OKX_ARG_KEYS: Final = ("instType", "instFamily", "instId")
+"""The selector keys of an OKX channel argument, in the order of the venue document."""
+_OKX_NAME_SEPARATOR: Final = ":"
+_OKX_PAIR_SEPARATOR: Final = ","
+_OKX_KEY_SEPARATOR: Final = "="
+
+
+@dataclass(frozen=True, slots=True)
+class OkxChannelArg:
+    """One OKX channel argument: a channel and its selectors (MV5).
+
+    On the wire it is the JSON OBJECT ``{"channel": c, "instType": t, "instFamily": f,
+    "instId": i}`` with the absent selectors left out (DOC "Subscribe": channel required,
+    instType, instFamily and instId optional). As a stream NAME of the OKX dialect it has exactly
+    one spelling, ``name``: ``channel`` alone, ``channel:instId`` when the id is the only selector
+    (the common case: ``tickers:BTC-USDT-SWAP``), else ``channel:key=value,...`` in the key order
+    above (``liquidation-orders:instType=SWAP``). ``parse`` reads only that spelling back.
+    """
+
+    channel: str
+    inst_type: str | None = None
+    inst_family: str | None = None
+    inst_id: str | None = None
+
+    def __post_init__(self) -> None:
+        """Refuse a field that is not a short token, and a name longer than a stream name."""
+        channel: object = self.channel
+        if type(channel) is not str or not _OKX_CHANNEL.fullmatch(channel):
+            raise ValueError(
+                f"an OKX channel is 1 to {MAX_OKX_FIELD_CHARS} letters, digits, - or _"
+            )
+        for key, value in self.selectors():
+            field: object = value
+            if field is not None and (type(field) is not str or not _OKX_FIELD.fullmatch(field)):
+                raise ValueError(f"OKX {key} is not 1 to {MAX_OKX_FIELD_CHARS} token characters")
+        if len(self.name) > MAX_PARAM_CHARS:
+            raise ValueError(f"an OKX stream name is longer than {MAX_PARAM_CHARS} characters")
+
+    def selectors(self) -> tuple[tuple[str, str | None], ...]:
+        """``(wire key, value or None)`` of each selector, in ``OKX_ARG_KEYS`` order."""
+        return (
+            ("instType", self.inst_type),
+            ("instFamily", self.inst_family),
+            ("instId", self.inst_id),
+        )
+
+    @property
+    def name(self) -> str:
+        """The one stream name of this argument (see the class docstring)."""
+        if self.inst_type is None and self.inst_family is None:
+            if self.inst_id is None:
+                return self.channel
+            return f"{self.channel}{_OKX_NAME_SEPARATOR}{self.inst_id}"
+        pairs = _OKX_PAIR_SEPARATOR.join(
+            f"{key}{_OKX_KEY_SEPARATOR}{value}"
+            for key, value in self.selectors()
+            if value is not None
+        )
+        return f"{self.channel}{_OKX_NAME_SEPARATOR}{pairs}"
+
+    def wire(self) -> dict[str, str]:
+        """The JSON object of the venue, keys in the document order, absent selectors left out."""
+        present = {key: value for key, value in self.selectors() if value is not None}
+        return {"channel": self.channel, **present}
+
+    @classmethod
+    def parse(cls, name: str) -> Self:
+        """The argument whose ``name`` is exactly ``name``; any other text is a ValueError."""
+        text: object = name
+        if type(text) is not str:
+            raise ValueError("an OKX stream name is a string")
+        channel, separator, rest = name.partition(_OKX_NAME_SEPARATOR)
+        if not separator:
+            arg = cls(channel)
+        elif _OKX_KEY_SEPARATOR not in rest:
+            arg = cls(channel, inst_id=rest)
+        else:
+            values: dict[str, str] = {}
+            for pair in rest.split(_OKX_PAIR_SEPARATOR):
+                key, equals, value = pair.partition(_OKX_KEY_SEPARATOR)
+                if not equals or key not in OKX_ARG_KEYS or key in values:
+                    raise ValueError("an OKX selector is instType, instFamily or instId, once")
+                values[key] = value
+            arg = cls(
+                channel,
+                inst_type=values.get("instType"),
+                inst_family=values.get("instFamily"),
+                inst_id=values.get("instId"),
+            )
+        if arg.name != name:
+            raise ValueError("not the one spelling of an OKX stream name")
+        return arg
+
+
+def _check_okx_name(name: str, index: int) -> None:
+    try:
+        OkxChannelArg.parse(name)
+    except ValueError:
+        raise ValueError(f"parameter {index} is not an OKX channel argument name") from None
+
+
 @dataclass(frozen=True, slots=True)
 class StreamControl:
-    """One control message: ``method``, stream names and a request id. Validated on construction.
+    """One control message: ``method``, stream names, a request id and the venue's dialect.
 
-    SUBSCRIBE and UNSUBSCRIBE carry 1 to ``MAX_PARAMS_PER_FRAME`` stream names, each 1 to
-    ``MAX_PARAM_CHARS`` characters with no whitespace, control character, double quote or
-    backslash (Unicode letters are allowed). LIST_SUBSCRIPTIONS carries none. ``request_id`` is an
-    int from 1 (a bool is refused); the exchange echoes it in its reply, and a caller keeps its
-    ids unique per connection. An empty SUBSCRIBE is refused here because the server answers it
-    with error code 2 and drops the connection (LIVE 2026-10-10).
+    Validated on construction. SUBSCRIBE and UNSUBSCRIBE carry 1 to ``MAX_PARAMS_PER_FRAME``
+    stream names, each 1 to ``MAX_PARAM_CHARS`` characters with no whitespace, control character,
+    double quote or backslash (Unicode letters are allowed); an OKX name is the one spelling of an
+    ``OkxChannelArg``. LIST_SUBSCRIPTIONS and PING carry none, and each exists only in the
+    dialects of ``DIALECT_METHODS``. ``request_id`` is an int from 1 (a bool is refused); the
+    venue echoes it in its reply, and a caller keeps its ids unique per connection. An empty
+    SUBSCRIBE is refused here because the Binance server answers it with error code 2 and drops
+    the connection (LIVE 2026-10-10). ``dialect`` defaults to BINANCE, so every Phase 3 control is
+    unchanged.
     """
 
     method: ControlMethod
     params: tuple[str, ...]
     request_id: int
+    dialect: ControlDialect = ControlDialect.BINANCE
 
     def __post_init__(self) -> None:
         """Refuse a message that the server would reject or answer by closing the connection."""
         method: object = self.method
         if not isinstance(method, ControlMethod):
             raise TypeError("method must be a ControlMethod member")
+        dialect: object = self.dialect
+        if not isinstance(dialect, ControlDialect):
+            raise TypeError("dialect must be a ControlDialect member")
         _require_int(self.request_id, "request_id", MIN_REQUEST_ID, MAX_REQUEST_ID)
         params: object = self.params
         if type(params) is not tuple:
             raise ValueError("params must be a tuple of stream names")
-        if self.method is ControlMethod.LIST_SUBSCRIPTIONS:
+        if self.method not in DIALECT_METHODS[self.dialect]:
+            raise ValueError(f"the {self.dialect.value} dialect has no {self.method.value} message")
+        if self.method in _BARE_METHODS:
             if self.params:
-                raise ValueError("LIST_SUBSCRIPTIONS carries no parameters")
+                raise ValueError(f"{self.method.value} carries no parameters")
             return
         if not 1 <= len(self.params) <= MAX_PARAMS_PER_FRAME:
             raise ValueError(f"a frame carries 1 to {MAX_PARAMS_PER_FRAME} stream names")
         for index, name in enumerate(self.params):
             _check_stream_name(name, index)
+            if self.dialect is ControlDialect.OKX:
+                _check_okx_name(name, index)
 
 
-def encode_control(control: StreamControl) -> str:
-    """The exact text that goes on the wire: compact JSON, keys in the order method, params, id.
+def _compact_json(payload: dict[str, object]) -> str:
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
-    ``ensure_ascii`` is off because raw UTF-8 parameters were verified live (a Chinese symbol
-    delivered frames). LIST_SUBSCRIPTIONS has no ``params`` key.
-    """
+
+def _encode_binance(control: StreamControl) -> str:
     payload: dict[str, object] = {"method": control.method.value}
     if control.method is not ControlMethod.LIST_SUBSCRIPTIONS:
         payload["params"] = list(control.params)
     payload["id"] = control.request_id
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+
+
+def _encode_bybit(control: StreamControl) -> str:
+    op = _VENUE_OPS[control.method]
+    if control.method is ControlMethod.PING:
+        return _compact_json({"op": op})
+    return _compact_json(
+        {"op": op, "req_id": str(control.request_id), "args": list(control.params)}
+    )
+
+
+def _encode_okx(control: StreamControl) -> str:
+    if control.method is ControlMethod.PING:
+        return OKX_PING_TEXT
+    args = [OkxChannelArg.parse(name).wire() for name in control.params]
+    return _compact_json(
+        {"id": str(control.request_id), "op": _VENUE_OPS[control.method], "args": args}
+    )
+
+
+_ENCODERS: Final = MappingProxyType(
+    {
+        ControlDialect.BINANCE: _encode_binance,
+        ControlDialect.BYBIT: _encode_bybit,
+        ControlDialect.OKX: _encode_okx,
+    }
+)
+
+
+def encode_control(control: StreamControl) -> str:
+    """The exact text that goes on the wire for ``control``, in its dialect.
+
+    BINANCE (byte-identical to Phase 3): compact JSON, keys in the order method, params, id;
+    LIST_SUBSCRIPTIONS has no ``params`` key. BYBIT: ``{"op":..,"req_id":"n","args":[topics]}``
+    and ``{"op":"ping"}``. OKX: ``{"id":"n","op":..,"args":[objects]}``, each stream name turned
+    into its ``OkxChannelArg`` object, and the text ``ping``. ``ensure_ascii`` is off in every
+    dialect because raw UTF-8 parameters were verified live (a Chinese symbol delivered frames).
+    """
+    return _ENCODERS[control.dialect](control)
 
 
 class ControlRateLimiter:
@@ -385,6 +675,402 @@ class ControlRateLimiter:
             return False
         self._grants.append(now)
         return True
+
+
+# ---------------------------------------------------------------------------------------------
+# Dialects: the ping rule, the per-connection budget and the control replies (MV5)
+# ---------------------------------------------------------------------------------------------
+
+
+class PingTrigger(StrEnum):
+    """When a client sends PING on a connection of a dialect."""
+
+    NONE = "NONE"  # the venue pings and the WebSocket library answers (Binance)
+    EVERY = "EVERY"  # every interval, whatever arrived (Bybit)
+    IDLE = "IDLE"  # when nothing arrived for the interval (OKX)
+
+
+@dataclass(frozen=True, slots=True)
+class PingRule:
+    """The PING schedule of a dialect: a trigger and an interval in milliseconds (None for NONE).
+
+    An interval is ``MIN_PING_INTERVAL_MS`` to ``MAX_PING_INTERVAL_MS``.
+    """
+
+    trigger: PingTrigger
+    interval_ms: int | None
+
+    def __post_init__(self) -> None:
+        """Refuse an interval that does not fit the trigger."""
+        trigger: object = self.trigger
+        if not isinstance(trigger, PingTrigger):
+            raise TypeError("trigger must be a PingTrigger member")
+        if self.trigger is PingTrigger.NONE:
+            if self.interval_ms is not None:
+                raise ValueError("a dialect without PING has no ping interval")
+            return
+        _require_int(self.interval_ms, "interval_ms", MIN_PING_INTERVAL_MS, MAX_PING_INTERVAL_MS)
+
+
+PING_RULES: Final = MappingProxyType(
+    {
+        ControlDialect.BINANCE: PingRule(PingTrigger.NONE, None),
+        ControlDialect.BYBIT: PingRule(PingTrigger.EVERY, BYBIT_PING_INTERVAL_MS),
+        ControlDialect.OKX: PingRule(PingTrigger.IDLE, OKX_IDLE_PING_MS),
+    }
+)
+"""The PING schedule of each dialect (a total table)."""
+
+
+def next_ping_due_ns(
+    dialect: ControlDialect,
+    *,
+    connected_mono_ns: int,
+    last_ping_mono_ns: int | None,
+    last_frame_mono_ns: int | None,
+) -> int | None:
+    """The monotonic time at which the next PING of a connection is due, or None (no PING).
+
+    EVERY (Bybit): the interval after the last PING, or after the connection was made. IDLE
+    (OKX): the interval after the latest of the connection, the last frame received and the last
+    PING, so a silent connection is pinged once per interval and any frame (a ``pong`` too) moves
+    the time on. Whether a missing ``pong`` ends the connection is the caller's silence rule.
+    """
+    checked: object = dialect
+    if not isinstance(checked, ControlDialect):
+        raise TypeError("dialect must be a ControlDialect member")
+    _require_int(connected_mono_ns, "connected_mono_ns", 0)
+    for name, value in (
+        ("last_ping_mono_ns", last_ping_mono_ns),
+        ("last_frame_mono_ns", last_frame_mono_ns),
+    ):
+        if value is not None:
+            _require_int(value, name, 0)
+    rule = PING_RULES[dialect]
+    if rule.interval_ms is None:
+        return None
+    interval_ns = rule.interval_ms * NS_PER_MS
+    if rule.trigger is PingTrigger.EVERY:
+        base = connected_mono_ns if last_ping_mono_ns is None else last_ping_mono_ns
+        return base + interval_ns
+    latest = max(
+        connected_mono_ns,
+        0 if last_frame_mono_ns is None else last_frame_mono_ns,
+        0 if last_ping_mono_ns is None else last_ping_mono_ns,
+    )
+    return latest + interval_ns
+
+
+_NS_PER_HOUR: Final = 3_600 * NS_PER_S
+_JSON_QUOTES_PER_NAME: Final = 2
+
+
+class BudgetKind(StrEnum):
+    """What the SUBSCRIBE and UNSUBSCRIBE messages of a connection count against (MV5)."""
+
+    ARGS_CHARS = "ARGS_CHARS"  # the characters of the JSON list of the topics held (Bybit)
+    REQUESTS_PER_HOUR = "REQUESTS_PER_HOUR"  # the messages of any sliding hour (OKX)
+
+
+@dataclass(frozen=True, slots=True)
+class BudgetRule:
+    """The subscription budget of a dialect: a kind and its limit (characters or messages)."""
+
+    kind: BudgetKind
+    limit: int
+
+    def __post_init__(self) -> None:
+        """Refuse a kind that is not a member and a limit that is not a positive int."""
+        kind: object = self.kind
+        if not isinstance(kind, BudgetKind):
+            raise TypeError("kind must be a BudgetKind member")
+        _require_int(self.limit, "limit", 1)
+
+
+SUBSCRIBE_BUDGET_RULES: Final = MappingProxyType(
+    {
+        ControlDialect.BYBIT: BudgetRule(BudgetKind.ARGS_CHARS, BYBIT_ARGS_CHARS_CEILING),
+        ControlDialect.OKX: BudgetRule(BudgetKind.REQUESTS_PER_HOUR, OKX_MAX_REQUESTS_PER_HOUR),
+    }
+)
+"""The budget of each dialect that has one. A dialect without a row has no ``SubscribeBudget``
+(BINANCE: its bounds are the catalog's stream ceiling and ``ControlRateLimiter``), so a venue
+added later gets a row of its own and never another venue's numbers."""
+
+
+def _json_list_chars(name_chars: int, names: int) -> int:
+    """Characters of the compact JSON list of ``names`` stream names that hold ``name_chars``
+    characters in all: two quotes a name, a comma between two names and the two brackets (a
+    stream name holds no character that JSON escapes). An empty list counts 0: nothing is held."""
+    if names == 0:
+        return 0
+    return name_chars + _JSON_QUOTES_PER_NAME * names + (names - 1) + 2
+
+
+class SubscribeBudget:
+    """The per-connection subscription budget of a connection of a budgeted dialect (MV5).
+
+    The rule is the dialect's row of ``SUBSCRIBE_BUDGET_RULES``. ARGS_CHARS (Bybit): the topics
+    subscribed on the connection, written as the compact JSON list the venue reads, hold at most
+    ``limit`` characters (``BYBIT_ARGS_CHARS_CEILING``; the venue allows
+    ``BYBIT_MAX_ARGS_CHARS_PER_CONNECTION``); a SUBSCRIBE that would go above it is refused, an
+    UNSUBSCRIBE gives its topics back. REQUESTS_PER_HOUR (OKX): at most ``limit``
+    (``OKX_MAX_REQUESTS_PER_HOUR``) SUBSCRIBE and UNSUBSCRIBE messages in any sliding hour of the
+    monotonic clock (a login message of task MV19 shares the same budget). PING is free in both.
+    ``try_acquire`` answers True and records the message, or False and records nothing; it never
+    queues and never sleeps.
+    """
+
+    def __init__(self, dialect: ControlDialect, clock: Clock) -> None:
+        """Create the budget of one new connection of ``dialect`` (a row of the rule table)."""
+        checked: object = dialect
+        rule = SUBSCRIBE_BUDGET_RULES.get(dialect) if isinstance(checked, ControlDialect) else None
+        if rule is None:
+            budgeted = " and ".join(member.value for member in SUBSCRIBE_BUDGET_RULES)
+            raise ValueError(f"a subscribe budget exists for the {budgeted} dialects only")
+        self._dialect = dialect
+        self._rule = rule
+        self._clock = clock
+        self._topics: set[str] = set()
+        self._name_chars = 0
+        self._requests: deque[int] = deque(maxlen=rule.limit)
+
+    @property
+    def dialect(self) -> ControlDialect:
+        """The dialect of the connection."""
+        return self._dialect
+
+    @property
+    def rule(self) -> BudgetRule:
+        """The budget rule of the dialect (its row of ``SUBSCRIBE_BUDGET_RULES``)."""
+        return self._rule
+
+    @property
+    def args_chars(self) -> int:
+        """ARGS_CHARS: the characters of the JSON list of the topics held now (0 when none is
+        held, and always 0 under REQUESTS_PER_HOUR)."""
+        return _json_list_chars(self._name_chars, len(self._topics))
+
+    def try_acquire(self, control: StreamControl) -> bool:
+        """True (and the message is recorded) if ``control`` fits the budget, else False."""
+        if type(control) is not StreamControl or control.dialect is not self._dialect:
+            raise ValueError("the control is not a StreamControl of this connection's dialect")
+        if control.method is ControlMethod.PING:
+            return True
+        match self._rule.kind:
+            case BudgetKind.ARGS_CHARS:
+                return self._args_chars(control)
+            case BudgetKind.REQUESTS_PER_HOUR:
+                return self._requests_per_hour()
+
+    def _args_chars(self, control: StreamControl) -> bool:
+        names = set(control.params)
+        if control.method is ControlMethod.UNSUBSCRIBE:
+            gone = names & self._topics
+            self._topics -= gone
+            self._name_chars -= sum(len(name) for name in gone)
+            return True
+        added = names - self._topics
+        name_chars = self._name_chars + sum(len(name) for name in added)
+        if _json_list_chars(name_chars, len(self._topics) + len(added)) > self._rule.limit:
+            return False
+        self._topics |= added
+        self._name_chars = name_chars
+        return True
+
+    def _requests_per_hour(self) -> bool:
+        now = self._clock.monotonic_ns()
+        while self._requests and now - self._requests[0] >= _NS_PER_HOUR:
+            self._requests.popleft()
+        if len(self._requests) >= self._rule.limit:
+            return False
+        self._requests.append(now)
+        return True
+
+
+class DialectReplyKind(StrEnum):
+    """What a Bybit or OKX control reply says."""
+
+    PONG = "PONG"  # the answer to PING: the connection is alive
+    ACK = "ACK"  # a SUBSCRIBE or UNSUBSCRIBE was accepted
+    ERROR = "ERROR"  # a control message was refused
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class DialectReply:
+    """A Bybit or OKX reply to a control message of this seam (MV5).
+
+    ``method`` is the method the reply answers, None when the venue does not say (an OKX error
+    names only the request id). ``request_id`` is the echoed id when it is one this seam writes
+    (decimal digits, 1 to ``MAX_REQUEST_ID``), else None. ``names`` holds the OKX stream name of an
+    acknowledged channel argument. ``error_code`` and ``error_message`` are the venue's, shortened
+    to printable ASCII.
+    """
+
+    kind: DialectReplyKind
+    method: ControlMethod | None
+    request_id: int | None = None
+    names: tuple[str, ...] = ()
+    error_code: str = ""
+    error_message: str = ""
+
+    def __post_init__(self) -> None:
+        """Refuse a reply whose parts do not fit its kind."""
+        self._check_types()
+        if self.method not in _REPLY_METHODS[self.kind]:
+            raise ValueError(f"a {self.kind.value} reply does not answer this method")
+        if self.names and self.kind is not DialectReplyKind.ACK:
+            raise ValueError("only an ACK reply names a stream")
+        if (self.error_code or self.error_message) and self.kind is not DialectReplyKind.ERROR:
+            raise ValueError("only an ERROR reply carries an error")
+
+    def _check_types(self) -> None:
+        kind: object = self.kind
+        if not isinstance(kind, DialectReplyKind):
+            raise TypeError("kind must be a DialectReplyKind member")
+        method: object = self.method
+        if method is not None and not isinstance(method, ControlMethod):
+            raise TypeError("method must be a ControlMethod member or None")
+        if self.request_id is not None:
+            _require_int(self.request_id, "request_id", MIN_REQUEST_ID, MAX_REQUEST_ID)
+        names: object = self.names
+        if type(names) is not tuple or not all(
+            type(name) is str and 1 <= len(name) <= MAX_PARAM_CHARS for name in self.names
+        ):
+            raise ValueError("names must be a tuple of stream names")
+        for text in (self.error_code, self.error_message):
+            if type(text) is not str or _short_text(text) != text:
+                raise ValueError("an error text is short printable ASCII")
+
+
+_REPLY_METHODS: Final = MappingProxyType(
+    {
+        DialectReplyKind.PONG: frozenset({ControlMethod.PING}),
+        DialectReplyKind.ACK: frozenset({ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE}),
+        DialectReplyKind.ERROR: frozenset(
+            {None, ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE, ControlMethod.PING}
+        ),
+    }
+)
+"""The methods each kind of reply may answer (None: the venue did not say which)."""
+
+_DECIMAL_ID: Final = re.compile(r"[1-9][0-9]{0,15}")
+
+
+def _echoed_id(value: object) -> int | None:
+    """The request id a venue echoed, when it is one this seam writes (decimal text)."""
+    if type(value) is not str or not _DECIMAL_ID.fullmatch(value):
+        return None
+    number = int(value)
+    return number if number <= MAX_REQUEST_ID else None
+
+
+def _venue_text(value: object) -> str:
+    return _short_text(value) if type(value) is str else ""
+
+
+def _json_object(text: object) -> dict[str, object] | None:
+    """The JSON object of a short frame, or None (not text, too long, not JSON, not an object)."""
+    if type(text) is not str or len(text) > MAX_REPLY_CHARS:
+        return None
+    try:
+        document: object = json.loads(text)
+    except (ValueError, RecursionError):
+        return None
+    return document if type(document) is dict else None
+
+
+def _bybit_reply(text: str) -> DialectReply | None:
+    document = _json_object(text)
+    if document is None:
+        return None
+    op = document.get("op")
+    success = document.get("success")
+    if type(op) is not str or type(success) is not bool:
+        return None
+    method = _METHOD_OF_OP.get(op)
+    if method is None:
+        return None
+    request_id = _echoed_id(document.get("req_id"))
+    if not success:
+        return DialectReply(
+            kind=DialectReplyKind.ERROR,
+            method=method,
+            request_id=request_id,
+            error_message=_venue_text(document.get("ret_msg")),
+        )
+    kind = DialectReplyKind.PONG if method is ControlMethod.PING else DialectReplyKind.ACK
+    return DialectReply(kind=kind, method=method, request_id=request_id)
+
+
+def _okx_names(arg: object) -> tuple[str, ...]:
+    """The stream name of the channel argument an OKX reply echoes; () when it is unreadable."""
+    if type(arg) is not dict or not set(arg) <= {"channel", *OKX_ARG_KEYS}:
+        return ()
+    fields = {key: value for key, value in arg.items() if type(value) is str}
+    if len(fields) != len(arg) or "channel" not in fields:
+        return ()
+    try:
+        okx_arg = OkxChannelArg(
+            fields["channel"],
+            inst_type=fields.get("instType"),
+            inst_family=fields.get("instFamily"),
+            inst_id=fields.get("instId"),
+        )
+    except ValueError:
+        return ()
+    return (okx_arg.name,)
+
+
+def _okx_reply(text: str) -> DialectReply | None:
+    if text == OKX_PONG_TEXT:
+        return DialectReply(kind=DialectReplyKind.PONG, method=ControlMethod.PING)
+    document = _json_object(text)
+    if document is None:
+        return None
+    event = document.get("event")
+    request_id = _echoed_id(document.get("id"))
+    if event == "error":
+        return DialectReply(
+            kind=DialectReplyKind.ERROR,
+            method=None,
+            request_id=request_id,
+            error_code=_venue_text(document.get("code")),
+            error_message=_venue_text(document.get("msg")),
+        )
+    method = _METHOD_OF_OP.get(event) if type(event) is str else None
+    if method not in (ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE):
+        return None
+    return DialectReply(
+        kind=DialectReplyKind.ACK,
+        method=method,
+        request_id=request_id,
+        names=_okx_names(document.get("arg")),
+    )
+
+
+_REPLY_DECODERS: Final = MappingProxyType(
+    {ControlDialect.BYBIT: _bybit_reply, ControlDialect.OKX: _okx_reply}
+)
+
+
+def decode_dialect_reply(dialect: ControlDialect, text: str) -> DialectReply | None:
+    """The control reply that ``text`` is in ``dialect``, or None when it is not one.
+
+    BYBIT: ``{"success": bool, "ret_msg": .., "op": "subscribe" | "unsubscribe" | "ping", ...}``
+    (a successful ``ping`` is the PONG). OKX: the text ``pong``; ``{"event": "subscribe" |
+    "unsubscribe", "arg": {..}, "id": ..}``; ``{"event": "error", "code": .., "msg": ..}``.
+    Anything else (market data, an OKX ``notice``, a frame longer than ``MAX_REPLY_CHARS``, text
+    that is not JSON) is None and goes to the venue's own decoder; nothing here raises on a
+    frame. BINANCE is refused with a ValueError: its replies keep the Binance stream decoder.
+    """
+    checked: object = dialect
+    if not isinstance(checked, ControlDialect):
+        raise TypeError("dialect must be a ControlDialect member")
+    decoder = _REPLY_DECODERS.get(dialect)
+    if decoder is None:
+        raise ValueError(f"the {dialect.value} replies are read by that venue's stream decoder")
+    return decoder(text)
 
 
 # ---------------------------------------------------------------------------------------------

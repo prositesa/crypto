@@ -133,6 +133,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~15:20 local, Claude 85437152: lane D review corrections DONE (wf_d8ef3078-475): 19 real
+  corrections, 3 rejected with reasons, appended as "VERIFICATION 2026-10-23 (lane D) — review
+  corrections" to the plans (byte-checked) and fixed in .cache/verify-20261023/ (originals in
+  pre-review/). Key facts now: Binance DELETES a key without an IP allow-list after 30 days inactive
+  (official security blog; the 90-day rule was withdrawn 2023-10-24) -> FN16/MV22 keep an inactivity
+  countdown and a signed keepalive when no IP allow-list; OP15 funding-on-isolated-wallet golden
+  withdrawn until P5 measures it (F18); Binance archive aggTrades vs the new nq field unverified (F30);
+  BR2 Binance host list is at least twelve names (adds ws-dapi, ws-api, data-stream.binance.vision,
+  papi). The worktree copy of .cache/verify-20261023 now equals the original checkout's.
+
 - 2026-10-23 ~15:00 local, Claude 85437152: lane D DONE (wf_1ac4dd8a-e62): 259 UNVERIFIED facts of
   the MV, KR, brain, P10, P12, P17, Linux, SI and FV plans checked on official sources: 98 VERIFIED,
   16 CONTRADICTED, 28 STILL UNVERIFIED, 117 NOT WEB-VERIFIABLE (need his account/key/router or a

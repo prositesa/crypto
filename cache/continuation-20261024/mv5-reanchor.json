@@ -1,0 +1,57 @@
+{
+  "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV5\\mutations.json",
+  "canonical_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\mut\\MV5\\mutations.json",
+  "original_sha256": "ba1d8994fd31df3db73e9795c448c3d5a7b340e84c1480ba69c87c6482976e96",
+  "updated_sha256": "2b9dd4d0dd8f3f469e7a254f981226a962fc7276e3d4510eaddf5f321f4f9f98",
+  "changes": [
+    {
+      "id": "M5-X5",
+      "before": {
+        "id": "M5-X5",
+        "edit": "an OKX request counts one nanosecond past the hour",
+        "path": "trader_domain/stream_seam.py",
+        "old": "        while self._requests and now - self._requests[0] >= _NS_PER_HOUR:\n",
+        "new": "        while self._requests and now - self._requests[0] > _NS_PER_HOUR:\n",
+        "tests": [
+          "tests/unit/stream/test_ping_and_budget.py::test_okx_admits_480_requests_an_hour_and_refuses_the_481st"
+        ]
+      },
+      "after": {
+        "id": "M5-X5",
+        "edit": "an OKX request counts one nanosecond past the hour",
+        "path": "trader_domain/stream_seam.py",
+        "old": "        while self._requests and now - self._requests[0] >= window_ns:\n",
+        "new": "        while self._requests and now - self._requests[0] > window_ns:\n",
+        "tests": [
+          "tests/unit/stream/test_ping_and_budget.py::test_okx_admits_480_requests_an_hour_and_refuses_the_481st"
+        ]
+      }
+    },
+    {
+      "id": "M5-X13",
+      "before": {
+        "id": "M5-X13",
+        "edit": "the Bybit rule dispatched to the OKX hourly count",
+        "path": "trader_domain/stream_seam.py",
+        "old": "            case BudgetKind.ARGS_CHARS:\n                return self._args_chars(control)\n",
+        "new": "            case BudgetKind.ARGS_CHARS:\n                return self._requests_per_hour()\n",
+        "tests": [
+          "tests/unit/stream/test_ping_and_budget.py::test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused",
+          "tests/unit/stream/test_ping_and_budget.py::test_the_bybit_budget_counts_the_json_list_of_the_topics_held"
+        ]
+      },
+      "after": {
+        "id": "M5-X13",
+        "edit": "the Bybit rule dispatched to the OKX hourly count",
+        "path": "trader_domain/stream_seam.py",
+        "old": "            case BudgetKind.ARGS_CHARS:\n                return self._args_chars(control)\n",
+        "new": "            case BudgetKind.ARGS_CHARS:\n                return self._requests_in_window(_NS_PER_HOUR)\n",
+        "tests": [
+          "tests/unit/stream/test_ping_and_budget.py::test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused",
+          "tests/unit/stream/test_ping_and_budget.py::test_the_bybit_budget_counts_the_json_list_of_the_topics_held"
+        ]
+      }
+    }
+  ],
+  "verification": "PENDING changed-anchor probes only"
+}

@@ -1,0 +1,256 @@
+[
+  {
+    "id": "M5-1",
+    "edit": "the OKX passphrase header is not redacted",
+    "path": "trader/adapters/base/transport/scrub.py",
+    "old": "    \"ok-access-passphrase\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/transport/test_scrub_venue_headers.py::test_the_passphrase_header_alone_is_enough_to_redact_it",
+      "tests/unit/transport/test_scrub_venue_headers.py::test_the_value_of_a_secret_header_is_redacted",
+      "tests/unit/transport/test_scrub_venue_headers.py::test_a_python_repr_of_the_headers_loses_every_secret_value"
+    ]
+  },
+  {
+    "id": "M5-2",
+    "edit": "OKX args sent as the channel:instId strings",
+    "path": "trader_domain/stream_seam.py",
+    "old": "    args = [OkxChannelArg.parse(name).wire() for name in control.params]\n",
+    "new": "    args = list(control.params)\n",
+    "tests": [
+      "tests/unit/stream/test_dialect_controls.py::test_okx_args_are_json_objects_never_the_name_text",
+      "tests/unit/stream/test_dialect_controls.py::test_okx_frames_are_the_captured_shapes"
+    ]
+  },
+  {
+    "id": "M5-3",
+    "edit": "a raw-send method added to the StreamSession Protocol",
+    "path": "trader_domain/stream_seam.py",
+    "old": "    async def close(self) -> CloseInfo:\n        \"\"\"Close with code 1000, wait at most ``close_ms``, then always abort. Idempotent.\"\"\"\n",
+    "new": "    async def send_text(self, text: str) -> None:\n        \"\"\"Put ``text`` on the wire as it is.\"\"\"\n        ...\n\n    async def close(self) -> CloseInfo:\n        \"\"\"Close with code 1000, wait at most ``close_ms``, then always abort. Idempotent.\"\"\"\n",
+    "tests": [
+      "tests/unit/stream/test_no_raw_send.py::test_the_session_protocol_has_exactly_the_planned_members",
+      "tests/unit/stream/test_no_raw_send.py::test_no_session_names_a_method_that_sends_anything_but_a_control",
+      "tests/unit/stream/test_no_raw_send.py::test_the_only_wire_write_is_the_encoded_control_in_send_control"
+    ]
+  },
+  {
+    "id": "M5-3b",
+    "edit": "a raw-send method added to the WebSocket session",
+    "path": "trader/adapters/base/transport/ws_transport.py",
+    "old": "    async def send_control(self, control: StreamControl) -> None:\n",
+    "new": "    async def send_raw(self, text: str) -> None:\n        await self._connection.send(text)\n\n    async def send_control(self, control: StreamControl) -> None:\n",
+    "tests": [
+      "tests/unit/stream/test_no_raw_send.py::test_no_session_names_a_method_that_sends_anything_but_a_control",
+      "tests/unit/stream/test_no_raw_send.py::test_the_only_wire_write_is_the_encoded_control_in_send_control"
+    ]
+  },
+  {
+    "id": "M5-X1",
+    "edit": "the Binance id written as text (Binance bytes change)",
+    "path": "trader_domain/stream_seam.py",
+    "old": "    payload[\"id\"] = control.request_id\n",
+    "new": "    payload[\"id\"] = str(control.request_id)\n",
+    "tests": [
+      "tests/unit/stream/test_dialect_controls.py::test_binance_frames_are_byte_identical_to_phase_3"
+    ]
+  },
+  {
+    "id": "M5-X2",
+    "edit": "the Bybit PING carries a req_id",
+    "path": "trader_domain/stream_seam.py",
+    "old": "        return _compact_json({\"op\": op})\n",
+    "new": "        return _compact_json({\"op\": op, \"req_id\": str(control.request_id)})\n",
+    "tests": [
+      "tests/unit/stream/test_dialect_controls.py::test_bybit_frames_are_the_captured_shapes"
+    ]
+  },
+  {
+    "id": "M5-X3",
+    "edit": "the OKX PING sent as JSON instead of the text ping",
+    "path": "trader_domain/stream_seam.py",
+    "old": "        return OKX_PING_TEXT\n",
+    "new": "        return _compact_json({\"op\": \"ping\"})\n",
+    "tests": [
+      "tests/unit/stream/test_dialect_controls.py::test_okx_frames_are_the_captured_shapes"
+    ]
+  },
+  {
+    "id": "M5-X4",
+    "edit": "Bybit args kept at the venue maximum, not at 18000",
+    "path": "trader_domain/stream_seam.py",
+    "old": "        ControlDialect.BYBIT: BudgetRule(BudgetKind.ARGS_CHARS, BYBIT_ARGS_CHARS_CEILING),\n",
+    "new": "        ControlDialect.BYBIT: BudgetRule(BudgetKind.ARGS_CHARS, BYBIT_MAX_ARGS_CHARS_PER_CONNECTION),\n",
+    "tests": [
+      "tests/unit/stream/test_ping_and_budget.py::test_each_budgeted_dialect_has_its_own_rule_and_binance_has_none",
+      "tests/unit/stream/test_ping_and_budget.py::test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused"
+    ]
+  },
+  {
+    "id": "M5-X5",
+    "edit": "an OKX request counts one nanosecond past the hour",
+    "path": "trader_domain/stream_seam.py",
+    "old": "        while self._requests and now - self._requests[0] >= window_ns:\n",
+    "new": "        while self._requests and now - self._requests[0] > window_ns:\n",
+    "tests": [
+      "tests/unit/stream/test_ping_and_budget.py::test_okx_admits_480_requests_an_hour_and_refuses_the_481st"
+    ]
+  },
+  {
+    "id": "M5-X6",
+    "edit": "the OKX idle ping ignores the frames that arrived",
+    "path": "trader_domain/stream_seam.py",
+    "old": "        0 if last_frame_mono_ns is None else last_frame_mono_ns,\n",
+    "new": "        0,\n",
+    "tests": [
+      "tests/unit/stream/test_ping_and_budget.py::test_okx_pings_after_25_seconds_without_a_frame"
+    ]
+  },
+  {
+    "id": "M5-X7",
+    "edit": "the Bybit signature header is not redacted",
+    "path": "trader/adapters/base/transport/scrub.py",
+    "old": "    \"x-bapi-sign\",\n",
+    "new": "",
+    "tests": [
+      "tests/unit/transport/test_scrub_venue_headers.py::test_the_value_of_a_secret_header_is_redacted"
+    ]
+  },
+  {
+    "id": "M5-X8",
+    "edit": "hex and base64 swapped",
+    "path": "trader/adapters/base/transport/hmac_key.py",
+    "old": "        if self._output is HmacOutput.HEX:\n",
+    "new": "        if self._output is HmacOutput.BASE64:\n",
+    "tests": [
+      "tests/unit/transport/test_hmac_key.py::test_the_hex_output_is_the_rfc_4231_answer",
+      "tests/unit/transport/test_hmac_key.py::test_hex_and_base64_are_not_swapped"
+    ]
+  },
+  {
+    "id": "M5-X9",
+    "edit": "an OKX ack names no stream",
+    "path": "trader_domain/stream_seam.py",
+    "old": "        names=_okx_names(document.get(\"arg\")),\n",
+    "new": "        names=(),\n",
+    "tests": [
+      "tests/unit/stream/test_dialect_replies.py::test_the_captured_okx_replies_are_read"
+    ]
+  },
+  {
+    "id": "M5-X10",
+    "edit": "a refused Bybit subscribe read as an ACK",
+    "path": "trader_domain/stream_seam.py",
+    "old": "    if not success:\n",
+    "new": "    if success is None:\n",
+    "tests": [
+      "tests/unit/stream/test_dialect_replies.py::test_the_captured_bybit_replies_are_read"
+    ]
+  },
+  {
+    "id": "M5-1b",
+    "edit": "a header name closed by a single quote is not redacted (dict and pair reprs)",
+    "path": "trader/adapters/base/transport/scrub.py",
+    "old": "[\\\"']?",
+    "new": "\\\"?",
+    "tests": [
+      "tests/unit/transport/test_scrub_venue_headers.py::test_a_python_repr_of_the_headers_loses_every_secret_value",
+      "tests/unit/transport/test_scrub_venue_headers.py::test_the_value_of_a_secret_header_is_redacted"
+    ]
+  },
+  {
+    "id": "M5-3c",
+    "edit": "a raw-send method with a neutral name (put) added to the WebSocket session (RV-3)",
+    "path": "trader/adapters/base/transport/ws_transport.py",
+    "old": "    async def send_control(self, control: StreamControl) -> None:\n",
+    "new": "    async def put(self, text: str) -> None:\n        await self._connection.send(text)\n\n    async def send_control(self, control: StreamControl) -> None:\n",
+    "tests": [
+      "tests/unit/stream/test_no_raw_send.py::test_the_only_wire_write_is_the_encoded_control_in_send_control"
+    ]
+  },
+  {
+    "id": "M5-3d",
+    "edit": "send_control puts a caller's text on the wire instead of the encoded control",
+    "path": "trader/adapters/base/transport/ws_transport.py",
+    "old": "            await self._connection.send(encode_control(checked))\n",
+    "new": "            await self._connection.send(checked.params[0])\n",
+    "tests": [
+      "tests/unit/stream/test_no_raw_send.py::test_the_only_wire_write_is_the_encoded_control_in_send_control"
+    ]
+  },
+  {
+    "id": "M5-3e",
+    "edit": "a private helper sends a ping payload through the connection",
+    "path": "trader/adapters/base/transport/ws_transport.py",
+    "old": "    async def send_control(self, control: StreamControl) -> None:\n",
+    "new": "    async def _flush(self) -> None:\n        await self._connection.ping(b'x')\n\n    async def send_control(self, control: StreamControl) -> None:\n",
+    "tests": [
+      "tests/unit/stream/test_no_raw_send.py::test_the_only_wire_write_is_the_encoded_control_in_send_control"
+    ]
+  },
+  {
+    "id": "M5-X11",
+    "edit": "the Bybit budget counts the topic characters only, not their JSON list",
+    "path": "trader_domain/stream_seam.py",
+    "old": "        if _json_list_chars(name_chars, len(self._topics) + len(added)) > self._rule.limit:\n",
+    "new": "        if name_chars > self._rule.limit:\n",
+    "tests": [
+      "tests/unit/stream/test_ping_and_budget.py::test_many_short_bybit_topics_never_take_the_json_list_past_18000",
+      "tests/unit/stream/test_ping_and_budget.py::test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused"
+    ]
+  },
+  {
+    "id": "M5-X12",
+    "edit": "a dialect without a budget row silently takes the OKX budget",
+    "path": "trader_domain/stream_seam.py",
+    "old": "        rule = SUBSCRIBE_BUDGET_RULES.get(dialect) if isinstance(checked, ControlDialect) else None\n",
+    "new": "        rule = SUBSCRIBE_BUDGET_RULES.get(dialect, SUBSCRIBE_BUDGET_RULES[ControlDialect.OKX]) if isinstance(checked, ControlDialect) else None\n",
+    "tests": [
+      "tests/unit/stream/test_ping_and_budget.py::test_there_is_no_budget_for_binance_or_for_a_text"
+    ]
+  },
+  {
+    "id": "M5-X13",
+    "edit": "the Bybit rule dispatched to the OKX hourly count",
+    "path": "trader_domain/stream_seam.py",
+    "old": "            case BudgetKind.ARGS_CHARS:\n                return self._args_chars(control)\n",
+    "new": "            case BudgetKind.ARGS_CHARS:\n                return self._requests_in_window(_NS_PER_HOUR)\n",
+    "tests": [
+      "tests/unit/stream/test_ping_and_budget.py::test_bybit_args_up_to_18000_characters_are_admitted_and_one_more_is_refused",
+      "tests/unit/stream/test_ping_and_budget.py::test_the_bybit_budget_counts_the_json_list_of_the_topics_held"
+    ]
+  },
+  {
+    "id": "M5-X14",
+    "edit": "an OKX error reply drops the echoed request id (RV-1)",
+    "path": "trader_domain/stream_seam.py",
+    "old": "            method=None,\n            request_id=request_id,\n",
+    "new": "            method=None,\n            request_id=None,\n",
+    "tests": [
+      "tests/unit/stream/test_dialect_replies.py::test_an_error_reply_gives_back_the_id_of_the_control_that_failed",
+      "tests/unit/stream/test_dialect_replies.py::test_only_an_id_this_seam_writes_is_read_back"
+    ]
+  },
+  {
+    "id": "M5-X15",
+    "edit": "a Bybit error reply drops the echoed request id (RV-2)",
+    "path": "trader_domain/stream_seam.py",
+    "old": "            method=method,\n            request_id=request_id,\n            error_message=",
+    "new": "            method=method,\n            request_id=None,\n            error_message=",
+    "tests": [
+      "tests/unit/stream/test_dialect_replies.py::test_an_error_reply_gives_back_the_id_of_the_control_that_failed",
+      "tests/unit/stream/test_dialect_replies.py::test_only_an_id_this_seam_writes_is_read_back"
+    ]
+  },
+  {
+    "id": "M5-1c",
+    "edit": "a quoted header value is cut at its first space (a passphrase with a space leaks)",
+    "path": "trader/adapters/base/transport/scrub.py",
+    "old": "_HEADER_VALUE: Final = r\"(?:\\\"(?:[^\\\"\\\\\\n]|\\\\.)*\\\"?|'(?:[^'\\\\\\n]|\\\\.)*'?|\\S+)\"\n",
+    "new": "_HEADER_VALUE: Final = r\"\\S+\"\n",
+    "tests": [
+      "tests/unit/transport/test_scrub_venue_headers.py::test_a_quoted_value_is_removed_to_its_closing_quote",
+      "tests/unit/transport/test_scrub_venue_headers.py::test_a_python_repr_of_the_headers_loses_every_secret_value"
+    ]
+  }
+]

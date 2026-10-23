@@ -3233,3 +3233,30 @@ Source: docs/spec/readme-answers.md "2026-10-23 — Kraken in the SAFE BOX wire 
   (the raw tripwire test_src_never_names_the_private_side... forbids plain grants). KR7 adds GET self-trade-strategy.
 - ALLOWED_KRAKEN_KERNELS ratifies the five FV2 kraken_* spot-margin kernel names.
 
+
+========================================================================
+KR4 IMPLEMENTATION RECONCILIATION 2026-10-24 (Codex continuation of Claude 85437152)
+========================================================================
+This applies the existing user-approved KR AMENDMENT 2026-10-23 exact/identity-pinned
+grant mechanism at KR4, where private field names occur solely for redaction. KR4 owns
+exactly two SCOPE-STREAM findings in src/trader/adapters/base/transport/scrub.py:
+literal 'original_challenge' and literal 'signed_challenge'. Both rows are in KR_GRANTS,
+PINNED_KR_RESTRICTED and PINNED_KR_STREAM. The lead adopts those exact rows and the raw
+tripwire's identity check now; no private subscription/signing/write authority is added.
+Each row must match exactly one finding, and no other grant table may exempt a stream
+finding. The corresponding standing assertions belong to tests/architecture/test_tripwires.py;
+seeded adversaries belong to tests/unit/boundary/test_scope_kr_rule.py.
+
+venue.kraken.ws_ping_s is a class C / NEVER configuration key, default 30, strict int
+bounds 1..50, matching the already repaired StreamSettings protocol ping safety margin
+below Kraken's 60 s requirement. KR9 must pass the configured value when composing its
+future hub. A registered key alone does not claim KR9 wiring.
+
+KR4 generalized StreamBudgetLedger's hourly implementation to _requests_in_window.
+The existing MV5 M5-X5 comparator anchor and M5-X13 dispatch mutant therefore need
+re-anchoring, preserving their original test intent. The original table/evidence remains
+in the stopped linked checkout; the canonical SAME relative mutations.json is updated
+in place, with old/new rows and hashes in continuation-20261024/mv5-reanchor.json.
+Only those two changed-anchor probes are rerun; previous unaffected results are reused.
+This reconciliation is implementation bookkeeping under the approved plan; acceptance
+still requires current-source Linux evidence and the task's gates.

@@ -31,3 +31,18 @@ the window rules of `src/trader_domain/ws_book.py` (OVER_DEPTH, UNKNOWN_LEVEL, C
 Not captured (the tests build these from the documents instead): a Bybit `u` = 1 restart snapshot
 or delta, a Bybit level-1 snapshot pushed again with the same `u`, an OKX sequence reset (`seqId`
 below `prevSeqId`) and an OKX empty heartbeat update.
+
+
+KR5 (2026-10-24): kraken_sol_sample.json is the existing public PF_SOLUSD book
+sample selected from .cache/kr-design/kraken-api/live/ws_errors_and_book_sol.json
+(2026-10-16). Its source SHA256 is in the fixture. Decimal JSON numbers were read
+directly as Decimal and written as strings, never through binary floats. This is a
+small recorded sample: its original collector ALREADY trimmed the snapshot to25
+levels per side and retained that fact in _trimmed_to_25_levels_from. The test
+uses those prices/ids on an explicitly SYNTHETIC subset book; it earns no full
+exchange-book replay credit. The original terminal sequence gap remains visible.
+It is not the BTC/ETH 46,960-delta replay requested by KR5.
+The original ws-probe.py kept only first samples and replay statistics for those
+46,960 messages (14,025 ETH + 32,935 BTC); the raw sequence is not available.
+Generated dict-oracle properties prove their own synthetic sequences and receive
+no captured-replay credit. Full captured replay, full Linux gate and ARM stay open.

@@ -47,6 +47,8 @@ from trader_domain.guard_wire import (
     GuardFacts,
     MarginMode,
     RegisteredAuthority,
+    decode,
+    encode,
 )
 from trader_domain.market_quality import GlobalState
 from trader_domain.market_source import OwnedRiskListing, _copy_market_value, _SourceFamily
@@ -649,6 +651,32 @@ def offline_guard_selection(
         origin=origin,
         leverage=leverage,
         note=OFFLINE_GUARD_NOTE,
+    )
+
+
+def _offline_preview_read(selection: object, book: RiskBook) -> GuardRead:
+    """Detach an explicit R12 selection; callers classify reductions before entering here."""
+    if (
+        type(selection) is not GuardSelection
+        or book not in {RiskBook.PAPER, RiskBook.SIMULATION}
+        or selection.book is not book
+        or selection.note != OFFLINE_GUARD_NOTE
+        or type(selection.ceiling) is not CeilingView
+        or type(selection.guard) is not GuardFacts
+        or type(selection.origin) is not GuardOrigin
+        or selection.origin.book is not book
+        or selection.origin.source is not GuardSource.VIRTUAL_ACCOUNT
+        or selection.origin.canary_source is not CanarySource.UNAVAILABLE
+    ):
+        raise ValueError("an offline preview needs its own complete PAPER/SIMULATION selection")
+    return GuardRead(
+        book=book,
+        ceiling=decode(CeilingView, encode(selection.ceiling)),
+        facts=decode(GuardFacts, encode(selection.guard)),
+        origin=GuardOrigin.model_validate_json(selection.origin.model_dump_json()),
+        leverage=selection.leverage,
+        note=OFFLINE_GUARD_NOTE,
+        reason="",
     )
 
 
@@ -1423,6 +1451,25 @@ class RiskCollector:
 
     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> "PreviewPacket":
         """The packet of ``intent`` at the engine's stamp ``expected`` (engine.py:56)."""
+        return await self._collect(intent, expected)
+
+    async def collect_preview(
+        self, intent: TradeIntent, expected: AdmissionStamp, *, offline_guard: GuardSelection
+    ) -> "PreviewPacket":
+        """An explicit offline dry-run guard, selected before limits and policy are composed.
+
+        An actual reduction ignores this entry-only input completely (INV-20). Ordinary collect,
+        executable evaluation and recheck retain their configured guard sources.
+        """
+        return await self._collect(intent, expected, offline_guard=offline_guard)
+
+    async def _collect(
+        self,
+        intent: TradeIntent,
+        expected: AdmissionStamp,
+        *,
+        offline_guard: GuardSelection | None = None,
+    ) -> "PreviewPacket":
         from trader.risk.engine import PreviewPacket  # noqa: PLC0415 - the engine imports this module
 
         if type(intent) is not TradeIntent or type(expected) is not AdmissionStamp:
@@ -1447,6 +1494,9 @@ class RiskCollector:
                 stage_a=None,
             )
         snapshot = self._snapshot(book, expected)
+        preview_guard = (
+            None if offline_guard is None else _offline_preview_read(offline_guard, book)
+        )
         reservations = reservation_views(snapshot.ledger).views
         accounts = self._accounts(book, own)
         terms, guards = self._terms, self._guards
@@ -1455,14 +1505,18 @@ class RiskCollector:
         fees = self._fee_model(book)
         virtual = guards.virtual or {}
         bounds = guards.virtual_leverage or {}
-        guard = read_guard(
-            book,
-            live_ceilings=guards.live_ceilings,
-            live_facts=guards.live_facts,
-            virtual_guard=virtual.get(book),
-            live_leverage=guards.live_leverage,
-            virtual_leverage=bounds.get(book),
-            canary_other_venues=terms.canary_other_venues,
+        guard = (
+            preview_guard
+            if preview_guard is not None
+            else read_guard(
+                book,
+                live_ceilings=guards.live_ceilings,
+                live_facts=guards.live_facts,
+                virtual_guard=virtual.get(book),
+                live_leverage=guards.live_leverage,
+                virtual_leverage=bounds.get(book),
+                canary_other_venues=terms.canary_other_venues,
+            )
         )
         bound = guard.read_leverage(intent.instrument_key)
         stage_a = self._stage_a_of(intent)

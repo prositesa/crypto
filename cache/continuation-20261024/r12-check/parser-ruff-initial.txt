@@ -1,0 +1,42 @@
+complex-structure: `parse_check_arguments` is too complex (13 > 12)
+   --> src\trader\admin\ctl\risk.py:780:5
+    |
+780 | def parse_check_arguments(args: Sequence[str]) -> CheckArguments:
+    |     ^^^^^^^^^^^^^^^^^^^^^
+781 |     """R12 check options, each once; validate everything before a file or runtime is read.
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `64` with a constant variable
+   --> src\trader\admin\ctl\risk.py:806:31
+    |
+804 |     equity = None
+805 |     if equity_text is not None:
+806 |         if len(equity_text) > 64 or _EQUITY_TEXT.fullmatch(equity_text) is None:
+    |                               ^^
+807 |             raise RiskUsageError
+808 |         equity = Decimal(equity_text)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> src\trader\admin\ctl\risk.py:815:81
+    |
+813 |         raise RiskUsageError
+814 |     wait_text = values.get("--wait-s", str(DEFAULT_CHECK_WAIT_S))
+815 |     if not wait_text.isascii() or not wait_text.isdecimal() or len(wait_text) > 3:
+    |                                                                                 ^
+816 |         raise RiskUsageError
+817 |     wait_s = int(wait_text)
+    |
+
+undefined-name: Undefined name `D`
+    --> tests\unit\ctl\test_risk_command.py:1464:16
+     |
+1462 |         limits_file="l.json",
+1463 |         book_file="b.json",
+1464 |         equity=D("12000.50"),
+     |                ^
+1465 |         mode=RiskBook.SIMULATION,
+1466 |         wait_s=600,
+     |
+
+Found 4 errors.

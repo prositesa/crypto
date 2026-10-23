@@ -1,0 +1,6 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_market_loopback_hub.py::test_the_whole_check_runs_on_the_real_stack_over_loopback_and_leaves_nothing_behind tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree -q -p no:cacheprovider
+..                                                                       [100%]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T21:42:05.170466+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 130080, "steps": {"snapshot": {"exit": 0, "seconds": 59.2, "tail": "{\"files\": 2651, \"directories\": 436, \"skipped\": 0}", "files": 2651, "directories": 436, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 11.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}}}}}

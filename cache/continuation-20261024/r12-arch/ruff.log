@@ -1,10 +1,1 @@
-complex-structure: `ceiling_write_findings` is too complex (13 > 12)
-   --> tests\architecture\test_ctl_risk_scope.py:180:5
-    |
-180 | def ceiling_write_findings(source: Source) -> list[Violation]:
-    |     ^^^^^^^^^^^^^^^^^^^^^^
-181 |     """Protected key/row aliases reaching a mutating or persistent operation in one ctl module."""
-182 |     tree = ast.parse(source.text, filename=source.label)
-    |
-
-Found 1 error.
+All checks passed!

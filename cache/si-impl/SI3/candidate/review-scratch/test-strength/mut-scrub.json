@@ -1,0 +1,297 @@
+{
+ "module": "src/trader_safebox/vault/scrub.py",
+ "tests": [
+  "tests/safebox/vault/test_scrub.py",
+  "tests/safebox/vault/test_masker_floor.py",
+  "tests/safebox/vault/test_secret.py",
+  "tests/safebox/vault/test_vault_key.py"
+ ],
+ "candidate_sha256": "01279e6bda285b8566031065562b89d72e8e5239f8ecdf1499b96b286788ebb3",
+ "baseline_unparsed": {
+  "exit": 0,
+  "tail": "........................................................................ [ 94%] | .......................                                                  [100%] | 455 passed in 2.41s",
+  "seconds": 3.7
+ },
+ "mutants": [
+  {
+   "mutant": "L46 int 8->9",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.06s",
+   "diff": [
+    [
+     "MIN_MASKED_BYTES: Final = 8",
+     "MIN_MASKED_BYTES: Final = 9"
+    ]
+   ]
+  },
+  {
+   "mutant": "L46 int 8->7",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "MIN_MASKED_BYTES: Final = 8",
+     "MIN_MASKED_BYTES: Final = 7"
+    ]
+   ]
+  },
+  {
+   "mutant": "L64 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.05s",
+   "diff": [
+    [
+     "    return forms",
+     "    return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L80 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.17s",
+   "diff": [
+    [
+     "        if isinstance(value, Secret):",
+     "        if not isinstance(value, Secret):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L86 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 0.92s",
+   "diff": [
+    [
+     "        if len(raw) < MIN_MASKED_BYTES:",
+     "        if not len(raw) < MIN_MASKED_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L92 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.15s",
+   "diff": [
+    [
+     "        if _PRIVATE_PEM.search(text):",
+     "        if not _PRIVATE_PEM.search(text):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L97 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.01s",
+   "diff": [
+    [
+     "        return text",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L110 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_the_emitter_writes_only_masked_lines_and_flushes | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 9 passed in 0.88s",
+   "diff": [
+    [
+     "        self._stream.write(self._masker.mask(text) + '\\n')",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L111 drop call statement",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_the_emitter_writes_only_masked_lines_and_flushes | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 9 passed in 0.87s",
+   "diff": [
+    [
+     "        self._stream.flush()",
+     "        pass"
+    ]
+   ]
+  },
+  {
+   "mutant": "L62 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.22s",
+   "diff": [
+    [
+     "        return forms",
+     "        return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L82 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 0.85s",
+   "diff": [
+    [
+     "        elif isinstance(value, str):",
+     "        elif not isinstance(value, str):"
+    ]
+   ]
+  },
+  {
+   "mutant": "L86 compare Lt->LtE",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 0.83s",
+   "diff": [
+    [
+     "        if len(raw) < MIN_MASKED_BYTES:",
+     "        if len(raw) <= MIN_MASKED_BYTES:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L93 return -> None",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_a_pem_private_key_is_never_let_through_even_if_nobody_registered_it | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 7 passed in 0.93s",
+   "diff": [
+    [
+     "            return REDACTED",
+     "            return None"
+    ]
+   ]
+  },
+  {
+   "mutant": "L95 negate if",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 1.94s",
+   "diff": [
+    [
+     "            if needle in text:",
+     "            if not needle in text:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L95 compare In->NotIn",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_every_rendering_of_a_registered_binary_value_is_masked | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed in 0.83s",
+   "diff": [
+    [
+     "            if needle in text:",
+     "            if needle not in text:"
+    ]
+   ]
+  },
+  {
+   "mutant": "L56 int 2->3",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    forms = {base64.b64encode(raw).decode('ascii'), base64.urlsafe_b64encode(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii').upper(), repr(raw)[2:-1]}",
+     "    forms = {base64.b64encode(raw).decode('ascii'), base64.urlsafe_b64encode(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii').upper(), repr(raw)[3:-1]}"
+    ]
+   ]
+  },
+  {
+   "mutant": "L56 int 2->1",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    forms = {base64.b64encode(raw).decode('ascii'), base64.urlsafe_b64encode(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii').upper(), repr(raw)[2:-1]}",
+     "    forms = {base64.b64encode(raw).decode('ascii'), base64.urlsafe_b64encode(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii').upper(), repr(raw)[1:-1]}"
+    ]
+   ]
+  },
+  {
+   "mutant": "L63 int 1->2",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    forms |= {text, quote(text, safe=''), repr(text)[1:-1]}",
+     "    forms |= {text, quote(text, safe=''), repr(text)[2:-1]}"
+    ]
+   ]
+  },
+  {
+   "mutant": "L63 int 1->0",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    forms |= {text, quote(text, safe=''), repr(text)[1:-1]}",
+     "    forms |= {text, quote(text, safe=''), repr(text)[0:-1]}"
+    ]
+   ]
+  },
+  {
+   "mutant": "L56 int 1->2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_the_wall_only_knows_what_it_was_told | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 11 passed in 1.08s",
+   "diff": [
+    [
+     "    forms = {base64.b64encode(raw).decode('ascii'), base64.urlsafe_b64encode(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii').upper(), repr(raw)[2:-1]}",
+     "    forms = {base64.b64encode(raw).decode('ascii'), base64.urlsafe_b64encode(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii').upper(), repr(raw)[2:-2]}"
+    ]
+   ]
+  },
+  {
+   "mutant": "L56 int 1->0",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_the_escaped_repr_of_binary_bytes_is_masked_too | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 3 passed in 1.03s",
+   "diff": [
+    [
+     "    forms = {base64.b64encode(raw).decode('ascii'), base64.urlsafe_b64encode(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii').upper(), repr(raw)[2:-1]}",
+     "    forms = {base64.b64encode(raw).decode('ascii'), base64.urlsafe_b64encode(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii'), binascii.hexlify(raw).decode('ascii').upper(), repr(raw)[2:-0]}"
+    ]
+   ]
+  },
+  {
+   "mutant": "L63 int 1->2",
+   "outcome": "KILLED",
+   "exit": 1,
+   "tail": "FAILED tests\\safebox\\vault\\test_scrub.py::test_the_wall_only_knows_what_it_was_told | !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!! | 1 failed, 11 passed in 1.01s",
+   "diff": [
+    [
+     "    forms |= {text, quote(text, safe=''), repr(text)[1:-1]}",
+     "    forms |= {text, quote(text, safe=''), repr(text)[1:-2]}"
+    ]
+   ]
+  },
+  {
+   "mutant": "L63 int 1->0",
+   "outcome": "SURVIVED",
+   "exit": 0,
+   "tail": "",
+   "diff": [
+    [
+     "    forms |= {text, quote(text, safe=''), repr(text)[1:-1]}",
+     "    forms |= {text, quote(text, safe=''), repr(text)[1:-0]}"
+    ]
+   ]
+  }
+ ],
+ "counts": {
+  "KILLED": 17,
+  "SURVIVED": 6
+ }
+}

@@ -15,6 +15,11 @@ because this is the last check before the network. That includes a SUBCLASS: onl
 ``url`` was connected to a private stream path with a key in its query string), and what the checks
 return is a fresh object built from the checked fields, so the caller never reads a property that
 somebody replaced.
+
+Kraken plan task KR4: ``keepalive_interval_s`` says whether a connection sends WebSocket protocol
+Ping frames of its own (only a route whose dialect pings at the protocol level: Kraken) and how
+often. It is decided here, from the checked target and the settings, before the connection is
+opened, so the WebSocket module only passes the number on.
 """
 
 import re
@@ -23,10 +28,12 @@ from typing import Final
 from trader.adapters.base.transport.constants import LOOPBACK_HOSTS
 from trader.adapters.base.transport.stream_model import StreamSettings, origin_host
 from trader_domain.stream_seam import (
+    PING_RULES,
     REFUSED_ORIGIN,
     REFUSED_SESSION_CEILING,
     STREAM_SCHEME_WS,
     STREAM_SCHEME_WSS,
+    PingTrigger,
     StreamControl,
     StreamRefusedError,
     StreamRoute,
@@ -77,6 +84,21 @@ def check_target(target: object, settings: StreamSettings) -> StreamTarget:
 def is_secure(target: StreamTarget) -> bool:
     """True for a ``wss`` target (it needs a TLS context); False for the plaintext test origin."""
     return target.origin.startswith(f"{STREAM_SCHEME_WSS}://")
+
+
+def keepalive_interval_s(target: StreamTarget, settings: StreamSettings) -> float | None:
+    """Seconds between the WebSocket protocol Ping frames of a connection to ``target``, or None.
+
+    Only a route whose dialect has the PROTOCOL ping rule (Kraken) gets a number: the settings'
+    ``protocol_ping_s``. The library then sends an empty Ping frame at that interval and never
+    closes the connection over a late Pong (the transport passes no pong deadline): a silent
+    connection is found by the caller's silence rule, which reads the heartbeat feed. Every other
+    dialect answers None, so its connections send no Ping frame of their own (Binance pings
+    itself; Bybit and OKX ping with a control message of the seam).
+    """
+    if PING_RULES[target.route.dialect].trigger is not PingTrigger.PROTOCOL:
+        return None
+    return float(settings.protocol_ping_s)
 
 
 def check_session_ceiling(open_sessions: int, settings: StreamSettings) -> None:

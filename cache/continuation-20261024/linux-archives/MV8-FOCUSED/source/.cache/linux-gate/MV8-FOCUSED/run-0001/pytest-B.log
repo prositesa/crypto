@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/okx tests/unit/boundary/test_scope.py tests/unit/boundary/test_scope_mv_rule.py tests/architecture/test_scope_tripwires.py
+
+no tests ran in 0.00s
+ERROR: file or directory not found: tests/unit/boundary/test_scope.py
+
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T23:03:22.713447+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62668, "steps": {"snapshot": {"exit": 0, "seconds": 40.4, "tail": "{\"files\": 1233, \"directories\": 130, \"skipped\": 0}", "files": 1233, "directories": 130, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 4, "seconds": 1.5, "tail": "", "report": {"exit_status": 4, "outcomes": {}, "deselected": 0, "failures": [], "skips": {}}}}}

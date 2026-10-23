@@ -25,6 +25,7 @@ One frozen, strict pydantic model per record kind (``RECORD_MODELS``)::
         CALIBRATION_SNAPSHOT,
     )
     PROVIDER_STATE, BRAIN_ADMIN, SECURITY_EVENT, DAY_ANCHOR, CHECKPOINT
+    CALL_ATTEMPT  (appended by task B7, after the first vocabulary)
 
 Every record carries its ``kind``, the record version ``v`` and ``at_utc_ns`` (the caller's
 injected clock). Ids are checked against their deterministic formulas (``brain_ids``): a record
@@ -46,17 +47,41 @@ that line (``verify_chain`` names the position), and a changed or missing line b
 the next one. Daily files are linked by ``DAY_ANCHOR`` (the last hash of the previous day) and
 summed up by ``CHECKPOINT`` (task B7).
 
+Call attempts (task B7): ``CALL_ATTEMPT`` records the life of one call that core itself owns, in
+two events. ``BEGIN`` is written BEFORE the request frame is handed to the link. It carries the
+captured request identity (the ids of ``AI_CALL``, checked by the same formulas) and the hashes of
+the exact core bytes (``AttemptBinding``): the market pack (``pack_sha256``), the whole pack with
+its self-review (``full_pack_sha256``), each text in UTF-8, the pair of texts
+(``core-text-pair-v1``, ``text_pair_sha256``) and the whole request frame, header included.
+``LOCAL_REFUSAL`` is written when core ended the attempt without a validated result. It names a
+closed stage and reason of its own and the handoff the stage implies. It holds NO result, NO
+outcome, NO ABSTAIN, NO provider reason and NO time but its own write time and the request's
+deadline. A real ``AI_CALL`` closes a BEGIN when ``AttemptBinding.mismatches`` finds nothing. A
+BEGIN that nothing closes (a crash or a shutdown after it) is unresolved and MAYBE SENT, never
+"not sent" (``attempt_states``). The hashes describe the bytes core offered to the link, not what
+a runner, a CLI or a model received.
+
+Version compatibility, chosen explicitly: CALL_ATTEMPT is APPENDED to ``RecordKind`` after the 17
+kinds of the first vocabulary (``RECORD_KINDS_V1``), with its own model at ``v`` 1. No existing
+kind, value, order, field, record version, line format or chain formula changes. Every line written
+before therefore reads back byte for byte with the same ``record_hash``, and the readers
+``read_entry`` and ``verify_chain`` are the v1 readers, unchanged. A reader older than this
+vocabulary refuses a CALL_ATTEMPT line as UNKNOWN_KIND at its position; it never skips it.
+
 Owner document: the brain plan of 2026-10-15, task B4 (``brain_records``), C4 (the hash-chained
     journal, ingested by Phase 5's first migration keyed by ``record_hash``), C5 (BRAIN_ADMIN
     before the effect), section 5.3 (the ``brain.*`` verbs), section 6 (determinism, fail
     closed), tasks B7 (provider book, admin, journal), B8 (cycle, predictions, labels, scores) and
     B9 (discussion); the Phase 4 plan, task R2 (``prev_hash`` and ``record_hash`` chains);
-    GLOSSARY.md 0.5 (decimal text) and 2.13 (ids).
+    GLOSSARY.md 0.5 (decimal text) and 2.13 (ids); for CALL_ATTEMPT, the B8 owner integration
+    contract of 2026-10-22 (the journal gap and its concrete B7 follow-up, the prompt and pack
+    binding).
 Filled in: the early brain (brain plan task B4, 2026-10-15), Stage A.
 
 Pure L0: no I/O, no clock, no randomness.
 """
 
+import hashlib
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -128,9 +153,11 @@ from trader_domain.brain_outputs import (
 from trader_domain.brain_pack import (
     MAX_PACK_SYMBOLS,
     STAT_QUANTUM,
+    EvidencePack,
     MessageText,
     OutcomeClass,
     PackSymbol,
+    pack_bytes,
 )
 from trader_domain.brain_scoring import CellScore
 from trader_domain.brain_targets import (
@@ -143,14 +170,18 @@ from trader_domain.brain_targets import (
 )
 from trader_domain.brain_weights import WeightSnapshot
 from trader_domain.brain_wire import (
+    BrainCallRequest,
     BrainCallResult,
     BrainReason,
     CallOutcome,
     CallPurpose,
     Count,
+    LinkFrame,
+    LinkVerb,
     SchemaId,
     UtcNs,
     WireCode,
+    encode_frame,
 )
 from trader_domain.canonical_json import (
     CanonicalJsonError,
@@ -211,6 +242,14 @@ class RecordKind(StrEnum):
     SECURITY_EVENT = "SECURITY_EVENT"
     DAY_ANCHOR = "DAY_ANCHOR"
     CHECKPOINT = "CHECKPOINT"
+    # Appended by task B7 after the first vocabulary (RECORD_KINDS_V1): no kind above moves.
+    CALL_ATTEMPT = "CALL_ATTEMPT"
+
+
+RECORD_KINDS_V1: Final[tuple[RecordKind, ...]] = tuple(
+    kind for kind in RecordKind if kind is not RecordKind.CALL_ATTEMPT
+)
+"""The 17 kinds of the first journal vocabulary (task B4), in order: every kind but CALL_ATTEMPT."""
 
 
 class AbortReason(StrEnum):
@@ -512,6 +551,353 @@ class AiCallRecord(BrainRecord):
                 raise ValueError("a check that abstains names its reason")
         elif self.check_reason is not None or self.check_message is not None:
             raise ValueError("only a check that abstains has a reason and a message")
+
+
+# --- call attempts (task B7) --------------------------------------------------------------------
+
+TEXT_PAIR_SCHEME: Final = "core-text-pair-v1"
+"""The scheme of ``text_pair_sha256``, defined from task B7 on (the B8 owner contract, prompt and
+pack binding). It never reinterprets an older ``prompt_sha256``."""
+
+
+def text_pair_sha256(system_text: str, user_text: str) -> str:
+    """``core-text-pair-v1``: the SHA-256 of the canonical JSON of ``{"system_text": s,
+    "user_text": u}``, over the exact texts (no newline or Unicode normalisation).
+
+    Raises:
+        TypeError: a text is not a ``str``.
+        canonical_json.CanonicalJsonError: a text cannot be written as canonical JSON.
+    """
+    texts: tuple[object, object] = (system_text, user_text)
+    if not all(type(text) is str for text in texts):
+        raise TypeError("the texts are str")
+    return canonical_sha256({"system_text": system_text, "user_text": user_text})
+
+
+class AttemptEvent(StrEnum):
+    """The two events of a CALL_ATTEMPT."""
+
+    BEGIN = "BEGIN"
+    """Written before the request frame is handed to the link."""
+    LOCAL_REFUSAL = "LOCAL_REFUSAL"
+    """Written when core ended the attempt without a validated result."""
+
+
+class AttemptStage(StrEnum):
+    """Where core's one-attempt owner stopped (a LOCAL_REFUSAL names it), in attempt order."""
+
+    ADMISSION = "ADMISSION"
+    """Before BEGIN: nothing was begun and nothing was handed off."""
+    PRE_HANDOFF = "PRE_HANDOFF"
+    """After BEGIN, before the link was invoked: nothing was handed off."""
+    EXCHANGE = "EXCHANGE"
+    """The link was invoked and no complete response was accepted from it."""
+    RESPONSE = "RESPONSE"
+    """A complete response came back and core refused it."""
+    CLEANUP = "CLEANUP"
+    """After the handoff, cancelling or finishing the request failed: no result is released."""
+
+
+class AttemptReason(StrEnum):
+    """Why core refused an attempt itself: a closed set of its own. It is never a provider reason
+    (``BrainReason``), an outcome (``CallOutcome``) or a check (``CheckStatus``)."""
+
+    DUPLICATE_REQUEST = "DUPLICATE_REQUEST"
+    """The request id was already used: nothing of this use is handed off."""
+    DEADLINE_EXHAUSTED = "DEADLINE_EXHAUSTED"
+    """No time is left for a handoff once the margin of C9 is kept (core picks no new number)."""
+    LINK_FAILED = "LINK_FAILED"
+    """The link failed while it held the request frame."""
+    NO_RESPONSE = "NO_RESPONSE"
+    """The time of the attempt ran out with no complete response."""
+    RESPONSE_AFTER_DEADLINE = "RESPONSE_AFTER_DEADLINE"
+    """The response came back after the deadline; it is not checked."""
+    FRAME_REFUSED = "FRAME_REFUSED"
+    """The response bytes are not one ``call.result`` frame within the caps."""
+    RESULT_REFUSED = "RESULT_REFUSED"
+    """The ``call.result`` is not this request's result: its identity, its chronology or the
+    checker's contract refused it. A parser ABSTAIN is a checked answer (``AI_CALL``), not this."""
+    CLEANUP_FAILED = "CLEANUP_FAILED"
+    """Cancelling or finishing the request at the link failed."""
+
+
+class Handoff(StrEnum):
+    """Whether core invoked the link with the request frame; the stage decides it."""
+
+    NOT_ATTEMPTED = "NOT_ATTEMPTED"
+    """The frame never reached the link: the request was not sent."""
+    ATTEMPTED = "ATTEMPTED"
+    """The link was invoked: the request MAYBE reached the runner, the CLI and the model."""
+
+
+_S = AttemptStage
+_A = AttemptReason
+
+ATTEMPT_REASONS: Final[Mapping[AttemptStage, frozenset[AttemptReason]]] = MappingProxyType(
+    {
+        _S.ADMISSION: frozenset({_A.DUPLICATE_REQUEST, _A.DEADLINE_EXHAUSTED}),
+        _S.PRE_HANDOFF: frozenset({_A.DEADLINE_EXHAUSTED}),
+        _S.EXCHANGE: frozenset({_A.LINK_FAILED, _A.NO_RESPONSE}),
+        _S.RESPONSE: frozenset({_A.RESPONSE_AFTER_DEADLINE, _A.FRAME_REFUSED, _A.RESULT_REFUSED}),
+        _S.CLEANUP: frozenset({_A.CLEANUP_FAILED}),
+    }
+)
+"""The reasons a refusal at each stage may name; a stage without a row is a test failure."""
+HANDOFF_OF_STAGE: Final[Mapping[AttemptStage, Handoff]] = MappingProxyType(
+    {
+        _S.ADMISSION: Handoff.NOT_ATTEMPTED,
+        _S.PRE_HANDOFF: Handoff.NOT_ATTEMPTED,
+        _S.EXCHANGE: Handoff.ATTEMPTED,
+        _S.RESPONSE: Handoff.ATTEMPTED,
+        _S.CLEANUP: Handoff.ATTEMPTED,
+    }
+)
+"""The handoff each stage implies: from EXCHANGE on, the request MAYBE was sent."""
+_RESPONSE_STAGES: Final = frozenset({_S.RESPONSE, _S.CLEANUP})
+"""The stages after which a complete response frame may have come back (RESPONSE: always)."""
+
+
+class AttemptBinding(RecordModel):
+    """The captured identity of one call and the hashes of the exact core bytes behind it.
+
+    The ids are those of ``AI_CALL``, checked by the same formulas; ``provider_id``,
+    ``account_id`` and ``model_id`` are the ones selected for the request. The hashes describe the
+    bytes core offered to the link, not what a runner, a CLI or a model received.
+    """
+
+    request_id: RequestId
+    cycle_id: CycleId
+    episode_id: EpisodeId | None
+    symbol: PackSymbol | None
+    role: Role
+    purpose: CallPurpose
+    round_no: RoundNo
+    attempt: AttemptNo
+    output_schema_id: SchemaId
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    deadline_utc_ns: UtcNs
+    """The request's own deadline (``BrainCallRequest.deadline_utc_ns``), as captured."""
+    pack_sha256: Sha256Hex | None
+    """The market pack (``EvidencePack.content_sha256``), as the request names it."""
+    pack_ref: PackRef | None
+    full_pack_sha256: Sha256Hex | None
+    """The SHA-256 of ``pack_bytes``: the whole pack, self-review included (what a prompt embeds)."""
+    system_text_sha256: Sha256Hex
+    user_text_sha256: Sha256Hex
+    """The SHA-256 of each exact text in UTF-8."""
+    text_pair_scheme: Literal["core-text-pair-v1"] = TEXT_PAIR_SCHEME
+    text_pair_sha256: Sha256Hex
+    """``text_pair_sha256`` of the two texts (``TEXT_PAIR_SCHEME``)."""
+    request_frame_sha256: Sha256Hex
+    """The SHA-256 of the exact frame handed to the link: the 4-byte header and the payload."""
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        in_episode = self.role in _DISCUSSION_ROLES
+        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
+            raise ValueError("a discussion call names its episode and symbol; a forecast none")
+        if self.episode_id is not None and self.symbol is not None:
+            if self.episode_id != episode_id_of(self.cycle_id, self.symbol):
+                raise ValueError("episode_id is not the id of the cycle and symbol")
+            if self.round_no == 0:
+                raise ValueError("a discussion call is in round 1, 2 or 3")
+        elif self.round_no != 0:
+            raise ValueError("a forecast call is round 0")
+        scope = self.episode_id if self.episode_id is not None else self.cycle_id
+        expected = request_id_of(
+            scope, self.role, self.provider_id, self.attempt, round_no=self.round_no
+        )
+        if self.request_id != expected:
+            raise ValueError("request_id is not the id of its scope, role, provider and attempt")
+        decision = self.purpose is CallPurpose.DECISION
+        named = (self.pack_sha256, self.pack_ref, self.full_pack_sha256)
+        if any((item is not None) != decision for item in named):
+            raise ValueError("a DECISION call names its market pack, pack_ref and full pack")
+        if self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256):
+            raise ValueError("pack_ref is not the short reference of pack_sha256")
+        return self
+
+    @classmethod
+    def of_call(
+        cls,
+        request: BrainCallRequest,
+        frame: bytes,
+        pack: EvidencePack | None,
+        *,
+        provider_id: ProviderId,
+        symbol: str | None,
+        round_no: int,
+        attempt: int,
+    ) -> Self:
+        """The binding of ``request`` as handed to the link in ``frame``, on ``pack``.
+
+        ``frame`` is exactly what ``encode_frame`` writes for ``request`` (``call.request`` for a
+        DECISION, ``probe.canary`` for a PROBE); ``pack`` is the pack the request names (None for
+        a PROBE). Every hash is computed here from those bytes, never supplied by the caller.
+
+        Raises:
+            TypeError: ``request``, ``frame`` or ``pack`` is not of its exact type.
+            ValueError: the frame is not the request's, the pack is not the one it names, or an
+                id is malformed.
+            pydantic.ValidationError: a field breaks a rule.
+            brain_wire.FrameError: the request is too large for one frame.
+        """
+        offered: tuple[object, object, object] = (request, frame, pack)
+        if type(offered[0]) is not BrainCallRequest or type(offered[1]) is not bytes:
+            raise TypeError("request is a BrainCallRequest and frame its bytes")
+        if offered[2] is not None and type(offered[2]) is not EvidencePack:
+            raise TypeError("pack is an EvidencePack or None")
+        decision = request.purpose is CallPurpose.DECISION
+        verb = LinkVerb.CALL_REQUEST if decision else LinkVerb.PROBE_CANARY
+        if frame != encode_frame(LinkFrame(verb, request)):
+            raise ValueError("frame is not the frame of the request")
+        if (pack is None) == decision or (
+            pack is not None
+            and (pack.content_sha256() != request.pack_sha256 or pack.pack_ref != request.pack_ref)
+        ):
+            raise ValueError("pack is not the pack the request names")
+        return cls(
+            request_id=request.request_id,
+            cycle_id=request.cycle_id,
+            episode_id=None if symbol is None else episode_id_of(request.cycle_id, symbol),
+            symbol=symbol,
+            role=request.role,
+            purpose=request.purpose,
+            round_no=round_no,
+            attempt=attempt,
+            output_schema_id=request.output_schema_id,
+            provider_id=provider_id,
+            account_id=request.account_id,
+            model_id=request.model_id,
+            deadline_utc_ns=request.deadline_utc_ns,
+            pack_sha256=request.pack_sha256,
+            pack_ref=request.pack_ref,
+            full_pack_sha256=None if pack is None else hashlib.sha256(pack_bytes(pack)).hexdigest(),
+            system_text_sha256=hashlib.sha256(request.system_text.encode("utf-8")).hexdigest(),
+            user_text_sha256=hashlib.sha256(request.user_text.encode("utf-8")).hexdigest(),
+            text_pair_sha256=text_pair_sha256(request.system_text, request.user_text),
+            request_frame_sha256=hashlib.sha256(frame).hexdigest(),
+        )
+
+    def mismatches(self, call: AiCallRecord) -> tuple[str, ...]:
+        """The fields in which ``call`` is not the result of this attempt; empty: it closes it.
+
+        A real AI_CALL closes a BEGIN when it names the same request, cycle, episode, symbol, role,
+        purpose, round, attempt, schema, market pack and deadline, the selected provider, account
+        and model, and when its ``prompt_sha256`` is this ``text_pair_sha256``: an AI_CALL that
+        closes a BEGIN carries the core-text-pair-v1 hash (an AI_CALL without a BEGIN keeps
+        whatever ``prompt_sha256`` it had).
+
+        Raises:
+            TypeError: ``call`` is not an ``AiCallRecord``.
+        """
+        given: object = call
+        if type(given) is not AiCallRecord:
+            raise TypeError("call is an AiCallRecord")
+        pairs: dict[str, tuple[object, object]] = {
+            "request_id": (self.request_id, call.request_id),
+            "cycle_id": (self.cycle_id, call.cycle_id),
+            "episode_id": (self.episode_id, call.episode_id),
+            "symbol": (self.symbol, call.symbol),
+            "role": (self.role, call.role),
+            "purpose": (self.purpose, call.purpose),
+            "round_no": (self.round_no, call.round_no),
+            "attempt": (self.attempt, call.attempt),
+            "output_schema_id": (self.output_schema_id, call.output_schema_id),
+            "pack_sha256": (self.pack_sha256, call.pack_sha256),
+            "pack_ref": (self.pack_ref, call.pack_ref),
+            "deadline_utc_ns": (self.deadline_utc_ns, call.deadline_utc_ns),
+            "provider_id": (self.provider_id, call.result.provider_id),
+            "account_id": (self.account_id, call.result.account_id),
+            "model_id": (self.model_id, call.result.model),
+            "text_pair_sha256": (self.text_pair_sha256, call.prompt_sha256),
+        }
+        return tuple(name for name, (mine, theirs) in pairs.items() if mine != theirs)
+
+
+class CallAttemptRecord(BrainRecord):
+    """One event of a call that core owns (task B7): BEGIN before the handoff, or LOCAL_REFUSAL.
+
+    BEGIN holds the binding only. LOCAL_REFUSAL holds the same binding, its stage and reason, the
+    handoff the stage implies, and the SHA-256 of the complete response frame when one came back
+    (RESPONSE: always; CLEANUP: when one did). Neither holds a ``BrainCallResult``, an outcome, an
+    ABSTAIN, a provider reason, an answer, or a time other than ``at_utc_ns`` (when core wrote the
+    record, from the caller's injected clock) and the request's captured deadline. A journal
+    failure is never a LOCAL_REFUSAL: the journal that failed cannot record it (JOURNAL_BROKEN),
+    and the attempt stays what the journal holds.
+    """
+
+    kind: Literal[RecordKind.CALL_ATTEMPT] = RecordKind.CALL_ATTEMPT
+    event: AttemptEvent
+    binding: AttemptBinding
+    stage: AttemptStage | None
+    reason: AttemptReason | None
+    handoff: Handoff | None
+    response_frame_sha256: Sha256Hex | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        refusal = (self.stage, self.reason, self.handoff)
+        if self.event is AttemptEvent.BEGIN:
+            if any(item is not None for item in (*refusal, self.response_frame_sha256)):
+                raise ValueError("a BEGIN holds the binding only")
+            return self
+        if self.stage is None or self.reason is None or self.handoff is None:
+            raise ValueError("a LOCAL_REFUSAL names its stage, reason and handoff")
+        if self.reason not in ATTEMPT_REASONS[self.stage]:
+            raise ValueError("the reason is not one of its stage")
+        if self.handoff is not HANDOFF_OF_STAGE[self.stage]:
+            raise ValueError("the handoff is the one its stage implies")
+        answered = self.response_frame_sha256 is not None
+        if (self.stage is AttemptStage.RESPONSE and not answered) or (
+            answered and self.stage not in _RESPONSE_STAGES
+        ):
+            raise ValueError("a RESPONSE refusal, and a CLEANUP one, hashes the response frame")
+        return self
+
+    @classmethod
+    def begin(cls, binding: AttemptBinding, *, at_utc_ns: int) -> Self:
+        """The BEGIN of ``binding``, written before the frame is handed to the link.
+
+        Raises:
+            pydantic.ValidationError: a field breaks a rule.
+        """
+        return cls(
+            at_utc_ns=at_utc_ns,
+            event=AttemptEvent.BEGIN,
+            binding=binding,
+            stage=None,
+            reason=None,
+            handoff=None,
+            response_frame_sha256=None,
+        )
+
+    @classmethod
+    def refusal(
+        cls,
+        binding: AttemptBinding,
+        stage: AttemptStage,
+        reason: AttemptReason,
+        *,
+        at_utc_ns: int,
+        response_frame_sha256: str | None = None,
+    ) -> Self:
+        """The LOCAL_REFUSAL of ``binding`` at ``stage``; its handoff is the one the stage implies.
+
+        Raises:
+            pydantic.ValidationError: a field breaks a rule.
+        """
+        return cls(
+            at_utc_ns=at_utc_ns,
+            event=AttemptEvent.LOCAL_REFUSAL,
+            binding=binding,
+            stage=stage,
+            reason=reason,
+            handoff=HANDOFF_OF_STAGE.get(stage),
+            response_frame_sha256=response_frame_sha256,
+        )
 
 
 # --- the pool, the gate and the decision ----------------------------------------------------------
@@ -1168,6 +1554,7 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[BrainRecord]]] = MappingProxyType(
         RecordKind.SECURITY_EVENT: SecurityEventRecord,
         RecordKind.DAY_ANCHOR: DayAnchorRecord,
         RecordKind.CHECKPOINT: CheckpointRecord,
+        RecordKind.CALL_ATTEMPT: CallAttemptRecord,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
@@ -1303,3 +1690,137 @@ def verify_chain(lines: Sequence[bytes], *, start: str = GENESIS_HASH) -> tuple[
         entries.append(entry)
         expected = entry.record_hash
     return tuple(entries)
+
+
+# --- call attempts in a journal (task B7 replay) ------------------------------------------------
+
+
+class AttemptState(StrEnum):
+    """What a journal says about one request id once every record of it is read."""
+
+    REFUSED_BEFORE_BEGIN = "REFUSED_BEFORE_BEGIN"
+    """A LOCAL_REFUSAL at ADMISSION and no BEGIN: never handed off."""
+    OPEN_MAYBE_SENT = "OPEN_MAYBE_SENT"
+    """A BEGIN that nothing closed (a crash or a shutdown after it): unresolved and MAYBE SENT."""
+    REFUSED_NOT_SENT = "REFUSED_NOT_SENT"
+    """A BEGIN closed by a LOCAL_REFUSAL before the handoff."""
+    REFUSED_MAYBE_SENT = "REFUSED_MAYBE_SENT"
+    """A BEGIN closed by a LOCAL_REFUSAL after the handoff was attempted."""
+    RESULT = "RESULT"
+    """A BEGIN closed by the real AI_CALL of its result."""
+    RESULT_WITHOUT_BEGIN = "RESULT_WITHOUT_BEGIN"
+    """An AI_CALL with no BEGIN: the shape of a journal of the first vocabulary."""
+
+
+NOT_SENT_STATES: Final = frozenset({AttemptState.REFUSED_BEFORE_BEGIN, AttemptState.REFUSED_NOT_SENT})
+"""The only states in which the journal proves the request never reached the link; every other
+state counts as sent or maybe sent."""
+
+
+class AttemptFault(StrEnum):
+    """Why a record cannot follow the records of its request id before it."""
+
+    BEGIN_AFTER_USE = "BEGIN_AFTER_USE"
+    """A BEGIN for a request id the journal already used (a second BEGIN included)."""
+    ADMISSION_AFTER_USE = "ADMISSION_AFTER_USE"
+    """An ADMISSION refusal of a used request id that is not DUPLICATE_REQUEST."""
+    REFUSAL_WITHOUT_BEGIN = "REFUSAL_WITHOUT_BEGIN"
+    """A refusal of a stage after BEGIN, with no BEGIN of its request id."""
+    ALREADY_CLOSED = "ALREADY_CLOSED"
+    """A result or a refusal of an attempt that is already closed: a late or a second answer
+    never reopens it."""
+    BINDING_MISMATCH = "BINDING_MISMATCH"
+    """A LOCAL_REFUSAL whose binding is not the binding of its BEGIN."""
+    RESULT_MISMATCH = "RESULT_MISMATCH"
+    """An AI_CALL that is not the result of its BEGIN (``AttemptBinding.mismatches``)."""
+
+
+class AttemptError(ValueError):
+    """A record broke the life of its attempt at ``position`` (0 is the first record)."""
+
+    def __init__(self, position: int, fault: AttemptFault) -> None:
+        super().__init__(f"record {position}: {fault.value}")
+        self.position = position
+        self.fault = fault
+
+
+@dataclass(frozen=True, slots=True)
+class AttemptStatus:
+    """The state of one request id, and the positions of its records."""
+
+    request_id: str
+    state: AttemptState
+    positions: tuple[int, ...]
+
+
+def _after_attempt(
+    state: AttemptState | None, begun: AttemptBinding | None, record: CallAttemptRecord
+) -> AttemptState | AttemptFault:
+    if record.event is AttemptEvent.BEGIN:
+        return AttemptState.OPEN_MAYBE_SENT if state is None else AttemptFault.BEGIN_AFTER_USE
+    if record.stage is AttemptStage.ADMISSION:
+        if state is None:
+            return AttemptState.REFUSED_BEFORE_BEGIN
+        if record.reason is not AttemptReason.DUPLICATE_REQUEST:
+            return AttemptFault.ADMISSION_AFTER_USE
+        return state
+    if state is None or state is AttemptState.REFUSED_BEFORE_BEGIN:
+        return AttemptFault.REFUSAL_WITHOUT_BEGIN
+    if state is not AttemptState.OPEN_MAYBE_SENT:
+        return AttemptFault.ALREADY_CLOSED
+    if record.binding != begun:
+        return AttemptFault.BINDING_MISMATCH
+    if record.handoff is Handoff.ATTEMPTED:
+        return AttemptState.REFUSED_MAYBE_SENT
+    return AttemptState.REFUSED_NOT_SENT
+
+
+def _after_result(
+    state: AttemptState | None, begun: AttemptBinding | None, record: AiCallRecord
+) -> AttemptState | AttemptFault:
+    if state is None:
+        return AttemptState.RESULT_WITHOUT_BEGIN
+    if state is not AttemptState.OPEN_MAYBE_SENT:
+        return AttemptFault.ALREADY_CLOSED
+    if begun is None or begun.mismatches(record):
+        return AttemptFault.RESULT_MISMATCH
+    return AttemptState.RESULT
+
+
+def attempt_states(records: Sequence[BrainRecord]) -> tuple[AttemptStatus, ...]:
+    """The state of every request id that a CALL_ATTEMPT or an AI_CALL of ``records`` names, in
+    the order of its first record; records of other kinds are passed over.
+
+    A BEGIN opens an attempt; the real AI_CALL of its result or one LOCAL_REFUSAL after BEGIN
+    closes it; nothing reopens it. A BEGIN left open is OPEN_MAYBE_SENT: a crash or a shutdown
+    after BEGIN never reads as "not sent".
+
+    Raises:
+        TypeError: an item of ``records`` is not a ``BrainRecord``.
+        AttemptError: the first record that breaks the life of its attempt, by position.
+    """
+    states: dict[str, AttemptState] = {}
+    begins: dict[str, AttemptBinding] = {}
+    positions: dict[str, list[int]] = {}
+    for position, record in enumerate(records):
+        given: object = record
+        if not isinstance(given, BrainRecord):
+            raise TypeError("records are BrainRecords")
+        step: AttemptState | AttemptFault
+        if isinstance(record, CallAttemptRecord):
+            request = record.binding.request_id
+            step = _after_attempt(states.get(request), begins.get(request), record)
+            if record.event is AttemptEvent.BEGIN and isinstance(step, AttemptState):
+                begins[request] = record.binding
+        elif isinstance(record, AiCallRecord):
+            request = record.request_id
+            step = _after_result(states.get(request), begins.get(request), record)
+        else:
+            continue
+        if isinstance(step, AttemptFault):
+            raise AttemptError(position, step)
+        states[request] = step
+        positions.setdefault(request, []).append(position)
+    return tuple(
+        AttemptStatus(request, states[request], tuple(where)) for request, where in positions.items()
+    )

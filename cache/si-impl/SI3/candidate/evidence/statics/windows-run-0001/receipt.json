@@ -1,0 +1,64 @@
+{
+ "task": "SB-SI3-CONS statics 3",
+ "platform": "windows",
+ "runner_sha256": "12c2c517fee9652a145b6244afb0fa76febad93f63fe20ccd5ea95b12b0f66e2",
+ "tree_pins_sha256": "c30fa11f94ebb4bdec2f0cd767fc9b02c5f806da21f0dcf69645bc39ca6aefa2",
+ "tree_unchanged": true,
+ "exits": [
+  0,
+  0,
+  0
+ ],
+ "green": true,
+ "tools": [
+  {
+   "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "--no-cache",
+    "--config",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\windows-run-0001\\source/pyproject.toml",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 0,
+   "stdout": "All checks passed!\n",
+   "stderr": ""
+  },
+  {
+   "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "format",
+    "--check",
+    "--no-cache",
+    "--config",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\windows-run-0001\\source/pyproject.toml",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 0,
+   "stdout": "40 files already formatted\n",
+   "stderr": ""
+  },
+  {
+   "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+    "--strict",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\windows-run-0001\\source/pyproject.toml",
+    "--no-incremental",
+    "--cache-dir=C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\candidate\\evidence\\statics\\windows-run-0001\\mypy-cache",
+    "src/trader_safebox",
+    "tests/safebox"
+   ],
+   "exit": 0,
+   "stdout": "Success: no issues found in 40 source files\r\n",
+   "stderr": ""
+  }
+ ],
+ "versions": {
+  "ruff": "ruff 0.16.10",
+  "mypy": "mypy 2.4.0 (compiled: yes)"
+ },
+ "hygiene_scope_informational": null
+}

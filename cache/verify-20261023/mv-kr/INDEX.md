@@ -96,3 +96,12 @@ Originals of the changed files: pre-review/ (INDEX.md, MV-01, MV-06, MV-13, KR-0
 | KR-02 mtf flag not assessed | low | REAL | mtf/restricted assessment added; RC-KR1 change 8 records them (non-settling) |
 
 REJECTED findings: none.
+
+## Second-reader addition (Kimi Code, 2026-10-24 ~00:05 local)
+
+- MV-11: the full official Bybit v5 changelog was re-read through its newest entry (2026-10-14):
+  the ONLY batch-size change remains 2026-08-25 (category=option reduced to 5); no linear/spot
+  batch-size entry exists, so the conflict lane D recorded (batch-place page 20 linear vs
+  rate-limit page 1-10) persists as of today. Plan behaviour unchanged (no batch endpoint used).
+- MV-04: nothing to add by web reading (CAA docs still silent on algo orders; CAA never wired;
+  only a live test settles it).

@@ -114,3 +114,13 @@ sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_r
 bookDepth (timestamp,percentage,depth,notional); create_time bucket start/end semantics STILL
 UNVERIFIED, the +900 s rule stays. Evidence file: KIMI-archive-sample-F29-F30.md. The BT5
 per-file header check on ingest stays as the schema-change guard.
+
+## Second-reader additions (Kimi Code, 2026-10-23/24)
+
+- F30 -> VERIFIED: the UM daily aggTrades archive file has NO nq column (actual file header;
+  KIMI-archive-sample-F29-F30.md). F29 -> metrics/bookDepth columns VERIFIED from actual files;
+  create_time bucket start/end STILL UNVERIFIED (+900 s rule stays).
+- F32 -> VERIFIED: the official COIN-M liquidation formula was read from the FAQ's formula IMAGE
+  (the evidence type lane D could not use) and is identical to P4 PLAN:694's derived form in
+  one-way mode; hedge-mode terms follow the same per-side pattern. The P5 positionRisk comparison
+  stays, now as an implementation check, not a formula check (KIMI-f32-formula-image.md).

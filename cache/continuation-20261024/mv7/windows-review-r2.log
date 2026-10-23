@@ -1,0 +1,60 @@
+............................................................F.........   [100%]
+================================== FAILURES ===================================
+_______ test_bulk_tickers_reject_a_wrong_category_and_duplicate_symbols _______
+
+    def test_bulk_tickers_reject_a_wrong_category_and_duplicate_symbols() -> None:
+        """RV14/50."""
+        wrong = copy.deepcopy(payload("tickers_linear_btcusdt.json"))
+        wrong["result"]["category"] = "spot"
+        with pytest.raises(ParseFailure, match="wrong_category"):
+            parse_tickers(wrong, category=LINEAR, fetched_utc_ns=START_UTC_NS)
+        duplicated = copy.deepcopy(payload("tickers_linear_btcusdt.json"))
+        duplicated["result"]["list"] *= 2
+        with pytest.raises(ValueError, match="twice"):
+>           parse_tickers(duplicated, category=LINEAR, fetched_utc_ns=START_UTC_NS)
+
+tests\unit\adapters\bybit\test_review_regressions.py:526: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+payload = {'retCode': 0, 'retMsg': 'OK', 'result': {'category': 'linear', 'list': [{'symbol': 'BTCUSDT', 'lastPrice': '82262.70'...: 'BTCUSDT', 'lastPrice': '82262.70', 'indexPrice': '82298.19', 'markPrice': '82262.70', ...}]}, 'retExtInfo': {}, ...}
+category = <BybitCategory.LINEAR: 'linear'>
+fetched_utc_ns = 1792105620057000000
+
+    def parse_tickers(
+        payload: object, *, category: BybitCategory, fetched_utc_ns: int
+    ) -> BybitTickerBatch:
+        """``/v5/market/tickers`` of ``category``: every row that reads; a bad row is counted.
+    
+        Raises:
+            ParseFailure: the envelope, the category or the list cannot be read, a symbol appears
+                twice, or no row reads at all (an answer with rows but none usable is not data).
+        """
+        answer = envelope(payload)
+        _check_category(answer.result, category)
+        rows = as_array(required(answer.result, _LIST), _LIST)
+        tickers: list[BybitTicker] = []
+        rejections = Rejections()
+        for index, raw in enumerate(rows):
+            try:
+                tickers.append(parse_ticker_row(as_object(raw, f"list[{index}]")))
+            except ParseFailure as failure:
+                rejections.note(row_name(raw, index), failure)
+        if rows and not tickers:
+            raise ParseFailure(_LIST, "no_usable_row")
+        try:
+            return BybitTickerBatch(
+                category=category,
+                tickers=tuple(tickers),
+                rejected=rejections.count,
+                samples=rejections.samples,
+                venue_time_ms=answer.venue_time_ms,
+                fetched_utc_ns=fetched_utc_ns,
+            )
+        except ValueError:
+>           raise ParseFailure(_LIST, "duplicate_symbol") from None
+E           trader.adapters.bybit.parsing.ParseFailure: list:duplicate_symbol
+
+src\trader\adapters\bybit\parse_market.py:483: ParseFailure
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/bybit/test_review_regressions.py::test_bulk_tickers_reject_a_wrong_category_and_duplicate_symbols
+1 failed, 69 passed in 0.97s

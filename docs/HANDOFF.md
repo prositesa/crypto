@@ -138,6 +138,12 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: KR1 parallel verification found inherited KR4
+  coverage omissions: test_defaults USER_DECISION_DEFAULTS and test_properties _INT_KEYS
+  did not list the existing venue.kraken.ws_ping_s key. Root owns these two canonical test
+  files for the exact KR4-only rows (no KR1 keys imported). Four targeted cases PASS in KR1's
+  tree; apply/verify the exact two-row patch here. Product defaults/limits remain unchanged.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: focused Linux B on immutable b043d54b6 source
   GREEN47 PASS/0fail/0skip, source1176files unchanged. Includes all new native static-book
   cases, existing virtual factory custody, public helper compatibility/settings, the repaired

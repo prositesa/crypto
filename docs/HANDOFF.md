@@ -138,6 +138,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: the sole independent MV8 source finding is FIXED.
+  Explicit candle prefix is required for both admission and timeframe;8bare interval names
+  cannot construct/parse/plan/decode as vendor channels. All8valid prefixed controls retain
+  native selector encoding and BUSINESS routing. Before8causalFAIL, after36PASS (8new+28affected)
+  on Windows. Other103OKXcases reused unchanged:139distinct cases total, not131+36 credit.
+  Ruff/strictmypy2files PASS; Ruff requested only formatting, applied with unchanged behavior.
+  Independent reviewer CLOSED exact repair without rerunning tests. No REST/financial changes.
+  NEXT commit repaired source, immutable Linux36case focus, then required full MV8 gate on
+  that corrected pin. Preserve original deb3ae4bd1199LinuxPASS and explicitly cancelled gate
+  logs; they are original-source evidence, not final acceptance. PR6 remains draft/dependsPR4.
+
 - 2026-10-24, Codex 01a16a93 / win-naji ROOT CLAIM: minimal MV8 review repair in
   src/trader/adapters/okx/stream_catalog.py and tests/unit/adapters/okx/test_streams.py ONLY.
   Independent peer found bare intervals (1m without candle prefix) admitted as vendor topics;

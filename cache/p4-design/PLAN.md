@@ -1818,3 +1818,30 @@ Source: docs/spec/readme-answers.md row "COIN-M collateral has its own allowance
 - Required tests (R9): a 0.05 BTC collateral wallet (5,000 USD at E 10,000) no longer blocks an unrelated crypto entry (an ETHUSDT long is APPROVED where the R7-literal book would reject it with LIMIT_CORRELATION or a stress code); a BTC long that would take |D_BTC| above the allowance is clipped or rejected with RISK.LIMIT_COIN_COLLATERAL; a BTCUSD_PERP short hedge is never limited by it; exactly at the allowance and one step above.
 - Mutations (R9, re-applied by H4): collateral counted in the cluster cap again; the collateral cap dropped; the sign test inverted (a hedge limited); > against >=.
 - The ceiling guard (AMENDMENT 8) is unaffected: it has no collateral figure; the guard's A_v already treats a coin pool by K_p (Q24).
+
+
+========================================================================
+P4 AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), copied verbatim by the lead action LA-FV1 on 2026-10-23; decisions: docs/spec/readme-answers.md "2026-10-23 — Every product on Binance, Bybit, OKX and Kraken" and "2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)".
+**P4 AMENDMENT FV (binds FV1 and the later FV tasks; nothing in R12-R14 changes behaviour; H-FV1 lands in P4-H2).**
+- FV1 lands AFTER P4-V (never inside chunk B). It pins LIMIT_FAMILIES and RISK_FAMILIES to the explicit five-family tuple (K-FV19)
+  BEFORE appending the FV families; the limit-set tables and their hash keep exactly the five families; the default of
+  `risk.limits.allowed_families` becomes the explicit is_futures tuple of those five (byte-identical value); decide() ANDs the
+  product switch and sbox's readiness (RISK.PRODUCT_OFF, RISK.PRODUCT_NOT_READY). Futures goldens stay byte-identical.
+- FV6, FV9 and FV10 each widen LIMIT_FAMILIES for their families with strict FamilyLimits, declaring the limit-set hash re-pin and
+  its effect on stored limit sets, R11 records and paper configs, and add the dated, spot, margin and option models of section 7.
+- risk_book's collateral rule (risk_book.py:36-44 "every pool whose asset is not a stable USD asset is such a holding") becomes:
+  a coin pool is a holding for its BOT quantity only (bot_capital designation + bot lots); foreign quantity is neither equity nor
+  exposure (FV-L12). Binance COIN-M pools keep their whole-wallet designation (goldens unchanged).
+- H-FV1 (Special funding) is a P4-H2 row.
+
+
+========================================================================
+P4 AMENDMENT FV 2026-10-23: FUTURES HAND-OFF H-FV1 (source .cache/fv-design/PLAN.md section 9.1)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.1 "Gaps that affect FUTURES now (found by the FV research and its review; hand to their owners before GO LIVE; LA-FV1)", copied verbatim by the lead action LA-FV1 on 2026-10-23. Owner in this plan: H-FV1: P4-H2. Its SI6 and P5-E13 parts are recorded in .cache/si-design/PLAN.md and .cache/p5-design/PLAN.md.
+- H-FV1 (named owners): Binance TradFi perpetuals pay a dividend "Special" funding (GET /fapi/v1/fundingRate rateType Special;
+  income SPECIAL_FUNDING_FEE, DOC BN P6). P4-H2 (arithmetic hardening) makes P4's funding estimate count Special prints as adverse
+  funding when published (inside P4's own hardening and verifier, so P4 behaviour changes only there); the SI6 owner makes G6F
+  count them; P5-E13 recon classifies the income type. TRADIFI_PERPETUAL is ON at GO LIVE, so this is a futures fix, not FV work.

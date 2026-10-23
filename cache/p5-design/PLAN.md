@@ -2260,3 +2260,26 @@ Scope:
 **9. UNCHANGED.**
 - AMENDMENTS 1-4, except where sections 4 and 5 above move GO LIVE, limits.set, the key verbs, SMTP and the WebSocket API path.
 - Idempotency, protection first, the exchange as the source of truth, and no dead-man switch.
+
+
+========================================================================
+P5 AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), copied verbatim by the lead action LA-FV1 on 2026-10-23; decisions: docs/spec/readme-answers.md "2026-10-23 — Every product on Binance, Bybit, OKX and Kraken" and "2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)".
+**P5 AMENDMENT FV (binds E0, E1, E8, E12, E13, E15).**
+- E0's "No withdrawal, transfer, wallet, Spot, Margin or Options code" reads "No withdrawal, transfer or wallet code; Spot, Margin,
+  Options, Event and Spread code only in the FV task files with exact grants (FV_WRITE_HOMES)".
+- E1: VenueModels carry the family on every order and position (futures only until FV); OWN_CLIENT_ID_RE gains nothing now.
+- E13: recon keeps the "unknown wallet movement" alarm; FV22 adds the product ledgers.
+
+
+========================================================================
+P5 AMENDMENT FV 2026-10-23: FUTURES HAND-OFFS H-FV1, H-FV6 (source .cache/fv-design/PLAN.md section 9.1)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.1 "Gaps that affect FUTURES now (found by the FV research and its review; hand to their owners before GO LIVE; LA-FV1)", copied verbatim by the lead action LA-FV1 on 2026-10-23. Owner in this plan: H-FV1: P5-E13 (its P4-H2 and SI6 parts are recorded in .cache/p4-design/PLAN.md and .cache/si-design/PLAN.md); H-FV6: the P5 owner.
+- H-FV1 (named owners): Binance TradFi perpetuals pay a dividend "Special" funding (GET /fapi/v1/fundingRate rateType Special;
+  income SPECIAL_FUNDING_FEE, DOC BN P6). P4-H2 (arithmetic hardening) makes P4's funding estimate count Special prints as adverse
+  funding when published (inside P4's own hardening and verifier, so P4 behaviour changes only there); the SI6 owner makes G6F
+  count them; P5-E13 recon classifies the income type. TRADIFI_PERPETUAL is ON at GO LIVE, so this is a futures fix, not FV work.
+- H-FV6 (P5 owner): Binance COIN-M stop types move to POST /dapi/v1/algoOrder (-4120 on /dapi/v1/order after a date "announced
+  separately", U-BN-10); P5 already plans algoOrder; keep the capability flag.

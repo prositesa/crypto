@@ -1619,3 +1619,11 @@ permission is not established. Codex and Copilot official account/headless paths
 also rechecked. Existing six router executables remain untouched; current signed-in
 entitlements and actual provider gates remain open. See the dated current research
 matrix; preserved 15Oct text does not override newer verified facts.
+
+
+========================================================================
+Brain AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), copied verbatim by the lead action LA-FV1 on 2026-10-23; decisions: docs/spec/readme-answers.md "2026-10-23 — Every product on Binance, Bybit, OKX and Kraken" and "2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)".
+**Brain AMENDMENT FV (B10; nothing in BR-B8).** The charter line of 8.4 and DecisionV2 arrive together in FV24 (one human-owned
+version bump); BR-B8's charter is unchanged; the B10 egress adds no new host for brains.

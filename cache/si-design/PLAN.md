@@ -3613,3 +3613,49 @@ Round 2 ran three lenses (guard-bypass-2, guard-math-2, feasibility-consistency-
 
 **Open items this round leaves to him:** Q5 (AMENDED: the reset floor, proposed yes), Q23 (the gap budget, ON by default, his switch), Q24 (COIN-M limits in USD; no default; its text now states the coin-wallet part), Q25 (to be decided before router visit 1), Q26 (AMENDED: no act of his). The lead records the Q5 and Q23 defaults in readme-answers when the plan is adopted (L-5).
 - KR-J-LMAX (2026-10-17, after the Kraken round-2 completion): 6.D G7 for KRAKEN now also returns L_max, matching the 4.4 verb row and ATK2-01; applied from kr-design [J].
+
+
+========================================================================
+SI AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), copied verbatim by the lead action LA-FV1 on 2026-10-23; decisions: docs/spec/readme-answers.md "2026-10-23 — Every product on Binance, Bybit, OKX and Kraken" and "2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)".
+**SI AMENDMENT FV (binds SI1, SI2, SI6, SI7, SI8 seams now; FV4, FV5, FV11, FV31 later).**
+- Hand this text to the ACTIVE claimant of the SAFE BOX tasks on the HANDOFF work board ("Linux SAFE BOX foundation (existing
+  SI3/SI7)", a Codex session today): never edit its files concurrently; the seam is added by that owner or after its claim closes.
+- Split of ownership (one owner per piece): SI7 owns the product_switch record {venue, family, state ON|OFF, actor, ts, reason},
+  its one-time first values (DEFAULT_SWITCH of .cache/fv-design/PLAN.md 5.1-5.5, journaled), its fail-closed rule (FV-L1) and its
+  binding into CeilingView and ceiling_set_sha256 together with every 7.9 key and default; SI8 owns the READ-ONLY matrix (every
+  non-futures cell disabled "قيد البناء" until built); FV4 owns the writer verb, readiness, the drill admission, permission
+  acknowledgement, bot-capital entry and the e-mails. FV1 lands before the SI7 owner adds the record, so the record is built on
+  the FV1 wire types. Until FV4 the matrix is read-only: a futures family can be excluded only through allowed_families (the page
+  says so).
+- CeilingView (guard_wire.py, trader_safebox/wire.py, parity test) carries product_switches and the 7.9 product numbers (FV1 seam);
+  GuardFacts carries only sbox's readiness per (venue, family, segment). G3 refuses a RISK_INCREASING request whose family's switch
+  is OFF or whose segment is not READY, the family worked out by sbox from its own instrument catalogue (FV-L2; an unknown symbol
+  refused; a declared family that disagrees is GUARD.ENVELOPE_MISMATCH). Only the drill admission of 5.1 passes a NOT_READY
+  segment.
+- Readiness: every item computed by sbox from its own state (C-FV23): BUILT = its own allow-list rows with `licensed: true` (flipped
+  only in the safe-box release after the group's verifier row, which he approves); DRILL from its own drill journal; ACCOUNT_MODE,
+  KEY_PERMISSION, WALLET_FUNDED (bot_capital), AGREEMENT and ALLOWED_FAMILY from its own reads and records. Core's view is display.
+- Effect: the per-product Effect text of .cache/fv-design/PLAN.md 7.8 is added to "Effect" (C-FV20); G-P7 and G-P8 extended to
+  spot, stock and margin pools; uncovered spot, tokenized spot and stock quantity counts in A_v at full notional (7.8 G9).
+- Scoped G4/G15: MARGIN_MODE = ISOLATED binds every futures position on every slot and every MAIN account; a SUB slot in cross holds
+  options only (allow-list per slot, GUARD.SLOT_SCOPE), with the free-balance and zero-liability rules of C-FV3.
+- Slots: connecting, renewing or losing a SUB or SPOT_API slot (FV31, his act) is a per-slot event: it never voids the global lva_
+  and never trips the MAIN slot's futures; each slot has its own VENUE_ACCOUNT identity baseline; a withdraw or transfer permission on
+  any slot still refuses everything everywhere.
+- "Refused by name: every spot path or category" becomes "every path of a product that is OFF, unlicensed or not built"; SG2 reads
+  "no path of an OFF product"; the mutation "Bybit category spot accepted" becomes "accepted while SPOT is OFF".
+- G2 per product (C-FV2) from FV5, with the drift tripwire (a newly seen, unacknowledged permission refuses that venue).
+- A class-H key added after GO LIVE arrives only in a safe-box release he approves, which rebinds consent in the same transaction
+  (7.9); never an unattested change.
+
+
+========================================================================
+SI AMENDMENT FV 2026-10-23: FUTURES HAND-OFF H-FV1 (source .cache/fv-design/PLAN.md section 9.1)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.1 "Gaps that affect FUTURES now (found by the FV research and its review; hand to their owners before GO LIVE; LA-FV1)", copied verbatim by the lead action LA-FV1 on 2026-10-23. Owner in this plan: H-FV1: the SI6 owner. Its P4-H2 and P5-E13 parts are recorded in .cache/p4-design/PLAN.md and .cache/p5-design/PLAN.md.
+- H-FV1 (named owners): Binance TradFi perpetuals pay a dividend "Special" funding (GET /fapi/v1/fundingRate rateType Special;
+  income SPECIAL_FUNDING_FEE, DOC BN P6). P4-H2 (arithmetic hardening) makes P4's funding estimate count Special prints as adverse
+  funding when published (inside P4's own hardening and verifier, so P4 behaviour changes only there); the SI6 owner makes G6F
+  count them; P5-E13 recon classifies the income type. TRADIFI_PERPETUAL is ON at GO LIVE, so this is a futures fix, not FV work.

@@ -1952,3 +1952,11 @@ P17 AMENDMENT 2 2026-10-16 (multi-venue: Binance + Bybit + OKX; source .cache/mv
   - The 80% and 90% disk alarms are re-based on the readme :169 reserve, since the storage governor now also governs the CIJ, the shadow outputs, the SI logs and the coder transcripts (si-design 4.16).
   - RS8 (FN22 hygiene.rsc): if he accepts P17 Q2, it re-creates the phone peer with client-allowed-address=172.31.0.2/32,172.31.2.2/32 (and keeps that value if phone tcp/22 is dropped).
   - New portal page "التطوير الذاتي".
+
+
+========================================================================
+P17 / LX AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), copied verbatim by the lead action LA-FV1 on 2026-10-23; decisions: docs/spec/readme-answers.md "2026-10-23 — Every product on Binance, Bybit, OKX and Kraken" and "2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)". The same text is appended to .cache/linux-design/PLAN.md (LX).
+**P17 / LX AMENDMENT FV.** FN4 GO LIVE package shows the switch matrix read-only; LX egress rows per FV task (NEEDS_ROUTER_ACT);
+P17 C14 "unsupported Binance options" reads "supported, OFF by default".

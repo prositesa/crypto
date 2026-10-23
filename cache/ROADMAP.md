@@ -550,3 +550,12 @@ Touch points on the way (short, when asked):
 - The P5 plan speaks of "Phase 4 chunk A / chunk B". No plan defines the split, so this roadmap treats P4 as one queue (R2 to V). A split changes nothing in the totals.
 - Where B16 sits: its line says "after P4 R14 and the core service wiring of RiskEngine". That wiring is a P5 hand-off (BR section 10 item 4), assumed to land by P5-E17.
 - When `.cache/p17-design/PLAN.md` lands, replace the S12 guess and re-run the totals. The scratch generator is in this session's scratchpad (`roadmap/tasks.py`).
+
+---------------------------------------------------------------------------------------------------
+
+## AMENDMENT FV (2026-10-23): correction of human step 3 (LA-FV1)
+
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), block "ROADMAP correction (LA-FV1)" (conflict C-FV5 of its section 4), copied verbatim by the lead action LA-FV1 on 2026-10-23. Human step 3 is act 3 of section 6 above ("Binance key: Vanilla Options and FIX API OFF").
+
+**ROADMAP correction (LA-FV1).** Human step 3 reads: "the new router key: Reading + Futures, withdrawals OFF. Add Spot or Options
+permissions only when you switch that product ON (the safe-box page tells you which). Your laptop key keeps what readme :103 says."

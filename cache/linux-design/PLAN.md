@@ -798,3 +798,11 @@ LX AMENDMENT 5 2026-10-16 (multi-venue: Binance + Bybit + OKX; source .cache/mv-
   - L10: trader-release gains si-install, activate --canary, promote, rollback, staged activation, repo-receive and repo-export; services start from the resolved release path (H-SI-02); /data/releases/current uses the pending/tries rule of the safe-box slot protocol, so an activation interrupted by a power cut boots back to the parent; prune keeps 10 plus LKG.
   - C1-C2 are re-pointed to C-SB1..C-SB3.
   - Kit: the sbox and workshop blocks, each with its private data mounts and a root-dir per image version (si-design 4.1 SF-P), and the numbered visit-1 order V0-V8 of SI9 with sbox-rollback.rsc; the static-ip R4 local rule widened from 172.31.0.0/24 to 172.31.0.0/16 by set, then the relay rule for 172.31.2.2, and the REMOVAL of the 172.31.0.2 relay rule (static-ip RECOMMENDATION.md:244; do-not-run-before-SI9); the phone peer's client-allowed-address=172.31.0.2/32,172.31.2.2/32 (D5 and R7 :719 amended: the phone's AllowedIPs are 172.31.0.2/32 and 172.31.2.2/32, his edit in the WireGuard app); the WireGuard forward line to 172.31.2.2 tcp/844 placed before the WG: drop rule.
+
+
+========================================================================
+P17 / LX AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), copied verbatim by the lead action LA-FV1 on 2026-10-23; decisions: docs/spec/readme-answers.md "2026-10-23 — Every product on Binance, Bybit, OKX and Kraken" and "2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)". The same text is appended to .cache/p17-design/PLAN.md (P17).
+**P17 / LX AMENDMENT FV.** FN4 GO LIVE package shows the switch matrix read-only; LX egress rows per FV task (NEEDS_ROUTER_ACT);
+P17 C14 "unsupported Binance options" reads "supported, OFF by default".

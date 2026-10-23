@@ -3134,3 +3134,40 @@ Not new at completion, but still unbuilt (written by the cut-off reviser in LA-K
 
 - **KR hand-off.** The Kraken write table, signer, private WebSocket relay and permission read (Withdrawal API "No Access") are safe-box modules. Their tasks follow kr-design's numbering and land in SI2, SI4, SI5 and SI6 as data rows. kr-design's rows are section 6.D KRAKEN ROWS; where 6.D and any other si text disagree on Kraken, 6.D wins.
   - For kr-design's reviser (so [J] and 6.D stay one text): 6.D carries these round-2 edits to [J]: B1's stopPrice = S*_pos (or the declared stop when they are equal or S*_pos is unknown; QR2-09); G2's re-read cadence "every 30 s for 2 minutes, then every 60 s until 1,800 s, then 900 s" (PC2-30); G6K, the guard's own Kraken fee measurement (ATK2-02, QR2-12); the B4 trigger on S*_pos and the attribution rule (QR2-07); RS-KR's fallback and the per-position lock (QR2-08); G2's IP rule against RELAY_IPS (PC2-29); the G18 lane names (BACKSTOP for PROTECT). kr-design's "Shared-IP hold" stays withdrawn (kr :601). The G7 note already reads "one formula, the SAFE BOX's" (round 2 ATK2-01 confirms it: the per-side linear line is never used for inverse contracts, and the KR15 golden table is recomputed on the one line with m = MM + F_V).
+
+
+========================================================================
+KR AMENDMENT FV 2026-10-23 (the user: every product on Binance, Bybit, OKX and Kraken; source .cache/fv-design/PLAN.md section 9.2)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.2 (amendment texts), copied verbatim by the lead action LA-FV1 on 2026-10-23; decisions: docs/spec/readme-answers.md "2026-10-23 — Every product on Binance, Bybit, OKX and Kraken" and "2026-10-23 — FV plan accepted with the recommended defaults (Q-FV-1..Q-FV-33)".
+**KR AMENDMENT FV (binds laws 4 and 7, KR-W1, KR0, KR1, KR13, KR15, KR3, KR19, KR23).**
+- KR0 and KR1 are OVERDUE (slot "NOW, before MV2 and P4-R5"; R5 is done) and are hard predecessors of FV1.
+- Law 4 adds: "api.kraken.com is the SPOT_API slot of Kraken: refused while every Kraken spot family is OFF; never WalletTransfer,
+  AccountTransfer, Earn, withdrawal or address paths."
+- Law 7 "spot orders, ever" reads "spot orders outside FV21's granted module, or of an OFF product".
+- KR-W1 admits FF_ only through FV8's rows (Q-KR1 "FF_ never used" superseded by the 2026-10-23 decision); PI_ and FI_ stay refused
+  (delisted).
+- [J] :2552: rfqs/open-rfqs and accept-offer become FV21 rows (requester only), on the Kraken SUB slot only, refused while Kraken
+  OPTION is OFF; an OF_ request with the MAIN key is refused by name; options-mm-*, rfq-assignment, assignmentprogram,
+  portfolio-margining writes stay refused by name.
+- KR19: connect text and check gain H-FV9 ("never enable options on the MAIN account"; MAIN not unified, not portfolio-margined);
+  slot intake for SPOT_API and SUB is FV31's.
+- KR13: as MV15 in the MV AMENDMENT FV (legs keyed by family).
+- Q-KR5 becomes "a spot key only when he switches a Kraken spot family ON" (Q-FV-9).
+
+
+========================================================================
+KR AMENDMENT FV 2026-10-23: FUTURES HAND-OFFS H-FV3, H-FV7, H-FV9 (source .cache/fv-design/PLAN.md section 9.1)
+========================================================================
+Source: .cache/fv-design/PLAN.md section 9.1 "Gaps that affect FUTURES now (found by the FV research and its review; hand to their owners before GO LIVE; LA-FV1)", copied verbatim by the lead action LA-FV1 on 2026-10-23. Owner in this plan: H-FV3: the KR owner; H-FV7: the KR owner; H-FV9: KR19 and the KR owner.
+- H-FV3 (KR owner): Kraken maker protection. The held-request cap of 500 is already in force; from 2026-10-29 08:00 UTC leverage
+  and margin-mode changes are allowed while requests are held, and the new error editAlreadyHeld appears (DOC KR P1). KR 4.6 "no
+  leverage write while any own request is held" stays the stricter rule until a drill proves the new behaviour; FakeKraken gains
+  editAlreadyHeld.
+- H-FV7 (KR owner): Kraken PI_/FI_ settle on 2026-10-30; leftover Coin-M collateral moves to spot after 2026-11-15 08:00 UTC (DOC KR
+  P4). Nothing to trade; recon must not alarm on that automatic movement in his account (a FOREIGN ledger class).
+- H-FV9 (KR19/KR owner, futures account safety): Kraken turns portfolio margin on for options users and cross-margins options and
+  futures in one wallet (K-FV21). The KR19 connect check and the safe-box key text add: "never enable options on this (MAIN)
+  account"; sbox reads whether MAIN is unified or portfolio-margined where an API shows it (UNVERIFIED U-FV-33) and otherwise asks
+  him to confirm and raises an alarm on any margin field outside the isolated model; a positive read stops Kraken futures entries
+  (HUMAN trip, like a key or account change).

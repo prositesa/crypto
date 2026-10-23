@@ -1,4 +1,4 @@
-"""WebSocket order book synchronisation for Bybit and OKX (L0): the venues' own sequence rules.
+"""WebSocket order book synchronisation (L0): each venue's own sequence rules.
 
 "A snapshot replaces the book; every later frame must continue the venue's own sequence; any
 inconsistency withdraws the book and asks for a new subscription." This module is that rule for the
@@ -11,7 +11,8 @@ feeds them in, publishes the views and resubscribes the topic when a ``Resync`` 
 
 Owner document: the multi-venue plan of 2026-10-16 (.cache/mv-design/PLAN.md task MV6 "L0
     WebSocket book sync for Bybit and OKX", section 4.5 E3 "fresh prices", section 10 U-11 and the
-    lane D verification MV-07 of 2026-10-23); the official pages: Bybit
+    lane D verification MV-07 of 2026-10-23); Kraken plan .cache/kr-design/PLAN.md task KR5
+    (full-depth snapshot and per-product seq + 1); the official pages: Bybit
     https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook (quoted in the MV-07
     evidence, accessed 2026-10-23) and the OKX V5 API document saved on 2026-10-15
     (.cache/mv-design/okx-v5/okx-docs-v5-en.txt, "WS / Order book channel", lines 29700-29972).
@@ -181,6 +182,13 @@ class BybitFrameKind(StrEnum):
 
     SNAPSHOT = "snapshot"
     DELTA = "delta"
+
+
+class KrakenFrameKind(StrEnum):
+    """The two public Kraken book feeds (KR5); a delta carries one absolute level."""
+
+    SNAPSHOT = "book_snapshot"
+    DELTA = "book"
 
 
 class OkxBookChannel(StrEnum):
@@ -415,6 +423,58 @@ class OkxBookFrame:
 
 
 # ---------------------------------------------------------------------------------------------
+# Kraken public full-depth frames (KR5)
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class KrakenBookFrame:
+    """One parsed Kraken book message, with exact levels and the venue's millisecond time.
+
+    A snapshot is the full book, best first on each side. A delta holds exactly one level:
+    buy becomes bids, sell becomes asks, and quantity zero deletes it. The codec, not L0,
+    parses JSON and maps the wire side. The common 5,000-level bound is a refusal bound;
+    an oversized full book is never silently truncated and reported as complete.
+    """
+
+    product_id: str
+    kind: KrakenFrameKind
+    seq: int
+    ts_ms: int
+    bids: tuple[Level, ...]
+    asks: tuple[Level, ...]
+
+    def __post_init__(self) -> None:
+        """Refuse malformed frames before they can enter a synchroniser."""
+        fault = self.fault()
+        if fault is not None:
+            raise ValueError(fault)
+
+    def fault(self) -> str | None:
+        """Short fixed reason, including defence against constructor-bypassed frames."""
+        kind: object = self.kind
+        if not isinstance(kind, KrakenFrameKind):
+            return "kind must be a KrakenFrameKind"
+        if not _is_plain_int(self.seq, 0, MAX_UPDATE_ID):
+            return "seq must be a non-negative bounded int"
+        fault = (
+            _symbol_fault(self.product_id, "product_id")
+            or _time_fault(self.ts_ms)
+            or _sides_fault(
+                self.bids,
+                self.asks,
+                snapshot=self.kind is KrakenFrameKind.SNAPSHOT,
+                depth=MAX_LEVELS_PER_SIDE,
+            )
+        )
+        if fault is not None:
+            return fault
+        if self.kind is KrakenFrameKind.DELTA and len(self.bids) + len(self.asks) != 1:
+            return "a Kraken delta must contain exactly one level"
+        return None
+
+
+# ---------------------------------------------------------------------------------------------
 # Output records
 # ---------------------------------------------------------------------------------------------
 
@@ -523,11 +583,21 @@ def _distance_bps(touch: Decimal, frontier: Decimal | None) -> float | None:
 class _Window:
     """The book of one stream: both sides, the last id and a version that never goes back."""
 
-    __slots__ = ("_asks", "_bids", "_depth", "_symbol", "_views", "last_id", "version")
+    __slots__ = (
+        "_asks",
+        "_bids",
+        "_depth",
+        "_full_depth",
+        "_symbol",
+        "_views",
+        "last_id",
+        "version",
+    )
 
-    def __init__(self, symbol: str, depth: int) -> None:
+    def __init__(self, symbol: str, depth: int, *, full_depth: bool = False) -> None:
         self._symbol = symbol
         self._depth = depth
+        self._full_depth = full_depth
         self._bids = _Side(is_bid=True)
         self._asks = _Side(is_bid=False)
         self.last_id = -1
@@ -601,7 +671,7 @@ class _Window:
         held = len(side.prices)
         count = held if levels is None else min(levels, held)
         listed = side.top_levels(count)
-        if held >= self._depth or count < held:
+        if (held >= self._depth and not self._full_depth) or count < held:
             return listed, listed[-1][0]
         return listed, None
 
@@ -618,13 +688,13 @@ class _Window:
 class _BookSync:
     """What both venues share: the state, the window, the counters and the resync answer."""
 
-    def __init__(self, symbol: str, depth: int) -> None:
+    def __init__(self, symbol: str, depth: int, *, full_depth: bool = False) -> None:
         fault = _symbol_fault(symbol, "symbol")
         if fault is not None:
             raise ValueError(fault)
         self._symbol = symbol
         self._depth = depth
-        self._window = _Window(symbol, depth)
+        self._window = _Window(symbol, depth, full_depth=full_depth)
         self._state = BookSyncState.RESET_PENDING
         self._last_confirmed_ms: int | None = None
         self._last_resync: Resync | None = None
@@ -883,3 +953,45 @@ class OkxBookSync(_BookSync):
             self._window.update((), (), seq_id)
         self._heartbeats += 1
         return self._confirm(ts_ms, snapshot=False)
+
+
+class KrakenBookSync(_BookSync):
+    """The full Kraken book for ONE product; seq is never shared with another product.
+
+    Every snapshot replaces the book, including after a resubscription or sequence restart.
+    A delta must have exactly the previous seq + 1. Any gap, duplicate, malformed frame,
+    wrong product, empty/crossed/locked book or resource overflow withdraws the view and
+    returns the common Resync contract. The caller unsubscribes/resubscribes after a new
+    inconsistency and waits for a full snapshot. No checksum or external price is invented;
+    KR9's independent top check remains a separate obligation.
+    """
+
+    def __init__(self, product_id: str) -> None:
+        """Create a bounded full-depth book in RESET_PENDING."""
+        super().__init__(product_id, MAX_LEVELS_PER_SIDE, full_depth=True)
+
+    def apply(self, frame: KrakenBookFrame) -> BookView | Resync:
+        """Apply one product's frame; return a proven continuous view or a resync request."""
+        refusal = self._refusal(frame)
+        if refusal is not None:
+            return refusal
+        if frame.kind is KrakenFrameKind.SNAPSHOT:
+            return self._install(frame.bids, frame.asks, frame.seq, frame.ts_ms)
+        if self._state is not BookSyncState.SYNCED:
+            return self._resync(ResyncReason.AWAITING_SNAPSHOT, "delta without a full book")
+        last_id = self._window.last_id
+        if frame.seq <= last_id:
+            return self._resync(ResyncReason.NOT_INCREASING, "book seq did not increase")
+        if frame.seq != last_id + 1:
+            return self._resync(ResyncReason.SEQUENCE_GAP, "book seq skipped an update")
+        return self._chain(frame.bids, frame.asks, frame.seq, frame.ts_ms)
+
+    def _refusal(self, frame: object) -> Resync | None:
+        if type(frame) is not KrakenBookFrame:
+            return self._resync(ResyncReason.INVALID_FRAME, "not a native KrakenBookFrame")
+        fault = frame.fault()
+        if fault is not None:
+            return self._resync(ResyncReason.INVALID_FRAME, fault)
+        if frame.product_id != self._symbol:
+            return self._resync(ResyncReason.WRONG_STREAM, "frame of another product")
+        return None

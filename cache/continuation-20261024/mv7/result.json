@@ -1,0 +1,399 @@
+{
+  "completed_utc": "2026-10-23T21:34:52.375392+00:00",
+  "scope": "MV7 bounded source and test repairs in canonical checkout; no git/HANDOFF/sync edits",
+  "saved_review": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\rv-MV7\\results.json",
+  "saved_review_sha256": "6b1f5bdac028f0a143df0d606f16729cd2f46cb0787461752064002649ecdfab",
+  "probes": [
+    {
+      "probe": "RV-01 429 does not hold the lanes",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_each_rate_response_stops_the_next_send_until_exact_expiry"
+    },
+    {
+      "probe": "RV-02 10018 not a rate code (REJECTED)",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_unsaved_doc_codes_keep_their_failure_class + test_each_rate_response_stops_the_next_send_until_exact_expiry"
+    },
+    {
+      "probe": "RV-03 10429 INDETERMINATE",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_unsaved_doc_codes_keep_their_failure_class + test_each_rate_response_stops_the_next_send_until_exact_expiry"
+    },
+    {
+      "probe": "RV-03b 10000 REJECTED (not retryable)",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_unsaved_doc_codes_keep_their_failure_class"
+    },
+    {
+      "probe": "RV-03c 10017 ACCEPTED",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_unsaved_doc_codes_keep_their_failure_class"
+    },
+    {
+      "probe": "RV-04 tickers frame of another symbol accepted",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_each_nonbook_stream_rejects_a_row_of_another_symbol"
+    },
+    {
+      "probe": "RV-05 trade row of another symbol accepted",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_each_nonbook_stream_rejects_a_row_of_another_symbol"
+    },
+    {
+      "probe": "RV-06 liquidation row of another symbol accepted",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_each_nonbook_stream_rejects_a_row_of_another_symbol"
+    },
+    {
+      "probe": "RV-07 stream kline end not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_kline_stream_rejects_an_end_outside_the_topic_interval"
+    },
+    {
+      "probe": "RV-08 ticker snapshot merges onto the old state",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_new_ticker_snapshot_drops_values_omitted_from_the_new_snapshot"
+    },
+    {
+      "probe": "RV-09 H1 interval text 120 (2h bars as 1h)",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_hour_and_quarter_hour_requests_use_their_exact_venue_intervals"
+    },
+    {
+      "probe": "RV-10 M15 interval text 360",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_hour_and_quarter_hour_requests_use_their_exact_venue_intervals"
+    },
+    {
+      "probe": "RV-11 every request gets the bulk byte cap",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_the_request_uses_the_cap_of_its_actual_table_row"
+    },
+    {
+      "probe": "RV-11b tickers row capped ORDINARY",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_the_request_uses_the_cap_of_its_actual_table_row"
+    },
+    {
+      "probe": "RV-12 a shorter throttle shortens a running one",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_later_shorter_throttle_does_not_shorten_the_existing_hold"
+    },
+    {
+      "probe": "RV-13 share spent reported as THROTTLED",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_share_spending_is_shared_across_clients_and_mapped_to_budget_refused"
+    },
+    {
+      "probe": "RV-14 tickers category not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_bulk_tickers_reject_a_wrong_category_and_duplicate_symbols"
+    },
+    {
+      "probe": "RV-15 funding history order not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_history_reversed_in_venue_order_is_rejected_whole"
+    },
+    {
+      "probe": "RV-16 open interest symbol not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_history_of_another_symbol_is_rejected_whole"
+    },
+    {
+      "probe": "RV-17 open interest order not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_history_reversed_in_venue_order_is_rejected_whole"
+    },
+    {
+      "probe": "RV-18 recent trade symbol not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_history_of_another_symbol_is_rejected_whole"
+    },
+    {
+      "probe": "RV-19 recent trade order not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_history_reversed_in_venue_order_is_rejected_whole"
+    },
+    {
+      "probe": "RV-20 recent trade row count not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_history_row_count_never_exceeds_the_requested_limit"
+    },
+    {
+      "probe": "RV-21 funding row count not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_history_row_count_never_exceeds_the_requested_limit"
+    },
+    {
+      "probe": "RV-22 settle coin not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_instrument_admission_and_display_name_boundaries"
+    },
+    {
+      "probe": "RV-23 unknown contract type reported NOT_PERPETUAL",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_instrument_admission_and_display_name_boundaries"
+    },
+    {
+      "probe": "RV-25 leverage below one not refused",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_risk_limit_table_needs_a_tier_and_at_least_one_times_leverage"
+    },
+    {
+      "probe": "RV-26 RequestRefusedError not refunded",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_locally_refused_transport_request_refunds_the_pool"
+    },
+    {
+      "probe": "RV-27 429 with a retCode decided by the code",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_429_overrides_even_a_success_or_rejection_ret_code"
+    },
+    {
+      "probe": "RV-28 ReadEndpoint required<=params unchecked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_an_endpoint_cannot_require_an_unlisted_parameter"
+    },
+    {
+      "probe": "RV-29 ReadEndpoint version unchecked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_an_endpoint_cannot_be_of_another_api_version"
+    },
+    {
+      "probe": "RV-30 TIME cap ignores a smaller max_response_bytes",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_the_request_uses_the_cap_of_its_actual_table_row"
+    },
+    {
+      "probe": "RV-31 settings ban_s not passed to the budget",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_nondefault_budget_durations_reach_the_injected_budget"
+    },
+    {
+      "probe": "RV-31b settings window_s not passed to the budget",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_nondefault_budget_durations_reach_the_injected_budget"
+    },
+    {
+      "probe": "RV-32 H-FV8 gold row removed from coin_map",
+      "saved_status": "KILLED",
+      "resolution": "SAVED_KILL_REUSED_NO_REPEAT",
+      "new_test": null
+    },
+    {
+      "probe": "RV-33 kline category not checked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_each_history_page_rejects_a_wrong_category"
+    },
+    {
+      "probe": "RV-34 ticker frame of unknown type read as delta",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_ticker_frame_of_unknown_type_is_malformed_not_a_delta"
+    },
+    {
+      "probe": "RV-36 ticker fundingRate read unsigned",
+      "saved_status": "KILLED",
+      "resolution": "SAVED_KILL_REUSED_NO_REPEAT",
+      "new_test": null
+    },
+    {
+      "probe": "RV-38 POOL_FULL relief counts other lanes only",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_pool_relief_counts_the_oldest_protect_request_too"
+    },
+    {
+      "probe": "RV-39 trial admission in _wait_ns not refunded",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_throttle_expiring_before_error_translation_does_not_leak_a_ticket"
+    },
+    {
+      "probe": "RV-40 MALFORMED_RESPONSE mapped UNREACHABLE",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_malformed_transport_response_is_unreadable_and_stays_charged"
+    },
+    {
+      "probe": "RV-41 page limit 0 allowed",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_zero_instrument_page_limit_is_refused_before_send_or_charge"
+    },
+    {
+      "probe": "RV-42 throttle default one window -> 1 s",
+      "saved_status": "KILLED",
+      "resolution": "SAVED_KILL_REUSED_NO_REPEAT",
+      "new_test": null
+    },
+    {
+      "probe": "RV-43 risk-limit no_tier unchecked",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_a_risk_limit_table_needs_a_tier_and_at_least_one_times_leverage"
+    },
+    {
+      "probe": "RV-44 Retry-After digits unbounded",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_an_overlong_retry_after_is_ignored_without_hiding_the_status_stop"
+    },
+    {
+      "probe": "RV-45 instruments isPreListing default false when missing",
+      "saved_status": "KILLED",
+      "resolution": "SAVED_KILL_REUSED_NO_REPEAT",
+      "new_test": null
+    },
+    {
+      "probe": "RV-46 ticker bid/ask swapped",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_daily_ticker_high_and_low_are_not_interchanged"
+    },
+    {
+      "probe": "RV-47 openInterestValue mapped to open_interest",
+      "saved_status": "KILLED",
+      "resolution": "SAVED_KILL_REUSED_NO_REPEAT",
+      "new_test": null
+    },
+    {
+      "probe": "RV-48 display name fallback dropped",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_instrument_admission_and_display_name_boundaries"
+    },
+    {
+      "probe": "RV-49 kline order allows equal starts",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_equal_kline_starts_are_duplicate_data_not_an_ordered_page"
+    },
+    {
+      "probe": "RV-50 tickers duplicate symbol allowed",
+      "saved_status": "SURVIVED rc=0",
+      "resolution": "REGRESSION_ADDED_NOT_MUTATION_RERUN",
+      "new_test": "test_bulk_tickers_reject_a_wrong_category_and_duplicate_symbols"
+    }
+  ],
+  "plan_findings": [
+    {
+      "id": 1,
+      "status": "FIXED",
+      "detail": "retCode10009 retains REGION/REJECTED and records shared IP ban >=600s on HTTP200 or429; HTTP403 not counted twice. Separate-client/origin exact-expiry cases passed."
+    },
+    {
+      "id": 2,
+      "status": "FIXED_WITH_ROOT_L0_OWNER",
+      "detail": "Parser stamps BracketSource.VENUE_PUBLIC_READ; changed risk-limit assertion passed for BTCUSDT and RLUSDUSDT. Root owns enum/ranking/integration checks."
+    },
+    {
+      "id": 3,
+      "status": "OPEN_BOUNDED_MV12_INTEGRATION",
+      "detail": "Root accepted preserving rich BybitDecodedFrame until MV12 hub consumes it. Native L0 closed DecodedFrame lacks update-id and trade/liquidation batch facts and cannot faithfully represent two-bar kline frame. No lossy coercion; plan discrepancy remains open."
+    },
+    {
+      "id": 4,
+      "status": "FIXED",
+      "detail": "Admission returns NON_ASCII_SYMBOL named exclusion before record creation; printable Chinese display names for ASCII symbols remain supported."
+    },
+    {
+      "id": 5,
+      "status": "FIXED",
+      "detail": "All four deadline settings bounded to transport MAX_DEADLINE_MS at construction; no delayed charged request ValidationError."
+    },
+    {
+      "id": 6,
+      "status": "ROOT_COMMIT_HYGIENE",
+      "detail": "No scope_mv edits by this agent. Root commits exact MV7 paths and existing scope rows; untracked pytest-of-NSDAA/tmp evidence excluded."
+    }
+  ],
+  "checks": {
+    "initial_sandbox": "INFRA, 8 completed dots then asyncio socket.accept/_fallback_socketpair hang; own leaf PID41736 terminated. Original windows-review.log and windows-review-evidence.json retained (exit4294967295; scope hashes unchanged).",
+    "windows_r2": "69 passed /1 failed: new duplicate-symbol assertion expected unwrapped ValueError. Product already correctly wraps ParseFailure. Source hashes unchanged.",
+    "windows_r3": "Only failed case repeated after assertion corrected to ParseFailure/duplicate_symbol;1 passed. Source/test hashes unchanged through this run.",
+    "distinct_current_source_cases_passed": 70,
+    "ruff": "PASS scoped14files; finalformat check14files unchanged",
+    "mypy": "PASS14files with --follow-imports=silent; covers all12Bybit source modules and2changed/newtestfiles; root owns imported-L0 checks",
+    "linux": "NOT_RUN_BY_THIS_AGENT; saved earlier Linux evidence reused, fresh fullgate/arm64 still required for finalscope",
+    "mutations": "No campaign repeated. All46saved survivors mapped to new current regressions;5saved successful kills reused. No claim of freshly killed mutants."
+  },
+  "final_hashes": {
+    "src/trader/adapters/bybit/__init__.py": "08a440cf2a43c48c2eba7431ad0a4f026ebf91b1cd2a69ac0c87cb91c673761e",
+    "src/trader/adapters/bybit/budget.py": "23d8203058223f40c89b9580c607f6621e83a7b0ac4ea823bdf96ed238e03715",
+    "src/trader/adapters/bybit/client.py": "37e52ff728506bbd0d3c596a14a99def2ea3d84e713b6fc53d008aef11eb96a3",
+    "src/trader/adapters/bybit/endpoints.py": "0ec5143f72474f8805bab7a450d8132445884d12a68d87f70aa581b0cf2ebf1c",
+    "src/trader/adapters/bybit/market_client.py": "3e3b862fe0d37aa76a64baac9459c735d9079d01ba4023a21030d8288affe214",
+    "src/trader/adapters/bybit/outcomes.py": "dbe9f61333be6d34719bb2ed01af02265b5e56296331e6c425204795bb2ef6da",
+    "src/trader/adapters/bybit/parse_instruments.py": "211be4e7e23d6e7c62e9d330a302ff1e704187ffe68fc23a9ab66265a7afebef",
+    "src/trader/adapters/bybit/parse_market.py": "364f184e353ba0567051833c8bce35192be57d860e4c5048d5d1277138b52c18",
+    "src/trader/adapters/bybit/parsing.py": "209e08b55b1101ec6237f4a5d21dacfd1888c8b8771f1cf26f29d53797a95d5f",
+    "src/trader/adapters/bybit/settings.py": "5927dcf0c7302b5897caff60453aba14a447f50fe00502fb240bb8da16d85591",
+    "src/trader/adapters/bybit/stream_catalog.py": "b914be996eb5d08181d8fdf790075ddf4e15a7b7d6037e85c754e38393942420",
+    "src/trader/adapters/bybit/stream_codec.py": "1483b66211f66e2c395316231324cd926c2c3f398a093117d69881c2975b9f6d",
+    "tests/unit/adapters/bybit/__init__.py": "9f0df9ee6c2de3cf2dd333db83f8adaef731b1810d2409807aed7af6c253c6a9",
+    "tests/unit/adapters/bybit/support.py": "141dd3d51a0d94884d45fb648a9d1951a4cc6e2710038f0c20a5d4e58517c554",
+    "tests/unit/adapters/bybit/test_budget.py": "fc9a0d01c08870ae59f48d2d64b9c96520ae917af4d782c9f958ec276c639673",
+    "tests/unit/adapters/bybit/test_market_client.py": "254bc03e66373902588ef89bb68dbec132a214350fa2779c247d0b11be164f46",
+    "tests/unit/adapters/bybit/test_outcomes.py": "df9c7fab5ed0c8167eae1b85e6e92f37bd3957464be728398d35d850313be83a",
+    "tests/unit/adapters/bybit/test_parse_instruments.py": "a2b36451f7852a53ace29c61be5f053d238c2d9cf58b8a96445896a5b4f4f694",
+    "tests/unit/adapters/bybit/test_parse_market.py": "bf29dd0ede308ce64a4f39c1fcd6cb850a0bc3c24bdf9f49f1ca351353575380",
+    "tests/unit/adapters/bybit/test_review_regressions.py": "789c7f8714f5c17de4ad3d683ad5acb347242b1811e4687133b4a5a2f14c8c6c",
+    "tests/unit/adapters/bybit/test_settings_and_table.py": "f1b67e4c4cf2339ec0b81220ce05f5350707d707180d5ac814c5b5794a03b2e3",
+    "tests/unit/adapters/bybit/test_stream_catalog.py": "dc695ea87239a8952cc202f967c9a2fc7885fc7104559842b70c7d36751ff9e5",
+    "tests/unit/adapters/bybit/test_stream_codec.py": "7db95e4f257f467847968a79808a953cb3e3e5bcc38d52f775956d90aaf52be1"
+  },
+  "final_sources_same_as_69_pass_run": true,
+  "final_hashes_still_current_at_report": true,
+  "source_edits": [
+    "src/trader/adapters/bybit/client.py",
+    "src/trader/adapters/bybit/settings.py",
+    "src/trader/adapters/bybit/parse_instruments.py",
+    "src/trader/adapters/bybit/parse_market.py"
+  ],
+  "test_edits": [
+    "tests/unit/adapters/bybit/test_review_regressions.py (NEW,68cases)",
+    "tests/unit/adapters/bybit/test_parse_market.py (changedprovenanceassertion,2cases)"
+  ],
+  "test_tracking": "git status now correctly shows ?? tests/unit/adapters/bybit/; git ls-files returns none. Recovered originals are untracked, not hidden indexed files. No force-add used.",
+  "remaining": [
+    "Root commit and sharedscopegrants integration",
+    "MV12 richcodec consumption discrepancy remains explicit",
+    "Required Linux/ARM64 gate for finalMV7 bytes; no fullMV7doneclaim yet"
+  ]
+}

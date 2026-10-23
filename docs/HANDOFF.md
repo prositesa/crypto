@@ -138,6 +138,13 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~20:40 local, Claude 85437152 (user: "slots are 6, add tasks"): lane E STARTED (wf_fdeb48ce-fd3):
+  MV7 Bybit public read adapter -> (MV8 OKX public read adapter || MV9 Bybit signing/key/account reads);
+  KR4 Kraken seam rows -> KR5 KrakenBookSync; SI cache drafts SB-ARM (x64 measurement only), SB-SI1,
+  SB-SI2, SB-SI11. Verified at 20:40: 15 agents active in 3 minutes (MV14b fix, MV3, MV7, KR4, three DQ
+  tasks, five SI tasks, reviewers), 5 Docker containers, 2 mutation processes alive and progressing.
+  Done since the pause: DS-REMOVE, MV2, R12-1. KR1 waits for MV14b (risk_codes.py).
+
 - 2026-10-23 ~20:35 local, Claude 85437152: the R11 mutation clean rerun had STOPPED at 16:04 (both copies,
   exit 0xC000013A = console closed: the WMI-started python.exe still had a console) and was not
   noticed until 20:31. Results kept: clean-first-pass + part 1 (156 / 159 KILLED, 0 SURVIVED). The 12

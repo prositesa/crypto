@@ -1,0 +1,37 @@
+{
+  "exit": 1,
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-c",
+    "import pathlib,sys; import trader_domain.ws_book as b; assert pathlib.Path(b.__file__).is_relative_to(pathlib.Path.cwd()), b.__file__; print('TEST_SOURCE', b.__file__,flush=True); import pytest; raise SystemExit(pytest.main(sys.argv[1:]))",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr5\\windows-r1-temp",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr5\\windows-r1.xml",
+    "tests/unit/domain/test_kraken_ws_book.py",
+    "tests/unit/domain/test_kraken_ws_book_properties.py",
+    "tests/unit/domain/test_kraken_ws_book_replay.py",
+    "tests/unit/domain/test_ws_book.py",
+    "tests/unit/domain/test_ws_book_properties.py",
+    "tests/unit/domain/test_ws_book_replay.py"
+  ],
+  "before": {
+    "src/trader_domain/ws_book.py": "5c7e38a5ff7b1b9c3bdef86ad7a27ed047af2ec28cab906eacd2215e037240a9",
+    "tests/unit/domain/test_kraken_ws_book.py": "39eb5728dc570c62124d655ae721b52030011b157e401032e38309916d052593",
+    "tests/unit/domain/test_kraken_ws_book_properties.py": "acc7e9a26681d4d00568d8c80c13f8af715246986f45f1e03376f41118ccadc4",
+    "tests/unit/domain/test_kraken_ws_book_replay.py": "16eee036af703a485126ce405c7f15cdb69baa5005d355196542edc311ddbab6",
+    "tests/unit/domain/data/ws_book/kraken_sol_sample.json": "59a93e8f2698b82e1947a2eb58139e93e05139c49e8b0e14779fe315952553e1",
+    "tests/unit/domain/data/ws_book/README.md": "d300cbcdea2b31181d1680e33d4d17503bc8133efeb49c6ef27294b669f2cc26"
+  },
+  "after": {
+    "src/trader_domain/ws_book.py": "5c7e38a5ff7b1b9c3bdef86ad7a27ed047af2ec28cab906eacd2215e037240a9",
+    "tests/unit/domain/test_kraken_ws_book.py": "39eb5728dc570c62124d655ae721b52030011b157e401032e38309916d052593",
+    "tests/unit/domain/test_kraken_ws_book_properties.py": "acc7e9a26681d4d00568d8c80c13f8af715246986f45f1e03376f41118ccadc4",
+    "tests/unit/domain/test_kraken_ws_book_replay.py": "16eee036af703a485126ce405c7f15cdb69baa5005d355196542edc311ddbab6",
+    "tests/unit/domain/data/ws_book/kraken_sol_sample.json": "59a93e8f2698b82e1947a2eb58139e93e05139c49e8b0e14779fe315952553e1",
+    "tests/unit/domain/data/ws_book/README.md": "d300cbcdea2b31181d1680e33d4d17503bc8133efeb49c6ef27294b669f2cc26"
+  },
+  "unchanged": true
+}

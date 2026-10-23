@@ -1,0 +1,59 @@
+TEST_SOURCE C:\Users\NSDAA\CRYPTO\.claude\worktrees\codex-kr5-book\src\trader_domain\ws_book.py
+.................................F...................................... [ 41%]
+........................................................................ [ 83%]
+..........F..................                                            [100%]
+================================== FAILURES ===================================
+__ test_recorded_sol_sample_ids_levels_and_gap_on_an_explicit_synthetic_book __
+
+    def test_recorded_sol_sample_ids_levels_and_gap_on_an_explicit_synthetic_book() -> None:
+        document = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        assert len(document["source_sha256"]) == 64
+        frames = document["frames"]
+        original_depths = frames[0]["_trimmed_to_25_levels_from"]
+        assert all(depth > 25 for depth in original_depths)
+        sync = KrakenBookSync("PF_SOLUSD")
+        bids: dict[Decimal, Decimal] = {}
+        asks: dict[Decimal, Decimal] = {}
+        last_seq: int | None = None
+        good, gaps = 0, 0
+        for raw in frames:
+            kind = KrakenFrameKind(raw["feed"])
+            if kind is KrakenFrameKind.SNAPSHOT:
+                left, right = _levels(raw["bids"]), _levels(raw["asks"])
+                bids, asks = dict(left), dict(right)
+            else:
+                level = ((Decimal(raw["price"]), Decimal(raw["qty"])),)
+                left, right = (level, ()) if raw["side"] == "buy" else ((), level)
+            frame = KrakenBookFrame(raw["product_id"], kind, raw["seq"], raw["timestamp"], left, right)
+            result = sync.apply(frame)
+            if last_seq is not None and frame.seq != last_seq + 1:
+                assert isinstance(result, Resync)
+                assert result.reason is ResyncReason.SEQUENCE_GAP
+                assert result.resubscribe
+                assert sync.view() is None
+                gaps += 1
+                continue
+            if kind is KrakenFrameKind.DELTA:
+                side = bids if raw["side"] == "buy" else asks
+                price, quantity = level[0]
+                if quantity == 0:
+>                   del side[price]
+                        ^^^^^^^^^^^
+E                   KeyError: Decimal('105.53')
+
+tests\unit\domain\test_kraken_ws_book_replay.py:61: KeyError
+________ test_the_capture_files_are_the_documented_ones_and_stay_small ________
+
+    def test_the_capture_files_are_the_documented_ones_and_stay_small() -> None:
+>       assert sorted(path.name for path in DATA_DIR.glob("*.json")) == sorted(CAPTURE_FILES)
+E       AssertionError: assert ['bybit_order...oks_btc.json'] == ['bybit_order...oks_btc.json']
+E         
+E         At index 2 diff: 'kraken_sol_sample.json' != 'okx_bbo_tbt_btc.json'
+E         Left contains one more item: 'okx_books_btc.json'
+E         Use -v to get more diff
+
+tests\unit\domain\test_ws_book_replay.py:125: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_kraken_ws_book_replay.py::test_recorded_sol_sample_ids_levels_and_gap_on_an_explicit_synthetic_book
+FAILED tests/unit/domain/test_ws_book_replay.py::test_the_capture_files_are_the_documented_ones_and_stay_small
+2 failed, 171 passed in 1.79s

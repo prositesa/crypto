@@ -1845,3 +1845,64 @@ Source: .cache/fv-design/PLAN.md section 9.1 "Gaps that affect FUTURES now (foun
   income SPECIAL_FUNDING_FEE, DOC BN P6). P4-H2 (arithmetic hardening) makes P4's funding estimate count Special prints as adverse
   funding when published (inside P4's own hardening and verifier, so P4 behaviour changes only there); the SI6 owner makes G6F
   count them; P5-E13 recon classifies the income type. TRADIFI_PERPETUAL is ON at GO LIVE, so this is a futures fix, not FV work.
+
+========================================================================
+AMENDMENT 10 2026-10-16 (appended 2026-10-23 by LA-KR4; written as "AMENDMENT 9" in .cache/kr-design/PLAN.md, renumbered because AMENDMENT 9 2026-10-18 already exists, decision D6) (the user): KRAKEN, A FOURTH EXCHANGE SETTLED IN USD
+Source: readme :174; .cache/kr-design/PLAN.md 4.4, KR0, KR1, KR12. Binds R5-R14, MV14 and H1-H4.
+
+- RiskScope VENUE(KRAKEN) is the P4 design on Kraken's multi-collateral account:
+  - one pool (KRAKEN_PF, "USD");
+  - wallet := collateralValue (after haircuts); margin := marginEquity; E = the smaller of the two (the R7 rule);
+  - available = marginEquity − initialMarginWithOrders (equal to availableMargin while no order rests), which is the "full available balance".
+  - There is no conversion inside the venue layer: fractions are unit-free, and each exchange stops alone (AMENDMENT 7).
+  - Kraken's opt-in Unified Wallet is refused (AccountModes.unified_wallet; Kraken plan U-KR-27).
+- R4:
+  - MarginModel.KRAKEN_PF;
+  - kraken_isolated_line: C = isolated margin + extra; m = mmr_band + taker fee; USD NOTIONAL tiers from marginSchedules[venue.kraken.platform].retail when present, else retailMarginLevels; no deduction. ESTIMATE until P5 H5-07 compares it with the open_positions liquidation_threshold within 0.5 %;
+  - funding model CONTINUOUS_HOURLY (pro rata, no timestamp), worst case capped by the instrument's maxRelativeFundingRate and minRelativeFundingRate;
+  - loss per unit on CONTINUOUS_HOURLY: R9 builds CostTerms with funding_rate = the larger adverse of relativeFundingRate and relativeFundingRatePrediction per hour (REST /tickers; WS relative_funding_rate and relative_funding_rate_prediction; the absolute fundingRate and fundingRatePrediction are a logged cross-check only, never a rate), and funding_intervals = venue.kraken.funding_risk_h (24, C), the wall-clock horizon of 3 × 8 h; risk.inv.funding_intervals applies to DISCRETE models only; loss_per_unit's code and the R0-R4 goldens are unchanged;
+  - note to the P4 owners: DISCRETE n_fund counts intervals, so Binance 4 h symbols (STRK, TAO, HYPE, TIA, LIVE) get 12 h; a wall-clock horizon via funding_times_within over 24 h would align all venues (not decided here).
+- R5: statistics per CoinKey, unchanged; the Kraken coin comes from instruments.base (BTC for XBT).
+- R7 and MV14: every aggregate sum passes through trader_domain.settlement.to_aggregate_unit:
+  - USD equity × min(1, 1/p); USD exposure and loss × max(1, 1/p) (conv);
+  - Kraken's equity enters by component: E_kr_agg = A + conv(E_kr − C_usdt), where A = Σ over USDT rows of quantity × (collateral / value), the USDT amount after the live haircut, which needs no p; with USD collateral A = 0 (Kraken plan 4.4). A USDT depeg therefore moves no aggregate verdict;
+  - R_kr_agg is booked in the aggregate unit at each Kraken flow and never revalued: F_agg = the change the flow makes in E_kr_agg at that instant (a USDT row: its quantity change × collateral/value; a USD flow: conv(F) at the EQUITY factor); the venue ledger keeps F and R_kr in USD, F measured as the change in collateralValue, so flows stay neutral (MV law, MVP-6);
+  - p = USD per USDT, from Kraken's PF_USDTUSD index (WS ticker and REST poll);
+  - stale (older than risk.inv.settlement.quote_max_age_ms, 120000) gives the worse of the worst case within risk.limits.settlement.max_usdt_usd_basis and the factor at the last fresh quote p_last, for approvals and new-risk headroom only;
+  - the 40 % total-loss stop and any FLATTEN are judged at p_last (par if no fresh p since start), never on the stale worst case alone (MV :395, MVP-4 extended as MVP-10); a stale p is not a GV-0 estimate while E_kr itself is fresh, so a trip that holds at p_last fires;
+  - display uses p with its age.
+  - USDC pools (note to the P4 owners, not decided here): Binance USD-M USDC pools still count USDC as USDT; the free PF_USDCUSD index could convert them through q = PF_USDCUSD / PF_USDTUSD. Kraken never holds USDC (Q-KR2).
+- R8: the risk state per scope is unchanged. Day key: Binance, else Bybit, else OKX, else Kraken (Kraken's clock from serverTime).
+- R9:
+  - the Kraken minimum is the size step 10^(−contractValueTradePrecision) (BTC 0.0001, about 8.2 USD, LIVE 2026-10-16); no minimum notional;
+  - maxPositionSize and maxOpenInterestUsd cap the quantity (RISK.VENUE_POSITION_CAP);
+  - available = the venue-layer available − Σ over open Kraken positions of max(0, side × r_h) × N_mark × venue.kraken.funding_reserve_h (24), with r_h the relative rate of R4 (a PF_XBTUSD long of N 49 USD reserves about 0.022 USD at the LIVE 2026-10-16 rates), because isolated funding is paid from the general wallet.
+- R10, codes appended:
+  - RISK.SETTLEMENT_BASIS_EXTREME;
+  - NTC.SETTLEMENT_FX_UNKNOWN;
+  - NTC.SETTLEMENT_BASIS_TWO_LEG;
+  - RISK.INSTRUMENT_DISLOCATED (instruments/status experiencingDislocation; entries only);
+  - RISK.VENUE_POSITION_CAP.
+  - RISK.ACCOUNT_MODE_UNSUPPORTED also covers: a Kraken symbol without a leverage preference; a symbol whose effective PnL currency is not USD (the PnL currency is set per market, Kraken plan KC6); collateral other than USD or USDT in the wallet; a Unified Wallet account; an account platform that a read names as other than venue.kraken.platform, or that the KR24 D2 probe shows to be on a stricter schedule (no documented read names the platform; Kraken plan U-KR-7).
+  - extremeVolatilityInitialMarginMultiplier can only lower leverage.
+- BasisState:
+  - TWO_LEG_BLOCKED at |1 − p| ≥ risk.limits.settlement.two_leg_max_basis (0.01, H);
+  - EXTREME at |1 − p| ≥ max_usdt_usd_basis (0.02, H): no new Kraken entry, protection on, an e-mail (the SAFE BOX template KR_BASIS_EXTREME, sent whether Kraken trades or not; it lists each venue's USDT balance and its USD value at p);
+  - an OPEN mixed USD/USDT two-leg closes both legs on entering TWO_LEG_BLOCKED or EXTREME;
+  - each clears automatically, one level at a time: EXTREME to TWO_LEG_BLOCKED after risk.inv.settlement.clear_s (3600) with |1 − p| < 0.01, TWO_LEG_BLOCKED to OK after clear_s with |1 − p| < 0.005; the clock restarts whenever |1 − p| is at or above the half;
+  - it never blocks the USDT venues and never blocks a risk reduction.
+- New keys (proposed defaults, not financial advice):
+  - risk.limits.settlement.max_usdt_usd_basis 0.02 (H; at most the guard's CeilingView basis b);
+  - risk.limits.settlement.two_leg_max_basis 0.01 (H);
+  - risk.inv.settlement.quote_max_age_ms 120000 (C);
+  - risk.inv.settlement.clear_s 3600 (C);
+  - venue.kraken.fee_max_taker_bps 10 (H; at most CeilingView f_v(KRAKEN) × 10,000, refused by the loader and by a start-up check otherwise);
+  - venue.kraken.funding_reserve_h 24 (C);
+  - venue.kraken.funding_risk_h 24 (C);
+  - venue.kraken.collar_margin 0.02 (C);
+  - venue.fixed_ip "84.8.101.215" (H).
+- G7 (AMENDMENT 8 mirror): core's choose_leverage, verify_approval and the P9 oracle use guard.leverage_bound's m_eff, its bracket sha256, its L_max and the one bound of AMENDMENT 8 (L ≤ floor((1 − (B + 1) d) / ((B + 1) d + m_eff))) for KRAKEN too, never a per-side line; there is no guard_mmr field. For KRAKEN, m_eff = max(0.005, tier MM + F_V 0.0010), the tier taken at the USD notional Q × P × (1 + 1/L) (Kraken plan [J]), so a correct core release never draws a categorical G7 refusal.
+- The fence and the W mirror: P4's fence and its W mirror use CeilingView f_v(v) per venue (KRAKEN 0.0010), never a constant 0.0006. At d 2 %, r_eff 0.5 % and E 200, an order sized at the 0.98 fence with f 0.0006 has guard W = 1.0135 r_eff·E, a categorical G6 refusal.
+- Note to the P4 owners (not decided here; Q-KR19): Kraken's E_kr moves with USDT/USD and the haircut, so near the readme :164 threshold of 1,000 USD an FX move alone flips the size between the full balance and the 10 % ladder step (1,010 USDT is 1,003.58 USD at p 0.99864 and 999.93 at p 0.9950). The same flip exists on every venue for a trading gain or loss near 1,000. Q-KR19's default: the ladder starts at 1,000 and the full balance returns only below 950, on every venue.
+- Tests: the KR1 settlement properties; MVP-6 extended to Kraken flows, MVP-8, MVP-9 and MVP-10 (KR12); Binance, Bybit and OKX outputs byte-identical without a USD pool.
+- TwoLegIntent risk stays gross per leg (no hedge credit) unless he decides otherwise (Kraken plan Q-KR7).

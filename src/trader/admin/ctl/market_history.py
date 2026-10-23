@@ -55,7 +55,7 @@ from trader.admin.ctl.market_render_history import (
 )
 from trader.admin.ctl.market_wiring import MarketRuntime
 from trader.admin.ctl.render import finish
-from trader.admin.vault.scrub import Emitter
+from trader.admin.ctl.output import LineSink
 from trader.marketdata.candle_store import CandleSettings, CandleStore, ExchangeNow
 from trader.marketdata.history import (
     HistoryBootstrap,
@@ -324,7 +324,7 @@ async def _read_with_hub(runtime: MarketRuntime, arguments: CandlesArguments) ->
     return replace(base, verify=verify)
 
 
-async def run_candles(out: Emitter, runtime: MarketRuntime, arguments: CandlesArguments) -> int:
+async def run_candles(out: LineSink, runtime: MarketRuntime, arguments: CandlesArguments) -> int:
     """Run ``market candles``; return its exit code (0 clean, 1 a check failed, 3 not verified)."""
     if arguments.verify:
         facts = await _read_with_hub(runtime, arguments)
@@ -527,7 +527,7 @@ def _plans_for(
 
 
 async def _execute(
-    out: Emitter,
+    out: LineSink,
     runtime: MarketRuntime,
     facts: BootstrapFacts,
     listings: Sequence[Listing],
@@ -560,7 +560,7 @@ async def _execute(
 
 
 async def run_bootstrap(
-    out: Emitter, runtime: MarketRuntime, arguments: BootstrapArguments, *, history: HistorySettings
+    out: LineSink, runtime: MarketRuntime, arguments: BootstrapArguments, *, history: HistorySettings
 ) -> int:
     """Run ``market bootstrap``; return its exit code (0 clean, 1 a check failed, 3 not verified).
 
@@ -614,7 +614,7 @@ async def run_bootstrap(
     return exit_code_for(report)
 
 
-def _emit(out: Emitter, lines: Sequence[str]) -> None:
+def _emit(out: LineSink, lines: Sequence[str]) -> None:
     for line in finish(lines):
         out.line(line)
 

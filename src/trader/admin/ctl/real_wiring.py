@@ -54,6 +54,14 @@ from trader.adapters.base.transport import (
 from trader.adapters.binance import BinanceReadSettings, ReadCredentials
 from trader.adapters.binance.adapter import default_budgets
 from trader.admin.ctl.clock_service import BinanceClockBundle, effective_binance_clock_settings
+from trader.admin.ctl.public_settings import (
+    PRODUCTION_COIN_M_ORIGIN as PRODUCTION_COIN_M_ORIGIN,
+    PRODUCTION_FUTURES_ORIGIN as PRODUCTION_FUTURES_ORIGIN,
+    PRODUCTION_SPOT_ORIGIN as PRODUCTION_SPOT_ORIGIN,
+    ConfigValues as ConfigValues,
+    RegistryDefaults as RegistryDefaults,
+    read_settings as read_settings,
+)
 from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
 from trader.admin.vault.errors import KeyNotFoundError, KeyRecordCorruptError
 from trader.admin.vault.keypairs import KeyManager
@@ -72,74 +80,6 @@ from trader.store import Store
 from trader.store.grade import SqliteGradeRecord
 from trader_domain.clock import Clock, ClockOffsetPolicy
 from trader_domain.key_model import ExchangeKeyModel
-
-PRODUCTION_FUTURES_ORIGIN: Final = "https://fapi.binance.com"
-"""BX-ENV-01: the production REST base of USD-M Futures."""
-PRODUCTION_SPOT_ORIGIN: Final = "https://api.binance.com"
-"""BX-SEC-05: the host of ``GET /sapi/v1/account/apiRestrictions`` (not the futures host)."""
-PRODUCTION_COIN_M_ORIGIN: Final = "https://dapi.binance.com"
-"""The production REST base of COIN-M Futures (the exchange's developer page, 2026-10-10): the host
-of the two reads of ``BX-DC-13.coinm_flat`` (BX-ACC-01: position mode is shared with USD-M)."""
-
-
-class ConfigValues(Protocol):
-    """A source of configuration values; ``trader.config.Settings`` is one."""
-
-    def get[T](self, key: Key[T]) -> T:
-        """The validated value of ``key``."""
-        ...
-
-
-class RegistryDefaults:
-    """Every key at its registry default: the configuration of a program with no stored rows.
-
-    Mutable configuration lives in ``core.db`` rows (DP-05) and the loader that reads them is
-    Phase 5; until then no row can exist, so the default IS the value in force. The class is the
-    seam that Phase 5 replaces by the loaded ``Settings``.
-    """
-
-    def get[T](self, key: Key[T]) -> T:
-        """The default of ``key``.
-
-        Raises:
-            ConfigError: the key has no default value.
-        """
-        if key.default.kind is not DefaultKind.VALUE:
-            raise single_issue(IssueKind.MISSING_REQUIRED, key.name, "the key has no default value")
-        return cast("T", key.default.value)
-
-
-def read_settings(
-    config: ConfigValues,
-    *,
-    futures_origin: str,
-    spot_origin: str | None,
-    coin_m_origin: str | None,
-    sync_clock_on_connect: bool,
-) -> BinanceReadSettings:
-    """``BinanceReadSettings`` from the configuration and the hosts the caller names.
-
-    The numbers are read from ``config``: ``exec.recv_window_ms`` (BX-CFG-02),
-    ``rate.ip_weight_fraction`` (BX-CFG-14), ``time.offset_alarm_ms`` and
-    ``time.resync_interval_s`` (BX-CFG-03). The other estimator thresholds are not configuration
-    keys yet (no document names them) and stay the defaults of ``ClockOffsetPolicy``.
-
-    Raises:
-        ConfigError: a key has no value.
-    """
-    return BinanceReadSettings(
-        futures_origin=futures_origin,
-        spot_origin=spot_origin,
-        coin_m_origin=coin_m_origin,
-        sync_clock_on_connect=sync_clock_on_connect,
-        recv_window_ms=config.get(EXEC_RECV_WINDOW_MS),
-        ip_weight_fraction=config.get(RATE_IP_WEIGHT_FRACTION),
-        clock_policy=ClockOffsetPolicy(
-            offset_alarm_ms=config.get(TIME_OFFSET_ALARM_MS),
-            resync_interval_s=config.get(TIME_RESYNC_INTERVAL_S),
-        ),
-    )
-
 
 def production_settings(config: ConfigValues | None = None) -> BinanceReadSettings:
     """The settings of the real exchange, with the numbers from ``config`` (default: the registry).

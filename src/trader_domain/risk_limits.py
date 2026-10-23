@@ -10,7 +10,19 @@ Filled in: Phase 4 (AR-P-04): task R1 added ``DrawdownAction``, the value type o
     table of ``tighter_or_equal``, the M§77 summary and the method constants (``RiskMethod``).
     The fix of the chunk A review (2026-10-18, findings F1 and F2) moved the ordering rules 1 to 9
     of task R1 here (``HARD_LIMIT_ORDERINGS``, ``limit_contradictions``), so every set obeys them,
-    and gave the canonical object of a set its ``object_hash``.
+    and gave the canonical object of a set its ``object_hash``. Multi-venue task MV14a
+    (.cache/mv-design/PLAN.md, task MV14: "tighter_or_equal direction rows for each") added the
+    direction rows of the aggregate layer's keys (``AGGREGATE_DIRECTIONS``,
+    ``aggregate_looser_keys``) with ``LockScope``, the value type of ``exec.manual.lock_scope``.
+
+The aggregate layer's keys (task MV14) are NOT part of the limit set: ``risk.limits.agg.*``,
+``exec.manual.lock_scope`` and ``venue.<venue>.trading_enabled`` are read by
+``trader_domain.risk_aggregate.AggregatePolicy``. A field added to ``RiskLimitSet`` would change the
+``content_hash`` of every set, and with it every recorded verdict and policy hash, while the plan
+keeps the P4 goldens byte-identical with Binance alone. So ``from_values`` accepts the
+``AGGREGATE_LIMIT_KEYS`` among its values and leaves them alone (any other unknown
+``risk.limits.*`` key is still refused), and ``aggregate_looser_keys`` applies the P4 R2 law
+(tighter or equal) to the aggregate keys beside ``looser_keys``.
 
 The keys and their defaults are defined once, in the configuration registry (``trader.config.keys``,
 GL 4.1); the registry checks each value's type and range and the orderings between them
@@ -68,6 +80,7 @@ from trader_domain.risk_records import (
     limit_values_hash,
     plain_object,
 )
+from trader_domain.venues import VenueId
 
 
 class DrawdownAction(StrEnum):
@@ -80,6 +93,20 @@ class DrawdownAction(StrEnum):
 
     FLATTEN = "FLATTEN"
     BLOCK_ONLY = "BLOCK_ONLY"
+
+
+class LockScope(StrEnum):
+    """Which instruments a manual trade of the user locks for the bot (multi-venue plan Q11 and
+    task MV14; the value type of the key ``exec.manual.lock_scope``).
+
+    SYMBOL: his manual position or order locks its own instrument (segment and symbol), the Phase 5
+    symbol lock. UNDERLYING: it locks every instrument of its coin on every venue ("a coin he trades
+    by hand is locked for the bot on EVERY exchange", Q11). UNDERLYING is the stricter member and
+    the plan's default.
+    """
+
+    SYMBOL = "SYMBOL"
+    UNDERLYING = "UNDERLYING"
 
 
 LIMIT_LABEL: Final = "proposed default, not financial advice, to be calibrated"
@@ -130,6 +157,10 @@ class LimitDirection(StrEnum):
     """A permission flag: false allows less."""
     FLATTEN_IS_TIGHTER = "FLATTEN_IS_TIGHTER"
     """The drawdown action: FLATTEN does more than BLOCK_ONLY."""
+    TRUE_IS_TIGHTER = "TRUE_IS_TIGHTER"
+    """A protection flag: true refuses more (the one-bet rule of the aggregate layer, MV14)."""
+    UNDERLYING_IS_TIGHTER = "UNDERLYING_IS_TIGHTER"
+    """The manual lock scope: UNDERLYING locks more than SYMBOL (MV14)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -314,7 +345,8 @@ class RiskLimitSet(_Limits):
 
     @classmethod
     def from_values(cls, values: Mapping[str, object], *, status: LimitSetStatus) -> Self:
-        """Build the set from registry values (key name -> value); other namespaces are ignored.
+        """Build the set from registry values (key name -> value); other namespaces are ignored,
+        and so are the ``AGGREGATE_LIMIT_KEYS`` (the aggregate layer reads them, MV14).
 
         Raises:
             ValueError: a ``risk.limits.*`` key is missing or unknown, or a value is out of range
@@ -435,7 +467,41 @@ LIMIT_KEYS: Final = (
     *(family_key(family, name) for family in LIMIT_FAMILIES for name in FAMILY_LIMIT_NAMES),
 )
 """Every ``risk.limits.*`` key a set holds, scalars first, then the families."""
-_KNOWN_KEYS: Final = frozenset(LIMIT_KEYS)
+
+# The keys of the aggregate layer across venues (multi-venue task MV14). Their values are read by
+# ``risk_aggregate.AggregatePolicy.from_values``; their direction rows are below.
+ONE_VENUE_PER_UNDERLYING_KEY: Final = "risk.limits.agg.one_venue_per_underlying"
+"""One bet per coin across the venues (plan conflict C8, question Q10): a hard limit of the user."""
+MANUAL_LOCK_SCOPE_KEY: Final = "exec.manual.lock_scope"
+"""What a manual trade of the user locks for the bot (``LockScope``, question Q11)."""
+VENUE_SWITCH_PREFIX: Final = "venue."
+VENUE_SWITCH_SUFFIX: Final = ".trading_enabled"
+
+
+def venue_switch_key(venue: VenueId) -> str:
+    """``venue.<venue>.trading_enabled``, the venue in lower case: the user's switch of that venue
+    (the portal's TRADING switch, multi-venue plan 4.4 and task MV14). One key per ``VenueId``
+    member, so a venue appended to ``VenueId`` has its switch without another table.
+
+    Raises:
+        TypeError: ``venue`` is not a ``VenueId``.
+    """
+    if not isinstance(venue, VenueId):
+        raise TypeError("a venue switch names a VenueId")
+    return f"{VENUE_SWITCH_PREFIX}{venue.value.lower()}{VENUE_SWITCH_SUFFIX}"
+
+
+AGGREGATE_LIMIT_KEYS: Final = (ONE_VENUE_PER_UNDERLYING_KEY,)
+"""The ``risk.limits.*`` keys held outside the limit set, by the aggregate layer (module
+docstring): ``from_values`` accepts them among its values and does not read them."""
+AGGREGATE_KEYS: Final = (
+    ONE_VENUE_PER_UNDERLYING_KEY,
+    MANUAL_LOCK_SCOPE_KEY,
+    *(venue_switch_key(venue) for venue in VenueId),
+)
+"""Every key of the aggregate layer, in this order: the one-bet rule, the lock scope, then the
+switch of each venue in ``VenueId`` order."""
+_KNOWN_KEYS: Final = frozenset((*LIMIT_KEYS, *AGGREGATE_LIMIT_KEYS))
 _RECORD_MEMBERS: Final = frozenset(
     {"v", "status", "label", "limit_set_hash", "limits", LIMIT_SET_OBJECT_HASH}
 )
@@ -623,7 +689,18 @@ LIMIT_DIRECTIONS: Final = MappingProxyType(
     }
 )
 """The tighter direction of every key (a test checks that it names exactly ``LIMIT_KEYS``)."""
+AGGREGATE_DIRECTIONS: Final = MappingProxyType(
+    {
+        ONE_VENUE_PER_UNDERLYING_KEY: LimitDirection.TRUE_IS_TIGHTER,
+        MANUAL_LOCK_SCOPE_KEY: LimitDirection.UNDERLYING_IS_TIGHTER,
+        # his switch: OFF stops new entries on the venue
+        **{venue_switch_key(venue): LimitDirection.FALSE_IS_TIGHTER for venue in VenueId},
+    }
+)
+"""The tighter direction of every key of the aggregate layer (MV14: "tighter_or_equal direction
+rows for each"; a test checks that it names exactly ``AGGREGATE_KEYS``)."""
 _DRAWDOWN_RANK: Final = MappingProxyType({DrawdownAction.BLOCK_ONLY: 0, DrawdownAction.FLATTEN: 1})
+_LOCK_SCOPE_RANK: Final = MappingProxyType({LockScope.SYMBOL: 0, LockScope.UNDERLYING: 1})
 
 
 def _not_looser(direction: LimitDirection, candidate: object, reference: object) -> bool:
@@ -661,6 +738,44 @@ def tighter_or_equal(candidate: RiskLimitSet, reference: RiskLimitSet) -> bool:
     """True when ``candidate`` is at least as tight as ``reference`` on EVERY key (plan D-15:
     a LIVE set must be tighter than or equal to the set the user confirmed)."""
     return not looser_keys(candidate, reference)
+
+
+def _aggregate_not_looser(direction: LimitDirection, candidate: object, reference: object) -> bool:
+    """``_not_looser`` with the two directions only the aggregate keys use (MV14).
+
+    Raises:
+        TypeError: the two values are not of the kind the direction compares.
+    """
+    if direction is LimitDirection.TRUE_IS_TIGHTER:
+        if isinstance(candidate, bool) and isinstance(reference, bool):
+            return candidate or not reference
+    elif direction is LimitDirection.UNDERLYING_IS_TIGHTER:
+        if isinstance(candidate, LockScope) and isinstance(reference, LockScope):
+            return _LOCK_SCOPE_RANK[candidate] >= _LOCK_SCOPE_RANK[reference]
+    else:
+        return _not_looser(direction, candidate, reference)
+    raise TypeError("the two values cannot be compared in this direction")
+
+
+def aggregate_looser_keys(
+    candidate: Mapping[str, object], reference: Mapping[str, object]
+) -> tuple[str, ...]:
+    """The aggregate keys (``AGGREGATE_KEYS``) on which the values ``candidate`` allow more than
+    ``reference``, in ``AGGREGATE_KEYS`` order (the P4 R2 law of ``tighter_or_equal`` for the keys
+    the limit set does not hold, multi-venue task MV14). Other keys of the mappings are ignored.
+
+    Raises:
+        ValueError: either mapping lacks an aggregate key (nothing is defaulted).
+        TypeError: a value is not of the kind its direction compares (a bool, a ``LockScope``).
+    """
+    missing = sorted(key for key in AGGREGATE_KEYS if key not in candidate or key not in reference)
+    if missing:
+        raise ValueError("aggregate keys missing: " + ", ".join(missing))
+    return tuple(
+        key
+        for key in AGGREGATE_KEYS
+        if not _aggregate_not_looser(AGGREGATE_DIRECTIONS[key], candidate[key], reference[key])
+    )
 
 
 def limit_set_record(limits: RiskLimitSet, *, prev_hash: str, at_utc_ns: int) -> RiskLimitSetRecord:

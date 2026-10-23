@@ -138,6 +138,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: focused Linux B on immutable b043d54b6 source
+  GREEN47 PASS/0fail/0skip, source1176files unchanged. Includes all new native static-book
+  cases, existing virtual factory custody, public helper compatibility/settings, the repaired
+  real-stack loopback module and the exact former stray-log layout failure. Evidence:
+  public-composition/linux-focused-result.json + pinned source manifest/raw logs. Original
+  R11 full RED remains preserved; this focused run does not replace its required whole gate.
+  Root additionally CLAIMS KR5 book-sync on codex/kr5-book-sync, isolated review copy
+  .claude/worktrees/codex-kr5-book. Scope ws_book.py, NEW focused Kraken book tests/property
+  tests plus trimmed original probe fixture and existing data/ws_book/README. No other owner
+  edits those files there. Reuse existing shared BookView/Resync; preserve Bybit/OKX defaults.
+  Saved probe retained summaries/samples, not all46,960 raw deltas; no claim of full captured
+  replay is permitted unless the missing raw sequence is actually found. No new live probe.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: public native composition checkpoint ready for
   Linux, not accepted as a completed phase. Neutral public_settings/output now retain the
   original hosts/settings/output semantics; optional signing exports stay lazy and preserve

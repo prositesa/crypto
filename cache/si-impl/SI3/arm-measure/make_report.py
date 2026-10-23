@@ -39,6 +39,9 @@ SCRIPTS = (
     "ratio_from_red_evidence.py",
     "make_report.py",
     "publish.py",
+    "currency_check.py",
+    "compare_work_head.py",
+    "currency_addendum.py",
 )
 
 
@@ -140,6 +143,11 @@ def main() -> int:
         },
         "calibration_red_tree": run1["calibration_red_tree"],
         "official_tool_cross_check": cross,
+        "currency_addendum_2026_10_23_2255": (
+            load("currency-addendum.json")
+            if (HERE / "currency-addendum.json").is_file()
+            else None
+        ),
         "raw_runs": {"run_01": compact_runs(run1), "run_02": compact_runs(run2)},
         "inputs_sha256": {
             name: sha(HERE / name)
@@ -147,6 +155,7 @@ def main() -> int:
                 "analysis-run-01.json", "analysis-run-02.json", "decision.json",
                 "ratio-from-red-evidence.json", "run-01/receipts.json", "run-02/receipts.json",
                 "run-01/control-pins.json", "run-02/control-pins.json", "trees/trees-summary.json",
+                "currency-addendum.json",
             )  # fmt: skip
             if (HERE / name).is_file()
         },

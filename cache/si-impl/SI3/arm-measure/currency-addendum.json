@@ -1,0 +1,117 @@
+{
+ "written_local": "2026-10-23T22:55+03:00",
+ "why": "the x64 series of ~20:50-22:05 measured PR #4 HEAD 0e11b73aa and the working tree of ~20:45; the branch has since moved to bb5d6a6f77c23c3e493b993849dbc007fdd659aa (commits 7942bc07f, 26e5f6157, bb5d6a6f7), so this addendum checks, without a new x64 timing series and without any ARM job, whether the measured numbers still describe the current scope.py and tree",
+ "scope_py_unchanged_since_measurement": true,
+ "scope_py_sha256_now": "a8ad7f61601db25efa1d4c98eeef64f96fe091839524c3c8c738c2b09b98c4cd",
+ "head_now": {
+  "commit": "bb5d6a6f77c23c3e493b993849dbc007fdd659aa",
+  "files": 1110,
+  "src_py": 278,
+  "src_py_bytes": 6034243,
+  "scanner_and_tripwire_sha256": {
+   "tests/architecture/rules/scope.py": "a8ad7f61601db25efa1d4c98eeef64f96fe091839524c3c8c738c2b09b98c4cd",
+   "tests/architecture/rules/scope_kr.py": "1fd1a46d9eb93de1d85c4c2faaefd55746661ebeddb85b7c80a8d7a4aca95d61",
+   "tests/architecture/rules/scope_mv.py": "3bd183b6d44faaef370fdf655d4723c974d915d26a4dec238a1c4f43a65e2c36",
+   "tests/architecture/rules/scope_sb.py": "0a7fdd5a277421b30a9098c46f34104c1ae5460cec968cb6b3f0d7afebea35de",
+   "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+   "tests/architecture/test_tripwires.py": "c273e5db53065e97bb4cf0a7f9befd16868ec6cf042c158fb6af3101c21cec7f"
+  }
+ },
+ "live_worktree_now": {
+  "files": 1171,
+  "src_py": 289,
+  "src_py_bytes": 6243958,
+  "scanner_and_tripwire_sha256": {
+   "tests/architecture/rules/scope.py": "a8ad7f61601db25efa1d4c98eeef64f96fe091839524c3c8c738c2b09b98c4cd",
+   "tests/architecture/rules/scope_kr.py": "1f51942822f12c7a593d60c87c508f367915019bbc2f03c093675fc9aa707f86",
+   "tests/architecture/rules/scope_mv.py": "a16200e5c1e554c6aa106f244a22039655b795fdfe384a2c0666420e7a166496",
+   "tests/architecture/rules/scope_sb.py": "0a7fdd5a277421b30a9098c46f34104c1ae5460cec968cb6b3f0d7afebea35de",
+   "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+   "tests/architecture/test_tripwires.py": "495edf14b13024f05ea26e48e64f97d1738e49db339ab1774888e4f319cf4718"
+  }
+ },
+ "src_py_bytes_scale_vs_red981": {
+  "measured_head": 1.214,
+  "measured_work": 1.271,
+  "head_now_bb5d6a6f7": 1.273,
+  "live_worktree_now": 1.318
+ },
+ "head_now_vs_measured_working_tree": {
+  "src_py_same_count": true,
+  "src_py_identical_files": 272,
+  "src_py_changed_files": [
+   "src/trader/admin/ctl/__main__.py",
+   "src/trader/risk/engine.py",
+   "src/trader_domain/key_help_links.py",
+   "src/trader_domain/risk_replay.py",
+   "src/trader_domain/venue_state.py",
+   "src/trader_domain/venue_status.py"
+  ],
+  "src_py_added_or_removed": [],
+  "src_py_bytes_ratio": 1.0018,
+  "scanner_files": "scope.py, scope_kr.py, scope_sb.py, sources.py and test_tripwires.py at HEAD now are identical to the measured working tree; scope_mv.py differs (MV grant table, applied after the scan)"
+ },
+ "reading": "The CURRENT scope.py (a8ad7f61) is the one measured. The committed HEAD's src/ is the measured working tree's src/ (same 278 modules, 272 byte-identical, 6 edited, +0.18 % bytes), so the working-tree figures now apply to the committed branch: x64 relative cost 1.45-1.51x the RED tree's case and, on the primary model, a projected ARM case of [270.9, 321.2] s and ARM SCOPE cohort of [377.9, 474.7] s (all-model envelope [305.7, 478.3] s), above the 300 s budget. The live worktree has grown again (289 src modules, 1.318x the RED tree's src bytes). Verdict (NOT well under 300 s) and recommendation (OPTION 2) are unchanged. No new x64 timing series was run: the scanner is unchanged and the scanned src/ only grew (HEAD: the same modules plus 0.18 % bytes; live: more modules), so a new series is not expected to reverse the verdict; this is an inference, not a measurement.",
+ "live_tree_recheck": {
+  "worktree_head": "bb5d6a6f77c23c3e493b993849dbc007fdd659aa",
+  "status_short_count": 41,
+  "live_pins_at_windows_run": [
+   "a8ad7f61601db25efa1d4c98eeef64f96fe091839524c3c8c738c2b09b98c4cd *tests/architecture/rules/scope.py",
+   "6fc8f8b9e6575b3322af62ea18b4cd95a7ac91f03d3aef21f91f3b67f08db369 *tests/architecture/rules/scope_mv.py",
+   "1f51942822f12c7a593d60c87c508f367915019bbc2f03c093675fc9aa707f86 *tests/architecture/rules/scope_kr.py",
+   "495edf14b13024f05ea26e48e64f97d1738e49db339ab1774888e4f319cf4718 *tests/architecture/test_tripwires.py",
+   "115a0bc069bdd9cfc9a8eb26285e26a46a095609d76c4f4300dca7ac65389003 *src/trader/adapters/bybit/settings.py",
+   "2026-10-23T22:53:11+03:00"
+  ],
+  "windows": {
+   "command": "PYTHONPATH=<worktree>/src C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp=<worktree>/.cache/claude-85437152/pt/SB-ARM tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src --durations=0 -vv",
+   "passed": true,
+   "call_seconds": 23.79
+  },
+  "official_linux_x64_leg_B": {
+   "command": "C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B --label SB-ARM-x64 -- tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src -p no:cacheprovider --durations=0 -vv",
+   "verdict": "GREEN",
+   "started_utc": "2026-10-23T19:53:53.928044+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "snapshot_files": 1247,
+   "step_seconds": {
+    "snapshot": 17.2,
+    "install": 6.3,
+    "pytest-B": 40.6
+   },
+   "call_seconds": 36.96,
+   "outcomes": {
+    "passed": 1
+   },
+   "host_containers_at_start": [
+    "trader-linux-slot-4 3 seconds ago",
+    "trader-linux-slot-3 31 seconds ago",
+    "trader-linux-slot-0 49 seconds ago",
+    "si3-review-mut-de5e10961d 59 seconds ago",
+    "trader-linux-slot-2 3 minutes ago",
+    "trader-linux-slot-1 3 minutes ago",
+    "2026-10-23T22:53:48+03:00"
+   ],
+   "gate_log_directory": ".cache/linux-gate/SB-ARM-x64/run-0002 in the worktree (copied to official2-run/)"
+  },
+  "load_note": "both live-tree timings ran on a shared, busy host (5 gate slots and an SI3 reviewer mutation container were up when the Linux leg started); they are pass/fail checks and are not used in the ARM projection",
+  "finding_update_for_the_lead": "The live-tree RED of ~22:05 (three SCOPE-URL literals in src/trader/adapters/bybit/settings.py:43-45) no longer reproduces: at ~22:53 the case PASSED on the live worktree on Windows and on the official x64 leg B (GREEN). The MV lane's scope_mv.py on disk has changed since (see the pins); SB-ARM changed nothing there.",
+  "case_function_unchanged": "test_step_1b_scope_law_holds_in_src has the same source at HEAD and in the live worktree (the uncommitted test_tripwires.py edits are the Kraken lane's KR4 SCOPE-STREAM rows and imports)"
+ },
+ "files_sha256": {
+  "currency_check.py": "9f0690f1ca230146f34cd9072d73701b89224680746d104011694ef99f0f3256",
+  "currency-check.json": "1ddd38c7379ad226b814e3dc878199c62d3e78c852166eee63ec5acff63833af",
+  "compare_work_head.py": "b1ac655c00dd7d21aa25e5ca249d26595b068280c78e055223b4c25c072201fb",
+  "compare-work-head.json": "7323e508f6b007a666b8a4bfcb6456331ddefd2c2266e6d320819a5f4e74c203",
+  "live-windows.head.txt": "5c52f607216e0f12010fd1d4ad0a0004fcd8522d0d7fdcc2f7509120210f63ef",
+  "live-windows.pins.txt": "606655e7d7f5f2bf691b8ab2c798826f438df151d372d815216cc2e87af6c795",
+  "live-windows.console.txt": "a916add9cff2dfd6a5bdc38e9126bd1ccbed7bcb7fd77e518f8b55da43b06258",
+  "official2.head.txt": "5c52f607216e0f12010fd1d4ad0a0004fcd8522d0d7fdcc2f7509120210f63ef",
+  "official2.status-count.txt": "040316eca5e77dbb2212c1efe8b81cb23bc67ce0ac8cb5c9d902d98bd45ddfa1",
+  "official2.docker-before.txt": "8d3b372dd44fa1b419eef505df183f62c6d45eb1d4d4d0b738dc767e80843a86",
+  "official2.console.txt": "32ae7924995111a6780935dd5a97c8088499a3c8b63c5e268967995fd834b0d6",
+  "official2-run/pytest-B.log": "0c7d9663c9e8b0902f7f292616ebeaf4a0b3e92bdc5de61cd3019fc2686fb058",
+  "official2-run/summary.json": "b00e0c52f82c5200de903b82e68fc4174b9ee4e15df9bfc04ac803cd639cb9b2"
+ }
+}

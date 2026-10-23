@@ -26,6 +26,9 @@ SCRIPTS = (
     "ratio_from_red_evidence.py",
     "make_report.py",
     "publish.py",
+    "currency_check.py",
+    "compare_work_head.py",
+    "currency_addendum.py",
 )
 FILES = (
     "ratio-from-red-evidence.json",
@@ -41,8 +44,18 @@ FILES = (
     "official.status-count.txt",
     "decision.json",
     "report.json",
+    "currency-check.json",
+    "compare-work-head.json",
+    "live-windows.head.txt",
+    "live-windows.pins.txt",
+    "live-windows.console.txt",
+    "official2.head.txt",
+    "official2.status-count.txt",
+    "official2.docker-before.txt",
+    "official2.console.txt",
+    "currency-addendum.json",
 )
-RUN_DIRS = ("smoke-01", "run-01", "run-02", "official-run")
+RUN_DIRS = ("smoke-01", "run-01", "run-02", "official-run", "official2-run")
 
 
 def sha(path: Path) -> str:

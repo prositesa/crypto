@@ -1,0 +1,46 @@
+[
+ {
+  "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+  "problems": [],
+  "evidence_equal": 434,
+  "different": 0,
+  "missing": 0,
+  "preimages": 0,
+  "mutant": "M11 flip subkeys-v1/mutation-run0001/source/pyproject.toml (single-pin group; byte-identical twin in authenticated-payload-v1/mutation-run0001)",
+  "outcome": "SURVIVED"
+ },
+ {
+  "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+  "problems": [],
+  "evidence_equal": 434,
+  "different": 0,
+  "missing": 0,
+  "preimages": 0,
+  "mutant": "M12 flip subkeys-v1/mutation-run0001/source/src/trader_safebox/__init__.py (twin elsewhere)",
+  "outcome": "SURVIVED"
+ },
+ {
+  "verdict": "MISMATCH",
+  "problems": [
+   "evidence pin differs: vault-contract-v1/packet.json /evidence_pins/runs/run0001/pytest.ini"
+  ],
+  "evidence_equal": 195,
+  "different": 1,
+  "missing": 0,
+  "preimages": 5,
+  "mutant": "M13 flip vault-contract-v1/runs/run0001/pytest.ini (group of 6; twin in another part)",
+  "outcome": "KILLED"
+ },
+ {
+  "verdict": "MISMATCH",
+  "problems": [
+   "evidence pin differs: keyintake-v1/peer-review-01a16039-keyintake.json /reviewed_raw_sha256/mutation-run0001/stderr.txt"
+  ],
+  "evidence_equal": 332,
+  "different": 1,
+  "missing": 0,
+  "preimages": 0,
+  "mutant": "M14 write one byte into the EMPTY keyintake-v1/mutation-run0001/stderr.txt (an empty twin exists in another part)",
+  "outcome": "KILLED"
+ }
+]

@@ -45,8 +45,8 @@ def fresh(overlay=None, deleted=None, added=None, handoff_text=None) -> dict:
         return json.loads(read(p))
 
     def tree_files(tree):
-        out = {k: sha(Path(tree) / k) for k in real_tree_files(tree)
-               if norm(Path(tree) / k) not in deleted}
+        out = {q.relative_to(tree).as_posix(): sha(q) for q in sorted(Path(tree).rglob("*"))
+               if q.is_file() and norm(q) not in deleted}
         prefix = norm(tree) + os.sep
         for k, data in added.items():
             if k.startswith(prefix):
@@ -82,6 +82,8 @@ def run_part(name, **kw):
 
 def flip(path):
     data = bytearray(Path(path).read_bytes())
+    if not data:
+        return {norm(path): b"x"}
     data[len(data) // 2] ^= 0x01
     return {norm(path): bytes(data)}
 

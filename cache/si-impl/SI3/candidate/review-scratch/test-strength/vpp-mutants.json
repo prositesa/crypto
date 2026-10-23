@@ -1,0 +1,187 @@
+{
+ "verifier_sha256": "b1cc6fe05e98a5f7536cb43798ee466eac487f598206720da4f6e832c369deb2",
+ "baseline": {
+  "held-auth-reader": {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 538,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0
+  },
+  "composition": {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 875,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0
+  },
+  "atomic-writer": {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 219,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0
+  },
+  "native-duration": {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 3188,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0
+  },
+  "subkeys": {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 434,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0
+  }
+ },
+ "mutants": [
+  {
+   "verdict": "MISMATCH",
+   "problems": [
+    "packet.source22_pins: src/trader_safebox/vault/filevault.py differs or is missing in source",
+    "static_packet.candidate2: src/trader_safebox/vault/filevault.py differs or is missing in source",
+    "static_peer.candidate2: src/trader_safebox/vault/filevault.py differs or is missing in source",
+    "static_packet.source22_pins -> source22-pins.json: src/trader_safebox/vault/filevault.py differs or is missing in source"
+   ],
+   "evidence_equal": 538,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0,
+   "mutant": "M1 flip a byte of held/source/src/trader_safebox/vault/filevault.py (frozen tree)",
+   "part": "held-auth-reader",
+   "outcome": "KILLED"
+  },
+  {
+   "verdict": "MISMATCH",
+   "problems": [
+    "source: files outside every closure pin set: ['src/trader_safebox/vault/extra.py']"
+   ],
+   "evidence_equal": 538,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0,
+   "mutant": "M2 add an unpinned file held/source/src/trader_safebox/vault/extra.py",
+   "part": "held-auth-reader",
+   "outcome": "KILLED"
+  },
+  {
+   "verdict": "MISMATCH",
+   "problems": [
+    "packet.source_pins: src/trader_safebox/vault/memory.py differs or is missing in source"
+   ],
+   "evidence_equal": 875,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0,
+   "mutant": "M3 delete composition/source/src/trader_safebox/vault/memory.py",
+   "part": "composition",
+   "outcome": "KILLED"
+  },
+  {
+   "verdict": "MISMATCH",
+   "problems": [
+    "evidence pin differs: held-auth-reader-v1/runtime-four-completed-packet-linux-01a16039-v1.json /closer",
+    "evidence pin differs: held-auth-reader-v1/runtime-four-evidence-pins-linux-01a16039-v1.json /close_runtime_four_packet_linux_01a16039_v1.py"
+   ],
+   "evidence_equal": 536,
+   "different": 2,
+   "missing": 0,
+   "preimages": 0,
+   "mutant": "M4 flip a byte of a pinned evidence file held/close_runtime_four_packet_linux_01a16039_v1.py",
+   "part": "held-auth-reader",
+   "outcome": "KILLED"
+  },
+  {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 536,
+   "different": 0,
+   "missing": 2,
+   "preimages": 0,
+   "mutant": "M5 DELETE that pinned evidence file",
+   "part": "held-auth-reader",
+   "outcome": "SURVIVED"
+  },
+  {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 218,
+   "different": 0,
+   "missing": 1,
+   "preimages": 0,
+   "mutant": "M6 DELETE pinned evidence fresh-runtime/<epoch>/amd64-A/report.xml (atomic-writer)",
+   "part": "atomic-writer",
+   "outcome": "SURVIVED"
+  },
+  {
+   "verdict": "MISMATCH",
+   "problems": [
+    "evidence pin differs: native-duration-prerequisite-v1/packet.json /actual4_preimages/tests/architecture/rules/clock.py"
+   ],
+   "evidence_equal": 3186,
+   "different": 1,
+   "missing": 1,
+   "preimages": 0,
+   "mutant": "M7 DELETE the cached preimage native-duration/preimages/tests/architecture/rules/clock.py",
+   "part": "native-duration",
+   "outcome": "KILLED"
+  },
+  {
+   "verdict": "MISMATCH",
+   "problems": [
+    "evidence pin differs: held-auth-reader-v1/runtime-four-evidence-pins-linux-01a16039-v1.json /focused-runtime/epoch-1792651930236106800/source22/src/trader_safebox/vault/filevault.py"
+   ],
+   "evidence_equal": 537,
+   "different": 1,
+   "missing": 0,
+   "preimages": 0,
+   "mutant": "M8 flip a byte of the EXECUTED runtime copy held/focused-runtime/<epoch>/source22/src/trader_safebox/vault/filevault.py",
+   "part": "held-auth-reader",
+   "outcome": "KILLED"
+  },
+  {
+   "verdict": "MISMATCH",
+   "problems": [
+    "evidence pin differs: subkeys-v1/packet.json /evidence_pins/runs/run0001/source/src/trader_safebox/vault/subkeys.py",
+    "evidence pin differs: subkeys-v1/runs/run0001/pins.json /src/trader_safebox/vault/subkeys.py"
+   ],
+   "evidence_equal": 432,
+   "different": 2,
+   "missing": 0,
+   "preimages": 0,
+   "mutant": "M9 flip a byte of subkeys/runs/run0001/source/src/trader_safebox/vault/subkeys.py",
+   "part": "subkeys",
+   "outcome": "KILLED"
+  },
+  {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 219,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0,
+   "mutant": "M10 HANDOFF records none of the 42 closure prefixes",
+   "part": "atomic-writer",
+   "outcome": "SURVIVED"
+  },
+  {
+   "verdict": "ALL_CLOSURE_AND_SOURCE_PINS_MATCH",
+   "problems": [],
+   "evidence_equal": 538,
+   "different": 0,
+   "missing": 0,
+   "preimages": 0,
+   "mutant": "M10b same, held-auth-reader",
+   "part": "held-auth-reader",
+   "outcome": "SURVIVED"
+  }
+ ]
+}

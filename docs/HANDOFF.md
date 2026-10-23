@@ -133,6 +133,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~14:00 local, Claude 85437152 (user: "parallel with other phases too"): lane C RUNNING
+  (wf_adde8d09-bd7), new files / .cache only: P10 Lane E L0 parts of OP6 (triggers, armings,
+  evaluator; no intent_of_plan, no ParamSpec), OP7 (scan features, BTC state, surges, regime v1,
+  ranking) and OP15 (position management; no P4 liquidation binding); P12-P4 DSR/PBO/CPCV goldens
+  and SL-C1 parity (.cache/p12-design-work/fixtures/), P12-P6 ExperimentSpec drafts
+  (.cache/p12-design-work/experiments/), P12-P3 router benchmark kit (.cache/p12-design-work/bench/,
+  the user runs it later). NOT started, by their plans: BT1+ (P12 says BT0 guardrails first, after
+  P4 is committed), LE-0 (keys.py; queued after MV14a, KR1, MV2), LX-L6+ (after P4-V). SAFE BOX (SI)
+  and decision-quality (B/LE) stay Codex 01a16039's claims unless the user hands them over.
+
 - 2026-10-23 ~13:40 local, Claude 85437152 (user: "work more in parallel"; Q-FV-29 answered A, in
   readme-answers on main dc1cfa45 and merged): SEVEN parallel tracks, file-disjoint:
   (1)(2) R11 mutation acceptance on tree copies mutroot-a/-b; (3) wf_06a21247-e3c MV14a->b->c and

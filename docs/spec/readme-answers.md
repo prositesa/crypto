@@ -691,3 +691,28 @@ recommended defaults; he may change any). The main ones:
   2026-10-23; A applies unless he chooses B.
 Every other question takes the default written in PLAN section 14.
 
+
+
+## 2026-10-23 — R11 batch 3 defaults D13-D18 (standing rule "take the recommended defaults")
+
+Taken by Claude 85437152 (R11 batch 3, wf_bfb265a1-009); the user may change any.
+- D13 the decision terms that have no key of their own come from existing keys or stated
+  constants (unkeyed_terms_from_settings; no new key class, no default changed): price age =
+  min(data.max_age_ms.mark, data.max_age_ms.mark_rest) = 4 s; operating age = min(recon.account_max_age_ms,
+  risk.guard.facts_max_age_ms) = 3 s; bracket age = min(data.max_age_ms.instrument_spec, 1 h, the
+  safe box's instrument age); schedule age = data.max_age_ms.instrument_spec; stop slippage 20 bps
+  (the guard's slippage allowance 0.002, owner the composition root until P5 measures stop fills);
+  entry slippage 15 bps (the smallest family cap of the offline ceiling copy, owner P5); market
+  integrity gate inactive (P4 AMENDMENT 2, a HUMAN row not registered yet).
+- D14 the PAPER/SIMULATION/BACKTEST leverage bound uses the HIGHEST maintenance rate of the tier
+  table (never looser than LIVE; stricter for small orders: at a 1.5% stop crypto allows leverage 8
+  instead of 13); an order-aware bound comes with SI9/P5.
+- D15 a recheck whose facts cannot be read or compared revokes the prior reservation and records
+  the refusal; it never keeps the prior. D16 a committed prior with nothing to dispatch (a refusal
+  or a reduction) is returned unchanged. D17 the recheck refusals of a dispatched/unknown/released
+  prior or an unknown prior commit nothing. The guard's blocking facts count as a "kill state"
+  change; symbol-state triggers follow the GLOSSARY states (REDUCE_ONLY, EXCLUDED, FROZEN).
+- D18 when the audit write of a resume fails, automatic resumes of that book stop (a per-book latch,
+  counted and journaled) until his own act on the safe-box page (P4:1571 reading: an audit failure
+  is an ENGINE_FAULT, a HUMAN-only stop). The alternative (retry at the next run, no latch) is his
+  to choose.

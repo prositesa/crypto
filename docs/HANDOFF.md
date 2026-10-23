@@ -133,6 +133,35 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~08:45 local, Claude 85437152: R11 BATCH 3 WRITTEN AND REVIEWED (wf_bfb265a1-009, 16
+  agents; reports and mutation tables in .cache/claude-85437152/batch3/ and .../mut/<slice>/).
+  - G1+G2 CLOSED: src/trader/risk/paper_leverage.py (PaperLeverageBound, D14 top-tier m_eff) and
+    D13 unkeyed_terms_from_settings in admin/ctl/virtual_account.py. NEW
+    tests/unit/ctl/test_paper_engine_end_to_end.py: from DEFAULT settings, with no fixture, a
+    SIMULATION and a PAPER entry are evaluated APPROVED with one committed reservation; a second
+    entry on a fresh read also binds; a 12% stop is refused RISK.LIMIT_LIQUIDATION_BUFFER.
+  - C8 RiskEngine.recheck (tests/unit/risk/test_engine_recheck.py): triggers valid_until, limit
+    hash, kill state incl. guard blocking facts, position, ceiling/steps, symbol state (D4); one
+    unit revokes the prior and reserves the new; D10 extended to RELEASED/TERMINAL; D15-D17.
+    PreparedDecision.superseded_reservation_id NOT added (the store derives it from the
+    RecheckRequest's prior receipt, stricter). Earlier "paper guard double-counts the prior" was
+    wrong: paper_account_of leaves undispatched reservations out.
+  - C9a src/trader/risk/portfolio.py (Portfolio.metrics; a book that moved during its reads is
+    refused, the caller retries), collect_book statistics (G3 closed), the second SCOPE-LATER grant
+    (exactly two rows). Lead fixed the RiskEngine grant reason ("decides and reserves ... never
+    sends an order") and the GuardSources docstring.
+  - P4-15 AMD4: src/trader/risk/resume.py (automatic SYSTEM resume, audited, one notice; D18 audit
+    failure latches the book until his safe-box act). Debt: the decision commit() still calls
+    _write_tap without the tap-head check commit_state_events makes (all-or-nothing sink is P5);
+    no ResumeConditions producer before P5 (H5-03).
+  - Every slice's broad Linux leg B: only ledger failures (last: 10,172 passed over risk +
+    architecture + ctl, the whole current tree including FV2/FV3). Mutants verified on scratch
+    copies only; mutate.py on Linux is the R11 acceptance step.
+  NEXT: commit batch 3 + FV2/FV3 on the branch, push (PR #4), whole gate P4-R11-B3; then R11
+  acceptance = merge the R11 mutation tables (.cache/claude-85437152/mut/P4-12, P4-14-r2,
+  P4-14-c7anchors, P4-13-r2, P4-15, B3-G12, batch1/2) into .cache/p4-impl/R11/mutations.json,
+  run mutate.py with ROOT = the worktree on Linux, then gate P4-R11; then MV14.
+
 - 2026-10-23 ~08:10 local, Claude 85437152: FV start-now tasks DONE (wf_9acb8185-468, reports in
   .cache/claude-85437152/fv/). LA-FV1: the FV section 9.2 amendment texts and the 9.1 futures
   hand-offs H-FV1, H-FV3..H-FV9 appended verbatim (append-only, byte-verified, independent review

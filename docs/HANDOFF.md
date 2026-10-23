@@ -138,6 +138,7 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+<<<<<<< HEAD
 - 2026-10-24, Codex 01a16a93 / win-naji / agent mv14c_review: CLAIM KR1 on
   codex/kr1-risk-recovery, isolated review worktree under canonical .claude/worktrees/.
   Recover and REVIEW saved .cache/claude-85437152/kr1/{base,tree} partial changes; root's
@@ -179,6 +180,44 @@ commit. History stays in git; this file says only what is true now.
   Hourly kernels still need KR6/KR9/R9 collector adoption;
   guard basis publication remains KR15's gap and aggregate conversion remains KR12's task.
   NEXT: root/peer review, then the root-coordinated Linux slot/full gate; no repeated green cohorts.
+=======
+- 2026-10-24, Codex 01a16a93 / win-naji: KR1 parallel verification found inherited KR4
+  coverage omissions: test_defaults USER_DECISION_DEFAULTS and test_properties _INT_KEYS
+  did not list the existing venue.kraken.ws_ping_s key. Root owns these two canonical test
+  files for the exact KR4-only rows (no KR1 keys imported). Four targeted cases PASS in KR1's
+  tree; apply/verify the exact two-row patch here. Product defaults/limits remain unchanged.
+
+- 2026-10-24, Codex 01a16a93 / win-naji: focused Linux B on immutable b043d54b6 source
+  GREEN47 PASS/0fail/0skip, source1176files unchanged. Includes all new native static-book
+  cases, existing virtual factory custody, public helper compatibility/settings, the repaired
+  real-stack loopback module and the exact former stray-log layout failure. Evidence:
+  public-composition/linux-focused-result.json + pinned source manifest/raw logs. Original
+  R11 full RED remains preserved; this focused run does not replace its required whole gate.
+  Root additionally CLAIMS KR5 book-sync on codex/kr5-book-sync, isolated review copy
+  .claude/worktrees/codex-kr5-book. Scope ws_book.py, NEW focused Kraken book tests/property
+  tests plus trimmed original probe fixture and existing data/ws_book/README. No other owner
+  edits those files there. Reuse existing shared BookView/Resync; preserve Bybit/OKX defaults.
+  Saved probe retained summaries/samples, not all46,960 raw deltas; no claim of full captured
+  replay is permitted unless the missing raw sequence is actually found. No new live probe.
+
+- 2026-10-24, Codex 01a16a93 / win-naji: public native composition checkpoint ready for
+  Linux, not accepted as a completed phase. Neutral public_settings/output now retain the
+  original hosts/settings/output semantics; optional signing exports stay lazy and preserve
+  native class identities even after public export/key-callback swaps. The native virtual
+  factory takes validated static_positions before its original genesis; no donor root/account.
+  Windows70 distinct PASS, scoped18-file Ruff/mypy PASS; Linux-native cases remain pending.
+  Evidence public-composition/result.json. Loopback fixture now obeys independent depth
+  sequences and real SUB/LIST/UNSUB set semantics; bounded real-hub diagnostics added while
+  all original4connections/timeouts/security/control/cleanup assertions remain unchanged.
+  Linux focus runs on an immutable committed source archive, logs only under cache; no whole
+  R11 gate repeat before the current R12 changes are coherent.
+
+  Parallel KR1/MV8 branches are published and released to their claimed owners. Canonical
+  sync EXIT0/up18/conflicts0 after archiving the complete local sync memo and removing ONLY
+  two stale unsafe .git memo names from the abandoned cache locations (not in remote tree).
+  Source guards/filters/history unchanged; worktrees moved intact to .claude/worktrees/.
+  sync-path-repair/result.json records hashes; mass deletions remain refused, never authorized.
+>>>>>>> 8025cb995
 
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;

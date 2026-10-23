@@ -34,6 +34,21 @@ Sources read: `.cache/linux-design/PLAN.md` (LX, AMENDMENTS 1-4), `.cache/p4-des
 
 ---------------------------------------------------------------------------------------------------
 
+## 0. AMENDMENT FV (2026-10-23): every product on all four exchanges
+
+The user formally amended the plan on 2026-10-23 (readme-answers sections "2026-10-23 — Every
+product on Binance, Bybit, OKX and Kraken" and "FV plan accepted with the recommended defaults"):
+Binance, Bybit, OKX and Kraken are built completely with every trading product; the bot trades
+FUTURES ONLY by default; every other product stays OFF until he switches it on per exchange on the
+safe-box page. Plan: .cache/fv-design/PLAN.md (LA-FV1..4, FV0..FV32, drills FV29-*, campaigns
+FV30-*, hardening HX-FV1..7, verifier rows FV-V-*; slot table in its section 10). Placement:
+- can start now (no gate or gate queued behind R11): LA-FV1 hand-offs and amendment texts,
+  LA-FV3 keyless fixtures, FV2 L0 cash/margin kernels, FV3 L0 option/structure kernels;
+- FV0 and FV1 after P4-V and before P5-E0/P5-E1 (about two gate slots);
+- FV4..FV32 interleave with P5, MV and KR as their section-11 dependencies say;
+- GO LIVE: Q-FV-29 default A (his rule: everything built before GO LIVE, OFF products need no
+  drills first; ESTIMATE +1 to 3 weeks); alternative B (futures first) only if he chooses it.
+
 ## 1. WHERE WE ARE NOW (2026-10-15, 23:30)
 
 | Item | State | Evidence |

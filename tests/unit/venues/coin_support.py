@@ -104,13 +104,14 @@ def binance_listings() -> tuple[CoinListing, ...]:
 
 @cache
 def bybit_listings() -> tuple[CoinListing, ...]:
-    """The rows task MV7 admits (LinearPerpetual, USDT, Trading), family from ``symbolType``."""
+    """The rows task MV7 admits (LinearPerpetual, USDT, Trading), family from ``symbolType`` and
+    the gold RWA row (``baseCoin``, H-FV8)."""
     found: list[CoinListing] = []
     for row in _rows("bybit_instruments_mv2.json"):
         admitted = (row["contractType"], row["quoteCoin"], row["status"])
         if admitted != ("LinearPerpetual", "USDT", "Trading"):
             continue
-        underlying = bybit_underlying(row["symbolType"]).value
+        underlying = bybit_underlying(row["symbolType"], row["baseCoin"]).value
         family = classify_contract(BYBIT, "PERPETUAL", underlying, row["symbol"], row["symbol"])
         found.append(
             listing(
@@ -126,13 +127,14 @@ def bybit_listings() -> tuple[CoinListing, ...]:
 
 @cache
 def okx_listings() -> tuple[CoinListing, ...]:
-    """The rows task MV8 admits (USDT, linear, live, normal), family from ``instCategory``."""
+    """The rows task MV8 admits (USDT, linear, live, normal), family from ``instCategory`` and the
+    gold RWA row (``ctValCcy``, C-FV22)."""
     found: list[CoinListing] = []
     for row in _rows("okx_instruments_mv2.json"):
         admitted = (row["settleCcy"], row["ctType"], row["state"], row["ruleType"])
         if admitted != ("USDT", "linear", "live", "normal"):
             continue
-        underlying = okx_underlying(row["instCategory"]).value
+        underlying = okx_underlying(row["instCategory"], row["ctValCcy"]).value
         family = classify_contract(OKX, "PERPETUAL", underlying, row["instId"], row["instId"])
         found.append(listing(OKX, row["instId"], row["ctValCcy"], family=family))
     return tuple(found)

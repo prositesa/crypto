@@ -1,0 +1,66 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x00000289DF25E8B0>
+
+    def test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """The same 60 entries gathered through RiskEngine.evaluate with the AGGREGATE scope: the
+        book's ONE admission lock (never one per venue: an entry on one venue changes what the
+        AGGREGATE layer allows on every other) takes them one at a time, each collection starting
+        only after the decision before it, of whatever venue, committed; each entry is collected and
+        committed exactly once and the audit chain holds all 60. The persisted answers include
+        approvals on every venue and refusals, and their committed reservations jointly obey every
+        AGGREGATE cap, each venue's caps and its guard fence by the Fraction oracle."""
+        world = _mv_rk_world()
+        tap = TapSpy()
+        repository = MemoryRiskRepository(
+            states=world.states,
+            ledgers=(empty_ledger(RiskBook.PAPER),),
+            clock_config=_clock_config(),
+            audit_tap=tap,
+        )
+        source = _ScopedSource(world, repository, world.scope(mv_policy()))
+        engine = RiskEngine(
+            repository,
+            source,
+            reservation_ids=CountingReservationIds(),
+            journal=MemoryEmergencyJournal(),
+            release_sha256=RELEASE,
+        )
+        commit = repository.commit
+    
+        def spy(unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
+            source.log.append(f"commit {unit.request.intent.intent_id}")
+            return commit(unit)
+    
+        monkeypatch.setattr(repository, "commit", spy)
+        intents = [world.entry(venue, coin, _MV_RK_REQUEST_BP)[0] for venue, coin in _mv_rk_order()]
+        assert len(intents) == 60
+        assert Counter(intent.instrument_key.venue for intent in intents) == Counter(
+            {item.venue: 20 for item in _MV_RK_VENUES}
+        )
+    
+        async def run() -> list[GateAnswer]:
+            return await asyncio.gather(*(engine.evaluate(intent) for intent in intents))
+    
+        answers = asyncio.run(run())
+        once = Counter({intent.intent_id: 1 for intent in intents})
+>       assert source.calls == once
+E       AssertionError: assert Counter({'ti_...2KE139A7': 1}) == Counter({'ti_...KNYAKP8R': 1})
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'ti_9X5C063WE92CEFBPKFZ04VRWNZ': 3} != {'ti_9X5C063WE92CEFBPKFZ04VRWNZ': 1}
+E         {'ti_H0P9ZSG4TY1CTW7J67Y8K74R7M': 3} != {'ti_H0P9ZSG4TY1CTW7J67Y8K74R7M': 1}
+E         {'ti_91X4KJZNW2E6J3B77K98VSEYBP': 3} != {'ti_91X4KJZNW2E6J3B77K98VSEYBP': 1}
+E         {'ti_G1AF3CFFMBN600MRABEE37YZTV': 3} != {'ti_G1AF3CFFMBN600MRABEE37YZTV': 1}...
+E         
+E         ...Full output truncated (56 lines hidden), use '-vv' to show
+
+tests\unit\risk\test_engine_evaluate.py:803: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time
+1 failed in 115.48s (0:01:55)

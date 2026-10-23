@@ -1118,7 +1118,7 @@ class RiskEngine:
     async def _increase(self, original: TradeIntent) -> GateAnswer:
         """RK-12: one risk increase of this book at a time, decided and committed in turn."""
         try:
-            lease = self.__dict__.setdefault(("lease", original.book, original.venue), __import__("asyncio").Lock())
+            lease = self._repository.admission(original.book)
         except InvalidCommit:
             # An unconfigured book has no chain to record on; not an audit failure.
             return self._evaluate_fault(original, "book")

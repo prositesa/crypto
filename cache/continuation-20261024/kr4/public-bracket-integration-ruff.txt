@@ -1,0 +1,21 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_verify_independence.py:710:9
+    |
+708 |         assert RiskCode.CALC_FAILURE in evaluated.verdict.reason_codes
+709 |         # Repair every seal so the independent check must reject the table's timestamp itself.
+710 |         assert original.approval is not None and original.approval.provenance is not None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+711 |         verdict = original.verdict.model_copy(
+712 |             update={
+    |
+help: Break down assertion into multiple parts
+    |
+709 |         # Repair every seal so the independent check must reject the table's timestamp itself.
+    -         assert original.approval is not None and original.approval.provenance is not None
+710 +         assert original.approval is not None
+711 +         assert original.approval.provenance is not None
+712 |         verdict = original.verdict.model_copy(
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

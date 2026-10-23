@@ -1,0 +1,713 @@
+{
+ "slice": "P4-15",
+ "key": "AMD4-resume",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/resume.py (NEW: ResumeDriver with run(book) and resume(book, trip_id, actor=, reason=); ports ResumeConditionSource, BrainDelaySource, ResumeNoticeSink; MemoryNoticeSink; values ResumeConditions, ResumeNotice, Resumed, ResumeHeld, ResumeRun; constants AUTOMATIC_REASON, NO_OWNED_TIME, RACES_LOST, AUDIT_FAILED)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/memory_store.py (audited state-event unit: PreparedStateEvents, StateEventsCommitted, StateItem alias, _state_items, _state_audit, _trip_events, MemoryRiskRepository.commit_state_events. Existing _states now takes the audited records, with the same body and the same single RiskState.model_validate, and _prepare passes records[:-1], so the decision path behaves as before. Module docstring updated.)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_resume_app.py (NEW, 47 test cases)"
+  ],
+  "tests_added": [
+   "test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[x7: DATA_OUTAGE, AI_FAULT, EXCHANGE_FAULT, GUARD_DISAGREE at clean_since+900 s; CONSECUTIVE_LOSSES, LOSS_VELOCITY, DRAWDOWN at started+24 h; held at boundary-1 ns]",
+   "test_two_trips_of_one_scope_resume_in_one_run_each_audited_with_one_notice",
+   "test_each_venue_resumes_on_its_own_conditions",
+   "test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark (reference_capital stays 200)",
+   "test_a_resume_is_refused_while_its_condition_holds[x4: stored and now, transient and velocity]",
+   "test_an_unknown_or_unreconciled_scope_holds_every_resume[x4]",
+   "test_the_brains_can_delay_a_resume_but_never_force_one",
+   "test_without_an_owned_corrected_time_nothing_resumes",
+   "test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[x7 HUMAN-only kinds: SYSTEM refused even with a StaticGuard record, HUMAN refused, HUMAN_SAFEBOX refused with no guard, an unavailable guard, a malformed snapshot or an empty human_resumes, and accepted with the record]",
+   "test_a_guard_source_trip_is_never_cleared_by_the_driver",
+   "test_a_failed_audit_publishes_nothing_and_sends_no_notice",
+   "test_a_refused_notice_keeps_the_committed_resume_and_its_notice",
+   "test_a_run_waits_for_the_book_admission_lock",
+   "test_a_lost_publication_race_is_judged_again_on_the_latest_state[1,3]",
+   "test_every_lost_race_holds_the_trip_and_publishes_nothing",
+   "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[x7: silent release, kept trip, silent engagement, foreign event, undeclared update, broken chain, state before event]",
+   "test_the_state_unit_publishes_one_audited_transition_once (replay is Stale)",
+   "test_the_driver_takes_exact_collaborators_and_ports",
+   "test_resume_conditions_take_exact_values[x4]"
+  ],
+  "windows_result": "tests/unit/risk/test_resume_app.py: 47 passed in 2.05 s, the final run after the last edit. Before that edit, the neighbouring and architecture set (test_memory_store, test_memory_publication_capture, test_kill_switch, test_state, architecture/test_working_limits_writers, test_risk_static, test_tripwires, test_import_contracts) gave 697 passed, 2 failed in 139.30 s. Both failures are in test_tripwires.py (test_step_1b_scope_law_holds_in_src and test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it). They come only from src/trader_domain/risk_options.py, which is another engineer's untracked file and not mine. A direct scope-law scan shows no finding in resume.py or memory_store.py.",
+  "linux_result": "Focused leg B (test_resume_app, test_memory_store, test_memory_publication_capture, test_kill_switch, test_state, architecture/test_working_limits_writers): 370 passed, GREEN, pytest-B 97.7 s. This snapshot may predate my last small test edit, which added the malformed-guard case; the broad run includes it. Broad leg B (tests/unit/risk tests/architecture tests/unit/ctl): 9487 passed, 3 failed, 3 collect errors, 1 skipped, pytest-B 1921.0 s, verdict RED adhoc with 7 findings. Four of those are known ledger debts: test_process_boundaries IMP-3 (pywintypes/win32cred/win32crypt) and the collect errors in ctl test_entry.py, test_key_model_wiring.py and test_market_entry.py. The other 2 failed are the test_tripwires SCOPE-STREAM findings from src/trader_domain/risk_options.py ('PUT', 13 findings), which belongs to another engineer. The 1 skip is 'needs the Windows APIs'. No failure involves a file of this slice.",
+  "lint_types": "ruff check: All checks passed. ruff format --check: 3 files already formatted. mypy --strict on src/trader/risk/resume.py, src/trader/risk/memory_store.py and tests/unit/risk/test_resume_app.py: Success, no issues in 3 source files.",
+  "deviations_from_plan": "1) Condition source. The slice names the facts as 'cool-off, reconciled, clock_usable, brain delay'. The driver needs one more injected and REQUIRED port, ResumeConditionSource.resume_conditions(book, scope) -> ResumeConditions(reconciled, positions_flat, holding) | None. positions_flat is needed because the L0 drawdown resume requires the completed flatten. holding gives the condition at the moment of the resume. Unknown, unreadable or malformed conditions count as not reconciled, not flat and condition holding. No Phase 4 producer exists; reconciliation is Phase 5 (H5-03). facts.condition_holds = stored trip.condition_holds OR holding now OR unknown. clock_usable is True only because a run without an owned corrected time (RepositoryClock None) resumes nothing (NO_OWNED_TIME) and calls no source.\n2) Human path. The PAPER/test human path is exposed as ResumeDriver.resume(book, trip_id, actor=, reason=). It is judged by the same L0 resume and reads GuardFacts.human_resumes from an optional injected GuardFactsSource (StaticGuard in tests). A refusal raises ResumeRefusedError. The guard facts are also passed on the SYSTEM pass, so L0's refusal of SYSTEM on a HUMAN-only trip is proven with the record present; that is what kills R8-M51 at this layer.\n3) Daily latch. The driver does not release the daily latch at the UTC day boundary. release_daily_latch needs a fresh equity mark, so it stays on the observation path (evaluate_trips). A DAILY_LOSS trip shows up as held with L0's 'the daily latch waits for the next UTC day'.\n4) Audit failure. An AuditWriteError from the state unit holds the trip (AUDIT_FAILED): nothing is published and no notice is sent. It does not engage ENGINE_FAULT, because that cannot be persisted while the audit is failing.\n5) Sink failure. A sink that raises after the commit leaves the resume committed. The notice is kept in ResumeDriver.undelivered and the result has delivered=False.\n6) Admission lock and moment. run() takes the book admission lock and judges every trip at one owned corrected moment. Lost CAS races are retried at most _ATTEMPTS=4 times (engineering bound, precedent engine._ATTEMPTS), then the trip is held as RACES_LOST.\n7) Mutation verification. Mutations were verified with a Windows scratch-copy runner (.cache/claude-85437152/mut/P4-15/run_mutations.py), not with .cache/p4-impl/mutate.py on Linux. The killing tests are pure (no fcntl).",
+  "open_issues": "- test_tripwires fails twice on Linux and Windows because of 13 SCOPE-STREAM 'PUT' findings in src/trader_domain/risk_options.py. That is another engineer's untracked FV options file and needs a grant or a rename there.\n- Nothing in the application yet calls ResumeDriver.run periodically: no scheduler or timer exists, and the composition root (ctl build_risk_engine) does not build the driver. Nothing commits evaluate_trips observations into the repository either. The driver relies on the stored clean timer and on the condition source's current answer, so the cadence of observations is the observer's responsibility. commit_state_events accepts such zero-event observation units; the race tests prove it.\n- No production ResumeConditionSource exists (Phase 5 reconciliation).\n- Notices exist only in the memory outbox; delivery is P17.\n- The LIVE HUMAN_SAFEBOX path is still blocked on the SI sbox page facts.\n- Run artefacts are in .cache/claude-85437152/mut/P4-15/: mutations.json, results.json, run.log, linux-focused.log, linux-broad.log.",
+  "decisions_proposed": "Proposed defaults to record if accepted:\n(a) An unreadable or non-boolean brain-delay answer DELAYS the resume, so a brain can never force one.\n(b) An unknown or unreadable scope condition holds every resume in that scope.\n(c) An audit failure holds the trip and does not engage ENGINE_FAULT.\n(d) The daily latch's day-boundary release stays on the observation path, not on the resume driver.\n(e) A notice refused by its sink is kept as undelivered; the committed resume is never rolled back.",
+  "needs_other_files": "Production use needs files outside this slice:\n- A composition or wiring change (src/trader/admin/ctl/virtual_account.py or a later scheduler) to build ResumeDriver with a real ResumeConditionSource and call run(book) on a cadence.\n- An observation committer that sends evaluate_trips transitions through MemoryRiskRepository.commit_state_events.\n- A grant or rename for src/trader_domain/risk_options.py's SCOPE-STREAM findings, owned by the FV engineer.\nNone of these was edited.",
+  "mutations": [
+   {
+    "id": "R8-M51",
+    "edit": "allow SYSTEM to resume ENGINE_FAULT (P4:1572): the HUMAN_SAFEBOX actor check is gone",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if actor is not ResumeActor.HUMAN_SAFEBOX:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]",
+     "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "R8-M54",
+    "edit": "core may clear a GUARD-source trip",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if trip.source is TripSource.GUARD:\n        raise ResumeRefusedError(\"core cannot clear a GUARD-source trip\")",
+    "new": "if False:\n        raise ResumeRefusedError(\"core cannot clear a GUARD-source trip\")",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_guard_source_trip_is_never_cleared_by_the_driver"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-ACTOR",
+    "edit": "the automatic pass resumes as HUMAN (no cool-off for a HUMAN act)",
+    "path": "src/trader/risk/resume.py",
+    "old": "_Act(book, state.scope, trip, ResumeActor.SYSTEM, AUTOMATIC_REASON)",
+    "new": "_Act(book, state.scope, trip, ResumeActor.HUMAN, AUTOMATIC_REASON)",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-HOLDING-NOW",
+    "edit": "a condition holding now (conditions.holding) is ignored",
+    "path": "src/trader/risk/resume.py",
+    "old": "            or conditions is None\n            or trip.kind in conditions.holding,",
+    "new": "            or conditions is None,",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-HOLDING-STORED",
+    "edit": "the stored trip's condition flag is ignored",
+    "path": "src/trader/risk/resume.py",
+    "old": "condition_holds=trip.condition_holds\n",
+    "new": "condition_holds=False\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-RECONCILED",
+    "edit": "an unknown or unreconciled scope counts as reconciled",
+    "path": "src/trader/risk/resume.py",
+    "old": "reconciled=conditions is not None and conditions.reconciled,",
+    "new": "reconciled=True,",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume",
+     "tests/unit/risk/test_resume_app.py::test_each_venue_resumes_on_its_own_conditions"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-FLAT",
+    "edit": "the flatten is assumed complete",
+    "path": "src/trader/risk/resume.py",
+    "old": "positions_flat=conditions is not None and conditions.positions_flat,",
+    "new": "positions_flat=True,",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-BRAIN-IGNORED",
+    "edit": "the brains' delay is never asked",
+    "path": "src/trader/risk/resume.py",
+    "old": "brain_delay=self._delayed(book, trip),",
+    "new": "brain_delay=False,",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-BRAIN-FAILURE",
+    "edit": "an unreadable discussion lets the resume through",
+    "path": "src/trader/risk/resume.py",
+    "old": "an unreadable discussion delays, never forces\n            return True",
+    "new": "an unreadable discussion delays, never forces\n            return False",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-BRAIN-TRUTHY",
+    "edit": "a non-boolean answer is read by truthiness",
+    "path": "src/trader/risk/resume.py",
+    "old": "        return answer is not False\n",
+    "new": "        return bool(answer)\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_brains_can_delay_a_resume_but_never_force_one"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-GUARD-FACTS",
+    "edit": "the safe-box facts never reach the L0 resume",
+    "path": "src/trader/risk/resume.py",
+    "old": "            guard=guard,\n",
+    "new": "            guard=None,\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-LOCK",
+    "edit": "the automatic pass does not take the book's admission lock",
+    "path": "src/trader/risk/resume.py",
+    "old": "        async with self._repository.admission(book):\n            acts = tuple(",
+    "new": "        if True:\n            acts = tuple(",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_run_waits_for_the_book_admission_lock"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-ATTEMPTS",
+    "edit": "a lost publication race is not judged again",
+    "path": "src/trader/risk/resume.py",
+    "old": "        for _ in range(_ATTEMPTS):\n",
+    "new": "        for _ in range(1):\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_lost_publication_race_is_judged_again_on_the_latest_state"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-ATTEMPTS-BOUND",
+    "edit": "the race bound is five attempts, not four",
+    "path": "src/trader/risk/resume.py",
+    "old": "_ATTEMPTS: Final = 4\n",
+    "new": "_ATTEMPTS: Final = 5\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_every_lost_race_holds_the_trip_and_publishes_nothing"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-NOTICE-DROPPED",
+    "edit": "the notice never reaches the sink",
+    "path": "src/trader/risk/resume.py",
+    "old": "            self._notices.append(notice)\n",
+    "new": "            pass\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-UNDELIVERED-LOST",
+    "edit": "a refused notice is lost",
+    "path": "src/trader/risk/resume.py",
+    "old": "            self._undelivered.append(notice)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_refused_notice_keeps_the_committed_resume_and_its_notice"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-AUDIT-RAISES",
+    "edit": "an audit failure aborts the whole pass instead of holding the trip",
+    "path": "src/trader/risk/resume.py",
+    "old": "            except AuditWriteError:\n                return act.held(AUDIT_FAILED)\n",
+    "new": "            except AuditWriteError:\n                raise\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_failed_audit_publishes_nothing_and_sends_no_notice"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-TAP",
+    "edit": "the state unit skips the audit tap",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "            if published:\n                if tapped is not None:\n                    self._write_tap(tapped)",
+    "new": "            if published:\n                if tapped is None:\n                    self._write_tap(tapped)",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_failed_audit_publishes_nothing_and_sends_no_notice",
+     "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-SILENT-RELEASE",
+    "edit": "a trip may leave the stored state without its release event",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        or not before - after <= down\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[silent release]"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-KEPT-TRIP",
+    "edit": "a release event may name a trip that stays",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        or down & after\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-SILENT-ENGAGE",
+    "edit": "a trip may join the stored state without its engage event",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        or not after - before <= up\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[silent engagement]"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-CHAIN",
+    "edit": "the state unit's chain from the expected head is not verified",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        verify_chain(records, start=expected.audit_head)\n        first = next(",
+    "new": "        first = next(",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[broken chain]"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-ORDER",
+    "edit": "the state unit may end in an event (state record before its event)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "            if not isinstance(record, RiskStateRecord) or record.book is not expected.book:",
+    "new": "            if False:",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[state before event]"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-FOREIGN",
+    "edit": "an event of another book is accepted",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "                or event.book is not expected.book\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign event]"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-STALE",
+    "edit": "a replayed unit is not answered Stale",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        current = self._current(base, expected.book)\n        if expected != current:\n            return Stale(current)\n        book = base.books[expected.book]",
+    "new": "        book = base.books[expected.book]",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_one_audited_transition_once"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "CHANGES REQUESTED. I found 2 major and 4 minor defects. What works: resume.py calls the real L0 resume, the audit is written before the notice, it reads only the owned corrected clock, and it has no host time, uuid, random or network. The memory_store.py state unit adds to the store without changing existing code, and the decision path behaves as before. No L0 file was edited. I ran test_resume_app.py and test_memory_store.py on Windows: 136 passed. I also re-ran mutation R8-M51 ('allow SYSTEM to resume ENGINE_FAULT', the `if actor is not ResumeActor.HUMAN_SAFEBOX:` line changed to `if False:`) on a scratch copy of the tree: all 7 human-only test cases failed, so it is killed. The two major defects are below. (1) The driver can see a transient trip's condition still holding and then resume the trip one nanosecond later, which breaks AMD4's 'false continuously for 900 s'. (2) A HUMAN-only stop that is stored in more than one venue state cannot be cleared through the driver, even with the safe-box record, and the refusal is wrongly reported as an audit failure. Both were reproduced with scripts in my scratchpad.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/resume.py",
+     "line": "365-376 (and tests/unit/risk/test_resume_app.py:442-444)",
+     "problem": "Early release of a transient trip. When the condition source says the trip's condition holds now (conditions.holding), the driver only refuses the resume at that moment. It does not restart the continuous-clean window. L0 _resume_wait (risk_state.py:1031-1035) measures from the stored trip.clean_since_ns, so the next run resumes as soon as the source reports clear, even though the driver itself saw the condition holding moments earlier. AMD4 (P4:1567) requires the condition to be 'false continuously for transient_cool_s'. L0's own path restarts the timer in the same pass (evaluate_trips sets clean_since_ns=None while the condition holds, risk_state.py:841-849, before _automatic_resumes). The new test asserts this early release as intended behaviour.",
+     "evidence": "Probe C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/rv1/probe_flap.py: DATA_OUTAGE trip, stored clean_since + 900 s + 600 s = T. At T the source says holding and the driver reports held 'the transient trip must be continuously clean'. At T+1 ns the source says clear, and the run result has resumed=['Resumed DATA_OUTAGE: BINANCE'] and nothing held. Test lines 442-444: `if clean: rig.conditions.answer = CLEAR; assert [...] == [kind]` ('the same moment's resume goes through').",
+     "fix": "When the source reports a trip's condition holding, or the source is unknown, restart that trip's clean window. One way: commit a zero-event observation unit through commit_state_events that sets condition_holds=True and clean_since_ns=None. Another: keep the last moment the driver saw the condition holding and treat now - that moment < transient_cool_s as condition_holds. Then change test lines 442-444 to assert the resume is held until 900 s after the last holding reading, not at the same moment."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "912-940 (_trip_events, `or down & after` at 935); resume.py:304-311, 356-357",
+     "problem": "A HUMAN-only stop has AGGREGATE scope (risk_state.py:542) and an L0 content-hash id (book, 'AGGREGATE', kind, source, at_ns, trip_sequence). When the same stop is engaged at one instant in two venue states (STOP LIVE across venues, or the ENGINE_FAULT fallback at startup), both copies get the identical trip_id. ResumeDriver.resume finds only the first slot with that id and releases it there. _trip_events compares trip_id sets across ALL states of the book, sees the id still present in the other slot (`down & after`), and raises AuditWriteError. resume.py:356 then turns that into AUDIT_FAILED, 'the audit write failed'. So in a multi-venue book (AMD5), his safe-box act can never clear the stop, and the reported reason is false: the tap never ran, the store's own consistency check refused the unit.",
+     "evidence": "Probe C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/rv1/probe_dup.py: _stopped(USER_STOP) in BINANCE and in BYBIT gives 'same id across venue states: True'. HUMAN_SAFEBOX with a STOP_LIVE record covering all venues gives 'refused: the audit write failed; nothing was published', and both states keep USER_STOP.",
+     "fix": "In _trip_events, key the trips by (state slot scope, trip_id) instead of trip_id alone, and tie each event to its slot (for example by checking that each updated state's trip set changes only by its own events). Have the HUMAN path release every slot that holds the trip, or take the slot as an argument. In resume.py, report a validation refusal from commit_state_events differently from a tap failure: the store raises AuditWriteError for both today. Add a two-venue HUMAN_SAFEBOX test."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/resume.py",
+     "line": "283-284, 342-348, 376",
+     "problem": "Weaker protection than L0's own automatic path. L0 _automatic_resumes (risk_state.py:793) skips GUARD-source and HUMAN-only trips before calling resume, and passes no guard facts. run() instead sends every trip to L0 as SYSTEM, together with GuardFacts that hold his human_resumes records. A single L0 actor check is then all that stops an automatic pass from using his safe-box record to clear ENGINE_FAULT or TOTAL_LOSS. The stated reason, to kill R8-M51 at this layer, does not require this: the explicit `_act(rig, trip_id, ResumeActor.SYSTEM)` in the human-only test already fails under M51. The public resume() also accepts actor=SYSTEM with any audited reason.",
+     "evidence": "resume.py:283 `guard = self._guard_facts()` and :284 apply it to every SYSTEM act; :376 `guard=guard`. Compare risk_state.py:793-801 (skip, guard defaults to None).",
+     "fix": "In run(), hold HUMAN-only and GUARD-source trips before calling L0, with L0's refusal text, and pass guard=None on the SYSTEM pass. Read GuardFacts only for actor HUMAN_SAFEBOX. Keep R8-M51 killed through the explicit-act assertion that already exists."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/resume.py",
+     "line": "367, 380-385",
+     "problem": "The conditions are read for the trip's storage slot (state.scope), not for the trip's own scope. An AGGREGATE HUMAN-only trip stored in the BINANCE slot is checked against BINANCE's reconciliation only. L0's precondition 'resume needs ... clean reconciliation' is therefore met for an aggregate stop while another venue is unreconciled or unknown.",
+     "evidence": "`conditions = self._scope_conditions(book, state.scope)` uses the slot. The trip's scope is RiskScope.aggregate() for every HUMAN-only kind (risk_state.py:542; asserted at test_resume_app.py:517).",
+     "fix": "For a trip whose scope is AGGREGATE, require every configured venue scope to be reconciled with its condition clear (any unknown counts as not reconciled), or ask the source with trip.scope. Add a test where BYBIT is unreconciled and an aggregate stop in the BINANCE slot is refused."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/resume.py",
+     "line": "356-357 (proposed decision c)",
+     "problem": "An audit failure in the resume path is silent. The trip is held, but nothing is journalled or counted, unlike the R11-C7 rule P4:1127 'raised and counted' (EmergencyJournal, RiskEngine.audit_failures). As soon as the tap recovers, the next run resumes the trip automatically. AMD4 (P4:1571) lists 'ENGINE_FAULT (unreadable state or audit failure)' among the HUMAN-only stops. Proposed default (c), 'does not engage ENGINE_FAULT', relaxes that wording and should go to the user as an explicit question, not be applied under the standing defaults rule.",
+     "evidence": "`except AuditWriteError: return act.held(AUDIT_FAILED)`. There is no journal or counter in ResumeDriver.__init__. decisions_proposed (c).",
+     "fix": "Inject an EmergencyJournal or counter, as in RiskEngine, and record every resume audit failure. Consider a sticky in-driver hold that blocks further SYSTEM resumes until a human act once an audit failure is seen. Record (c) in readme-answers as a question with both options, not as a default."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_resume_app.py",
+     "line": "n/a (acceptance)",
+     "problem": "The slice's acceptance has not been shown. The criterion is 'gate P4-R11-C10 GREEN and ledger-exact', but no run with linux_gate.py gate --label P4-R11-C10 was made. The broad leg B was RED and not ledger-exact: 3 failed, 3 collect errors, with 2 extra test_tripwires failures traced to src/trader_domain/risk_options.py, which belongs to another engineer. The 25 mutations were run with an ad-hoc Windows runner (.cache/claude-85437152/mut/P4-15/run_mutations.py), not the canonical .cache/p4-impl/mutate.py.",
+     "evidence": "Engineer report: linux_result 'verdict RED adhoc with 7 findings'. deviations item 7. .cache/p4-impl/R11/mutations.json does not exist yet.",
+     "fix": "After the fixes above, and after the risk_options.py SCOPE-STREAM findings are resolved by their owner, run the canonical gate with label P4-R11-C10 and the R8-M51 and P415-* mutations through mutate.py. Do not count the slice as accepted before that."
+    }
+   ]
+  },
+  {
+   "verdict": "CHANGES REQUESTED (test-strength lens). What the slice asked for is covered and the tests are strong on the driver itself. They cover each automatic resume exactly at its ManualClock cool-off boundary (one ns early it is held), refusal while the condition holds (stored and current), unknown or unreconciled scopes, the brain delay (including unreadable and non-boolean answers), the HUMAN-only matrix (SYSTEM refused even when the safe-box record is present, HUMAN refused, HUMAN_SAFEBOX refused without a valid record), one audited notice per resume, audit-first ordering, the admission lock in run(), and the race bound. The acceptance mutation R8-M51 ('allow SYSTEM to resume ENGINE_FAULT') stays killed. Because the guard record is passed on the SYSTEM pass, the mutant SYSTEM resume would succeed and test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record fails for every HUMAN-only kind. I traced the engineer's 25 listed mutations against the tests and they look killed. However, all 8 of my own mutants SURVIVED the 47 tests (baseline 47 passed). I ran them on a scratch copy at .cache/claude-85437152/mut/rv-AMD4-resume/src, confirmed the copy was the module actually imported, and the shared tree was never touched. Results are in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-AMD4-resume/run.log and results.json. Branch coverage of the unmodified copy confirms three more gaps: resume.py line 341, memory_store.py line 926 (the engagement path), and memory_store.py branch 1883->1887. The new audited state unit, commit_state_events, has no other test anywhere in the repo, so its preservation, engagement and integrity rules are only partly pinned. One non-mutation probe also shows that a tap failing after the first record leaves an orphan release record in the audit sink. Nothing here is a blocker.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1868-1879",
+     "problem": "Nothing tests that a state unit preserves the book's decision-side state: the ledger, cash holds, receipts and decision contexts. The StateEventsCommitted docstring promises they 'stay the same objects', but every test_resume_app repository has an empty ledger and no committed decision. If a resume wiped the cash holds, later entries would not be charged their opening cash. If it wiped the receipts and contexts, a retried decision would be decided again instead of getting its original answer.",
+     "evidence": "Two mutants SURVIVED (47 passed each). RV-HOLDS-DROPPED changes '_Book(after.revision, states, book.ledger, book.cash_holds, book.virtual)' to pass '()' for cash_holds. RV-RECEIPTS-DROPPED makes the candidate _Root take MappingProxyType({}) for receipts and contexts. A grep finds no other test that calls commit_state_events or PreparedStateEvents.",
+     "fix": "Add test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions. Build a repository with one committed approved entry (reuse _committed()/_case() from tests/unit/risk/test_memory_store.py or the family_support helpers). Commit a zero-event observation unit through commit_state_events, built the way _competitor does with evaluate_trips and transition_records. Assert snapshot.ledger and snapshot.cash_holds are unchanged before and after, repo.lookup(EvaluationRequest(intent)) still returns the original receipt, and repo.commit of the original unit answers Committed(duplicate=True)."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "899-903",
+     "problem": "No test proves that a state unit refuses a risk event other than KillSwitchEngaged or KillSwitchReleased. If that type check were dropped, a TradeApproved, TradeRejected or LimitBreached record of the same book could be chained into the audit outside any decision.",
+     "evidence": "RV-EVENT-TYPE SURVIVED. It replaces 'not isinstance(event, KillSwitchEngaged | KillSwitchReleased) or event.book is not expected.book' with 'getattr(event, \"book\", None) is not expected.book'. The 'foreign event' forgery only changes the book of a KillSwitchReleased.",
+     "fix": "Add a forgery 'foreign kind' to test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition: released.model_copy(update={'events': (released.events[0], LimitBreached(event_kind=EventKind.LIMIT_BREACHED, book=PAPER, code=<any RiskCode>, used=D(1), limit=D(1)))}). Expect AuditWriteError, an unchanged stamp and an empty tap. Optionally add a second case that uses a TradeRejected of PAPER."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "926",
+     "problem": "A valid engagement unit is never committed. The line that records engaged trips, 'engaged.append(event.trip_id)', never runs in any test, because the only engagement case ('silent engagement') strips the events. commit_state_events claims that no trip leaves or joins a state without its event, and the open next step (an observation committer for evaluate_trips transitions) needs engagement units to be accepted. Only the refusal side is proven, so a regression that refuses every engagement would hide a newly tripped kill switch from the repository.",
+     "evidence": "Branch coverage of test_resume_app over the unmodified copy shows memory_store.py line 926 missed. Any mutant of that line survives, for example 'engaged.append(...)' changed to 'pass', or a check that rejects every engagement.",
+     "fix": "Add test_the_state_unit_publishes_an_audited_engagement. Take evaluate_trips(stopped, RiskObservation(now_ns=START+2*SECOND, equity=EQUITY, active_conditions=(TripKind.AI_FAULT,)), L0) with its KillSwitchEngaged event, build transition_records from the stored head, and commit. Assert StateEventsCommitted, the new trip in the stored state, and tap records equal to (engage event, state record). Also add a mixed unit that releases DATA_OUTAGE and engages AI_FAULT in one transition."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "931-938",
+     "problem": "Several of the _trip_events refusals have no test: duplicate engage or release events, a release naming a trip that never stood (phantom), an engage naming a trip that already stood, and an engage naming a trip absent after the unit.",
+     "evidence": "RV-PHANTOM-RELEASE SURVIVED: it deletes 'or not down <= before | up'. RV-DUP-EVENTS SURVIVED: it replaces 'len(up) != len(engaged) or len(down) != len(released)' with False. By the same reasoning, deleting 'or up & before' or 'or not up <= after | down' is not detected, since no forgery contains an engage event.",
+     "fix": "Extend the forgery parametrization with four cases. 'phantom release': updates=(stopped,) and a single KillSwitchReleased copy with trip_id='trip_phantom'. 'double release': events=(ev, ev) on released. 'engage standing': a KillSwitchEngaged for the stored DATA_OUTAGE trip id with the state unchanged. 'engage absent': a KillSwitchEngaged for a new id with the state unchanged. Each expects AuditWriteError, an unchanged stamp and an empty tap."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/resume.py",
+     "line": "303",
+     "problem": "The explicit resume act, ResumeDriver.resume() (the HUMAN_SAFEBOX path, which accepts any actor), takes the book admission lock, but no test proves it. Only run() is covered, by mutation P415-LOCK. The docstring reasoning, that no risk increase is decided across a resume, applies equally to both paths.",
+     "evidence": "RV-LOCK-HUMAN SURVIVED (47 passed). It changes 'async with self._repository.admission(book):' at line 303 to 'if True:'.",
+     "fix": "Add test_an_explicit_resume_waits_for_the_book_admission_lock, mirroring test_a_run_waits_for_the_book_admission_lock. Hold rig.repository.admission(PAPER), create_task(rig.driver.resume(PAPER, trip.trip_id, actor=ResumeActor.SYSTEM, reason='act')) on a cooled DATA_OUTAGE trip at START+DAY, await sleep(0) twice, assert the task is not done, release the lock, then assert it returns a Resumed."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/resume.py",
+     "line": "345",
+     "problem": "The cool-offs come from the driver's injected RiskPolicy, but no test uses a non-default policy. If the driver ignored it, configured risk.resume.* values would silently fall back to the L0 defaults.",
+     "evidence": "RV-POLICY-IGNORED SURVIVED. It changes 'policy=self._policy' to 'policy=None' in the L0 resume call. Every test builds ResumeDriver without policy=.",
+     "fix": "Add test_the_injected_policy_sets_the_cool_offs. Build the driver with policy=RiskPolicy(transient_cool_s=60, loss_cool_s=7200). Assert DATA_OUTAGE is held with COOLDOWN at clean_since+60 s-1 ns and resumes at clean_since+60 s. Assert CONSECUTIVE_LOSSES is held at started+2 h-1 ns and resumes at started+2 h. Extending the _rig helper with a policy argument is enough."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/resume.py",
+     "line": "341",
+     "problem": "No test reaches the branch where a trip has vanished, for example because a competitor released it between the run's snapshot and its attempt. If the driver mishandled that, retrying until RACES_LOST or raising, nothing would notice.",
+     "evidence": "Coverage of the unmodified copy: resume.py line 341 'return act.held(\"unknown trip\")' is missed and branch 340->341 is partial. The 'unknown trip' test only reaches resume()'s pre-check at line 314.",
+     "fix": "Add test_a_trip_released_by_a_competitor_is_held_as_unknown. Set Conditions.before to commit, on its first call only, a unit that releases the same trip (_released(stored, START+DAY), then transition_records and PreparedStateEvents). Assert the run's held list is [(DATA_OUTAGE, 'unknown trip')], conditions.reads has length 1, there is exactly one KillSwitchReleased in the tap (the competitor's), and sink.notices == ()."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1880-1887",
+     "problem": "No test proves the in-lock check that refuses a root that moved after capture (the race between validation outside the lock and the swap). The race tests only reach the Stale answer before the lock, because the competitor commits before the driver's read.",
+     "evidence": "RV-INLOCK-CAS SURVIVED: it replaces 'published = latest is base' with 'published = True' in commit_state_events. Coverage shows branch 1883->1887 missed.",
+     "fix": "Add test_a_state_unit_loses_a_race_after_its_validation. Monkeypatch memory_store._trip_events with a wrapper that first commits a competing zero-event observation unit through repository.commit_state_events and then calls the original. This is the same technique test_memory_store uses with _transition and _prepare. Assert the outer call returns Stale, the competitor's stamp and state stand, and the tap holds only the competitor's records."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "1885",
+     "problem": "The audit-failure test only fails the tap on the first record. If the tap accepts the release event and then refuses the state record, the store publishes nothing and the trip stays, but the release event remains in the audit sink: it records a release that never happened. The next successful resume then forks the sink's chain. With a contract-conforming AuditSink, which refuses a record that does not link to its head, store and sink heads would diverge and every later unit of the book would end AUDIT_FAILED. This comes from the shared _write_tap (R11-C7), but this slice's resume path is newly exposed to it and no test pins it.",
+     "evidence": "Probe on the unmodified copy (C:/Users/NSDAA/AppData/Local/Temp/claude/C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f/85437152-55c0-479b-ac80-6607b16cd72c/scratchpad/rv-amd4-probe/probe_partial_tap.py) with TapSpy.probe raising on RiskStateRecord. Output: held AUDIT_FAILED; stamp unchanged; tap kinds after failure ['RiskEventRecord']; the second run resumed 1; tap ['RiskEventRecord','RiskEventRecord','RiskStateRecord']; verify_chain gives 'record 1 does not link to the one before it'.",
+     "fix": "Add test_a_partly_written_audit_unit_publishes_nothing using TapSpy.probe that raises on the RiskStateRecord. Pin the intended outcome: at minimum, held AUDIT_FAILED, an unchanged stamp and no notice. Then decide and record the follow-up as debt: either the unit goes to the sink in one all-or-nothing call, or commit_state_events checks tap.head_hash() == expected.audit_head before tapping and refuses (and the driver holds) when they diverge."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/resume.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/memory_store.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_resume_app.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-15/make_mutations.py (scratch, not shipped)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-15/mutations.json (scratch, canonical mutate.py format)"
+  ],
+  "tests_added": [
+   "test_the_injected_policy_sets_the_cool_offs[transient|market-loss]",
+   "test_a_condition_seen_holding_or_unknown_restarts_the_clean_window[holding|unknown]",
+   "test_the_driver_window_never_starts_before_the_stored_clean_timer",
+   "test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act",
+   "test_an_aggregate_stop_needs_every_venue_reconciled",
+   "test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act (replaces test_a_failed_audit_publishes_nothing_and_sends_no_notice)",
+   "test_a_refusing_journal_still_holds_the_trip_and_counts_it",
+   "test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure",
+   "test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain",
+   "test_a_resume_waits_for_the_book_admission_lock[run|act] (was run only)",
+   "test_a_trip_released_by_a_competitor_is_held_as_unknown",
+   "test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition: 5 new forgeries (foreign kind, phantom release, double release, engage standing, engage absent), plus a check that each refusal is the store's own plain AuditWriteError",
+   "test_the_state_unit_publishes_an_audited_engagement[engage|engage-and-release]",
+   "test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions",
+   "test_a_state_unit_loses_a_race_after_its_validation",
+   "changed: test_a_resume_is_refused_while_its_condition_holds (its last lines now check that a transient trip is held COOLDOWN after the condition clears; a velocity trip still resumes at once)",
+   "changed: test_a_human_only_trip_... now checks the safe box is read 0 times by the run and by SYSTEM/HUMAN acts, and once by the HUMAN_SAFEBOX act",
+   "changed: test_the_driver_takes_exact_collaborators_and_ports (adds the journal port)"
+  ],
+  "windows_result": "test_resume_app.py alone: 68 passed in 4.75s. Focused Windows run of test_resume_app.py, test_memory_store.py, test_cash_memory.py, test_engine_app.py and test_engine_recheck.py: 338 passed, 1 failed in 275.00s. The one failure is test_engine_recheck.py::test_a_paper_approval_is_rechecked_through_the_production_composition with ModuleNotFoundError: fcntl (the ctl composition only runs on Linux; it passes on Linux). Mutations, run on a Windows scratch copy (.cache/claude-85437152/mut/P4-15/src): the unmutated baseline gives 61 passed. 58 mutations drafted, 58 KILLED, 0 survived. All 5 reviewer RV-* mutants are among them, plus R8-M51 ('allow SYSTEM to resume ENGINE_FAULT'), which stays killed.",
+  "linux_result": "Focused leg B (test_resume_app, test_memory_store, test_cash_memory, test_engine_recheck): GREEN adhoc, 298 passed, 279.9 s. Broad leg B over tests/unit/risk, tests/architecture and tests/unit/ctl: 10172 passed, 1 failed, 3 collect errors, 1 skipped, 1755.4 s (RED adhoc, 5 findings). The leftover failures are exactly the known ledger set: test_process_boundaries pywin32 IMP-3; the collect errors in test_entry.py, test_key_model_wiring.py and test_market_entry.py (No module named 'pywintypes'); and the 'needs the Windows APIs' skip. The 2 test_tripwires failures that round 1 traced to risk_options.py SCOPE-STREAM no longer appear. Log: .cache/claude-85437152/mut/P4-15/linux-broad-r2.log",
+  "lint_types": "ruff check on resume.py, memory_store.py and test_resume_app.py: All checks passed. ruff format --check: 3 files already formatted. mypy --strict on the same 3 files: Success, no issues found in 3 source files. Note: one of my edit scripts briefly turned memory_store.py's line endings into CRLF. I changed them back to LF (0 CR bytes) before linting, and the git diff shows only my hunks.",
+  "deviations_from_plan": "1) memory_store.py (my file) changes. (a) New class AuditTapRefused(AuditWriteError): commit_state_events raises it when the tap's head is unreadable, when the tap does not stand at the store's head, or when the tap refuses a record. A new method _tap_state_unit checks tap.head_hash() == expected.audit_head before writing, so a partly written unit can never fork the chain. Every other AuditWriteError from the state unit is the store's own refusal of an inconsistent unit, made before the tap runs. (b) _trip_events now compares trips slot by slot and counts events per trip id: each slot a trip leaves needs exactly one release event, and each slot it joins exactly one engage event. A side effect: one unit that both engages and releases the same trip is now refused. The old check allowed it, but no L0 transition produces it. Docstrings were updated to match. 2) resume.py new public names: ResumeAuditFailure, ResumeJournalSink, MemoryResumeJournal, UNIT_REFUSED, AUDIT_LATCHED; new driver args/properties: journal= and audit_failures. The driver also keeps its own memory of clean windows for the process lifetime, as the memory store does. 3) The test file imports _case, _repo and _unit from tests.unit.risk.test_memory_store; tests/unit/ctl already does this in 6 files. 4) I did not run the canonical gate or mutate.py, because the task forbids both (see open_issues).",
+  "findings_resolution": "F1 MAJOR, early release of a transient trip: FIXED. If a reading finds a trip's condition holding, or cannot read it, the driver restarts that trip's clean window at the next clear reading (_observed, memory keyed by book, slot and trip_id). L0 judges a copy of the trip with clean_since = max(stored timer, restart). L0 resume removes exactly that trip, so the copy is never published. I chose driver memory over a zero-event commit setting condition_holds=True because, once that flag is set, the driver could only clear it by second-guessing the observation path (evaluate_trips); memory can only make the driver stricter. Loss trips keep L0 behaviour: LOSS_VELOCITY resumes as soon as its condition is clear, measured from started_ns. Test changes: the last lines of the refused-while-holding test now assert COOLDOWN. The probe scenario (holding at T, clear at T+1 ns) is now held until T+1 ns+900 s. Mutants killed: WINDOW-RESTART, NEXT-CLEAR, UNKNOWN, STORED. F2 MAJOR, one AGGREGATE id in two venue states: FIXED. resume() releases every slot that holds the trip, in one unit (events first, then state records) with one notice; _trip_events counts per (slot, trip id). A store validation refusal is now reported as UNIT_REFUSED; AUDIT_FAILED is reserved for AuditTapRefused. New two-venue HUMAN_SAFEBOX test. Mutants MULTI-SLOT, STORE-PER-SLOT, NOTICE-TEXT and UNIT-REFUSED are killed. F3 minor: PARTLY ACCEPTED. GuardFacts are now read only for a HUMAN_SAFEBOX act; the automatic pass and SYSTEM/HUMAN acts pass guard=None (facts_reads==0 is asserted; GUARD-ALL-ACTORS killed). R8-M51 stays killed: under it the run is held with 'a human-only trip requires the safe-box record'. REBUTTED, holding HUMAN-only and GUARD trips before L0: L0's set is private (risk_state._HUMAN_ONLY), and copying it would make a second source of truth. With guard=None, a SYSTEM pass on a human-only trip now hits two independent L0 refusals: the actor check, then the evidence check. An explicit SYSTEM act is judged with full cool-offs, its reason is audited verbatim, and it is also blocked by the latch. F4 minor: FIXED. Conditions are read over the trip's own slot plus every configured slot its scope covers; one unknown slot makes the whole answer unknown; each slot is read once per attempt. Test: an aggregate stop is refused while BYBIT is unreconciled or unknown (AGGREGATE and AGGREGATE-UNKNOWN killed). F5 minor: FIXED in code; the decision stays open. Every refused unit is counted (audit_failures) and journaled through the injected ResumeJournalSink (default MemoryResumeJournal; a journal that raises never releases a trip). The book's SYSTEM resumes are then held with AUDIT_LATCHED until his next committed HUMAN_SAFEBOX act; a HUMAN act does not end the wait. Trips that were not read while waiting restart their clean windows. Decision (c) is NOT applied as a default; see decisions_proposed. I could not record it in readme-answers.md because I do not own that file. F6 minor, acceptance: NOT DONE HERE, by design. The task forbids 'linux_gate.py gate', and .cache/p4-impl/mutate.py edits files under ROOT=C:/Users/NSDAA/CRYPTO (the main checkout), which I may not touch. The 58-entry table is in mutate.py's format at .cache/claude-85437152/mut/P4-15/mutations.json for P4-16. The risk_options tripwire failures are gone from the broad run. F7 MAJOR: FIXED with a test: one committed approved entry (1 ledger item, 1 cash hold), then a zero-event state unit. Ledger, cash holds, states, lookup and load_context are unchanged, and a retry answers Committed(duplicate=True). STORE-HOLDS and STORE-RECEIPTS are killed. F8 MAJOR: FIXED with the 'foreign kind' (LimitBreached) forgery; STORE-EVENT-TYPE killed. F9 MAJOR: FIXED with tests for a valid engagement unit and a mixed unit (engage AI_FAULT plus release DATA_OUTAGE); STORE-REFUSE-ENGAGE killed. F10 minor: FIXED with the phantom release, double release, engage standing and engage absent forgeries; each forgery fails its own targeted mutant (5 per-forgery mutants killed). F11 minor: FIXED; the lock test now covers [act], and LOCK-ACT is killed. F12 minor: FIXED with the policy test (60 s and 7200 s); POLICY killed. F13 minor: FIXED with the competitor-release test (held 'unknown trip', 1 read, only the competitor's release, no notice); VANISHED killed. F14 minor: FIXED with the race-after-validation test (Stale(competitor.after), only the competitor's records tapped); STORE-INLOCK-CAS killed. F15 minor: FIXED, going beyond the requested pin. The partial write is pinned (held AUDIT_FAILED, stamp unchanged, no notice, one dangling event in the tap), and a later unit is now refused with AuditTapRefused('does not stand at the store's head'), so the chain is never forked; STORE-HEAD killed. Remaining debt: the decision path commit() still uses _write_tap without that head check (R11-C7 code, not my unit).",
+  "decisions_proposed": "For the orchestrator to record in readme-answers.md as a QUESTION, not a default: (c) When the audit write of a resume (automatic or his act) fails: Option A, the plan wording P4:1571: an audit failure counts as ENGINE_FAULT, a HUMAN-only stop. Automatic resumes of that book stop until his safe-box act. A durable ENGINE_FAULT trip cannot be engaged while the audit is down, so in Phase 4 this is a driver latch; the durable form is Phase 5. Option B: hold the trip, journal and count the failure, and retry at the next run with no latch. Interim behaviour now in code, until he answers: Option A as a per-book driver latch (journal plus counter plus AUDIT_LATCHED; only a committed HUMAN_SAFEBOX act ends it). Also to note: the driver's clean-window memory and latch last only as long as the process, like the memory store; making them durable is Phase 5.",
+  "mutations": [
+   {
+    "id": "R8-M51",
+    "edit": "allow SYSTEM to resume ENGINE_FAULT (P4:1572): the HUMAN_SAFEBOX actor check is gone",
+    "path": "src/trader_domain/risk_state.py",
+    "old": "if actor is not ResumeActor.HUMAN_SAFEBOX:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]",
+     "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-WINDOW-RESTART",
+    "edit": "a reading that finds the condition holding does not restart the clean window",
+    "path": "src/trader/risk/resume.py",
+    "old": "            self._restarts[key] = None\n            return trip\n",
+    "new": "            return trip\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-WINDOW-UNKNOWN",
+    "edit": "an unknown reading does not restart the clean window",
+    "path": "src/trader/risk/resume.py",
+    "old": "        if conditions is None or trip.kind in conditions.holding:\n            self._restarts[key] = None",
+    "new": "        if conditions is not None and trip.kind in conditions.holding:\n            self._restarts[key] = None",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-WINDOW-STORED",
+    "edit": "the driver's window may start before the stored clean timer",
+    "path": "src/trader/risk/resume.py",
+    "old": "if restart is None or stored is None or restart <= stored:",
+    "new": "if restart is None or stored is None:",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_driver_window_never_starts_before_the_stored_clean_timer"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-GUARD-ALL-ACTORS",
+    "edit": "every actor, the automatic pass included, is given his safe-box records",
+    "path": "src/trader/risk/resume.py",
+    "old": "guard = self._guard_facts() if act.actor is ResumeActor.HUMAN_SAFEBOX else None",
+    "new": "guard = self._guard_facts()",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-MULTI-SLOT",
+    "edit": "a stop standing in two venue states is released in the first only",
+    "path": "src/trader/risk/resume.py",
+    "old": "            stored = _stored(snapshot, act.trip.trip_id)\n",
+    "new": "            stored = _stored(snapshot, act.trip.trip_id)[:1]\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-PER-SLOT",
+    "edit": "trips are compared by id across slots, not slot by slot",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "    before = {(state.scope, trip.trip_id) for state in old for trip in state.trips}\n    after = {(state.scope, trip.trip_id) for state in new for trip in state.trips}\n",
+    "new": "    before = {(None, trip.trip_id) for state in old for trip in state.trips}\n    after = {(None, trip.trip_id) for state in new for trip in state.trips}\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-AGGREGATE-UNKNOWN",
+    "edit": "an unknown covered slot is skipped",
+    "path": "src/trader/risk/resume.py",
+    "old": "            if answer is None:\n                return None\n",
+    "new": "            if answer is None:\n                continue\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_an_aggregate_stop_needs_every_venue_reconciled"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-LATCH-SET",
+    "edit": "an unaudited resume does not make SYSTEM resumes wait",
+    "path": "src/trader/risk/resume.py",
+    "old": "        self._latched.add(act.book)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-JOURNAL",
+    "edit": "an unaudited resume is not journaled",
+    "path": "src/trader/risk/resume.py",
+    "old": "            self._journal.append(failure)\n",
+    "new": "            pass\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-UNIT-REFUSED",
+    "edit": "a store refusal is reported as an audit failure",
+    "path": "src/trader/risk/resume.py",
+    "old": "            return self._unaudited(act, now, UNIT_REFUSED, exc)",
+    "new": "            return self._unaudited(act, now, AUDIT_FAILED, exc)",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_store_refusal_is_reported_as_such_and_not_as_an_audit_failure"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-HEAD",
+    "edit": "the tap is written although it does not stand at the store's head",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        if tapped_head != head:\n",
+    "new": "        if False:\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_partly_written_audit_unit_publishes_nothing_and_never_forks_the_chain"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-EVENT-TYPE",
+    "edit": "a risk event other than a kill-switch event is accepted (RV-EVENT-TYPE)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "                not isinstance(event, KillSwitchEngaged | KillSwitchReleased)\n                or event.book is not expected.book\n",
+    "new": "                getattr(event, \"book\", None) is not expected.book\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign kind]"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-REFUSE-ENGAGE",
+    "edit": "a valid engagement is refused",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "                engaged[event.trip_id] += 1\n",
+    "new": "                engaged[event.trip_id] += 2\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_an_audited_engagement"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-HOLDS",
+    "edit": "a state unit drops the cash holds (RV-HOLDS-DROPPED)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "after.revision, states, book.ledger, book.cash_holds, book.virtual",
+    "new": "after.revision, states, book.ledger, (), book.virtual",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-RECEIPTS",
+    "edit": "a state unit drops the receipts and contexts (RV-RECEIPTS-DROPPED)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "            base.receipts,\n            base.contexts,\n            (*base.records, *(record.to_json()",
+    "new": "            MappingProxyType({}),\n            MappingProxyType({}),\n            (*base.records, *(record.to_json()",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-STORE-INLOCK-CAS",
+    "edit": "a root that moved after validation is overwritten (RV-INLOCK-CAS)",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "            published = latest is base\n            if published:\n                if tapped is not None:\n                    self._tap_state_unit(",
+    "new": "            published = True\n            if published:\n                if tapped is not None:\n                    self._tap_state_unit(",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_state_unit_loses_a_race_after_its_validation"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-LOCK-ACT",
+    "edit": "the explicit act does not take the book's admission lock (RV-LOCK-HUMAN)",
+    "path": "src/trader/risk/resume.py",
+    "old": "        async with self._repository.admission(book):\n            trip = next(",
+    "new": "        if True:\n            trip = next(",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_resume_waits_for_the_book_admission_lock[act]"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-POLICY",
+    "edit": "the injected policy is ignored (RV-POLICY-IGNORED)",
+    "path": "src/trader/risk/resume.py",
+    "old": "                        policy=self._policy,\n",
+    "new": "                        policy=None,\n",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   },
+   {
+    "id": "P415-VANISHED",
+    "edit": "a trip released by a competitor is retried until the race bound",
+    "path": "src/trader/risk/resume.py",
+    "old": "            if not stored:\n                return act.held(\"unknown trip\")\n            judged",
+    "new": "            if not stored:\n                continue\n            judged",
+    "tests": [
+     "tests/unit/risk/test_resume_app.py::test_a_trip_released_by_a_competitor_is_held_as_unknown"
+    ],
+    "verified": "KILLED (Windows scratch copy)"
+   }
+  ],
+  "needs_other_files": "docs/spec/readme-answers.md (not my file): record decision question (c) with options A and B and the interim (Option A as a driver latch); see decisions_proposed. docs/HANDOFF.md (not my file): note the P4-15 round-2 results. .cache/p4-impl/R11/mutations.json: P4-16 can copy entries from .cache/claude-85437152/mut/P4-15/mutations.json (58 entries, each old string checked unique) and run them through mutate.py.",
+  "open_issues": "1) Acceptance is not shown yet. Gate P4-R11-C10 and the canonical mutate.py run (R8-M51 and the P415-* entries) are for the orchestrator or P4-16; I was forbidden to run either. Only the ad-hoc runs above were made. 2) Debt: the decision path commit() still calls _write_tap without the tap-head check that commit_state_events now makes. A partly written decision unit would still leave a dangling record in a sink that keeps records; state units would then refuse (fail closed). An all-or-nothing sink call is Phase 5. 3) The driver's clean-window memory and audit latch last only as long as the process. 4) Phase 4 still has no producer of ResumeConditions (reconciliation is Phase 5, H5-03) and no observation committer for evaluate_trips. 5) The full mutation table is in .cache/claude-85437152/mut/P4-15/mutations.json, with results in results.json (53 entries) and results-partial.json (5 per-forgery entries). Round-1 files are kept as mutations-v1.json and results-v1.json."
+ }
+}

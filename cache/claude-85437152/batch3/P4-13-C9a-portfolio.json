@@ -1,0 +1,506 @@
+{
+ "slice": "P4-13",
+ "key": "C9a-portfolio",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/portfolio.py (NEW: class Portfolio(repository, collector), async metrics(book, scope) -> BookMetrics = collect_book -> book_exposures -> equity_for_sizing -> book_metrics; exact-type and collector-repository identity checks; read-only; COLLATERAL rows kept)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/inputs.py (collect_book statistics only: new keyword-only port RiskCollector(book_stage_a: Callable[[RiskBook], NativeStageA] | None = None), validated callable-or-None; collect_book refuses CollectorUnavailable without a producer (before any read), on NativeStageAUnavailable, on a non-NativeStageA answer, on a graph of another RiskMethod; otherwise returns _collected_book_terms(terms, stage_a) (Stage A stress moves + clusters at terms.method.cluster_rho, configured ages), pins inputs.now_utc_ns at Stage A's own moment (decision clock not read) and carries Stage A's coin mappings; _collected_book_terms docstring updated)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/rules/scope.py (second PHASE_4_GRANTS row Grant('src/trader/risk/portfolio.py','SCOPE-LATER','class Portfolio','ARCHITECTURE AR-P-04', reason); comment at ~542 updated)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/test_tripwires.py (PHASE_4_LATER_ROWS has both rows; its comment updated)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_portfolio.py (NEW)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_collector.py (collect_book section rewritten; _collector helper gains optional book_stage_a kwarg; imports fields, Timeframe, BookTerms)"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_portfolio.py::test_metrics_are_the_l0_book_metrics_of_the_book_and_change_nothing[binance|aggregate]: metrics == L0 book_metrics(scope, equity_for_sizing, book_exposures) of the fixture facts with the fixture terms; rows [(POSITION,XRP),(WORKING_ENTRY,SOL),(RESERVATION,ETH)], equity 10,000, gross 130, counted {ETH,SOL,XRP}; repository witness unchanged (same root object, equal snapshot, 0 clock reads, 0 time-source calls); a second read is equal",
+   "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity: Binance held book + Bybit account (5,000 USDT, 1 ETH held): VENUE(BINANCE) 10,000 / [XRP,SOL,ETH], VENUE(BYBIT) 5,000 / [Bybit ETHUSDT], AGGREGATE 15,000 / all four rows, each == L0 oracle; ETH underlying gross 120 in AGGREGATE; VENUE(OKX) raises BookError CALC_FAILURE",
+   "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral: real pending_world VirtualAccount with static BTCUSDT + 3 BTCUSD_PERP rows; metrics == L0 oracle on the owner's own account read; equity 10,000; both POSITION keys present; exactly one COLLATERAL row (COIN_M, BTC, LONG, notional == delta == 1050); COIN-M position delta 0; net == BTC delta == 1800 + 1050; world.projection() unchanged; collector clock FixedClock((None,)) never read",
+   "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector: ValueError for a collector of another repository; TypeError for non-exact repository/collector/book/scope; CollectorUnavailable 'not configured' for SIMULATION",
+   "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row: no producer -> CollectorUnavailable; graph without XRP stress moves -> BookError STATS_UNAVAILABLE",
+   "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[none|other]: configured statistics empty (as the composition root configures) or different (0.9, one big cluster) -> returned BookTerms == ages + Stage A moves 0.25 (8 entries) + clusters ((BTC,),(ETH,SOL),(XRP,)); inputs == fixture minus BTC with Stage A mappings; clock reads 0, entry Stage A not called, book producer asked [PAPER], no guard/limit call; collect() of an entry over the same graph has policy.book_terms equal",
+   "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book: log == depth x3, book-stage-a, pin; inputs.now == Stage A reading (NOW+1s), decision clock reads 0; moved stamp refused before any read",
+   "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics[lookalike|no-source|other-method|unavailable]: CollectorUnavailable each; nothing read without a producer, depth x3 otherwise",
+   "tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent: TypeError for a non-callable book_stage_a"
+  ],
+  "windows_result": "collect_book tests (-k 'collect_book or book_statistics'): 8 passed, 83 deselected. tests/unit/risk/test_portfolio.py: 6 passed. tests/architecture + test_portfolio.py + test_collector.py: 745 passed, 3 failed, all Windows-only fcntl/platform cases: test_process_boundaries (known ledger), test_venue_static[market_render_observe.py-_REST_HOST] (ModuleNotFoundError fcntl on Windows; passes on Linux in the broad run), test_collector::test_dry_run_on_the_native_simulation_runtime... (Linux-only by design). Mutations: 14 drafted, 14 KILLED on a scratch copy of src (PYTHONPATH verified to import .cache/claude-85437152/mut/P4-13/src/trader/risk/portfolio.py; baseline of the 14 listed test ids 14 passed); results in .cache/claude-85437152/mut/P4-13/results.json.",
+  "linux_result": "Focused leg B on the final tree (test_portfolio.py, test_collector.py, test_tripwires.py, test_risk_static.py, test_import_contracts.py): 473 passed, GREEN adhoc (72.7 s). Broad leg B tests/unit/risk + tests/architecture (snapshot taken before two docstring-only edits in inputs.py): 4372 passed, 7 failed, 552.9 s. The 7: tests/architecture/test_process_boundaries.py IMP-3 pywin32 (known ledger), and 6 in tests/unit/risk/test_cash_memory.py (test_prepared_decision_gains_no_cash_flag_field_or_alternate_commit: PreparedDecision now has 'superseded_reservation_id'; test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash[partial|terminal|unknown|conflict|zero]: TypeError _cash_for() missing 'installed') caused by another engineer's in-progress src/trader/risk/memory_store.py edit (C8 recheck), not a file of this slice. Log: .cache/claude-85437152/mut/P4-13/linux-broad.log. ctl/config not touched, so not run.",
+  "lint_types": "ruff check: All checks passed; ruff format --check: 6 files already formatted; mypy --strict: Success, no issues found in 6 source files (portfolio.py, inputs.py, scope.py, test_tripwires.py, test_portfolio.py, test_collector.py).",
+  "deviations_from_plan": "1) G3 statistics source: the entry producer is Callable[[TradeIntent], NativeStageA] (the native one needs the intent's timeframe and instrument), so it cannot serve a book. collect_book now takes a NEW optional keyword port on RiskCollector, book_stage_a: Callable[[RiskBook], NativeStageA] | None = None (the same retained Stage A type and the same _collected_book_terms derivation as collect()); without it, or when it fails, it refuses explicitly (CollectorUnavailable). 2) As on an entry, collect_book now pins the moment at Stage A's own reading (the decision clock is no longer read) and carries Stage A's coin mappings (previously one clock read and () mappings); the two existing collect_book tests were rewritten accordingly (their old assertions 'terms is case[5].book_terms', 'coin_mappings ()', 'clock.reads == 1' encoded the G3 defect). 3) collect_book also checks stage_a.method == terms.method (nobody else checks it on the book path). 4) Portfolio.metrics makes ONE attempt at the repository's current stamp (repository.read(book).stamp); a book that moves during the collection is refused (CollectorUnavailable), not retried. Failures propagate as CollectorUnavailable / BookError (with .code). 5) Small helper change outside the collect_book cases in test_collector.py: _collector() gained an optional book_stage_a kwarg (default None, passes through).",
+  "open_issues": "A) No production book-level Stage A producer exists, so in the production composition (build_risk_engine passes no book_stage_a) collect_book and Portfolio.metrics refuse with CollectorUnavailable('no statistics source of the whole book') until one is wired; nothing presents empty statistics. Owner: src/trader/admin/ctl/market_source.py (a book variant of _collect_native_stage_a: required keys = the book's positions/working entries/retained ledger items, no intent timeframe, e.g. H1) plus build_risk_engine in src/trader/admin/ctl/virtual_account.py passing book_stage_a=. B) Portfolio is not constructed by any composition root (its consumer is H5-12, dashboard/Champion-Challenger). C) 6 test_cash_memory.py failures come from another engineer's in-progress memory_store.py change (see linux_result). D) Two empty untracked files tmpkhw_3r_b and tmpp2ma63jg appeared at the worktree root at 04:20:42 while concurrent runs were active; my runs used --basetemp under .cache and repeated 15 times without producing more pairs, so they are probably another engineer's; left untouched. E) Not mine, noticed: the RiskEngine grant reason still says 'read-only risk preview decisions' though C7 made evaluate executable; test_tripwires.py test_phase_4_grants_name_a_file_that_exists_and_a_document docstring still says 'Vacuously true while PHASE_4_GRANTS is empty'. F) HANDOFF G3 entry should be updated by the lead (closed for collect_book semantics; production producer = item A). The pin test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes passes and, with PHASE_4_GRANT_RULES == {SCOPE-LATER}, implies exactly two PHASE_4_GRANTS rows.",
+  "decisions_proposed": "D-G3 (recommended default): the book's statistics come only from a whole-book Stage A producer injected into the collector (same NativeStageA type, same derivation as an entry: Stage A stress moves, clusters at method.cluster_rho, Stage A's moment and coin mappings); with no producer, an unavailable one or a graph of another method, book metrics are refused, never computed from configured or empty statistics.",
+  "needs_other_files": "For production use (not required by this slice's tests): src/trader/admin/ctl/market_source.py (book-level native Stage A producer) and src/trader/admin/ctl/virtual_account.py build_risk_engine (pass book_stage_a= to RiskCollector). docs/HANDOFF.md G3 wording (lead).",
+  "mutations": [
+   {
+    "id": "C9A-G3-CONFIGURED",
+    "edit": "collect_book returns the configured book terms (G3 as it was)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "return inputs, _collected_book_terms(self._terms, stage_a)",
+    "new": "return inputs, self._terms.book_terms",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[none]"
+   },
+   {
+    "id": "C9A-G3-NO-SOURCE",
+    "edit": "without a book statistics producer, fall back to the old read: own clock and configured terms",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if producer is None:\n            raise CollectorUnavailable(\"no statistics source of the whole book\")\n",
+    "new": "        if producer is None:\n            snapshot = self._snapshot(book, expected)\n            reservations = reservation_views(snapshot.ledger).views\n            accounts = self._accounts(book, {})\n            read = await self._read(book, _book_keys(accounts, reservations, None))\n            now = self._pin()\n            return _inputs(book, now, accounts, reservations, read, ()), self._terms.book_terms\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics",
+     "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_collect_book_refuses_a_book_without_its_own_statistics[no-source]"
+   },
+   {
+    "id": "C9A-G3-UNAVAILABLE",
+    "edit": "an unavailable producer escapes as NativeStageAUnavailable, not a collector refusal",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        except NativeStageAUnavailable as exc:\n            raise CollectorUnavailable(\"the statistics of the book are unavailable\") from exc\n",
+    "new": "        except NativeStageAUnavailable:\n            raise\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_collect_book_refuses_a_book_without_its_own_statistics[unavailable]"
+   },
+   {
+    "id": "C9A-G3-TYPE",
+    "edit": "accept a record that only looks like Stage A",
+    "path": "src/trader/risk/inputs.py",
+    "old": "_require(type(stage_a) is NativeStageA,",
+    "new": "_require(True,",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_collect_book_refuses_a_book_without_its_own_statistics[lookalike]"
+   },
+   {
+    "id": "C9A-G3-METHOD",
+    "edit": "accept a Stage A graph of another method",
+    "path": "src/trader/risk/inputs.py",
+    "old": "_require(stage_a.method == self._terms.method,",
+    "new": "_require(True,",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_collect_book_refuses_a_book_without_its_own_statistics[other-method]"
+   },
+   {
+    "id": "C9A-G3-MOMENT",
+    "edit": "pin the book moment with the decision clock instead of the statistics' own reading",
+    "path": "src/trader/risk/inputs.py",
+    "old": "inputs = _inputs(book, stage_a.now_utc_ns, accounts,",
+    "new": "inputs = _inputs(book, self._pin(), accounts,",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+     "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book"
+   },
+   {
+    "id": "C9A-G3-MAPPINGS",
+    "edit": "drop the Stage A coin mappings from the book inputs",
+    "path": "src/trader/risk/inputs.py",
+    "old": "reservations, read, stage_a.mappings)",
+    "new": "reservations, read, ())",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[none]"
+   },
+   {
+    "id": "C9A-G3-CTOR",
+    "edit": "accept a book statistics producer that is not callable",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            and _callable_or_none(book_stage_a)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_the_book_statistics_producer_is_callable_or_absent"
+   },
+   {
+    "id": "C9A-P-SCOPE",
+    "edit": "metrics over AGGREGATE whatever the scope",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "return book_metrics(scope=scope,",
+    "new": "return book_metrics(scope=RiskScope.aggregate(),",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity",
+     "tests/unit/risk/test_portfolio.py::test_metrics_are_the_l0_book_metrics_of_the_book_and_change_nothing"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_each_scope_holds_its_own_venues_rows_and_equity"
+   },
+   {
+    "id": "C9A-P-EQUITY",
+    "edit": "E_size of AGGREGATE for every scope",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "equity = equity_for_sizing(inputs, scope, terms)",
+    "new": "equity = equity_for_sizing(inputs, RiskScope.aggregate(), terms)",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_each_scope_holds_its_own_venues_rows_and_equity"
+   },
+   {
+    "id": "C9A-P-COLLATERAL",
+    "edit": "drop the COIN-M COLLATERAL rows (A9 says they stay)",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "exposures = book_exposures(inputs, terms)",
+    "new": "exposures = tuple(row for row in book_exposures(inputs, terms) if row.symbol is not None)",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+   },
+   {
+    "id": "C9A-P-IDENTITY",
+    "edit": "accept a collector that reads another repository",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "if collector._repository is not repository:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+   },
+   {
+    "id": "C9A-P-UNCONFIGURED",
+    "edit": "no refusal of a book the repository does not configure",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "if snapshot is None:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+   },
+   {
+    "id": "C9A-P-TYPES",
+    "edit": "no exact-type check of book and scope",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "if type(book) is not RiskBook or type(scope) is not RiskScope:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+    ],
+    "verified": "KILLED (Windows scratch copy) by test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "PASS with two minor findings. Slice P4-13 meets its plan items (PLAN.md 361-381, slice P4-13, P4:1115-1117/1139/1488/1812). Evidence:\n- portfolio.py:52-60 is the required read-only chain collect_book -> book_exposures -> equity_for_sizing(inputs, scope, terms) -> book_metrics(scope=, equity=, exposures=). The exact-type and same-repository checks are in place, and the COLLATERAL rows are passed through unfiltered.\n- PHASE_4_GRANTS now has exactly two SCOPE-LATER rows, both naming 'ARCHITECTURE AR-P-04'. PHASE_4_LATER_ROWS matches them. The comment at scope.py:542 is updated, and no other grant was added.\n- G3 is closed: collect_book now takes the stress moves and clusters (at terms.method.cluster_rho) from a whole-book Stage A, using the same _collected_book_terms as an entry. Without a producer, or when the producer is unavailable, it refuses with CollectorUnavailable before or after the reads. Configured or empty statistics are never returned.\n- Nothing else is out of bounds: no trader_domain or L0 arithmetic change, no host time, uuid or random, and no edits outside the owned files. The only change outside the collect_book cases is a default-None book_stage_a pass-through kwarg in the test_collector._collector helper. The reduction path in collect() is untouched.\n- The rewritten collect_book assertions are replaced with checks of equal or greater strength: an exact BookTerms equality, Stage A coin mappings, the clock-read count (0, by design), and the read order depth x3 -> book-stage-a -> pin.\n- Proposed decision D-G3 only adds refusals; it loosens no risk limit.\n- Tests I ran on Windows: test_portfolio.py + test_tripwires.py + test_risk_static.py gave 272 passed. test_collector.py gave 90 passed and 1 failed; that one is the known Linux-only fcntl case.\n- Not a finding: the docstring at test_tripwires.py:281 still says 'Vacuously true while PHASE_4_GRANTS is empty'. It is stale, and that file is owned by this slice.",
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/inputs.py",
+     "line": "1485",
+     "problem": "collect_book checks only the method field of the NativeStageA record, not the method the Stage A graph was actually built with (derived.cvar_model.method). The stress moves and the correlation matrix come from that graph. The entry path checks both: engine._derived checks the record field (engine.py:570), and L0 _statistics_context checks the graph (risk_evaluate.py:1799, CALC_FAILURE). So the book path accepts a graph built under another RiskMethod and presents its statistics as the book's own. The engineer's report says collect_book refuses 'a graph of another RiskMethod', but only the record field is checked. The 'other-method' test case changes only that field, so this gap goes undetected.",
+     "evidence": "inputs.py:1485 `_require(stage_a.method == self._terms.method, ...)`, and nothing checks stage_a.derived.cvar_model.method. Read-only probe (a scratchpad script, not in the repo): a Stage A record whose method field equals the configured method, but whose graph was built with cluster_rho 0.95 and cvar_max_days + 1. Output: 'wrapper method == terms: True graph method == terms: False', then 'collect_book accepted; clusters: ((BTC,),(ETH,),(SOL,),(XRP,))', then 'metrics computed; gross 130.00000000'. On the entry path L0 refuses the same graph.",
+     "fix": "In collect_book, also require `stage_a.derived.cvar_model.method == self._terms.method` (CollectorUnavailable 'the statistics are of another method'). Add a case to test_collect_book_refuses_a_book_without_its_own_statistics where only the graph's method differs and the record field matches, plus a mutation that drops the new check."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/portfolio.py",
+     "line": "45-46",
+     "problem": "Portfolio.metrics documents a CollectorUnavailable refusal when 'it moved during the collection', and deviation 4 in the report says a book that moves during the collection is refused. That refusal can never happen. collect_book compares the stamp once, in _snapshot at inputs.py:1476, right after Portfolio read that same stamp (portfolio.py:54-57) with no await in between. It never re-checks after the awaited reads (inputs.py:1479) or after the Stage A call. If the engine commits during those awaits, the metrics silently combine the older ledger and accounts with facts and a moment (Stage A's) taken later. They are not refused.",
+     "evidence": "portfolio.py:54-57: `snapshot = self._repository.read(book)` ... `await self._collector.collect_book(book, snapshot.stamp)`. inputs.py:1476 `snapshot = self._snapshot(book, expected)` comes before `read = await self._read(...)` at :1479, and there is no later `_snapshot`/stamp comparison before the return at :1487. The 'moved' test (test_collect_book_pins_at_its_statistics...) only passes an already-stale stamp, before any read.",
+     "fix": "Choose one. (a) Re-read the stamp after the producer call: `_require(self._repository.read(book) is not None and ...stamp == expected, 'the book moved during the collection')`, or do the same in Portfolio.metrics after collect_book returns, and test it with a depth source that commits to the repository during its await. (b) Correct the docstring and the deviation: the metrics are of the ledger at the stamp read when the collection starts, and the facts and Stage A moment are read after it."
+    }
+   ]
+  },
+  {
+   "verdict": "PASS WITH MINOR GAPS (no blocker). Test strength for P4-13 is good. Every required behaviour has a test that fails when the behaviour is removed: metrics equal L0 book_metrics; per-venue scope with OKX refused; the static book (C3) appears; the COLLATERAL row is kept; the repository is unchanged; G3 is closed in collect_book (Stage A stress moves, clusters at cluster_rho, a refusal with no producer, with an unavailable producer, with another method or with a lookalike record); and the grant is pinned.\n\nI checked 8 mutants empirically, on the scratch copy only (C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-C9a-portfolio/src). PYTHONPATH was confirmed to import the copy's inputs.py, portfolio.py and risk_book.py. Baseline: 14 passed (test_portfolio.py plus the 4 collect_book tests in test_collector.py).\n\nEngineer's mutants, all KILLED:\n- C9A-G3-CONFIGURED: killed by 3 tests: test_portfolio refuse-test, and collector statistics-of-an-entry with the none and other parameters.\n- C9A-G3-NO-SOURCE: killed by 2 tests, collector no-source and the test_portfolio refuse-test.\n- C9A-G3-METHOD: killed by the other-method case.\n- C9A-G3-MOMENT: killed by 4 tests, including the static-book test.\n- C9A-P-COLLATERAL: killed by the static-book test.\n\nReviewer mutants:\n- RV-P-CONFIGURED-TERMS (Portfolio ignores the collected terms): KILLED, but only by the one STATS_UNAVAILABLE case.\n- RV-P-CONFIGURED-CLUSTERS (Portfolio keeps the configured clusters): SURVIVED.\n- RV-P-BOOK-CONST (Portfolio collects RiskBook.PAPER whatever book is asked): SURVIVED.\n\nI did not re-run the engineer's other 9 mutants. Judged from the code, each has a dedicated assertion that kills it: the parametrized fault ids, explicit 10,000 / 5,000 / 15,000 equity per scope, the \"another repository\" ValueError, the \"not configured\" refusal, and the \"exact RiskBook and RiskScope\" message.\n\nGrant: a read-only scan shows that without the Portfolio row, scan_scope_law reports src/trader/risk/portfolio.py:25 SCOPE-LATER 'class Portfolio'. With it there are no findings and no unused grant, and len(PHASE_4_GRANTS) == 2. The 6 test_tripwires tests for phase 4, the scope law and stale grants pass.\n\nThe shared tree was not modified. The scratch files were restored and match the originals. Results: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-C9a-portfolio/results.json. Runner: C:\\Users\\NSDAA\\AppData\\Local\\Temp\\claude\\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\\85437152-55c0-479b-ac80-6607b16cd72c\\scratchpad\\rv_c9a_mut.py.",
+   "findings": [
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_portfolio.py",
+     "line": "104 (also 177, 221; wiring at src/trader/risk/portfolio.py:57-60)",
+     "problem": "The Portfolio tests never tell the statistics collected from the book's own Stage A graph apart from the configured statistics. Every oracle uses case[5].book_terms, and the fixture graph case[4] gives exactly those terms. So a Portfolio that swaps in the configured clusters (or any statistic other than stress moves) is not detected. The spec item 'metrics equal L0 book_metrics on the same inputs' is therefore not pinned for the terms part of those inputs.",
+     "evidence": "Mutant RV-P-CONFIGURED-CLUSTERS, inserted before book_exposures in portfolio.py: `terms = dataclasses.replace(terms, clusters=self._collector._terms.book_terms.clusters)`. Result: SURVIVED, 14 passed. RV-P-CONFIGURED-TERMS (all configured terms) is killed only by test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row, and only through the missing XRP stress move.",
+     "fix": "Add to test_portfolio.py (import _book_graph from test_collector): test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones.\n- Configured terms differ from the graph: `configured = replace(base, stress_moves=dict.fromkeys(base.stress_moves, D('.9')), clusters=(('BTC','ETH','SOL','XRP'),))`.\n- Collector: `_collector(repository, case, terms=_terms(replace(case[5], book_terms=configured)), book_stage_a=_book_stage_a(case, derived=_book_graph(case)))`.\n- Expected terms: `own = replace(base, stress_moves=dict.fromkeys(base.stress_moves, D('.25')), clusters=(('BTC',),('ETH','SOL'),('XRP',)))`.\n- Assert `metrics == _oracle(case[1], own, AGGREGATE)` and `metrics != _oracle(case[1], configured, AGGREGATE)`.\n- Hand-write the expected `metrics.clusters` keys (ETH and SOL in one cluster) and `metrics.stress` at the 0.25 moves."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/portfolio.py",
+     "line": "57",
+     "problem": "No test proves that metrics(book, ...) collects the book it was asked for. Every successful metrics() call in test_portfolio.py uses RiskBook.PAPER. The only other book, SIMULATION, is refused by Portfolio's own snapshot check before collect_book runs. No test asserts which book the statistics producer was asked for.",
+     "evidence": "Mutant RV-P-BOOK-CONST: `await self._collector.collect_book(book, snapshot.stamp)` changed to `await self._collector.collect_book(RiskBook.PAPER, snapshot.stamp)`. Result: SURVIVED, 14 passed. FixedBookStageA.books is recorded but never asserted in test_portfolio.py.",
+     "fix": "Add test_metrics_read_the_asked_book_only to test_portfolio.py.\n- Build one MemoryRiskRepository directly, holding the PAPER state and the held ledger with the ETH reservation, plus a second configured book (SIMULATION state with an empty, or different, ledger).\n- Use one collector with stage = _book_stage_a(case).\n- Assert that metrics(SIMULATION, AGGREGATE) holds no (RESERVATION, ETH) row and equals the L0 oracle of SIMULATION's facts.\n- Assert stage.books == [RiskBook.SIMULATION].\n- Assert that metrics(PAPER, AGGREGATE) still holds the ETH reservation."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/portfolio.py",
+     "line": "45-46 (collector: src/trader/risk/inputs.py:1476-1487)",
+     "problem": "Two places claim that a book that moves during the collection is refused: the Portfolio docstring ('CollectorUnavailable: ... it moved during the collection') and engineer deviation 4. No code does this and no test covers it. collect_book checks the stamp once, in _snapshot, before its first await (`await self._read(...)`), and never checks it again after the awaited depth reads or after Stage A. Portfolio reads the stamp and calls collect_book with no await in between, so that refusal can never fire. A commit made during the awaited reads is never detected.",
+     "evidence": "inputs.py collect_book: `snapshot = self._snapshot(book, expected)` (sync), then `read = await self._read(...)`, then `stage_a = producer(book)`, then return. No later repository.read or stamp comparison. test_collector only covers a stamp that has already moved before the call (test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book). test_portfolio has no moved-book case.",
+     "fix": "Choose one:\n(a) Remove the claim from the Portfolio docstring and from the HANDOFF/report. The book state is a consistent synchronous snapshot taken at the stamp.\n(b) Implement the check and test it. After producer(book), re-read with `_require(self._repository.read(book) == snapshot, 'the book moved since its stamp')`. Add test_collect_book_refuses_a_book_that_moves_during_its_reads: a _logged-style venue whose first depth read changes the repository (for example, releases or commits a reservation through the repository's own API); assert CollectorUnavailable(match='moved'). Add the matching Portfolio test."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/architecture/test_tripwires.py",
+     "line": "281 (and 288-298)",
+     "problem": "The docstring of test_phase_4_grants_name_a_file_that_exists_and_a_document is stale in this slice's own file. It still reads 'Vacuously true while PHASE_4_GRANTS is empty', but the test now checks two rows. Also, 'exactly two PHASE_4_GRANTS rows' is not pinned directly: test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes only compares against PHASE_4_LATER_ROWS. A third SCOPE-LATER row added to both tables would pass. Separately, the RiskEngine grant reason in scope.py:550 ('read-only risk preview decisions; no executable ... authority') is stale since C7. That row is not this slice's.",
+     "evidence": "test_tripwires.py:281 docstring text. The pin passes only through `rows == sorted(PHASE_4_LATER_ROWS)`. No `len(PHASE_4_GRANTS) == 2` assertion exists. A runtime check shows len(PHASE_4_GRANTS) == 2 today.",
+     "fix": "Reword the docstring, for example to 'Binds the two rows task R11 appended (RiskEngine, Portfolio)'. In test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes add `assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2  # Phase 4 plan V: exactly two restricted grants (P4:1442-1446)`. Ask the lead to correct the RiskEngine reason string."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/inputs.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/portfolio.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_collector.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_portfolio.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/architecture/test_tripwires.py"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics[other-graph-method] (new case)",
+   "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_that_moves_during_its_reads (plus a helper, _expiring, whose first awaited depth read expires the held ETH reservation through repository.expire_due)",
+   "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+   "tests/unit/risk/test_portfolio.py::test_metrics_read_the_asked_book_only",
+   "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection",
+   "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes (new assertion: len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2)"
+  ],
+  "windows_result": "Focused run (test_portfolio.py, test_collector.py, test_tripwires.py): 133 passed, 1 failed. The failure is test_collector.py::test_dry_run_on_the_native_simulation_runtime_binds_its_own_guard_and_configured_fees with ModuleNotFoundError fcntl. That test needs Linux and passes there. The slice's own collect_book and Portfolio tests: 19 passed, 0 failed.",
+  "linux_result": "Focused leg B run (same 3 files): GREEN, 134 passed, 0 failed, pytest 58.5 s. Broader leg B run (tests/unit/risk and tests/architecture): 4475 passed, 1 failed, pytest 673.8 s. The one failure is the known ledger failure tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (pywin32 IMP-3: pywintypes, win32cred and win32crypt in src/trader/admin/vault/windows.py). The tool reported \"RED adhoc: pytest-B: 2 finding(s)\", and both findings are that same failure: the step exit 1 and the failed test. There were no other failures and no skips. Logs: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-13-r2/linux-focused.log and linux-broad.log",
+  "lint_types": "ruff check on the 6 slice files (portfolio.py, inputs.py, test_portfolio.py, test_collector.py, test_tripwires.py, rules/scope.py): All checks passed. ruff format --diff: 6 files already formatted, so nothing was reformatted. mypy --strict on the same 6 files: Success, no issues found in 6 source files.",
+  "deviations_from_plan": "For findings 2 and 5 I chose fix (a), the implementation, over (b), correcting the docstring. collect_book now reads the book's stamp again after the awaited reads and the Stage A call, and raises CollectorUnavailable(\"the book moved during the collection\") when the stamp changed. With this the Portfolio docstring claim and the earlier deviation 4 are true. The Portfolio docstring now also says \"(its stamp is read again after every read)\". The entry path collect() is unchanged, because there the engine checks the stamp at commit. I also made the existing record-method message more specific, \"the statistics are of another method\"; the new graph check says \"the statistics graph is of another method\". Each parametrized case now matches its own message.",
+  "open_issues": "The RiskEngine grant reason in tests/architecture/rules/scope.py, the first PHASE_4_GRANTS row (\"R11 read-only risk preview decisions; no executable or source authority\"), is stale since C7: evaluate now reserves on approval. That row is not this slice's, so I left it unchanged. The lead should correct the reason string, for example to \"R11 risk gate: decides and reserves; it never sends an order\". Two untracked tmp* directories at the worktree root (tmpeymlbd8g, tmpw067vr6q) are not this slice's and are left alone.",
+  "needs_other_files": "tests/architecture/rules/scope.py, RiskEngine row: only the reason string, as written in open_issues. The lead owns it. Nothing else is needed.",
+  "findings_resolution": "F1 (collect_book checks only the record's method): REAL, FIXED. inputs.py collect_book now also checks stage_a.derived.cvar_model.method == self._terms.method and refuses otherwise with CollectorUnavailable(\"the statistics graph is of another method\"). This matches L0's _statistics_context check (risk_evaluate.py:1799). New test case other-graph-method: the record names the configured method, but the graph is built at cluster_rho 0.95. Mutation C9A-G3-GRAPH-METHOD is KILLED by that case only.\n\nF2 and F5 (the 'moved during the collection' refusal could never happen): REAL, FIXED by option (a). After producer(book), collect_book reads the repository again and checks current.stamp == expected. New test_collect_book_refuses_a_book_that_moves_during_its_reads: during the first awaited depth read, repository.expire_due tombstones the ETH reservation. The test asserts CollectorUnavailable('moved during the collection') after the log [\"depth\",\"depth\",\"depth\",\"book-stage-a\"], the revision moving by +1, and that a re-collection at the new stamp holds no reservation, with markets [SOL, XRP]. New test_metrics_refuse_a_book_that_moves_during_the_collection asserts the Portfolio refusal; the retry then equals the L0 oracle without the reservation, gross 110. Mutation C9A-G3-MOVED is KILLED by both tests.\n\nF3 (the tests do not separate the graph's statistics from the configured ones): REAL, FIXED. New test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones. The configured terms use a 0.9 move with one all-coin cluster; the graph has a 0.25 move and ETH with SOL. The test asserts metrics == oracle(own terms), metrics != oracle(configured), clusters == {'ETH': 0.3, 'XRP': 1} written by hand, and stress == 32.5 written by hand. The reviewer's RV-P-CONFIGURED-CLUSTERS mutant, which SURVIVED before, is now KILLED; RV-P-CONFIGURED-TERMS is now killed by 2 tests.\n\nF4 (no test proves metrics collects the asked book): REAL, FIXED. New test_metrics_read_the_asked_book_only uses one repository with two books. PAPER holds the held ledger with the ETH reservation; SIMULATION holds an empty ledger and only the XRP position, through a FakeAccountReader keyed by (book, venue). The test asserts SIMULATION metrics == the L0 oracle of SIMULATION's facts, exposures [(POSITION, XRP)], and stage.books == [SIMULATION]. Then PAPER metrics still hold [XRP position, SOL entry, ETH reservation], and stage.books == [SIMULATION, PAPER]. The reviewer's RV-P-BOOK-CONST mutant, which SURVIVED before, is now KILLED.\n\nF6 (stale tripwire docstring; 'exactly two' not pinned directly): REAL, FIXED in test_tripwires.py. The docstring now reads 'Binds the two rows task R11 appended (RiskEngine, Portfolio) ...'. I added assert len(PHASE_4_GRANTS) == len(PHASE_4_LATER_ROWS) == 2 with the citation P4:1442-1446; I checked that the plan says 'exactly two new restricted grants' there. Mutation C9A-T-THIRD-ROW adds a third SCOPE-LATER row to both tables in a scratch copy of the tests and is KILLED with 'assert 3 == 2'. The stale RiskEngine reason string is not my row and is reported under open_issues.",
+  "mutations": [
+   {
+    "id": "C9A-G3-CONFIGURED",
+    "edit": "collect_book returns the configured book terms",
+    "path": "src/trader/risk/inputs.py",
+    "old": "return inputs, _collected_book_terms(self._terms, stage_a)",
+    "new": "return inputs, self._terms.book_terms",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+     "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+    ],
+    "verified": "KILLED: baseline 3 passed; mutant 3 failed"
+   },
+   {
+    "id": "C9A-G3-NO-SOURCE",
+    "edit": "without a producer, fall back to the own clock and configured terms",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        if producer is None:\n            raise CollectorUnavailable(\"no statistics source of the whole book\")\n",
+    "new": "        if producer is None:\n            snapshot = self._snapshot(book, expected)\n            reservations = reservation_views(snapshot.ledger).views\n            accounts = self._accounts(book, {})\n            read = await self._read(book, _book_keys(accounts, reservations, None))\n            now = self._pin()\n            return _inputs(book, now, accounts, reservations, read, ()), self._terms.book_terms\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics",
+     "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+    ],
+    "verified": "KILLED: baseline 6 passed; mutant 2 failed, 4 passed"
+   },
+   {
+    "id": "C9A-G3-UNAVAILABLE",
+    "edit": "NativeStageAUnavailable escapes instead of CollectorUnavailable",
+    "path": "src/trader/risk/inputs.py",
+    "old": "        except NativeStageAUnavailable as exc:\n            raise CollectorUnavailable(\"the statistics of the book are unavailable\") from exc\n",
+    "new": "        except NativeStageAUnavailable:\n            raise\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+    ],
+    "verified": "KILLED: baseline 5 passed; mutant 1 failed, 4 passed"
+   },
+   {
+    "id": "C9A-G3-TYPE",
+    "edit": "accept a lookalike Stage A record",
+    "path": "src/trader/risk/inputs.py",
+    "old": "_require(type(stage_a) is NativeStageA,",
+    "new": "_require(True,",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+    ],
+    "verified": "KILLED: baseline 5 passed; mutant 1 failed, 4 passed"
+   },
+   {
+    "id": "C9A-G3-METHOD",
+    "edit": "accept a Stage A record of another method",
+    "path": "src/trader/risk/inputs.py",
+    "old": "_require(stage_a.method == self._terms.method,",
+    "new": "_require(True,",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+    ],
+    "verified": "KILLED: baseline 5 passed; mutant 1 failed, 4 passed"
+   },
+   {
+    "id": "C9A-G3-GRAPH-METHOD",
+    "edit": "accept a graph built under another method when the record names the configured one (finding 1)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            stage_a.derived.cvar_model.method == self._terms.method,\n",
+    "new": "            True,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+    ],
+    "verified": "KILLED: baseline 5 passed; mutant 1 failed ([other-graph-method]), 4 passed"
+   },
+   {
+    "id": "C9A-G3-MOVED",
+    "edit": "no stamp re-read after the awaited reads (findings 2 and 5)",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            current is not None and current.stamp == expected,\n",
+    "new": "            True,\n",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_that_moves_during_its_reads",
+     "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection"
+    ],
+    "verified": "KILLED: baseline 2 passed; mutant 2 failed"
+   },
+   {
+    "id": "C9A-G3-MOMENT",
+    "edit": "pin the moment with the decision clock",
+    "path": "src/trader/risk/inputs.py",
+    "old": "inputs = _inputs(book, stage_a.now_utc_ns, accounts,",
+    "new": "inputs = _inputs(book, self._pin(), accounts,",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+     "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+    ],
+    "verified": "KILLED: baseline 2 passed; mutant 2 failed"
+   },
+   {
+    "id": "C9A-G3-MAPPINGS",
+    "edit": "drop the Stage A coin mappings",
+    "path": "src/trader/risk/inputs.py",
+    "old": "reservations, read, stage_a.mappings)",
+    "new": "reservations, read, ())",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+    ],
+    "verified": "KILLED: baseline 2 passed; mutant 2 failed"
+   },
+   {
+    "id": "C9A-G3-CTOR",
+    "edit": "accept a non-callable book statistics producer",
+    "path": "src/trader/risk/inputs.py",
+    "old": "            and _callable_or_none(book_stage_a)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent"
+    ],
+    "verified": "KILLED: baseline 1 passed; mutant 1 failed"
+   },
+   {
+    "id": "C9A-P-SCOPE",
+    "edit": "metrics over AGGREGATE whatever the scope",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "return book_metrics(scope=scope,",
+    "new": "return book_metrics(scope=RiskScope.aggregate(),",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity",
+     "tests/unit/risk/test_portfolio.py::test_metrics_are_the_l0_book_metrics_of_the_book_and_change_nothing"
+    ],
+    "verified": "KILLED: baseline 3 passed; mutant 2 failed, 1 passed"
+   },
+   {
+    "id": "C9A-P-EQUITY",
+    "edit": "E_size of AGGREGATE for every scope",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "equity = equity_for_sizing(inputs, scope, terms)",
+    "new": "equity = equity_for_sizing(inputs, RiskScope.aggregate(), terms)",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity"
+    ],
+    "verified": "KILLED: baseline 1 passed; mutant 1 failed"
+   },
+   {
+    "id": "C9A-P-COLLATERAL",
+    "edit": "drop the COIN-M COLLATERAL rows",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "exposures = book_exposures(inputs, terms)",
+    "new": "exposures = tuple(row for row in book_exposures(inputs, terms) if row.symbol is not None)",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+    ],
+    "verified": "KILLED: baseline 1 passed; mutant 1 failed"
+   },
+   {
+    "id": "C9A-P-IDENTITY",
+    "edit": "accept a collector of another repository",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "if collector._repository is not repository:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+    ],
+    "verified": "KILLED: baseline 1 passed; mutant 1 failed"
+   },
+   {
+    "id": "C9A-P-UNCONFIGURED",
+    "edit": "no refusal of an unconfigured book",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "if snapshot is None:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+    ],
+    "verified": "KILLED: baseline 1 passed; mutant 1 failed"
+   },
+   {
+    "id": "C9A-P-TYPES",
+    "edit": "no exact-type check of book and scope",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "if type(book) is not RiskBook or type(scope) is not RiskScope:",
+    "new": "if False:",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+    ],
+    "verified": "KILLED: baseline 1 passed; mutant 1 failed"
+   },
+   {
+    "id": "RV-P-CONFIGURED-CLUSTERS",
+    "edit": "Portfolio swaps in the configured clusters (finding 3)",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "        exposures = book_exposures(inputs, terms)\n",
+    "new": "        terms = __import__(\"dataclasses\").replace(terms, clusters=self._collector._terms.book_terms.clusters)\n        exposures = book_exposures(inputs, terms)\n",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py"
+    ],
+    "verified": "KILLED (survived before this round): baseline 9 passed; mutant 1 failed, 8 passed"
+   },
+   {
+    "id": "RV-P-CONFIGURED-TERMS",
+    "edit": "Portfolio uses every configured book term",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "        exposures = book_exposures(inputs, terms)\n",
+    "new": "        terms = self._collector._terms.book_terms\n        exposures = book_exposures(inputs, terms)\n",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py"
+    ],
+    "verified": "KILLED: baseline 9 passed; mutant 2 failed, 7 passed"
+   },
+   {
+    "id": "RV-P-BOOK-CONST",
+    "edit": "Portfolio always collects PAPER (finding 4)",
+    "path": "src/trader/risk/portfolio.py",
+    "old": "await self._collector.collect_book(book, snapshot.stamp)",
+    "new": "await self._collector.collect_book(RiskBook.PAPER, snapshot.stamp)",
+    "tests": [
+     "tests/unit/risk/test_portfolio.py"
+    ],
+    "verified": "KILLED (survived before this round): baseline 9 passed; mutant 1 failed (test_metrics_read_the_asked_book_only), 8 passed"
+   },
+   {
+    "id": "C9A-T-THIRD-ROW",
+    "edit": "a third SCOPE-LATER row in both PHASE_4_GRANTS and PHASE_4_LATER_ROWS (finding 6); also edits tests/architecture/test_tripwires.py PHASE_4_LATER_ROWS; applied to a scratch copy of the tests",
+    "path": "tests/architecture/rules/scope.py",
+    "old": "        \"R11 read-only book metrics (P4:1139, H5-12); it writes, reserves and sends nothing\",\n    ),\n",
+    "new": "        \"R11 read-only book metrics (P4:1139, H5-12); it writes, reserves and sends nothing\",\n    ),\n    Grant(\n        \"src/trader/risk/inputs.py\",\n        \"SCOPE-LATER\",\n        \"class RiskCollector\",\n        \"ARCHITECTURE AR-P-04\",\n        \"mutant\",\n    ),\n",
+    "tests": [
+     "tests/architecture/test_tripwires.py::test_phase_4_adds_no_restricted_grant_but_its_later_phase_classes",
+     "tests/architecture/test_tripwires.py::test_phase_4_grants_name_a_file_that_exists_and_a_document"
+    ],
+    "verified": "KILLED: baseline 2 passed; mutant 1 failed, 1 passed (AssertionError: assert 3 == 2)"
+   }
+  ],
+  "decisions_proposed": "For findings 2 and 5 I proposed option (a): a read-only book view refuses a book that moved during its awaited reads. It does not join the older ledger to later facts. The caller retries and gets the new book. Mutation set and results: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-13-r2/mutations.json and results.json. All 20 mutants were run in scratch copies only: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-13-r2/src and root/. All 20 were killed, and the scratch files were restored and match the tree."
+ }
+}

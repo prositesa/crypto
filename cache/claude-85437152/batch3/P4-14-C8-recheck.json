@@ -1,0 +1,883 @@
+{
+ "slice": "P4-14",
+ "key": "C8-recheck",
+ "impl": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/engine.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/memory_store.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_recheck.py (NEW)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-14/mutations.json, make_mutations.py, run_mutations.py, results.json, run.log, linux-broad.log (git-ignored)",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-14-c7anchors/mutations.json, run_mutations.py, run.log (git-ignored; re-pinned C7 anchors)"
+  ],
+  "tests_added": [
+   "tests/unit/risk/test_engine_recheck.py: 51 tests collected",
+   "test_each_governing_input_alone_decides_afresh_in_one_unit[10 params: now-at-valid-until, limit-set-hash, limit-gate-code, working-limits, kill-state, position, position-unknown, ceiling-set, guard-steps, instrument-state] (each: ONE unit under RecheckRequest, prior's reservation EXPIRED at the record moment, exactly the replacement's reservation live or none, prior's cash hold gone, a new reservation id named at receipt.before). Fresh answers observed: valid-until REJECTED STALE_MARKET_DATA+CALC_FAILURE; limit-set, working-limits, guard-steps APPROVED_CLIPPED; gate-code SYS.CLASS_VIOLATION; kill KILL_SWITCH_ACTIVE; position POSITION_CONFLICT; position-unknown NTC.UNKNOWN_POSITION_STATE; ceiling CALC_FAILURE; instrument SYMBOL_NOT_ACTIVE",
+   "test_a_fact_that_is_unknown_now_counts_as_moved[account-unread|instrument-unread|no-limits|no-policy]",
+   "test_a_prior_that_cannot_be_compared_is_not_kept",
+   "test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one (plan mutation target)",
+   "test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[unchanged|one-ns-before-valid-until|guard-refreshed|instrument-reread|other-coin-position] (answer is prior; root object, ledger, tap, ids unchanged; no successor)",
+   "test_the_position_is_its_size_and_terms_not_the_liquidation_estimate",
+   "test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it",
+   "test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED|UNKNOWN x no-move|limit-moved] (D10)",
+   "test_the_same_recheck_retried_answers_its_original_and_writes_nothing",
+   "test_gathered_rechecks_of_one_prior_commit_one_replacement",
+   "test_a_chain_of_rechecks_keeps_one_live_reservation_and_answers_each_prior_once",
+   "test_a_replacement_is_not_charged_the_hold_of_the_prior_it_revokes (available 2250 = 1.5 x the 1500 opening)",
+   "test_a_later_entry_proves_and_is_charged_the_replacement_hold",
+   "test_a_failed_collection_is_refused_recorded_and_revokes_the_prior",
+   "test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it",
+   "test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior",
+   "test_a_cash_refusal_of_the_replacement_is_recorded_and_revokes_the_prior",
+   "test_an_unwritten_replacement_publishes_nothing_and_a_later_recheck_decides_again",
+   "test_a_lost_publication_race_is_decided_again_within_its_bound[1|4]",
+   "test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0|4]",
+   "test_a_prior_that_is_not_this_requests_committed_answer_is_refused[dry-run|other-intent|never-evaluated]",
+   "test_another_request_under_the_intent_id_is_refused_as_a_duplicate",
+   "test_a_committed_refusal_has_nothing_to_dispatch_and_returns_unchanged",
+   "test_a_committed_reduction_returns_unchanged_without_the_lock (book lock held by the test, wait_for 5 s)",
+   "test_a_protection_widening_is_rechecked_without_any_reservation",
+   "test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request (twin rig: unknown prior hash, replacement without revocation, malformed hash refused; the real unit commits)",
+   "test_the_store_refuses_to_revoke_a_dispatched_prior",
+   "test_the_engine_is_a_risk_gate_and_refuses_malformed_requests"
+  ],
+  "windows_result": "Venv Python, PYTHONPATH = worktree src.\n- Final focused run (after the last source edit): test_engine_recheck.py (51) + test_cash_memory.py + test_memory_store.py + test_engine_evaluate.py + tests/architecture/test_working_limits_writers.py + test_venue_static.py: 449 passed, 1 failed in 365.31 s. The failure is test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]: ModuleNotFoundError fcntl (Windows environment; the file is untouched; it passes on Linux).\n- Broad run tests/unit/risk + tests/architecture (taken BEFORE the final _cash_for fix): 4457 passed, 9 failed in 741.46 s. 5 were test_cash_memory.py::test_helper_only_lifecycle_arithmetic_keeps_whole_original_cash[partial|terminal|unknown|conflict|zero], caused by my first _cash_for signature (positional 'prior'); fixed by making prior keyword-only with default, and test_cash_memory passes in the final focused run above. The other 4 are environment/ledger: test_collector.py native simulation (fcntl), test_r11_context_v2.py pycache_prefix, test_process_boundaries.py (IMP-3), test_venue_static market_render_observe (fcntl).\n- Mutations on a scratch copy (.cache/claude-85437152/mut/P4-14/src; shared tree never mutated): baseline exit 0 (82 s); all 36 P4-14 mutations KILLED (3-9 s each, each by a test assertion failure, spot-checked in run.log). Re-pinned C7 anchors (.cache/claude-85437152/mut/P4-14-c7anchors): baseline exit 0; C7-M11 KILLED, R11-AUDIT-AFTER-PLAIN KILLED.",
+  "linux_result": "C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B (x86_64, Python 3.14.8).\n(1) Focused (snapshot 2026-10-23T01:54:17Z, before my last two small source edits): test_engine_recheck, test_engine_evaluate, test_memory_store, test_cash_memory, test_engine_app, test_memory_publication_capture, tests/architecture/test_working_limits_writers.py, test_tripwires.py: 462 passed, exit 0, pytest-B 417.5 s, GREEN adhoc.\n(2) ONE broad run on the final code (started 2026-10-23T02:02:01Z): tests/unit/risk tests/architecture tests/unit/ctl: 7021 passed, 1 failed, 3 collection errors, 1 skipped, pytest-B 1876.1 s. All are the known ledger items: FAILED tests/architecture/test_process_boundaries.py (IMP-3 pywin32), collect errors tests/unit/ctl/test_entry.py, test_key_model_wiring.py, test_market_entry.py (pywintypes), skip 'needs the Windows APIs' (test_real_wiring). The adhoc runner prints 'RED adhoc: pytest-B: 5 finding(s)' because it is not ledger-aware; there is no other finding. Log: .cache/claude-85437152/mut/P4-14/linux-broad.log.",
+  "lint_types": "ruff check: All checks passed (engine.py, memory_store.py, test_engine_recheck.py). ruff format --check: 3 files already formatted. mypy --strict (PYTHONPATH = worktree src + worktree root): Success, no issues found in 3 source files. tests/unit/risk/fakes.py was not changed.",
+  "deviations_from_plan": "1) No PreparedDecision.superseded_reservation_id field. The store derives the superseded reservation from the RecheckRequest's prior receipt (prior.answer.approval.reservation_id), so a unit cannot name any other reservation. This is stricter than the plan. It also keeps the pin test_cash_memory.py::test_prepared_decision_gains_no_cash_flag_field_or_alternate_commit unchanged; that test failed when the field was added, and the file is not mine.\n2) RecheckRequest(intent, prior_record_hash) is keyed (book, f\"{intent_id}@{prior_record_hash}\"). Intent ids are 'ti_' plus Crockford base32 and never contain '@'. Each committed answer has at most one recheck successor, so the chain is linear: the evaluation, then the recheck of each latest answer. The store's _prior_receipt walks that chain, requires the same request bytes, and refuses an unknown prior with InvalidCommit. DecisionReceipt.request, CashBudgetRejected.request and lookup() accept both request types.\n3) Two store changes the plan did not name. (a) _CashHold gained a `key` field: the key of the receipt that holds it. _owned_requirement now reads that receipt and checks its book and intent id. Without this, every later entry is refused SOURCE_CHANGED while a replacement holds cash. (b) _cash_for gained a keyword-only `prior` argument: the ledger the decision builds on. The revoked prior is not charged twice. The default keeps its private test caller.\n4) Revocation time: the tombstone is the decision record's at_utc_ns (store and engine agree). A fault at the unread moment therefore tombstones at 0.\n5) Triggers beyond the plan text, all failing closed:\n   - the limit set also covers the composition's gate codes and the scope's working limits;\n   - a reservation already tombstoned by expiry at the owned time;\n   - any fact unknown now (account, instrument, limits, policy);\n   - a prior whose context cannot be compared.\n   How each fact is compared:\n   - Position: the HeldPosition without liquidation_price (an exchange estimate), plus the venue's position_unknown flag.\n   - Instrument state (D4): status and filters, without as_of_utc_ns.\n   - Guard steps: per-venue steps, steps_pending, b3_steps, the global fast step and guard.ceiling_set_sha256. Facts time, sequence and headroom are left out.\n6) A committed prior with nothing to dispatch (REJECTED, or a reduction) is returned unchanged, without taking the lock (INV-20). The plan does not say what happens here.\n7) Refusals that commit nothing (like _duplicate) are REJECTED CALC_FAILURE with notes. An unknown prior gives 'RECHECK_REFUSED/prior'. D10 gives 'RECHECK_REFUSED/<PHASE>' for DISPATCHED, UNKNOWN, RELEASED and TERMINAL_PENDING_RECONCILIATION (anything not RESERVED or EXPIRED), and it is checked before any collection. Another request under the same intent id gives DUPLICATE_INTENT + CALC_FAILURE.\n8) A collection that fails on an unmoved root cannot show the prior still holds. It is recorded as REJECTED EVALUATE_FAULT/collection and the prior is revoked. A record the audit cannot write (AUDIT_WRITE_FAILED) publishes nothing, so the prior keeps its reservation.\n9) Tests are in the NEW tests/unit/risk/test_engine_recheck.py, as the task asked, not in test_engine_app.py. Mutations are drafted in .cache/claude-85437152/mut/P4-14/mutations.json, not in .cache/p4-impl/R11/mutations.json, which is outside my workspace.\n10) Two C7 mutation anchors no longer match the generalized code: C7-M11 (_settle) and R11-AUDIT-AFTER-PLAIN (_record). Replacements are in .cache/claude-85437152/mut/P4-14-c7anchors/mutations.json; both are verified KILLED. Every other batch-1, batch-2, B2-F1 and P4-12 anchor on engine.py and memory_store.py still occurs exactly once.",
+  "open_issues": "- Virtual books (PAPER/SIM with the paper guard): the collector derives guard facts from the current root, which still counts the prior as a pending entry. paper_guard's commit check binds the facts to that same root. A replacement's guard view (open count, gap headroom) therefore still counts the prior. This can only refuse more, never approve more. Recheck is not exercised on a virtual book: the tests use the non-virtual SIMULATION world, as RK-T06 does. Owner of a fix: paper_guard.py (C3), which would derive the facts without the superseded reservation both at collection and at the commit check.\n- Gate P4-R11-C8 was not run. mutate.py was not run on Linux; the mutations were verified only on a Windows scratch copy.\n- On Windows, test_venue_static[market_render_observe.py-_REST_HOST] fails with ModuleNotFoundError fcntl. This is the environment; it is absent on Linux.\n- docs/HANDOFF.md should record deviations 1, 3, 5, 6, 7, 8 and 10 (not my file).",
+  "needs_other_files": "1) Lead, C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/mutations.json: append the 36 entries of .cache/claude-85437152/mut/P4-14/mutations.json. The plan's mutation is R11-RECHECK-LIMITS. Also replace the old C7-M11 and R11-AUDIT-AFTER-PLAIN entries (in mut/P4-12/mutations.json and batch2/mutations.json) with the versions in .cache/claude-85437152/mut/P4-14-c7anchors/mutations.json. Then run mutate.py on Linux.\n2) Lead, docs/HANDOFF.md 'Now': record the deviations and the virtual-book open issue.\n3) Optional, for the C3/paper_guard.py owner: exclude a recheck's superseded reservation from paper_account_of when guard facts are derived for that recheck and at its commit check. This would remove the conservative double count.",
+  "decisions_proposed": "Defaults applied under the standing rule; the user may object.\n- D10 extended: a prior whose reservation is RELEASED or TERMINAL_PENDING_RECONCILIATION is refused like DISPATCHED and UNKNOWN (it was dispatched).\n- D14: a recheck whose facts cannot be read or compared revokes the prior and records the refusal. It never keeps the prior. This matches evaluate, which records its own faults.\n- D15: a committed prior with nothing to dispatch (a refusal or a reduction) is returned unchanged.\n- D16: the D10 refusal and the unknown-prior refusal commit nothing, like DUPLICATE_INTENT.",
+  "mutations": [
+   {
+    "id": "R11-RECHECK-LIMITS",
+    "edit": "recheck ignores a limit change (P4:1159): the limit-set hash is not compared",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or limits.content_hash != prior.answer.verdict.limit_set_hash\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one",
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[limit-set-hash]"
+    ],
+    "verified": "KILLED (Windows scratch copy, 5 s)"
+   },
+   {
+    "id": "C8-TIME-BOUNDARY",
+    "edit": "valid_until is exclusive: now == valid_until keeps the prior",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or inputs.now_utc_ns >= valid_until\n",
+    "new": "        or inputs.now_utc_ns > valid_until\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[now-at-valid-until]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-TIME-OFF",
+    "edit": "the validity is never compared",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or inputs.now_utc_ns >= valid_until\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[now-at-valid-until]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-GATE-CODES",
+    "edit": "the limit composition's gate codes are not compared",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or policy.gate_codes != then_policy.gate_codes\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[limit-gate-code]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-WORKING",
+    "edit": "the scope's working limits are not compared",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or state.working != then.pre_state.working\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[working-limits]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-KILL",
+    "edit": "the scope's kill state is not compared",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or _kill_state(state) != _kill_state(then.pre_state)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-state]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-POSITION",
+    "edit": "the intent symbol's position is not compared",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or _position_of(original, inputs) != _position_of(original, then.inputs)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[position]",
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[position-unknown]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-POSITION-UNKNOWN",
+    "edit": "whether the venue knows the position is left out",
+    "path": "src/trader/risk/engine.py",
+    "old": "        facts is None or facts.position_unknown(key),\n",
+    "new": "        False,\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[position-unknown]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-LIQUIDATION-IN",
+    "edit": "the liquidation estimate counts as the position (over-trigger)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        None if held is None else held.model_dump(exclude={\"liquidation_price\"}),\n",
+    "new": "        None if held is None else held.model_dump(),\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_the_position_is_its_size_and_terms_not_the_liquidation_estimate"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C8-GUARD",
+    "edit": "the ceiling set and guard steps are not compared (P4:1776)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or _guard_terms(policy) != _guard_terms(then_policy)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[ceiling-set]",
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-STEPS",
+    "edit": "the guard steps are left out of the guard terms",
+    "path": "src/trader/risk/engine.py",
+    "old": "    steps = None\n    if guard is not None:\n",
+    "new": "    steps = None\n    if False:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-steps]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-GUARD-SEQ-IN",
+    "edit": "the facts' sequence counts as a guard term (over-trigger)",
+    "path": "src/trader/risk/engine.py",
+    "old": "            guard.ceiling_set_sha256,\n            guard.steps.fast,\n",
+    "new": "            guard.ceiling_set_sha256,\n            guard.facts_seq,\n            guard.steps.fast,\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[guard-refreshed]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-INSTRUMENT",
+    "edit": "the instrument's state is not compared (D4)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or _instrument_of(original, inputs) != _instrument_of(original, then.inputs)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-state]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-INSTRUMENT-TIME-IN",
+    "edit": "the instrument's read time counts as its state (over-trigger)",
+    "path": "src/trader/risk/engine.py",
+    "old": "    return None if spec is None else spec.model_dump(exclude={\"as_of_utc_ns\"})\n",
+    "new": "    return None if spec is None else spec.model_dump()\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[instrument-reread]"
+    ],
+    "verified": "KILLED (6 s)"
+   },
+   {
+    "id": "C8-ALWAYS",
+    "edit": "a recheck always decides afresh",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if not moved:\n            return None\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[unchanged]"
+    ],
+    "verified": "KILLED (6 s)"
+   },
+   {
+    "id": "C8-UNCOMPARABLE-KEPT",
+    "edit": "a prior whose facts cannot be compared is kept",
+    "path": "src/trader/risk/engine.py",
+    "old": "        except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept\n            moved = True\n",
+    "new": "        except Exception:  # noqa: BLE001 - a prior that cannot be compared is not kept\n            moved = False\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_cannot_be_compared_is_not_kept"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-MISSING-LIMITS-KEPT",
+    "edit": "a packet without limits or policy keeps the prior",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or limits is None\n        or policy is None\n    ):\n        return True\n",
+    "new": "        or limits is None\n        or policy is None\n    ):\n        return False\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-limits]",
+     "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[no-policy]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-D10",
+    "edit": "a dispatched or unknown prior is not refused",
+    "path": "src/trader/risk/engine.py",
+    "old": "            if phase is not None and phase not in _RECHECKABLE:\n",
+    "new": "            if False:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[DISPATCHED-no-move]",
+     "tests/unit/risk/test_engine_recheck.py::test_a_dispatched_or_unknown_prior_is_refused_and_never_released[UNKNOWN-limit-moved]"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-EXPIRED-KEPT",
+    "edit": "a prior tombstoned by expiry is kept when nothing else moved",
+    "path": "src/trader/risk/engine.py",
+    "old": "            moved = read.phase is ReservationPhase.EXPIRED or _moved(\n",
+    "new": "            moved = _moved(\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-NOT-EXCLUDED",
+    "edit": "the replacement is judged with the prior's reservation still counted",
+    "path": "src/trader/risk/engine.py",
+    "old": "        kept = tuple(view for view in stored if view.reservation_id != under.superseded)\n",
+    "new": "        kept = stored\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-PROJECTION-UNCHECKED",
+    "edit": "the packet's projection is not checked whole",
+    "path": "src/trader/risk/engine.py",
+    "old": "        _require(content_hash(inputs.reservations) == content_hash(stored))\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior"
+    ],
+    "verified": "KILLED (6 s)"
+   },
+   {
+    "id": "C8-PRIOR-ANY",
+    "edit": "any answer is taken for the committed answer",
+    "path": "src/trader/risk/engine.py",
+    "old": "            if content_hash(receipt.answer) == wanted:\n",
+    "new": "            if True:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[dry-run]",
+     "tests/unit/risk/test_engine_recheck.py::test_a_prior_that_is_not_this_requests_committed_answer_is_refused[other-intent]"
+    ],
+    "verified": "KILLED (4 s)"
+   },
+   {
+    "id": "C8-NOT-EXECUTABLE",
+    "edit": "a refusal or reduction is rechecked like an approval",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if not _executable(receipt.answer):\n            return prior\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_committed_refusal_has_nothing_to_dispatch_and_returns_unchanged",
+     "tests/unit/risk/test_engine_recheck.py::test_a_committed_reduction_returns_unchanged_without_the_lock"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-NO-SUCCESSOR",
+    "edit": "a committed recheck is never found again",
+    "path": "src/trader/risk/engine.py",
+    "old": "        return None if known is None else known.answer\n",
+    "new": "        return None\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_the_same_recheck_retried_answers_its_original_and_writes_nothing"
+    ],
+    "verified": "KILLED (7 s)"
+   },
+   {
+    "id": "C8-NO-LOCK",
+    "edit": "the recheck does not hold the book's admission lock",
+    "path": "src/trader/risk/engine.py",
+    "old": "        async with self._repository.admission(original.book):\n",
+    "new": "        async with __import__(\"contextlib\").nullcontext():\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_gathered_rechecks_of_one_prior_commit_one_replacement"
+    ],
+    "verified": "KILLED (6 s)"
+   },
+   {
+    "id": "C8-ROOT-UNCHECKED",
+    "edit": "a root replaced during collection is not collected again",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if repository._capture_root() is not read.root:  # noqa: SLF001 - moved: collect again\n            return _RETRY\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_publication_during_every_collection_exhausts_the_bound_and_refuses_it"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-FAULT-UNDER",
+    "edit": "a failed collection is recorded under the evaluation",
+    "path": "src/trader/risk/engine.py",
+    "old": "            return _Plain(fault, _UNREAD_MOMENT, _Citations(), under)\n        return _Reading(",
+    "new": "            return _Plain(fault, _UNREAD_MOMENT, _Citations())\n        return _Reading(",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_failed_collection_is_refused_recorded_and_revokes_the_prior"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-CASH-UNDER",
+    "edit": "a cash refusal of the replacement is recorded under the evaluation",
+    "path": "src/trader/risk/engine.py",
+    "old": "            return self._record(original, _Plain(refusal, at, step.citations, step.under))\n",
+    "new": "            return self._record(original, _Plain(refusal, at, step.citations))\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_cash_refusal_of_the_replacement_is_recorded_and_revokes_the_prior"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-EXHAUST-UNDER",
+    "edit": "an exhausted recheck is recorded under the evaluation",
+    "path": "src/trader/risk/engine.py",
+    "old": "        return self._record(original, _Plain(fault, at, last.citations, under))\n",
+    "new": "        return self._record(original, _Plain(fault, at, last.citations))\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_lost_publication_race_is_decided_again_within_its_bound[4]"
+    ],
+    "verified": "KILLED (6 s)"
+   },
+   {
+    "id": "C8-REDUCTION-UNDER",
+    "edit": "a widening turned tightening is committed under the evaluation",
+    "path": "src/trader/risk/engine.py",
+    "old": "                return self._reducing_unit(original, packet, snapshot, under)\n",
+    "new": "                return self._reducing_unit(original, packet, snapshot)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0]"
+    ],
+    "verified": "KILLED (3 s)"
+   },
+   {
+    "id": "C8-REDUCTION-REFUSED",
+    "edit": "an exhausted reduction is refused instead of journaled (INV-20)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if last.reducing:\n            lost = ",
+    "new": "        if False:\n            lost = ",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[4]"
+    ],
+    "verified": "KILLED (4 s)"
+   },
+   {
+    "id": "C8-STORE-NO-REVOKE",
+    "edit": "the store reserves the replacement without revoking the prior",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        return revoke(ledger, approval.reservation_id, at_utc_ns).ledger\n",
+    "new": "        return ledger\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-STORE-ANY-PRIOR",
+    "edit": "the store takes any record hash for the latest answer",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "        if final == request.prior_record_hash:\n",
+    "new": "        if True:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request"
+    ],
+    "verified": "KILLED (8 s)"
+   },
+   {
+    "id": "C8-STORE-KEY",
+    "edit": "a recheck commits under the evaluation's key",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "    return intent.book, f\"{intent.intent_id}@{prior_record_hash}\"\n",
+    "new": "    return intent.book, intent.intent_id\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_changed_limit_set_replaces_the_reservation_with_exactly_one_live_one"
+    ],
+    "verified": "KILLED (5 s)"
+   },
+   {
+    "id": "C8-CASH-TWICE",
+    "edit": "the replacement is charged the revoked prior's hold too",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "    retained = book.ledger if prior is None else prior\n",
+    "new": "    retained = book.ledger\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_replacement_is_not_charged_the_hold_of_the_prior_it_revokes"
+    ],
+    "verified": "KILLED (6 s)"
+   },
+   {
+    "id": "C8-HOLD-RECEIPT",
+    "edit": "a cash hold is proved by its intent's evaluation receipt, not its own",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "    previous = base.receipts.get(hold.key)\n",
+    "new": "    previous = base.receipts.get((original.book, original.intent_id))\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_later_entry_proves_and_is_charged_the_replacement_hold"
+    ],
+    "verified": "KILLED (7 s)"
+   },
+   {
+    "id": "C7-M11",
+    "edit": "a lost publication race (Stale) is refused instead of decided again (C7 anchor re-pinned for R11-C8)",
+    "path": "src/trader/risk/engine.py",
+    "old": "            return self._record(original, _Plain(refusal, at, step.citations, step.under))\n        return None\n",
+    "new": "            return self._record(original, _Plain(refusal, at, step.citations, step.under))\n        return self._unwritten(step.answer)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_a_lost_publication_race_is_decided_again_within_its_bound[1]"
+    ],
+    "verified": "KILLED (4 s)"
+   },
+   {
+    "id": "R11-AUDIT-AFTER-PLAIN",
+    "edit": "the audit written after return for payload-free verdicts (C7 anchor re-pinned for R11-C8)",
+    "path": "src/trader/risk/engine.py",
+    "old": "                outcome = repository.commit(\n                    under.unit(\n                        snapshot.stamp,\n                        plain.answer,\n                        (record,),\n                        None,\n                        None,\n                        under.base(snapshot.ledger, plain.at_utc_ns),\n                    )\n                )\n",
+    "new": "                __import__(\"asyncio\").get_running_loop().call_soon(\n                    repository.commit,\n                    under.unit(\n                        snapshot.stamp,\n                        plain.answer,\n                        (record,),\n                        None,\n                        None,\n                        under.base(snapshot.ledger, plain.at_utc_ns),\n                    ),\n                )\n                return plain.answer\n",
+    "tests": [
+     "tests/unit/risk/test_engine_evaluate.py::test_the_check_record_reaches_the_tap_before_evaluate_returns[no-release]",
+     "tests/unit/risk/test_engine_evaluate.py::test_the_check_record_reaches_the_tap_before_evaluate_returns[verify-refused]"
+    ],
+    "verified": "KILLED (3 s)"
+   }
+  ]
+ },
+ "reviews": [
+  {
+   "verdict": "NOT READY: 2 major defects, 4 minor. Everything checked is in the findings. I re-ran tests/unit/risk/test_engine_recheck.py on Windows: 51 passed in 97 s. The engineer's scratch mutation copy is byte-identical to the current engine.py and memory_store.py, and its results.json shows all 36 C8 mutations KILLED, including R11-RECHECK-LIMITS. Clean: no L0 file changed (git diff of src/trader_domain is empty); no host clock, uuid or random added; no edits outside the owned files are attributable to this slice. The store's identity fences are kept or made stricter: a RecheckRequest key is novel only for the tail of its chain, the store derives the superseded reservation from the prior receipt, and _owned_requirement now checks hold.key's book and intent_id with every old check intact. The cash and context base correctly use the ledger with the prior revoked. D10 is enforced both in the engine (before collection) and in the store. Both major defects were confirmed with scratch probes run against the real engine (scripts in the session scratchpad, rv/probe_guard.py and rv/probe_lock.py).",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/engine.py",
+     "line": "603-605, 633-657, 696-698",
+     "problem": "The recheck never compares the guard's own kill and latch facts. _kill_state covers only RiskState (status, day.latched, trips). _guard_terms covers only ceiling_set_sha256 and the steps. So when the guard halts or latches after an approval, recheck returns the prior approval unchanged with its reservation still RESERVED. This misses the plan trigger 'kill/trip state of the scope changed' (H5-02 'the kill state'), breaks the Must NOT 'reuse a prior across a trigger', and goes against the engineer's own rule that a fact unknown now counts as moved.",
+     "evidence": "L0 refuses an increase on these guard facts for every book: guard.halt, total_latch and sbox_unstable; the intent venue's entry_blocked, unrestored, stale, daily_latch and drawdown_rest_until_ns; the fast latches when policy.fast; the canary (risk_evaluate.py:1319-1340, NTC.GUARD_BLOCKED). It also refuses on facts older than max_guard_age_ns (GUARD_UNAVAILABLE / CALC_FAILURE). Probe: an approved SIMULATION entry from the test's _approved(), then the test's _policy() helper sets guard halt=True, or total_latch=True, or BINANCE daily_latch=True, or BINANCE entry_blocked=True. In all four cases dry_run on the same facts gives REJECTED NTC.GUARD_BLOCKED, yet engine.recheck(intent, prior) returns `prior` (the same object) and the reservation stays RESERVED.",
+     "fix": "Add the guard's blocking facts to the compared terms: halt, total_latch, sbox_unstable, live_on (LIVE), fast_latch_total; and for the intent venue entry_blocked, unrestored, stale, daily_latch, fast_latch, drawdown_rest_until_ns, venue_switch and canary. Treat guard facts that are unavailable or too old at the packet's moment (now - as_of_ns > max_guard_age_ns) as moved. Add one MOVES entry per flag in test_engine_recheck.py and a mutation that drops these terms."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/engine.py",
+     "line": "832 (with 1116-1120)",
+     "problem": "A recheck whose fresh decision is a reduction (a protection widening that now tightens) waits behind the book's entry lock. recheck takes admission(original.book) for every executable prior before it collects or classifies, and only under the lock does _judge discover the reduction. Plan section 3 says a risk-reducing intent is never blocked by the entry lock (P4:268, 1127, INV-20), and C7's Must NOT forbids holding the lock for reductions. evaluate avoids this with a lock-free _reduction path for _MAY_REDUCE actions (engine.py:781-784); recheck has no such path.",
+     "evidence": "Probe: the management_case widening is evaluated (protection_approval set), then the held stop is lowered to 81000 so the intent now tightens. With `async with rig.repository.admission(book)` held, `asyncio.wait_for(rig.engine.recheck(intent, prior), timeout=3)` times out, so it is blocked. After the lock is released the same recheck returns RISK_REDUCING APPROVED. test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused never holds the lock, so it cannot see this.",
+     "fix": "For original.action in _MAY_REDUCE, first collect and classify without the lock, as _reduction does. If the intent is RISK_REDUCING, build _reducing_unit under the RecheckRequest's _Under and publish it with _publish_reduction (journal it when the bound is exhausted), with no lock. Add a test that holds the admission lock (like test_a_committed_reduction_returns_unchanged_without_the_lock) and a mutation that forces the lock path."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "827-829 (pinned by tests/unit/risk/test_engine_recheck.py:661)",
+     "problem": "Rechecking an older prior returns a successor that has since been superseded. _successor returns the committed recheck answer of the given prior before any check, even when a later recheck has replaced that successor and revoked its reservation. The caller receives an APPROVED answer whose reservation is EXPIRED, and its valid_until may still be in the future.",
+     "evidence": "Chain: E -> R1 (approved, X1) -> R2 (approved, X2; X1 revoked). recheck(intent, E) returns R1, and the test pins this: `assert _recheck(rig, intent, prior) == first` while first's reservation is EXPIRED (line 660). A dispatcher acting on this 'rechecked' approval would send an order against a revoked reservation. L0 only re-holds the units afterwards as a LIFECYCLE_CONFLICT.",
+     "fix": "Keep plain idempotence only when the found successor is the tail of the chain and its reservation is still RESERVED. Otherwise answer RECHECK_REFUSED (or refuse it like a non-latest prior). Record the rule as a decision in HANDOFF."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "1359",
+     "problem": "The no-trigger path can still change the ledger. _redecide runs _expire before the comparison, so a recheck that returns the prior unchanged may publish a TTL-expiry change for other reservations that are due. The plan says 'No trigger: return prior unchanged; no record, no ledger change.' The test proves root identity only when nothing is due.",
+     "evidence": "test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written asserts `rig.repository._capture_root() is root` in a world with no due reservation. With a due reservation of another intent, expire_due replaces the root before `return None`.",
+     "fix": "Either record this as an accepted deviation (expiry is the same lifecycle tick evaluate performs, and it never loosens anything), or detect the prior's own owned-clock expiry by reading RepositoryClock without writing on the no-trigger path. Add a test with a due reservation of another intent."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_recheck.py",
+     "line": "73 (BOOK = RiskBook.SIMULATION)",
+     "problem": "Recheck is never exercised on a virtual book (PAPER/SIMULATION with a virtual account), so the store's virtual-book commit binding (_fee_association, keyed by the new recheck key, and the paper guard commit check) is untested with a RecheckRequest unit. The engineer's open issue also appears to rest on a wrong premise. trader_domain/virtual_account.py:533-555 says paper_account_of does not count undispatched reservations, so the claimed conservative double count of the prior in the guard facts may not exist. Whether a virtual-book recheck works at all is unverified.",
+     "evidence": "Every rig in test_engine_recheck.py uses _simulation_world (non-virtual) or management_case. No test commits a RecheckRequest through PaperGuardOwner or PaperConfigurationOwner.",
+     "fix": "Add at least one Linux test (the production composition, as in tests/unit/ctl/test_paper_engine_end_to_end.py) that rechecks a PAPER approval after a limit change. It should assert exactly one live reservation and a committed replacement. Correct the open-issue text in HANDOFF."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "214-221 (PreparedDecision)",
+     "problem": "Acceptance is not demonstrated and the plan's public name is missing. Gate P4-R11-C8 was not run. The mutations were run only on a Windows scratch copy, not through .cache/p4-impl/mutate.py on Linux, and were not added to .cache/p4-impl/R11/mutations.json. The plan's public name `PreparedDecision.superseded_reservation_id` is not delivered: the store derives the reservation from the prior receipt, which is stricter, but it is still a plan deviation that needs lead sign-off.",
+     "evidence": "The engineer's report says 'Gate P4-R11-C8 was not run. mutate.py was not run on Linux.' The plan (claude-completion PLAN.md:338-340) lists superseded_reservation_id as a public name, and its acceptance is 'gate P4-R11-C8 green and ledger-exact; the mutation killed'.",
+     "fix": "The lead should add the 36 entries to R11/mutations.json, replace the two re-pinned C7 anchors, run mutate.py on Linux, run `linux_gate.py gate --label P4-R11-C8`, and record the superseded_reservation_id deviation in HANDOFF. Do this after the two major fixes."
+    }
+   ]
+  },
+  {
+   "verdict": "CHANGES REQUESTED (test-strength lens). The plan's mutation R11-RECHECK-LIMITS is KILLED: 14 tests fail on my scratch copy. Most plan behaviours have real tests: each listed trigger, valid_until at == and at -1 ns, no-trigger identity, one live reservation, a fresh rejection revoking the prior, idempotent retry, and DISPATCHED/UNKNOWN refused. Nine mutation runs on scratch copies only (.cache/claude-85437152/mut/rv-C8-recheck/src, src2, src3); the shared tree is unchanged (git status matches the start). Results: RV-NO-INLOCK-SUCCESSOR KILLED (test_gathered_rechecks), R11-RECHECK-LIMITS KILLED, and 6 SURVIVED against all 51 tests of test_engine_recheck.py: RV-KILL-SUB, RV-GUARD-SUB, RV-KEPT-ALL, RV-D10-NARROW, RV-INSTRUMENT-STATUS-ONLY, RV-PUBLICATION-UNDER. The 9th run (RV-STORE-CONTENT) was stopped to stay within the cap of 8; it has no verdict. Each surviving mutant is KILLED by a ready-to-paste test in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/rv-C8-recheck/probe/test_rv_probe.py. All 10 suggested tests pass on the unmutated code. A separate probe found a spec gap: a guard halt, total latch, entry block or daily latch published after the approval leaves the prior in place (recheck returns `prior` itself), while a fresh decision is NTC.GUARD_BLOCKED. Logs are in that folder: run.log, run2.log and run3.log, with one <id>.log per mutant.",
+   "findings": [
+    {
+     "severity": "major",
+     "file": "src/trader/risk/engine.py",
+     "line": "659-699 (_moved), 633-656 (_guard_terms)",
+     "problem": "The guard's kill flags are not a recheck trigger. _moved compares only the engine RiskState kill state (status, latch, trips) and the guard's ceiling hash and steps. guard.halt, total_latch, fast_latch_total, sbox_unstable and the per-venue entry_blocked, daily_latch, fast_latch and drawdown_rest_until_ns are never compared. mirror_guard copies latches into RiskState.trips only for LIVE and only when an observation is committed, and it never copies halt or entry_blocked. So a guard halt published after the approval leaves the identical prior dispatchable. The plan ('kill/trip state of the scope', P4 design 'the kill state') says the prior must not be kept across this. No test covers it.",
+     "evidence": "Probe test_probe_guard_kill_flag_after_approval[halt|total_latch|entry_blocked|venue_daily_latch] on the unmutated source, all 4 FAIL. Printed: 'PROBE halt: fresh(other coin dry_run)=REJECTED (NTC.GUARD_BLOCKED,) | recheck is prior: True', and the same for the other three flags.",
+     "fix": "Add the guard's blocking flags to the compared terms, for example a _guard_kill(policy) tuple of halt, total_latch, fast_latch_total, sbox_unstable and per venue (entry_blocked, daily_latch, fast_latch, drawdown_rest_until_ns is None). Or record a D-decision that excludes them, with the reason. Add MOVES entries 'guard-halt' (_policy(rig, guard=replace(guard, halt=True))), 'guard-entry-blocked' and 'guard-daily-latch' (replace venues[BINANCE] with entry_blocked=True or daily_latch=True) to test_each_governing_input_alone_decides_afresh_in_one_unit."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_recheck.py",
+     "line": "575-599",
+     "problem": "D10 is tested only for DISPATCHED and UNKNOWN. The engine also refuses RELEASED and TERMINAL_PENDING_RECONCILIATION (deviation 7, proposed D10 extension), but no test pins that. If the check is narrowed to DISPATCHED/UNKNOWN, a RELEASED prior (dispatched, then terminal with nothing filled) with no moved input is collected and returned unchanged: a dispatchable approval for an order that already ended.",
+     "evidence": "Mutant RV-D10-NARROW (engine.py:1391 `phase not in _RECHECKABLE` -> `phase in (DISPATCHED, UNKNOWN)`): SURVIVED, 51 passed. The same mutant against test_suggested_finished_prior_is_refused[RELEASED|TERMINAL_PENDING_RECONCILIATION]: KILLED, 2 failed.",
+     "fix": "Add test_a_released_or_terminal_prior_is_refused[RELEASED|TERMINAL_PENDING_RECONCILIATION]. Extend _dispatch: for RELEASED, Dispatch then Terminal(_fact(view, TERMINAL, 'end', Fraction(0))); for TERMINAL_PENDING_RECONCILIATION, Dispatch, Fill(1/4), Terminal(1/4). Assert REJECTED, codes == (CALC_FAILURE,), notes == ('RECHECK_REFUSED/<phase>: fault identity hash, not source evidence',), root identity unchanged, and source.calls[intent_id] == 1. Do not assert blocks_new_increases for RELEASED. The probe file has this test ready."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_recheck.py",
+     "line": "249-259 (_kill_state move)",
+     "problem": "The kill-state move only adds a trip. _kill_state also compares state.status and state.day.latched, and neither is tested. Both block increases (RiskState.blocks: latched, or status UNRESTORED). A latch or UNRESTORED status that arrives without a trip is not covered.",
+     "evidence": "Mutant RV-KILL-SUB (engine.py:605 `return state.status, state.day.latched, state.trips` -> `return (state.trips,)`): SURVIVED, 51 passed. The same mutant against the suggested moves [daily-latch, status-unrestored]: KILLED, 2 failed.",
+     "fix": "Add two MOVES through _commit_state. 'daily-latch': state.model_copy(update={'day': state.day.model_copy(update={'latched': True})}). 'status-unrestored': state.model_copy(update={'status': StateStatus.UNRESTORED}). Both pass on the current code."
+    },
+    {
+     "severity": "major",
+     "file": "tests/unit/risk/test_engine_recheck.py",
+     "line": "283-296 (_ceiling_set, _guard_steps)",
+     "problem": "Of the eight terms _guard_terms compares, only the per-venue risk_per_trade step and policy.ceiling.sha256 are moved. guard.ceiling_set_sha256, guard.steps.fast, steps.daily_loss, steps.drawdown, steps_pending.daily/.drawdown and b3_steps.daily_loss/.drawdown can all be dropped without any test failing. The plan names 'ceiling_set_sha256 or guard steps' (P4:1776) as a trigger.",
+     "evidence": "Mutant RV-GUARD-SUB (engine.py:637-655, steps reduced to `(tuple((venue, facts.steps.risk_per_trade) ...),)`): SURVIVED, 51 passed. Removing any subset of these terms therefore also survives. The same mutant against the suggested moves [fast-step, daily-loss-step, guard-ceiling-hash]: KILLED, 3 failed.",
+     "fix": "Add MOVES 'fast-step' (replace(guard, steps=replace(guard.steps, fast=guard.steps.fast/2))), 'daily-loss-step', 'drawdown-step', 'pending-steps' (steps_pending.daily set), 'b3-steps' (b3_steps.daily_loss halved) and 'guard-ceiling-hash' (replace(guard, ceiling_set_sha256='c'*64)). Use one parametrize entry per term."
+    },
+    {
+     "severity": "major",
+     "file": "src/trader/risk/engine.py",
+     "line": "1052-1054 (_settle except Exception)",
+     "problem": "_settle's `except Exception` branch, which runs when the store refuses the replacement unit, is never exercised by a recheck test. If `step.under` is dropped there, the fault is recorded under EvaluationRequest. That key already holds the evaluation receipt, so commit returns Committed(duplicate) and the recheck returns the PRIOR approval with its reservation still RESERVED. That breaks the plan's rule against reusing a prior across a trigger. The engineer drafted the sibling mutants (C8-FAULT-UNDER, C8-CASH-UNDER, C8-EXHAUST-UNDER, C8-REDUCTION-UNDER) but not this one.",
+     "evidence": "Mutant RV-PUBLICATION-UNDER (`_Plain(fault, at, step.citations, step.under)` -> `_Plain(fault, at, step.citations)` in _settle): SURVIVED, 51 passed. Against test_suggested_a_refused_replacement_unit_is_recorded_and_revokes_the_prior: KILLED.",
+     "fix": "Add test_a_refused_replacement_unit_is_recorded_and_revokes_the_prior. Monkeypatch rig.repository.commit to raise InvalidCommit when type(unit.request) is RecheckRequest and unit.reservation_spec is not None, and pass every other unit through. After _other_limit_set, assert answer is not prior, approval None, codes == (CALC_FAILURE,), notes == ('EVALUATE_FAULT/publication: fault identity hash, not source evidence',), and _assert_replaced(rig, intent, evaluation, answer). Add the mutant as C8-PUBLICATION-UNDER in mutations.json."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_recheck.py",
+     "line": "392-414",
+     "problem": "'Excludes exactly the prior's own reservation' is not pinned. Every recheck test runs with the prior as the only live reservation in the book, so dropping every reservation from the replacement's view passes. The effect fails closed: with another live reservation, the projection check refuses the replacement and revokes the prior. Even so, the spec's 'exactly' is untested.",
+     "evidence": "Mutant RV-KEPT-ALL (engine.py:413 `kept = tuple(... != under.superseded)` -> `kept = ()`): SURVIVED, 51 passed. Against test_suggested_replacement_keeps_another_intents_reservation: KILLED.",
+     "fix": "Add a test. Evaluate rig.world.intents[1] first and assert it is approved, then _other_limit_set, then recheck intent[0]. Assert the replacement is approved, _assert_replaced holds, the replacement's context_bytes contain the other intent's reservation id and not the prior's, and _live(rig, other) == (other's id,)."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_recheck.py",
+     "line": "299-307 (_instrument_state)",
+     "problem": "The D4 instrument comparison covers status and filters (the whole spec except as_of_utc_ns), but only status_raw is ever moved. A filter change (step, min_qty, min_notional, max_qty) can be dropped from the comparison without any test failing.",
+     "evidence": "Mutant RV-INSTRUMENT-STATUS-ONLY (engine.py:630 -> `{'status_raw': spec.status_raw}`): SURVIVED, 51 passed. Against the suggested move [instrument-filter] (step x10 on the intent's instrument): KILLED.",
+     "fix": "Add MOVES 'instrument-filter': queue instruments with spec.model_copy(update={'step': spec.step * 10}) for intent.instrument_key."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/engine.py",
+     "line": "627-630 (_instrument_of)",
+     "problem": "The symbol-state trigger (P5:733 'symbol state', D4) is read only as the exchange listing. GLOSSARY lists EXCLUDED (outside the active set) as a symbol state, but SymbolQuality.excluded in MarketFacts is never compared. With the symbol excluded, the recheck keeps the prior. This is a question of how wide D4 reaches.",
+     "evidence": "Probe test_probe_symbol_excluded_after_approval: every market quality set excluded=True after the approval. Fresh dry_run of the other coin = REJECTED (RISK.CALC_FAILURE); recheck `is prior` True.",
+     "fix": "Lead decides whether D4 includes the GL symbol states (EXCLUDED, REDUCE_ONLY). If it does, compare quality.excluded (and quality.state if wanted) of the intent's market in _moved and add a 'symbol-excluded' MOVE. If not, record the exclusion next to D4."
+    },
+    {
+     "severity": "minor",
+     "file": "tests/unit/risk/test_engine_recheck.py",
+     "line": "73 (BOOK = SIMULATION)",
+     "problem": "Every recheck test uses the non-virtual SIMULATION book. The engineer's open issue (on a PAPER book the paper guard still counts the prior) has no test that pins the current conservative behaviour, so a later fix in C3 or a regression would go unnoticed.",
+     "evidence": "grep: no PAPER or virtual-book rig in test_engine_recheck.py. The open issue is in the engineer's report.",
+     "fix": "Add a PAPER recheck test (paper guard on) that asserts the current outcome after a limit move: refused or approved, but never approving more than the evaluation did. Or add an xfail(strict=True) naming the C3 fix."
+    },
+    {
+     "severity": "minor",
+     "file": "src/trader/risk/memory_store.py",
+     "line": "598 (_prior_receipt)",
+     "problem": "Not verified by a mutation run (the 9th run was stopped to respect the cap of 8). No existing test commits a RecheckRequest whose intent content differs from its evaluation's while the intent id is the same. The `receipt.request_content == content` guard in the store's chain walk therefore looks untested. The engine catches this case earlier (RequestConflict), so the guard only defends the store against other callers.",
+     "evidence": "Static: test_the_store_revokes_exactly_the_prior_named_by_the_recheck_request covers an unknown prior hash, a malformed hash and a non-revoking ledger, but not a different intent content with the same id.",
+     "fix": "In the twin-rig store test, add: twin.repository.commit(replace(unit, request=RecheckRequest(other_content_same_id, unit.request.prior_record_hash))) raises InvalidCommit or RequestConflict and leaves the prior RESERVED."
+    }
+   ]
+  }
+ ],
+ "fix": {
+  "status": "DONE",
+  "files_changed": [
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/src/trader/risk/engine.py",
+   "C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/tests/unit/risk/test_engine_recheck.py"
+  ],
+  "tests_added": [
+   "test_each_governing_input_alone_decides_afresh_in_one_unit: 10 new MOVES (kill-day-latched, kill-unrestored, guard-halt, guard-total-latch, guard-entry-blocked, guard-daily-latch, guard-ceiling-set, guard-fast-step, instrument-filter, symbol-excluded); now 20 params",
+   "test_a_fact_that_is_unknown_now_counts_as_moved: 3 new (market-unread, no-guard, guard-too-old); now 7 params",
+   "test_each_guard_kill_term_alone_moves_the_kill_state (17 params, unit test of _guard_kill)",
+   "test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old",
+   "test_each_ceiling_and_step_term_alone_moves_the_guard_terms (10 params, unit test of _guard_terms)",
+   "test_the_replacement_is_judged_without_exactly_the_prior_and_counts_every_other",
+   "test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write",
+   "test_a_prior_whose_order_ended_is_refused[RELEASED|TERMINAL_PENDING_RECONCILIATION]",
+   "test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked",
+   "test_a_replacement_unit_the_store_refuses_is_recorded_and_revokes_the_prior",
+   "test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused: now 4 params, lost {0,4} x seen {without-lock, under-lock}",
+   "test_a_widening_that_now_tightens_is_rechecked_without_the_entry_lock",
+   "test_a_widening_whose_first_collection_fails_is_refused_under_the_recheck",
+   "test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id",
+   "test_a_paper_approval_is_rechecked_through_the_production_composition (Linux only: the native factory imports fcntl)",
+   "test_a_chain_of_rechecks_keeps_one_live_reservation_and_answers_each_prior_once: changed to expect RECHECK_REFUSED/successor (finding 3)"
+  ],
+  "windows_result": "tests/unit/risk/test_engine_recheck.py (final version): 103 passed, 1 failed in 130.54 s. The one failure is test_a_paper_approval_is_rechecked_through_the_production_composition, which fails with ModuleNotFoundError: fcntl. That is expected on Windows and follows the same precedent as test_collector's native-runtime test. Earlier 3-file run (recheck + test_engine_evaluate.py + test_memory_store.py), before the last test-only fix to _at_valid_until: 242 passed, 1 failed (the same fcntl test) in 226.93 s. After that fix the 20 MOVES params passed in 34.30 s.",
+  "linux_result": "Focused leg B, run once on the final code: test_engine_recheck.py + test_engine_evaluate.py + test_memory_store.py gave 243 passed in 230.2 s (GREEN adhoc). An earlier focused run of the recheck file alone, on an earlier version, gave 101 passed in 126.2 s, and the PAPER production test passed in it. Broad leg B on tests/unit/risk and tests/architecture: 4530 passed, 1 failed in 596.4 s. The one failure is the known ledger failure tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries (IMP-3 pywintypes/win32cred/win32crypt in admin/vault/windows.py). No skips and no other failures. I did not run tests/unit/ctl or tests/unit/config because I touched neither.",
+  "lint_types": "ruff check is clean on engine.py, memory_store.py, test_engine_recheck.py and fakes.py (\"All checks passed!\"). ruff format --check reports all 3 edited or owned source files already formatted. mypy --strict on engine.py, memory_store.py, test_engine_recheck.py and fakes.py: \"Success: no issues found in 4 source files\".",
+  "deviations_from_plan": "1. Three test moves now also refresh the guard facts' time, as the collector would: _at_valid_until, _one_ns_before and _guard_refreshed. Reason: guard facts older than max_guard_age_ns (3 s in the world) now count as moved, so a move to valid_until (+5 s) would otherwise also trigger on the guard's age. The first mutation run showed this: C8-TIME-BOUNDARY and C8-TIME-OFF survived until _at_valid_until was fixed.\n2. The chain test's line `_recheck(rig, intent, prior) == first` was replaced by an equally strong assertion that it is REJECTED CALC_FAILURE 'RECHECK_REFUSED/successor' with no write. This is the behaviour change of finding 3. Retrying a rechecked tail still answers its successor (`_recheck(first) == second`).\n3. The PAPER production test is in tests/unit/risk/test_engine_recheck.py, with function-local imports of tests.unit.ctl.test_risk_engine_wiring (_runtime, _rig, _settings) and build_risk_engine. It is Linux-only and fails on Windows (fcntl), following the test_collector precedent. It couples to a ctl test file that another engineer is editing.\n4. A recheck of a protection widening that stays an increase now collects twice: once without the lock, then under it. This mirrors evaluate's _reduction followed by _increase.\n5. memory_store.py and fakes.py were not changed in this round.",
+  "open_issues": "- Gate P4-R11-C8 was not run (forbidden for me). .cache/p4-impl/mutate.py was not run on Linux. All mutations were verified only on Windows scratch copies of src. The only Linux-only test is the PAPER integration test, and no mutation targets it.\n- No R11 mutations.json exists at C:/Users/NSDAA/CRYPTO/.cache/p4-impl/R11/. The batch list is .cache/claude-85437152/batch2/mutations.json. In it, one engine.py anchor (R11-AUDIT-AFTER-PLAIN) no longer matches; it and C7-M11 have re-pinned versions in .cache/claude-85437152/mut/P4-14-c7anchors/mutations.json, and both still match after this round.\n- _guard_kill also compares policy.fast, the guard origin's book/source/canary terms, live_on, the venue switch and every venue's withdrawal permission on every book. On a virtual book these can only over-trigger a fresh decision (conservative). They are not limited to LIVE.\n- The symbol's data-quality fields are deliberately not triggers: DataState, provisional, NTC codes. They are market data and would trigger on every flap.",
+  "findings_resolution": "Verified each finding against the code. Fixed every real defect, each with a test that fails without the fix.\nF1 and F7 (major: guard kill flags) were confirmed: _moved compared only RiskState and the steps. Fixed: new engine._guard_kill(policy, intent, now) is compared in _moved. It covers the guard's halt, total_latch, sbox_unstable, fast_latch_total and live_on. For the intent venue it covers entry_blocked, unrestored, stale, daily_latch, fast_latch, drawdown rest active at now, venue_switch.state and canary.evidence_venue. It also covers every venue's canary.active and withdrawal_permission, policy.fast, and the origin's book, source, canary_source and canary_other_venues. Facts that are missing or outside 0..max_guard_age_ns at the moment return None, so they count as moved. Tests: 4 new MOVES, KILL_TERMS (17), the read-at-moment test, and UNKNOWN no-guard and guard-too-old. Mutations C8-GUARD-* were all killed.\nF2 (major: the lock blocks reductions) was confirmed. Fixed: for an action in _MAY_REDUCE, recheck first runs self._reduction(original, under) without the lock. A tightening is published under the RecheckRequest, and journaled if every bounded publication is lost. Tests: lock-held recheck completes; widening params seen without-lock and under-lock; lock-free fault test. Mutations C8-REDUCTION-LOCK, C8-LOCKFREE-UNDER and C8-LOCKFREE-FAULT-UNDER were killed.\nF3 (minor: superseded successor) was confirmed. Fixed: _successor answers a committed executable successor only when it is the chain tail and its reservation is RESERVED or absent. Otherwise it returns RECHECK_REFUSED/successor and writes nothing. Tests: chain test and tombstoned-successor test. C8-SUCCESSOR-ANY and C8-SUCCESSOR-PHASE were killed.\nF4 (minor: expiry on the no-trigger path) was confirmed. Fixed: _redecide compares first. The prior's own due-ness is read without writing (_due: pure L0 expire on the read ledger at the RepositoryClock time). _expire runs only on a moved path, followed by a retry if it wrote. Test: due-reservation-of-another-intent. C8-EXPIRE-FIRST and C8-NO-EXPIRY-ON-MOVE were killed.\nF5 and F15 (minor: virtual book) were confirmed as untested. Added a PAPER recheck through build_risk_engine on the native runtime, triggered by an instrument max_qty change (D4). The answer is approved, with one RecheckRequest receipt, exactly one live reservation (the replacement), the prior EXPIRED and one cash hold. It passed on Linux. The reviewer's premise is correct and my earlier open issue was wrong: paper_account_of leaves undispatched reservations out of the paper guard's facts (virtual_account.py:533-555), so the prior is not double-counted.\nF6 (acceptance) is not a code defect and is for the lead. The new list is 63 entries: .cache/claude-85437152/mut/P4-14-r2/mutations.json. The gate and mutate.py are not mine to run. The superseded_reservation_id deviation is in decisions_proposed.\nF8 (D10 terminal phases) was confirmed. Added test_a_prior_whose_order_ended_is_refused[RELEASED|TERMINAL_PENDING_RECONCILIATION]. C8-D10-NARROW was killed.\nF9 (kill status and latch) was confirmed. Added MOVES kill-day-latched and kill-unrestored. C8-KILL-SUB was killed.\nF10 (guard terms) was confirmed. Added STEP_TERMS (10) plus MOVES guard-ceiling-set and guard-fast-step. C8-GUARD-SUB-GLOBAL and C8-GUARD-SUB-VENUE were killed.\nF11 (_settle except branch) was confirmed. Added test_a_replacement_unit_the_store_refuses_is_recorded_and_revokes_the_prior. C8-PUBLICATION-UNDER was killed.\nF12 ('exactly' the prior) was confirmed. Added test_the_replacement_is_judged_without_exactly_the_prior_and_counts_every_other. C8-KEPT-ALL was killed.\nF13 (instrument filter) was confirmed. Added MOVES instrument-filter (max_qty x2). C8-INSTRUMENT-STATUS-ONLY was killed.\nF14 (symbol EXCLUDED) was confirmed. I took the D4 default \"include\": _instrument_of now returns (listing without as_of, market.quality.excluded), and an unknown market counts as moved. Tests: MOVES symbol-excluded and UNKNOWN market-unread. C8-SYMBOL-EXCLUDED was killed. The decision is proposed below.\nF16 (store content guard) was confirmed as untested. Added test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id. A self-consistent refusal unit for a different request under the same intent id is refused with InvalidCommit and the prior stays RESERVED. The same unit for the evaluated request is Committed. C8-STORE-CONTENT was killed.\nMutation verification on scratch copies: the round-2 list (63) gave baseline exit 0 in 99 s, then 61 KILLED and 2 SURVIVED (C8-TIME-BOUNDARY, C8-TIME-OFF). After fixing the _at_valid_until move, both were KILLED. R11-RECHECK-LIMITS ('recheck ignores a limit change') was KILLED in both runs. Batch-2 mutations anchored in engine.py and memory_store.py (25, with the two re-pinned C7 anchors): 25 KILLED.",
+  "decisions_proposed": "For the lead to record in HANDOFF and readme-answers (I own neither file).\n(a) H5-02 'kill state' covers both RiskState and the guard. The trigger includes the guard's blocking facts (_guard_kill) and treats guard facts as moved when they are unavailable or too old at the recheck moment.\n(b) D4 symbol state follows the GLOSSARY symbol states. REDUCE_ONLY is the listing status and filters. EXCLUDED is SymbolQuality.excluded. FROZEN is position unknown. Data-quality state, provisional and NTC codes are not triggers.\n(c) Recheck successor rule: a retry is answered with its committed recheck only while that answer is the intent's latest and its reservation is RESERVED (or it holds none). Otherwise it gets REJECTED CALC_FAILURE 'RECHECK_REFUSED/successor', and the latest answer is the one to recheck.\n(d) D10 extended: RELEASED and TERMINAL_PENDING_RECONCILIATION priors are refused like DISPATCHED and UNKNOWN.\n(e) The no-trigger path writes nothing, not even a TTL expiry of other reservations. The expiry runs only once a trigger is found, and the prior's own due-ness is read without writing.\n(f) Plan deviation needing sign-off: PreparedDecision.superseded_reservation_id is not added. The store derives the superseded reservation from the RecheckRequest's prior receipt, which is stricter because a unit cannot name another reservation.\n(g) HANDOFF correction: the earlier open issue ('the paper guard still counts the prior on a PAPER book') was wrong. paper_account_of leaves undispatched reservations out. A PAPER recheck through the production composition approves and leaves one live reservation and one cash hold (Linux test).",
+  "needs_other_files": "For the lead:\n- docs/HANDOFF.md and docs/spec/readme-answers.md: record decisions (a)-(g) and correct the round-1 open issue.\n- Add the 63-entry list to the phase's R11 mutations list: C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/mut/P4-14-r2/mutations.json. Results are in results.json and results-partial.json beside it, and the batch-2 rerun is in .cache/claude-85437152/mut/P4-14-r2-batch2/. Also replace the two re-pinned C7 anchors from .cache/claude-85437152/mut/P4-14-c7anchors/mutations.json.\n- Then run linux_gate.py gate --label P4-R11-C8.\nThe PAPER test depends on helpers in tests/unit/ctl/test_risk_engine_wiring.py (_runtime, _rig, _settings), so renaming them breaks it.",
+  "mutations": [
+   {
+    "id": "C8-GUARD-KILL",
+    "edit": "the guard's kill state (halt, latches, blocks) is not compared",
+    "path": "src/trader/risk/engine.py",
+    "old": "        or _guard_kill(policy, original, inputs.now_utc_ns)\n        != _guard_kill(then_policy, original, then.inputs.now_utc_ns)\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]",
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-entry-blocked]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-GUARD-AGE",
+    "edit": "guard facts older than the policy admits are not unknown (kept)",
+    "path": "src/trader/risk/engine.py",
+    "old": "    if guard is None or not 0 <= now_utc_ns - guard.as_of_ns <= policy.max_guard_age_ns:\n",
+    "new": "    if guard is None:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_fact_that_is_unknown_now_counts_as_moved[guard-too-old]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-GUARD-HALT",
+    "edit": "the guard's halt is left out of its kill state",
+    "path": "src/trader/risk/engine.py",
+    "old": "        guard.halt,\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[halt]",
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-halt]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-GUARD-VENUE-FLAGS",
+    "edit": "the intent venue's guard blocks and latches are left out",
+    "path": "src/trader/risk/engine.py",
+    "old": "        facts.entry_blocked,\n        facts.unrestored,\n        facts.stale,\n        facts.daily_latch,\n        facts.fast_latch,\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[entry-blocked]",
+     "tests/unit/risk/test_engine_recheck.py::test_each_guard_kill_term_alone_moves_the_kill_state[daily-latch]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-GUARD-REST-RAW",
+    "edit": "the drawdown rest is compared as its raw time (a rest ended at now moves it)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        rest is not None and rest > now_utc_ns,\n",
+    "new": "        rest,\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-KILL-SUB",
+    "edit": "the state slot's status and day latch are left out of its kill state",
+    "path": "src/trader/risk/engine.py",
+    "old": "    return state.status, state.day.latched, state.trips\n",
+    "new": "    return (state.trips,)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-day-latched]",
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[kill-unrestored]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-GUARD-SUB-GLOBAL",
+    "edit": "the guard's ceiling hash and fast step are left out of the guard terms",
+    "path": "src/trader/risk/engine.py",
+    "old": "            guard.ceiling_set_sha256,\n            guard.steps.fast,\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[guard-ceiling-set]",
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-fast-step]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-GUARD-SUB-VENUE",
+    "edit": "the venue's daily, drawdown, pending and B3 steps are left out",
+    "path": "src/trader/risk/engine.py",
+    "old": "                    facts.steps.daily_loss,\n                    facts.steps.drawdown,\n                    facts.steps_pending.daily,\n                    facts.steps_pending.drawdown,\n                    facts.b3_steps.daily_loss,\n                    facts.b3_steps.drawdown,\n",
+    "new": "",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[daily-loss-step]",
+     "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[b3-drawdown]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-INSTRUMENT-STATUS-ONLY",
+    "edit": "the instrument's filters are left out of its state",
+    "path": "src/trader/risk/engine.py",
+    "old": "    return spec.model_dump(exclude={\"as_of_utc_ns\"}), market.quality.excluded\n",
+    "new": "    return {\"status_raw\": spec.status_raw}, market.quality.excluded\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[instrument-filter]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-SYMBOL-EXCLUDED",
+    "edit": "whether the symbol is EXCLUDED is left out of its state (D4)",
+    "path": "src/trader/risk/engine.py",
+    "old": "    return spec.model_dump(exclude={\"as_of_utc_ns\"}), market.quality.excluded\n",
+    "new": "    return spec.model_dump(exclude={\"as_of_utc_ns\"}), None\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[symbol-excluded]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-D10-NARROW",
+    "edit": "only DISPATCHED and UNKNOWN priors are refused (an ended order is kept)",
+    "path": "src/trader/risk/engine.py",
+    "old": "            if phase is not None and phase not in _RECHECKABLE:\n",
+    "new": "            if phase in (ReservationPhase.DISPATCHED, ReservationPhase.UNKNOWN):\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[RELEASED]",
+     "tests/unit/risk/test_engine_recheck.py::test_a_prior_whose_order_ended_is_refused[TERMINAL_PENDING_RECONCILIATION]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-KEPT-ALL",
+    "edit": "the replacement's view drops every reservation, not exactly the prior's",
+    "path": "src/trader/risk/engine.py",
+    "old": "        kept = tuple(view for view in stored if view.reservation_id != under.superseded)\n",
+    "new": "        kept = ()\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_the_replacement_is_judged_without_exactly_the_prior_and_counts_every_other"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-PUBLICATION-UNDER",
+    "edit": "a refused replacement unit is recorded under the evaluation (the prior answers)",
+    "path": "src/trader/risk/engine.py",
+    "old": "            return self._record(original, _Plain(fault, at, step.citations, step.under))\n",
+    "new": "            return self._record(original, _Plain(fault, at, step.citations))\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_replacement_unit_the_store_refuses_is_recorded_and_revokes_the_prior"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-REDUCTION-LOCK",
+    "edit": "a widening's recheck always waits for the entry lock (INV-20)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if original.action in _MAY_REDUCE:\n            reduced = await self._reduction(original, under)\n",
+    "new": "        if False:\n            reduced = await self._reduction(original, under)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_rechecked_without_the_entry_lock"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-LOCKFREE-UNDER",
+    "edit": "a lock-free reduction of a recheck is committed under the evaluation",
+    "path": "src/trader/risk/engine.py",
+    "old": "                step = self._reducing_unit(original, packet, snapshot, under)\n",
+    "new": "                step = self._reducing_unit(original, packet, snapshot)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_published_as_a_reduction_never_refused[0-without-lock]"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-SUCCESSOR-ANY",
+    "edit": "a committed successor is answered again though it was replaced or tombstoned",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if later is None and phase in (None, ReservationPhase.RESERVED):\n",
+    "new": "        if True:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_chain_of_rechecks_keeps_one_live_reservation_and_answers_each_prior_once",
+     "tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-NOT-DUE",
+    "edit": "the owned time never makes the prior's reservation due before the expiry",
+    "path": "src/trader/risk/engine.py",
+    "old": "        if under.superseded is None:\n            return False\n        now = RepositoryClock",
+    "new": "        if True:\n            return False\n        now = RepositoryClock",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_a_reservation_the_owned_clock_tombstoned_is_replaced_though_now_is_before_it"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-EXPIRE-FIRST",
+    "edit": "the expiry writes before the comparison (the no-trigger path changes the ledger)",
+    "path": "src/trader/risk/engine.py",
+    "old": "        repository = self._repository\n        read = await self._reread(original, under)\n",
+    "new": "        repository = self._repository\n        self._expire(original.book)\n        read = await self._reread(original, under)\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-STORE-CONTENT",
+    "edit": "the store takes another request's answer under the intent id as the prior",
+    "path": "src/trader/risk/memory_store.py",
+    "old": "    while receipt is not None and receipt.request_content == content:\n",
+    "new": "    while receipt is not None:\n",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_the_store_refuses_a_recheck_of_another_request_under_the_intent_id"
+    ],
+    "verified": "KILLED"
+   },
+   {
+    "id": "C8-TIME-BOUNDARY",
+    "edit": "valid_until is exclusive: now == valid_until keeps the prior (round-1 entry; survived until the _at_valid_until move read the guard at that moment)",
+    "path": "src/trader/risk/engine.py",
+    "old": "see round-1 entry in .cache/claude-85437152/mut/P4-14-r2/mutations.json (unchanged anchor)",
+    "new": "unchanged",
+    "tests": [
+     "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[now-at-valid-until]"
+    ],
+    "verified": "KILLED on rerun after the test fix (SURVIVED in the first full run)"
+   }
+  ]
+ }
+}

@@ -5,9 +5,12 @@ runtime's own account, configured fees, virtual guard, synthetic brackets and ow
 ``policy_terms_from_settings`` reads every Phase 4 key a decision uses; ``risk_release_sha256``
 is decision D8. Linux: the native factory imports fcntl, and no platform skip hides that.
 
-The hub's projections, the operating facts, Stage A and the leverage bound are the entry fixture
-retimed to the runtime's own corrected time (their producers are R12's and later); the terms no
-key governs are the fixture's, stated explicitly (``UnkeyedTerms``).
+The hub's projections, the operating facts and Stage A are the entry fixture retimed to the
+runtime's own corrected time (their producers are R12's and later). The rig also injects the
+fixture's leverage bound and states the fixture's unkeyed terms, so these tests keep proving the
+injected path; the production defaults (the book's ``PaperLeverageBound``, gap G1, and decision
+D13's terms, gap G2) are proven at the end of this module and, together, in
+test_paper_engine_end_to_end.py.
 """
 
 import asyncio
@@ -42,6 +45,9 @@ from tests.unit.risk.test_determinism import golden_case
 from tests.unit.risk.test_engine_app import _preview
 from trader.admin.ctl import virtual_account as native
 from trader.admin.ctl.virtual_account import (
+    D13_ENTRY_SLIPPAGE_BPS,
+    D13_INTEGRITY_ENABLED,
+    D13_STOP_SLIPPAGE_BPS,
     RISK_ENGINE_VERSION,
     RISK_RELEASE_SOURCES,
     UnkeyedTerms,
@@ -49,6 +55,7 @@ from trader.admin.ctl.virtual_account import (
     build_risk_engine,
     policy_terms_from_settings,
     risk_release_sha256,
+    unkeyed_terms_from_settings,
 )
 from trader.config import keys
 from trader.config.registry import AnyKey
@@ -63,10 +70,13 @@ from trader.risk.inputs import (
     SyntheticBrackets,
 )
 from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.paper_leverage import PaperLeverageBound
+from trader_domain.contract_family import ContractFamily
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import GuardSource, IntegrityFact
+from trader_domain.risk_inputs import GuardSource, IntegrityFact, synthetic_paper_table
 from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
 from trader_domain.risk_limits import METHOD_KEYS, LimitSetStatus, RiskLimitSet, RiskMethod
+from trader_domain.risk_records import content_hash
 from trader_domain.risk_stats import clusters
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venues import VenueId
@@ -143,15 +153,17 @@ class Rig:
     ports: dict[str, Any]
 
 
-def _rig(runtime: VirtualAccountRuntime) -> Rig:
-    """The entry fixture retimed to the runtime's own corrected time, in the runtime's book;
-    Stage A reads that same owned clock (it pins the moment); the leverage bound is the
-    fixture's (no producer yet)."""
+def _rig(runtime: VirtualAccountRuntime, base: FamilyCase | None = None) -> Rig:
+    """The entry fixture (or the flat manual PAPER case ``base``) retimed to the runtime's own
+    corrected time, in the runtime's book; Stage A reads that same owned clock (it pins the
+    moment); the injected leverage bound is the fixture's."""
     book = runtime.genesis.book
     clock = RepositoryClock(runtime.clock_bundle.repository)
     moment = clock.now_utc_ns()
     assert moment is not None
-    paper = retimed_entry_case(entry_case(), now_utc_ns=moment - moment % 1_000_000)
+    paper = retimed_entry_case(
+        entry_case() if base is None else base, now_utc_ns=moment - moment % 1_000_000
+    )
     intent = paper[0].model_copy(update={"book": book})
     inputs = paper[1].model_copy(update={"book": book})
     case: FamilyCase = (intent, inputs, *paper[2:])
@@ -841,3 +853,178 @@ def test_the_built_engine_binds_the_release_identity_of_its_sources(defaults: Se
     assert answer.verdict.decision in APPROVED, answer.verdict.reason_codes
     assert answer.verdict.dry_run is False
     assert answer.approval is not None
+
+
+# --- gap G1: the book's own virtual leverage bound -----------------------------------------------
+
+
+def test_without_an_injected_bound_the_book_reads_its_own_virtual_bound(
+    book_runtime: VirtualAccountRuntime, defaults: Settings
+) -> None:
+    """``leverage`` omitted: the root wires the book's PaperLeverageBound over the runtime's own
+    guard, the SAME synthetic brackets the venue gives L0 and the SAME owned clock the
+    collector pins with. The collected policy carries its answer, judged at the pin: the
+    synthetic USD-M crypto table's highest rate .05 (it covers every order of that table),
+    that table's sha256, L_max 50 (the offline LEVERAGE ceiling); the entry is APPROVED."""
+    runtime = book_runtime
+    book = runtime.genesis.book
+    rig = _rig(runtime)
+    ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+    engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+    collector = _collector_of(engine)
+    bounds = dict(collector._guards.virtual_leverage or {})
+    assert list(bounds) == [book]
+    source = bounds[book]
+    assert type(source) is PaperLeverageBound
+    assert source._book is book
+    assert source._guard is runtime.guard
+    assert source._brackets is collector._venues[BINANCE].brackets
+    assert source._clock is collector._clock
+    packet = _packet(runtime, engine, rig.intent)
+    assert packet.policy is not None
+    bound = packet.policy.guard_leverage
+    assert bound is not None
+    table = synthetic_paper_table(rig.intent.instrument_key, ContractFamily.CRYPTO_PERPETUAL)
+    assert table is not None
+    assert (bound.key, bound.m_eff, bound.max_leverage) == (
+        rig.intent.instrument_key,
+        D("0.050"),
+        50,
+    )
+    assert bound.bracket_sha256 == content_hash(table)
+    assert 0 <= packet.inputs.now_utc_ns - bound.as_of_utc_ns <= collector._terms.max_guard_age_ns
+    verdict = asyncio.run(engine.dry_run(rig.intent)).verdict
+    assert verdict.decision in APPROVED, verdict.reason_codes
+
+
+# --- gap G2: decision D13, the unkeyed terms from the settings ------------------------------------
+
+D13_DEFAULTS: tuple[tuple[AnyKey, int], ...] = (
+    (keys.DATA_MAX_AGE_MARK_MS, 4000),
+    (keys.DATA_MAX_AGE_MARK_REST_MS, 6000),
+    (keys.RECON_ACCOUNT_MAX_AGE_MS, 10_000),
+    (keys.RISK_GUARD_FACTS_MAX_AGE_MS, 3000),
+    (keys.DATA_MAX_AGE_INSTRUMENT_SPEC_MS, 3_600_000),
+)
+"""The registry defaults of the keys D13 reads, stated (milliseconds)."""
+
+
+def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
+    defaults: Settings,
+) -> None:
+    """From the default settings: the price age is the shorter mark age (4 s, not the REST
+    6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+    bracket and schedule ages the instrument metadata age (1 h), the slippages 20 and 15 bps,
+    the integrity gate inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
+    for key, value in D13_DEFAULTS:
+        assert defaults.get(key) == value, key.name
+    terms = unkeyed_terms_from_settings(defaults)
+    assert terms == UnkeyedTerms(
+        max_price_age_ns=4000 * MS,
+        stop_slippage_bps=D(20),
+        entry_slippage_bps=D(15),
+        operating_max_age_ns=3000 * MS,
+        bracket_max_age_ns=3_600_000 * MS,
+        schedule_max_age_ns=3_600_000 * MS,
+        integrity_enabled=False,
+        integrity_max_age_ns=None,
+    )
+    assert type(terms.stop_slippage_bps) is Decimal
+    assert type(terms.entry_slippage_bps) is Decimal
+    assert policy_terms_from_settings(defaults) == policy_terms_from_settings(
+        defaults, unkeyed=terms
+    )
+    stated = policy_terms_from_settings(defaults, unkeyed=_rig_free_unkeyed())
+    assert stated != policy_terms_from_settings(defaults)  # a stated term still wins
+
+
+def _d13_values(settings: Settings) -> dict[str, object]:
+    """``_term_values`` of the settings' D13 terms (no stated unkeyed term)."""
+    terms = policy_terms_from_settings(settings)
+    values: dict[str, object] = {}
+    for item in fields(PolicyTerms):
+        value = getattr(terms, item.name)
+        if item.name in ("book_terms", "gate_policy"):
+            values.update(
+                {f"{item.name}.{inner.name}": getattr(value, inner.name) for inner in fields(value)}
+            )
+        else:
+            values[item.name] = value
+    return values
+
+
+PRICE, OPERATING = "book_terms.max_price_age_ns", "gate_policy.operating_max_age_ns"
+BRACKET, SCHEDULE = "gate_policy.bracket_max_age_ns", "gate_policy.schedule_max_age_ns"
+D13_ROWS: tuple[tuple[str, AnyKey, str, dict[str, object]], ...] = (
+    ("mark-shorter", keys.DATA_MAX_AGE_MARK_MS, "3999", {PRICE: 3999 * MS}),
+    ("rest-shorter", keys.DATA_MAX_AGE_MARK_REST_MS, "3500", {PRICE: 3500 * MS}),
+    ("rest-longer", keys.DATA_MAX_AGE_MARK_REST_MS, "6001", {}),
+    (
+        "account-shorter",
+        keys.RECON_ACCOUNT_MAX_AGE_MS,
+        "2999",
+        {"book_terms.max_account_age_ns": 2999 * MS, OPERATING: 2999 * MS},
+    ),
+    (
+        "account-longer",
+        keys.RECON_ACCOUNT_MAX_AGE_MS,
+        "10001",
+        {"book_terms.max_account_age_ns": 10001 * MS},
+    ),
+    (
+        "facts",
+        keys.RISK_GUARD_FACTS_MAX_AGE_MS,
+        "2999",
+        {"max_guard_age_ns": 2999 * MS, OPERATING: 2999 * MS},
+    ),
+    (
+        "instrument",
+        keys.DATA_MAX_AGE_INSTRUMENT_SPEC_MS,
+        "3600001",
+        {
+            "gate_policy.instrument_max_age_ns": 3600001 * MS,
+            BRACKET: 3600001 * MS,
+            SCHEDULE: 3600001 * MS,
+        },
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("key", "text", "changed"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]
+)
+def test_each_key_d13_reads_moves_exactly_the_terms_it_governs(
+    defaults: Settings, key: AnyKey, text: str, changed: dict[str, object]
+) -> None:
+    """One HUMAN row of a key D13 reads changes exactly its own terms, to the shorter age where
+    two keys bound one term: a longer REST mark age or account age leaves them as they were."""
+    settings = _settings((row(key, text, actor=HUMAN),))
+    before, after = _d13_values(defaults), _d13_values(settings)
+    assert {name: after[name] for name in before if before[name] != after[name]} == changed
+    for name, value in changed.items():
+        assert type(after[name]) is type(value), name
+
+
+def test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy(
+    runtime: VirtualAccountRuntime,
+) -> None:
+    """The two slippage constants are the guard's own numbers in the runtime's offline ceiling
+    view: 10^4 x its stop allowance a, and its smallest family entry cap; the integrity gate is
+    the plan's inactive default (P4:1548)."""
+    guard = runtime.guard
+    assert guard is not None
+    view = guard.ceilings()
+    assert view.slippage_allowance * 10_000 == D13_STOP_SLIPPAGE_BPS == D(20)
+    assert min(view.max_slippage_bps.values()) == D13_ENTRY_SLIPPAGE_BPS == D(15)
+    assert D13_INTEGRITY_ENABLED is False
+
+
+def test_decision_d13_refuses_settings_it_cannot_read(defaults: Settings) -> None:
+    with pytest.raises(TypeError, match="exact Settings"):
+        unkeyed_terms_from_settings(defaults.values)  # type: ignore[arg-type]
+    for key, _value in D13_DEFAULTS:
+        changed = _with_value(defaults, key.name, str(defaults.get(key)))
+        with pytest.raises(PaperConfigurationUnavailable, match="original integer"):
+            unkeyed_terms_from_settings(changed)
+        with pytest.raises(PaperConfigurationUnavailable, match="original integer"):
+            policy_terms_from_settings(changed)

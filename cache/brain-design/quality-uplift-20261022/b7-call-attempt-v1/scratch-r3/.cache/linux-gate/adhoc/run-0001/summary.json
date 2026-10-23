@@ -1,0 +1,137 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model",
+  "failed: tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]",
+  "failed: tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]",
+  "failed: tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis",
+  "failed: tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]"
+ ],
+ "started_utc": "2026-10-23T17:40:14.021767+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 87588,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.7,
+   "tail": "{\"files\": 1093, \"directories\": 125, \"skipped\": 0}",
+   "files": 1093,
+   "directories": 125,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 240
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_records_preimage_inverse.py::test_every_kind_has_exactly_one_model",
+      "kind": "failed",
+      "fingerprint": "4766b971d751478f745e2c75779f200dd3710f96ac0a6aa459e44982af8e5841",
+      "lines": [
+       "E       AssertionError: assert {<RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, <RecordKind.CHECKPOINT: 'CHECKPOINT'>, <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.SCORE: 'SCORE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.O",
+       "E",
+       "E         Extra items in the right set:",
+       "E         <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               <RecordKind.AI_CALL: 'AI_CALL'>,",
+       "E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,",
+       "E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,",
+       "E         -     <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>,",
+       "E               <RecordKind.CANDIDATE: 'CANDIDATE'>,",
+       "E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,",
+       "E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,",
+       "E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,",
+       "E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,",
+       "E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,",
+       "E               <RecordKind.DECISION: 'DECISION'>,",
+       "E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,",
+       "E               <RecordKind.POOL: 'POOL'>,",
+       "E               <RecordKind.PREDICTION: 'PREDICTION'>,",
+       "E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,",
+       "E               <RecordKind.SCORE: 'SCORE'>,",
+       "E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,",
+       "E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records_preimage_inverse.py::test_every_record_reads_back_to_itself[CALL_ATTEMPT]",
+      "kind": "failed",
+      "fingerprint": "7860cf526ffbef7ec4eb483dcce08bf7ee9f100a9db0ce43647a92b5c78d510c",
+      "lines": [
+       "E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_record_refuses_an_unknown_field_and_a_float[CALL_ATTEMPT]",
+      "kind": "failed",
+      "fingerprint": "7860cf526ffbef7ec4eb483dcce08bf7ee9f100a9db0ce43647a92b5c78d510c",
+      "lines": [
+       "E       KeyError: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_whole_journal_verifies_from_genesis",
+      "kind": "failed",
+      "fingerprint": "992f6f425ed584cd22b3dbd1f4da26ae64eb4c7afda0e6ae7c8b297069a42fe3",
+      "lines": [
+       "E       AssertionError: assert [<RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>, <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>, <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>, <RecordKind.AI_CALL: 'AI_CALL'>, <RecordKind.POOL: 'POOL'>, <RecordKind.CANDIDATE: 'CANDIDATE'>, <RecordKind.DECISION: 'DECISION'>, <RecordKind.PREDICTION: 'PREDICTION'>, <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>, <RecordKind.SCORE",
+       "E",
+       "E         Right contains one more item: <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               <RecordKind.CYCLE_STARTED: 'CYCLE_STARTED'>,",
+       "E               <RecordKind.CYCLE_SKIPPED: 'CYCLE_SKIPPED'>,",
+       "E               <RecordKind.CYCLE_ABORTED: 'CYCLE_ABORTED'>,",
+       "E               <RecordKind.AI_CALL: 'AI_CALL'>,",
+       "E               <RecordKind.POOL: 'POOL'>,",
+       "E               <RecordKind.CANDIDATE: 'CANDIDATE'>,",
+       "E               <RecordKind.DECISION: 'DECISION'>,",
+       "E               <RecordKind.PREDICTION: 'PREDICTION'>,",
+       "E               <RecordKind.OUTCOME_LABEL: 'OUTCOME_LABEL'>,",
+       "E               <RecordKind.SCORE: 'SCORE'>,",
+       "E               <RecordKind.WEIGHT_SNAPSHOT: 'WEIGHT_SNAPSHOT'>,",
+       "E               <RecordKind.CALIBRATION_SNAPSHOT: 'CALIBRATION_SNAPSHOT'>,",
+       "E               <RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>,",
+       "E               <RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>,",
+       "E               <RecordKind.SECURITY_EVENT: 'SECURITY_EVENT'>,",
+       "E               <RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>,",
+       "E               <RecordKind.CHECKPOINT: 'CHECKPOINT'>,",
+       "E         -     <RecordKind.CALL_ATTEMPT: 'CALL_ATTEMPT'>,",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_records_preimage_inverse.py::test_a_flipped_byte_in_any_record_breaks_the_whole_journal_there[17]",
+      "kind": "failed",
+      "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+      "lines": [
+       "E       IndexError: list index out of range"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

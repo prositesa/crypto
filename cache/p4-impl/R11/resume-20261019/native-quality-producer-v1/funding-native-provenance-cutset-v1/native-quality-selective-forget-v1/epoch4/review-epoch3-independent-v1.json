@@ -1,0 +1,138 @@
+{
+  "task": "DQ-NQ-FORGET-REVIEW",
+  "kind": "independent source review of the preserved epoch-3 selective-forget draft, then epoch-4 corrections",
+  "reviewer": "Claude subagent of workflow session 85437152 (decision-quality lane), not the epoch-3 author (r11_feasibility helper of root 01a16039)",
+  "date": "2026-10-23",
+  "scope_rule": "CACHE ONLY. No tracked file, git state, router, account, model or LIVE action. Epochs 1-3 preserved byte-exact (all 26 pins of source-preparation-evidence-pins-r11-v1.json re-verified OK).",
+  "reviewed_bytes": {
+    "frozen-source4-epoch3/src/trader/marketdata/publisher.py": "a3f07acb6fd0f9ca93f0af7b4bdd1d0dda504567a82a4dbcb157710b00141f90",
+    "frozen-source4-epoch3/src/trader/admin/ctl/market_source.py": "aaa213e649fcffb69ae543de15bc470cbfd8ae6718ba9e01a5c892e24a5e3402",
+    "frozen-source4-epoch3/src/trader/risk/market_source.py": "8835e95f4547b1f99c9a83cdb60830ce5cd0c886c44bf350de23dcfcf4e5d9e8",
+    "frozen-source4-epoch3/tests/unit/ctl/test_native_quality_selective_forget.py": "5d75c4c5d9586c9576aa1325a98f11b4c8ef674b6e93f3c160b5c82eee85a7d5"
+  },
+  "verdict_epoch3": "NOT CLEAR. One blocker (module cannot import) and two major defects; RED observation kept.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "BLOCKER",
+      "where": "admin/ctl/market_source.py:1195 BinanceMarketSource._complete_native_forget default argument",
+      "defect": "The default _read_native=_READ_NATIVE_QUALITY_OPERATIONS names a symbol the admin module never imports. The class body raises NameError, so trader.admin.ctl.market_source cannot be imported at all.",
+      "evidence": [
+        "ruff F821 undefined-name at 1195:46 (evidence/e3-ruff-check-concise.txt)",
+        "Windows import probe: NameError (same line)",
+        "Linux leg B DQ-NQ-FORGET-E3-OBSERVE run-0001 in epoch4/w3/.cache/linux-gate: 2 collection errors (the new test and test_native_quality_producer.py), 0 passed, RED; log evidence/e3-linux-legB-observe.log"
+      ],
+      "epoch4": "Default-argument captures removed; the completion reads module-level _NQ_LEASE and the new typed _NQ_FORGET_PUBLISH like the existing _complete_native_quality."
+    },
+    {
+      "id": "F2",
+      "severity": "MAJOR",
+      "where": "admin _complete_native_forget re-raises every capture failure; publisher.forget propagates it",
+      "defect": "Legacy-contract regression. In any bound world whose snapshots are UTC-dependent (candle history tracked, or a session), _NQ_CAPTURE raises NativeQualityUnavailableError('native UTC-dependent predicate not adopted'). Epoch 3 lets it escape VerdictPublisher.forget, so MarketHub._on_listing stops before Reconciler.forget, SnapshotWatcher.forget and the universe events. The original forget never raised from native code.",
+      "evidence": [
+        "Scratch-only probe tree epoch4/w3f = epoch 3 plus ONE added import line (only to get past F1) plus a probe test; Linux leg B DQ-NQ-FORGET-E3F-PROBE run-0001: 97 passed, including test_probe_epoch3_utc_dependent_listing_removal_raises_out_of_forget, which asserts that _on_listing raises NativeQualityUnavailableError 'UTC-dependent'. Log evidence/e3f-linux-legB-probe.log. This probe is NOT an epoch-3 clearance and is not epoch-3 bytes."
+      ],
+      "epoch4": "_complete_native_forget catches only NativeQualityUnavailableError, returns STALE and runs the forget abort (history stays closed, pending record cleared). Other exceptions keep the existing abort-then-raise pattern of _run_native_quality. NEW case test_utc_dependent_listing_removal_keeps_legacy_forget_and_burns_history drives the real hub listing handler."
+    },
+    {
+      "id": "F3",
+      "severity": "MAJOR",
+      "where": "publisher.py module docstring lines 15-16",
+      "defect": "Undeclared byte change: 'M§55' and 'M§66' became 'Mآ§55' and 'Mآ§66' (UTF-8 re-decoded as cp1256). The epoch-3 proof compared functions only, so it could not see it; epochs 1 and 2 were clean.",
+      "evidence": [
+        "non-ASCII bytes 8 in epoch 3 vs 4 in the preimage (tools/bytes_check.py output)",
+        "inverse-normalization-proof-epoch4.json epoch3_cross_check publisher module_docstring_equal false"
+      ],
+      "epoch4": "Built from the exact preimage bytes; whole-module byte inverse plus module-docstring equality are checked."
+    },
+    {
+      "id": "F4",
+      "severity": "MAJOR",
+      "where": "admin _complete_native_forget(self, invocation, gone, _publish=..., _read_native=...)",
+      "defect": "A caller-suppliable publish function and reader on the original completion (a donation surface the contract forbids), plus rewritable __defaults__ and a call in a default (B008). _NQ_FORGET_PUBLISH was defined but unused.",
+      "epoch4": "Signature is exactly (self, invocation, gone). The replay case now also proves a fourth positional argument raises TypeError and the donor is never called."
+    },
+    {
+      "id": "F5",
+      "severity": "MINOR",
+      "where": "admin _nq_forget_lease inner abort()",
+      "defect": "Lacked the ended/aborted guards of the approved _nq_abort_action (not idempotent) and cleared slot.pending unconditionally, which could drop another invocation's pending completion.",
+      "epoch4": "_nq_forget_abort_action mirrors _nq_abort_action guards; clears only a completion of this invocation; closes ('PASS',) with native_forget_abort so only a still-matching pending record is cleared."
+    },
+    {
+      "id": "F6",
+      "severity": "MINOR",
+      "where": "admin _nq_lease (existing approved function)",
+      "defect": "Modified with a fifth parameter and a forget branch (PLR0911 7 > 6) although not needed.",
+      "epoch4": "_nq_lease and _nq_checked_lease are byte-exact. The new bound lease routes only the fixed forget callsite to _nq_forget_lease and calls the unchanged _nq_checked_lease for everything else."
+    },
+    {
+      "id": "F7",
+      "severity": "MINOR",
+      "where": "statics",
+      "defect": "24 ruff findings (E501 x9, C901, PLR0911 x2, PLR0912, B008, F821, PLR2004 x4 which HYG-4 forbids silencing in src, TRY300, F841 unused inv, FBT003 x2) and 3 of 4 files unformatted. mypy on the probe tree (epoch 3 + import line): 9 own errors: union-attr x3 from identity narrowing of the held descriptors, redundant-cast at the bind call, call-arg 'Too few arguments' x3 because _NQ_LEASE was typed as the 4-argument alias, redundant-expr in risk, attr-defined in the test.",
+      "evidence": ["evidence/e3-ruff-check-concise.txt", "evidence/e3-ruff-format.txt", "evidence/e3f-mypy-strict-win.txt"],
+      "epoch4": "ruff check, ruff format --check: clean. mypy --strict: only the 2 ledger-known L6 console.py debts, which HEAD shows identically with the existing producer test (evidence/head-mypy-strict-win-with-producer-test.txt)."
+    },
+    {
+      "id": "F8",
+      "severity": "MINOR",
+      "where": "tuple custody shapes",
+      "defect": "Magic tuple lengths 2/3/4 (PLR2004) for the controller pending record and publisher candidate.",
+      "epoch4": "Controller pending is a private frozen slots dataclass _PendingNativeForget(invocation, predecessor). Publisher candidate stays a native tuple (C-level indexing, no descriptor dispatch) with named Final lengths _NQ_FORGET_CANDIDATE=3 / _NQ_FORGET_EXPANDED=4 and the existing _NATIVE_PAIR."
+    },
+    {
+      "id": "F9",
+      "severity": "INFO",
+      "where": "publisher offer refused before dispatch",
+      "defect": "When the bound lease refuses before dispatch (donated class attribute or descriptor, clone publisher, non-str symbols, any other tampered shape), the Root keeps pending_forget whose invocation has already ended. (A nested forget/reset begun during the Iterable does not leave one: its own close already replaced the record.) It is inert: consumption needs that same invocation current with a claimed empty completion, and any later forget/reset begin replaces it. Epoch 3 and epoch 4 behave the same; no reseeding path exists.",
+      "epoch4": "Kept by design (no extra live abort dispatch added). Tests assert the inert form explicitly (_inert helper)."
+    },
+    {
+      "id": "F10",
+      "severity": "INFO",
+      "where": "draft test",
+      "defect": "Draft docstring said 'not imported, collected or executed'; tests did not assert pending/candidate cleanup; controller._copy_native_history is not an exported attribute (mypy attr-defined); no case for the legacy hub path.",
+      "epoch4": "Rewritten as 12 cases: the 11 epoch-3 cases (same names, corrected and strengthened) plus the F2 hub case."
+    }
+  ],
+  "known_remaining_review_items": [
+    {
+      "item": "Independent full source/late-donation/candidate custody review required.",
+      "status": "DONE on epoch-3 bytes (findings above); corrections are epoch 4.",
+      "custody_chain_epoch4": [
+        "Reader: _READ_NATIVE_QUALITY_OPERATIONS is held in a local at forget entry, before _begin and before the Iterable is consumed.",
+        "Begin: _source_begin closes ('PASS',) with native_forget=invocation; the controller moves the continuation into _PendingNativeForget(invocation, continuation) and publishes continuation None.",
+        "Offer: only after all original local work succeeded. The three held C descriptors are verified, raw/own dict keys must be exact str before any lookup, the sink type must be the bound kind. The completion pointer is read once from the class namespace and stored in the candidate (invocation, gone, handler).",
+        "Validation: the bound lease (metadata cell) checks candidate[2] is the defining completion retained in its own closure cell and that _NQ_METHODS (now incl. _complete_native_forget and VerdictPublisher.forget) are unchanged; then the same local pointer is called. No lookup after validation.",
+        "Completion: lease current -> genuine raw capture -> current again -> candidate expanded with the captured present symbols (never caller-supplied) -> original stage of an EMPTY completion -> original claim -> final claimed lease bound to (gone, present) identities -> controller.",
+        "Controller: same claimed lease, same expected Root, pending.invocation is the invocation, continuation still None, quality wildcard open; history projection; Root CAS under the publication lock rechecking the claimed lease; discard.",
+        "Cleanup: success sets slot.closed False after the CAS; every other outcome runs the guarded forget abort, which clears only a still-matching pending record. The expanded candidate is restored and the publisher clears its own candidate in finally (str-key check first).",
+        "Late donation: a class/descriptor/instance donation after the reader capture is refused by the lease before any foreign call (cases test_callback_donation_is_refused_before_any_foreign_dispatch[False|True], clone case); a replay after end is STALE without touching the Root."
+      ]
+    },
+    {
+      "item": "Reader capture before callbacks follows the existing runtime binding scope; initial module/global reader rewriting is not asserted to be self-authenticating. KCF BIRTH-HANDOFF01 remains unresolved.",
+      "status": "CONFIRMED AS STATED, unchanged premise.",
+      "finding": "The forget reader is read from the publisher module global at call entry, exactly the premise the approved _produce_native_quality already relies on, and strictly earlier than any Iterable callback. It is equal to, not stronger than, the approved native premise: a rewrite of that module global BEFORE forget is called is not detected. Nothing here touches funding defining-birth custody; KCF BIRTH-HANDOFF01 stays OPEN and is not claimed resolved."
+    },
+    {
+      "item": "Check all new controller metadata/default captures and original lease factory closure; function globals/defaults/cell arbitrary rewriting is not claimed protected.",
+      "status": "DONE (inventory below).",
+      "inventory_epoch4": {
+        "publisher": ["local native_reader (held at entry)", "_FORGET_INV_OPERATIONS member descriptor", "_FORGET_OPERATION_DICT getset descriptor", "_FORGET_PUBLISHER_DICT getset descriptor (all three re-verified per call by _forget_descriptors_held)"],
+        "admin": ["_NQ_FORGET (original completion function)", "_NQ_FORGET_PUBLISH (original controller method, typed Callable)", "_NQ_PUBLISHER_DICT getset descriptor", "_NQ_FORGET_CANDIDATE=3, _NQ_FORGET_EXPANDED=4 (Final)", "_NQ_METHODS +2 names", "bound lease 'checked' closure cell original_forget (= _NQ_FORGET at import)", "no default-argument captures"],
+        "controller": ["none new; _publish_native_forget reads _READ_NATIVE_QUALITY_OPERATIONS at call time like _publish_native"],
+        "not_claimed": "Rewriting module globals, function __defaults__/__kwdefaults__/__globals__/__code__ or closure cell_contents is NOT claimed protected (no universal Python mutation isolation)."
+      }
+    },
+    {
+      "item": "Whole-module inverse exceptions beyond function conservation (new layout, signatures, metadata names and imports) still need explicit independent normalization.",
+      "status": "DONE: inverse-normalization-proof-epoch4.json (verdict INVERSE_EXACT_DECLARED_ONLY)."
+    },
+    {
+      "item": "NEW real-owner removal/clone/replay/exception fixtures require source review and later explicit statics/runtime grant; no results claimed.",
+      "status": "Source reviewed and corrected (12 cases). Statics clean. Private scratch runtime results are recorded in preparation-state-epoch4.json; they are private-closure observations, not adoption, not a gate."
+    }
+  ]
+}

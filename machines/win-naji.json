@@ -33124,9 +33124,31 @@
    "bytes": 0,
    "path": "cache/verify/__pycache__/",
    "reason": "excluded directory"
+  },
+  {
+   "bytes": 31101,
+   "path": "wip/claude/project-status-remaining-dd262f/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "wip/claude/project-status-remaining-dd262f/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "wip/claude/project-status-remaining-dd262f/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5515,
+   "path": "wip/claude/project-status-remaining-dd262f/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
   }
  ],
- "wip_refs": [],
+ "wip_refs": [
+  "sync-wip/win-naji/claude/project-status-remaining-dd262f"
+ ],
  "worktrees": [
   {
    "branch": "main",
@@ -33136,8 +33158,8 @@
   },
   {
    "branch": "claude/project-status-remaining-dd262f",
-   "commit": "025482e8904a6d11932511f2c997df505070473d",
-   "dirty": false,
+   "commit": "20591a970405691068c3fe82f5343f78387d41d7",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f"
   }
  ]

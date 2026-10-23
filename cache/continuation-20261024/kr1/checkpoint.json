@@ -1,0 +1,31 @@
+{
+  "branch": "codex/kr1-risk-recovery",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-kr1-risk",
+  "source_checkpoint": "915614ab6",
+  "acceptance": "INCOMPLETE",
+  "recovery": "14 original delta paths; no whole-file overwrite of existing newer source; recovery-pins.json and recovered-original.patch",
+  "original_successful_kr1_evidence": "No saved successful KR1 gate or mutation report found. Only two pytest temp directories and edit scripts existed; no old verification credit invented.",
+  "windows": {
+    "new": "496 passed, 1 failed (test incorrectly searched nested basis JSON); windows-new.log",
+    "affected_repair": "40 passed; windows-repair.log",
+    "integration": "1023 passed, 5 failed; windows-integration.log",
+    "inherited_kr4_coverage_repair": "4 passed; windows-coverage-repair-r2.log; canonical-only transferable patch kr4-ping-coverage.patch",
+    "catalogue_limit_registry": "545 passed; windows-catalogue.log",
+    "unresolved_platform": [
+      "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader/admin/ctl/market_render_observe.py-_REST_HOST]: Windows fcntl unavailable",
+      "tests/unit/config/test_defaults.py::test_database_defaults_equal_the_store_constants: Windows fcntl unavailable"
+    ],
+    "mypy": "21 files PASS; mypy-r3.log",
+    "ruff": "PASS; ruff-r3.log and format-r3.log"
+  },
+  "mutations": "K1-1 through K1-16 plus CTX-1 through CTX-4: 20 KILLED, zero survived/infra. mutations.json, individual logs, mutation-import-path.log. Every scratch file restored and active branch hash verified unchanged.",
+  "legacy_input_content_hash": "9750aeb4b32c8fde936d09e8ebbddc1b2257afe0c9c1cc9116619b3af1cc5753",
+  "remaining": [
+    "independent implementation/test-strength review",
+    "authoritative Linux/full gate coordinated by root",
+    "second independent mutation verification required by plan",
+    "KR6/KR9/R9 collector adoption of hourly prediction/caps/cost/reserve kernels; not claimed runnable here",
+    "KR15 guard basis-ceiling publication; loader seam remains explicit and supplies no invented default",
+    "KR12 aggregate conversion and basis entry scopes, deliberately outside KR1"
+  ]
+}

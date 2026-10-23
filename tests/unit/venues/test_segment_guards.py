@@ -1,10 +1,13 @@
-"""Every Binance-only path refuses a Bybit or OKX segment before any I/O (multi-venue task MV0).
+"""Every Binance-only path refuses a Bybit, OKX or Kraken segment before any I/O (multi-venue task
+MV0; Kraken task KR0 of .cache/kr-design/PLAN.md: "The guard tests are parametrized over EVERY
+non-Binance segment: KRAKEN_PF raises ValueError on each Binance-only site of MV K1").
 
 The plan's check K1 found 14 binary branches ``X if venue is USD_M else Y`` (or ``is COIN_M``) in
 Binance-only code; with the two members appended they would have sent BYBIT_LINEAR and OKX_SWAP to
 the COIN-M host, path or unit without a word. Each now calls ``require_binance_segment`` first, and
 so do the lookups of the Binance-scoped tables and the public entries that feed them. One test per
-site, each with both new segments; tests/architecture/test_venue_static.py keeps the set closed.
+site, each with every non-Binance segment; tests/architecture/test_venue_static.py keeps the set
+closed.
 Every USD-M and COIN-M answer of the same functions is pinned by its own Phase 3 or Phase 4 test,
 unchanged.
 """
@@ -34,11 +37,14 @@ from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import Listing, StreamHost, stream_host_for
 from trader_domain.market_ports import MarketRest, MarketRestError, MarketRestFault
 from trader_domain.market_quality import RestRttWindow
+from trader_domain.venues import BINANCE_SEGMENTS
 
 if TYPE_CHECKING:
     from trader.admin.ctl.market_checks import CandlesFacts
 
-OTHER_SEGMENTS: Final = (ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP)
+OTHER_SEGMENTS: Final = tuple(segment for segment in ContractVenue if segment not in BINANCE_SEGMENTS)
+"""Every segment of another venue than Binance, in member order (Kraken task KR0: derived, so a
+segment appended later is refused by every site below without a new row here)."""
 REFUSED: Final = "not to Binance"
 EXCHANGE_INFO_ROW: Final = {
     "symbol": "BTCUSDT",
@@ -72,6 +78,15 @@ def record_of(segment: ContractVenue) -> ContractRecord:
 def refused(call: Callable[[], object]) -> None:
     with pytest.raises(ValueError, match=REFUSED):
         call()
+
+
+def test_the_other_segments_are_every_segment_of_another_venue(segment: ContractVenue) -> None:
+    assert segment not in BINANCE_SEGMENTS
+    assert OTHER_SEGMENTS == (
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    )
 
 
 # --- the adapter: the endpoint table of the two Binance hosts (K1: market_endpoints.py) ----------

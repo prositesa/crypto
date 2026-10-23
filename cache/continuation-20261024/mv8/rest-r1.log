@@ -1,0 +1,106 @@
+F..........F.F......................F................................... [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 19%]
+........................................................................ [ 25%]
+........................................................................ [ 32%]
+........................................................................ [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 51%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 77%]
+........................................................................ [ 83%]
+........................................................................ [ 90%]
+........................................................................ [ 96%]
+.....................................                                    [100%]
+================================== FAILURES ===================================
+_ test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families _
+
+    def test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families() -> None:
+        raw = capture("instruments_swap_all_rules.json")
+        rows = [dict(zip(raw["columns"], values, strict=True)) for values in raw["rows"]]
+        admitted = [row for row in rows if admission(row) is None]
+        assert len(rows) == 505
+        assert len(admitted) == 485
+        assert Counter(row["instCategory"] for row in admitted) == {"1": 286, "3": 190, "4": 9}
+>       assert Counter(admission(row) for row in rows) == {
+            None: 485,
+            ExclusionReason.NOT_USDT: 15,
+            ExclusionReason.NOT_LIVE: 1,
+            ExclusionReason.NOT_NORMAL: 4,
+        }
+E       AssertionError: assert Counter({None..._NORMAL'>: 4}) == {None: 485, <...T_NORMAL'>: 4}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {<ExclusionReason.NOT_USDT: 'NOT_USDT'>: 16} != {<ExclusionReason.NOT_USDT: 'NOT_USDT'>: 15}
+E         Right contains 1 more item:
+E         {<ExclusionReason.NOT_LIVE: 'NOT_LIVE'>: 1}
+E         Use -v to get more diff
+
+tests\unit\adapters\okx\test_public_reads.py:63: AssertionError
+__ test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals ___
+
+    def test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals() -> None:
+        result = parse_funding(payload("funding_rate_any_selected.json"))
+        assert result.rejected > 0
+        assert {row.interval_ms for row in result.value} >= {2 * 3600_000, 4 * 3600_000, 8 * 3600_000}
+        history = parse_funding_history(
+            payload("funding_rate_history_h100_l10.json"), symbol="H100-USDT-SWAP"
+        )
+>       assert all(
+            after.time_ms - before.time_ms == 2 * 3600_000 for before, after in pairwise(history)
+        )
+E       assert False
+E        +  where False = all(<generator object test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals.<locals>.<genexpr> at 0x0000024ACF23C900>)
+
+tests\unit\adapters\okx\test_public_reads.py:161: AssertionError
+_ test_position_tiers_are_public_contract_quantities_with_fractional_leverage_floored _
+
+    def test_position_tiers_are_public_contract_quantities_with_fractional_leverage_floored() -> None:
+        body = payload("position_tiers_btc_isolated.json")
+>       table = parse_position_tiers(
+            body, symbol="BTC-USDT-SWAP", inst_family="BTC-USDT", as_of_utc_ns=READ_UTC_NS
+        )
+
+tests\unit\adapters\okx\test_public_reads.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\trader\adapters\okx\parse_market.py:461: in parse_position_tiers
+    return validated(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+where = 'tiers'
+build = <function parse_position_tiers.<locals>.<lambda> at 0x0000024ACF252820>
+
+    def validated[T](where: str, build: Callable[[], T]) -> T:
+        """Convert model/value failures into sanitized parse refusals."""
+        try:
+            return build()
+        except (ValidationError, ValueError):
+>           raise ParseFailure(where, "invalid") from None
+E           trader.adapters.okx.parsing.ParseFailure: tiers:invalid
+
+src\trader\adapters\okx\parse_instruments.py:85: ParseFailure
+______ test_settings_pin_443_public_business_and_finite_native_deadlines ______
+
+    def test_settings_pin_443_public_business_and_finite_native_deadlines() -> None:
+        settings = OkxReadSettings()
+        assert settings.rest_origin == "https://openapi.okx.com"
+        assert settings.stream_target().route is StreamRoute.OKX_PUBLIC
+        assert settings.stream_target(business=True).route is StreamRoute.OKX_BUSINESS
+>       assert settings.stream_target().origin.endswith(":443")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x0000024ACF301DB0>(':443')
+E        +    where <built-in method endswith of str object at 0x0000024ACF301DB0> = 'wss://ws.okx.com'.endswith
+E        +      where 'wss://ws.okx.com' = StreamTarget(origin='wss://ws.okx.com', route=<StreamRoute.OKX_PUBLIC: 'OKX_PUBLIC'>).origin
+E        +        where StreamTarget(origin='wss://ws.okx.com', route=<StreamRoute.OKX_PUBLIC: 'OKX_PUBLIC'>) = stream_target()
+E        +          where stream_target = OkxReadSettings(rest_origin='https://openapi.okx.com', stream_origin='wss://ws.okx.com:443', inst_type=<OkxInstrumentT...t_ms=5000, write_ms=10000, read_ms=10000, total_ms=30000, max_response_bytes=1048576, bulk_max_response_bytes=16777216).stream_target
+
+tests\unit\adapters\okx\test_public_reads.py:226: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_full_rules_projection_admits_exactly_485_and_preserves_unknown_families
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_funding_any_retains_variable_intervals_and_counts_non_swap_refusals
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_position_tiers_are_public_contract_quantities_with_fractional_leverage_floored
+FAILED tests/unit/adapters/okx/test_public_reads.py::test_settings_pin_443_public_business_and_finite_native_deadlines
+4 failed, 1113 passed in 3.65s

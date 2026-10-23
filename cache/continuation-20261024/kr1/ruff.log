@@ -1,0 +1,30 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:786:9
+    |
+784 |           "def f(a: Dollars, b: Tokens):\n    c = a\n    c += b\n    return c\n",
+785 |           "def plus(a, b):\n    return a + b\ndef f(a: Dollars, b: Tokens):\n    return plus(a, b)\n",
+786 | /         "def echo(a):\n    return a\n"
+787 | |         "def f(a: Dollars, b: Tokens):\n    return sum(echo(x) for x in [a, b])\n",
+    | |__________________________________________________________________________________^
+788 |           "def dollars() -> Dollars: ...\ndef tokens() -> Tokens: ...\nx = dollars() + tokens()\n",
+789 |       ],
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_risk_static.py:799:9
+    |
+797 |       [
+798 |           "def f(a: Dollars, b: Dollars):\n    return a + b\n",
+799 | /         "def f(a: Dollars, b: Tokens):\n"
+800 | |         "    return convert(a, Asset.USD) + convert(b, Asset.USDT)\n",
+    | |_____________________________________________________________________^
+801 |           "def f(a: Dollars):\n    return sum([a, a])\n",
+802 |           # Unknown units are not a claim of safety.
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 2 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

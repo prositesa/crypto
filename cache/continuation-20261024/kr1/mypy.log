@@ -1,0 +1,12 @@
+src\trader_domain\settlement.py:339: error: Left operand of "or" is always false  [redundant-expr]
+src\trader_domain\settlement.py:424: error: Left operand of "or" is always false  [redundant-expr]
+tests\unit\config\test_kraken_keys.py:97: error: Dict entry 0 has incompatible type "VenueId": "Decimal"; expected "Venue": "Decimal"  [dict-item]
+tests\unit\config\test_kraken_keys.py:98: error: Argument "ceilings" to "build_settings" has incompatible type "trader_safebox.wire.CeilingView"; expected "trader_domain.guard_wire.CeilingView | None"  [arg-type]
+tests\unit\config\test_kraken_keys.py:99: error: Argument 2 to "require_within_ceilings" has incompatible type "trader_safebox.wire.CeilingView"; expected "trader_domain.guard_wire.CeilingView | None"  [arg-type]
+tests\unit\config\test_kraken_keys.py:104: error: Argument "ceilings" to "build_settings" has incompatible type "trader_safebox.wire.CeilingView"; expected "trader_domain.guard_wire.CeilingView | None"  [arg-type]
+tests\unit\config\test_kraken_keys.py:106: error: Dict entry 0 has incompatible type "VenueId": "Decimal"; expected "Venue": "Decimal"  [dict-item]
+tests\unit\config\test_kraken_keys.py:107: error: Argument 2 to "ceiling_issues" has incompatible type "trader_safebox.wire.CeilingView"; expected "trader_domain.guard_wire.CeilingView | None"  [arg-type]
+tests\unit\config\test_kraken_keys.py:113: error: Argument 2 to "require_within_ceilings" has incompatible type "trader_safebox.wire.CeilingView"; expected "trader_domain.guard_wire.CeilingView | None"  [arg-type]
+tests\unit\config\test_kraken_keys.py:118: error: Dict entry 0 has incompatible type "VenueId": "Decimal"; expected "Venue": "Decimal"  [dict-item]
+tests\unit\config\test_kraken_keys.py:123: error: Argument 2 to "ceiling_issues" has incompatible type "trader_safebox.wire.CeilingView"; expected "trader_domain.guard_wire.CeilingView | None"  [arg-type]
+Found 11 errors in 2 files (checked 20 source files)

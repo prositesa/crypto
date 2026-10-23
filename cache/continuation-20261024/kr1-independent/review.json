@@ -1,16 +1,46 @@
 {
-  "status": "BOUNDED_REVIEW_CLOSED_SECOND_CAMPAIGN_RUNNING",
+  "status": "BOUNDED_REVIEW_AND_SECOND_INDEPENDENT_CAMPAIGN_COMPLETE",
   "reviewed_final_head": "336f8432f63bfbf1e94616de4fec399db051876a",
   "reviewed_final_scanner_sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
   "scope": "Independent read-only KR1 numerical, modes, loader-ceiling and documented typed SET-1 review. No active checkout edits.",
   "financial_source": "915614ab6; owner reports byte-identical financial files at bfd937098df52af83db9cf944e50ebf6123b996e",
   "confirmed_findings": [
-    {"area": "SET-1", "gap": "Try/TryStar and Match bodies were skipped", "owner": "mv14c_review", "state": "repair authorized, final pin awaited"},
-    {"area": "SET-1", "gap": "sum keyword start units were omitted", "owner": "mv14c_review", "state": "repair authorized, final pin awaited"},
-    {"area": "SET-1", "gap": "tuple/list assignment destructuring lost typed aliases", "owner": "mv14c_review", "state": "repair authorized, final pin awaited"},
-    {"area": "SET-1", "gap": "class methods and nested typed helper definitions were skipped", "owner": "mv14c_review", "state": "repair authorized, final pin awaited"},
-    {"area": "SET-1", "gap": "NamedExpr did not retain the typed alias", "owner": "mv14c_review", "state": "repair authorized, final pin awaited"},
-    {"area": "SET-1", "gap": "typed annotated module globals and known closure arguments were absent from function environments", "owner": "mv14c_review", "state": "repair authorized, final pin awaited"}
+    {
+      "area": "SET-1",
+      "gap": "Try/TryStar and Match bodies were skipped",
+      "owner": "mv14c_review",
+      "state": "fixed at 336f8432f63bfbf1e94616de4fec399db051876a; final source read verified; author targeted 43 SET-1 cases green"
+    },
+    {
+      "area": "SET-1",
+      "gap": "sum keyword start units were omitted",
+      "owner": "mv14c_review",
+      "state": "fixed at 336f8432f63bfbf1e94616de4fec399db051876a; final source read verified; author targeted 43 SET-1 cases green"
+    },
+    {
+      "area": "SET-1",
+      "gap": "tuple/list assignment destructuring lost typed aliases",
+      "owner": "mv14c_review",
+      "state": "fixed at 336f8432f63bfbf1e94616de4fec399db051876a; final source read verified; author targeted 43 SET-1 cases green"
+    },
+    {
+      "area": "SET-1",
+      "gap": "class methods and nested typed helper definitions were skipped",
+      "owner": "mv14c_review",
+      "state": "fixed at 336f8432f63bfbf1e94616de4fec399db051876a; final source read verified; author targeted 43 SET-1 cases green"
+    },
+    {
+      "area": "SET-1",
+      "gap": "NamedExpr did not retain the typed alias",
+      "owner": "mv14c_review",
+      "state": "fixed at 336f8432f63bfbf1e94616de4fec399db051876a; final source read verified; author targeted 43 SET-1 cases green"
+    },
+    {
+      "area": "SET-1",
+      "gap": "typed annotated module globals and known closure arguments were absent from function environments",
+      "owner": "mv14c_review",
+      "state": "fixed at 336f8432f63bfbf1e94616de4fec399db051876a; final source read verified; author targeted 43 SET-1 cases green"
+    }
   ],
   "financial_assessment": {
     "confirmed_additional_numerical_defects": [],
@@ -30,7 +60,25 @@
   },
   "verification": {
     "author_logs": "author-log-audit.json: all 20 causally consistent; this is not second execution credit",
-      "second_campaign": "verify.py running against frozen 336f8432f63bfbf1e94616de4fec399db051876a; named tests only; explicit imports and causal JUnit diagnostics; active worktree bytes checked after all 20",
+    "second_campaign": {
+      "status": "SECOND_INDEPENDENT_MUTATION_VERIFICATION_GREEN",
+      "head": "336f8432f63bfbf1e94616de4fec399db051876a",
+      "report": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\result.json",
+      "baseline_named_functions": 13,
+      "baseline_cases_passed": 220,
+      "mutants_causally_killed": 20,
+      "fresh_snapshot_files": 0,
+      "active_worktree_unchanged": true,
+      "immutable_baseline_unchanged": true,
+      "known_payload_adaptation": [
+        {
+          "id": "K1-9",
+          "original_anchor": "if name in self.functions and name not in stack:",
+          "final_anchor": "if name is not None and name in self.functions and name not in stack:",
+          "reason": "same helper-propagation branch, repaired optional resolver type guard"
+        }
+      ]
+    },
     "review_closed": true,
     "no_broader_python_solver_requested": true,
     "no_broad_test_reruns_requested": true

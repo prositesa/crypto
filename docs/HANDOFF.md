@@ -133,6 +133,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~04:05 local, Claude 85437152: batch 2 complete on the PR #4 branch as 8d0976a0 +
+  75946797 (pushed). Whole gate P4-R11-B2 run-0001 RUNNING from the session worktree on 75946797
+  (log .cache/claude-85437152/gate-P4-R11-B2.log). Batch 3 RUNNING in the worktree
+  (wf_bfb265a1-009): G1+G2 (paper leverage-bound producer + D13 mapping of the unkeyed terms, so
+  the production composition approves PAPER/SIM entries without fixtures), C8 recheck (uses
+  revoke), C9a Portfolio + collect_book statistics (G3) + the second SCOPE-LATER grant; then
+  P4-15 AMD4 resume driver. NEXT: read P4-R11-B2; record it here and on PR #4; integrate batch 3;
+  then the R11 acceptance step (every R11 mutation through mutate.py with ROOT = the worktree,
+  gate P4-R11), then MV14.
+
 - 2026-10-23 ~08:00 local, Claude 85437152, R11 BATCH 2 WRITTEN AND REVIEWED (wf_f90d2246-09a, 28
   agents; reports + 128 drafted mutations in .cache/claude-85437152/batch2/). On the PR #4 branch:
   part 1 8d0976a0 (F1, P9, AMD3, R13) and part 2 (C5 collector, C6 build_risk_engine + K8, C7

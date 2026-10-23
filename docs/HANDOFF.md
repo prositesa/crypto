@@ -138,6 +138,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~23:00 local, Claude 85437152: STARTED in parallel, each in its own scratch copy of bb5d6a6f7
+  so no shared file is edited twice: KR1 -> KR2 (wf_6b241e45-565; tree .cache/claude-85437152/kr1/tree,
+  pristine .cache/claude-85437152/kr1/base) and the Phase 4 hardening adversaries H1, H2 (with the
+  G4 L0 R9 defects), H3 (wf_e677f873-c3b; trees .cache/claude-85437152/hard/H1..H3/tree, pristine
+  hard/base). H4 (mutation round) and V follow R14. Each result becomes a patch the lead applies to the
+  branch after review (diff tree against base). Codex (last active 21:53) only answered status questions;
+  Kimi holds FV wave-0. NEXT: unchanged from the entry below (gate verdict, then commit each slice).
+
 - 2026-10-23 ~23:10 local, Claude 85437152 (after the usage-limit pause): COMMITTED 7942bc07f on the PR #4
   branch: DS-REMOVE, MV2, MV3, MV14a (+registration-r2 patch, venue.kraken export lines), MV14b
   (+hand-off: risk_replay stores the AGGREGATE scope, engine binds it), R12-1 (+D-R12-2: __main__.py

@@ -1,0 +1,1038 @@
+"""Paired comparison of two role-card variants on the same cases: diagnostics only (L0).
+
+"With everything else held the same, how did the candidate role card answer these cases next to
+the baseline card, and what became of every run?" A reducer over records the caller supplies; it
+calls no provider, reads no clock and activates nothing. The decision-quality requirement "paired
+prompt comparison" (its 2026-10-22 row) and the paired prompt-evaluation contract (revision 2):
+
+* Criteria first. ``PairedCriteria`` pins the role, the horizon, the provider and its family,
+  the model, the CLI version, the charter and the project context; names the two registered role
+  cards (the baseline and the candidate: the only allowed difference); declares the evidence
+  source; and holds a selection window and an evaluation window separated in time: every label
+  of the selection window is final before the evaluation window opens and before the criteria
+  were bound (``registered_ms``). The cases of the evaluation window are on its cadence grid
+  (``start_ms`` plus whole multiples of ``cadence_s``): the spacing the HAC lag of the scores
+  assumes. Its hash (``sha256()``) is registered before any holdout row is read.
+  ``evaluate_paired`` refuses criteria whose hash is not the registered one, and an evaluation
+  earlier than ``registered_ms`` (CRITERIA), before it reads a single holdout row. It refuses an
+  evaluation before every label of the window can be final (OPEN_WINDOW): the window is closed
+  when it is evaluated.
+* Records. One ``PairedRecord`` per run: the record fields of the contract (``as_of_ms``,
+  ``latency_ms`` and ``label_available_after_ms`` are its ``as_of``, ``latency`` and
+  ``label_available_after`` in milliseconds), plus the symbol, the horizon, the request time,
+  the hash of the request bytes without the card (the contract's non-card byte comparison), the
+  run's outcome and its probability triplet. A run is in exactly one ``RunOutcome``: FORECAST,
+  ABSTAIN, ENTER, NO_TRADE or ADVICE (an answer that passed the validator and grounding), or
+  MALFORMED, UNGROUNDED, LATE or UNAVAILABLE. A provider that gave no answer is UNAVAILABLE,
+  never the brain's NO_TRADE: a NO_TRADE has a validated, grounded response of its role.
+* Pairing. A case is one episode at the pinned role and horizon: exactly one run of each card
+  (else UNPAIRED), equal in every pairing key (symbol, as-of, pack, the request bytes without the
+  card, the calibration and routing snapshots, the label and its availability; else MISMATCH).
+  A record off the pinned controls or with an unregistered card is OFF_CRITERIA; one whose as-of
+  is outside the evaluation window or off its cadence grid is WINDOW; one requested, or answered
+  (``requested_ms`` plus ``latency_ms``), after ``as_of_ms`` is FUTURE.
+* Every run of a case counts. The attempt journal (``RunAttempt``: one entry per case a call
+  asks about, written before the call, so a run that failed is in it) and the records match one
+  to one on (card, episode, request): an attempted run without its record is DROPPED (a failed
+  run left out, or a case run again with only the second run kept), a record without its attempt
+  UNATTEMPTED. A FORECASTER or SCREENER call is one call per cycle for every symbol of its pack,
+  so cases of one cycle may share a request. The report counts every outcome of each side apart
+  and cross-tabulates the outcomes of the two sides case by case. Boundary: the journal is the
+  caller's. A case removed whole (both runs with both their journal entries) is NOT detected
+  here, and ``attempts_sha256`` is then a function of the records. A complete case set needs a
+  journal sealed by its owner (brain plan B7, the CALL_ATTEMPT journal) or a case manifest bound
+  in the criteria; neither exists yet.
+* Evidence. RETROSPECTIVE_REPLAY (past snapshots run after the fact: a model may remember later
+  events) and FORWARD_SHADOW (the window opened after the criteria were bound, and every run was
+  requested before its label could be known; a forward record asked later is MISLABELLED) are
+  labelled apart in the criteria, and so in their hash and the report. A report carries its
+  criteria and its ``ReportFlag`` set: TIMING_UNQUALIFIED and CLI_MAJOR_UNQUALIFIED always (as
+  ``brain_calibration_cohort`` keeps them), REGISTERED_AFTER_WINDOW_OPENED for replay criteria
+  bound after their evaluation window opened.
+* Holdout. The labels of the cases, read only after the checks above: each referenced once
+  (else UNREFERENCED, DUPLICATE or MISSING_LABEL), final at or before ``as_of_ms`` (FUTURE) and
+  no earlier than its declared availability (EARLY). VOID and EXCLUDED_LATE labels are counted,
+  never scored.
+* Scores. Over the cases whose label is RESOLVED (a role that states probabilities). Each side
+  is scored by ``brain_scoring.cell_score`` over its own runs on those cases: an answer as a
+  FORECAST row, the brain's own ABSTAIN as a row at the case's climatology (brain plan C20), and
+  a failed run (MALFORMED, UNGROUNDED, LATE, UNAVAILABLE) as a FAILED row, so ``availability``
+  and ``n_failed`` are brain_scoring's and a side that fails is seen failing; a side's means are
+  over the cases it answered. The cases both sides answered (``pairs``) are paired: the per-case
+  Brier (``brier3``) and log loss (``log_loss3``) of the two sides go through
+  ``diebold_mariano`` with the cell's HAC lag (``mean_diff`` is baseline minus candidate; the
+  series are in (cycle, symbol) order, as in ``cell_score``). That comparison is conditional on
+  both sides answering. INSUFFICIENT_DATA when no case has a RESOLVED label.
+
+Diagnostics only: no significance threshold, no winner, no promotion and no PnL claim; a report
+is input to the governance of the learning plan (LE10, LE13), never a decision. Times are exchange
+milliseconds as the caller recorded them; this module proves no clock relation (TIMING_UNQUALIFIED).
+The order of the inputs never changes a byte of the report or its hash.
+
+Owner document: the decision-quality requirements of 2026-10-19, row "paired prompt comparison"
+    of 2026-10-22; the paired prompt-evaluation contract of the quality uplift of 2026-10-22
+    (revision 2: record fields and comparison controls); the brain plan of 2026-10-15, tasks B3
+    (scores) and C20 (ABSTAIN as climatology); the learning plan, LE10 (pre-registration hashed
+    before the window opens; unpaired evidence is refused) and LE13 (governance, later).
+Filled in: the early brain (decision-quality task DQ-PAIRED-EVAL, 2026-10-23), after Stage A.
+
+Pure L0: no I/O, no clock, no randomness.
+"""
+
+import hashlib
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
+from enum import StrEnum
+from fractions import Fraction
+from types import MappingProxyType
+from typing import Annotated, Final, Literal, NoReturn, Self
+
+from pydantic import Field, StrictInt, model_validator
+
+from trader_domain.brain_catalog import FAMILY_OF, ProviderFamily, ProviderId, Role
+from trader_domain.brain_ids import MAX_INT64, EpisodeId, LabelId, ModelId, RequestId, Sha256Hex
+from trader_domain.brain_outputs import Triplet
+from trader_domain.brain_pack import (
+    HORIZONS_S,
+    INSUFFICIENT_DATA,
+    MAX_REVIEW_COUNT,
+    ClassCounts,
+    ExchMs,
+    OutcomeClass,
+    PackSymbol,
+)
+from trader_domain.brain_scoring import (
+    CellScore,
+    Count,
+    LossPoint,
+    Probs,
+    ScoreCell,
+    ScoredForecast,
+    ScoreKind,
+    ScoreModel,
+    Stat,
+    brier3,
+    cell_score,
+    diebold_mariano,
+    hac_lag,
+    log_loss3,
+    probs_of_counts,
+)
+from trader_domain.brain_targets import SECOND_MS, LabelStatus
+from trader_domain.brain_wire import VersionText
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+
+PAIRED_EVAL_SCHEMA_ID: Final = "brain.paired_eval.v1"
+CRITERIA_SCHEMA_ID: Final = "brain.paired_criteria.v1"
+
+_CTX: Final = Context(prec=50, rounding=ROUND_HALF_EVEN)
+
+Total = Annotated[StrictInt, Field(ge=0)]
+"""A sum of non-negative integers (milliseconds or tokens of many runs)."""
+Bounded = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+
+
+class EvidenceSource(StrEnum):
+    """Where the runs come from: never the same evidence."""
+
+    RETROSPECTIVE_REPLAY = "RETROSPECTIVE_REPLAY"
+    """Past snapshots run after the fact: a model may remember later events."""
+    FORWARD_SHADOW = "FORWARD_SHADOW"
+    """Runs requested before their labels could be known, after the criteria were bound."""
+
+
+class Variant(StrEnum):
+    """The side of a case: the registered baseline card or the registered candidate card."""
+
+    BASELINE = "BASELINE"
+    CANDIDATE = "CANDIDATE"
+
+
+class ValidatorOutcome(StrEnum):
+    """Core's schema check of a response (NOT_CHECKED: no response in time)."""
+
+    VALID = "VALID"
+    MALFORMED = "MALFORMED"
+    NOT_CHECKED = "NOT_CHECKED"
+
+
+class GroundingOutcome(StrEnum):
+    """Core's grounding check of a valid response (NOT_CHECKED: nothing valid to check)."""
+
+    GROUNDED = "GROUNDED"
+    UNGROUNDED = "UNGROUNDED"
+    NOT_CHECKED = "NOT_CHECKED"
+
+
+class RunOutcome(StrEnum):
+    """What became of one run: an answer of its role, or why there is none. Every run is in
+    exactly one class and each class is counted apart."""
+
+    FORECAST = "FORECAST"
+    """A forecast row with probabilities (FORECASTER, SCREENER)."""
+    ABSTAIN = "ABSTAIN"
+    """The brain's own ABSTAIN for the symbol (a forecaster or an advisor)."""
+    ENTER = "ENTER"
+    """The FINAL decision ENTER_LONG or ENTER_SHORT."""
+    NO_TRADE = "NO_TRADE"
+    """The FINAL decision NO_TRADE, or an advisor's NO_TRADE stance."""
+    ADVICE = "ADVICE"
+    """An advisor's LONG, SHORT or HOLD stance."""
+    MALFORMED = "MALFORMED"
+    """A response the validator refused."""
+    UNGROUNDED = "UNGROUNDED"
+    """A valid response the grounding check refused."""
+    LATE = "LATE"
+    """A response after the call's deadline: not used."""
+    UNAVAILABLE = "UNAVAILABLE"
+    """No response: provider unavailable, quota, failure."""
+
+
+_FAILURES: Final = frozenset(
+    {RunOutcome.MALFORMED, RunOutcome.UNGROUNDED, RunOutcome.LATE, RunOutcome.UNAVAILABLE}
+)
+_NO_RESPONSE_NEEDED: Final = frozenset({RunOutcome.LATE, RunOutcome.UNAVAILABLE})
+_TRIPLET_OUTCOMES: Final = frozenset({RunOutcome.FORECAST, RunOutcome.ENTER, RunOutcome.NO_TRADE})
+_ANSWERED: Final = (ValidatorOutcome.VALID, GroundingOutcome.GROUNDED)
+_UNCHECKED: Final = (ValidatorOutcome.NOT_CHECKED, GroundingOutcome.NOT_CHECKED)
+_CHECKS: Final[Mapping[RunOutcome, tuple[ValidatorOutcome, GroundingOutcome]]] = MappingProxyType(
+    {
+        RunOutcome.FORECAST: _ANSWERED,
+        RunOutcome.ABSTAIN: _ANSWERED,
+        RunOutcome.ENTER: _ANSWERED,
+        RunOutcome.NO_TRADE: _ANSWERED,
+        RunOutcome.ADVICE: _ANSWERED,
+        RunOutcome.MALFORMED: (ValidatorOutcome.MALFORMED, GroundingOutcome.NOT_CHECKED),
+        RunOutcome.UNGROUNDED: (ValidatorOutcome.VALID, GroundingOutcome.UNGROUNDED),
+        RunOutcome.LATE: _UNCHECKED,
+        RunOutcome.UNAVAILABLE: _UNCHECKED,
+    }
+)
+"""The validator and grounding outcomes each run outcome has."""
+
+_FORECAST_ANSWERS: Final = frozenset({RunOutcome.FORECAST, RunOutcome.ABSTAIN})
+_ADVISOR_ANSWERS: Final = frozenset({RunOutcome.ADVICE, RunOutcome.NO_TRADE, RunOutcome.ABSTAIN})
+ANSWERS_OF: Final[Mapping[Role, frozenset[RunOutcome]]] = MappingProxyType(
+    {
+        Role.FORECASTER: _FORECAST_ANSWERS,
+        Role.SCREENER: _FORECAST_ANSWERS,
+        Role.FINAL: frozenset({RunOutcome.ENTER, RunOutcome.NO_TRADE}),
+        Role.BULL: _ADVISOR_ANSWERS,
+        Role.BEAR: _ADVISOR_ANSWERS,
+        Role.RISK: _ADVISOR_ANSWERS,
+        Role.PORTFOLIO: _ADVISOR_ANSWERS,
+    }
+)
+"""The answers of each role (``brain.forecast.v1``, ``brain.decision.v1``, ``brain.advisor.v1``)."""
+PROBABILITY_ROLES: Final = frozenset({Role.FORECASTER, Role.SCREENER, Role.FINAL})
+"""The roles whose answers state a probability triplet, and so have a label to be scored by."""
+
+_PINNED: Final = (
+    "provider_id",
+    "provider_family",
+    "model_id",
+    "pinned_cli_version",
+    "role",
+    "horizon_s",
+    "charter_sha256",
+    "project_context_sha256",
+)
+"""The controls every record shares with the criteria."""
+_PAIRED: Final = (
+    "symbol",
+    "as_of_ms",
+    "pack_sha256",
+    "non_card_request_bytes_sha256",
+    "calibration_snapshot_ref",
+    "routing_snapshot_ref",
+    "label_available_after_ms",
+    "later_label_ref",
+)
+"""The keys the two runs of a case share besides the episode, the role and the horizon."""
+
+
+class PairedRefusal(StrEnum):
+    """Why an input was refused."""
+
+    INPUT = "INPUT"
+    CRITERIA = "CRITERIA"
+    OPEN_WINDOW = "OPEN_WINDOW"
+    OFF_CRITERIA = "OFF_CRITERIA"
+    WINDOW = "WINDOW"
+    MISLABELLED = "MISLABELLED"
+    DUPLICATE = "DUPLICATE"
+    DROPPED = "DROPPED"
+    UNATTEMPTED = "UNATTEMPTED"
+    UNPAIRED = "UNPAIRED"
+    MISMATCH = "MISMATCH"
+    UNREFERENCED = "UNREFERENCED"
+    FUTURE = "FUTURE"
+    EARLY = "EARLY"
+    MISSING_LABEL = "MISSING_LABEL"
+
+
+class PairedEvalError(ValueError):
+    """A fixed refusal: its code, and the position of the item in its input (records for a run
+    or a case, attempts for DROPPED, the holdout for a label row; None for an argument). No
+    content of a record or a label is included."""
+
+    __slots__ = ("code", "position")
+
+    def __init__(self, code: PairedRefusal, position: int | None = None) -> None:
+        self.code = code
+        self.position = position
+        where = "" if position is None else f" at item {position}"
+        super().__init__(f"paired evaluation refused: {code.value}{where}")
+
+
+def _refuse(code: PairedRefusal, position: int | None = None) -> NoReturn:
+    raise PairedEvalError(code, position)
+
+
+# --- the criteria -------------------------------------------------------------------------------
+
+
+class TimeWindow(ScoreModel):
+    """A half-open window ``[start_ms, end_ms)`` of exchange milliseconds."""
+
+    start_ms: ExchMs
+    end_ms: ExchMs
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.end_ms <= self.start_ms:
+            raise ValueError("a window ends after it starts")
+        return self
+
+    def holds(self, ms: int) -> bool:
+        """True when ``ms`` is in the window."""
+        return self.start_ms <= ms < self.end_ms
+
+
+class PairedCriteria(ScoreModel):
+    """The pre-registered comparison: the pinned controls, the two registered role cards, the
+    evidence source and the separated windows. Hash: ``sha256()``, bound at ``registered_ms``."""
+
+    schema_id: Literal["brain.paired_criteria.v1"] = CRITERIA_SCHEMA_ID
+    registered_ms: ExchMs
+    evidence: EvidenceSource
+    role: Role
+    horizon_s: StrictInt
+    cadence_s: Annotated[StrictInt, Field(ge=1, le=MAX_INT64)]
+    provider_id: ProviderId
+    provider_family: ProviderFamily
+    model_id: ModelId
+    pinned_cli_version: VersionText
+    cli_major: Bounded
+    charter_sha256: Sha256Hex
+    project_context_sha256: Sha256Hex
+    baseline_card_sha256: Sha256Hex
+    candidate_card_sha256: Sha256Hex
+    selection: TimeWindow
+    evaluation: TimeWindow
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.horizon_s not in HORIZONS_S:
+            raise ValueError(f"horizon_s is one of {HORIZONS_S}")
+        if FAMILY_OF[self.provider_id] is not self.provider_family:
+            raise ValueError("provider_family is the family of provider_id")
+        if self.baseline_card_sha256 == self.candidate_card_sha256:
+            raise ValueError("the two registered role cards differ")
+        selected = self.selection.end_ms + self.horizon_s * SECOND_MS
+        if selected > self.evaluation.start_ms:
+            raise ValueError("every selection label is final before the evaluation window opens")
+        if selected > self.registered_ms:
+            raise ValueError("every selection label is final before the criteria are bound")
+        if (
+            self.evidence is EvidenceSource.FORWARD_SHADOW
+            and self.registered_ms > self.evaluation.start_ms
+        ):
+            raise ValueError("forward shadow evidence opens its window after the criteria")
+        return self
+
+    def canonical(self) -> bytes:
+        """The canonical JSON bytes of the criteria."""
+        return canonical_bytes(self.model_dump(mode="python"))
+
+    def sha256(self) -> str:
+        """The SHA-256 of ``canonical()``: the hash registered before any holdout row is read."""
+        return hashlib.sha256(self.canonical()).hexdigest()
+
+    @property
+    def closed_ms(self) -> int:
+        """The first time the window is evaluated: the criteria bound and every label of the
+        evaluation window final."""
+        return max(self.registered_ms, self.evaluation.end_ms + self.horizon_s * SECOND_MS)
+
+    def on_grid(self, as_of_ms: int) -> bool:
+        """True when ``as_of_ms`` is a case time of the evaluation window: in it, on its grid."""
+        start = self.evaluation.start_ms
+        return self.evaluation.holds(as_of_ms) and (as_of_ms - start) % (
+            self.cadence_s * SECOND_MS
+        ) == 0
+
+    def variant_of(self, card_sha256: str) -> Variant | None:
+        """The side a role card is registered as, or None for an unregistered card."""
+        if card_sha256 == self.baseline_card_sha256:
+            return Variant.BASELINE
+        if card_sha256 == self.candidate_card_sha256:
+            return Variant.CANDIDATE
+        return None
+
+
+class ReportFlag(StrEnum):
+    """What a report cannot vouch for, shown on every report it applies to."""
+
+    TIMING_UNQUALIFIED = "TIMING_UNQUALIFIED"
+    """Every time is the caller's exchange milliseconds: no Clock/UTC relation is proven."""
+    CLI_MAJOR_UNQUALIFIED = "CLI_MAJOR_UNQUALIFIED"
+    """``cli_major`` is the criteria's declaration: nothing ties it to ``pinned_cli_version`` or
+    proves that the runs used that CLI."""
+    REGISTERED_AFTER_WINDOW_OPENED = "REGISTERED_AFTER_WINDOW_OPENED"
+    """The criteria were bound after their evaluation window opened (retrospective replay only):
+    labels of the window could be public by then."""
+
+
+def report_flags(criteria: PairedCriteria) -> tuple[ReportFlag, ...]:
+    """The flags of every report under ``criteria``, in the order of ``ReportFlag``."""
+    late = criteria.registered_ms > criteria.evaluation.start_ms
+    return tuple(
+        flag
+        for flag in ReportFlag
+        if flag is not ReportFlag.REGISTERED_AFTER_WINDOW_OPENED or late
+    )
+
+
+# --- the inputs ---------------------------------------------------------------------------------
+
+
+class PairedRecord(ScoreModel):
+    """One run of one card on one case: immutable input and response facts, and its outcome."""
+
+    episode_id: EpisodeId
+    symbol: PackSymbol
+    horizon_s: StrictInt
+    as_of_ms: ExchMs
+    provider_id: ProviderId
+    provider_family: ProviderFamily
+    model_id: ModelId
+    pinned_cli_version: VersionText
+    role: Role
+    charter_sha256: Sha256Hex
+    role_card_sha256: Sha256Hex
+    pack_sha256: Sha256Hex
+    exact_role_visible_request_bytes_sha256: Sha256Hex
+    non_card_request_bytes_sha256: Sha256Hex
+    project_context_sha256: Sha256Hex
+    calibration_snapshot_ref: Sha256Hex | None
+    routing_snapshot_ref: Sha256Hex | None
+    request_id: RequestId
+    requested_ms: ExchMs
+    response_sha256: Sha256Hex | None
+    validator_outcome: ValidatorOutcome
+    grounding_outcome: GroundingOutcome
+    outcome: RunOutcome
+    triplet: Triplet | None
+    latency_ms: Bounded | None
+    usage_estimate: Bounded | None
+    label_available_after_ms: ExchMs
+    later_label_ref: LabelId | None
+    score_ref: Sha256Hex | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.horizon_s not in HORIZONS_S:
+            raise ValueError(f"horizon_s is one of {HORIZONS_S}")
+        if FAMILY_OF[self.provider_id] is not self.provider_family:
+            raise ValueError("provider_family is the family of provider_id")
+        if self.requested_ms < self.as_of_ms:
+            raise ValueError("a run is requested at or after its snapshot")
+        if self.label_available_after_ms < self.as_of_ms + self.horizon_s * SECOND_MS:
+            raise ValueError("a label is available only after its window ends")
+        self._outcome_holds()
+        self._answer_holds()
+        return self
+
+    def _outcome_holds(self) -> None:
+        if (self.validator_outcome, self.grounding_outcome) != _CHECKS[self.outcome]:
+            raise ValueError("validator_outcome and grounding_outcome are those of the outcome")
+        if self.outcome is RunOutcome.UNAVAILABLE and self.response_sha256 is not None:
+            raise ValueError("an UNAVAILABLE run has no response")
+        if self.outcome not in _NO_RESPONSE_NEEDED and self.response_sha256 is None:
+            raise ValueError("a checked run names its response")
+
+    def _answer_holds(self) -> None:
+        if self.outcome not in _FAILURES and self.outcome not in ANSWERS_OF[self.role]:
+            raise ValueError("the outcome is not an answer of this role")
+        stated = self.role in PROBABILITY_ROLES
+        if (self.triplet is not None) != (stated and self.outcome in _TRIPLET_OUTCOMES):
+            raise ValueError("a triplet is given for an answer that states one, and only for it")
+        if (self.later_label_ref is not None) != stated:
+            raise ValueError("a role that states probabilities names its label; an advisor none")
+
+    @property
+    def scored(self) -> bool:
+        """True when the run enters a score: an answer of a role that states probabilities."""
+        return self.role in PROBABILITY_ROLES and self.outcome not in _FAILURES
+
+    @property
+    def asked_after_label(self) -> bool:
+        """True when the run was requested once its label could already be known."""
+        return self.requested_ms >= self.label_available_after_ms
+
+
+class RunAttempt(ScoreModel):
+    """One case a call asks about, journaled before the call: a run that failed is in it.
+    ``request_id`` is the run's first call (a repair, attempt 1, is part of the same run)."""
+
+    role_card_sha256: Sha256Hex
+    episode_id: EpisodeId
+    request_id: RequestId
+
+
+class HoldoutLabel(ScoreModel):
+    """The label of one case, held out until the criteria are bound. ``climatology`` is the
+    class count of the case's pack (pre-outcome, one for both cards): the forecast an ABSTAIN is
+    scored as (brain plan C20)."""
+
+    label_id: LabelId
+    status: LabelStatus
+    outcome: OutcomeClass | None
+    resolved_ms: ExchMs
+    climatology: ClassCounts
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.status is LabelStatus.PENDING:
+            raise ValueError("a PENDING label is never a holdout row (labels are never partial)")
+        if (self.status is LabelStatus.RESOLVED) != (self.outcome is not None):
+            raise ValueError("an outcome is given for a RESOLVED label and only for it")
+        return self
+
+
+# --- the report ---------------------------------------------------------------------------------
+
+
+class SideReport(ScoreModel):
+    """The runs of one card: each outcome counted apart (one field per ``RunOutcome``, its name
+    in lower case), the runs requested once their label could be known, latency and usage."""
+
+    role_card_sha256: Sha256Hex
+    runs: Count
+    forecast: Count
+    abstain: Count
+    enter: Count
+    no_trade: Count
+    advice: Count
+    malformed: Count
+    ungrounded: Count
+    late: Count
+    unavailable: Count
+    asked_after_label: Count
+    latency_n: Count
+    latency_ms_total: Total
+    usage_n: Count
+    usage_estimate_total: Total
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if sum(self.count(outcome) for outcome in RunOutcome) != self.runs:
+            raise ValueError("every run is counted in exactly one outcome")
+        if max(self.asked_after_label, self.latency_n, self.usage_n) > self.runs:
+            raise ValueError("a count of runs is at most runs")
+        return self
+
+    def count(self, outcome: RunOutcome) -> int:
+        """The runs of ``outcome``."""
+        value: int = getattr(self, outcome.value.lower())
+        return value
+
+
+class PairOutcome(ScoreModel):
+    """How many cases had this outcome on the baseline side and that one on the candidate side."""
+
+    baseline: RunOutcome
+    candidate: RunOutcome
+    n: Annotated[Count, Field(ge=1)]
+
+
+class LabelCounts(ScoreModel):
+    """The labels of the cases; ``unlabelled`` are the cases of an advisor role (no triplet)."""
+
+    resolved: Count
+    void: Count
+    excluded_late: Count
+    unlabelled: Count
+
+    @property
+    def total(self) -> int:
+        """Every case, once."""
+        return self.resolved + self.void + self.excluded_late + self.unlabelled
+
+
+class PairedLoss(ScoreModel):
+    """``brain_scoring.diebold_mariano`` of one loss over the scored cases, baseline against
+    candidate with the cell's HAC lag: ``mean_diff`` is baseline minus candidate, ``stat`` is
+    positive when the candidate loses less. Reported as is; nothing here reads it against a
+    threshold."""
+
+    n: Annotated[Count, Field(ge=2)]
+    mean_diff: Stat
+    stat: Stat
+
+
+class ForecastComparison(ScoreModel):
+    """The scored cases, each side scored by ``cell_score`` over the same cases, and paired."""
+
+    pairs: Annotated[Count, Field(ge=1)]
+    baseline: CellScore
+    candidate: CellScore
+    brier: PairedLoss | None
+    log_loss: PairedLoss | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        for side in (self.baseline, self.candidate):
+            if side.n_forecast + side.n_abstain != self.pairs or (
+                side.n_failed or side.n_void or side.n_late
+            ):
+                raise ValueError("each side scores the pairs, and only them")
+        first, second = self.baseline, self.candidate
+        if (first.cell, first.as_of_ms, first.cadence_s, first.half_life_days) != (
+            second.cell,
+            second.as_of_ms,
+            second.cadence_s,
+            second.half_life_days,
+        ):
+            raise ValueError("both sides are scored alike")
+        if any(test is not None and test.n != self.pairs for test in (self.brier, self.log_loss)):
+            raise ValueError("the paired tests pair the scored cases")
+        return self
+
+
+def _rank(outcome: RunOutcome) -> int:
+    return tuple(RunOutcome).index(outcome)
+
+
+class PairedReport(ScoreModel):
+    """The paired comparison at ``as_of_ms``: diagnostics only. Hash: ``sha256()``."""
+
+    schema_id: Literal["brain.paired_eval.v1"] = PAIRED_EVAL_SCHEMA_ID
+    criteria_sha256: Sha256Hex
+    evidence: EvidenceSource
+    as_of_ms: ExchMs
+    records_sha256: Sha256Hex
+    attempts_sha256: Sha256Hex
+    holdout_sha256: Sha256Hex
+    cases: Count
+    baseline: SideReport
+    candidate: SideReport
+    pairs: tuple[PairOutcome, ...]
+    labels: LabelCounts
+    scores: ForecastComparison | Literal["INSUFFICIENT_DATA"]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.baseline.role_card_sha256 == self.candidate.role_card_sha256:
+            raise ValueError("the two sides are two cards")
+        if not self.baseline.runs == self.candidate.runs == self.labels.total == self.cases:
+            raise ValueError("each side has one run, and one label count, per case")
+        self._pairs_hold()
+        if self.evidence is EvidenceSource.FORWARD_SHADOW and (
+            self.baseline.asked_after_label or self.candidate.asked_after_label
+        ):
+            raise ValueError("forward shadow runs are requested before their labels")
+        scores = self.scores
+        if isinstance(scores, ForecastComparison) and (
+            scores.pairs > self.labels.resolved or scores.baseline.as_of_ms != self.as_of_ms
+        ):
+            raise ValueError("the scored cases are resolved cases, scored at as_of_ms")
+        return self
+
+    def _pairs_hold(self) -> None:
+        keys = [(_rank(pair.baseline), _rank(pair.candidate)) for pair in self.pairs]
+        if keys != sorted(set(keys)):
+            raise ValueError("pairs are in strictly increasing order of their outcomes")
+        for outcome in RunOutcome:
+            baseline = sum(pair.n for pair in self.pairs if pair.baseline is outcome)
+            candidate = sum(pair.n for pair in self.pairs if pair.candidate is outcome)
+            if (baseline, candidate) != (
+                self.baseline.count(outcome),
+                self.candidate.count(outcome),
+            ):
+                raise ValueError("the pairs hold the outcomes of both sides")
+
+    def canonical(self) -> bytes:
+        """The canonical JSON bytes of the report."""
+        return canonical_bytes(self.model_dump(mode="python"))
+
+    def sha256(self) -> str:
+        """The SHA-256 of ``canonical()``: the same inputs in any order give one hash."""
+        return hashlib.sha256(self.canonical()).hexdigest()
+
+
+# --- checking the inputs ------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class _Run:
+    """A record with its position in the input and its side (internal)."""
+
+    position: int
+    variant: Variant
+    record: PairedRecord
+
+
+@dataclass(frozen=True, slots=True)
+class _Case:
+    """The two runs of one episode (internal); ``key`` holds the keys they share."""
+
+    baseline: _Run
+    candidate: _Run
+
+    @property
+    def key(self) -> PairedRecord:
+        """The record whose pairing keys both runs share."""
+        return self.baseline.record
+
+    @property
+    def position(self) -> int:
+        """The later position of its two runs."""
+        return max(self.baseline.position, self.candidate.position)
+
+
+def _in_range(value: object, low: int) -> bool:
+    return type(value) is int and low <= value <= MAX_INT64
+
+
+def _sized(value: object) -> None:
+    if isinstance(value, str | bytes) or not isinstance(value, Sequence):
+        _refuse(PairedRefusal.INPUT)
+    if len(value) > MAX_REVIEW_COUNT:
+        _refuse(PairedRefusal.INPUT)
+
+
+def _bound(criteria: PairedCriteria, registered_sha256: str, as_of_ms: int) -> None:
+    """The criteria are the registered ones, bound by ``as_of_ms``, with their window closed."""
+    if type(criteria) is not PairedCriteria or not _in_range(as_of_ms, 0):
+        _refuse(PairedRefusal.INPUT)
+    if type(registered_sha256) is not str or registered_sha256 != criteria.sha256():
+        _refuse(PairedRefusal.CRITERIA)
+    if as_of_ms < criteria.registered_ms:
+        _refuse(PairedRefusal.CRITERIA)
+    if as_of_ms < criteria.evaluation.end_ms + criteria.horizon_s * SECOND_MS:
+        _refuse(PairedRefusal.OPEN_WINDOW)
+
+
+def _run(criteria: PairedCriteria, position: int, record: PairedRecord) -> _Run:
+    if type(record) is not PairedRecord:
+        _refuse(PairedRefusal.INPUT, position)
+    variant = criteria.variant_of(record.role_card_sha256)
+    if variant is None or any(getattr(record, name) != getattr(criteria, name) for name in _PINNED):
+        _refuse(PairedRefusal.OFF_CRITERIA, position)
+    if not criteria.evaluation.holds(record.as_of_ms):
+        _refuse(PairedRefusal.WINDOW, position)
+    if criteria.evidence is EvidenceSource.FORWARD_SHADOW and record.asked_after_label:
+        _refuse(PairedRefusal.MISLABELLED, position)
+    return _Run(position, variant, record)
+
+
+def _runs(
+    criteria: PairedCriteria, records: Sequence[PairedRecord]
+) -> dict[tuple[Variant, str], _Run]:
+    """Each record by (side, episode), each once."""
+    _sized(records)
+    runs: dict[tuple[Variant, str], _Run] = {}
+    for position, record in enumerate(records):
+        run = _run(criteria, position, record)
+        key = (run.variant, record.episode_id)
+        if key in runs:
+            _refuse(PairedRefusal.DUPLICATE, position)
+        runs[key] = run
+    return runs
+
+
+def _journal(
+    criteria: PairedCriteria, runs: Mapping[tuple[Variant, str], _Run], attempts: Sequence[object]
+) -> None:
+    """The attempt journal and the records match one to one on (side, episode, request)."""
+    _sized(attempts)
+    by_run = {(side, episode, run.record.request_id): run for (side, episode), run in runs.items()}
+    seen: set[tuple[Variant, str, str]] = set()
+    for position, attempt in enumerate(attempts):
+        if type(attempt) is not RunAttempt:
+            _refuse(PairedRefusal.INPUT, position)
+        variant = criteria.variant_of(attempt.role_card_sha256)
+        if variant is None:
+            _refuse(PairedRefusal.OFF_CRITERIA, position)
+        key = (variant, attempt.episode_id, attempt.request_id)
+        if key in seen:
+            _refuse(PairedRefusal.DUPLICATE, position)
+        if key not in by_run:
+            _refuse(PairedRefusal.DROPPED, position)
+        seen.add(key)
+    unattempted = [run.position for key, run in by_run.items() if key not in seen]
+    if unattempted:
+        _refuse(PairedRefusal.UNATTEMPTED, min(unattempted))
+
+
+def _case(baseline: _Run | None, candidate: _Run | None) -> _Case:
+    if baseline is None or candidate is None:
+        lone = baseline if candidate is None else candidate
+        _refuse(PairedRefusal.UNPAIRED, None if lone is None else lone.position)
+    case = _Case(baseline, candidate)
+    if any(getattr(baseline.record, name) != getattr(candidate.record, name) for name in _PAIRED):
+        _refuse(PairedRefusal.MISMATCH, case.position)
+    return case
+
+
+def _cases(runs: Mapping[tuple[Variant, str], _Run]) -> tuple[_Case, ...]:
+    """The cases in order of their episode: both runs, equal keys, each slot and label once."""
+    episodes = sorted({episode for _, episode in runs})
+    cases = tuple(
+        _case(runs.get((Variant.BASELINE, episode)), runs.get((Variant.CANDIDATE, episode)))
+        for episode in episodes
+    )
+    slots: dict[tuple[int, str], _Case] = {}
+    labels: dict[str, _Case] = {}
+    for case in cases:
+        slot = (case.key.as_of_ms, case.key.symbol)
+        label = case.key.later_label_ref
+        twin = slots.get(slot)
+        if twin is None and label is not None:
+            twin = labels.get(label)
+        if twin is not None:
+            _refuse(PairedRefusal.DUPLICATE, max(case.position, twin.position))
+        slots[slot] = case
+        if label is not None:
+            labels[label] = case
+    return cases
+
+
+def _holdout(
+    cases: Sequence[_Case], holdout: Sequence[object], as_of_ms: int
+) -> dict[str, HoldoutLabel]:
+    """The label of every labelled case, final between its availability and ``as_of_ms``."""
+    _sized(holdout)
+    wanted = {case.key.later_label_ref: case for case in cases if case.key.later_label_ref}
+    labels: dict[str, HoldoutLabel] = {}
+    for position, label in enumerate(holdout):
+        if type(label) is not HoldoutLabel:
+            _refuse(PairedRefusal.INPUT, position)
+        if label.label_id in labels:
+            _refuse(PairedRefusal.DUPLICATE, position)
+        case = wanted.get(label.label_id)
+        if case is None:
+            _refuse(PairedRefusal.UNREFERENCED, position)
+        if label.resolved_ms > as_of_ms:
+            _refuse(PairedRefusal.FUTURE, position)
+        if label.resolved_ms < case.key.label_available_after_ms:
+            _refuse(PairedRefusal.EARLY, position)
+        labels[label.label_id] = label
+    missing = [case.position for ref, case in wanted.items() if ref not in labels]
+    if missing:
+        _refuse(PairedRefusal.MISSING_LABEL, min(missing))
+    return labels
+
+
+# --- the report ---------------------------------------------------------------------------------
+
+
+def _side(card: str, records: Sequence[PairedRecord]) -> SideReport:
+    outcomes = Counter(record.outcome for record in records)
+    latencies = [record.latency_ms for record in records if record.latency_ms is not None]
+    usages = [record.usage_estimate for record in records if record.usage_estimate is not None]
+    return SideReport(
+        role_card_sha256=card,
+        runs=len(records),
+        **{outcome.value.lower(): outcomes[outcome] for outcome in RunOutcome},
+        asked_after_label=sum(1 for record in records if record.asked_after_label),
+        latency_n=len(latencies),
+        latency_ms_total=sum(latencies),
+        usage_n=len(usages),
+        usage_estimate_total=sum(usages),
+    )
+
+
+def _pairs(cases: Sequence[_Case]) -> tuple[PairOutcome, ...]:
+    table = Counter((case.baseline.record.outcome, case.candidate.record.outcome) for case in cases)
+    return tuple(
+        PairOutcome(baseline=baseline, candidate=candidate, n=table[(baseline, candidate)])
+        for baseline, candidate in sorted(table, key=lambda key: (_rank(key[0]), _rank(key[1])))
+    )
+
+
+def _label_counts(cases: Sequence[_Case], labels: Mapping[str, HoldoutLabel]) -> LabelCounts:
+    statuses = Counter(
+        None if case.key.later_label_ref is None else labels[case.key.later_label_ref].status
+        for case in cases
+    )
+    return LabelCounts(
+        resolved=statuses[LabelStatus.RESOLVED],
+        void=statuses[LabelStatus.VOID],
+        excluded_late=statuses[LabelStatus.EXCLUDED_LATE],
+        unlabelled=statuses[None],
+    )
+
+
+def _decimal(value: Fraction) -> Decimal:
+    with localcontext(_CTX):
+        return Decimal(value.numerator) / Decimal(value.denominator)
+
+
+@dataclass(frozen=True, slots=True)
+class _Scored:
+    """The scored rows of one side and its two loss series (internal)."""
+
+    rows: tuple[ScoredForecast, ...]
+    brier: tuple[LossPoint, ...]
+    log_loss: tuple[LossPoint, ...]
+
+
+def _scored(records: Sequence[PairedRecord], labels: Sequence[HoldoutLabel]) -> _Scored:
+    """One side's records on the scored cases as ``ScoredForecast`` rows (ABSTAIN as C20)."""
+    rows: list[ScoredForecast] = []
+    brier: list[LossPoint] = []
+    log_loss: list[LossPoint] = []
+    for record, label in zip(records, labels, strict=True):
+        outcome = label.outcome
+        if outcome is None:
+            raise ValueError("a scored case has a RESOLVED label")
+        triplet = record.triplet
+        row = ScoredForecast(
+            cycle_ms=record.as_of_ms,
+            symbol=record.symbol,
+            kind=ScoreKind.ABSTAIN if triplet is None else ScoreKind.FORECAST,
+            label=label.status,
+            resolved_ms=label.resolved_ms,
+            probs=None if triplet is None else triplet.probabilities(),
+            clim=probs_of_counts(label.climatology),
+            outcome=outcome,
+        )
+        probs: Probs = row.effective_probs
+        rows.append(row)
+        brier.append(LossPoint(row.cycle_ms, row.symbol, _decimal(brier3(probs, outcome))))
+        log_loss.append(LossPoint(row.cycle_ms, row.symbol, log_loss3(probs, outcome)))
+    return _Scored(tuple(rows), tuple(brier), tuple(log_loss))
+
+
+def _paired(
+    baseline: Sequence[LossPoint], candidate: Sequence[LossPoint], lag: int
+) -> PairedLoss | None:
+    test = diebold_mariano(baseline, candidate, lag)
+    if test is None:
+        return None
+    return PairedLoss(n=test.n, mean_diff=test.mean_diff, stat=test.stat)
+
+
+def _scores(
+    criteria: PairedCriteria,
+    cases: Sequence[_Case],
+    labels: Mapping[str, HoldoutLabel],
+    as_of_ms: int,
+) -> ForecastComparison | Literal["INSUFFICIENT_DATA"]:
+    """Both sides over the cases with a RESOLVED label that both answered with probabilities."""
+    chosen = [
+        (case, labels[case.key.later_label_ref])
+        for case in cases
+        if case.key.later_label_ref is not None
+        and labels[case.key.later_label_ref].status is LabelStatus.RESOLVED
+        and case.baseline.record.scored
+        and case.candidate.record.scored
+    ]
+    if not chosen:
+        return INSUFFICIENT_DATA
+    held = [label for _, label in chosen]
+    baseline = _scored([case.baseline.record for case, _ in chosen], held)
+    candidate = _scored([case.candidate.record for case, _ in chosen], held)
+    cell = ScoreCell(
+        provider=criteria.provider_id,
+        model_id=criteria.model_id,
+        cli_major=criteria.cli_major,
+        role=criteria.role,
+        horizon_s=criteria.horizon_s,
+    )
+    lag = hac_lag(criteria.horizon_s, criteria.cadence_s)
+    return ForecastComparison(
+        pairs=len(chosen),
+        baseline=cell_score(cell, baseline.rows, as_of_ms=as_of_ms, cadence_s=criteria.cadence_s),
+        candidate=cell_score(cell, candidate.rows, as_of_ms=as_of_ms, cadence_s=criteria.cadence_s),
+        brier=_paired(baseline.brier, candidate.brier, lag),
+        log_loss=_paired(baseline.log_loss, candidate.log_loss, lag),
+    )
+
+
+def _variant_rank(variant: Variant) -> int:
+    return tuple(Variant).index(variant)
+
+
+def _hashes(
+    runs: Mapping[tuple[Variant, str], _Run],
+    attempts: Sequence[RunAttempt],
+    labels: Mapping[str, HoldoutLabel],
+) -> tuple[str, str, str]:
+    """The hashes of the sorted records, attempts and holdout rows: every field of each."""
+    ordered = sorted(
+        runs.values(), key=lambda run: (run.record.episode_id, _variant_rank(run.variant))
+    )
+    journal = sorted(
+        attempts, key=lambda item: (item.role_card_sha256, item.episode_id, item.request_id)
+    )
+    return (
+        canonical_sha256(tuple(run.record.model_dump(mode="python") for run in ordered)),
+        canonical_sha256(tuple(item.model_dump(mode="python") for item in journal)),
+        canonical_sha256(
+            tuple(labels[label_id].model_dump(mode="python") for label_id in sorted(labels))
+        ),
+    )
+
+
+def evaluate_paired(
+    criteria: PairedCriteria,
+    *,
+    registered_sha256: str,
+    records: Sequence[PairedRecord],
+    attempts: Sequence[RunAttempt],
+    holdout: Sequence[HoldoutLabel],
+    as_of_ms: int,
+) -> PairedReport:
+    """The paired comparison of the two registered cards over ``records``, diagnostics only.
+
+    ``registered_sha256`` is the hash of the criteria as registered before the evaluation window
+    (``PairedCriteria.sha256()`` at ``registered_ms``); ``attempts`` is the attempt journal of the
+    runs; ``holdout`` the labels of the cases, read only once everything else is checked.
+
+    Raises:
+        PairedEvalError: CRITERIA (the criteria are not the registered ones, or ``as_of_ms`` is
+            before they were bound; the holdout is not read), OPEN_WINDOW (a label of the window
+            can still be pending), OFF_CRITERIA, WINDOW, MISLABELLED, DUPLICATE, DROPPED,
+            UNATTEMPTED, UNPAIRED, MISMATCH, UNREFERENCED, FUTURE, EARLY, MISSING_LABEL (see the
+            module docstring), or INPUT (a wrong type, range or size).
+    """
+    _bound(criteria, registered_sha256, as_of_ms)
+    runs = _runs(criteria, records)
+    _journal(criteria, runs, attempts)
+    cases = _cases(runs)
+    labels = _holdout(cases, holdout, as_of_ms)
+    sides = {
+        variant: [runs[key].record for key in sorted(runs) if key[0] is variant]
+        for variant in Variant
+    }
+    records_sha256, attempts_sha256, holdout_sha256 = _hashes(runs, attempts, labels)
+    return PairedReport(
+        criteria_sha256=criteria.sha256(),
+        evidence=criteria.evidence,
+        as_of_ms=as_of_ms,
+        records_sha256=records_sha256,
+        attempts_sha256=attempts_sha256,
+        holdout_sha256=holdout_sha256,
+        cases=len(cases),
+        baseline=_side(criteria.baseline_card_sha256, sides[Variant.BASELINE]),
+        candidate=_side(criteria.candidate_card_sha256, sides[Variant.CANDIDATE]),
+        pairs=_pairs(cases),
+        labels=_label_counts(cases, labels),
+        scores=_scores(criteria, cases, labels, as_of_ms),
+    )

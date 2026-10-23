@@ -140,7 +140,10 @@ from trader_domain.venues import (
 # Bounds and constants
 # ---------------------------------------------------------------------------------------------
 
-MAX_BRACKET_TIERS: Final = 64
+MAX_BRACKET_TIERS: Final = 128
+"""Finite schema capacity: OKX's captured public BTC table has99 tiers (MV8).
+This bounds resource use, not leverage, position size or a financial risk ceiling.
+"""
 """Engineering bound, no document id: the most tiers one bracket table holds (LIVE 2026-10-15 the
 longest USD-M bracket list had 10 tiers)."""
 MAX_SUB_TYPES: Final = 16

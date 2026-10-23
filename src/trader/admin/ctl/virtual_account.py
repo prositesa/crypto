@@ -5,8 +5,9 @@ It neither creates transport credentials nor exposes a partially seeded result.
 Borrowed transport and clock lifetime remain with the caller on every failure.
 
 The risk composition root (task R11-C6) builds the read-only RiskEngine of such a runtime from
-the settings: ``policy_terms_from_settings``, ``build_risk_engine`` and the release identity
-``risk_release_sha256`` (decision D8).
+the settings: ``policy_terms_from_settings`` (with decision D13, ``unkeyed_terms_from_settings``,
+for the terms no Phase 4 key governs), ``build_risk_engine`` (with the book's virtual leverage
+bound, ``PaperLeverageBound``) and the release identity ``risk_release_sha256`` (decision D8).
 """
 
 import hashlib
@@ -62,6 +63,8 @@ from trader.config.bootstrap import (
 from trader.config.keys import (
     DATA_MAX_AGE_DEPTH_SNAPSHOT_MS,
     DATA_MAX_AGE_INSTRUMENT_SPEC_MS,
+    DATA_MAX_AGE_MARK_MS,
+    DATA_MAX_AGE_MARK_REST_MS,
     EXEC_INTENT_TTL_S,
     EXEC_RISK_MAX_VERDICT_AGE_MS,
     PAPER_FEE_MAKER_RATE,
@@ -158,6 +161,7 @@ from trader.risk.paper_guard import (
 from trader.risk.paper_guard import (
     _Shells as _GuardNativeShells,
 )
+from trader.risk.paper_leverage import PaperLeverageBound
 from trader.risk.virtual_account import (
     VirtualAccount,
     VirtualGenesisCommitted,
@@ -2721,21 +2725,18 @@ RISK_RELEASE_SOURCES: Final = (("trader_domain", "risk_*.py"), ("trader/risk", "
 class UnkeyedTerms:
     """The EvaluationPolicy terms that no Phase 4 key governs (task R11-C6).
 
-    ``policy_terms_from_settings`` reads every Phase 4 key a decision uses. These terms have
-    no Phase 4 key and no decided value yet, so the composition defaults none of them: its
-    caller states each one. A None age is unknown and closes the gate that needs it (GatePolicy).
+    ``policy_terms_from_settings`` reads every Phase 4 key a decision uses. These terms have no
+    Phase 4 key of their own: decision D13 (``unkeyed_terms_from_settings``) derives each from
+    existing keys or names its code constant and owner, and a caller may still state them all.
+    A None age is unknown and closes the gate that needs it (GatePolicy).
 
-    ``max_price_age_ns`` is the age a mark, a 24 h volume or a book top may have (BookTerms).
-    No decision maps it to the Phase 3 feed ages yet: ``data.max_age_ms.mark`` and
-    ``data.max_age_ms.mark_rest`` each bound one feed of a mark only, and
-    ``data.max_age_ms.book_top`` is a silence floor, not an age; R12, which composes the hub's
-    projections, owns that choice (an open item of R11-C6).
-
-    ``stop_slippage_bps`` is the stop slippage that ``risk.inv.slippage_k`` multiplies (P4:686);
-    ``entry_slippage_bps`` the market-entry cap besides the family's ``max_slippage_bps`` of
-    the ceiling view (L0 takes the smaller, P4:1732); then the ages of the operating facts, of
-    a native bracket table (a synthetic paper table needs none), of a TradFi schedule and of an
-    integrity fact, and whether the integrity gate is active.
+    ``max_price_age_ns`` is the age a mark, an index, a last price, a 24 h volume, a book top or
+    a price impact may have (BookTerms; L0 also bounds the depth of its liquidity cap with it);
+    ``stop_slippage_bps`` the stop slippage that ``risk.inv.slippage_k`` multiplies (P4:686);
+    ``entry_slippage_bps`` the market-entry cap besides the family's ``max_slippage_bps`` of the
+    ceiling view (L0 takes the smaller, P4:1732) and the price-impact budget; then the ages of
+    the operating facts, of a native bracket table (a synthetic paper table needs none), of a
+    TradFi schedule and of an integrity fact, and whether the integrity gate is active.
     """
 
     max_price_age_ns: int

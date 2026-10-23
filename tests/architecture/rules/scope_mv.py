@@ -35,6 +35,13 @@ _MV3_HELP = (
     "never signed, never taken from data (read on 2026-10-23)"
 )
 
+_BYBIT_SETTINGS = "src/trader/adapters/bybit/settings.py"
+_MV7 = f"{MV_PLAN} task MV7 (settings.py: the ONLY SCOPE-URL grants of the Bybit read adapter)"
+_MV7_REASON = (
+    "a production origin of the Bybit public read adapter (DOC v5/guide, v5/ws/connect): unsigned "
+    "public GETs and public topics only; the transport allows no other origin"
+)
+
 MV_GRANTS: tuple[Grant, ...] = (
     # task MV3: the pinned pages of VENUE_LINKS, his API-management page and the venue's help page
     # of each of the three venues (Kraken's row and its two grants are task KR3's)
@@ -80,9 +87,14 @@ MV_GRANTS: tuple[Grant, ...] = (
         _MV3,
         _MV3_HELP,
     ),
+    # task MV7: the three production origins of the Bybit public read adapter (settings.py)
+    Grant(_BYBIT_SETTINGS, "SCOPE-URL", "literal 'https://api.bybit.com'", _MV7, _MV7_REASON),
+    Grant(_BYBIT_SETTINGS, "SCOPE-URL", "literal 'https://api.bytick.com'", _MV7, _MV7_REASON),
+    Grant(_BYBIT_SETTINGS, "SCOPE-URL", "literal 'wss://stream.bybit.com'", _MV7, _MV7_REASON),
 )
 """The scope findings the multi-venue tasks own, one exact row each. Empty after task MV0; task MV3
-added the six SCOPE-URL rows of the pinned API-management and help pages (no restricted rule)."""
+added the six SCOPE-URL rows of the pinned API-management and help pages, task MV7 the three
+production origins of the Bybit read adapter (no restricted rule)."""
 
 PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
 """The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail). Empty after task MV0."""

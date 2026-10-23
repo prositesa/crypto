@@ -1,0 +1,364 @@
+{
+  "status": "AUTHOR_COMPLETED_ARTIFACT_ONLY_RECEIPT_AWAITING_ROOT_AND_DIFFERENT_PEER_REVIEW",
+  "task": "DQ-FINITE6-MATCHER",
+  "lane": "Decision-quality uplift; active writer Claude 85437152 (round2 take-over workflow)",
+  "author": "workflow engineer subagent of Claude 85437152 (single author of source, tests, runs and this packet)",
+  "folder": "C:/Users/NSDAA/CRYPTO/.cache/brain-design/quality-uplift-20261022/actual-b8-owner-cache5-v1/finite-causal6-v1/formatter-evidence-v2/",
+  "plan_ref": "finite-causal6-v1/six-once-only-first-oracle-observations-root-v1.json (sha256 ca75117559c4e24b10f07113cea4c117cd349a4799e9773b2dd71eacad6157f2), field next",
+  "sources": {
+    "native_variant_matcher.py": {
+      "sha256": "3acb24ae411b1ca6eec4f9937e7c4493ac9ca0c49489bbb1ce381a510da04485",
+      "bytes": 36902,
+      "lines": 967
+    },
+    "test_native_variant_matcher.py": {
+      "sha256": "17a5a3000f56ea3b519fa2975701b7f44e3d4e92187b879ac60c7ce6664c21cc",
+      "bytes": 17757,
+      "lines": 438
+    }
+  },
+  "receipt": {
+    "path": "classification-receipt-v2.json",
+    "sha256": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a",
+    "bytes": 36698,
+    "deterministic": "read-only pass1 (artifact-readonly-pass1/) and writing pass2 (artifact-write-pass2/) report the same receipt sha256; the receipt holds no clock, host or absolute path"
+  },
+  "repair_model": {
+    "principle": "Same structural contract for all six (pinned source sha, selected test AST, oracle node at its line inside the selected test, final traceback frame 'path:line: in name', the statement line, XML failure text equal to the phase longrepr, trailing E block equal to the XML message) plus ONE native pytest 9.1.1 rendering per family. Only the format predicate differs from the pinned classifiers; nothing is widened beyond the six finite contracts.",
+    "BC01_ASSERT_BARE": "pytest strips 'AssertionError: ' when repr(AssertionError(msg)) starts with AssertionError('assert ; BC01's message holds both quote kinds, so CPython keeps single quotes and the bare 'assert ...' text appears. The v1 rule demanded the literal AssertionError fragment (legacy_rejected_by [class_fragment]).",
+    "BC02_RAISES_SHORT_NAME": "pytest 9.1.1 raises.py fails with DID NOT RAISE {expected_exceptions[0].__name__}, i.e. 'Failed: DID NOT RAISE GroundingContractError'. The v2 rule demanded the pre-8.4 qualified <class ...> repr (legacy_rejected_by [required_message_fragment]). The imported class is checked to be the one module-level class of that name in the pinned mutant brain_grounding.py.",
+    "BC06_ASSERT_CLASS_PREFIXED": "BC06's message holds single quotes and no double quote, so CPython quotes it with double quotes, the repr does not start with AssertionError('assert and pytest keeps the 'AssertionError: ' prefix. The v3 rule admitted only 'assert ' (legacy_rejected_by [assert_message_prefix]). The matcher accepts the prefixed form ONLY when this repr rule predicts it, and the bare form only when it predicts bare.",
+    "pytest_source_pins_windows_venv_9_1_1": {
+      "_pytest/_code/code.py": {
+        "sha256": "63ec03d20e61d3ac2a0e9954be71a619dd742d009c2409b1e3168e2a6fad9096",
+        "lines": {
+          "502": "_assert_start_repr = AssertionError('assert ",
+          "564": "_striptext = 'AssertionError: '",
+          "983": "get_exconly(..., markall=True)"
+        }
+      },
+      "_pytest/raises.py": {
+        "sha256": "dc28805f1e1c2db835f1a5290218efee5d510d190ad333d61663d59bd6d1362c",
+        "lines": {
+          "699": "fail(f'DID NOT RAISE {self.expected_exceptions[0].__name__}')"
+        }
+      },
+      "_pytest/junitxml.py": {
+        "sha256": "557b8978c66b8010fafc50ada4bf56333f9927f31b2b5909fe4c1a9df1a3c0f0",
+        "lines": {
+          "201": "message = reprcrash.message"
+        }
+      }
+    },
+    "pytest_version_evidence": "each of the six raw stdout.txt headers reads 'Python 3.14.8, pytest-9.1.1'; the tool refuses any other version; requirements-dev.lock pins pytest==9.1.1",
+    "legacy_rule_pins": {
+      "V1_EVERY_FRAGMENT": "runtime/epoch-1792662809654163700/host_runner.py line 216 (all fragments in longrepr)",
+      "V2_EVERY_FRAGMENT": "continuation-runtime-v2/epoch-1792663879690590200/host_runner.py line 252 (raises branch: all fragments)",
+      "V3_DECLARED_PREFIX": "continuation-runtime-v3/epoch-1792664781161521300/host_runner.py line 77 (message startswith 'assert ') and lines 121-129 (exact native raises message)"
+    }
+  },
+  "results": {
+    "per_case": {
+      "BC01": {
+        "official_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+        "official_kill": false,
+        "legacy_rule": "V1_EVERY_FRAGMENT",
+        "legacy_rejected_by": [
+          "class_fragment"
+        ],
+        "legacy_replay_reproduces_official": true,
+        "native_variant": "ASSERT_BARE",
+        "artifact_only_classification": "ARTIFACT_ONLY_NATIVE_FIRST_ORACLE_MATCH",
+        "official_plan_contract_agrees": null
+      },
+      "BC02": {
+        "official_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+        "official_kill": false,
+        "legacy_rule": "V2_EVERY_FRAGMENT",
+        "legacy_rejected_by": [
+          "required_message_fragment"
+        ],
+        "legacy_replay_reproduces_official": true,
+        "native_variant": "RAISES_SHORT_NAME",
+        "artifact_only_classification": "ARTIFACT_ONLY_NATIVE_FIRST_ORACLE_MATCH",
+        "official_plan_contract_agrees": null
+      },
+      "BC03": {
+        "official_classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+        "official_kill": true,
+        "legacy_rule": "V3_DECLARED_PREFIX",
+        "legacy_rejected_by": [],
+        "legacy_replay_reproduces_official": true,
+        "native_variant": "ASSERT_BARE",
+        "artifact_only_classification": "ARTIFACT_ONLY_NATIVE_FIRST_ORACLE_MATCH",
+        "official_plan_contract_agrees": true
+      },
+      "BC04": {
+        "official_classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+        "official_kill": true,
+        "legacy_rule": "V3_DECLARED_PREFIX",
+        "legacy_rejected_by": [],
+        "legacy_replay_reproduces_official": true,
+        "native_variant": "RAISES_SHORT_NAME",
+        "artifact_only_classification": "ARTIFACT_ONLY_NATIVE_FIRST_ORACLE_MATCH",
+        "official_plan_contract_agrees": true
+      },
+      "BC05": {
+        "official_classification": "INTENDED_FIRST_ORACLE_FUNCTIONAL_FAILURE",
+        "official_kill": true,
+        "legacy_rule": "V3_DECLARED_PREFIX",
+        "legacy_rejected_by": [],
+        "legacy_replay_reproduces_official": true,
+        "native_variant": "RAISES_SHORT_NAME",
+        "artifact_only_classification": "ARTIFACT_ONLY_NATIVE_FIRST_ORACLE_MATCH",
+        "official_plan_contract_agrees": true
+      },
+      "BC06": {
+        "official_classification": "UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP",
+        "official_kill": false,
+        "legacy_rule": "V3_DECLARED_PREFIX",
+        "legacy_rejected_by": [
+          "assert_message_prefix"
+        ],
+        "legacy_replay_reproduces_official": true,
+        "native_variant": "ASSERT_CLASS_PREFIXED",
+        "artifact_only_classification": "ARTIFACT_ONLY_NATIVE_FIRST_ORACLE_MATCH",
+        "official_plan_contract_agrees": true
+      }
+    },
+    "totals": {
+      "artifact_only_matches_on_official_zero": [
+        "BC01",
+        "BC02",
+        "BC06"
+      ],
+      "artifact_only_native_matches": 6,
+      "executed_once_only_cases": 6,
+      "legacy_replay_reproduces_official": 6,
+      "official_credited_kill_count": 3,
+      "official_credited_kills": [
+        "BC03",
+        "BC04",
+        "BC05"
+      ],
+      "official_zero_credit_retained": [
+        "BC01",
+        "BC02",
+        "BC06"
+      ],
+      "phase_reports_pinned": 18
+    },
+    "raw_files_pinned": 101,
+    "phase_reports_pinned_exact": "18 = 6 cases x setup/call/teardown, each pinned by canonical-JSON sha256 with its proof.json sha256. proof.json and receipt.json are byte-exact json.dumps(indent=2) re-serialisations, and the stdout B8_CAUSAL6_RESULT copy and receipt.proof equal proof.json, so the canonical pins bind the raw bytes. The author recomputed all 18 from both the proof and the receipt copies: 18 equal.",
+    "originals_unchanged": "tool re-hash after both passes: true for all 101 files; author re-hash after all runs: 0 mismatches; no file outside formatter-evidence-v2 was modified during the task; formatter-evidence-v1 (33 files) untouched",
+    "official_zero_history": "BC01/BC02/BC06 stay official zero (UNEXPECTED_CALL_FAILURE_ZERO_KILL_STOP) and RED in their receipts, terminals and the aggregate. The receipt carries their artifact-only match in a separate field, with official_credit_changed false on every row; official credited kills stay exactly BC03/BC04/BC05."
+  },
+  "checks": {
+    "windows_pytest": {
+      "dir": "unit-windows/",
+      "command": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest -p no:cacheprovider --basetemp=<private-runtime>/basetemp-win -v tests/unit/finite6_cache (cwd overlay; TEMP/TMP inside private-runtime)",
+      "result": "35 passed, exit 0 (Python 3.14.6, pytest 9.1.1)"
+    },
+    "linux_leg_B": {
+      "dir": "unit-linux-legB/",
+      "command": "C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B --label DQ-FINITE6-MATCHER -- tests/unit/finite6_cache (cwd overlay)",
+      "result": "GREEN run-0001: 35 passed, exit 0, Python 3.14.8 x86_64; summary head 'unknown' because the overlay has no .git"
+    },
+    "ruff_check_project_config": "All checks passed! (exit 0; ruff 0.16.10 on the overlay paths, so the project tools/** and tests/** per-file-ignores apply; one justified noqa S314 on sha-verified XML bytes)",
+    "ruff_format_check": "3 files already formatted (exit 0)",
+    "mypy_strict_project_config": "Success: no issues found in 3 source files (exit 0; mypy 2.4.0)",
+    "unit_mutation_check": {
+      "dir": "unit-mutation-check/",
+      "result": "12/12 targeted mutants of the matcher killed by the unit suite; overlay copy restored byte-identical",
+      "aborted_first_attempt": "a first harness attempt stopped on a pattern-quoting error after running M01 and M02; its try/finally restored the overlay and its partial output directory was discarded, not kept"
+    },
+    "overlay": {
+      "location": "formatter-evidence-v2/private-runtime/t (removed after the runs)",
+      "base": "copy of the worktree C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f at HEAD 8bf76011f2c1b7db40823d05a9f03cbe294cbe5e including other sessions' uncommitted edits, without .git/.cache/.venv/_wf/tmp*/pytest-of-NSDAA/__pycache__",
+      "mapping": {
+        "native_variant_matcher.py": "tools/native_variant_matcher.py",
+        "test_native_variant_matcher.py": "tests/unit/finite6_cache/test_native_variant_matcher.py",
+        "(overlay-only, empty file)": "tests/unit/finite6_cache/__init__.py"
+      },
+      "inventory": "unit-linux-legB/overlay-inventory.json"
+    }
+  },
+  "independence_disclosure": "One author wrote the tool and the tests, ran every check and wrote this packet. No root review and no different-peer review exist yet. The pins reused from the prior chain (aggregate ca7511..., peers 829a/e441/1fc0, terminals) were re-hashed, not re-reviewed.",
+  "review_protocol": {
+    "root_review": [
+      "re-hash both sources and the receipt against this packet",
+      "read native_variant_matcher.py: the structural checks are the same for all six; only the format predicate is new",
+      "confirm each legacy_rejected_by against the pinned host_runner.py lines cited above",
+      "rerun read-only from this folder: C:/Python314/python.exe -I -B native_variant_matcher.py (no --write) and compare receipt_sha256 with the receipt sha256 above",
+      "confirm no official field changed and that the prohibited claims hold"
+    ],
+    "different_peer_review": [
+      "a different agent or session from this author",
+      "derive independently, without importing this tool, for BC01/BC02/BC06: the last frame, the statement, the E block against the XML message, and the pytest 9.1.1 rendering rule (repr quote rule; __name__ in DID NOT RAISE)",
+      "recompute the 18 phase-report canonical sha256 values from proof.json and compare with phase_report_pins",
+      "check the 101 raw_file_pins",
+      "confirm the receipt never relabels BC01/BC02/BC06 as official credit"
+    ],
+    "closure": "acceptance needs BOTH reviews closed against the pins of this packet"
+  },
+  "prohibited_claims": [
+    "six official kills",
+    "BC01, BC02 or BC06 official credit",
+    "all-classified GREEN",
+    "baseline65 GREEN",
+    "later assertions reached or credited",
+    "actual B8/CFE/phase/Clock/provider/financial authority"
+  ],
+  "not_done_or_not_claimed": [
+    "root review",
+    "different-peer review",
+    "adoption into src/ or src/trader_safebox (SAFE BOX rule si-design 4.9; owner approval)",
+    "any runtime, mutation, baseline or container rerun of the six cases",
+    "linux_gate gate",
+    "sync_state.py, git writes, HANDOFF or readme edits",
+    "router, account, model, e-mail or LIVE action"
+  ],
+  "evidence_count": 28,
+  "evidence": [
+    {
+      "path": "artifact-readonly-pass1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact-readonly-pass1/stdout.txt",
+      "bytes": 507,
+      "sha256": "0ecf0a97138e9e2db424867b0a4807270c6df357c70f38370952a6ed555bb849"
+    },
+    {
+      "path": "artifact-write-pass2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifact-write-pass2/stdout.txt",
+      "bytes": 535,
+      "sha256": "2f67add0f3a63dd286d71b7e223199f150fdacc7bdc33cdd2abfd94c29298cff"
+    },
+    {
+      "path": "classification-receipt-v2.json",
+      "bytes": 36698,
+      "sha256": "7630c4e0769c406a1b4a77bb5c14e9e54e28ee85fc8423fce2d7f36cd8181c0a"
+    },
+    {
+      "path": "native_variant_matcher.py",
+      "bytes": 36902,
+      "sha256": "3acb24ae411b1ca6eec4f9937e7c4493ac9ca0c49489bbb1ce381a510da04485"
+    },
+    {
+      "path": "static/mypy-strict.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "static/mypy-strict.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "static/mypy-strict.stdout.txt",
+      "bytes": 44,
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    },
+    {
+      "path": "static/mypy-version.txt",
+      "bytes": 28,
+      "sha256": "b0b6c82bfd7aecaa9f4787cfe812bdc867187194e61f77139add90caf8ade175"
+    },
+    {
+      "path": "static/ruff-check.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "static/ruff-check.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "static/ruff-check.stdout.txt",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "static/ruff-format.exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "static/ruff-format.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "static/ruff-format.stdout.txt",
+      "bytes": 26,
+      "sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    {
+      "path": "static/ruff-version.txt",
+      "bytes": 13,
+      "sha256": "69b1c258a98757c0f0f474d1a74c08f610db7bfb1d8ef5aca35520ca1a0238f2"
+    },
+    {
+      "path": "test_native_variant_matcher.py",
+      "bytes": 17757,
+      "sha256": "17a5a3000f56ea3b519fa2975701b7f44e3d4e92187b879ac60c7ce6664c21cc"
+    },
+    {
+      "path": "unit-linux-legB/console.txt",
+      "bytes": 1045,
+      "sha256": "07089b59da9e7e600082c2bb4a86b78102b51dd3d689841f2e8869cd7d128031"
+    },
+    {
+      "path": "unit-linux-legB/exit.txt",
+      "bytes": 7,
+      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+    },
+    {
+      "path": "unit-linux-legB/overlay-inventory.json",
+      "bytes": 506,
+      "sha256": "185790a2969fa6f2614e0d2efb74f5da87d52b049cbe8a728d21d8c6b0bbe723"
+    },
+    {
+      "path": "unit-linux-legB/pytest-B.log",
+      "bytes": 1009,
+      "sha256": "65140d35ec299367083212e1b540e88eb51735b6ffd7854fc3210765285c0178"
+    },
+    {
+      "path": "unit-linux-legB/summary.json",
+      "bytes": 725,
+      "sha256": "8b3af3bb9f0e87f7b2ad01830361f8fddd6be00cadfa617ca2e8651be49278eb"
+    },
+    {
+      "path": "unit-mutation-check/result.json",
+      "bytes": 1992,
+      "sha256": "cd3f89cfe5e5d52d39def43b4412c20c18a2f5fbd102e06b6b0c7e0c809fe2bb"
+    },
+    {
+      "path": "unit-mutation-check/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unit-windows/exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "unit-windows/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "unit-windows/stdout.txt",
+      "bytes": 5522,
+      "sha256": "829e3b74b07819e5c53e1024b7ebd1260866e875651e3a2b655d8c189d9e1b36"
+    }
+  ]
+}

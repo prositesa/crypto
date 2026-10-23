@@ -138,6 +138,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: parallel work is real and published, not new
+  handover lanes. KR1 source915614ab6/catalogue68bdaa5a7, upstream merge5d09ebaba;
+  20mutants killed and545 additional cases PASS. Root review found SET-1 lost typed alias
+  assignments across branches/loops; owner is fixing/proving this BEFORE any whole gate.
+  Old immutable gate source5d09 preserved and NOT RUN; no duplicate failed broad check.
+  MV8 public REST/codec/tests plus128-tier finite capacity are in its separate claimed branch,
+  focused checks/mutations continuing; no unknown data/signing/default risk relaxation.
+  KR5 sourcebf377c03f on codex/kr5-book-sync is published with174 Windows +174 Linux B PASS,
+  3causal mutant kills and independent source review. Draft PR5 into main depends on PR4:
+  https://github.com/prositesa/crypto/pull/5 (MERGEABLE/CLEAN verified; neither merged).
+  Full gate/ARM/absent46,960 raw-frame capture remain OPEN, explicitly no replay credit.
+  Canonical PR4 config ping coverage repaired by exact2rows in adf1c6eb6,4affected cases
+  PASS here; no KR1 new keys imported. R12 actual native command calibration remains RED
+  while wire fakes are repaired to original tick/sequence/quality rules; all original failures
+  retained, production gates/limits and automatic benchmark watches unchanged. No global100% claim.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: KR1 parallel verification found inherited KR4
   coverage omissions: test_defaults USER_DECISION_DEFAULTS and test_properties _INT_KEYS
   did not list the existing venue.kraken.ws_ping_s key. Root owns these two canonical test

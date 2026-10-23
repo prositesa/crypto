@@ -5,8 +5,11 @@ Owner document: RISK_PORTFOLIO.md RK-42 (the loss per unit and its costs), RK-43
     funding or bracket is never defaulted) and RK-44 (the pre-trade liquidation estimate);
     research/binance.md BX-ACC-08 (the exchange's ``liquidationPrice`` is the authority after a
     fill) and BX-FLT-01 to BX-FLT-03 (tick and step); GLOSSARY.md 0.5 (money is Decimal); the
-    Phase 4 plan of 2026-10-15 (task R4, decisions D-11 and D-21).
-Filled in: Phase 4 (AR-P-04), task R4.
+    Phase 4 plan of 2026-10-15 (task R4, decisions D-11 and D-21); the Kraken plan of 2026-10-16
+    (.cache/kr-design/PLAN.md sections 4.4 and 4.5, task KR1) and P4 AMENDMENT 10.
+Filled in: Phase 4 (AR-P-04), task R4; Kraken task KR1 gave KRAKEN_PF its row (the liquidation
+    line, the CONTINUOUS_HOURLY funding model, its loss-per-unit terms and reserve, and the venue's
+    position caps).
 
 The formulas (evidence tags of the Phase 4 design, 2026-10-15):
 
@@ -38,13 +41,25 @@ and ``funding_estimate`` take a ``MarginModel``, which names the row they comput
   contracts of ``contract_value`` coin each, so its notional is ``contracts x contract_value x
   price`` (CONTRACT_LINEAR, ``contract_linear_notional``). The plan gives no cost-to-open row for
   either venue, so ``cost_to_open`` refuses them (fail closed: an unknown is never a default).
-* KRAKEN_PF (Kraken plan task KR0, a fail-closed PLACEHOLDER until task KR1): linear in the base
-  coin with no contract value (``_CONTRACT_TERMS``), and no formula yet (``PLACEHOLDER_ROWS``):
-  ``liquidation_price`` answers CALC_FAILURE, and ``cost_to_open`` and ``funding_estimate`` refuse
-  it (Kraken funding is continuous and hourly, which task KR1 builds). An unknown is never a
-  default (RK-43); the engine's caller turns the refusals into ``RISK.CALC_FAILURE``.
-* The funding INTERVAL always comes from the venue's data (``funding_times_within``), never from
-  an assumed 8 h.
+* KRAKEN_PF (Kraken plan 4.4 and 4.5, task KR1; ESTIMATE until P5 H5-07): linear in the base
+  coin with no contract value (``_CONTRACT_TERMS``), a venue row whose liquidation line is
+  ``venue_liquidation.isolated_line`` (``C = isolated margin + extra``, ``m = mmr + taker fee``),
+  on a USD NOTIONAL tier table only (``_ROW_BASIS``: a table of another basis is CALC_FAILURE);
+  no cost-to-open row (refused, as for the other venue rows). Its funding is CONTINUOUS_HOURLY
+  (``FUNDING_MODELS``): ``funding_estimate`` counts HOURS at an hourly relative rate, pro rata (no
+  funding times, no 8 h payments), the rate clamped into the instrument's
+  ``maxRelativeFundingRate`` and ``minRelativeFundingRate`` (``FundingCaps``, never a constant);
+  the loss per unit takes the larger adverse of ``relativeFundingRate`` and
+  ``relativeFundingRatePrediction`` over ``venue.kraken.funding_risk_h`` hours
+  (``hourly_cost_terms``; ``risk.inv.funding_intervals`` is for DISCRETE rows only, P4 AMENDMENT
+  10); the isolated funding reserve of R9 is ``hourly_funding_reserve``. The ABSOLUTE
+  ``fundingRate`` and ``fundingRatePrediction`` (USD per contract per hour) are never a rate here
+  (``HourlyFunding``: a logged cross-check only, plan 4.5). ``venue_position_cap`` applies the
+  venue's ``maxPositionSize``, ``maxOpenInterestUsd`` and ``maxOpenInterestShare``
+  (``RISK.VENUE_POSITION_CAP``). An unknown is never a default (RK-43); the engine's caller turns a
+  refusal into ``RISK.CALC_FAILURE``.
+* The funding INTERVAL of a DISCRETE row always comes from the venue's data
+  (``funding_times_within``), never from an assumed 8 h.
 
 How numbers are kept (plan section 3 and D-21): every intermediate value is an exact rational
 (``fractions.Fraction`` built exactly from the Decimal inputs), so no Decimal context, the global
@@ -85,14 +100,14 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_v
 
 from trader_domain.contract_family import COIN_VALUE_QUANTUM, ContractVenue
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import BracketBasis, BracketSource, BracketTable, BracketTier
 from trader_domain.risk_intent import OrderKind
 from trader_domain.risk_records import ExactDecimal
 from trader_domain.venue_liquidation import (
     TierLine,
     VenueMarginTerms,
-    bybit_isolated_line,
-    okx_isolated_line,
+    isolated_line,
 )
 from trader_domain.venues import MarginModel
 
@@ -138,13 +153,45 @@ _CONTRACT_TERMS: Final = MappingProxyType(
 """Per margin model: whether it has a ``contract_size`` (the USD of one inverse contract) and
 whether it has a ``contract_value`` (the coin of one CONTRACT_LINEAR contract). A model with no row
 here (a member appended later) is refused, never computed as another."""
-VENUE_ROWS: Final = frozenset({MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP})
-"""The margin models of the multi-venue plan's rows (4.4): ISOLATED only, with
-``VenueMarginTerms``, ESTIMATE until Phase 5 compares the venue's own liquidation price."""
-PLACEHOLDER_ROWS: Final = frozenset({MarginModel.KRAKEN_PF})
-"""The margin models that have a row here but no formula yet (Kraken plan task KR0, until task KR1
-gives KRAKEN_PF its line): the liquidation estimate is CALC_FAILURE, and the cost to open and the
-funding estimate are refused. Never computed as another row."""
+VENUE_ROWS: Final = frozenset(
+    {MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP, MarginModel.KRAKEN_PF}
+)
+"""The margin models of the venue rows (multi-venue plan 4.4; Kraken plan 4.4, task KR1): ISOLATED
+only, with ``VenueMarginTerms``, their line in ``venue_liquidation``, ESTIMATE until Phase 5
+compares the venue's own liquidation price."""
+PLACEHOLDER_ROWS: Final[frozenset[MarginModel]] = frozenset()
+"""The margin models that have a row here but no formula yet: the liquidation estimate is
+CALC_FAILURE, and the cost to open and the funding estimate are refused, never computed as another
+row. Empty since Kraken task KR1 gave KRAKEN_PF its line (task KR0 had put it here)."""
+_ROW_BASIS: Final = MappingProxyType({MarginModel.KRAKEN_PF: BracketBasis.NOTIONAL})
+"""The one tier basis a row's line is written for, where it has one (Kraken plan 4.4: the margin
+levels are USD NOTIONAL tiers, ``numNonContractUnits``): a table of another basis is CALC_FAILURE
+for that row, never read in another unit."""
+
+
+class FundingModel(StrEnum):
+    """How a venue charges funding (Kraken plan 4.5).
+
+    DISCRETE: payments at the venue's funding times, the interval from its data (Binance, Bybit,
+    OKX). CONTINUOUS_HOURLY: a relative rate per hour that accrues pro rata as unrealised PnL and
+    settles hourly or when the position changes (KRAKEN_PF; known an hour ahead, capped per
+    instrument).
+    """
+
+    DISCRETE = "DISCRETE"
+    CONTINUOUS_HOURLY = "CONTINUOUS_HOURLY"
+
+
+FUNDING_MODELS: Final = MappingProxyType(
+    {
+        MarginModel.BINANCE_USDM: FundingModel.DISCRETE,
+        MarginModel.BINANCE_COINM: FundingModel.DISCRETE,
+        MarginModel.BYBIT_LINEAR: FundingModel.DISCRETE,
+        MarginModel.OKX_SWAP: FundingModel.DISCRETE,
+        MarginModel.KRAKEN_PF: FundingModel.CONTINUOUS_HOURLY,
+    }
+)
+"""The funding model of each margin model (a model without a row is refused)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -663,13 +710,11 @@ def _tier_line(
 ) -> TierLine | None:
     """The collateral and the rate of ``tier``'s line for ``model``, or None when the row cannot
     use the tier. The two Binance rows: ``(W + cum, MMR)``, ``balance`` being WB - TMM1 + UPNL1;
-    the venue rows: ``venue_liquidation`` (``terms`` is given exactly for them)."""
+    the venue rows: ``venue_liquidation.isolated_line`` (``terms`` is given exactly for them)."""
     if terms is None:
         collateral = balance + Fraction(tier.cum)
         return collateral, Fraction(tier.maint_margin_ratio)
-    if model is MarginModel.OKX_SWAP:
-        return okx_isolated_line(side, balance, tier, terms)
-    return bybit_isolated_line(side, balance, tier, terms)
+    return isolated_line(model, side, balance, tier, terms)
 
 
 def _root(
@@ -747,8 +792,10 @@ def liquidation_price(  # noqa: PLR0913 - the model, the position, its margin an
     overshoot the consistent size, so the last tier still finds a root that lies inside the table),
     and only the last tier's own price beyond its cap is CALC_FAILURE. The exchange's
     ``liquidationPrice`` is the authority after a fill (BX-ACC-08); this is the estimate before
-    one. A row of ``PLACEHOLDER_ROWS`` (KRAKEN_PF until Kraken task KR1) is CALC_FAILURE after its
-    arguments are checked (it takes no ``VenueMarginTerms`` yet), whatever its wallet or pool.
+    one. A row of ``PLACEHOLDER_ROWS`` (none since Kraken task KR1) is CALC_FAILURE after its
+    arguments are checked, whatever its wallet or pool; so is a KRAKEN_PF table whose basis is not
+    NOTIONAL (``_ROW_BASIS``). For KRAKEN_PF ``wallet`` is the isolated margin at open, as for the
+    other venue rows.
 
     Raises:
         ValueError: ``model`` has no row here; ``side`` is FLAT; ``quantity``, ``entry_price``,
@@ -770,11 +817,12 @@ def liquidation_price(  # noqa: PLR0913 - the model, the position, its margin an
         balance = balance - Fraction(cross.other_maintenance) + Fraction(cross.other_upnl)
     inverse = cs is not None
     scale = _ONE if cv is None else cv
-    # a placeholder row has no line (Kraken task KR1 gives it one): no tier is ever tried, so the
-    # estimate is unknown, never another row's (RK-43)
+    # a placeholder row has no line, and a row's line is written for one tier basis: no tier is
+    # ever tried, so the estimate is unknown, never another row's (RK-43)
     index = (
         None
         if margin_model in PLACEHOLDER_ROWS
+        or _ROW_BASIS.get(margin_model, table.basis) is not table.basis
         else _tier_index(table, _size_at(table.basis, size, entry, cs, scale))
     )
     if index is None:
@@ -905,9 +953,9 @@ def cost_to_open(  # noqa: PLR0913 - the model, the order, the market and the le
     as the USD-M rule (the COIN-M document names the entry price only; UNVERIFIED).
 
     The rows are BINANCE_USDM (``contract_size`` None) and BINANCE_COINM (``contract_size`` the USD
-    of one contract). The multi-venue plan gives no cost row for BYBIT_LINEAR or OKX_SWAP, and
-    KRAKEN_PF is a placeholder row (Kraken task KR0), so they are refused: an unknown cost is never
-    a default (RK-43); the engine's caller turns the refusal into ``RISK.CALC_FAILURE``.
+    of one contract). The venue plans give no cost row for BYBIT_LINEAR, OKX_SWAP or KRAKEN_PF
+    (``VENUE_ROWS``), so they are refused: an unknown cost is never a default (RK-43); the engine's
+    caller turns the refusal into ``RISK.CALC_FAILURE``.
 
     Raises:
         ValueError: a model with no cost row; a contract size the model does not take, or a missing
@@ -916,9 +964,7 @@ def cost_to_open(  # noqa: PLR0913 - the model, the order, the market and the le
     sign = _sign(side)
     margin_model = _margin_model(model)
     if margin_model in VENUE_ROWS:
-        raise ValueError(
-            f"no cost-to-open row for {margin_model} (multi-venue plan 4.4 gives none)"
-        )
+        raise ValueError(f"no cost-to-open row for {margin_model} (the venue plans give none)")
     if margin_model in PLACEHOLDER_ROWS:
         raise ValueError(f"no cost-to-open row for {margin_model} (a placeholder row)")
     size = _not_negative(quantity, "the quantity")
@@ -958,7 +1004,89 @@ def fee_estimate(
     return _up(notional * _any_sign(rate, "the fee rate"))
 
 
-def funding_estimate(  # noqa: PLR0913 - the model, the position, the rate and its count
+def funding_model_of(model: MarginModel) -> FundingModel:
+    """The funding model of ``model`` (``FUNDING_MODELS``).
+
+    Raises:
+        ValueError: a model with no row here.
+    """
+    return FUNDING_MODELS[_margin_model(model)]
+
+
+class FundingCaps(_Value):
+    """The instrument's bounds of its hourly relative funding rate (Kraken plan 4.5; kept on the
+    instrument by task KR6): ``max_rate`` is ``maxRelativeFundingRate``, "the absolute value of the
+    maximum permissible funding rate" (above zero; 0.5% per hour on most perpetuals today, 1-2% on a
+    few, LIVE 2026-10-16), and ``min_rate`` is ``minRelativeFundingRate`` where the instrument has
+    one (pre-IPO perpetuals), else None: the bound below is then ``-max_rate``. Never a constant of
+    this module."""
+
+    max_rate: ExactDecimal
+    min_rate: ExactDecimal | None
+
+    @model_validator(mode="after")
+    def _bounds(self) -> Self:
+        if not 0 < self.max_rate < 1:
+            raise ValueError("the maximum relative funding rate lies in (0, 1)")
+        if self.min_rate is not None and not -1 < self.min_rate <= self.max_rate:
+            raise ValueError("the minimum relative funding rate lies in (-1, max_rate]")
+        return self
+
+    @property
+    def lower(self) -> Decimal:
+        """The lowest permissible rate: ``min_rate``, else ``-max_rate``."""
+        return -self.max_rate if self.min_rate is None else self.min_rate
+
+
+def capped_hourly_rate(rate: Decimal, caps: FundingCaps) -> Decimal:
+    """``rate`` (relative, per hour) clamped into ``[caps.lower, caps.max_rate]``, exactly.
+
+    Raises:
+        ValueError: ``rate`` is not a finite Decimal, or ``caps`` is not a FundingCaps.
+    """
+    value = _finite(rate, "the hourly funding rate")
+    if not isinstance(caps, FundingCaps):
+        raise ValueError("the caps are a FundingCaps")
+    return min(max(value, caps.lower), caps.max_rate)
+
+
+class HourlyFunding(_Value):
+    """The funding fields of one CONTINUOUS_HOURLY ticker row (Kraken plan 4.5, REST ``/tickers``
+    or the WS ticker).
+
+    ``relative_rate`` is ``relativeFundingRate`` (the rate of the current hour, relative, per hour)
+    and ``relative_prediction`` ``relativeFundingRatePrediction`` (the next hour's), None for a
+    REST row without it (the rate alone then; a WS frame without the field means 0, which the
+    adapter writes). ``absolute_rate`` and ``absolute_prediction`` are ``fundingRate`` and
+    ``fundingRatePrediction``: USD per contract per hour, the relative value times the index at
+    calculation time (LIVE PF_XBTUSD 1.5668 against 1.91e-05). They are a logged cross-check only
+    and NEVER a rate: nothing in this module reads them.
+    """
+
+    relative_rate: ExactDecimal
+    relative_prediction: ExactDecimal | None
+    absolute_rate: ExactDecimal | None
+    absolute_prediction: ExactDecimal | None
+
+
+def adverse_hourly_rate(side: PositionDirection, funding: HourlyFunding, caps: FundingCaps) -> Decimal:
+    """``r_h``: the larger ADVERSE of the relative rate and the relative prediction, per hour, each
+    clamped by ``caps`` first (Kraken plan 4.4 R9 and 4.5): ``max(0, side x capped rate)`` over the
+    two (a long pays a rate above zero, a short one below). Zero when both favour the side.
+
+    Raises:
+        ValueError: a FLAT side, or as ``capped_hourly_rate``.
+    """
+    sign = _sign(side)
+    if not isinstance(funding, HourlyFunding):
+        raise ValueError("the funding is an HourlyFunding")
+    rates = [funding.relative_rate]
+    if funding.relative_prediction is not None:
+        rates.append(funding.relative_prediction)
+    return max(Decimal(0), *(sign * capped_hourly_rate(rate, caps) for rate in rates))
+
+
+def funding_estimate(  # noqa: PLR0913 - the model, the position, the rate, its count and caps
     *,
     model: MarginModel,
     side: PositionDirection,
@@ -968,25 +1096,31 @@ def funding_estimate(  # noqa: PLR0913 - the model, the position, the rate and i
     intervals: int,
     contract_size: Decimal | None,
     contract_value: Decimal | None,
+    caps: FundingCaps | None = None,
 ) -> Decimal:
-    """What the position PAYS over ``intervals`` funding payments at ``rate`` (above zero: it pays;
-    below zero: it receives), in the margin asset, rounded up to ``MONEY_QUANTUM``, on the row of
-    ``model``.
+    """What the position PAYS over ``intervals`` at ``rate`` (above zero: it pays; below zero: it
+    receives), in the margin asset, rounded up to ``MONEY_QUANTUM``, on the row of ``model``.
 
-    One payment is the position value at the mark times the rate, in the margin asset: ``mark x q x
-    rate`` for BINANCE_USDM (DOC 2026-03-06) and BYBIT_LINEAR (ESTIMATE); ``N x CS / mark x rate``
-    in the coin for BINANCE_COINM (DOC); ``n x contract_value x mark x rate`` for OKX_SWAP (n
-    contracts, ESTIMATE). A long pays when the rate is above zero, a short when it is below.
-    ``intervals`` is counted from the venue's own funding times (``funding_times_within``), never
-    from an assumed 8 h interval. A row of ``PLACEHOLDER_ROWS`` is refused: KRAKEN_PF funding is
-    continuous and hourly (Kraken plan 4.5), a model that Kraken task KR1 builds, never a count of
-    discrete payments.
+    DISCRETE rows (``FUNDING_MODELS``; ``caps`` None, which a DISCRETE caller may leave out: the
+    one keyword with a default, so the P4 callers are unchanged): ``intervals`` funding payments,
+    one payment being the position value at the mark times the rate, in the margin asset: ``mark x
+    q x rate`` for BINANCE_USDM (DOC 2026-03-06) and BYBIT_LINEAR (ESTIMATE); ``N x CS / mark x
+    rate`` in the coin for BINANCE_COINM (DOC); ``n x contract_value x mark x rate`` for OKX_SWAP
+    (n contracts, ESTIMATE). ``intervals`` is counted from the venue's own funding times
+    (``funding_times_within``), never from an assumed 8 h interval.
+
+    CONTINUOUS_HOURLY (KRAKEN_PF; Kraken plan 4.5): ``rate`` is the relative rate PER HOUR,
+    clamped into the instrument's ``caps`` (given exactly for this model), and ``intervals`` is a
+    number of HOURS: ``mark x q x capped rate x hours``, pro rata, with no funding time and no
+    payment count (a partial hour is given as one more hour, the cautious side). A long pays when
+    the rate is above zero, a short when it is below. A row of ``PLACEHOLDER_ROWS`` is refused.
 
     Raises:
         ValueError: a model with no row or a placeholder row, a FLAT side, ``quantity`` negative,
             ``mark_price``, the contract size or the contract value not above zero (or given to a
-            model that does not take it, or missing), ``rate`` not finite, or ``intervals`` not an
-            integer of zero or more.
+            model that does not take it, or missing), ``rate`` not finite, ``intervals`` not an
+            integer of zero or more, or ``caps`` given to a DISCRETE row or missing for a
+            CONTINUOUS_HOURLY one.
     """
     sign = _sign(side)
     margin_model = _margin_model(model)
@@ -996,7 +1130,15 @@ def funding_estimate(  # noqa: PLR0913 - the model, the position, the rate and i
     payments = _integer(intervals, 0, "the number of funding intervals")
     size = _not_negative(quantity, "the quantity") * (_ONE if cv is None else cv)
     notional = _margin_notional(size, _positive(mark_price, "the mark price"), cs)
-    return _up(sign * _any_sign(rate, "the funding rate") * notional * payments)
+    hourly = FUNDING_MODELS[margin_model] is FundingModel.CONTINUOUS_HOURLY
+    if hourly != (caps is not None):
+        raise ValueError(
+            f"{margin_model} {'needs' if hourly else 'takes no'} funding caps (Kraken plan 4.5)"
+        )
+    paid = _any_sign(rate, "the funding rate")
+    if caps is not None:
+        paid = Fraction(capped_hourly_rate(rate, caps))
+    return _up(sign * paid * notional * payments)
 
 
 def funding_times_within(
@@ -1027,9 +1169,10 @@ def funding_times_within(
 class CostTerms(_Value):
     """The cost inputs of the loss per unit (RK-42): the entry and exit fee rates (taker unless the
     entry is post-only), the funding rate of one interval (signed, as the exchange sends it), the
-    number of intervals ``n_fund`` (``risk.inv.funding_intervals``; 0 for a delivery contract) and
-    the stop-slippage multiplier ``k_s`` (``risk.inv.slippage_k``). Unknown is not a value here: the
-    engine refuses the entry before it asks (RK-43)."""
+    number of intervals ``n_fund`` (``risk.inv.funding_intervals`` on a DISCRETE row, 0 for a
+    delivery contract; on a CONTINUOUS_HOURLY row the hours of ``venue.kraken.funding_risk_h``,
+    ``hourly_cost_terms``) and the stop-slippage multiplier ``k_s`` (``risk.inv.slippage_k``).
+    Unknown is not a value here: the engine refuses the entry before it asks (RK-43)."""
 
     entry_fee_rate: ExactDecimal
     exit_fee_rate: ExactDecimal
@@ -1092,3 +1235,149 @@ def loss_per_unit(
         loss = abs(entry - exit_price) + carry * entry + exit_fee * exit_price
         return _exact_decimal(loss)
     return _up(cs * abs(entry - exit_price) / entry + cs * (carry + exit_fee))
+
+
+# ---------------------------------------------------------------------------------------------
+# The CONTINUOUS_HOURLY rows of R4 and R9, and the venue position caps (Kraken task KR1)
+# ---------------------------------------------------------------------------------------------
+
+
+def funding_intervals_of(model: MarginModel, *, discrete: int, hourly_horizon_h: int) -> int:
+    """``n_fund`` of the loss per unit on the row of ``model`` (P4 AMENDMENT 10): ``discrete``
+    (``risk.inv.funding_intervals``) on a DISCRETE row, ``hourly_horizon_h`` (the wall-clock horizon
+    ``venue.kraken.funding_risk_h``, P4's 3 x 8 h) on a CONTINUOUS_HOURLY row. The planned hold is
+    not added on either, as DISCRETE's count ignores it.
+
+    Raises:
+        ValueError: a model with no row; a count not an integer of zero or more.
+    """
+    count = _integer(discrete, 0, "the discrete funding intervals")
+    hours = _integer(hourly_horizon_h, 0, "the hourly funding horizon")
+    if funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY:
+        return hours
+    return count
+
+
+def hourly_cost_terms(  # noqa: PLR0913 - the side, the funding and its caps, the fees and k_s
+    *,
+    side: PositionDirection,
+    funding: HourlyFunding,
+    caps: FundingCaps,
+    entry_fee_rate: Decimal,
+    exit_fee_rate: Decimal,
+    slippage_k: Decimal,
+    horizon_h: int,
+) -> CostTerms:
+    """The ``CostTerms`` of the loss per unit on a CONTINUOUS_HOURLY row (Kraken plan 4.5; R9
+    builds them, ``loss_per_unit``'s code is unchanged): the funding rate is ``side x r_h``
+    (``adverse_hourly_rate``: the larger adverse of the relative rate and its prediction, each
+    capped), so the term the loss counts is ``r_h`` per hour, and the intervals are ``horizon_h``
+    HOURS (``venue.kraken.funding_risk_h``, never ``risk.inv.funding_intervals``).
+
+    Raises:
+        ValueError: as ``adverse_hourly_rate``, a negative horizon, or a term ``CostTerms`` refuses.
+    """
+    adverse = adverse_hourly_rate(side, funding, caps)
+    return CostTerms(
+        entry_fee_rate=entry_fee_rate,
+        exit_fee_rate=exit_fee_rate,
+        funding_rate=_exact_decimal(_sign(side) * Fraction(adverse)),
+        funding_intervals=_integer(horizon_h, 0, "the hourly funding horizon"),
+        slippage_k=slippage_k,
+    )
+
+
+def hourly_funding_reserve(
+    *,
+    side: PositionDirection,
+    funding: HourlyFunding,
+    caps: FundingCaps,
+    mark_notional: Decimal,
+    hours: int,
+) -> Decimal:
+    """What R9 keeps back for one open CONTINUOUS_HOURLY position, because isolated funding is paid
+    from the general wallet (Kraken plan 4.4, DOC S-MARGIN): ``r_h x N_mark x hours``, ``r_h`` the
+    adverse rate of ``adverse_hourly_rate`` and ``hours`` ``venue.kraken.funding_reserve_h``,
+    rounded up to ``MONEY_QUANTUM``. COMPUTED (LIVE 2026-10-16T03:51:10Z): a PF_XBTUSD long of
+    N 49 USD keeps about 0.022 USD (the absolute prediction 1.5668 would keep 1,842 USD).
+
+    Raises:
+        ValueError: as ``adverse_hourly_rate``; a negative notional or hour count.
+    """
+    adverse = Fraction(adverse_hourly_rate(side, funding, caps))
+    notional = _not_negative(mark_notional, "the mark notional")
+    return _up(adverse * notional * _integer(hours, 0, "the reserve hours"))
+
+
+class PositionCaps(_Value):
+    """The venue's caps on one instrument (Kraken plan 4.4; kept on the instrument by task KR6),
+    each None when the instrument has none: ``max_position_size`` (``maxPositionSize``, the most
+    contracts one position may hold; one contract is one base unit), ``max_open_interest_usd``
+    (``maxOpenInterestUsd``, a hard cap on the market-wide open interest in USD) and
+    ``max_open_interest_share`` (``maxOpenInterestShare``, the largest share of the market-wide
+    open interest one user may hold on either side), with ``open_interest`` the market-wide open
+    interest in base units (the ticker's ``openInterest``), needed exactly when an open-interest cap
+    is given."""
+
+    max_position_size: ExactDecimal | None
+    max_open_interest_usd: ExactDecimal | None
+    max_open_interest_share: ExactDecimal | None
+    open_interest: ExactDecimal | None
+
+    @model_validator(mode="after")
+    def _ranges(self) -> Self:
+        for value in (self.max_position_size, self.max_open_interest_usd):
+            if value is not None and value <= 0:
+                raise ValueError("a position or open-interest cap lies above zero")
+        share = self.max_open_interest_share
+        if share is not None and not 0 < share <= 1:
+            raise ValueError("an open-interest share lies in (0, 1]")
+        if self.open_interest is not None and self.open_interest < 0:
+            raise ValueError("the open interest is zero or more")
+        capped = self.max_open_interest_usd is not None or share is not None
+        if capped and self.open_interest is None:
+            raise ValueError("an open-interest cap needs the open interest")
+        return self
+
+
+def venue_position_cap(  # noqa: PLR0913 - the side, the request, the position, price, caps, step
+    *,
+    side: PositionDirection,
+    quantity: Decimal,
+    held: Decimal,
+    price: Decimal,
+    caps: PositionCaps,
+    step: Decimal,
+) -> tuple[Decimal, RiskCode | None]:
+    """The largest quantity of ``quantity`` that the venue's caps allow on top of ``held`` (the
+    signed position in base units: above zero long), rounded DOWN to ``step``, and
+    ``RISK.VENUE_POSITION_CAP`` when that is less than asked (Kraken plan 4.4, P4 AMENDMENT 10 R9).
+
+    The resulting position ``held + side x q`` stays within ``max_position_size`` and within
+    ``max_open_interest_share x open_interest`` in size, and ``q`` adds no more than
+    ``max_open_interest_usd / price - open_interest`` to the market's open interest (every unit
+    counted as new interest: the cautious side). A cap that is None does not bind.
+
+    Raises:
+        ValueError: a FLAT side; ``quantity``, ``price`` or ``step`` not above zero; ``held`` not a
+            finite Decimal; ``caps`` not a PositionCaps.
+    """
+    sign = _sign(side)
+    wanted = _positive(quantity, "the quantity")
+    position = _any_sign(held, "the held position")
+    at = _positive(price, "the price")
+    _positive(step, "the step")
+    if not isinstance(caps, PositionCaps):
+        raise ValueError("the caps are a PositionCaps")
+    room = wanted
+    size_caps = [caps.max_position_size]
+    if caps.max_open_interest_share is not None and caps.open_interest is not None:
+        size_caps.append(caps.max_open_interest_share * caps.open_interest)
+    for cap in size_caps:
+        if cap is not None:
+            room = min(room, max(_ZERO, Fraction(cap) - sign * position))
+    if caps.max_open_interest_usd is not None and caps.open_interest is not None:
+        headroom = Fraction(caps.max_open_interest_usd) / at - Fraction(caps.open_interest)
+        room = min(room, max(_ZERO, headroom))
+    allowed = _snap(room, step, ROUND_FLOOR)
+    return allowed, (None if allowed >= quantity else RiskCode.VENUE_POSITION_CAP)

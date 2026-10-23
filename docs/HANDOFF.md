@@ -133,6 +133,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~13:05 local, Claude 85437152: MV14 + R12 STARTED in the session worktree
+  (wf_06a21247-e3c): MV14a L0 aggregate layer + keys -> MV14b decide = min(venue, aggregate) ->
+  MV14c MVP-1..7 properties + 3-venue RK-T06; R12-1 `ctl risk limits` after MV14a; R12-2
+  `ctl risk check` after R12-1 and MV14c; R12-3 architecture guards. Kraken only where the plans
+  and their AMENDMENT FV say; venue-generic seams otherwise. R11 mutation acceptance keeps running
+  on the tree copies (independent of the worktree). NEXT: integrate MV14/R12, gate, then R13
+  mutants (already in mutroot-b), R14 (GLOSSARY, exit names, ARM64 spot tests, report), H1-H4, V.
+
 - 2026-10-23 ~12:50 local, Claude 85437152: gate P4-R11-B3 run-0001 GREEN on d7309f26 (R11 batch 3 +
   FV2/FV3 kernels): ledger-exact (16 pytest, 4 mypy, 2 skip entries); each leg 28,921 passed
   (+3,278 over P4-R11-B2), 5 failed, 3 collect, 115 skipped (known debts); tools only the 6 known

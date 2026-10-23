@@ -3,8 +3,9 @@
 RiskEngine.evaluate is the executable path (P4:1121-1128, RK-12, INV-20): one admission
 lock per book for risk increases, the SAME collector as the preview, the L0 evaluate, an
 independent verify_approval, the RiskCheckRecord committed BEFORE the answer returns and,
-on an approved entry, the reservation in the same memory unit. dry_run and feasibility
-preview with no effect. recheck (RK-13) is not delivered here (task R11-C8).
+on an approved entry, the reservation in the same memory unit. RiskEngine.recheck (RK-13,
+H5-02, task R11-C8) judges an approval again before dispatch when a governing input moved,
+replacing its reservation in one unit. dry_run and feasibility preview with no effect.
 
 The injected provider is declared read-only, not authenticated or isolated.
 Packets and previews establish no native ENTRY, current fee/source evidence,
@@ -27,10 +28,13 @@ from trader.risk.memory_store import (
     CashBudgetRejected,
     Committed,
     ContextBinding,
+    DecisionReceipt,
+    DecisionRequest,
     EvaluationRequest,
     InvalidCommit,
     MemoryRiskRepository,
     PreparedDecision,
+    RecheckRequest,
     RequestConflict,
     Stale,
     _model,
@@ -59,7 +63,14 @@ from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import RiskCheckRecord, Sha256Hex, content_hash
 from trader_domain.risk_replay import DecisionContextV2
-from trader_domain.risk_reservations import reservation_views, reserve
+from trader_domain.risk_reservations import (
+    ReservationLedger,
+    ReservationPhase,
+    ReservationSpec,
+    reservation_views,
+    reserve,
+    revoke,
+)
 from trader_domain.risk_state import RiskState
 from trader_domain.risk_verdict import (
     FeasibilityAnswer,
@@ -165,8 +176,9 @@ class DerivedReservationIds:
     """Reservation ids derived from the book, the intent id and the admission stamp.
 
     No uuid, random source or clock (test_risk_static): the same intent at the same stamp is
-    the same id, two intents never share one, and an intent commits once (its receipt key),
-    so a committed id is never derived again.
+    the same id and two intents never share one. Each commit of an intent (its evaluation,
+    then each recheck that replaces it) moves the book's revision, so a committed id is never
+    derived again.
     """
 
     def next_id(self, intent: TradeIntent, stamp: AdmissionStamp) -> str:
@@ -245,14 +257,47 @@ class _Citations:
 
 
 @dataclass(frozen=True, slots=True)
+class _Under:
+    """The request a decision commits under: an evaluation, or a recheck superseding its prior's
+    reservation (None when the prior holds none)."""
+
+    request: DecisionRequest
+    superseded: str | None = None
+
+    def base(self, ledger: ReservationLedger, at_utc_ns: int) -> ReservationLedger:
+        """The ledger the decision builds on: ``ledger`` less the superseded reservation,
+        revoked at the decision record's moment as the store revokes it. A reservation L0 may
+        not revoke (dispatched, unknown, terminal) raises ValueError."""
+        if self.superseded is None:
+            return ledger
+        return revoke(ledger, self.superseded, at_utc_ns).ledger
+
+    def unit(  # noqa: PLR0913 - the fields of one PreparedDecision
+        self,
+        expected: AdmissionStamp,
+        answer: GateAnswer,
+        records: tuple[RiskCheckRecord, ...],
+        binding: ContextBinding | None,
+        spec: ReservationSpec | None,
+        ledger: ReservationLedger,
+    ) -> PreparedDecision:
+        """The unit of one decision under this request (no state update)."""
+        return PreparedDecision(
+            self.request, expected, answer, (), records, binding, spec, ledger, self.superseded
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class _View:
-    """The operands of one increase, bound to the private book at the decision's stamp."""
+    """The operands of one increase, bound to the private book at the decision's stamp;
+    ``ledger`` is the one the decision builds on (a recheck's prior revoked)."""
 
     snapshot: BookSnapshot
     inputs: RiskInputs
     limits: RiskLimitSet | None
     state: RiskState | None
     policy: EvaluationPolicy | None
+    ledger: ReservationLedger
 
 
 @dataclass(frozen=True, slots=True)
@@ -262,11 +307,13 @@ class _Retry:
 
 @dataclass(frozen=True, slots=True)
 class _Plain:
-    """A verdict without payload (a fault or a refusal) to record with a plain record."""
+    """A verdict without payload (a fault or a refusal) to record with a plain record, under
+    ``under`` (None: the intent's evaluation)."""
 
     answer: GateAnswer
     at_utc_ns: int
     citations: _Citations
+    under: _Under | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -277,6 +324,11 @@ class _Unit:
     unit: PreparedDecision
     citations: _Citations
     reducing: bool
+
+    @property
+    def under(self) -> _Under:
+        """The request this unit commits under."""
+        return _Under(self.unit.request, self.unit.superseded_reservation_id)
 
 
 _RETRY: Final = _Retry()
@@ -328,18 +380,29 @@ def _increase_view(
     original: TradeIntent,
     packet: PreviewPacket,
     expected: AdmissionStamp,
+    under: _Under | None = None,
 ) -> _View:
     """Bind the operands of an increase to the private book (dry_run and evaluate alike).
 
     Every stored reservation is counted: the packet must carry exactly the ledger's own
-    projection, and an unresolved commitment blocks a new increase. The state is the
+    projection, and an unresolved commitment blocks a new increase. A recheck (``under``
+    superseding its prior's reservation) is judged on that projection less exactly the prior's
+    own view, against the ledger with the prior revoked at the packet's moment. The state is the
     repository's own slot of the intent's venue scope (a detached copy), never the provider's.
     """
     # This separate detached copy was never exposed to the provider.
     snapshot = _increasing_view(repository, original.book)
     _require(snapshot.stamp == expected)
     inputs = packet.inputs.canonical_snapshot()
-    projection = reservation_views(snapshot.ledger)
+    ledger = snapshot.ledger
+    superseded = None if under is None else under.superseded
+    if superseded is not None:
+        stored = reservation_views(ledger).views
+        _require(content_hash(inputs.reservations) == content_hash(stored))
+        ledger = under.base(ledger, inputs.now_utc_ns) if under is not None else ledger
+        kept = tuple(view for view in stored if view.reservation_id != superseded)
+        inputs = inputs.model_copy(update={"reservations": kept}).canonical_snapshot()
+    projection = reservation_views(ledger)
     _require(
         not projection.blocks_new_increases
         and content_hash(inputs.reservations) == content_hash(projection.views)
@@ -353,7 +416,7 @@ def _increase_view(
     limits = packet.limits
     if limits is not None:
         limits = _model(RiskLimitSet, limits)
-    return _View(snapshot, inputs, limits, state, packet.policy)
+    return _View(snapshot, inputs, limits, state, packet.policy, ledger)
 
 
 def _public(answer: GateAnswer) -> GateAnswer:

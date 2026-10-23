@@ -19,6 +19,11 @@ Filled in: Phase 3 (AR-P-03), READ SIDE ONLY. PUBLIC streams only: there is no p
     the control DIALECT of each venue (``ControlDialect``), the PING message, the per-connection
     budgets of the two venues and the decoder of their control replies. The Binance encoding is
     byte-identical to Phase 3. Private routes are task MV19's and are still not written down.
+    Kraken plan task KR4 (.cache/kr-design/PLAN.md) adds the Kraken Derivatives PUBLIC route
+    (``/ws/v1``), the KRAKEN dialect (its subscribe frame, its public feeds, its replies), the
+    PROTOCOL ping rule and the Kraken per-connection bounds. The Binance, Bybit and OKX frames are
+    unchanged. The Kraken private feeds and their challenge login are tasks KR17 and KR19 (in the
+    safe box) and cannot be written down here.
 
 Design facts (LIVE 2026-10-10 unless marked; Phase 3 design, stream investigators):
 
@@ -95,6 +100,19 @@ venue documents named at each constant):
   subscribe, unsubscribe and login requests an hour. A stream NAME of the OKX dialect is the
   canonical text of an ``OkxChannelArg`` (``channel:instId``); the encoder turns each into the
   JSON OBJECT the venue reads, never into the text.
+* KRAKEN (KR4; DOC exchange/guides/futures/websockets and the keyless session of 2026-10-16,
+  .cache/kr-design/kraken-api/fixtures/ws_public_session.json and ws_errors_and_book_sol.json)
+  ``{"event":"subscribe","feed":F,"product_ids":[...]}``, and ``{"event":"subscribe",
+  "feed":"heartbeat"}`` for the one feed without products. A frame carries no request id. A
+  stream NAME of the dialect is the canonical text of a ``KrakenFeedArg`` (``book:PF_XBTUSD``,
+  ``heartbeat``); the names of one frame share one feed. Only the public feeds (book, ticker,
+  ticker_lite, trade, heartbeat) can be named, so a private feed cannot be subscribed through this
+  seam whatever the caller writes. The client pings at the WebSocket PROTOCOL level (an empty Ping
+  frame that the WebSocket library sends every ``venue.kraken.ws_ping_s``, default 30 s; Kraken
+  closes a connection that sent no ping for 60 s), never with a text message, and the heartbeat
+  feed is the proof that the connection is alive (the Pong is consumed by the library and never
+  seen above the transport). A connection may send 100 requests a second, and a client may hold
+  100 connections at once.
 """
 
 import json
@@ -198,6 +216,35 @@ MAX_OKX_FIELD_CHARS: Final = 64
 """Engineering bound: characters of one field of an OKX channel argument (the longest instrument id
 of the OKX captures of 2026-10-15 has 24, ``HOME-USD_UM_XPERP-310808``)."""
 
+# Venue bounds of the Kraken dialect (Kraken plan KR4; the DOC copies of 2026-10-16 are under
+# .cache/kr-design/account-costs-history/evidence/docs).
+KRAKEN_MAX_REQUESTS_PER_SECOND: Final = 100
+"""Kraken Derivatives (DOC exchange/guides/futures/ratelimits, "Websocket Limits": Requests 100,
+replenish period 1 second): the requests one connection may send in a second."""
+KRAKEN_MAX_CONNECTIONS: Final = 100
+"""Kraken Derivatives (the same DOC table: Connections 100): the connections a client may hold open
+at once. One stream transport holds at most ``MAX_SESSIONS_CEILING`` (8) of its settings."""
+KRAKEN_SERVER_PING_LIMIT_MS: Final = 60_000
+"""Kraken Derivatives (DOC exchange/guides/futures/websockets, "Keeping the connection alive"):
+the client sends a ping at least every 60 s or the connection is closed."""
+KRAKEN_PING_INTERVAL_MS: Final = 30_000
+"""Kraken plan KR4: the default of the class C key ``venue.kraken.ws_ping_s`` (30 s), half the
+venue's limit. The interval in force is the stream setting that the key fills
+(``StreamSettings.protocol_ping_s``), bounded by ``MAX_PING_INTERVAL_MS``."""
+MAX_KRAKEN_PRODUCT_CHARS: Final = 64
+"""Engineering bound: characters of one Kraken product id (the longest of the 229 instruments of
+2026-10-16 has 16, ``PF_ANTHROPICXUSD``; an option such as ``OF_XBTUSD_261030_100000_C`` of the
+FV capture of 2026-10-23 has 25)."""
+KRAKEN_HEARTBEAT_FEED: Final = "heartbeat"
+"""The Kraken public feed without products: a frame at timed intervals, the proof that a Kraken
+connection is alive (KR4). Every other public feed names its products."""
+KRAKEN_PRODUCT_FEEDS: Final = frozenset({"book", "ticker", "ticker_lite", "trade"})
+"""The Kraken public feeds that are subscribed per product (DOC: the public catalogue is book,
+ticker, ticker_lite, trade and heartbeat; LIVE 2026-10-16: all five answered)."""
+KRAKEN_PUBLIC_FEEDS: Final = KRAKEN_PRODUCT_FEEDS | frozenset({KRAKEN_HEARTBEAT_FEED})
+"""Every feed a Kraken stream name may hold. A later product family (FV plan) adds its public feed
+here, never a private one."""
+
 # Local refusals: ``StreamRefusedError.rule`` values shared by every implementation and the suite.
 REFUSED_CONTROL_RATE: Final = "control-rate"
 REFUSED_ORIGIN: Final = "origin-not-allowed"
@@ -238,6 +285,7 @@ class ControlDialect(StrEnum):
     BINANCE = "BINANCE"
     BYBIT = "BYBIT"
     OKX = "OKX"
+    KRAKEN = "KRAKEN"  # Kraken plan KR4
 
 
 class StreamAccess(StrEnum):
@@ -262,6 +310,10 @@ class StreamRoute(StrEnum):
     route also carries private algo-order channels behind a login, which this seam cannot send.
     LIVE 2026-10-15: each route answered its subscribes; ``candle1m`` on ``/ws/v5/public`` is an
     error.
+    KR4: ``KRAKEN_PUBLIC`` (``/ws/v1``) is the one stream endpoint of Kraken Derivatives. It also
+    serves the private feeds behind a signed challenge; this seam can name neither the challenge
+    nor a private feed (``KrakenFeedArg`` admits the public feeds only). LIVE 2026-10-16: the five
+    public feeds answered there without a key.
     There is no free path string anywhere in the seam: a route is one of these members, and each
     route has exactly one dialect.
     """
@@ -271,6 +323,7 @@ class StreamRoute(StrEnum):
     BYBIT_LINEAR_PUBLIC = "BYBIT_LINEAR_PUBLIC"
     OKX_PUBLIC = "OKX_PUBLIC"
     OKX_BUSINESS = "OKX_BUSINESS"
+    KRAKEN_PUBLIC = "KRAKEN_PUBLIC"
 
     @property
     def path(self) -> str:
@@ -279,7 +332,8 @@ class StreamRoute(StrEnum):
 
     @property
     def access(self) -> StreamAccess:
-        """Every route carries public data only (private routes are task MV19's)."""
+        """Every route carries public data only (private routes are task MV19's; the Kraken
+        private feeds are KR17's, relayed by the safe box)."""
         return StreamAccess.PUBLIC
 
     @property
@@ -295,6 +349,7 @@ _ROUTE_PATHS: Final = MappingProxyType(
         StreamRoute.BYBIT_LINEAR_PUBLIC: "/v5/public/linear",
         StreamRoute.OKX_PUBLIC: "/ws/v5/public",
         StreamRoute.OKX_BUSINESS: "/ws/v5/business",
+        StreamRoute.KRAKEN_PUBLIC: "/ws/v1",
     }
 )
 _ROUTE_DIALECTS: Final = MappingProxyType(
@@ -304,6 +359,7 @@ _ROUTE_DIALECTS: Final = MappingProxyType(
         StreamRoute.BYBIT_LINEAR_PUBLIC: ControlDialect.BYBIT,
         StreamRoute.OKX_PUBLIC: ControlDialect.OKX,
         StreamRoute.OKX_BUSINESS: ControlDialect.OKX,
+        StreamRoute.KRAKEN_PUBLIC: ControlDialect.KRAKEN,
     }
 )
 
@@ -381,7 +437,9 @@ class StreamTarget:
 class ControlMethod(StrEnum):
     """The only control methods the seam can send. Which ones a dialect has is
     ``DIALECT_METHODS``: Binance subscribes, unsubscribes and lists; Bybit and OKX subscribe,
-    unsubscribe and PING (MV5). PING carries no parameter and is encoded per dialect."""
+    unsubscribe and PING (MV5); Kraken subscribes and unsubscribes (KR4: its ping is a WebSocket
+    protocol frame that the transport's library sends, never a message of the seam). PING
+    carries no parameter and is encoded per dialect."""
 
     SUBSCRIBE = "SUBSCRIBE"
     UNSUBSCRIBE = "UNSUBSCRIBE"
@@ -400,6 +458,7 @@ DIALECT_METHODS: Final = MappingProxyType(
         ControlDialect.OKX: frozenset(
             {ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE, ControlMethod.PING}
         ),
+        ControlDialect.KRAKEN: frozenset({ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE}),
     }
 )
 """The control methods of each dialect (a total table)."""
@@ -412,7 +471,8 @@ _VENUE_OPS: Final = MappingProxyType(
         ControlMethod.PING: "ping",
     }
 )
-"""The ``op`` word of a method in the Bybit and OKX dialects."""
+"""The ``op`` word of a method in the Bybit and OKX dialects, and the ``event`` word of a Kraken
+SUBSCRIBE or UNSUBSCRIBE."""
 _METHOD_OF_OP: Final = MappingProxyType({op: method for method, op in _VENUE_OPS.items()})
 
 

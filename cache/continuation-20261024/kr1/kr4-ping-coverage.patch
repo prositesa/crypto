@@ -1,0 +1,16 @@
+diff --git a/tests/unit/config/test_defaults.py b/tests/unit/config/test_defaults.py
+--- a/tests/unit/config/test_defaults.py
++++ b/tests/unit/config/test_defaults.py
+@@ -98,2 +98,3 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
+     "setup.step": (0, "DP section 6"),
++    "venue.kraken.ws_ping_s": (30, "Kraken plan KR4: WebSocket protocol ping interval"),
+ }
+diff --git a/tests/unit/config/test_properties.py b/tests/unit/config/test_properties.py
+--- a/tests/unit/config/test_properties.py
++++ b/tests/unit/config/test_properties.py
+@@ -93,4 +93,5 @@ _INT_KEYS: Final = (
+     "exec.recv_window_ms",  # BX-CFG-02, BX-TIME-01 (milliseconds)
+     "time.offset_alarm_ms",  # BX-CFG-03 (milliseconds)
+     "time.resync_interval_s",  # BX-CFG-03 (seconds)
++    "venue.kraken.ws_ping_s",  # Kraken plan KR4: WebSocket protocol ping interval (seconds)
+     "data.max_age_ms.book_top",  # Phase 3 data quality thresholds (MARKET_INTELLIGENCE section 11)

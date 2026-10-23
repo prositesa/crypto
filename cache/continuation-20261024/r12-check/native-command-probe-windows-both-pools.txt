@@ -1,0 +1,23 @@
+RISK CHECK (dry run; nothing sent or stored)
+guard facts: OFFLINE (dry run)
+book: PAPER
+decision: REJECTED
+codes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN
+binding constraint: none
+  quantity                    unknown
+  notional USD                unknown
+  effective leverage          unknown
+  margin                      unknown
+  liquidation price estimate  unknown
+  liquidation distance        unknown
+  required liquidation distance unknown
+request weight used: 154
+
+
+EXIT 1 RESULTS 1
+{"intent_id":"ti_J02WC314PP7HE3S7PNVZS58E0F","book":"PAPER","venue":"USD_M","effect":"RISK_INCREASING","decision":"REJECTED","reason_codes":["RISK.CALC_FAILURE","RISK.LIQUIDITY_UNKNOWN"],"binding_constraint":null,"approved_quantity":null,"approved_notional_usd":null,"approved_notional_fraction":null,"effective_leverage":null,"margin_type":null,"margin_asset":null,"max_loss_fraction":null,"worst_case_loss_r":null,"risk_reward_net":null,"liq_price_estimate":null,"liq_distance_fraction":null,"liq_required_fraction":null,"cvar_contribution_fraction":null,"utilization":[],"limit_set_hash":"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459","limit_set_status":"REGISTRY_DEFAULT","valid_until_utc_ns":null,"inputs_hash":"b4608865d6a953ff6e6dff2268dbdcee2a261d97d0110d985c29e96e19884ccb","derived_hash":"986f5f5248351e52a0382f2c67c1d2f278c182856c868a366c7ff683bb6098e5","engine_version":"p4-r11","dry_run":true,"reservation_id":null,"binding_scope":null,"policy_hash":"c6e54954da42c57a1916d78c0fc9a17d3a399241df7b7ed4f3ea8c969e41a71a","gates":{"codes":["RISK.CALC_FAILURE","RISK.LIQUIDITY_UNKNOWN"],"notes":["guard facts: PAPER","guard facts: PAPER (sbox unavailable)","market integrity: INACTIVE (explicit HUMAN policy)"]}}
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\r12-check\native_command_probe.py", line 23, in <module>
+    assert code == 0
+           ^^^^^^^^^
+AssertionError

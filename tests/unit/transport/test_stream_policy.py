@@ -200,7 +200,12 @@ def target(origin: str = FSTREAM, route: StreamRoute = StreamRoute.PUBLIC) -> St
     return StreamTarget(origin, route)
 
 
-@pytest.mark.parametrize("route", list(StreamRoute))
+# The two routes of the Binance hosts. MV5 appended the Bybit and OKX routes; which origin may use
+# which route is task MV12's binding, so this test does not pin a Binance origin on them.
+BINANCE_ROUTES = (StreamRoute.PUBLIC, StreamRoute.MARKET)
+
+
+@pytest.mark.parametrize("route", BINANCE_ROUTES)
 def test_a_listed_origin_is_allowed_on_both_routes(route: StreamRoute) -> None:
     allowed = target(FSTREAM, route)
     checked = check_target(allowed, settings(FSTREAM))

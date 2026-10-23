@@ -1,4 +1,4 @@
-"""The control messages of the three venue dialects (multi-venue plan MV5).
+"""The control messages of the venue dialects (multi-venue plan MV5; Kraken plan KR4).
 
 Every expected text is written from a source, never derived from the code under test:
 
@@ -9,6 +9,7 @@ Every expected text is written from a source, never derived from the code under 
   2026-10-15 (LA-MV1, .cache/mv-design/fixtures/bybit/ws_control.json and
   okx/ws_control_public.json), with the request ids written as this seam writes them (decimal
   text); the plan text ``{"op":"ping"}`` for the Bybit PING and the captured text ``ping`` for OKX.
+* KRAKEN: tests/unit/stream/test_kraken_dialect.py (KR4); here only the shared pins and bounds.
 """
 
 import json
@@ -34,6 +35,7 @@ from trader_domain.stream_seam import (
 BINANCE = ControlDialect.BINANCE
 BYBIT = ControlDialect.BYBIT
 OKX = ControlDialect.OKX
+KRAKEN = ControlDialect.KRAKEN
 CHINESE = "币安人生"  # the Chinese-named USD-M symbol of the non-ASCII addendum (2026-10-16)
 
 
@@ -46,8 +48,8 @@ def control(
 # --- the vocabulary ----------------------------------------------------------------------------
 
 
-def test_the_dialects_are_the_three_venues_in_order() -> None:
-    assert [member.value for member in ControlDialect] == ["BINANCE", "BYBIT", "OKX"]
+def test_the_dialects_are_the_four_venues_in_order() -> None:
+    assert [member.value for member in ControlDialect] == ["BINANCE", "BYBIT", "OKX", "KRAKEN"]
 
 
 def test_each_dialect_has_exactly_its_methods() -> None:
@@ -59,6 +61,7 @@ def test_each_dialect_has_exactly_its_methods() -> None:
         },
         BYBIT: {ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE, ControlMethod.PING},
         OKX: {ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE, ControlMethod.PING},
+        KRAKEN: {ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE},
     }
 
 
@@ -81,8 +84,16 @@ def test_the_dialect_must_be_a_member_never_a_string(dialect: Any) -> None:
         (ControlMethod.PING, BINANCE),
         (ControlMethod.LIST_SUBSCRIPTIONS, BYBIT),
         (ControlMethod.LIST_SUBSCRIPTIONS, OKX),
+        (ControlMethod.PING, KRAKEN),
+        (ControlMethod.LIST_SUBSCRIPTIONS, KRAKEN),
     ],
-    ids=["binance-has-no-ping", "bybit-cannot-list", "okx-cannot-list"],
+    ids=[
+        "binance-has-no-ping",
+        "bybit-cannot-list",
+        "okx-cannot-list",
+        "kraken-pings-at-the-protocol-level",
+        "kraken-cannot-list",
+    ],
 )
 def test_a_method_the_dialect_does_not_have_is_refused(
     method: ControlMethod, dialect: ControlDialect
@@ -103,12 +114,21 @@ def test_a_ping_carries_no_parameter(dialect: ControlDialect) -> None:
 def test_every_dialect_keeps_the_frame_bounds(
     dialect: ControlDialect, method: ControlMethod
 ) -> None:
-    name = {BINANCE: "btcusdt@bookTicker", BYBIT: "tickers.BTCUSDT", OKX: "tickers:BTC-USDT-SWAP"}
+    pattern = {
+        BINANCE: "s{}usdt@bookTicker",
+        BYBIT: "tickers.S{}USDT",
+        OKX: "tickers:S{}-USDT-SWAP",
+        KRAKEN: "book:PF_S{}USD",  # one feed per frame and each product once (KR4)
+    }
+
+    def names(count: int) -> tuple[str, ...]:
+        return tuple(pattern[dialect].format(index) for index in range(count))
+
     with pytest.raises(ValueError, match="1 to 50"):
         control(method, (), 1, dialect)
     with pytest.raises(ValueError, match="1 to 50"):
-        control(method, (name[dialect],) * 51, 1, dialect)
-    assert len(control(method, (name[dialect],) * 50, 1, dialect).params) == 50
+        control(method, names(51), 1, dialect)
+    assert len(control(method, names(50), 1, dialect).params) == 50
     for bad in ("two words", 'a"quote', "back\\slash", "tab\there"):
         with pytest.raises(ValueError, match="parameter 0"):
             control(method, (bad,), 1, dialect)

@@ -133,6 +133,18 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~07:20 local, Claude 85437152: FV PLAN DONE (wf_57ef5d2e-f88: four venue researchers
+  from official docs, internal change map, architect, safety/facts/consistency reviewers, reviser
+  applied all 41 findings). .cache/fv-design/PLAN.md (2,322 lines; research/ beside it) copied to
+  the original checkout's .cache (sync-state). Accepted with the recommended defaults Q-FV-1..33
+  (readme-answers on main a163b7a2, merged into the PR branch); Q-FV-29 timing default A (build
+  everything, OFF, before GO LIVE; ESTIMATE +1-3 weeks) asked to the user again, B = futures first.
+  ROADMAP section 0 added. RUNNING: wf_9acb8185-468 = LA-FV1 (append the section 9.2 amendment
+  texts and 9.1 futures hand-offs to the owning plans in .cache), LA-FV3 (keyless public fixtures
+  into .cache/fv-fixtures/), FV2 (L0 cash/margin kernels, new files) and FV3 (L0 option/structure
+  kernels, new files); and R11 batch 3 (wf_bfb265a1-009). NEXT: integrate both; one whole gate for
+  R11 batch 3 + FV2/FV3 on the branch; then R11 acceptance; FV0/FV1 after P4-V.
+
 - 2026-10-23 ~05:40 local, Claude 85437152: USER SCOPE AMENDMENT recorded on main (417d9b90) and the
   PR #4 branch: all four exchanges (Binance, Bybit, OKX, Kraken) built COMPLETELY with every
   trading product (spot, margin, futures, options, ...), the bot trades FUTURES ONLY by default,

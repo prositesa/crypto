@@ -133,6 +133,15 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-23 ~14:00 local, Claude 85437152: R11 mutation acceptance, first pass: 261 KILLED, 0
+  SURVIVED, 5 INFRA (exit 1 without a failing test: C4-M22, C4-M24, C4-M06, RV-M08, C5-M06; re-run
+  them alone). Both runs were STOPPED after about 70 minutes by the session's limit on background
+  commands (no mutations.log, a mutate-state.json left; mutate.py recovered the mutated engine.py
+  on restart). The remaining 105 + 102 ids (and R13's 22) now run DETACHED from the session
+  (PowerShell Start-Process, pids 15356/16276) through .cache/p4-impl/run_rest.py in each copy,
+  log .cache/p4-impl/rest-run.log there. RULE for successors: start any run longer than about 45
+  minutes (whole gates, mutation runs) detached, not as a session background command.
+
 - 2026-10-23 ~14:30 local, Claude 85437152: user decisions recorded on main (f88cb85f): Claude and
   Codex balance the work without asking him (AGENTS.md section 3); Claude took over the SAFE BOX
   (SI3/SI7) and decision-quality (B/LE) claims (board rows updated on main and the branch).

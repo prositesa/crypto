@@ -133,6 +133,72 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+<<<<<<< HEAD
+=======
+- 2026-10-23 ~04:05 local, Claude 85437152: batch 2 complete on the PR #4 branch as 8d0976a0 +
+  75946797 (pushed). Whole gate P4-R11-B2 run-0001 RUNNING from the session worktree on 75946797
+  (log .cache/claude-85437152/gate-P4-R11-B2.log). Batch 3 RUNNING in the worktree
+  (wf_bfb265a1-009): G1+G2 (paper leverage-bound producer + D13 mapping of the unkeyed terms, so
+  the production composition approves PAPER/SIM entries without fixtures), C8 recheck (uses
+  revoke), C9a Portfolio + collect_book statistics (G3) + the second SCOPE-LATER grant; then
+  P4-15 AMD4 resume driver. NEXT: read P4-R11-B2; record it here and on PR #4; integrate batch 3;
+  then the R11 acceptance step (every R11 mutation through mutate.py with ROOT = the worktree,
+  gate P4-R11), then MV14.
+
+- 2026-10-23 ~08:00 local, Claude 85437152, R11 BATCH 2 WRITTEN AND REVIEWED (wf_f90d2246-09a, 28
+  agents; reports + 128 drafted mutations in .cache/claude-85437152/batch2/). On the PR #4 branch:
+  part 1 8d0976a0 (F1, P9, AMD3, R13) and part 2 (C5 collector, C6 build_risk_engine + K8, C7
+  RiskEngine.evaluate, the lead's D8 wiring: build_risk_engine passes release_sha256=
+  risk_release_sha256(); the C6 tripwire replaced by test_the_built_engine_binds_the_release_
+  identity_of_its_sources). Each slice's focused and broad Linux leg-B runs: only ledger failures.
+  Facts and choices to keep (all defaults under the standing rule unless marked):
+  - F1 DONE (option a): a retained hold whose financial projection differs is re-derived at the new
+    read (its instrument, quantity, approved price, side, order kind, paying pool; the new read's
+    sources) and charged max(original, re-derived); never below the original; no ratchet; stored
+    holds never change; prior_holds carry the charged amounts; other-pool holds re-derived
+    fail-closed, not charged; another release, or a missing mark/last/fee/pool/coin index for a
+    held symbol, refuses SOURCE_CHANGED. Supersedes "any change closes; no repricing" (~3915).
+    The collector must bring fresh mark, last, fee row, paying pool and coin index for EVERY held
+    symbol.
+  - D12 wording: "the tighter in the LIMIT_DIRECTIONS sense" (min for caps, max for floors,
+    intersection for lists). A reduction with no usable owned clock is still answered at moment 0
+    (INV-20), never host time.
+  - C6: K8 green (no unread Phase 4 key). inputs.py _collected_book_terms (C5 defect: every
+    production entry STATS_UNAVAILABLE) fixed under C6: collect() binds Stage A's stress moves and
+    clusters at terms.method.cluster_rho.
+  - C7: per-book lock, audit before return, INV-20 (reduction returned + journaled + counted, D9),
+    RK-T06 with a Fraction oracle and a first-attempt spy, _ATTEMPTS=4 liveness bound (a publisher
+    faster than one collection refuses increases CALC_FAILURE, never approves), expiry at the
+    owned clock (no owned time: nothing expires). Mutations R11-M07, LOCK, AUDIT-AFTER,
+    DRYRUN-RESERVES, UNRESTORED-FRESH killed on scratch copies (mutate.py on Linux still to run).
+  - R13 DONE except P4:1784 "the value from the mirror": exchange status takes the offline limit
+    set; the mirror seam exists (mirrored_leverage_caps) but no production CeilingSource exists
+    until SI9. DEBT for SI9/P5: wire ExchangeWiring.leverage_caps() to the mirror.
+  OPEN GAPS (owners assigned: R11 batch 3 unless noted):
+  - G1 no virtual leverage-bound producer: every production PAPER/SIM entry gets guard_leverage
+    None -> CALC_FAILURE (tests use a fixture bound). Batch 3.
+  - G2 max_price_age_ns and 7 other UnkeyedTerms (stop/entry slippage bps, operating, bracket,
+    schedule and integrity ages, integrity_enabled) have no settings source; operating age None
+    closes every entry. Batch 3 proposes the mapping as decision D13 (default) before R12.
+  - G3 collect_book returns empty stress moves/clusters: Portfolio (C9) needs a statistics source.
+  - G4 L0 R9 defects found by P9/test_determinism (fail-closed CALC_FAILURE, no unsafe approval
+    observed): MARKET ADD past mark and LIMIT ADD above mark (RK-55 one step at MARK vs verify at
+    worst price, risk_verify.run:1626); stop beyond the combined entry raises in
+    stop_distance_fraction (risk_sizing.py:687); LIMIT_OPEN_POSITIONS utilization row reads 17/6;
+    binding label LIMIT_STRESS_LOSS after an INV_LOSS_CHASING clip; COIN-M short MARKET pool cost
+    and cap_candidate rounding disagree with risk_verify; possible fast-budget credit of a
+    non-fast held position on a fast ADD; risk_verify._price_shape does not re-check the
+    max_slippage_bps ceiling; G8 gives RISK.CEILING_HEADROOM where P4:1736 says
+    RISK.LIMIT_OPEN_POSITIONS. Owner: P4-H2 (root fixes allowed there); reproducer
+    .cache/claude-85437152/mut/P4-08/repro_add_l0.py.
+  - P4:328 property-file law: P9 runs 6.78 s and the file holds a 16-case example test
+    (test_p9_each_fence_term_binds_an_approval_at_its_edge); move it in H2 or record as deviation.
+  NEXT: focused Linux run of the D8 wiring (running), commit part 2 on the branch, push (PR #4
+  updates), whole gate `linux_gate.py gate --label P4-R11-B2` on the branch head; batch 3 =
+  G1+G2 (paper leverage bound + unkeyed terms, D13), C8 recheck, C9a Portfolio + G3, then P4-15
+  AMD4 resume, then R11 acceptance (all R11 mutations through mutate.py, gate P4-R11).
+
+>>>>>>> 261bb82a (HANDOFF: batch 2 committed, gate P4-R11-B2 running, batch 3 started)
 - 2026-10-23 ~01:50 local, Claude 85437152: OPEN PR https://github.com/prositesa/crypto/pull/4
   ("R11 batch 2"), branch claude/project-status-remaining-dd262f. On the branch, not on main:
   8d0976a0 (F1 cash re-derivation, P9 fence property, AMD3 authority properties, R13 leverage cap

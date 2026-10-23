@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION] tests/unit/ctl/test_risk_command.py::test_r12_intent_fixtures_use_the_real_strict_intent_schema tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+........                                                                 [100%]
+8 passed in 40.00s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-23T23:32:54.070761+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 148684, "steps": {"snapshot": {"exit": 0, "seconds": 31.5, "tail": "{\"files\": 1184, \"directories\": 128, \"skipped\": 0}", "files": 1184, "directories": 128, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 42.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 8}, "deselected": 0, "failures": [], "skips": {}}}}}

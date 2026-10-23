@@ -143,12 +143,18 @@ commit. History stays in git; this file says only what is true now.
   Implement the existing MV8 public OKX read plan using saved vendor captures/fixtures;
   inspect for prior partials before writing. Scope: src/trader/adapters/okx/* NEW public
   modules, tests/unit/adapters/okx/* and tests/fixtures/okx/*; exact OKX settings URL grant
-  rows in tests/architecture/rules/scope.py and their owner/negative pins. Report additional
+  rows in tests/architecture/rules/scope_mv.py and owner/negative pins in
+  tests/unit/boundary/test_scope_rule.py and test_scope_mv_rule.py (scope correction
+  authorized by root after normal sync EXIT0, 2026-10-24). Report additional
   shared paths before editing. Preserve native transport identities, all financial decimals,
   explicit unknown/refusal states, budget/source provenance and no signed/write endpoint.
   Finish current canonical public-composition tests and hand off those stable files BEFORE
   entering this worktree. No other active writer owns these files in THIS worktree. Evidence
   goes in the canonical cache. No main merge, credentials or live exchange probe.
+  Read-only preflight: old Claude worktree still has only OKX __init__.py; no MV8 partial
+  source or completed review to restore. Reuse the 40 LA-MV1 captures and saved official
+  documentation; no recapture. Preserve status cadence 1/5s, other endpoint windows and
+  the public/business stream route split. Canonical public extraction is handed off.
 
 - 2026-10-24, Codex 01a16a93 / win-naji: user explicitly expands continuation to PARALLEL
   TASK BRANCHES (readme-answers, AGENTS section3). Current PR4 R12 edits remain preserved here;

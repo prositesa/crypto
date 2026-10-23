@@ -220,6 +220,9 @@ _REFERENCE_RULES: Final[Mapping[ContractVenue, _ReferenceRule | None]] = Mapping
         ContractVenue.COIN_M: None,
         ContractVenue.BYBIT_LINEAR: _ReferenceRule(1, _SymbolStyle.VENUE_SYMBOL),
         ContractVenue.OKX_SWAP: _ReferenceRule(2, _SymbolStyle.COIN_USDT),
+        # Kraken (task KR0 of .cache/kr-design/PLAN.md): a fail-closed placeholder until task KR3
+        # gives the segment its rank (after OKX) and its symbol style: never a reference yet
+        ContractVenue.KRAKEN_PF: None,
     }
 )
 """Which listing segments may hold a reference instrument, in which order, and how its symbol is

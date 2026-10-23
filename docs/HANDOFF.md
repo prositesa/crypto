@@ -138,6 +138,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (2026-10-22; Claude 85437152 continues the SAME R11 claim; earlier context preserved below)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: KR5 Linux B focused GREEN174/0fail/0skip on
+  immutable bf377c03f (1180files, all unchanged), canonical evidence
+  linux-archives/KR5-FOCUSED/{manifest,result}.json + raw run.log. Draft PR #5 opened into
+  main: https://github.com/prositesa/crypto/pull/5; depends on #4, merge #4 first. Verified
+  MERGEABLE/CLEAN with gh; no PR/main merged. NEXT is full gate/ARM and recovering or newly
+  recording the absent raw capture under its own honest provenance; never rerun a summary
+  as if it were46,960 original messages. Source/test-strength review remains closed as above.
+
 - 2026-10-24, Codex 01a16a93 / win-naji / root: KR5 IMPLEMENTATION CHECKPOINT,
   not full acceptance. Added exact native KrakenBookFrame/Kind and per-product KrakenBookSync;
   snapshot replacement, seq+1, absolute set/delete, drop/resubscribe on fault, shared5000-level

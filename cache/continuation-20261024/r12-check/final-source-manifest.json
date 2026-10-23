@@ -1,0 +1,87 @@
+{
+  "recorded_at_utc": "2026-10-23T23:11:29.296250+00:00",
+  "canonical_root": "C:\\Users\\NSDAA\\CRYPTO",
+  "source_frozen": true,
+  "files": [
+    {
+      "path": "src/trader/admin/ctl/risk.py",
+      "sha256": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab",
+      "bytes": 46838
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_wiring.py",
+      "sha256": "87de2201432a6d0d8bd08cfd9780b8ab8e732ccc965475d5d2fb2c3eeaa6a13e",
+      "bytes": 19853
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_render.py",
+      "sha256": "658a4b4f3c3645f93b944d79d9c3357cbe3298a4dd92e5aea82bd0009f1754f0",
+      "bytes": 18976
+    },
+    {
+      "path": "src/trader/risk/engine.py",
+      "sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "bytes": 73676
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "bytes": 82904
+    },
+    {
+      "path": "tests/unit/ctl/risk_support.py",
+      "sha256": "a26e91cffb50d429a1a0c3da3809fdaa4d549cadb705831f779c25bb9c78cf0f",
+      "bytes": 16372
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "sha256": "b6e4bd3cfd2fb6abbac43bee16639f9c14aaef718185bc412781c0bbe02b3a33",
+      "bytes": 71187
+    },
+    {
+      "path": "tests/unit/risk/test_offline_preview.py",
+      "sha256": "0f151ec091c3ee0616c7a9f816c84cf0d42ea98cd89e4a93cbf4f8d772bd0f6a",
+      "bytes": 11513
+    },
+    {
+      "path": "tests/integration/risk/data/intent_btc_long.json",
+      "sha256": "7f4c7f0c0ebadb57d28759dbb7b68383389b20885f7062fe2f5e4e015096d988",
+      "bytes": 1195
+    },
+    {
+      "path": "tests/integration/risk/data/intent_tradfi_long.json",
+      "sha256": "685610b3a266cb3c05f0c8a037aee64c18964e9a7e7a2a19dfc0da1934b5f870",
+      "bytes": 1197
+    },
+    {
+      "path": "tests/integration/risk/data/intent_coinm_long.json",
+      "sha256": "2328b9c3a5a101e21f8b195c1fca99a9ac3a9fda181bbb8026823976ed01cf3a",
+      "bytes": 1200
+    },
+    {
+      "path": "tests/integration/risk/data/book_four_longs.json",
+      "sha256": "3c5c0749ac9915b7edce6373d3f652dfd1056f1442fa6f3dbae903184031e165",
+      "bytes": 2125
+    }
+  ],
+  "checks": {
+    "static": "final-static-results.json",
+    "offline_preview": "18 distinct prior Windows passes plus 2 added boundary cases passed; prior 18 not repeated",
+    "paper_native": {
+      "exit_code": 0,
+      "result": "APPROVED",
+      "evidence": "native-command-probe-windows-measured-last.txt"
+    },
+    "remaining_native": {
+      "result": "SIMULATION approval; four-position native book expected refusal; production missing-data expected refusal",
+      "evidence": "remaining-native-checks-windows.txt"
+    },
+    "canonical_linux": "PENDING parent immutable-snapshot acceptance; cache probes are not a replacement"
+  },
+  "production_gaps_open": [
+    "rolling 24h quote volume unavailable",
+    "last trade price unavailable",
+    "independent funding pair unavailable"
+  ],
+  "failed_calibration": "Preserved RED evidence; initial CALC_FAILURE/LIQUIDITY_UNKNOWN and weight154 are not relabelled green"
+}

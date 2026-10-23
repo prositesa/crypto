@@ -29,8 +29,8 @@ it never supplies a RiskVerdict, Stage A, account, repository or genesis result.
   preserved 17-pass run plus the corrected LIVE-case pass. They were not repeated.
 - Two additional copy/hash boundary cases: 2 passed, 18 deselected in 0.96 s; see
   `offline-preview-new-boundaries-windows.txt`.
-- Ruff/mypy checks are recorded in `runtime-ruff-final.txt` and `runtime-mypy-final.txt`;
-  later changed fake files have separate actual tool output and require refreshed final checks.
+- Final Ruff check, Ruff format check and mypy all passed over the final eight Python files;
+  the terminal outputs are recorded in `final-static-results.json`.
 - Parser's earlier 22-case AST-isolated proof is not canonical pytest acceptance. The parent
   will run the actual command module on Linux; its existing app import remains Linux dependent.
 - Native full-pipeline calibration initially produced real REJECTED CALC_FAILURE and
@@ -40,13 +40,21 @@ it never supplies a RiskVerdict, Stage A, account, repository or genesis result.
   operand: `native-command-probe-windows-measured-last.txt`. Its real gate report is open,
   source Stage A supplied the derived hash, and all three native books built successfully.
   This cache probe is calibration, not a replacement for canonical Linux pytest acceptance.
+- The remaining actual Windows native scenarios passed: SIMULATION approval (exit 0, weight
+  178), all four explicit native positions present and read by the real collector (expected
+  refusal exit 1), and production missing-observation refusal with all three reported gaps.
+  See `remaining-native-checks-windows.txt`. PAPER approval was not repeated.
+- Final owned source/fixture hashes and the scoped check ledger are in
+  `final-source-manifest.json`. Canonical Linux command/architecture acceptance remains pending
+  with the parent; source is frozen for its immutable snapshot.
 
 ## Open production data availability
 
-Phase 3 currently has no rolling 24h quote-volume or last-trade observation, and its single mark funding field
-does not provide both the independent predicted and last-settled rates required by FundingSample.
+Phase 3 currently has no rolling 24h quote-volume or last-trade observation, and its single mark
+funding field does not provide both independent predicted and last-settled FundingSample rates.
 The production projection returns missing values and the real engine refuses them. The result
 reports these three gaps. The last-trade requirement was confirmed by the unchanged native
-`risk_book.pool_cost_per_unit_usd` error in `math-trace-windows.txt`. No favorable volume/rate default, copied funding prediction or synthetic
-production currentness was added. Public adapter extensions and final gate acceptance remain
+`risk_book.pool_cost_per_unit_usd` error in `math-trace-windows.txt`. No favorable volume/rate
+default, copied funding prediction or synthetic production currentness was added. Public
+adapter extensions and final gate acceptance remain
 separate parent-owned work; this is not a production-ready or all-R12-complete claim.

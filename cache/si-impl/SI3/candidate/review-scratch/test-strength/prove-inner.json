@@ -1,0 +1,310 @@
+{
+ "proposed_sha256": {
+  "test_review_additions.py": "416a8a6141960311356c969097079e259cb09b8e1f1e17d5625225d6e2bf4010",
+  "test_review_additions_inner.py": "9863e90fe55096ffbd7a869b64a05378c66b1ad22124ed5baa8a52a45cd95f40"
+ },
+ "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+ "container_exit": 0,
+ "results": [
+  {
+   "id": "candidate-union-plus-both",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1469 passed in 22.25s"
+   ],
+   "mutant": "none",
+   "outcome": "BASELINE_GREEN"
+  },
+  {
+   "id": "M01",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_prefix_and_namespace_pattern_texts_are_pinned"
+   ],
+   "tail": [
+    "1 failed, 12 deselected in 1.91s"
+   ],
+   "mutant": "vault L30 drop $",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M01-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 16.54s"
+   ],
+   "mutant": "vault L30 drop $ (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M02",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_prefix_and_namespace_pattern_texts_are_pinned"
+   ],
+   "tail": [
+    "1 failed, 12 deselected in 2.07s"
+   ],
+   "mutant": "vault L34 drop $",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M02-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 18.09s"
+   ],
+   "mutant": "vault L34 drop $ (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M03",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_a_base64_error_after_the_shape_check_is_charset"
+   ],
+   "tail": [
+    "1 failed, 12 deselected in 1.85s"
+   ],
+   "mutant": "vaultkey L103 return -> None",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M03-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 20.17s"
+   ],
+   "mutant": "vaultkey L103 return -> None (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M04",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_a_decoder_without_result_or_reason_is_refused"
+   ],
+   "tail": [
+    "1 failed, 12 deselected in 2.15s"
+   ],
+   "mutant": "vaultkey L151 raise -> pass",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M04-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 17.17s"
+   ],
+   "mutant": "vaultkey L151 raise -> pass (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M05",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_name_guards_answer_exactly_false[5-_entry_name]"
+   ],
+   "tail": [
+    "1 failed, 3 passed, 9 deselected in 2.38s"
+   ],
+   "mutant": "index_codec L109 return -> None",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M05-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 21.49s"
+   ],
+   "mutant": "index_codec L109 return -> None (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M06",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_name_guards_answer_exactly_false[BAD NAME!-_entry_name]"
+   ],
+   "tail": [
+    "1 failed, 3 passed, 9 deselected in 4.51s"
+   ],
+   "mutant": "index_codec L113 return -> None",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M06-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 18.50s"
+   ],
+   "mutant": "index_codec L113 return -> None (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M07",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_name_guards_answer_exactly_false[5-_namespace]"
+   ],
+   "tail": [
+    "1 failed, 3 passed, 9 deselected in 3.04s"
+   ],
+   "mutant": "index_codec L119 return -> None",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M07-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 18.87s"
+   ],
+   "mutant": "index_codec L119 return -> None (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M08",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_name_guards_answer_exactly_false[BAD NAME!-_namespace]"
+   ],
+   "tail": [
+    "1 failed, 3 passed, 9 deselected in 2.73s"
+   ],
+   "mutant": "index_codec L123 return -> None",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M08-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 17.73s"
+   ],
+   "mutant": "index_codec L123 return -> None (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M09",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_json_integer_bound_is_exactly_uint64"
+   ],
+   "tail": [
+    "1 failed, 12 deselected in 2.83s"
+   ],
+   "mutant": "index_codec L326 Lt -> LtE",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M09-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 21.94s"
+   ],
+   "mutant": "index_codec L326 Lt -> LtE (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M10",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_binary_refuses_non_canonical_padding_bits",
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_binary_refuses_a_wrong_exact_length"
+   ],
+   "tail": [
+    "2 failed, 11 deselected in 3.26s"
+   ],
+   "mutant": "index_codec L360 And -> Or",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M10-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 24.43s"
+   ],
+   "mutant": "index_codec L360 And -> Or (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M11",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_plain_shape_refusals_return_none_without_raising[plain0]",
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_plain_shape_refusals_return_none_without_raising[plain1]"
+   ],
+   "tail": [
+    "2 failed, 11 deselected in 3.34s"
+   ],
+   "mutant": "index_codec L375 Or -> And",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M11-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 25.87s"
+   ],
+   "mutant": "index_codec L375 Or -> And (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M12",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_plain_shape_refusals_return_none_without_raising[plain0]",
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_plain_shape_refusals_return_none_without_raising[plain1]"
+   ],
+   "tail": [
+    "2 failed, 11 deselected in 2.87s"
+   ],
+   "mutant": "index_codec L386 Or -> And",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M12-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 20.32s"
+   ],
+   "mutant": "index_codec L386 Or -> And (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  },
+  {
+   "id": "M13",
+   "exit": 1,
+   "failed": [
+    "FAILED tests/safebox/vault/test_review_additions_inner.py::test_walk_ordinary_failure_is_the_storage_pair"
+   ],
+   "tail": [
+    "1 failed, 12 deselected in 2.47s"
+   ],
+   "mutant": "filevault L240 return -> None",
+   "outcome": "KILLED_BY_PROPOSED_TEST"
+  },
+  {
+   "id": "M13-union",
+   "exit": 0,
+   "failed": [],
+   "tail": [
+    "1429 passed in 15.98s"
+   ],
+   "mutant": "filevault L240 return -> None (unchanged union only)",
+   "outcome": "SURVIVES_UNION"
+  }
+ ],
+ "stderr_tail": ""
+}

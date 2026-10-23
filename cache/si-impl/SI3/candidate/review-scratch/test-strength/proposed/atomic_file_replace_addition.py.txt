@@ -1,0 +1,47 @@
+
+
+def test_largest_valid_uid_passes_both_shape_checks() -> None:
+    """Reviewer addition: 2**32 - 2 is a valid uid; only the (uid_t)-1 sentinel is refused."""
+    largest = 2**32 - 2
+    assert kernel._components("/vault-test/x", largest) == ("vault-test", "x")
+    assert kernel._write_shape(0, 0, b"", TOKEN, largest) is True
+    assert kernel._write_shape(0, 0, b"", TOKEN, largest + 1) is False
+
+
+def test_close_failure_after_an_answer_is_the_storage_pair(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Reviewer addition: a failed owned-FD close withdraws an otherwise returned answer."""
+    answer = object()
+
+    def perform(*_args: object) -> tuple[str, object]:
+        return "OK", answer
+
+    def close_once(_fds: list[int], *, unwinding: bool) -> bool:
+        del unwinding
+        return True
+
+    monkeypatch.setattr(kernel, "_perform", perform)
+    monkeypatch.setattr(kernel, "_close_once", close_once)
+    assert kernel._io_closed(("vault-test",), os.getuid(), None, None) == ("STORAGE", None)
+
+
+def test_primary_swapped_before_the_previous_link_is_refused(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Reviewer addition: the linked previous must be the held old inode, not a swapped name."""
+    real_link = kernel._w_link
+
+    def swap_then_link(*args: Any, **kwargs: Any) -> None:
+        swapped = world.directory / "swapped"
+        swapped.write_bytes(world.old_data)
+        swapped.chmod(0o600)
+        swapped.replace(world.directory / "vault.tv1")
+        real_link(*args, **kwargs)
+
+    monkeypatch.setattr(kernel, "_w_link", swap_then_link)
+    outcome = world.replace()
+    assert outcome.reason == "PERMISSIONS"
+    assert outcome.primary == "NOT_ATTEMPTED"
+    assert outcome.previous == "UNCHANGED"
+    assert world.previous() == world.prior_data

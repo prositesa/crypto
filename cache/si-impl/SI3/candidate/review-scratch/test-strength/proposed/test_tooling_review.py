@@ -39,12 +39,17 @@ def test_verifier_does_not_satisfy_a_pin_with_another_parts_twin() -> None:
     assert h.run_part("subkeys", overlay=flipped)["verdict"] == "MISMATCH"
 
 
-def test_verifier_requires_each_closure_document_to_be_anchored() -> None:
-    # handoff_lines is recorded, never judged: 4 atomic-writer documents have none today.
+def test_verifier_fails_when_handoff_records_no_closure_prefix_of_a_part() -> None:
+    # handoff_lines() is recorded, never judged (verify_part_pins.check_part:385): with every
+    # closure prefix scrubbed from HANDOFF the part still verifies. Fix: a part whose CLOSED
+    # root/peer documents have no HANDOFF line is a problem; the other documents must stay
+    # reachable from an anchored one through the verified links.
     record = json.loads((CAND / "evidence/part-pins.json").read_bytes())
-    unanchored = [(p["part"], role) for p in record["parts"]
-                  for role, doc in p["closure_documents"].items() if not doc["handoff_lines"]]
-    assert unanchored == []
+    prefixes = {d["recorded_prefix"] for p in record["parts"] for d in p["closure_documents"].values()}
+    handoff = Path("C:/Users/NSDAA/CRYPTO/docs/HANDOFF.md").read_text(encoding="utf-8")
+    for prefix in prefixes:
+        handoff = handoff.replace(prefix, "")
+    assert h.run_part("held-auth-reader", handoff_text=handoff)["verdict"] == "MISMATCH"
 
 
 @pytest.mark.parametrize("leg", ["linux-gate-vault-tmpfs/leg-A", "linux-gate-vault-tmpfs/leg-B"])

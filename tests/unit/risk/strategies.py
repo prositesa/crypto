@@ -18,17 +18,42 @@ exact decimals on chosen grids, every value in its legal range by construction, 
 that install them on a fixture record.
 """
 
+import math
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal
 from fractions import Fraction
 from types import MappingProxyType
-from typing import Final
+from typing import Any, Final
 
 from hypothesis import strategies as st
 
-from tests.unit.risk.support import LIMIT_VALUES
-from trader_domain.contract_family import ContractFamily
-from trader_domain.exchange_models import PositionDirection
+from tests.unit.risk.engine_support import entry_case
+from tests.unit.risk.family_support import flat_table
+from tests.unit.risk.input_support import (
+    NOW_UTC_NS,
+    make_account,
+    make_bybit_spec,
+    make_fees,
+    make_inputs,
+    make_liquidity,
+    make_mark,
+    make_market,
+    make_okx_spec,
+    make_pool,
+    make_position,
+    make_reservation,
+    make_spec,
+    make_top,
+    make_venue_operating,
+    make_working_entry,
+)
+from tests.unit.risk.support import LIMIT_VALUES, make_intent
+from trader.config.keys import AGGREGATE_LAYER_KEYS
+from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import NS_PER_S
+from trader_domain.contract_family import ContractFamily, ContractVenue, UnderlyingKind
+from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.guard_wire import (
     CanaryFacts,
     CeilingKey,
@@ -38,23 +63,59 @@ from trader_domain.guard_wire import (
     MarginMode,
     VenueSteps,
 )
+from trader_domain.risk_aggregate import AggregatePolicy
+from trader_domain.risk_book import BookTerms, ExposureKind, RiskScope
 from trader_domain.risk_ceilings import (
     FenceLeg,
     PaperAccount,
     PaperPendingEntry,
     PaperPool,
+    PaperPosition,
     PaperSteps,
     PaperVenueAccount,
+    paper_guard_snapshot,
 )
-from trader_domain.risk_inputs import CanaryOtherVenues
-from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST, RiskBook
+from trader_domain.risk_evaluate import (
+    AggregateContext,
+    DerivedInputs,
+    EvaluationPolicy,
+    InstrumentDerived,
+)
+from trader_domain.risk_inputs import (
+    AccountState,
+    BracketBasis,
+    BracketTable,
+    CanaryOtherVenues,
+    CanarySource,
+    CoinMappingFacts,
+    CoinMatch,
+    FundingSample,
+    GuardLeverageBound,
+    HeldPosition,
+    InstrumentRiskSpec,
+    ReservationView,
+    RiskInputs,
+    WorkingEntry,
+)
+from trader_domain.risk_intent import MAX_LEVERAGE_REQUEST, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
     LIMIT_FAMILIES,
     LimitSetStatus,
     RiskLimitSet,
+    RiskMethod,
     family_key,
 )
-from trader_domain.venues import VenueId
+from trader_domain.risk_state import RiskState
+from trader_domain.risk_stats import (
+    AtrEstimate,
+    CorrelationMatrix,
+    CvarModel,
+    ScenarioSet,
+    VolEstimate,
+    VolQuality,
+)
+from trader_domain.venue_liquidation import VenueMarginTerms
+from trader_domain.venues import InstrumentKey, VenueId
 
 PERCENT: Final = 100
 BASIS_POINTS: Final = 10_000
@@ -633,3 +694,678 @@ def fence_draws() -> st.SearchStrategy[FenceDraw]:
         )
 
     return st.sampled_from(tuple(RiskBook)).flatmap(on)
+
+
+# ---------------------------------------------------------------------------------------------
+# Books across venues (multi-venue task MV14c: the properties MVP-1 to MVP-7, RK-T06 on 3 venues)
+# ---------------------------------------------------------------------------------------------
+
+MV_VENUES: Final = (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
+"""The venues of a book across venues: the three USDT venues of the multi-venue plan. Kraken (a
+USD venue) joins the aggregate layer with task KR12 (MVP-6 on its flows, MVP-8 to MVP-10 of the
+Kraken plan); ``MV_SEGMENTS`` is the seam that names a venue's segment, and nothing here is
+Binance's alone."""
+MV_SEGMENTS: Final = MappingProxyType(
+    {
+        VenueId.BINANCE: ContractVenue.USD_M,
+        VenueId.BYBIT: ContractVenue.BYBIT_LINEAR,
+        VenueId.OKX: ContractVenue.OKX_SWAP,
+    }
+)
+"""The linear USDT segment each venue of a book across venues trades."""
+MV_PRICE: Final = Decimal(100)
+"""The USD index of every coin of a book across venues."""
+MV_SCALE: Final = 1000
+"""The price-unit multiplier of a scaled instrument (Binance's and Bybit's 1000PEPEUSDT)."""
+MV_OKX_CONTRACT: Final = Decimal("0.01")
+"""The coins of one contract (ctVal x ctMult) of every OKX instrument of these books."""
+MV_STRESS: Final = Decimal("0.3")
+"""The stress move of every coin and side (the book terms of these books)."""
+MV_COINS: Final = ("BTC", "ETH", "PEPE")
+"""The coins of the property books. PEPE is a multiplier coin: 1000PEPEUSDT on Binance and Bybit
+(a price-unit multiplier of 1000 in the coin map), PEPE-USDT-SWAP on OKX; one CoinKey, PEPE."""
+MV_SCALED: Final = frozenset({(VenueId.BINANCE, "PEPE"), (VenueId.BYBIT, "PEPE")})
+MV_FLAWS: Final = ("fresh", "old", "unreconciled", "future")
+"""How a venue's account snapshot is known: read now, read a minute ago (older than the 10 s
+account age of these books), not reconciled, or stamped a minute ahead of now. Rule MV-0: the
+last three are stale."""
+MV_FLAW_NS: Final = 60 * NS_PER_S
+MV_ACCOUNT_AGE_NS: Final = 10 * NS_PER_S
+MV_KINDS: Final = (ExposureKind.POSITION, ExposureKind.WORKING_ENTRY, ExposureKind.RESERVATION)
+MV_LEVERAGES: Final = (1, 2, 4, 5)
+"""The leverages of the bets: each divides a power of ten, so every margin is an exact decimal."""
+MV_STOP: Final = Decimal("0.01")
+"""The stop distance of a candidate entry, a share of its price (1 USD per coin)."""
+
+
+def mv_scaled(venue: VenueId, coin: str) -> bool:
+    """True when ``coin`` trades on ``venue`` in thousands of coins."""
+    return (venue, coin) in MV_SCALED
+
+
+def mv_symbol(venue: VenueId, coin: str) -> str:
+    """The symbol of ``coin``'s linear USDT perpetual on ``venue``."""
+    base = f"{MV_SCALE}{coin}" if mv_scaled(venue, coin) else coin
+    return f"{base}-USDT-SWAP" if venue is VenueId.OKX else f"{base}USDT"
+
+
+def mv_price(venue: VenueId, coin: str) -> Decimal:
+    """The price of one unit of the instrument's own quantity: the coin's index, times the
+    multiplier of a scaled instrument."""
+    return MV_PRICE * MV_SCALE if mv_scaled(venue, coin) else MV_PRICE
+
+
+def mv_spec(venue: VenueId, coin: str) -> InstrumentRiskSpec:
+    """The TRADING instrument of ``coin`` on ``venue`` with a cent tick and the captured row's
+    filters of that venue (Binance's BTCUSDT, Bybit's linear BTCUSDT, OKX's BTC-USDT-SWAP with
+    contracts of ``MV_OKX_CONTRACT`` coins).
+
+    Raises:
+        ValueError: a venue without a segment in ``MV_SEGMENTS`` (Kraken until KR12).
+    """
+    if venue not in MV_SEGMENTS:
+        raise ValueError(f"{venue.value} has no segment in a book across venues yet")
+    fields: dict[str, object] = {
+        "symbol": mv_symbol(venue, coin),
+        "base_asset": f"{MV_SCALE}{coin}" if mv_scaled(venue, coin) else coin,
+        "tick": Decimal(".01"),
+        "underlying_type": UnderlyingKind.COIN,
+        "underlying_sub_types": None,
+    }
+    if venue is VenueId.BINANCE:
+        return make_spec(**fields)
+    if venue is VenueId.BYBIT:
+        return make_bybit_spec(**fields, status_raw="TRADING")
+    return make_okx_spec(**fields, status_raw="TRADING", contract_value=MV_OKX_CONTRACT)
+
+
+def mv_quantity(venue: VenueId, coin: str, cents: int) -> Decimal:
+    """The instrument's own quantity of ``cents`` hundredths of a coin: coins on Binance and Bybit
+    (thousands of coins on a scaled instrument), contracts on OKX."""
+    units = Fraction(cents, PERCENT)
+    if mv_scaled(venue, coin):
+        units /= MV_SCALE
+    if venue is VenueId.OKX:
+        units /= Fraction(MV_OKX_CONTRACT)
+    return _decimal(units)
+
+
+@dataclass(frozen=True, slots=True)
+class MvVenue:
+    """One venue of a book across venues: its USDT pool of ``equity`` USD (E_v) and how its
+    account snapshot is known (``MV_FLAWS``)."""
+
+    venue: VenueId
+    equity: Decimal
+    flaw: str = "fresh"
+
+    @property
+    def fresh(self) -> bool:
+        """True when rule MV-0 counts the venue's equity."""
+        return self.flaw == "fresh"
+
+
+@dataclass(frozen=True, slots=True)
+class MvRow:
+    """One bet a venue's book holds at the coin's price: an ISOLATED position (its wallet the
+    notional over ``leverage``), a working entry (its margin unknown: the whole notional) or one
+    of the book's reservations (its margin the notional over ``leverage``), of ``cents``
+    hundredths of a coin (a whole number of coins on a scaled instrument) on ``side``, its stop
+    ``stop_bp`` basis points from the price on the loss side."""
+
+    venue: VenueId
+    kind: ExposureKind
+    coin: str
+    side: PositionDirection
+    cents: int
+    stop_bp: int
+    leverage: int
+
+    @property
+    def notional(self) -> Fraction:
+        """The row's notional in USD (a cent of a coin is a dollar at ``MV_PRICE``)."""
+        return Fraction(self.cents, PERCENT) * Fraction(MV_PRICE)
+
+    @property
+    def stop(self) -> Decimal:
+        """The stop price in the instrument's own price unit."""
+        price = mv_price(self.venue, self.coin)
+        sign = 1 if self.side is PositionDirection.LONG else -1
+        return price - sign * price * self.stop_bp / BASIS_POINTS
+
+
+@dataclass(frozen=True, slots=True)
+class MvDraw:
+    """A book across one to three venues (Binance, the candidate's venue, first and fresh), the
+    bets it holds (at most one of each kind per instrument, none on the candidate's own
+    instrument) and a LONG candidate on Binance in ``coin`` asking ``request_bp`` basis points of
+    Binance's equity in notional."""
+
+    venues: tuple[MvVenue, ...]
+    rows: tuple[MvRow, ...]
+    coin: str
+    request_bp: int
+
+    def all_fresh(self) -> "MvDraw":
+        """The same book with every venue read now."""
+        return replace(self, venues=tuple(replace(item, flaw="fresh") for item in self.venues))
+
+    @property
+    def stale(self) -> frozenset[VenueId]:
+        """The stale venues (rule MV-0)."""
+        return frozenset(item.venue for item in self.venues if not item.fresh)
+
+
+def mv_equities(low_exponent: int = 1) -> st.SearchStrategy[Decimal]:
+    """An E_v of one to ten times a power of ten, from ``10 ** low_exponent`` to 1,000,000 USD."""
+    return st.builds(
+        lambda mantissa, exponent: Decimal(mantissa).scaleb(exponent),
+        st.integers(min_value=1, max_value=10),
+        st.integers(min_value=low_exponent, max_value=5),
+    )
+
+
+def mv_row_draws(venue: MvVenue, kind: ExposureKind, coin: str) -> st.SearchStrategy[MvRow]:
+    """A bet of ``kind`` in ``coin`` on ``venue``: a notional of .1 to 40 % of its E_v (at least a
+    cent of a coin, a whole coin on a scaled instrument), either side, a stop .5 to 20 % away."""
+
+    def build(side: PositionDirection, share_bp: int, stop_bp: int, leverage: int) -> MvRow:
+        coins = Fraction(venue.equity) * share_bp / BASIS_POINTS / Fraction(MV_PRICE)
+        whole = PERCENT if mv_scaled(venue.venue, coin) else 1
+        cents = max(whole, math.floor(coins * PERCENT) // whole * whole)
+        return MvRow(venue.venue, kind, coin, side, cents, stop_bp, leverage)
+
+    return st.builds(
+        build,
+        side=st.sampled_from((PositionDirection.LONG, PositionDirection.SHORT)),
+        share_bp=st.integers(min_value=10, max_value=4000),
+        stop_bp=st.integers(min_value=50, max_value=2000),
+        leverage=st.sampled_from(MV_LEVERAGES),
+    )
+
+
+def mv_draws(
+    *,
+    max_rows: int = 4,
+    flaws: Sequence[str] = MV_FLAWS,
+    coins: Sequence[str] = ("BTC", "PEPE"),
+) -> st.SearchStrategy[MvDraw]:
+    """Any book across venues, built by construction (nothing is filtered): Binance with an E_v
+    of 1,000 to 1,000,000 USD, none, one or both of Bybit and OKX with an E_v of 10 to 1,000,000
+    USD known as one of ``flaws``, up to ``max_rows`` bets, and a candidate in one of ``coins``."""
+
+    @st.composite
+    def build(draw: st.DrawFn) -> MvDraw:
+        others = draw(st.lists(st.sampled_from(MV_VENUES[1:]), unique=True, max_size=2))
+        venues = (
+            MvVenue(VenueId.BINANCE, draw(mv_equities(3))),
+            *(
+                MvVenue(venue, draw(mv_equities()), draw(st.sampled_from(tuple(flaws))))
+                for venue in MV_VENUES[1:]
+                if venue in others
+            ),
+        )
+        coin = draw(st.sampled_from(tuple(coins)))
+        slots = [
+            (item, kind, name)
+            for item in venues
+            for kind in MV_KINDS
+            for name in MV_COINS
+            if not (item.venue is VenueId.BINANCE and name == coin)
+        ]
+        chosen = draw(st.lists(st.sampled_from(slots), unique=True, max_size=max_rows))
+        rows = tuple(draw(mv_row_draws(item, kind, name)) for item, kind, name in chosen)
+        return MvDraw(venues, rows, coin, draw(st.integers(min_value=100, max_value=2500)))
+
+    return build()
+
+
+type MvCase = tuple[
+    TradeIntent, RiskInputs, RiskLimitSet, RiskState, DerivedInputs, EvaluationPolicy
+]
+
+
+@dataclass(frozen=True, slots=True)
+class MvWorld:
+    """A PAPER book across venues with every fact of ``mv_world``: ``states`` holds each venue's
+    state slot in ``VenueId`` order, then the AGGREGATE slot. ``policy`` has no candidate yet
+    (``entry`` adds the leverage bound of its instrument and its venue's margin terms)."""
+
+    inputs: RiskInputs
+    limits: RiskLimitSet
+    derived: DerivedInputs
+    policy: EvaluationPolicy
+    states: tuple[RiskState, ...]
+
+    @property
+    def venues(self) -> tuple[VenueId, ...]:
+        """The venues with an account, in ``VenueId`` order."""
+        return tuple(account.venue_id for account in self.inputs.accounts)
+
+    def state(self, venue: VenueId) -> RiskState:
+        """The state slot of ``venue``."""
+        return next(item for item in self.states if item.scope == RiskScope.of_venue(venue))
+
+    def entry(
+        self,
+        venue: VenueId,
+        coin: str,
+        request_bp: int,
+        *,
+        side: PositionDirection = PositionDirection.LONG,
+        inputs: RiskInputs | None = None,
+    ) -> MvCase:
+        """A MANUAL LIMIT entry on ``coin``'s instrument of ``venue`` at the coin's price, its stop
+        ``MV_STOP`` away, asking ``request_bp`` basis points of E_v in notional, judged on
+        ``inputs`` (the world's own without), ``venue``'s slot and the policy with its leverage
+        bound (m_eff the flat table's .005, plus the ceiling's closing fee f_v off Binance, as
+        the OKX reservation fixture states it) and its venue's margin terms."""
+        spec = mv_spec(venue, coin)
+        price = mv_price(venue, coin)
+        sign = 1 if side is PositionDirection.LONG else -1
+        intent = make_intent(
+            origin="MANUAL",
+            authority_ref=None,
+            authority_kind=None,
+            authority_valid_until_utc_ns=None,
+            authority_scope=None,
+            venue=spec.venue,
+            symbol=spec.symbol,
+            reference_symbol=mv_symbol(VenueId.BINANCE, coin),
+            action="ENTER_LONG" if sign > 0 else "ENTER_SHORT",
+            entry_price=format(price, "f"),
+            sizing={
+                "basis": "NOTIONAL_FRACTION",
+                "value": format(_decimal(Fraction(request_bp, BASIS_POINTS)), "f"),
+            },
+            protection={
+                "stop": {
+                    "trigger_price": format(price - sign * price * MV_STOP, "f"),
+                    "working_type": "MARK_PRICE",
+                },
+                "take_profits": [],
+                "trailing": None,
+            },
+            invalidation_price=None,
+        )
+        ceiling = self.policy.ceiling
+        assert ceiling is not None
+        m_eff = Decimal(".005")
+        if venue is not VenueId.BINANCE:
+            m_eff = max(ceiling.m_min, m_eff + ceiling.f_v[venue])
+        policy = replace(
+            self.policy,
+            guard_leverage=GuardLeverageBound(
+                symbol=spec.symbol,
+                venue=spec.venue,
+                m_eff=m_eff,
+                max_leverage=50,
+                bracket_sha256=canonical_sha256(_mv_table(spec).model_dump()),
+                as_of_utc_ns=NOW_UTC_NS,
+            ),
+            venue_terms=None
+            if venue is VenueId.BINANCE
+            else VenueMarginTerms(taker_fee_rate=Decimal(0), extra_margin=Decimal(0)),
+        )
+        held = self.inputs if inputs is None else inputs
+        return intent, held, self.limits, self.state(venue), self.derived, policy
+
+    def scope(
+        self, policy: AggregatePolicy, *, states: tuple[RiskState, ...] | None = None
+    ) -> AggregateContext:
+        """The AGGREGATE scope of the book: every venue with an account connected, the world's
+        slots (or ``states``) and ``policy``."""
+        return AggregateContext(
+            policy=policy, venues=self.venues, states=self.states if states is None else states
+        )
+
+
+def _mv_table(spec: InstrumentRiskSpec) -> BracketTable:
+    """The flat bracket table of ``spec`` (on OKX in contracts: its QUANTITY basis)."""
+    table = flat_table(spec)
+    if spec.venue is ContractVenue.OKX_SWAP:
+        return table.model_copy(update={"basis": BracketBasis.QUANTITY})
+    return table
+
+
+def _mv_position(index: int, row: MvRow) -> HeldPosition:
+    price = mv_price(row.venue, row.coin)
+    return make_position(
+        symbol=mv_symbol(row.venue, row.coin),
+        venue=MV_SEGMENTS[row.venue],
+        direction=row.side,
+        quantity=mv_quantity(row.venue, row.coin, row.cents),
+        entry_price=price,
+        stop_price=row.stop,
+        isolated_wallet=_decimal(row.notional / row.leverage),
+        leverage=row.leverage,
+        liquidation_price=Decimal(1) if row.side is PositionDirection.LONG else price * 3,
+        margin_type=MarginType.ISOLATED,
+        trade_ref=f"trd_01JF{index:022d}",
+    )
+
+
+def _mv_entry(index: int, row: MvRow) -> WorkingEntry:
+    return make_working_entry(
+        symbol=mv_symbol(row.venue, row.coin),
+        venue=MV_SEGMENTS[row.venue],
+        direction=row.side,
+        quantity=mv_quantity(row.venue, row.coin, row.cents),
+        price=mv_price(row.venue, row.coin),
+        stop_price=row.stop,
+        client_order_id=f"ent-01JG{index:022d}",
+        trade_ref=None,
+    )
+
+
+def _mv_reservation(index: int, row: MvRow) -> ReservationView:
+    return make_reservation(
+        reservation_id=f"rsv-mv-{index}",
+        symbol=mv_symbol(row.venue, row.coin),
+        venue=MV_SEGMENTS[row.venue],
+        direction=row.side,
+        quantity=mv_quantity(row.venue, row.coin, row.cents),
+        entry_price=mv_price(row.venue, row.coin),
+        stop_price=row.stop,
+        margin=_decimal(row.notional / row.leverage),
+        trade_ref=None,
+        dispatched=False,
+    )
+
+
+def _mv_guard_position(row: MvRow) -> PaperPosition:
+    """The paper guard's view of a held position: its close outcome at the stop is the loss of
+    its notional over the stop distance (no fee here)."""
+    loss = row.notional * row.stop_bp / BASIS_POINTS
+    price = mv_price(row.venue, row.coin)
+    return PaperPosition(
+        symbol=mv_symbol(row.venue, row.coin),
+        pool_id=f"{MV_SEGMENTS[row.venue].value}:USDT",
+        side=row.side,
+        notional_usd=_decimal(row.notional),
+        x_pos_usd=-_decimal(loss),
+        isolated_margin_usd=_decimal(row.notional / row.leverage),
+        s_star=row.stop,
+        whole_cover=True,
+        leverage=row.leverage,
+        predicted_rate=Decimal(0),
+        last_rate=Decimal(0),
+        liquidation_price=Decimal(1) if row.side is PositionDirection.LONG else price * 3,
+    )
+
+
+def _mv_account(item: MvVenue, rows: Sequence[MvRow]) -> tuple[AccountState, PaperVenueAccount]:
+    """The account of ``item`` (stamped and reconciled as its flaw says) and its paper guard."""
+    indexed = list(enumerate(rows))
+    stamp = NOW_UTC_NS
+    if item.flaw == "old":
+        stamp -= MV_FLAW_NS
+    elif item.flaw == "future":
+        stamp += MV_FLAW_NS
+    segment = MV_SEGMENTS[item.venue]
+    held = [row for row in rows if row.venue is item.venue and row.kind is ExposureKind.POSITION]
+    account = make_account(
+        venue_id=item.venue,
+        as_of_utc_ns=stamp,
+        reconciled=item.flaw != "unreconciled",
+        pools=(
+            make_pool(
+                venue=segment,
+                wallet_balance=item.equity,
+                margin_balance=item.equity,
+                available_balance=item.equity,
+            ),
+        ),
+        positions=tuple(
+            _mv_position(index, row)
+            for index, row in indexed
+            if row.venue is item.venue and row.kind is ExposureKind.POSITION
+        ),
+        working_entries=tuple(
+            _mv_entry(index, row)
+            for index, row in indexed
+            if row.venue is item.venue and row.kind is ExposureKind.WORKING_ENTRY
+        ),
+    )
+    guard = PaperVenueAccount(
+        venue=item.venue,
+        pools=(
+            PaperPool(
+                pool_id=f"{segment.value}:USDT",
+                wallet_balance=item.equity,
+                margin_balance=item.equity,
+                usd_price=Decimal(1),
+            ),
+        ),
+        positions=tuple(_mv_guard_position(row) for row in held),
+        pending_entries=(),
+        day_start_equity_usd=item.equity,
+        hwm_nav=Decimal(1),
+        nav_units=item.equity,
+        reference_capital_usd=item.equity,
+        fast_realized_pnl_usd=Decimal(0),
+    )
+    return account, guard
+
+
+def _mv_derived(
+    specs: Sequence[tuple[str, InstrumentRiskSpec]], names: Sequence[str], method: RiskMethod
+) -> DerivedInputs:
+    """Two scenario days of -1 % and +1 % on every coin with no correlation, and an OK
+    volatility of .5 % and an ATR of a thousandth of the price on every instrument."""
+    scenarios = ScenarioSet(
+        coins=tuple(names),
+        days=(1, 2),
+        moves=(
+            tuple(Decimal("-.01") for _ in names),
+            tuple(Decimal(".01") for _ in names),
+        ),
+        sigmas=dict.fromkeys(names, Decimal(".005")),
+        short_history=(),
+    )
+    matrix = CorrelationMatrix(
+        coins=tuple(names),
+        groups=dict.fromkeys(names, "CRYPTO"),
+        values={(a, b): Decimal(0) for i, a in enumerate(names) for b in names[i + 1 :]},
+    )
+    return DerivedInputs(
+        instruments=tuple(
+            InstrumentDerived(
+                key=spec.key,
+                volatility=VolEstimate(
+                    coin=coin,
+                    quality=VolQuality.OK,
+                    sigma_now=Decimal(".005"),
+                    sigma_ref=Decimal(".005"),
+                    sigma_1h=Decimal(".005"),
+                    sigma_1d=Decimal(".005"),
+                    sigma_floor=Decimal(".005"),
+                    floored=False,
+                    readings=720,
+                ),
+                atr=AtrEstimate(
+                    quality=VolQuality.OK, atr=mv_price(spec.venue_id, coin) / 1000, bars=20
+                ),
+            )
+            for coin, spec in specs
+        ),
+        cvar_model=CvarModel(scenarios=scenarios, matrix=matrix, method=method),
+        scenario_set_hash=scenarios.scenario_set_hash,
+        stress_moves={
+            (coin, side): MV_STRESS
+            for coin in names
+            for side in (PositionDirection.LONG, PositionDirection.SHORT)
+        },
+    )
+
+
+def mv_world(
+    venues: Sequence[MvVenue],
+    rows: Sequence[MvRow] = (),
+    *,
+    coins: Sequence[str] = MV_COINS,
+) -> MvWorld:
+    """The PAPER book of ``venues`` holding ``rows``, with the instrument of every coin of
+    ``coins`` on every venue, as family_support states one venue's: every coin at ``MV_PRICE``
+    (a scaled instrument at its multiple), zero fees and funding, flat brackets, a FRESH market
+    with a one-tick spread, the coin map (a scaled instrument at its multiplier, the reference
+    symbol Binance's), ``_mv_derived``'s statistics, the stress move ``MV_STRESS``, each venue's
+    USDT pool of E_v, a paper guard of every venue at its E_v, and a fresh state slot of each
+    venue and of AGGREGATE (its equity the sum). A venue's account is stamped and reconciled as
+    its flaw says; every other fact is read now."""
+    _, _, limits, _, _, original = entry_case()
+    ids = [item.venue for item in venues]
+    named = tuple((coin, mv_spec(venue, coin)) for venue in ids for coin in coins)
+    specs = tuple(spec for _, spec in named)
+    names = sorted(coins)
+    built = [_mv_account(item, rows) for item in venues]
+    inputs = make_inputs(
+        accounts=tuple(account for account, _ in built),
+        instruments=specs,
+        markets=tuple(
+            make_market(
+                spec.symbol,
+                spec.venue,
+                mark=make_mark(
+                    mark_price=mv_price(spec.venue_id, coin),
+                    index_price=mv_price(spec.venue_id, coin),
+                    funding_rate=Decimal(0),
+                    next_funding_ms=NOW_UTC_NS // 1_000_000 + 3_600_000,
+                ),
+                last_price=mv_price(spec.venue_id, coin),
+                liquidity=make_liquidity(
+                    spec.symbol,
+                    top=make_top(
+                        best_bid=mv_price(spec.venue_id, coin),
+                        best_ask=mv_price(spec.venue_id, coin) + spec.tick,
+                    ),
+                ),
+            )
+            for coin, spec in named
+        ),
+        fees=tuple(
+            make_fees(spec.symbol, spec.venue).model_copy(
+                update={"maker_rate": Decimal(0), "taker_rate": Decimal(0)}
+            )
+            for spec in specs
+        ),
+        brackets=tuple(_mv_table(spec) for spec in specs),
+        venue_operating=tuple(make_venue_operating(venue_id=venue) for venue in ids),
+        reservations=tuple(
+            _mv_reservation(index, row)
+            for index, row in enumerate(rows)
+            if row.kind is ExposureKind.RESERVATION
+        ),
+        coin_mappings=tuple(
+            CoinMappingFacts(
+                venue=spec.venue,
+                symbol=spec.symbol,
+                match=CoinMatch.MATCHED,
+                coin=coin,
+                multiplier=Decimal(MV_SCALE) if mv_scaled(spec.venue_id, coin) else Decimal(1),
+                reference_symbol=mv_symbol(VenueId.BINANCE, coin),
+                as_of_ms=NOW_UTC_NS // 1_000_000,
+            )
+            for coin, spec in named
+        ),
+    ).canonical_snapshot()
+    terms = BookTerms(
+        max_account_age_ns=MV_ACCOUNT_AGE_NS,
+        max_price_age_ns=10 * NS_PER_S,
+        stress_moves={
+            (coin, side): MV_STRESS
+            for coin in names
+            for side in (PositionDirection.LONG, PositionDirection.SHORT)
+        },
+        clusters=tuple((coin,) for coin in names),
+    )
+    assert original.ceiling is not None
+    ceiling = replace(
+        original.ceiling,
+        allowed_families=limits.allowed_families,
+        max_slippage_bps={family: Decimal(20) for family in limits.allowed_families},
+    )
+    guard, origin = paper_guard_snapshot(
+        PaperAccount(
+            book=RiskBook.PAPER,
+            as_of_ns=NOW_UTC_NS,
+            facts_seq=1,
+            venues=tuple(guard for _, guard in built),
+        ),
+        ceiling,
+        PaperSteps(
+            venues={
+                venue: VenueSteps(
+                    risk_per_trade=Decimal(".005"),
+                    daily_loss=Decimal(".1"),
+                    drawdown=Decimal(".15"),
+                    last_up_ns=None,
+                )
+                for venue in ids
+            },
+            fast=GlobalSteps(fast=Decimal(".02"), last_up_ns=None),
+        ),
+        None,
+        canary_source=CanarySource.UNAVAILABLE,
+        canary_other_venues=None,
+    )
+    policy = replace(
+        original,
+        book_terms=terms,
+        ceiling=ceiling,
+        guard=guard,
+        guard_origin=origin,
+        funding=tuple(
+            FundingSample(
+                symbol=spec.symbol,
+                venue=spec.venue,
+                predicted_rate=Decimal(0),
+                last_rate=Decimal(0),
+                as_of_utc_ns=NOW_UTC_NS,
+            )
+            for spec in specs
+        ),
+        guard_leverage=None,
+    )
+    slots = tuple(
+        RiskState.start(
+            book=RiskBook.PAPER,
+            scope=RiskScope.of_venue(item.venue),
+            equity=item.equity,
+            durable=False,
+            now_ns=NOW_UTC_NS,
+        )
+        for item in venues
+    )
+    whole = RiskState.start(
+        book=RiskBook.PAPER,
+        scope=RiskScope.aggregate(),
+        equity=sum((item.equity for item in venues), Decimal(0)),
+        durable=False,
+        now_ns=NOW_UTC_NS,
+    )
+    derived = _mv_derived(named, names, original.method)
+    return MvWorld(inputs, limits, derived, policy, (*slots, whole))
+
+
+def mv_world_of(draw: MvDraw) -> MvWorld:
+    """The world of a drawn book."""
+    return mv_world(draw.venues, draw.rows)
+
+
+def mv_policy(**changes: object) -> AggregatePolicy:
+    """The aggregate keys at their REGISTERED defaults (``trader.config.keys``: one bet per coin,
+    the coin lock, every switch ON), read by name as the composition root reads them, then
+    ``changes`` (field name -> value)."""
+    policy = AggregatePolicy.from_values(
+        {key.name: key.default.value for key in AGGREGATE_LAYER_KEYS}
+    )
+    if not changes:
+        return policy
+    fields: dict[str, Any] = {
+        "one_venue_per_underlying": policy.one_venue_per_underlying,
+        "lock_scope": policy.lock_scope,
+        "trading_enabled": dict(policy.trading_enabled),
+        **changes,
+    }
+    return AggregatePolicy(**fields)

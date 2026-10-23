@@ -15,6 +15,14 @@ RiskInputs of the candidate and of every instrument of the book from every conne
 their original source times, plus the limits, the policy, Stage A and the guard; it pins the
 decision moment once, from the owned clock, after every read. A reduction reads its own venue's
 account and nothing else (INV-20). The collector reads only; it writes, reserves and sends nothing.
+
+The AGGREGATE scope (multi-venue task MV14b; P4:1603): with more than one connected venue, an
+entry's packet also carries the AGGREGATE scope of the book (``risk_evaluate.AggregateContext``):
+the aggregate keys, every connected venue, the book's state slots, his manual trades, the FAST
+budget across venues and the venues whose withdraw-permission pause he cleared
+(``AggregateFactsReader``). L0 then decides min(VENUE layer, AGGREGATE layer). Without the
+aggregate keys such an entry is not collected (fail closed). With one connected venue there is no
+scope, so every answer is the P4 answer byte for byte.
 """
 
 from collections.abc import Callable, Mapping
@@ -48,10 +56,12 @@ from trader_domain.paper_config import (
     PaperConfigView,
     PaperFeeSelection,
 )
+from trader_domain.risk_aggregate import AggregatePolicy, CoinHolding, FastBudget
 from trader_domain.risk_book import BookTerms, RiskScope
 from trader_domain.risk_ceilings import PaperAccount, PaperSteps, paper_guard_snapshot
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import (
+    AggregateContext,
     DerivedInputs,
     EvaluationPolicy,
     GatePolicy,
@@ -990,6 +1000,28 @@ class DecisionClock(Protocol):
         ...
 
 
+@runtime_checkable
+class AggregateFactsReader(Protocol):
+    """The AGGREGATE facts no venue port carries (multi-venue plan 4.4, task MV14b): his manual
+    positions and orders on every venue (Phase 5's manual intake marks them), the FAST budget
+    across venues (the fast layer's count and day loss) and the venues whose withdraw-permission
+    pause of the other venues he cleared with his one tap (rule C26). Without this reader his
+    manual trades are none, the FAST budget is unknown (L0 refuses a fast entry) and no pause is
+    cleared."""
+
+    def manual(self, book: RiskBook) -> tuple[CoinHolding, ...]:
+        """His manual positions and orders of ``book`` on every venue."""
+        ...
+
+    def fast_budget(self, book: RiskBook) -> FastBudget | None:
+        """The FAST budget of ``book`` across venues, or None when unknown."""
+        ...
+
+    def pause_cleared(self, book: RiskBook) -> tuple[VenueId, ...]:
+        """The venues whose withdraw-permission pause of the others he cleared."""
+        ...
+
+
 _VENUE_PORTS: Final = (
     ("account", AccountReader),
     ("instruments", InstrumentSource),
@@ -1317,7 +1349,14 @@ class RiskCollector:
     candidate's leverage bound included): Stage A's own owned-clock reading when Stage A is
     collected (the engine binds the two), else one read of the owned ``DecisionClock``; the
     facts and the bound are judged at it. Source times are never restamped and host time is
-    never read here. A
+    never read here.
+
+    With more than one connected venue, an entry's packet carries the AGGREGATE scope of its
+    book (``_aggregate_scope``): ``aggregate`` (the values of the aggregate keys,
+    ``AggregatePolicy.from_values``; without them the entry is refused CollectorUnavailable),
+    every connected venue (one whose account cannot be read stays named, so L0 refuses
+    NTC.VENUE_STATE_UNKNOWN: what it holds is unknown), the stored state slots of the book (the
+    engine binds its own) and ``aggregate_facts``. A reduction never carries it. A
     code of the limit composition (SYS.CLASS_VIOLATION, NTC.GUARD_UNAVAILABLE, CALC_FAILURE) is
     routed into the verdict through EvaluationPolicy.gate_codes, with the offline set as its
     carrier: a gate code closes the entry in L0 before any sizing, so the carrier never
@@ -1338,9 +1377,12 @@ class RiskCollector:
         outcomes: OutcomeReader | None = None,
         authorization: LiveAuthorizationSource | None = None,
         book_stage_a: Callable[[RiskBook], NativeStageA] | None = None,
+        aggregate: AggregatePolicy | None = None,
+        aggregate_facts: AggregateFactsReader | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
-        ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses."""
+        ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
+        ``aggregate`` and ``aggregate_facts`` form the AGGREGATE scope (class docstring)."""
         if type(repository) is not MemoryRiskRepository:
             raise TypeError("the collector reads one exact memory repository")
         if not all(
@@ -1358,6 +1400,8 @@ class RiskCollector:
             and _callable_or_none(book_stage_a)
             and (outcomes is None or _serves(outcomes, OutcomeReader))
             and (authorization is None or _serves(authorization, LiveAuthorizationSource))
+            and _optional(aggregate, AggregatePolicy)
+            and (aggregate_facts is None or _serves(aggregate_facts, AggregateFactsReader))
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
         self._repository = repository
@@ -1374,6 +1418,8 @@ class RiskCollector:
         self._outcomes = outcomes
         self._authorization = authorization
         self._book_stage_a = book_stage_a
+        self._aggregate = aggregate
+        self._aggregate_facts = aggregate_facts
 
     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> "PreviewPacket":
         """The packet of ``intent`` at the engine's stamp ``expected`` (engine.py:56)."""
@@ -1405,6 +1451,7 @@ class RiskCollector:
         accounts = self._accounts(book, own)
         terms, guards = self._terms, self._guards
         read = await self._read(book, _book_keys(accounts, reservations, intent.instrument_key))
+        scope = self._aggregate_scope(book, snapshot)
         fees = self._fee_model(book)
         virtual = guards.virtual or {}
         bounds = guards.virtual_leverage or {}
@@ -1421,8 +1468,8 @@ class RiskCollector:
         stage_a = self._stage_a_of(intent)
         now = self._pin() if stage_a is None else stage_a.now_utc_ns
         selection = guard.select(now_utc_ns=now, max_age_ns=terms.max_guard_age_ns)
-        scope = RiskScope.of_venue(venue_of(intent.venue))
-        state = next((item for item in snapshot.states if item.scope == scope), None)
+        venue_scope = RiskScope.of_venue(venue_of(intent.venue))
+        state = next((item for item in snapshot.states if item.scope == venue_scope), None)
         composed = assemble_limits(book, self._offline, selection, state)
         codes: tuple[RiskCode, ...] = ()
         if isinstance(composed, RiskCode):
@@ -1452,7 +1499,46 @@ class RiskCollector:
             policy=policy,
             derived=None,
             stage_a=stage_a,
+            aggregate=scope,
         )
+
+    def _aggregate_scope(self, book: RiskBook, snapshot: BookSnapshot) -> AggregateContext | None:
+        """The AGGREGATE scope of an entry of ``book`` (class docstring); None with one
+        connected venue (the P4 answer, byte for byte).
+
+        Raises:
+            CollectorUnavailable: more than one connected venue without the aggregate keys (an
+                entry is never decided on the VENUE layer alone while another venue is
+                connected: fail closed), the facts reader answered another type, or the facts do
+                not form a scope (a cleared venue that is not connected, a repeated holding).
+        """
+        if len(self._venues) <= 1:
+            return None
+        policy = self._aggregate
+        if policy is None:
+            raise CollectorUnavailable("more than one connected venue needs the aggregate keys")
+        facts = self._aggregate_facts
+        manual = () if facts is None else facts.manual(book)
+        fast = None if facts is None else facts.fast_budget(book)
+        cleared = () if facts is None else facts.pause_cleared(book)
+        _require(
+            type(manual) is tuple
+            and all(type(item) is CoinHolding for item in manual)
+            and _optional(fast, FastBudget)
+            and type(cleared) is tuple,
+            "an aggregate source answered another type",
+        )
+        try:
+            return AggregateContext(
+                policy=policy,
+                venues=tuple(self._venues),
+                states=snapshot.states,
+                manual=manual,
+                fast=fast,
+                pause_cleared=cleared,
+            )
+        except (TypeError, ValueError) as exc:
+            raise CollectorUnavailable("the AGGREGATE facts do not form a scope") from exc
 
     async def collect_book(
         self, book: RiskBook, expected: AdmissionStamp

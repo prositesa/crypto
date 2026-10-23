@@ -752,3 +752,30 @@ at the same time). Codex learns this from AGENTS.md, this row and the shared mem
   guidelines exclude unattended automation on a personal subscription (account risk accepted by
   him). Its terms gate no longer blocks it; it is built completely in its brain phase (B14) and
   then enabled by his switch like every provider.
+
+
+## 2026-10-23 — Kimi Code joins the balance as a third assistant
+
+المستخدم: «حدث الذاكرة وعلمهم انك بتنطلق معهم وانطلق»، بعد أن سأل هل يقدر Kimi أن يكون «وحشاً»
+مثل Claude وCodex ويعمل معهما «بالتوازن والتوازي والتناسق» على نفس الذاكرة ونفس GitHub وتوزيع
+المهام بينهم. So the AGENTS.md section 3 balance now has THREE assistants: Claude, Codex and
+Kimi Code. Kimi Code uses the SAME shared memory files, the SAME GitHub repository, the SAME
+HANDOFF work board and claims (assistant + session + machine; the 6-hour idle rule), the SAME
+PR rule and the SAME cross-memory reading rule; no separate memory, checkout, branch policy or
+lane is created for it. Its first claimed lane is on the HANDOFF board: FV wave-0 close-out
+(LA-FV2's HANDOFF and ROADMAP rows) then the S0 no-gate scratch tasks (P5-P1, P5-P2).
+
+## 2026-10-23 — Gemini: remove DISABLED; add to post-R11 priorities
+
+User (Arabic): «ازل تعليق disabled اضف جيميناي الى الاولوليات», after confirming Gemini should be
+prioritized after R11. RD-Q-24 ("Accept: DISABLED in v1, adapter interface kept") is SUPERSEDED:
+Gemini is not held DISABLED for v1; after R11 and the Phase 4 close-out (MV14, R12, R14) the real
+Gemini adapter, harness integration, isolation/tests and enablement are built (no permanent stub);
+PRB-12 stays available if the build needs it. Priority order: finish R11, close Phase 4, Gemini
+build + enable, then Phase 5 and later phases. Stale texts saying "Gemini DISABLED in v1" (DEP-04,
+AR-P-08 notes, DP-W6) yield to this. Details: docs/spec/gemini-priority-2026-10-23.md.
+
+Recovery note (2026-10-23, Claude 85437152): commits 21ff382a..b81a274b (17:31-17:41) replaced this
+file with a placeholder (11-1,340 bytes, last "LOADING_FROM_DISK_FAILED_USE_CREATE"). It was restored
+byte-exact from 1ef78134 (166,682 bytes, the last complete version) and this Gemini section was
+appended. Writers of this file: append only; check the size before and after (it is about 166 KB).

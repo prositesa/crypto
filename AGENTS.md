@@ -132,9 +132,9 @@ and ask for access to the existing source, rather than claiming automatic contin
 
 ## 3. Rules while working
 
-- Claude and Codex balance the work (user, 2026-10-23: «انت وياه تتوازنون مع بعض كافي هالكلام وحتى هو
-  لازم تعلمه هالشي»): both work IN PARALLEL on the same project and split the work between them
-  WITHOUT asking the user for hand-overs. Each takes unclaimed tasks from the plans (ROADMAP and the
+- Claude, Codex and Kimi Code balance the work (user, 2026-10-23: «انت وياه تتوازنون مع بعض كافي هالكلام وحتى هو
+  لازم تعلمه هالشي»; Kimi Code added the same day: «حدث الذاكرة وعلمهم انك بتنطلق معهم وانطلق»): all work
+  IN PARALLEL on the same project and split the work between them WITHOUT asking the user for hand-overs. Each takes unclaimed tasks from the plans (ROADMAP and the
   phase plans) and claims them on the HANDOFF work board (assistant + session + machine). A claim
   whose owner recorded no progress in HANDOFF for 6 hours may be taken over by updating its row and
   saying so in "Now"; the previous owner then picks other work. Never edit the same files at the

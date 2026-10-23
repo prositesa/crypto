@@ -23,8 +23,39 @@ MV_PLAN = ".cache/mv-design/PLAN.md"
 MV_PACKAGES = frozenset({"trader.adapters.bybit", "trader.adapters.okx"})
 """The packages whose docstring names the multi-venue plan and that may therefore hold code."""
 
-MV_GRANTS: tuple[Grant, ...] = ()
-"""The scope findings the multi-venue tasks own, one exact row each. Empty after task MV0."""
+_KEY_HELP_LINKS = "src/trader_domain/key_help_links.py"
+_MV3 = f"{MV_PLAN} task MV3 (VENUE_LINKS, U-15)"
+_MV3_REASON = (
+    "a pinned official help page shown on the venue card as text and an anchor; never fetched, "
+    "never signed, never taken from data (read on 2026-10-23)"
+)
+
+MV_GRANTS: tuple[Grant, ...] = (
+    # task MV3: the three pinned API-key help pages of VENUE_LINKS (Kraken's row is KR3's)
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.binance.com/en/support/faq/how-to-create-api-key'",
+        _MV3,
+        _MV3_REASON,
+    ),
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.bybit.com/en/help-center/article/How-to-create-y'",
+        _MV3,
+        _MV3_REASON,
+    ),
+    Grant(
+        _KEY_HELP_LINKS,
+        "SCOPE-URL",
+        "literal 'https://www.okx.com/help/api-faq'",
+        _MV3,
+        _MV3_REASON,
+    ),
+)
+"""The scope findings the multi-venue tasks own, one exact row each. Empty after task MV0; task MV3
+added the three SCOPE-URL rows of the pinned help pages (no restricted rule)."""
 
 PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
 """The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail). Empty after task MV0."""

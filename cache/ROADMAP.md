@@ -49,6 +49,71 @@ FV30-*, hardening HX-FV1..7, verifier rows FV-V-*; slot table in its section 10)
 - GO LIVE: Q-FV-29 default A (his rule: everything built before GO LIVE, OFF products need no
   drills first; ESTIMATE +1 to 3 weeks); alternative B (futures first) only if he chooses it.
 
+### 0.1 FV task rows (LA-FV2; rows added 2026-10-23 by Kimi Code from .cache/fv-design/PLAN.md sections 9-12)
+
+Gate labels (FV plan section 6.2): (a) `linux_gate.py gate --label FV<n>` (tools + both pytest
+legs, ledger-exact); (b) `linux_gate.py arm64 --label FV<n>`; (c) `linux_gate.py container
+--label FV<n>`. Mutations one at a time from `.cache/fv-impl/FV<n>/`; the named test must go
+RED, tree restored, gate GREEN; verifiers re-run every list twice. Waves (section 10.1): 0 =
+now (no main-tree slot, gates queue behind the R11 acceptance gate); 1 = after P4-V, before
+P5-E0/E1; 2 = new files in the SAME checkout; 3 = main tree by product group FUT -> SPOT ->
+MRG -> OPT -> OTH, each group closing with its drill, campaign, adversary, verifier rows and
+the licence release he approves. Q-FV-29 = A: waves 1-3 all land before GO LIVE; the drills of
+OFF products do not block GO LIVE. Totals added to the GO LIVE queue: 4 lead/router rows, 30
+build tasks (FV0-FV32, no FV29/30), 5 drills, 5 campaigns, 7 hardening, 4 verifier rows.
+
+| ID | What | Size | Gates | Wave | Lane | Needs | State |
+|---|---|---|---|---|---|---|---|
+| LA-FV1 | FV amendment texts into 8 plans + hand-offs H-FV1, H-FV3..9 + ROADMAP step-3 correction | - | - | 0 | cache appends | none | DONE 2026-10-23 |
+| LA-FV2 | FV rows into readme-answers, RULES-PRECEDENCE, HANDOFF, ROADMAP | - | - | 0 | docs/cache | plan accepted | DONE 2026-10-23 (this row set closes the HANDOFF/ROADMAP part) |
+| LA-FV3 | keyless fixtures (.cache/fv-fixtures, 22 files, 4 venues) | - | - | 0 | cache | none | DONE 2026-10-23 |
+| LA-FV4 = RC-FV1 | router recorder: option chains 1/min, spot tops 1 Hz, borrow rates hourly, event/spread tops | - | deploy | blocked | router via sync deploy | RC-KR2..4 claim released | BLOCKED (recorder claim active; router SSH unreachable) |
+| FV0 | scanner hole fix (FUNDS_MOVEMENT += transfer/borrow/repay/loan), product confinement pins, scope_fv.py, empty FV grant table | S | a | 1 | main | P4-V | open |
+| FV1 | product vocabulary: 14 ContractFamilies, FV venue segments (fail-closed), products.py (OFFERED, DEFAULT_SWITCH, ReadinessItem, LICENSED_AT_SEAM), allowed_families futures tuple, CeilingView switch seam, GuardCode/RISK codes | M | a | 1 | main | FV0, KR0, KR1, P4-V | open (KR0 done 2026-10-23; KR1 pending) |
+| FV2 | L0 cash/margin kernels (risk_cash.py: spot W/stress, interest_bound, margin liq prices, buffer law, debt headroom, OKX ML*) | M | a | 0 | new file | none | impl+reviews+fix DONE in Claude 85437152's session worktree; canonical-tree integration + gate pending (queued behind R11) |
+| FV3 | L0 option/structure kernels (risk_options.py: Structure, payoff, max_loss, admissible, legging_reserve, greek grid, delta_equivalent, fee_reserve) | M | a | 0 | new file | none | same state as FV2 (test file named test_fv_options.py, plan said test_risk_options.py) |
+| FV4 | product switch live: single writer verb, sbweb matrix page, G3 switch+readiness, sbox readiness publisher, drill admission, Arabic e-mails | M | a,c | 3 FUT | main sbox | FV1, SI7, SI8 | open |
+| FV5 | key permissions per product: preflight stances, per-product judges (OKX Transfer/Loan/Earn FAIL), sbox G2 per product, key.check/connect texts | M | a,b | 3 FUT | main core+sbox | FV1, MV2, KR3, SI6 | open |
+| FV6 | new futures kinds in Risk Engine: dated/inverse/USDC/X-Perp classification + risk rows, TradFi/pre-market rows, LIMIT_FAMILIES widening | M | a | 3 FUT | main | P4 exit, MV14, KR12, FV1 | open |
+| FV7 | read adapters for new futures kinds (Bybit LinearFutures/USDC/inverse, OKX SWAP-inverse/FUTURES, Kraken FF_) + fixtures | L | a,b | 2 | new package files | FV0, FV1, MV7, MV8, KR6 | open |
+| FV8 | trade faces + sbox allow-list rows (licensed: false) + futures-kind recon + futures-only product choice | L | a,b | 3 FUT | main arm64 | FV4, FV5, FV6, FV7, MV17, MV18, KR16, SI6 | open |
+| FV9 | spot + margin in Risk Engine (lots, liabilities, debt cap incl. pending borrows, MarginModel rows, narrowed collateral rule) | L | a | 3 SPOT/MRG | main | FV2, FV6 | open |
+| FV10 | options + structures in Risk Engine (StructureIntent, W = L* + fees, grid stress, premium/vega caps) | L | a | 3 OPT | main | FV3, FV9 | open |
+| FV11 | SAFE BOX fence per product (Effect texts, G3 family resolution, slot scope, A_v terms, allow-list rows, private-stream relays, egress rows, L0 mirror, G-P7/G-P8) | L | a,b | 3 | main sbox | SI6, SI7, FV9, FV10 | open |
+| FV12 | market data hubs: spot books, option chains/IV/Greeks, borrow rates (bounded watch sets, ages carried) | L | a,b | 3 | main arm64, perf | MV12, KR9, FV13-FV16 public parts | open |
+| FV13 | Binance read adapters: spot, margin, options (EAPI), stocks, convert reads + private-stream parse | L | a,b | 2 | new files | FV0, FV1, Phase 2 Binance adapters | open |
+| FV14 | Bybit read adapters: spot, option, spread instruments, SUB slot signed reads (settles U-FV-9) | M | a,b | 2 | new files | FV0, FV1, MV7, MV9 | open |
+| FV15 | OKX read adapters: SPOT, MARGIN, OPTION, EVENTS, sprd + signed tier/rate reads | L | a,b | 2 | new files | FV0, FV1, MV8, MV10 | open |
+| FV16 | Kraken read adapters + SPOT_API slot: api.kraken.com reads, HMAC-SHA512 spot signer, ws-auth private stream, Kraken egress rows (only owner), SUB options reads | L | a,b | 2 | new files (signer main/sbox) | FV0, FV1, KR6, KR7, SI4 | open |
+| FV17 | fakes per product (4 venues, all products, private streams with gaps, wire_facts rows) | L | a | 2 | tests only | MV11, MV16, KR8, KR14, FV13-FV16 | open |
+| FV18 | Binance trade faces: trade_spot.py, trade_margin.py (AUTO_BORROW_REPAY), trade_options.py + FV_WRITE_HOMES rows | L | a,b | 3 SPOT/MRG/OPT | main arm64 | P5-E8, FV4, FV11, FV13, FV17 | open |
+| FV19 | Bybit trade faces: spot (MAIN), options (SUB only), spot margin (SUB, refused), spread | M | a,b | 3 SPOT/OPT/OTH | main arm64 | MV17, FV11, FV14, FV17, FV31 | open |
+| FV20 | OKX trade faces: spot (tdMode cash), isolated margin, options, events, Nitro spreads | L | a,b | 3 SPOT/MRG/OPT/OTH | main arm64 | MV18, FV11, FV15, FV17 | open |
+| FV21 | Kraken trade faces: spot/xStocks (SPOT_API), options RFQ requester (SUB only), spot margin built+refused | M | a,b | 3 SPOT/OPT | main arm64 | KR16, FV11, FV16, FV17, FV31 | open |
+| FV22 | reconciliation + product ledgers (FIFO lots, FOREIGN holdings, liabilities/hourly interest, option exercise/settlement, bot_capital ledger); one part per product group | L | a,b | 3 per group | main | P5-E13 + group's FV18-FV21 parts | open |
+| FV23 | PaperVenue/SimExchange/LabVenue per product (7 fill models, virtual pool per product wallet) | M | a | 3 SPOT | main | P5-E15, MV20, KR18, FV22 spot parts | open |
+| FV24 | brains: DecisionV2 (append-only), evidence-pack product sections, product-aware tools, charter bump | L | a,b | 3 OPT | main | BR-B8, MV/KR brain amendments, FV1, FV12 | open |
+| FV25 | routing over (venue, product) + contract_choice.py (expiry/strike rules; full cost rule replaces FV8's futures-only choice) | M | a,b | 3 SPOT/OPT | main arm64, perf | MV25, KR21, FV9, FV10, FV24 | open |
+| FV26 | lab + learning per product (spot archive imports, recorded chain loaders, cost/fill models, BT-16 product_scope) | L | a,b | 3 | main | P12 BT gates, MV27, KR22, FV23, RC-FV1 history | open |
+| FV27 | portal per product: switch-matrix wiring (link to sbweb), positions/orders per product, manual Trade page per product, close-all-on-this-product | L | a,c | 3 SPOT/OPT/OTH | main | MV28, KR23, SI8, FV4 + group's FV22 part | open |
+| FV28 | other products: Binance Stocks (refused while flag false), Convert on 3 venues (stable-to-stable only) | M | a,b | 3 OTH | main | FV18-FV20, FV11 | open |
+| FV31 | account slots: SUB + SPOT_API intake/vault/check-before-save/renewal/identity baseline (per-slot least-privilege judges) | M | a,b | 2 | main core+sbox | FV5, SI4, MV22, KR19 | open |
+| FV32 | option legging coordinator (structure_coordinator.py: long-first legging, partial-fill caps, 30 s timeout, reserve = max over legging states) + non-futures TWO_LEG legs | M | a,b | 3 OPT | main arm64 | FV10, FV11, option parts of FV18-FV21, MV15, MV23 | open |
+| FV29-FUT | drill D-FUT per new futures segment: entry LIMIT, VALID_STOP placed/read back, tighten, close | M | a,b,c | 3 FUT | main container | FV4, FV5, FV8, MV29, KR24 | open |
+| FV29-SPOT | drill D-SPOT: buy minimum, spot stop placed/read back (settles VALID_STOP_SPOT), sell exactly the lot, fee-in-base booked | M | a,b,c | 3 SPOT | main container | FV22 spot parts, FV23, FV25, FV27 | open |
+| FV29-MRG | drill D-MRG: isolated pair entry with borrow, interest after 1 h, exit with auto-repay, zero residual debt | M | a,b,c | 3 MRG | main container | FV29-SPOT, FV22 margin parts | open |
+| FV29-OPT | drills D-OPT1 (long single, Greeks/mark read, close) + D-OPT2 (debit vertical legged by FV32; one settlement price per expiry) | M | a,b,c | 3 OPT | main container | FV22 option parts, FV25, FV27, FV31, FV32 | open |
+| FV29-OTH | drill D-OTH: one event share, one stable-to-stable convert, a spread combo if both legs ON | M | a,b,c | 3 OTH | main container | FV28, FV22 other parts | open |
+| FV30-FUT/-SPOT/-MRG/-OPT/-OTH | product campaigns: real-kill tests, restart recovery of lots/liabilities/structures, lost-switch-record case, every group mutation re-run twice | M each | a,b,c | 3 per group | main container | its FV29-<group> | open |
+| HX-FV1 | futures-kind adversary: settlement inside a hold; XPERP funding; USD depeg; inverse pool drawing on foreign/lot coin; TradFi/gold declared crypto; READY before licence; dated entry at T-172,799 s by every path | - | - | 3 FUT | main | after FV30-FUT | open |
+| HX-FV2 | spot adversary: selling his coins (foreign lots, deposits mid-trade, fee in base, BNB fees, partials); last-price stop gaps; unified-account collateral double use; exits trapped under OFF/HALT; uncovered spot under-counted in A_v | - | - | 3 SPOT | main | after FV30-SPOT | open |
+| HX-FV3 | margin adversary: borrow left after cancel; interest past H; stacked resting borrows past debt cap; borrow-inventory failure mid-entry; standalone borrow by any route; cross-scope via mis-keyed request; liquidation at ML* (OKX conversion) | - | - | 3 MRG | main | after FV30-MRG | open |
+| HX-FV4 | options adversary: naked shorts by legging tricks; calendars as verticals; stale Greeks; daily expiries; coin-settled; per-leg settlement prices; futures/loans through a SUB key; SUB liability growth; Kraken options reaching MAIN | - | - | 3 OPT | main | after FV30-OPT | open |
+| HX-FV5 | others adversary: event "hit"/disputed markets; spread clearing rejection; stable-to-coin convert; brain-free convert; convert draining a margin pool; stocks without stops | - | - | 3 OTH | main | after FV30-OTH | open |
+| HX-FV6 | switch + permission adversary: every process/socket trying to write the switch or a readiness item; unacknowledged newly-seen permission; missing permission for ON product; flips during in-flight order; lost/corrupt record; GO LIVE/restart/slot-connect/key-change not altering it | - | - | 3 | main | after FV4, FV5, FV31; BEFORE the first licence release | open |
+| HX-FV7 | mutation round per group: every FV mutation of the group + meta-mutations, twice, then the fix round | - | - | 3 per group | main | with its group's HX round | open |
+| FV-V-BN/-BY/-OK/-KR | verifier: one phase_gate row per product group per venue (4 venues x 5 groups); a segment becomes BUILT (then READY) only after its group's verifier row AND the safe-box licence release he approves; under Q-FV-29 = A every group's verifier rows land before GO LIVE | - | - | 3 per group | main | its group's HX round | open |
+
 ## 1. WHERE WE ARE NOW (2026-10-15, 23:30)
 
 | Item | State | Evidence |

@@ -101,3 +101,16 @@ of every file edited here, taken before the edit, is in pre-review/.
 - Plans: the plan bytes before that append are in backup-r2/; each plan was checked to equal backup + appended text.
 - The copy of this folder under the worktree project-status-remaining-dd262f (named in the plans' lane D sections)
   still holds the pre-review files; this folder is the corrected one.
+
+## Second-reader addition (Kimi Code, 2026-10-23 ~23:55 local)
+
+F29 and F30 gained ACTUAL archive-file evidence (lane D could not download files; the user's
+archive-download approval covers it): three small official data.binance.vision files were
+fetched, headers read, files deleted. F30 -> VERIFIED: the UM daily aggTrades file has NO nq
+column (header: agg_trade_id,price,quantity,first_trade_id,last_trade_id,transact_time,
+is_buyer_maker; BTCUSDT 2026-01-15). F29 -> columns VERIFIED for metrics (create_time,symbol,
+sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,
+sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_ratio) and
+bookDepth (timestamp,percentage,depth,notional); create_time bucket start/end semantics STILL
+UNVERIFIED, the +900 s rule stays. Evidence file: KIMI-archive-sample-F29-F30.md. The BT5
+per-file header check on ingest stays as the schema-change guard.

@@ -3,8 +3,10 @@
 The expected tables are written out here from the plan (section 4.1 "Identity" and 4.6), never
 read from the module under test: a mutation such as ``venue_of(OKX_SWAP) = BINANCE`` (M0-2) must
 disagree with them. The Kraken rows come from the Kraken plan (.cache/kr-design/PLAN.md section
-4.1 and task KR0), with its fail-closed risk placeholders until task KR1 (mutations K0-1, K0-2,
-K0-6 and K0-10 must disagree with them).
+4.1 and task KR0; mutations K0-1, K0-2 and K0-6 must disagree with them), and its risk rows from
+task KR1, which replaced the fail-closed placeholders of KR0 (K0-10's placeholder admitted only
+UNKNOWN; KR1 admits crypto perpetuals and nothing else, its own goldens are in
+tests/unit/risk/test_kraken_rows.py).
 """
 
 import dataclasses
@@ -455,9 +457,13 @@ def _kraken_table() -> BracketTable:
     )
 
 
+TAKER: Final = VenueMarginTerms(taker_fee_rate=Decimal("0.0005"), extra_margin=Decimal(0))
+"""Kraken's published base-tier taker fee, 5.0 bps (plan 4.5), and no added margin."""
+
+
 def _kraken_estimate(**changes: object) -> risk_money.LiquidationEstimate:
     """The Kraken plan's golden position (4.4): long 0.0006 BTC at 81,871.5, isolated 9.8246 USD;
-    KR1 gives it LP about 65,859, KR0 has no line for it."""
+    KR1 gives it LP about 65,859 (task KR0 had no line for it)."""
     arguments: dict[str, object] = {
         "model": MarginModel.KRAKEN_PF,
         "side": PositionDirection.LONG,
@@ -468,28 +474,23 @@ def _kraken_estimate(**changes: object) -> risk_money.LiquidationEstimate:
         "contract_value": None,
         "tick": Decimal(1),
         "cross": None,
-        "venue_terms": None,
+        "venue_terms": TAKER,
     }
     arguments.update(changes)
     return risk_money.liquidation_price(_kraken_table(), **arguments)  # type: ignore[arg-type]
 
 
-def test_the_kraken_liquidation_estimate_is_a_calc_failure_until_kr1() -> None:
-    assert MarginModel.KRAKEN_PF in risk_money.PLACEHOLDER_ROWS
-    assert set(risk_money.PLACEHOLDER_ROWS) == {MarginModel.KRAKEN_PF}
-    assert MarginModel.KRAKEN_PF not in risk_money.VENUE_ROWS
+def test_the_kraken_row_is_a_venue_row_with_its_line_since_kr1() -> None:
+    assert set(risk_money.PLACEHOLDER_ROWS) == set()
+    assert MarginModel.KRAKEN_PF in risk_money.VENUE_ROWS
     estimate = _kraken_estimate()
-    assert estimate.status is risk_money.LiquidationStatus.CALC_FAILURE
-    assert (estimate.price, estimate.tier_index, estimate.iterations) == (None, None, 0)
-    # a short, a cross pool or a wallet under water gets no other answer
-    assert _kraken_estimate(side=PositionDirection.SHORT).status is (
-        risk_money.LiquidationStatus.CALC_FAILURE
-    )
+    assert estimate.status is risk_money.LiquidationStatus.PRICE
+    assert estimate.price == Decimal(65860)  # 65,859.59 on the tick of 1, toward the entry
+    assert (estimate.tier_index, estimate.iterations) == (0, 1)
+    # the row is ISOLATED only: a cross pool is refused, as on the other venue rows
     pool = risk_money.CrossPool(other_maintenance=Decimal(1), other_upnl=Decimal(-1))
-    assert _kraken_estimate(cross=pool).status is risk_money.LiquidationStatus.CALC_FAILURE
-    assert _kraken_estimate(wallet=Decimal(-5)).status is (
-        risk_money.LiquidationStatus.CALC_FAILURE
-    )
+    with pytest.raises(ValueError, match="ISOLATED only"):
+        _kraken_estimate(cross=pool)
 
 
 @pytest.mark.parametrize(
@@ -500,25 +501,18 @@ def test_the_kraken_liquidation_estimate_is_a_calc_failure_until_kr1() -> None:
         ({"side": PositionDirection.FLAT}, "LONG or SHORT"),
         ({"quantity": Decimal(0)}, "quantity"),
         ({"tick": Decimal(0)}, "tick"),
-        # no venue terms before task KR1 gives the row its line (C = margin + extra, m = mmr + f)
-        (
-            {
-                "venue_terms": VenueMarginTerms(
-                    taker_fee_rate=Decimal("0.0005"), extra_margin=Decimal(0)
-                )
-            },
-            "takes no VenueMarginTerms",
-        ),
+        # the line needs the taker fee and the added margin (C = margin + extra, m = mmr + f)
+        ({"venue_terms": None}, "needs its VenueMarginTerms"),
     ],
 )
-def test_the_kraken_liquidation_estimate_still_checks_its_arguments(
+def test_the_kraken_liquidation_estimate_checks_its_arguments(
     changes: dict[str, object], message: str
 ) -> None:
     with pytest.raises(ValueError, match=message):
         _kraken_estimate(**changes)
 
 
-def test_the_kraken_cost_to_open_and_funding_are_refused_until_kr1() -> None:
+def test_the_kraken_cost_to_open_is_refused_and_its_funding_needs_its_caps() -> None:
     with pytest.raises(ValueError, match="no cost-to-open row for KRAKEN_PF"):
         risk_money.cost_to_open(
             OrderKind.LIMIT,
@@ -531,7 +525,7 @@ def test_the_kraken_cost_to_open_and_funding_are_refused_until_kr1() -> None:
             leverage=5,
             contract_size=None,
         )
-    with pytest.raises(ValueError, match="no funding row for KRAKEN_PF"):
+    with pytest.raises(ValueError, match="KRAKEN_PF needs funding caps"):
         risk_money.funding_estimate(
             model=MarginModel.KRAKEN_PF,
             side=PositionDirection.LONG,
@@ -541,6 +535,7 @@ def test_the_kraken_cost_to_open_and_funding_are_refused_until_kr1() -> None:
             intervals=24,
             contract_size=None,
             contract_value=None,
+            caps=None,
         )
 
 
@@ -552,7 +547,11 @@ def test_the_other_rows_of_the_margin_arithmetic_are_unchanged() -> None:
         MarginModel.OKX_SWAP: (False, True),
         MarginModel.KRAKEN_PF: (False, False),
     }
-    assert set(risk_money.VENUE_ROWS) == {MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP}
+    assert set(risk_money.VENUE_ROWS) == {
+        MarginModel.BYBIT_LINEAR,
+        MarginModel.OKX_SWAP,
+        MarginModel.KRAKEN_PF,
+    }
 
 
 def _kraken_spec(**changes: object) -> InstrumentRiskSpec:
@@ -593,21 +592,34 @@ def _kraken_spec(**changes: object) -> InstrumentRiskSpec:
     return InstrumentRiskSpec(**fields)  # type: ignore[arg-type]
 
 
-def test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown() -> None:
-    """Until task KR1 every Kraken instrument is family UNKNOWN for the risk engine, so an entry is
-    refused (mutation K0-10 admits CRYPTO_PERPETUAL)."""
-    assert segment_families(KRAKEN_PF) == frozenset({ContractFamily.UNKNOWN})
+def test_the_kraken_instrument_rule_admits_crypto_perpetuals_only() -> None:
+    """Kraken task KR1 (the KR0 placeholder admitted UNKNOWN only): crypto perpetuals and UNKNOWN
+    (the user's Q-KR1), no size field, no minimum notional, the minimum quantity is the step, and
+    the segment settles in USD."""
+    assert segment_families(KRAKEN_PF) == frozenset(
+        {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}
+    )
     rule = risk_inputs._SEGMENT_RULES[KRAKEN_PF]
     assert (rule.contract_size, rule.contract_value, rule.min_notional) == (False, False, False)
+    assert (rule.min_qty_is_step, rule.usd_settled) == (True, True)
     spec = _kraken_spec()
     assert spec.venue_id is VenueId.KRAKEN
     assert spec.margin_model is MarginModel.KRAKEN_PF
     assert not spec.is_inverse
+    assert _kraken_spec(family=ContractFamily.CRYPTO_PERPETUAL).family is (
+        ContractFamily.CRYPTO_PERPETUAL
+    )
     for family in ContractFamily:
-        if family is ContractFamily.UNKNOWN:
+        if family in {ContractFamily.UNKNOWN, ContractFamily.CRYPTO_PERPETUAL}:
             continue
         with pytest.raises(ValidationError, match="the family does not belong"):
             _kraken_spec(family=family)
+
+
+def test_only_the_kraken_segment_has_the_step_minimum_and_the_usd_pool() -> None:
+    rules = risk_inputs._SEGMENT_RULES
+    assert {segment for segment, rule in rules.items() if rule.min_qty_is_step} == {KRAKEN_PF}
+    assert {segment for segment, rule in rules.items() if rule.usd_settled} == {KRAKEN_PF}
 
 
 @pytest.mark.parametrize(
@@ -617,6 +629,10 @@ def test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown() 
         ({"contract_size": Decimal(1)}, "a Kraken perpetual contract has no contract size"),
         ({"contract_value": Decimal(1)}, "a Kraken perpetual contract has no contract value"),
         ({"quantity_unit": QuantityUnit.CONTRACT_LINEAR}, "the quantity unit"),
+        # Kraken task KR1: the minimum quantity is the step (plan 4.4, "size step only")
+        ({"min_qty": Decimal("0.0002")}, "minimum quantity is its step"),
+        ({"min_qty": Decimal(0)}, "minimum quantity is its step"),
+        ({"market_min_qty": Decimal("0.001")}, "minimum quantity is its step"),
     ],
 )
 def test_a_kraken_spec_carries_no_size_field_and_no_minimum_notional(

@@ -442,6 +442,121 @@ commit. History stays in git; this file says only what is true now.
   while wire fakes are repaired to original tick/sequence/quality rules; all original failures
   retained, production gates/limits and automatic benchmark watches unchanged. No global100% claim.
 
+- 2026-10-24, Codex 01a16a93 / win-naji: native source336f financial/scanner bytes unchanged;
+  authoritative whole gate ended RED: eachA/B32568PASS15FAIL3collect115skip;20newlegfindings.
+  Exact10newnodes/sixsharedcauses mapped in canonical kr1/red-causal-overlap-matrix.json.
+  Two owned fixture files repaired after published/synced claim44d0f6c1f: exactfour approved
+  LEGACY-BYTES None/exclude-onlyNone fields, allother required/nofloat/frozen/forbid guards
+  retained; P5 explicitly models native Kraken IM+extra and closingfee against independent
+  Fraction equation, cum0, three long/short/1x examples. Kraken stays in generated venue rows;
+  Bybit deduction and OKX contractunits unchanged. Actual causal before3FAIL -> after5PASS
+  includes2legacyhash controls; affected lint-loop guardrecheckPASS, gate-profileP5PASS and
+  scoped2fileRuff/format/strictmypyPASS. No broadseed wrappers/global rerun. All original RED
+  and sourcepins under kr1/failed-only-repair. Native financial mutations remain valid on
+  unchanged336fsource. Shared UTF8/lazy import/hostscope closure belongs canonicalPR4, saved
+  configrepairadf1 is reused forMV8. NEXT review integration with published fixedsource and
+  one coherent whole gate; this task is not whollyaccepted/mainmerged.
+
+- 2026-10-24, KR1 final review / gate RUNNING (Codex 01a16a93 / agent mv14c_review):
+  independent source review closed the six SET-1 findings at immutable source
+  336f8432f63bfbf1e94616de4fec399db051876a (scanner SHA256
+  392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38).
+  A SECOND actual mutation campaign by the independent handoff_audit agent on a fresh Git
+  archive passed its named baseline (220 cases) and killed all 20 intended mutations, with
+  exact source restores and verified imported-file pins; no import/collection failure credit.
+  This is separate from the implementer's original 20/20 campaign, not a relabelled rerun.
+  Independent report: .cache/continuation-20261024/kr1-independent/campaign-336f8432f63b/result.json.
+  Its first aggregate identity map was empty because an absolute .cache ancestor was excluded;
+  that report is preserved as result-before-manifest-repair.json and receives no identity credit.
+  integrity-proof.json independently compares all 1091 archived source/config/test files against
+  the baseline, restored execution copy and active checkout, plus every trial's import hashes.
+  This corrects the evidence helper without repeating any pytest execution.
+  Root released three Docker slots: the unmodified authoritative KR1 gate is RUNNING on
+  .cache/continuation-20261024/kr1/gate-336f8432f/source (archive SHA256
+  daf4a7b9f0c3743efbb65b0d74b2dc73e247e04892fd666bca11ee61886e6f21; 1180 tracked pins).
+  Gate PID46756, launcher PID37648, exec session69186; raw logs are source/.cache/linux-gate/
+  KR1/run-0001 and source/.cache/kr1-gate-console.log; launcher.json records status and pins.
+  No full-gate result or acceptance is claimed yet. Financial collector adoption (KR6/KR9),
+  guard basis-ceiling publication (KR15) and aggregate conversion (KR12) remain explicit debts.
+  Draft PR7 https://github.com/prositesa/crypto/pull/7 is open into main, dependent on PR4;
+  its description records the RUNNING full gate and the remaining collector/guard integrations.
+  NEXT: monitor this same gate, preserve every raw outcome and update the draft/board.
+  Do not launch another broad run; only the user merges the PR.
+
+- 2026-10-24, KR1 independent-review repair (Codex 01a16a93 / agent mv14c_review): the
+  reviewer found six further SET-1 typed-flow misses before a gate started: Try/TryStar/Match,
+  sum keyword start, tuple/list assignment, class/nested helpers, NamedExpr and annotated
+  global/closure names. Causal extension controls first gave 15 FAIL/4 PASS; repaired scoped
+  SET-1 cohort 43 PASS/234 deselected, strict mypy one file PASS, Ruff/format PASS. The scanner
+  now joins handler/intermediate states, visits finally/match, carries explicit known outer
+  units into nested fixed-argument helpers, and preserves exact tuple position bindings.
+  Its stated limit remains explicit static scalar-unit contracts, not arbitrary runtime unit
+  inference. No financial source changed. Evidence extended-{before,after}-fix.log and
+  extended-{ruff,format}-final.log under .cache/continuation-20261024/kr1/.
+  Both gate-5d09ebaba and gate-bfd937098 archives remain pristine; neither launched a gate.
+  NEXT: independent reviewer confirms final scanner and freezes the second actual mutation
+  campaign; prepare a fresh archive and launch the released 3-slot gate only after that review.
+
+- 2026-10-24, KR1 peer-review repair (Codex 01a16a93 / agent mv14c_review): root found a
+  SET-1 typed-local-alias escape through If/loop branches. New controls first gave 5 FAIL/4 PASS
+  (missed mixed sums plus a false positive after exhaustive conversion). The guard now joins
+  both If outcomes, binds loop targets, retains zero-iteration paths and computes the finite
+  fixed point of loop-carried units; defensive set copies isolate branch state. Same-unit and
+  explicit-conversion controls remain open. Scoped SET-1 tests 21 PASS/234 deselected;
+  strict mypy one file PASS; Ruff/format PASS. No financial source changed or broad cohort rerun.
+  Evidence .cache/continuation-20261024/kr1/flow-{before,after}-fix.log and flow-*-final.log.
+  The prior gate-5d09ebaba source archive is preserved pristine and has NOT run a gate.
+  NEXT: root reviews this repair, then a new immutable archive/gate only after root release.
+
+- 2026-10-24, KR1 gate preparation (Codex 01a16a93 / agent mv14c_review): merged the
+  already-reviewed PR4 public-composition/loopback checkpoint 8025cb995 into this KR1 branch.
+  Only HANDOFF conflicted; both complete Now/claim blocks are preserved below. No financial
+  source conflict or choice was made. An immutable git-archive source and external SHA256
+  manifest are prepared under canonical .cache/continuation-20261024/kr1/ for root's Linux gate;
+  stdout must stay under its .cache, never as source-root gate-run.log. No broad tests started.
+
+- 2026-10-24, Codex 01a16a93 / win-naji / agent mv14c_review: CLAIM KR1 on
+  codex/kr1-risk-recovery, isolated review worktree under canonical .claude/worktrees/.
+  Recover and REVIEW saved .cache/claude-85437152/kr1/{base,tree} partial changes; root's
+  partial-work-inventory.json identifies 14 KR1 delta paths, not an acceptance. Scope: config
+  {consistency,keys,registry,settings}.py; domain {risk_codes,risk_evaluate,risk_inputs,
+  risk_limits,risk_money,settlement,venue_liquidation}.py; architecture/test_venue_static.py,
+  unit/domain/test_venues.py, unit/risk/test_risk_math_golden.py; NEW focused KR1 regression
+  tests only as needed. Scope expanded after read-only review (root authorization 2026-10-24):
+  config/settings/defaults.export.toml (verified actual export path),
+  tests/unit/config/test_kraken_keys.py (new focused config tests), and
+  tests/architecture/test_risk_static.py (required SET-1 guard and seeded controls).
+  Existing config coverage tables test_defaults.py and test_properties.py receive only
+  references to the new independent KR1 defaults table, preserving their complete-key checks;
+  separately cited missing KR4 ws_ping_s default/type rows repair inherited coverage debt.
+  Additional catalogue scope authorized by root 2026-10-24 before editing:
+  tests/unit/risk/test_reason_codes.py and docs/GLOSSARY.md, append-only KR1 meanings/pin.
+  Reconcile the newer public-bracket enum/rank; no old whole-file
+  overwrite. Read the full KR1 amendments before coding and report any additional path first.
+  No other active writer owns these files in THIS worktree. Preserve every original partial,
+  record checks/pins and incomplete Linux/ARM acceptance. No main merge or router action.
+
+- 2026-10-24, KR1 CHECKPOINT (Codex 01a16a93 / agent mv14c_review): all 14 saved partial
+  deltas recovered by patch, never by overwriting old whole existing files. Original base/tree
+  untouched; canonical evidence .cache/continuation-20261024/kr1/recovery-pins.json.
+  Newer public bracket source/rank and KR4 ping key preserved. Added FX Fraction/hysteresis,
+  account truth-table plus actual gate, hourly relative funding/loss/reserve, cap and config tests;
+  fixed partial-hour funding and global Decimal-context leaks. SET-1 checks explicit typed
+  settlement-unit helpers through local aliases/calls; unknown runtime units remain outside proof.
+  Windows new cohort: 496 passed/1 test assertion failed, then affected repair 40 passed;
+  integration: 1023 passed/5 failed (3 inherited KR4 table nodes now repaired: 4 targeted passed;
+  2 Windows fcntl import failures reserved for Linux). Ruff PASS; mypy 20 files PASS.
+  Legacy pristine input hash 9750aeb4b32c8fde936d09e8ebbddc1b2257afe0c9c1cc9116619b3af1cc5753
+  unchanged. Acceptance INCOMPLETE: independent review and Linux/full gate still pending.
+  Catalogue docs/pin now append the five codes without changing prior members/meanings;
+  catalogue + limit-set + registry cohort 545 PASS. K1-1..K1-16 and four Decimal-context
+  mutations KILLED (20/20) on an isolated copy, scratch restored and active source pins unchanged.
+  Ruff/format PASS; latest strict mypy 21 files PASS. Evidence checkpoint.json and mutations.json
+  under the same canonical evidence folder. Second independent mutation verification remains open.
+  Hourly kernels still need KR6/KR9/R9 collector adoption;
+  guard basis publication remains KR15's gap and aggregate conversion remains KR12's task.
+  NEXT: root/peer review, then the root-coordinated Linux slot/full gate; no repeated green cohorts.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: KR1 parallel verification found inherited KR4
   coverage omissions: test_defaults USER_DECISION_DEFAULTS and test_properties _INT_KEYS
   did not list the existing venue.kraken.ws_ping_s key. Root owns these two canonical test

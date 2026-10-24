@@ -149,8 +149,21 @@ and ask for access to the existing source, rather than claiming automatic contin
   same time; when both need one file, the later one waits or works on a branch/PR. Before starting,
   read the other assistant's latest "Now" entries and last messages (cross-memory rule below).
 
-- Pull requests (user, 2026-10-23): work under review goes to a branch and a GitHub PR into main;
-  main does not get that work until the user merges the PR. At session start run
+- Pull requests (user, 2026-10-24, supersedes the 2026-10-23 user-only merge rule):
+  work under review still goes to a branch and a GitHub PR into main. When the PR's actual
+  scope is complete, independent review is closed and all required authoritative gates are
+  GREEN on the source being merged, the responsible assistant merges it without another
+  permission question. Resolve dependency order and conflicts first; never treat focused
+  passes, mergeable=true or an empty CI list as whole-gate acceptance. Reuse valid evidence;
+  do not repeat completed checks without a changed, failed or concretely unresolved scope.
+  Preserve shared history with ordinary merge commits, verify the expected PR head at merge,
+  and sync the merged result to the canonical checkout and existing shared memory. Close
+  superseded PRs only after their complete changes are proven included and linked.
+  The user explicitly also authorized the repository's persistent Allow auto-merge setting;
+  enable GitHub auto-merge for a ready PR when supported. If the account cannot provide that
+  feature, the assistant performs the same verified merge itself. Never queue unfinished
+  work merely because GitHub has no required checks. This does not authorize router/LIVE.
+  At session start run
   `gh pr list --repo prositesa/crypto --state open` (gh is `C:\Program Files\GitHub CLI\gh.exe` on
   the laptop, signed in as prositesa); if a PR is open for your task, fetch its branch, continue
   ON it and push to it, and record each step in HANDOFF on that branch plus a pointer on main.

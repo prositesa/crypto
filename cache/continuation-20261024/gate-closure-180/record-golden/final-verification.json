@@ -1,0 +1,66 @@
+{
+  "status": "FROZEN_FOCUSED_WINDOWS_GREEN_NATIVE_LINUX_PENDING_PEER_REVIEW",
+  "owned_paths": [
+    "tests/unit/risk/test_r10_record_golden.py",
+    "tests/fixtures/risk/r10-approved-check-v2.json"
+  ],
+  "pins": {
+    "tests/unit/risk/test_r10_record_golden.py": "bb2b0b706919297226fadf50866c51a54cbac371a603799d313fce522474bae8",
+    "tests/fixtures/risk/r10-approved-check-v2.json": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+    "tests/fixtures/risk/r10-approved-check-v1.json": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc"
+  },
+  "original_v1_preserved": true,
+  "production_files": 316,
+  "production_all_match_frozen_b909": true,
+  "windows": {
+    "passed": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 1.6899326000129804,
+    "source_file_origins_actual": 69,
+    "origin_mismatches": []
+  },
+  "static": {
+    "initial_ruff_fix": {
+      "exit": 1,
+      "fixed": 1,
+      "remaining": "E501 legacy fixture path104chars; ruff format then resolved it"
+    },
+    "ruff_check": {
+      "exit": 0,
+      "output": "All checks passed!"
+    },
+    "ruff_format_check": {
+      "exit": 0,
+      "output": "1 file already formatted"
+    },
+    "strict_mypy": {
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file"
+    },
+    "final_static_file_sha256": "bb2b0b706919297226fadf50866c51a54cbac371a603799d313fce522474bae8",
+    "post_tools_function_and_nonimport_AST_matches_accepted_proposal": true,
+    "import_nodes_multiset_matches": true
+  },
+  "causal_evidence": "Original180nativelegs1actualassertionfailure each; no duplicatebaseline. New literal differs only2count leaves+recordhash, originalv1 kept.",
+  "scope": "No Git/HANDOFF/other tracked files edited. No new full gate or mutations.",
+  "evidence": {
+    "diagnosis.json": "527a57610d648c1ecd2f6e39fbc496772c6c3910e034fdb7ff00b445d3774f98",
+    "leaf-diff.json": "ef5a2f0ef17e6fa6486c815fce93323a5060ec32a98fc1bce02140e6f1912462",
+    "probe-receipt.json": "2f28a66807eb1397c0b0635f1bc07a85af30c53b84f22da0f76222ee68545d84",
+    "production-free.patch": "debce1020e6cf8af6e0a96fa9bd401c87f2a03189304704889eb183eeb62e8f1",
+    "production-final-pins.json": "cb36ff35fd568088c585753389ea3291a176fb22ff0a9192b1db9933844e4908",
+    "static-results.json": "c60ea9638ee7a3c248d287fcfc60b37aceeddbaf1d89c9eb72440f0a01ae1de5",
+    "selection.json": "f2738c91ea9229b37a713ec2bbae9236184779c2fc8c5369267bc74f070e360e",
+    "windows-five/results.xml": "0a61541de8dfd5f0f7439ef40a2366ff945770fb3c682c103103325ffac02043",
+    "windows-five/result.json": "e1d3b61dfc11814073885521ea69f6e0a8d1320834d0d5453925b40a94713d08"
+  },
+  "pending": [
+    "Independent bounded diff review",
+    "Root commit/archive and exactly5nativeLinuxnodes"
+  ],
+  "production_source_edits": 0,
+  "tracked_test_changes": 1,
+  "new_literal_fixture_files": 1
+}

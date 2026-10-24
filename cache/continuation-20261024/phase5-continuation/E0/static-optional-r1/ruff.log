@@ -1,0 +1,12 @@
+line-too-long: Line too long (110 > 100)
+   --> tests\architecture\test_import_contracts.py:324:101
+    |
+322 |     } == ExactOptionalSourcesForbiddenContract.OPTIONAL_SOURCES
+323 |     assert _configuration()["contract_types"] == [
+324 |         "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+    |                                                                                                     ^^^^^^^^^^
+325 |     ]
+326 |     custom = {
+    |
+
+Found 1 error.

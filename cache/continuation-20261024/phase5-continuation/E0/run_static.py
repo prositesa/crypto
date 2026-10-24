@@ -23,6 +23,9 @@ if len(sys.argv) > 2 and sys.argv[2] == '--exec-only':
         'tests/architecture/rules/exec_static.py', 'tests/architecture/test_exec_static.py'})
 if len(sys.argv) > 2 and sys.argv[2] == '--exec-rule-only':
     PATHS = ('tests/architecture/rules/exec_static.py',)
+if len(sys.argv) > 2 and sys.argv[2] == '--optional-repair-owned':
+    PATHS = ('tests/architecture/rules/exec_static.py', 'tests/architecture/rules/contracts.py',
+             'tests/architecture/test_import_contracts.py')
 
 
 def pins() -> dict[str, str]:

@@ -1,0 +1,11 @@
+Pinned source a81ed4de72f6f87c98753155eb28b2fe683b29af verified 1254 files; paths verified
+{"head": "a81ed4de72f6f87c98753155eb28b2fe683b29af", "exit": 0, "source_unchanged": true, "log_sha256": "21610533e08c2b7494378d2bb446603cc0f363c152bc15b2ec4c3bcc755a934f"}
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_runner.py tests/unit/brain/test_env.py tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_keeps_existing_grants_empty tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses tests/architecture/test_tripwires.py::test_the_early_brain_grants_name_a_file_that_exists_and_the_plan tests/architecture/test_tripwires.py::test_the_early_brain_adds_exactly_its_pinned_restricted_grants tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty
+......................................................................   [100%]
+70 passed in 16.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T18:11:41.275139+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 92036, "steps": {"snapshot": {"exit": 0, "seconds": 13.5, "tail": "{\"files\": 1254, \"directories\": 132, \"skipped\": 0}", "files": 1254, "directories": 132, "skipped": 0}, "install": {"exit": 0, "seconds": 5.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 19.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 70}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P6-B6-COMPONENT-70: pytest-B
+

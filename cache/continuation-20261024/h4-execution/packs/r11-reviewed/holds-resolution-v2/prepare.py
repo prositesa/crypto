@@ -89,7 +89,7 @@ def application(path, scope, old, new):
     changed = text[:start] + text[start:end].replace(old, new, 1) + text[end:]
     ast.parse(changed)
     compile(changed, path, "exec", dont_inherit=True)  # compile only, never exec/eval/import
-    return {"path": path, "base_sha256": pins[path], "target_kind": "python_module", "application": {"kind": "scoped_replace", "scope": scope, "old": old, "new": new, "expected_matches": 1}, "mutant_sha256": digest(changed), "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION", "outside_scope_bytes_preserved": True}
+    return {"path": path, "base_sha256": pins[path], "target_kind": "python_module", "application": {"kind": "scoped_replace", "scope": scope, "old": old, "new": new, "expected_matches": 1}, "candidate_mutant_sha256": digest(changed), "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION", "outside_scope_bytes_preserved": True}
 
 
 def witness(selector):
@@ -131,7 +131,7 @@ for ident, (scope, old, new, reason) in ANCHOR_SCOPES.items():
         new = moment + old.removesuffix(moment)
     target = application(path, scope, old, new)
     row = copy.deepcopy(original)
-    row.update({"application": target["application"], "candidate_mutant_sha256": target["mutant_sha256"], "status": "BLOCKED" if ident == "H5A-M5" else "READY", "disposition": "ROOT_REVIEW_PENDING_CURRENT_SINGLE_SITE_MAPPING. " + reason, "fresh_execution_credit": 0})
+    row.update({"application": target["application"], "candidate_mutant_sha256": target["candidate_mutant_sha256"], "status": "BLOCKED" if ident == "H5A-M5" else "READY", "disposition": "ROOT_REVIEW_PENDING_CURRENT_SINGLE_SITE_MAPPING. " + reason, "fresh_execution_credit": 0})
     row["source_anchor_mapping_authority"] = {"original_table_sha256": sha(TABLE), "original_row_index": row["origin"]["row_index"], "original_declared_edit": table[row["origin"]["row_index"]], "original_frozen_application": original["application"], "current_target": target, "reason": reason, "no_producer_transplant": True, "current_original_named_witnesses": [witness(s) for s in row["primary_nodes"]]}
     row["primary_causal_review"]["anchor_resolution_v2"] = reason
     if ident == "H5A-M5":
@@ -175,14 +175,15 @@ for ident, (scope, old, new, part, oracle_reason) in SECOND.items():
     # copied over the current function body and no historical mutant claim follows.
     assert old in legacy_text, ident
     targets = sorted([target_a, target_b], key=lambda t: t["path"])
-    identity = [{"path": t["path"], "base_sha256": t["base_sha256"], "mutant_sha256": t["mutant_sha256"]} for t in targets]
+    identity = [{"path": t["path"], "base_sha256": t["base_sha256"], "mutant_sha256": t["candidate_mutant_sha256"]} for t in targets]
+    identity_bytes = (json.dumps(identity, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
     raw = old_raw(ident, part)
     witnesses = [witness(s) for s in original["primary_nodes"]]
     row = {key: copy.deepcopy(original[key]) for key in ("id", "origin", "description", "requirement", "tests", "primary_nodes", "expected_assertion")}
-    row.update({"status": "READY", "disposition": "COMPOSITE_MAPPING_READY_ROOT_DRIVER_AND_RUNTIME_APPROVAL_PENDING; two exact source targets compile, original declarative fault and named independent Fraction assertions retained. No historical second-site application or current kill claimed.", "targets": targets, "complete_target_identity": identity, "complete_target_sha256": digest(json.dumps(identity, sort_keys=True, separators=(",", ":"))), "fresh_execution_credit": 0})
+    row.update({"status": "READY", "disposition": "COMPOSITE_MAPPING_READY_ROOT_DRIVER_AND_RUNTIME_APPROVAL_PENDING; two exact source targets compile, original declarative fault and named independent Fraction assertions retained. No historical second-site application or current kill claimed.", "targets": targets, "complete_payload_identity": identity, "complete_payload_sha256": hashlib.sha256(identity_bytes).hexdigest(), "fresh_execution_credit": 0})
     row["composite_authority"] = {"original_table_path": str(TABLE), "original_table_sha256": sha(TABLE), "original_row_index": original["origin"]["row_index"], "full_declared_original_row": declaration, "legacy_second_target_path": str(legacy_path), "legacy_second_target_sha256": sha(legacy_path), "second_fragment_identical_historical_and_current_sha256": digest(old), "secondary_edit_authority": "Literal old/new in original edit declaration" if ident != "RV-D-G9-reserved-risk" else "Original names matching -reserved in G9 _guard_headrooms; exact current/historical middle G9 fragment disambiguated from G6/G10", "actual_historical_application_of_second_target": "NOT_PROVEN; original prose plus old CALC_FAILURE assertions do not establish it", "retained_old_raw": raw, "original_single_target_wrapper_preserved_in_frozen_overlay": original["application"], "current_named_witnesses": witnesses, "independent_current_oracle": oracle_reason, "two_sites_are_not_automatically_invalid_or_new_own_fault_credit": True}
     composites.append(row)
-    composite_evidence.append({"id": row["id"], "targets": targets, "complete_target_sha256": row["complete_target_sha256"], **row["composite_authority"]})
+    composite_evidence.append({"id": row["id"], "targets": targets, "complete_payload_sha256": row["complete_payload_sha256"], **row["composite_authority"]})
 
 GS = "tests/unit/risk/test_guard_selection.py::"
 CS = "tests/unit/risk/test_collector.py::"
@@ -201,7 +202,7 @@ for ident, (selectors, part, reason) in NEW_WITNESSES.items():
     old = original["application"]
     target = application(original["path"], old["scope"], old["old"], old["new"])
     row = copy.deepcopy(original)
-    row.update({"tests": selectors, "primary_nodes": selectors, "status": "READY", "candidate_mutant_sha256": target["mutant_sha256"], "disposition": "ROOT_H4_NEW_CURRENT_KILLING_WITNESS_APPROVAL_PENDING_NOT_RECOVERED_HISTORICAL_NODE. " + reason, "fresh_execution_credit": 0})
+    row.update({"tests": selectors, "primary_nodes": selectors, "status": "READY", "candidate_mutant_sha256": target["candidate_mutant_sha256"], "disposition": "ROOT_H4_NEW_CURRENT_KILLING_WITNESS_APPROVAL_PENDING_NOT_RECOVERED_HISTORICAL_NODE. " + reason, "fresh_execution_credit": 0})
     row["new_current_witness_proposal"] = {"authority": "Parent explicit H4 survivor/killing-witness instruction, preserving actual original fault; no new test/source body", "original_tests": original["tests"], "original_primary_nodes": original["primary_nodes"], "original_source_application_preserved": original["application"], "actual_old_raw": raw, "reason": reason, "current_existing_test_witnesses": [witness(s) for s in selectors], "new_original_named_test_claim": False, "native_collection_or_kill_credit": 0, "requires_explicit_root_witness_disposition": True}
     row["primary_causal_review"] = {"status": "REVIEWED_NEW_CURRENT_WITNESS_ELIGIBILITY_PROPOSAL_NATIVE_PENDING", "source_head": manifest["head"], "fresh_execution_credit": 0}
     single_rows.append(row)

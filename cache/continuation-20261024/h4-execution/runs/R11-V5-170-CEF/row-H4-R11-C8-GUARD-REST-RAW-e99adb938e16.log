@@ -1,0 +1,66 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old ___
+
+    def test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old() -> None:
+        """The facts' time, sequence and headroom are not the kill state; a rest that ended at or
+        before the moment closes nothing; facts older than the policy admits, from after the
+        moment, without the intent venue or missing are unknown (None)."""
+        world = _simulation_world(1)
+        intent, policy = world.intents[0], world.policy
+        guard = policy.guard
+        assert guard is not None
+        base = engine_module._guard_kill(policy, intent, NOW_UTC_NS)
+        assert base is not None
+    
+        def kill(edited: EvaluationPolicy, now: int = NOW_UTC_NS) -> object:
+            return engine_module._guard_kill(edited, intent, now)
+    
+        refreshed = replace(
+            guard,
+            facts_seq=guard.facts_seq + 1,
+            as_of_ns=guard.as_of_ns - 1,
+            headroom_total_usd=guard.headroom_total_usd - 1,
+        )
+        assert kill(replace(policy, guard=refreshed)) == base
+>       assert kill(_venue_with(policy, drawdown_rest_until_ns=NOW_UTC_NS)) == base
+E       AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, False, False, False, False, 1791619201000000000, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),)) == (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, False, False, False, False, None, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>),))
+E         
+E         At index 12 diff: 1791619201000000000 != None
+E         
+E         Full diff:
+E           (
+E               False,
+E               (
+E                   <RiskBook.SIMULATION: 'SIMULATION'>,
+E                   <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>,
+E                   <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>,
+E                   None,
+E               ),
+E               False,
+E               False,
+E               False,
+E               False,
+E               False,
+E               False,
+E               False,
+E               False,
+E               False,
+E               False,
+E         -     None,
+E         +     1791619201000000000,
+E               <VenueSwitchState.STARTED: 'STARTED'>,
+E               None,
+E               (
+E                   (
+E                       <VenueId.BINANCE: 'BINANCE'>,
+E                       False,
+E                       <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>,
+E                   ),
+E               ),
+E           )
+
+tests/unit/risk/test_engine_recheck.py:631: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old
+1 failed in 1.20s

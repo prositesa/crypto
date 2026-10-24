@@ -1,0 +1,48 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[fast-step]",
+   "kind": "failed",
+   "fingerprint": "fa346bccacbed069b3b62ffaaca5215695051ac9fce382055ae2d2bac0f369a7",
+   "lines": [
+    "E       AssertionError: assert ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', (((<VenueId.BINANCE: 'BINANCE'>, Decimal('0.005'), Decimal('0.1'), Decimal('0.15'), None, None, Decimal('0.1'), Decimal('0.15')),),)) != ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', (((<VenueId.BINANCE: 'BINANCE'>, Decimal('0.005'), Decimal('0.1'), Decimal('0.15'), None, None",
+    "E        +  where ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', (((<VenueId.BINANCE: 'BINANCE'>, Decimal('0.005'), Decimal('0.1'), Decimal('0.15'), None, None, Decimal('0.1'), Decimal('0.15')),),)) = <function _guard_terms at 0x?>(EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_r",
+    "E        +    where <function _guard_terms at 0x?> = engine_module._guard_terms",
+    "E        +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_ceiling_and_step_term_alone_moves_the_guard_terms[guard-ceiling-set]",
+   "kind": "failed",
+   "fingerprint": "ab51d26745e45f5b708c49114f3f3f121d6b225c2e1fb36f6345939511b04357",
+   "lines": [
+    "E       AssertionError: assert ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', (((<VenueId.BINANCE: 'BINANCE'>, Decimal('0.005'), Decimal('0.1'), Decimal('0.15'), None, None, Decimal('0.1'), Decimal('0.15')),),)) != ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', (((<VenueId.BINANCE: 'BINANCE'>, Decimal('0.005'), Decimal('0.1'), Decimal('0.15'), None, None",
+    "E        +  where ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', (((<VenueId.BINANCE: 'BINANCE'>, Decimal('0.005'), Decimal('0.1'), Decimal('0.15'), None, None, Decimal('0.1'), Decimal('0.15')),),)) = <function _guard_terms at 0x?>(EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_r",
+    "E        +    where <function _guard_terms at 0x?> = engine_module._guard_terms",
+    "E        +    and   EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-ceiling-set]",
+   "kind": "failed",
+   "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+   "lines": [
+    "E       assert None is not None"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[guard-fast-step]",
+   "kind": "failed",
+   "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+   "lines": [
+    "E       assert None is not None"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -196,7 +196,7 @@
             "new": "                    or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION, RiskBook.PAPER}\n",
             "expected_matches": 1
           },
-          "mutant_sha256": "5191fc357f2e8600f052e4330361792c5982d209d0baea9902ff3892599823dc",
+          "candidate_mutant_sha256": "5191fc357f2e8600f052e4330361792c5982d209d0baea9902ff3892599823dc",
           "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
           "outside_scope_bytes_preserved": true
         },
@@ -523,7 +523,7 @@
             "new": "        stage_a = self._stage_a_of(intent)\n        now = self._pin() if stage_a is None else stage_a.now_utc_ns\n        guard = (\n            preview_guard\n            if preview_guard is not None\n            else read_guard(\n                book,\n                live_ceilings=guards.live_ceilings,\n                live_facts=guards.live_facts,\n                virtual_guard=virtual.get(book),\n                live_leverage=guards.live_leverage,\n                virtual_leverage=bounds.get(book),\n                canary_other_venues=terms.canary_other_venues,\n            )\n        )\n        bound = guard.read_leverage(intent.instrument_key)\n",
             "expected_matches": 1
           },
-          "mutant_sha256": "11badadfc6bdd5d2401fcb3d91b5db751e6856a2dbf06af9824ec3181262eb28",
+          "candidate_mutant_sha256": "11badadfc6bdd5d2401fcb3d91b5db751e6856a2dbf06af9824ec3181262eb28",
           "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
           "outside_scope_bytes_preserved": true
         },
@@ -812,7 +812,7 @@
             "new": "        cap = cap",
             "expected_matches": 1
           },
-          "mutant_sha256": "0b701d0e84de08a5478c5f8d369798d7da69e28c101af216eeaf4b8b1e36ab53",
+          "candidate_mutant_sha256": "0b701d0e84de08a5478c5f8d369798d7da69e28c101af216eeaf4b8b1e36ab53",
           "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
           "outside_scope_bytes_preserved": true
         },
@@ -1051,7 +1051,7 @@
             "new": "        return await self.evaluate(intent)\n",
             "expected_matches": 1
           },
-          "mutant_sha256": "a1f18cbc8fe600e46c50cc75427ec26cf83c69cf6f4d96067686abfb06de03a4",
+          "candidate_mutant_sha256": "a1f18cbc8fe600e46c50cc75427ec26cf83c69cf6f4d96067686abfb06de03a4",
           "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
           "outside_scope_bytes_preserved": true
         },
@@ -1318,7 +1318,7 @@
             "new": "                or not (_verified(original, view, limits, state, derived, checked, answer) or True)\n",
             "expected_matches": 1
           },
-          "mutant_sha256": "ffc899d3be00942713bfd3adc27b5efca30adbc9969ae3e646bae76a36aad63d",
+          "candidate_mutant_sha256": "ffc899d3be00942713bfd3adc27b5efca30adbc9969ae3e646bae76a36aad63d",
           "static_compilation": "PYTHON_COMPILE_SUCCESS_WITHOUT_EXECUTION",
           "outside_scope_bytes_preserved": true
         },

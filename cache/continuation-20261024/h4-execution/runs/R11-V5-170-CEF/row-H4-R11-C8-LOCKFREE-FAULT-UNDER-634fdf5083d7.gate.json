@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_a_widening_whose_first_collection_fails_is_refused_under_the_recheck",
+   "kind": "failed",
+   "fingerprint": "e23537534d317c2a6a303c8cd6f269ae40b8b7810dfa28cf5d06f092fddaaf03",
+   "lines": [
+    "E       AssertionError: assert ApprovedProtectionIntent(action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', verdict_hash='1c9d332e77d1bfe4c9c9512385bcec6e23be94a668019323ba033deeddb706fd', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, trade_ref='t",
+    "E        +  where ApprovedProtectionIntent(action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', verdict_hash='1c9d332e77d1bfe4c9c9512385bcec6e23be94a668019323ba033deeddb706fd', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, trade_ref='trd_01JA000000"
+   ]
+  }
+ ],
+ "skips": {}
+}

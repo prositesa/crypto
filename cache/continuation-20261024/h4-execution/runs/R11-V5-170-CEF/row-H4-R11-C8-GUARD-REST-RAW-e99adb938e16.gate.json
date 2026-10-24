@@ -1,0 +1,52 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old",
+   "kind": "failed",
+   "fingerprint": "ae438e740374451bf24107304f27120886088cbd7933597a2df19e14967903e1",
+   "lines": [
+    "E       AssertionError: assert (False, (<RiskBook.SIMULATION: 'SIMULATION'>, <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>, None), False, False, False, False, False, False, False, False, False, False, 1791619201000000000, <VenueSwitchState.STARTED: 'STARTED'>, None, ((<VenueId.BINANCE: 'BINANCE'>, False, <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>",
+    "E",
+    "E         At index 12 diff: 1791619201000000000 != None",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               False,",
+    "E               (",
+    "E                   <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E                   <GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>,",
+    "E                   <CanarySource.UNAVAILABLE: 'UNAVAILABLE'>,",
+    "E                   None,",
+    "E               ),",
+    "E               False,",
+    "E               False,",
+    "E               False,",
+    "E               False,",
+    "E               False,",
+    "E               False,",
+    "E               False,",
+    "E               False,",
+    "E               False,",
+    "E               False,",
+    "E         -     None,",
+    "E         +     1791619201000000000,",
+    "E               <VenueSwitchState.STARTED: 'STARTED'>,",
+    "E               None,",
+    "E               (",
+    "E                   (",
+    "E                       <VenueId.BINANCE: 'BINANCE'>,",
+    "E                       False,",
+    "E                       <PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>,",
+    "E                   ),",
+    "E               ),",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -163,6 +163,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: INDEP02 FIRST TRIAL HONESTLY UNRELATED; NARROW ORACLE REPAIR.
+  Source59ac nativeordinary10PASS/dc28dd3a/all1275pinsunchanged, sourcepeer37fc5221 CLOSED.
+  Actual INDEP02-NATIVE-59AC trial returned genuine nativeapprovalq15/L5, but ordinaryadapter
+  expectedL1 atline256 BEFORE FakeGuard.check. RawUNRELATED_ASSERTION/0credit preserved;
+  peer2f3572af proves baseline1PASS/restored1PASS/bothrealmutantimports/fullprivate/source
+  restoration. No actualG6 decision existed; neversemanticqualifythiswrongcause.
+  Move exactlyone baselineL1assert from_raw_output to_bridge AFTERdecisiveguardPASS; retained
+  once, allotherAST/world/limits/kernel/frozenhelper/manifest unchanged. ActualemittedL5 now
+  mapsunchangedintoenvelope; ownedL1worldnotadopted. SI1 categoricalG6precedesleverage mismatch
+  (rules1991-2006/_first1973), soactualG6muststillbeobserved onnewsource beforeacceptance.
+  Scopedruff/format/strictmypy1PASS. Reuseold10unaffectedpositiveworldproof; oneaffectednewH4
+  metadata baseline+actualtwotargettrial+restoredGREEN ONLY, no full10cohortrepeat.
+  first99099f96a70967f314442c54d288b446ecda7ca45dc68f6a850f2c5d08e7cbef4f4 accepted:
+  KR018strictactualcauses/17baselines/35processes/1141executions/87callassertions, source/private
+  exact; peer6265abf8. TwoKR1supersessions301da577 zero; notfullH4/currentKR12acceptance.
+  KR12coherent13draft/R2review underway, static13GREEN andoriginalpropertyAST94/119/92 preserved.
+  ActualpublicR12smoke authorized with explicit readonlysecret-freebootstrapdevelopmentmount;
+  no fakefacts/weights, no extra source/gate/router changes, actualresultstillpending.
+
 - 2026-10-24 11:48UTC, Codex01a16a93 / win-naji: GUARDFIX NATIVE174 GREEN; INDEP02 BASELINE DRAFT.
   Sourcef6a2364f/1272files native P4-GUARD-REPAIRED-NATIVE:174PASS/0FAIL/0SKIP,
   logcfbff546c61a4122a020ec1619d67b80fb34be2b098cf3fecb560c9df0ed5b99; allsourcepins

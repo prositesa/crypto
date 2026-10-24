@@ -253,7 +253,6 @@ def _raw_output(approval: ApprovedOrderIntent) -> tuple[rules.GuardRequest, wire
     assert provenance is not None
     assert approval.venue is ContractVenue.USD_M
     assert approval.family is ContractFamily.CRYPTO_PERPETUAL
-    assert approval.target_leverage == 1
     assert approval.target_margin_type.value == "ISOLATED"
     assert approval.side.value == "BUY"
     assert approval.order_kind.value == "LIMIT"
@@ -324,6 +323,7 @@ def _bridge(human_risk: Decimal, notional: Decimal) -> Bridge:
     # Baseline oracle AFTER the decisive guard assertion, so a native omission is caught by
     # this independent judge before an incidental expected-size assertion can mask that cause.
     assert emitted.size is not None
+    assert approval.target_leverage == 1
     if human_risk == D(".005"):
         assert answer.verdict.decision is VerdictDecision.APPROVED
         assert emitted.size == D(1)

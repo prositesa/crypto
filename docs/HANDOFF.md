@@ -147,6 +147,26 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: integrated1f ARM terminal RED851PASS/75FAIL/0skip,
+  all75 failures in test_determinism.py pinned output bytes (wrapper76findings). Raw retained,
+ 1255sourcepins unchanged. ONE firstfailednode also actualFAIL on native x64 with EXACT same
+  actualhashes, input/policy/derived hashes still identical. Decision APPROVED_CLIPPED, qty15,
+  reasons/binding and independentverify unchanged before hashassert; no architecture fault shown.
+  Old0525 outputs match originalgoldens. Bounded semantic leafdiff shows only positioncount
+  utilization VENUE row: used17->3, headroom-11->3 atlimit6 inbothcases; dependenthashes follow.
+  RK-S4b PLAN864 defines distinctsymbols, H2 correctly reports2existing+1new rather thanqty15.
+  Existing H2 arithmetic167 independently counts3; no poolcost or quantity/leverage delta.
+  Root CLAIMS ONLY integration tests/unit/risk/test_determinism.py for justified10hashliterals
+  plus explicit literalcount3/limit6/headroom3 oracle after strictleafwhitelist review. Preserve
+  allinput/policy/derivedpins and originalrawRED; no production/ledger/policy edits. handoff_audit
+  independently reviews finaldiff before targetedfailedcases/nativeARM. Never blindregenerate.
+  Known-failing fullgatePID34204 explicitlyCANCELLED after freshCIMargv and ONLY verified A/B
+  container/source/label proofs; parent95644 terminal4294967295,1255pinsunchanged,0acceptance.
+  P4-INTEGRATED/whole-cancellation-{request,result}.json preserveswhy; tools/rawpartial retained.
+  OldR14thorough continues; P5native10000PASS proof reused. KR6newpublicfiles proceed separately.
+  NEXT close pins against independently justified count correction, failed/affected nativechecks
+  and currentARM, then launch authoritative fullgate only after those green. PhaseapprovalOPEN.
+
 - 2026-10-24, Codex01a16a93 / win-naji: coherent source1f9706a7666978f5f98541f7e7b81dfb96670860
   FROZEN1255trackedpins, ZIP01c0412a73d5fdaff669f081d70bce84a08041c61519d48f564c682068952fcb,
   linux-archives/P4-INTEGRATED. NativeLinux7PASS/0fail/skip,1255pinsunchanged; refusaldiff
@@ -6891,7 +6911,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source1f9706/1255pins frozen; newrefusal independentlyclosed,7LinuxPASS+11mathPASS reused. ONEcombinedgate95644/currentARM73517/changedP5thorough42632 RUNNING. ReadP4-INTEGRATED receipts before anyrun; main usermerge only. |
+| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Frozen1f ARM RED851/75 allpinned outputbytes; firstx64node sameFAIL. Intendedcount report17->3 proven; root owns only justified test_determinism pins+numericoracle, independentreview next. Whole deliberatelycancelled/sourceunchanged, notapproval. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |
 | KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93, codex/kr1-risk-recovery PR7 | Publishedbf045testrepairs; financial336f unchanged, independent20/20mutants preserved. OriginalfullRED kept; included in coherent integration review, no oldgate rerun. |

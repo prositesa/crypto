@@ -1,0 +1,36 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+   "kind": "failed",
+   "fingerprint": "ff050951035fa1b06da991f06bf10e56c9f32e1b39ca22f2a18b662700bb0449",
+   "lines": [
+    "E           ValueError: only a connected venue is cleared",
+    "E           trader.risk.inputs.CollectorUnavailable: the AGGREGATE facts do not form a scope"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+   "kind": "failed",
+   "fingerprint": "0422b761ffa311bdd06f26d1601e3c7f22aec384c6d78d2d16078bd1f118d4a2",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>",
+    "E         Left contains one more item: <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E               <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,80 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move[position] _
+
+kind = 'position'
+
+    @pytest.mark.parametrize("kind", ["position", "working-entry"])
+    def test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move(kind: str) -> None:
+        """A Bybit ETH short (a position or a resting entry) read a minute ago: its equity adds
+        nothing and its stop cannot be verified, so its risk is |N| x s (500 x 0.3 = 150), the whole
+        AGGREGATE family-risk cap on 10,000: the Binance entry is refused. Read now, its stop risk
+        (50) leaves the room the VENUE layer uses, and on its stop risk alone (150 - 50) a stale one
+        would too."""
+        fresh = world(**small_short(kind))
+        stale = world(bybit_as_of=STALE_UTC_NS, **small_short(kind))
+        venue = judged(fresh, None).verdict
+        both = judged(fresh, scope(fresh)).verdict
+        assert both.binding_scope is ScopeKind.VENUE
+        assert both.approved_quantity == venue.approved_quantity
+        family = _limit("family.crypto_perpetual.max_risk_fraction")
+        floor = Fraction(SMALL_SHORT) * Fraction(PRICE) * Fraction(D("0.3"))
+        stop_risk = Fraction(SMALL_SHORT) * (Fraction(SHORT_STOP) - Fraction(PRICE))
+        assert family * BINANCE_EQUITY - floor == 0 < family * BINANCE_EQUITY - stop_risk
+        refused = judged(stale, scope(stale))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert refused.verdict.reason_codes == (RiskCode.LIMIT_FAMILY,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,
+E         ?                ^^^^   -  ^         ^^^^   -  ^
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E         ?               ++ ^     ^^^        ++ ^     ^^^
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:583: AssertionError
+_ test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move[working-entry] _
+
+kind = 'working-entry'
+
+    @pytest.mark.parametrize("kind", ["position", "working-entry"])
+    def test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move(kind: str) -> None:
+        """A Bybit ETH short (a position or a resting entry) read a minute ago: its equity adds
+        nothing and its stop cannot be verified, so its risk is |N| x s (500 x 0.3 = 150), the whole
+        AGGREGATE family-risk cap on 10,000: the Binance entry is refused. Read now, its stop risk
+        (50) leaves the room the VENUE layer uses, and on its stop risk alone (150 - 50) a stale one
+        would too."""
+        fresh = world(**small_short(kind))
+        stale = world(bybit_as_of=STALE_UTC_NS, **small_short(kind))
+        venue = judged(fresh, None).verdict
+        both = judged(fresh, scope(fresh)).verdict
+        assert both.binding_scope is ScopeKind.VENUE
+        assert both.approved_quantity == venue.approved_quantity
+        family = _limit("family.crypto_perpetual.max_risk_fraction")
+        floor = Fraction(SMALL_SHORT) * Fraction(PRICE) * Fraction(D("0.3"))
+        stop_risk = Fraction(SMALL_SHORT) * (Fraction(SHORT_STOP) - Fraction(PRICE))
+        assert family * BINANCE_EQUITY - floor == 0 < family * BINANCE_EQUITY - stop_risk
+        refused = judged(stale, scope(stale))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert refused.verdict.reason_codes == (RiskCode.LIMIT_FAMILY,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'>,
+E         ?                ^^^^   -  ^         ^^^^   -  ^
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E         ?               ++ ^     ^^^        ++ ^     ^^^
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:583: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move[position]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move[working-entry]
+2 failed in 1.32s

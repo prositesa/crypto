@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.936" timestamp="2026-10-24T04:49:56.014469+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_collector" name="test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry" time="0.010"><failure message="trader.risk.inputs.CollectorUnavailable: the AGGREGATE facts do not form a scope">self = &lt;trader.risk.inputs.RiskCollector object at 0x76f9739467b0&gt;
+book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+snapshot = BookSnapshot(stamp=AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=0, audit_head='0000000000000000000000000000...g_reset_pending=False)), ledger=ReservationLedger(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=0, items=()), cash_holds=())
+
+    def _aggregate_scope(self, book: RiskBook, snapshot: BookSnapshot) -&gt; AggregateContext | None:
+        """The AGGREGATE scope of an entry of ``book`` (class docstring); None with one
+        connected venue (the P4 answer, byte for byte).
+    
+        Raises:
+            CollectorUnavailable: more than one connected venue without the aggregate keys (an
+                entry is never decided on the VENUE layer alone while another venue is
+                connected: fail closed), the facts reader answered another type, or the facts do
+                not form a scope (a cleared venue that is not connected, a repeated holding).
+        """
+        if len(self._venues) &lt;= 1:
+            return None
+        policy = self._aggregate
+        if policy is None:
+            raise CollectorUnavailable("more than one connected venue needs the aggregate keys")
+        facts = self._aggregate_facts
+        manual = () if facts is None else facts.manual(book)
+        fast = None if facts is None else facts.fast_budget(book)
+        cleared = () if facts is None else facts.pause_cleared(book)
+        _require(
+            type(manual) is tuple
+            and all(type(item) is CoinHolding for item in manual)
+            and _optional(fast, FastBudget)
+            and type(cleared) is tuple,
+            "an aggregate source answered another type",
+        )
+        try:
+&gt;           return AggregateContext(
+                policy=policy,
+                venues=tuple(self._venues)[:1],
+                states=snapshot.states,
+                manual=manual,
+                fast=fast,
+                pause_cleared=cleared,
+            )
+
+src/trader/risk/inputs.py:1586: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = AggregateContext(policy=AggregatePolicy(one_venue_per_underlying=True, lock_scope=&lt;LockScope.UNDERLYING: 'UNDERLYING'&gt;...Use(venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;, trades=1, day_loss_usd=Decimal('1')),)), pause_cleared=(&lt;VenueId.BYBIT: 'BYBIT'&gt;,))
+
+    def __post_init__(self) -&gt; None:
+        """Check the exact types and keep every set in its canonical order."""
+        if type(self.policy) is not AggregatePolicy:
+            raise TypeError("the aggregate policy is an AggregatePolicy")
+        venues = _venues_of(self.venues, "the connected venues")
+        if not venues:
+            raise ValueError("an aggregate scope has at least one connected venue")
+        states: object = self.states
+        if type(states) is not tuple or any(type(item) is not RiskState for item in states):
+            raise TypeError("the states are a tuple of RiskState")
+        if len({item.scope for item in self.states}) != len(self.states) or (
+            len({item.book for item in self.states}) &gt; 1
+        ):
+            raise ValueError("the states are one slot per scope of one book")
+        manual: object = self.manual
+        if type(manual) is not tuple or any(type(item) is not CoinHolding for item in manual):
+            raise TypeError("his manual trades are a tuple of CoinHolding")
+        if len(set(self.manual)) != len(self.manual):
+            raise ValueError("a manual holding is listed once")
+        if self.fast is not None and type(self.fast) is not FastBudget:
+            raise TypeError("the fast budget is a FastBudget or unknown")
+        cleared = _venues_of(self.pause_cleared, "the cleared venues")
+        if not set(cleared) &lt;= set(venues):
+&gt;           raise ValueError("only a connected venue is cleared")
+E           ValueError: only a connected venue is cleared
+
+src/trader_domain/risk_evaluate.py:571: ValueError
+
+The above exception was the direct cause of the following exception:
+
+    def test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry() -&gt; None:
+        case, repository = _aggregate_world()
+        holdings = (CoinHolding(InstrumentKey(ContractVenue.BYBIT_LINEAR, "ETHUSDT"), "ETH"),)
+        budget = FastBudget(
+            max_trades=2,
+            daily_loss_fraction=D("0.02"),
+            day_start_equity_usd=D(11_000),
+            uses=(FastUse(venue=BYBIT, trades=1, day_loss_usd=D(1)),),
+        )
+        facts = FixedAggregateFacts(holdings, budget, (BYBIT,))
+        policy = aggregate_policy()
+        collector = _scoped(repository, case, venues=_two_venues(case), aggregate=policy, facts=facts)
+&gt;       packet = _collect(repository, collector, case[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_collector.py:2261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1504: in _collect
+    scope = self._aggregate_scope(book, snapshot)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;trader.risk.inputs.RiskCollector object at 0x76f9739467b0&gt;
+book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+snapshot = BookSnapshot(stamp=AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=0, audit_head='0000000000000000000000000000...g_reset_pending=False)), ledger=ReservationLedger(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=0, items=()), cash_holds=())
+
+    def _aggregate_scope(self, book: RiskBook, snapshot: BookSnapshot) -&gt; AggregateContext | None:
+        """The AGGREGATE scope of an entry of ``book`` (class docstring); None with one
+        connected venue (the P4 answer, byte for byte).
+    
+        Raises:
+            CollectorUnavailable: more than one connected venue without the aggregate keys (an
+                entry is never decided on the VENUE layer alone while another venue is
+                connected: fail closed), the facts reader answered another type, or the facts do
+                not form a scope (a cleared venue that is not connected, a repeated holding).
+        """
+        if len(self._venues) &lt;= 1:
+            return None
+        policy = self._aggregate
+        if policy is None:
+            raise CollectorUnavailable("more than one connected venue needs the aggregate keys")
+        facts = self._aggregate_facts
+        manual = () if facts is None else facts.manual(book)
+        fast = None if facts is None else facts.fast_budget(book)
+        cleared = () if facts is None else facts.pause_cleared(book)
+        _require(
+            type(manual) is tuple
+            and all(type(item) is CoinHolding for item in manual)
+            and _optional(fast, FastBudget)
+            and type(cleared) is tuple,
+            "an aggregate source answered another type",
+        )
+        try:
+            return AggregateContext(
+                policy=policy,
+                venues=tuple(self._venues)[:1],
+                states=snapshot.states,
+                manual=manual,
+                fast=fast,
+                pause_cleared=cleared,
+            )
+        except (TypeError, ValueError) as exc:
+&gt;           raise CollectorUnavailable("the AGGREGATE facts do not form a scope") from exc
+E           trader.risk.inputs.CollectorUnavailable: the AGGREGATE facts do not form a scope
+
+src/trader/risk/inputs.py:1595: CollectorUnavailable</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_the_collector_decides_both_layers_through_the_engine" time="0.017"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;) == (&lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;&#10;  Left contains one more item: &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;        &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;,&#10;    )">def test_the_collector_decides_both_layers_through_the_engine() -&gt; None:
+        """RiskEngine.dry_run end to end with the RiskCollector on two venues: Bybit holds BTC, so
+        the scoped collector's Binance BTC entry is refused by the one-bet rule and its ETH entry is
+        approved; without the aggregate keys the entry is refused CALC_FAILURE (the collection
+        fails closed), never the venue's own P4 approval."""
+        case, repository = _aggregate_world(held=(aggregate_btc_long(D(1)),))
+        venues = _two_venues(case)
+        refused = _preview(
+            repository, _scoped(repository, case, venues=venues, aggregate=aggregate_policy()), case[0]
+        )
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;) == (&lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;
+E         Left contains one more item: &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;
+E         
+E         Full diff:
+E           (
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E               &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;,
+E           )
+
+tests/unit/risk/test_collector.py:2303: AssertionError</failure></testcase></testsuite></testsuites>

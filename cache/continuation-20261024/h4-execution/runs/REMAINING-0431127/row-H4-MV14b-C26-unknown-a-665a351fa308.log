@@ -1,0 +1,59 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_an_unknown_withdraw_permission_on_another_venue_pauses_entries_until_his_tap[permission-unknown] _
+
+fact = 'permission-unknown'
+code = <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>
+
+    @pytest.mark.parametrize(
+        ("fact", "code"),
+        [
+            ("permission-unknown", RiskCode.WITHDRAWAL_PERMISSION_DETECTED),
+            ("row-missing", RiskCode.VENUE_STATE_UNKNOWN),
+            ("row-stale", RiskCode.VENUE_STATE_UNKNOWN),
+        ],
+        ids=["permission-unknown", "row-missing", "row-stale"],
+    )
+    def test_an_unknown_withdraw_permission_on_another_venue_pauses_entries_until_his_tap(
+        fact: str, code: RiskCode
+    ) -> None:
+        """Unknown only shrinks (rule MV-0) and C26 pauses on a permission that is not known OFF:
+        Bybit's permission unknown (None reads as failing, as on the venue itself), its operating
+        row missing, or older than the operating age by one nanosecond, pauses the Binance entry in
+        L0 and in the verifier, until his tap clears Bybit; without the scope P4 ignores Bybit's
+        row."""
+        case = world()
+        clean = judged(case, scope(case))
+        assert clean.verdict.decision in APPROVED
+        binance, bybit = case[1].venue_operating
+        if fact == "permission-unknown":
+            rows: tuple[VenueOperatingFacts, ...] = (
+                binance,
+                bybit.model_copy(update={"withdrawal_permission_detected": None}),
+            )
+        elif fact == "row-missing":
+            rows = (binance,)
+        else:
+            age = case[5].gate_policy.operating_max_age_ns if case[5].gate_policy else None
+            assert age is not None
+            rows = (binance, bybit.model_copy(update={"as_of_utc_ns": NOW_UTC_NS - age - 1}))
+        inputs = case[1].model_copy(update={"venue_operating": rows})
+        unknown = (case[0], inputs, *case[2:])
+        assert judged(unknown, None).verdict.decision in APPROVED
+        paused = judged(unknown, scope(unknown))
+        assert paused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(paused) == (code,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:941: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_an_unknown_withdraw_permission_on_another_venue_pauses_entries_until_his_tap[permission-unknown]
+1 failed, 2 passed in 1.36s

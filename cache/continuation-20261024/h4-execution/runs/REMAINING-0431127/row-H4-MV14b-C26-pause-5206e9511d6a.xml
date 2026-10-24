@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.114" timestamp="2026-10-24T04:50:26.717387+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_a_withdraw_permission_on_another_venue_pauses_entries_until_his_tap" time="0.025"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">def test_a_withdraw_permission_on_another_venue_pauses_entries_until_his_tap() -&gt; None:
+        case = world(bybit_permission=True)
+        paused = judged(case, scope(case))
+        assert paused.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert codes(paused) == (RiskCode.WITHDRAWAL_PERMISSION_DETECTED,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:888: AssertionError</failure></testcase></testsuite></testsuites>

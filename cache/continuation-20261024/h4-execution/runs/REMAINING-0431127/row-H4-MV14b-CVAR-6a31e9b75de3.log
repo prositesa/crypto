@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_the_portfolio_cvar_binds_on_the_aggregate_book ______________
+
+    def test_the_portfolio_cvar_binds_on_the_aggregate_book() -> None:
+        case = _volatile(world(held=(_cvar_short(CVAR_SHORT),)))
+        venue = judged(case, None).verdict
+        context = scope(case)
+        answer = judged(case, context)
+        verdict = answer.verdict
+        quantity = Fraction(verdict.approved_quantity or 0)
+        assert quantity < Fraction(venue.approved_quantity or 0)
+>       assert verdict.binding_scope is ScopeKind.AGGREGATE
+E       AssertionError: assert None is <ScopeKind.AGGREGATE: 'AGGREGATE'>
+E        +  where None = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='d1dcf33107cfaa9db2731b16680b9bb1d67204558d0d4903b970f2aab155d100', derived_hash='4ecc495e36352bee05737072a86fc898993273eb7a5772e3385d4308e2b89458', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='b954ba2997a4626c4278c501af8916f63e975acdb4baa1438df6c75f228ab1c4', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).binding_scope
+E        +  and   <ScopeKind.AGGREGATE: 'AGGREGATE'> = ScopeKind.AGGREGATE
+
+tests/unit/risk/test_engine_aggregate.py:1677: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_the_portfolio_cvar_binds_on_the_aggregate_book
+1 failed in 1.15s

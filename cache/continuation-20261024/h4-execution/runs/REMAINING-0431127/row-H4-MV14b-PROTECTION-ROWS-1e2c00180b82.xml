@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.243" timestamp="2026-10-24T04:50:17.996362+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_a_protection_widening_is_judged_on_both_layers" time="0.127"><failure message="AssertionError: assert None is not None&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_KK59PGSVRS0ZXRH5PN2M0GQX7H', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='fe2b6df069dbb82f70e063e16bfd0307dbb74067ff35666c15a57fdf386f2f47', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='ff506810ff6274605da8db178713f8f5a8bc698d4a6d5ecdfe83c42e61d43e7e', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))), approval=None, protection_approval=None).protection_approval">def test_a_protection_widening_is_judged_on_both_layers() -&gt; None:
+        case = _widening()
+        assert judged(case, None).protection_approval is not None
+        context = scope(case)
+        answer = judged(case, context)
+        assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+        assert answer.protection_approval is not None
+        assert answer.verdict.management_action is not None
+        assert verified(case, answer, context)
+        assert not verified(case, answer, None)
+        stopped = judged(case, with_slot(context, _stopped_bybit(case)))
+        assert stopped.verdict.decision is VerdictDecision.REJECTED
+        assert codes(stopped) == (RiskCode.KILL_SWITCH_ACTIVE,)
+        # A stale Bybit short at |N| x s fills the AGGREGATE family-risk cap: the widening, which
+        # adds risk, is refused, as an entry would be.
+        stale = _widening(held=(eth_short(SMALL_SHORT),), bybit_as_of=STALE_UTC_NS)
+        assert judged(stale, None).protection_approval is not None
+        refused = judged(stale, scope(stale))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+        assert codes(refused) == (RiskCode.LIMIT_FAMILY,)
+        assert refused.verdict.binding_scope is ScopeKind.AGGREGATE
+        # The verifier judges the AGGREGATE layer of a protection move again: the approval made
+        # while that short was fresh is refused once re-sealed to the same short read stale.
+        fresh = _widening(held=(eth_short(SMALL_SHORT),))
+        moved = judged(fresh, scope(fresh))
+        assert moved.protection_approval is not None
+        assert verified(fresh, rebound(fresh, moved, scope(fresh), fresh[1]), scope(fresh))
+        assert not verified(stale, rebound(fresh, moved, scope(fresh), stale[1]), scope(fresh))
+        # A Bybit short that leaves the AGGREGATE family-risk cap 0.02 USD of room: the widening's
+        # whole-position risk (0.01 x 1.5 = 0.015) fits once, without the held position counted
+        # again beside it (0.01 more), in L0 and in its verifier.
+        tight_short = (
+            _limit("family.crypto_perpetual.max_risk_fraction") * 11_000 - Fraction(2, 100)
+        ) / 10
+        tight = _widening(held=(eth_short(D(tight_short.numerator) / D(tight_short.denominator)),))
+        approved = judged(tight, scope(tight))
+&gt;       assert approved.protection_approval is not None
+E       AssertionError: assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_KK59PGSVRS0ZXRH5PN2M0GQX7H', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='fe2b6df069dbb82f70e063e16bfd0307dbb74067ff35666c15a57fdf386f2f47', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='ff506810ff6274605da8db178713f8f5a8bc698d4a6d5ecdfe83c42e61d43e7e', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))), approval=None, protection_approval=None).protection_approval
+
+tests/unit/risk/test_engine_aggregate.py:1761: AssertionError</failure></testcase></testsuite></testsuites>

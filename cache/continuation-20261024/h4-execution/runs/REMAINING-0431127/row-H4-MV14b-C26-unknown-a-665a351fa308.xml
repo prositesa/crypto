@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="1.296" timestamp="2026-10-24T04:50:30.989521+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_an_unknown_withdraw_permission_on_another_venue_pauses_entries_until_his_tap[permission-unknown]" time="0.058"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">fact = 'permission-unknown'
+code = &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;
+
+    @pytest.mark.parametrize(
+        ("fact", "code"),
+        [
+            ("permission-unknown", RiskCode.WITHDRAWAL_PERMISSION_DETECTED),
+            ("row-missing", RiskCode.VENUE_STATE_UNKNOWN),
+            ("row-stale", RiskCode.VENUE_STATE_UNKNOWN),
+        ],
+        ids=["permission-unknown", "row-missing", "row-stale"],
+    )
+    def test_an_unknown_withdraw_permission_on_another_venue_pauses_entries_until_his_tap(
+        fact: str, code: RiskCode
+    ) -&gt; None:
+        """Unknown only shrinks (rule MV-0) and C26 pauses on a permission that is not known OFF:
+        Bybit's permission unknown (None reads as failing, as on the venue itself), its operating
+        row missing, or older than the operating age by one nanosecond, pauses the Binance entry in
+        L0 and in the verifier, until his tap clears Bybit; without the scope P4 ignores Bybit's
+        row."""
+        case = world()
+        clean = judged(case, scope(case))
+        assert clean.verdict.decision in APPROVED
+        binance, bybit = case[1].venue_operating
+        if fact == "permission-unknown":
+            rows: tuple[VenueOperatingFacts, ...] = (
+                binance,
+                bybit.model_copy(update={"withdrawal_permission_detected": None}),
+            )
+        elif fact == "row-missing":
+            rows = (binance,)
+        else:
+            age = case[5].gate_policy.operating_max_age_ns if case[5].gate_policy else None
+            assert age is not None
+            rows = (binance, bybit.model_copy(update={"as_of_utc_ns": NOW_UTC_NS - age - 1}))
+        inputs = case[1].model_copy(update={"venue_operating": rows})
+        unknown = (case[0], inputs, *case[2:])
+        assert judged(unknown, None).verdict.decision in APPROVED
+        paused = judged(unknown, scope(unknown))
+        assert paused.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert codes(paused) == (code,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:941: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_an_unknown_withdraw_permission_on_another_venue_pauses_entries_until_his_tap[row-missing]" time="0.069" /><testcase classname="tests.unit.risk.test_engine_aggregate" name="test_an_unknown_withdraw_permission_on_another_venue_pauses_entries_until_his_tap[row-stale]" time="0.069" /></testsuite></testsuites>

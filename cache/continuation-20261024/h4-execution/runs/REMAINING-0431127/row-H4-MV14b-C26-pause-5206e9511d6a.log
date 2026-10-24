@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_a_withdraw_permission_on_another_venue_pauses_entries_until_his_tap ___
+
+    def test_a_withdraw_permission_on_another_venue_pauses_entries_until_his_tap() -> None:
+        case = world(bybit_permission=True)
+        paused = judged(case, scope(case))
+        assert paused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(paused) == (RiskCode.WITHDRAWAL_PERMISSION_DETECTED,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:888: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_a_withdraw_permission_on_another_venue_pauses_entries_until_his_tap
+1 failed in 1.19s

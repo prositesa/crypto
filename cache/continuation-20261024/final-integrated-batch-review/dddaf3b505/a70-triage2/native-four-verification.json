@@ -1,0 +1,70 @@
+{
+  "status": "FOCUSED_NATIVE_FOUR_GREEN_TWO_A70_CAUSES_REPAIRED",
+  "source_head": "6d8ed76a85e13ef929e2555a122c38b305b0094e",
+  "source_files": 1279,
+  "source_unchanged": true,
+  "owned_source_pins": {
+    "tests/unit/risk/test_verify_independence.py": "fe0d33401e002e0eb2744b55846ed71f43e37fa704f5c4ec3cf2fc5ebe7a164b",
+    "src/trader_safebox/data/allowlist/__init__.py": "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1",
+    "src/trader_safebox/data/MANIFEST.toml": "0f70ab0a9c452c6948ef4e081a7505da8e80fbe1bc031e8fa936e45feceecdae"
+  },
+  "repair_source_static_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\a70-triage2\\repair-ready.json",
+    "sha256": "46fa276c30b7efe252df7d41d946a6c94eb979b72aba0f332b86ffafb6540a4f"
+  },
+  "native_run": {
+    "label": "P4-PACKAGE13-NATIVE-R2",
+    "exit": 0,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "pytest_reported_seconds": 1.68,
+    "Python": "3.14.8",
+    "machine": "x86_64",
+    "selectors": [
+      "tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports",
+      "tests/unit/scaffold/test_layout.py::test_every_source_directory_is_a_regular_package",
+      "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files",
+      "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+    ],
+    "raw_log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-REPAIR13-6D8\\P4-PACKAGE13-NATIVE-R2\\run.log",
+      "sha256": "a77fff6c54a8d6fecd43af324b0259cd64cc13943e3c3652fcd07f3c8a9bbbbd"
+    },
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-REPAIR13-6D8\\P4-PACKAGE13-NATIVE-R2\\result.json",
+      "sha256": "74e03f3b4cc7b3dde9f1de15127e6379df71a0dc1ba4eb89acf323036d0aa737"
+    },
+    "native_report": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 4
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {}
+    }
+  },
+  "preserved_initial_attempt": {
+    "label": "P4-PACKAGE13-NATIVE",
+    "exit": 1,
+    "kind": "SANDBOX_INFRA_BEFORE_NATIVE_TEST_EXECUTION",
+    "reason": "linux_gate.ensure_image could not write its sandbox AppData Temp Dockerfile; no pytest or native image build occurred.",
+    "actual_tests": 0,
+    "source_unchanged": true,
+    "raw_log_sha256": "8e5650eb31c6f7f409bb128fd0dd9f134680bcc84b2469c35bace9e35c7152f7",
+    "original_result_unchanged": true
+  },
+  "interpretation": "The2 original A70 newfailures are repaired by exact raw input type registration and inert package marker/manifest append. Allfinancial producer/independent verifier calculation code and original frozen oracles unchanged. Four actual affected nativecases pass; no broader acceptance or newmutation credit.",
+  "separate_replay_source_review": "No concrete source defect found at risk_replaya2af76d7: V1 singlecaptureguard/other19definitions exact, optionalNone excludes preservelegacybytes, V2 restoration precedes actualevaluate/verify. This4-case run does NOT execute/accept the separate53 replay selections.",
+  "origin_proof_limit": "Actual immutable fullsource manifest validation, native snapshot/editable install/cwd and preserved raw log; no fabricated explicit sys.modules trace.",
+  "execution_scope": {
+    "actual_changed_focused_test_cases": 4,
+    "extra_tests": 0,
+    "old1005campaign_replays": 0,
+    "Git_or_index_or_docs_actions": 0
+  },
+  "phase_acceptance": false,
+  "whole_gate_acceptance": false
+}

@@ -1,0 +1,46 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp[owned-time] _
+
+owned = True
+
+    @pytest.mark.parametrize("owned", [True, False], ids=["owned-time", "no-owned-time"])
+    def test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp(owned: bool) -> None:
+        """The held reservation is due at the packet's moment. With an owned exchange-corrected
+        time it is tombstoned at THAT time before the stamp, so one collection decides without it.
+        Without one nothing expires (the provider's moment never drives the write): it stays
+        counted and L0 refuses the entry."""
+        case, ledger = _hold_case(expired=True)
+        rig = _rig(_world(case), ledger=ledger, owned_ms=OWNED_MS if owned else None)
+        intent = case[0]
+        held = ledger.items[0].spec.original
+        assert held.valid_until_utc_ns < case[1].now_utc_ns
+        now = RepositoryClock(rig.repository).now_utc_ns()
+        preview = asyncio.run(rig.engine.dry_run(intent))
+        assert preview.verdict.decision in APPROVED
+        before = rig.repository.read(RiskBook.PAPER)
+        assert before is not None
+        assert before.ledger.items[0].expired_at_ns is None
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        assert rig.source.calls[intent.intent_id] == 2  # the preview, then one collection
+        assert _committed(rig.repository, intent) == answer
+        snapshot = rig.repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        items = {item.spec.original.reservation_id: item for item in snapshot.ledger.items}
+        if not owned:
+            assert now is None
+            assert items[held.reservation_id].expired_at_ns is None
+            assert answer.approval is None
+            assert answer.verdict.gates is not None
+            assert not any("EVALUATE_FAULT" in note for note in answer.verdict.gates.notes)
+            return
+        assert now is not None
+        assert now != case[1].now_utc_ns
+>       assert answer.approval is not None
+E       AssertionError: assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='5134ba6f76ef2ccbc49683f600efc1ced8b89d902dfd37134757dd7a1c296c39', derived_hash='f09922ca604c889fffa5dc0b9bc7599ac553e9150f125cd87eb0b7076c59b02e', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='5d4c222becd24310a727bfca6c936f98f3793575e87942e5f3ea9d4f35d4369b', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_evaluate.py:1343: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp[owned-time]
+1 failed in 2.62s

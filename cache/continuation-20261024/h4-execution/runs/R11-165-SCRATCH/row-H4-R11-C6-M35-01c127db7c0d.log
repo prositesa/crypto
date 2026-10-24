@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_settings_with_a_limit_row_the_runtime_lacks_are_refused _________
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x75b110b91550>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(628917, 628917))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_settings_with_a_limit_row_the_runtime_lacks_are_refused(
+        runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """A HUMAN row that sets a hard limit to its default value leaves the content hash as it is
+        but makes the set USER_SET; the runtime loaded without that row holds REGISTRY_DEFAULT, so
+        the statuses differ and the settings are another configuration."""
+        current = defaults.get(keys.RISK_MAX_OPEN_POSITIONS)
+        settings = _settings((row(keys.RISK_MAX_OPEN_POSITIONS, str(current), actor=HUMAN),))
+        same = RiskLimitSet.from_values(settings.values, status=LimitSetStatus.USER_SET)
+        default = RiskLimitSet.from_values(defaults.values, status=LimitSetStatus.REGISTRY_DEFAULT)
+        assert same.content_hash == default.content_hash
+        rig = _rig(runtime)
+>       with pytest.raises(ValueError, match="built from other settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:557: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_settings_with_a_limit_row_the_runtime_lacks_are_refused
+1 failed in 3.55s

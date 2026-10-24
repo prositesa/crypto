@@ -1,0 +1,109 @@
+F.FF                                                                     [100%]
+=================================== FAILURES ===================================
+____ test_an_active_integrity_gate_reads_the_injected_integrity_port[clean] ____
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7ef756a71400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(610753, 610753))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+flagged = False
+
+    @pytest.mark.parametrize("flagged", [False, True], ids=["clean", "flagged"])
+    def test_an_active_integrity_gate_reads_the_injected_integrity_port(
+        runtime: VirtualAccountRuntime, defaults: Settings, flagged: bool
+    ) -> None:
+        """With the integrity gate on (the caller's stated policy), the entry is judged on the
+        injected port's fact: APPROVED on a fresh clean one, REJECTED on a flagged one."""
+        rig = _rig(runtime)
+        active = replace(rig.unkeyed, integrity_enabled=True, integrity_max_age_ns=8 * S)
+        fact = IntegrityFact(
+            symbol=rig.intent.symbol, flagged=flagged, as_of_utc_ns=rig.case[1].now_utc_ns
+        )
+        ports = {**rig.ports, "integrity": FakeIntegritySource({rig.intent.instrument_key: fact})}
+        engine = build_risk_engine(defaults, runtime, unkeyed=active, **ports)
+        verdict = asyncio.run(engine.dry_run(rig.intent)).verdict
+        if flagged:
+            assert verdict.decision is VerdictDecision.REJECTED
+            assert RiskCode.CALC_FAILURE in verdict.reason_codes
+        else:
+>           assert verdict.decision in APPROVED, verdict.reason_codes
+E           AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E           assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}
+E            +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='9b78359ff41c6560635ff649bbadf357ff7e31427bacac24cda3cc37f3f274c8', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='639901df59216bb39975f9fef25142686e4c295de8e1d2f09aea64753a6565d5', gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)'))).decision
+
+tests/unit/ctl/test_risk_engine_wiring.py:729: AssertionError
+_ test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION] _
+
+book_runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7ef756a71400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(610753, 610753))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """Without an injected listing the instruments are the owned native risk listings of the
+        runtime's own market source; the account, fees, guard, brackets and clock are the
+        runtime's; each injected port sits in its own slot; Binance is the one venue; the limits
+        and terms are the settings'. The guard and the leverage bound are keyed by the runtime's
+        own book, so a PAPER entry is APPROVED as a SIMULATION one is."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "instruments"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        repository = runtime.clock_bundle.repository
+        assert engine._repository is repository
+        collector = _collector_of(engine)
+        assert tuple(collector._venues) == (BINANCE,)
+        venue = collector._venues[BINANCE]
+        assert venue.account is runtime.account
+        assert venue.fees is runtime.configuration
+        assert type(venue.instruments) is OwnedInstruments
+        assert venue.instruments._controller is repository.market_source()
+        assert type(venue.brackets) is SyntheticBrackets
+        assert venue.brackets._instruments is venue.instruments
+        for name in ("quotes", "funding", "status", "candles", "depth", "sessions", "integrity"):
+>           assert getattr(venue, name) is rig.ports[name], name
+E           AssertionError: integrity
+E           assert None is FakeIntegritySource(facts={})
+E            +  where None = getattr(VenueSources(account=<trader.risk.virtual_account.VirtualAccount object at 0x7ef756a723c0>, instruments=<trader.risk.inputs.OwnedInstruments object at 0x7ef755d7f8c0>, brackets=<trader.risk.inputs.SyntheticBrackets object at 0x7ef754d851d0>, fees=<trader.risk.paper_config.PaperConfigurationOwner object at 0x7ef756a72510>, candles=FakeCandleReader(bars={}, series={(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), <Timeframe.H1: '1h'>): SeriesCompleteness(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, bar_count=720, first_open_ms=1790240400000, last_open_ms=1792828800000, gap_count=0, incomplete=False, as_of_utc_ns=1792832667096000000)}), depth=FakeDepthSource(samples={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): DepthSample(symbol='BTCUSDT', best_bid=Decimal('82784.30'), best_ask=Decimal('82784.40'), band_fraction=Decimal('0.005'), bid_quantity=Decimal('6.401'), ask_quantity=Decimal('5.654'), bid_notional=Decimal('529902.30430'), ask_notional=Decimal('468062.99760'), bid_complete=True, ask_complete=True, as_of_utc_ns=1792832667096000000)}, calls=0), sessions=FakeSessionCalendar(by_group={}, read_utc_ns=None), quotes=FakeQuoteReader(quotes={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): MarketQuote(mark=MarkSample(mark_price=Decimal('82786.24767391'), index_price=Decimal('82830.84630435'), funding_rate=Decimal('-0.00000500'), next_funding_ms=1792861466096, as_of_utc_ns=1792832667096000000), last_price=Decimal('82784.40'), last_price_as_of_utc_ns=1792832667096000000, quality=SymbolQuality(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, state=<DataState.FRESH: 'FRESH'>, excluded=False, provisional=False, gate_open=True, book_judged=True, ntc_codes=(), as_of_utc_ns=1792832667096000000), source=<LiquiditySource.MARKET_VIEW: 'MARKET_VIEW'>, volume=VolumeSample(quote_volume_24h=Decimal('9000000000'), as_of_utc_ns=1792832667096000000), top=TopSample(best_bid=Decimal('82784.30'), best_ask=Decimal('82784.40'), as_of_utc_ns=1792832667096000000), impact=None)}, asked=[]), funding=FakeFundingReader(samples={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): FundingSample(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, predicted_rate=Decimal('0'), last_rate=Decimal('0'), as_of_utc_ns=1792832667096000000)}), status=FakeVenueStatus(facts=VenueOperatingFacts(as_of_utc_ns=1792832667096000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=False, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=False), activation_facts=None, activation_reads=0), integrity=None), 'integrity')
+
+tests/unit/ctl/test_risk_engine_wiring.py:656: AssertionError
+_ test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER] _
+
+book_runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7ef754d86350>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(615181, 615181))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """Without an injected listing the instruments are the owned native risk listings of the
+        runtime's own market source; the account, fees, guard, brackets and clock are the
+        runtime's; each injected port sits in its own slot; Binance is the one venue; the limits
+        and terms are the settings'. The guard and the leverage bound are keyed by the runtime's
+        own book, so a PAPER entry is APPROVED as a SIMULATION one is."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "instruments"}
+        engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+        repository = runtime.clock_bundle.repository
+        assert engine._repository is repository
+        collector = _collector_of(engine)
+        assert tuple(collector._venues) == (BINANCE,)
+        venue = collector._venues[BINANCE]
+        assert venue.account is runtime.account
+        assert venue.fees is runtime.configuration
+        assert type(venue.instruments) is OwnedInstruments
+        assert venue.instruments._controller is repository.market_source()
+        assert type(venue.brackets) is SyntheticBrackets
+        assert venue.brackets._instruments is venue.instruments
+        for name in ("quotes", "funding", "status", "candles", "depth", "sessions", "integrity"):
+>           assert getattr(venue, name) is rig.ports[name], name
+E           AssertionError: integrity
+E           assert None is FakeIntegritySource(facts={})
+E            +  where None = getattr(VenueSources(account=<trader.risk.virtual_account.VirtualAccount object at 0x7ef754d86fd0>, instruments=<trader.risk.inputs.OwnedInstruments object at 0x7ef75692b9d0>, brackets=<trader.risk.inputs.SyntheticBrackets object at 0x7ef756a5df30>, fees=<trader.risk.paper_config.PaperConfigurationOwner object at 0x7ef754d87110>, candles=FakeCandleReader(bars={}, series={(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), <Timeframe.H1: '1h'>): SeriesCompleteness(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, bar_count=720, first_open_ms=1790240400000, last_open_ms=1792828800000, gap_count=0, incomplete=False, as_of_utc_ns=1792832667502000000)}), depth=FakeDepthSource(samples={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): DepthSample(symbol='BTCUSDT', best_bid=Decimal('82784.30'), best_ask=Decimal('82784.40'), band_fraction=Decimal('0.005'), bid_quantity=Decimal('6.401'), ask_quantity=Decimal('5.654'), bid_notional=Decimal('529902.30430'), ask_notional=Decimal('468062.99760'), bid_complete=True, ask_complete=True, as_of_utc_ns=1792832667502000000)}, calls=0), sessions=FakeSessionCalendar(by_group={}, read_utc_ns=None), quotes=FakeQuoteReader(quotes={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): MarketQuote(mark=MarkSample(mark_price=Decimal('82786.24767391'), index_price=Decimal('82830.84630435'), funding_rate=Decimal('-0.00000500'), next_funding_ms=1792861466502, as_of_utc_ns=1792832667502000000), last_price=Decimal('82784.40'), last_price_as_of_utc_ns=1792832667502000000, quality=SymbolQuality(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, state=<DataState.FRESH: 'FRESH'>, excluded=False, provisional=False, gate_open=True, book_judged=True, ntc_codes=(), as_of_utc_ns=1792832667502000000), source=<LiquiditySource.MARKET_VIEW: 'MARKET_VIEW'>, volume=VolumeSample(quote_volume_24h=Decimal('9000000000'), as_of_utc_ns=1792832667502000000), top=TopSample(best_bid=Decimal('82784.30'), best_ask=Decimal('82784.40'), as_of_utc_ns=1792832667502000000), impact=None)}, asked=[]), funding=FakeFundingReader(samples={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): FundingSample(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, predicted_rate=Decimal('0'), last_rate=Decimal('0'), as_of_utc_ns=1792832667502000000)}), status=FakeVenueStatus(facts=VenueOperatingFacts(as_of_utc_ns=1792832667502000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, network_down=False, exchange_degraded=False, exchange_inconsistent=False, reconciliation=<ReconciliationStatus.CLEAN: 'CLEAN'>, unknown_position_symbols=(), clock_usable=True, withdrawal_permission_detected=False, live_lock_passed=False), activation_facts=None, activation_reads=0), integrity=None), 'integrity')
+
+tests/unit/ctl/test_risk_engine_wiring.py:656: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_an_active_integrity_gate_reads_the_injected_integrity_port[clean]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]
+3 failed, 1 passed in 3.19s

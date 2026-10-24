@@ -1,0 +1,45 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash[exec.risk.max_verdict_age_ms]",
+   "kind": "failed",
+   "fingerprint": "e8caa19005f51957d48a95e78aad4d9fbb2e372a2a4f9f7524805038f2f9385e",
+   "lines": [
+    "E       AssertionError: assert {'gate_policy.depth_snapshot_max_age_ns', 'verdict_max_age_ns'} == {'verdict_max_age_ns'}",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'gate_policy.depth_snapshot_max_age_ns'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         +     'gate_policy.depth_snapshot_max_age_ns',",
+    "E               'verdict_max_age_ns',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash[data.max_age_ms.depth_snapshot]",
+   "kind": "failed",
+   "fingerprint": "8fd30f46d98c40f5d5cb73db051a34954dafa6004a4ecfb29a3cd69890571cd1",
+   "lines": [
+    "E       AssertionError: assert set() == {'gate_policy.depth_snapshot_max_age_ns'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'gate_policy.depth_snapshot_max_age_ns'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'gate_policy.depth_snapshot_max_age_ns',",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

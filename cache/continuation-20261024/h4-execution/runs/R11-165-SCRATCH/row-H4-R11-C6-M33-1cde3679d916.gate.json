@@ -1,0 +1,37 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]",
+   "kind": "failed",
+   "fingerprint": "75aa1ec0e282fcd3dbc8d836abd2669a64c7e55ae92d3a5b1815df97d1a5ac16",
+   "lines": [
+    "E       AssertionError: assert {<RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792832684287000000)}, ",
+    "E",
+    "E         Left contains 1 more item:",
+    "E         {<RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792832684287000000)},",
+    "E                                                              reads=0)}",
+    "E         Right contains 1 more item:",
+    "E         {<RiskBook.PAPER: 'PAPER'>: StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792832684287000000)},",
+    "E                                                    reads=0)}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RiskBook.PAPER: 'PAPER'>: StaticLeverage(",
+    "E         +     <RiskBook.SIMULATION: 'SIMULATION'>: StaticLeverage(",
+    "E                   bounds={",
+    "E                              InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1792832684287000000),",
+    "E                          },",
+    "E                   reads=0,",
+    "E               ),",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

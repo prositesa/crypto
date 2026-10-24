@@ -1,0 +1,41 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_an_active_integrity_gate_reads_the_injected_integrity_port[clean]",
+   "kind": "failed",
+   "fingerprint": "2dff1562c26be881093213eab46b6f5fe525911b917d2bd6a0039af465fb687c",
+   "lines": [
+    "E           AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E           assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E            +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "d0d1d241282531ee0eb45984baeaeddee043980b5415931fcbf6402bae401a62",
+   "lines": [
+    "E           AssertionError: integrity",
+    "E           assert None is FakeIntegritySource(facts={})",
+    "E            +  where None = getattr(VenueSources(account=<trader.risk.virtual_account.VirtualAccount object at 0x?>, instruments=<trader.risk.inputs.OwnedInstruments object at 0x?>, brackets=<trader.risk.inputs.SyntheticBrackets object at 0x?>, fees=<trader.risk.paper_config.PaperConfigurationOwner object at 0x?>, candles=FakeCandleReader(bars={}, series={(InstrumentKey(segment=<ContractVenue.USD"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]",
+   "kind": "failed",
+   "fingerprint": "8d00891b0d025c5f71fa250b70e71444cb844f59955d12cfee80e1759c1fdae2",
+   "lines": [
+    "E           AssertionError: integrity",
+    "E           assert None is FakeIntegritySource(facts={})",
+    "E            +  where None = getattr(VenueSources(account=<trader.risk.virtual_account.VirtualAccount object at 0x?>, instruments=<trader.risk.inputs.OwnedInstruments object at 0x?>, brackets=<trader.risk.inputs.SyntheticBrackets object at 0x?>, fees=<trader.risk.paper_config.PaperConfigurationOwner object at 0x?>, candles=FakeCandleReader(bars={}, series={(InstrumentKey(segment=<ContractVenue.USD"
+   ]
+  }
+ ],
+ "skips": {}
+}

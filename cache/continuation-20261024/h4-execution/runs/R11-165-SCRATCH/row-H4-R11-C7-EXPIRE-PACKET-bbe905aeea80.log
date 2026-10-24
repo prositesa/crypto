@@ -1,0 +1,32 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp[no-owned-time] _
+
+owned = False
+
+    @pytest.mark.parametrize("owned", [True, False], ids=["owned-time", "no-owned-time"])
+    def test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp(owned: bool) -> None:
+        """The held reservation is due at the packet's moment. With an owned exchange-corrected
+        time it is tombstoned at THAT time before the stamp, so one collection decides without it.
+        Without one nothing expires (the provider's moment never drives the write): it stays
+        counted and L0 refuses the entry."""
+        case, ledger = _hold_case(expired=True)
+        rig = _rig(_world(case), ledger=ledger, owned_ms=OWNED_MS if owned else None)
+        intent = case[0]
+        held = ledger.items[0].spec.original
+        assert held.valid_until_utc_ns < case[1].now_utc_ns
+        now = RepositoryClock(rig.repository).now_utc_ns()
+        preview = asyncio.run(rig.engine.dry_run(intent))
+        assert preview.verdict.decision in APPROVED
+        before = rig.repository.read(RiskBook.PAPER)
+        assert before is not None
+        assert before.ledger.items[0].expired_at_ns is None
+        answer = asyncio.run(rig.engine.evaluate(intent))
+>       assert rig.source.calls[intent.intent_id] == 2  # the preview, then one collection
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 3 == 2
+
+tests/unit/risk/test_engine_evaluate.py:1329: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_due_reservation_is_tombstoned_at_the_owned_time_before_the_stamp[no-owned-time]
+1 failed, 1 passed in 4.71s

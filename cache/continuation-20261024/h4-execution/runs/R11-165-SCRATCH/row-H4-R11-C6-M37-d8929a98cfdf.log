@@ -1,0 +1,23 @@
+.F......                                                                 [100%]
+=================================== FAILURES ===================================
+__ test_unkeyed_terms_and_the_root_refuse_inexact_values[entry_slippage_bps] ___
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x76cb8da21400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(705942, 705942))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'entry_slippage_bps'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[entry_slippage_bps]
+1 failed, 7 passed in 3.95s

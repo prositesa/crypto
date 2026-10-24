@@ -1,0 +1,32 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]",
+   "kind": "failed",
+   "fingerprint": "6a61dc734917d964aa27b6698cd694ad9274896906431d9200b3d4259e075735",
+   "lines": [
+    "E       AssertionError: assert {<RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>} == {<RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>}",
+    "E",
+    "E         Left contains 1 more item:",
+    "E         {<RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>}",
+    "E         Right contains 1 more item:",
+    "E         {<RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     <RiskBook.PAPER: 'PAPER'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>,",
+    "E         ?               ^ ^^^   ^ ^^^",
+    "E         +     <RiskBook.SIMULATION: 'SIMULATION'>: <trader.risk.paper_guard.PaperGuardOwner object at 0x?>,",
+    "E         ?               ^^^^^ ^^^^   ^^^^^ ^^^^",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

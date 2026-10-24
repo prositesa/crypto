@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="2.799" timestamp="2026-10-24T09:03:55.164683+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[registry-0.60]" time="0.045" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85]" time="0.014"><failure message="AssertionError: assert (('BTC', 'ETH'), ('XRP',)) == (('BTC',), ('ETH',), ('XRP',))&#10;  &#10;  At index 0 diff: ('BTC', 'ETH') != ('BTC',)&#10;  Right contains one more item: ('XRP',)&#10;  &#10;  Full diff:&#10;    (&#10;        (&#10;            'BTC',&#10;  -     ),&#10;  -     (&#10;            'ETH',&#10;        ),&#10;        (&#10;            'XRP',&#10;        ),&#10;    )">rho = Decimal('0.85'), expected = (('BTC',), ('ETH',), ('XRP',))
+
+    @pytest.mark.parametrize(
+        ("rho", "expected"),
+        [(D("0.60"), (("BTC", "ETH"), ("XRP",))), (D("0.85"), (("BTC",), ("ETH",), ("XRP",)))],
+        ids=["registry-0.60", "above-btc-eth-0.85"],
+    )
+    def test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho(
+        rho: Decimal, expected: tuple[tuple[str, ...], ...]
+    ) -&gt; None:
+        """The collector cuts the Stage A matrix at ``terms.method.cluster_rho``, not at the
+        registry's .60: BTC and ETH (rho .8) are one cluster at .60 and two at .85. Each partition
+        is the one L0 recomputes, so neither entry is refused STATS_UNAVAILABLE."""
+        case = _with_cluster_rho(golden_case(), rho)
+        policy = case[5]
+        configured = _terms(replace(policy, book_terms=replace(policy.book_terms, clusters=())))
+        assert configured.book_terms.clusters == ()
+        repository = _repository(case)
+        collector = _collector(repository, case, terms=configured)
+        packet = _collect(repository, collector, case[0])
+        assert packet.policy is not None
+&gt;       assert packet.policy.book_terms.clusters == expected
+E       AssertionError: assert (('BTC', 'ETH'), ('XRP',)) == (('BTC',), ('ETH',), ('XRP',))
+E         
+E         At index 0 diff: ('BTC', 'ETH') != ('BTC',)
+E         Right contains one more item: ('XRP',)
+E         
+E         Full diff:
+E           (
+E               (
+E                   'BTC',
+E         -     ),
+E         -     (
+E                   'ETH',
+E               ),
+E               (
+E                   'XRP',
+E               ),
+E           )
+
+tests/unit/ctl/test_risk_engine_wiring.py:331: AssertionError</failure></testcase></testsuite></testsuites>

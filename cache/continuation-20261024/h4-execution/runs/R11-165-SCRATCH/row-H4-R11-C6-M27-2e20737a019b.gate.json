@@ -1,0 +1,35 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85]",
+   "kind": "failed",
+   "fingerprint": "e9434f81b2ba1a5af48a8b0907f30436fb0896a9155a1255139b33d13ea417b9",
+   "lines": [
+    "E       AssertionError: assert (('BTC', 'ETH'), ('XRP',)) == (('BTC',), ('ETH',), ('XRP',))",
+    "E",
+    "E         At index 0 diff: ('BTC', 'ETH') != ('BTC',)",
+    "E         Right contains one more item: ('XRP',)",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               (",
+    "E                   'BTC',",
+    "E         -     ),",
+    "E         -     (",
+    "E                   'ETH',",
+    "E               ),",
+    "E               (",
+    "E                   'XRP',",
+    "E               ),",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

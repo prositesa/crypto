@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.445" timestamp="2026-10-24T09:05:06.179113+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_release_identity_refuses_split_source_trees" time="0.006"><failure message="Failed: DID NOT RAISE ValueError">tmp_path = PosixPath('/scratch/row-H4-R11-C6-M38-82f8722d1bab/basetemp/test_the_release_identity_refu0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x73e28756e9e0&gt;
+
+    def test_the_release_identity_refuses_split_source_trees(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """By default both packages must come from one tree: trader.risk imported from elsewhere
+        would name a release whose sources are not the running ones."""
+        elsewhere = tmp_path / "other" / "trader" / "risk" / "__init__.py"
+        monkeypatch.setattr(risk_package, "__file__", str(elsewhere))
+&gt;       with pytest.raises(ValueError, match="different source trees"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:845: Failed</failure></testcase></testsuite></testsuites>

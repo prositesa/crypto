@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.470" timestamp="2026-10-24T09:04:49.338745+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_settings_with_a_limit_row_the_runtime_lacks_are_refused" time="0.687"><failure message="Failed: DID NOT RAISE ValueError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x75b110b91550&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(628917, 628917))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_settings_with_a_limit_row_the_runtime_lacks_are_refused(
+        runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """A HUMAN row that sets a hard limit to its default value leaves the content hash as it is
+        but makes the set USER_SET; the runtime loaded without that row holds REGISTRY_DEFAULT, so
+        the statuses differ and the settings are another configuration."""
+        current = defaults.get(keys.RISK_MAX_OPEN_POSITIONS)
+        settings = _settings((row(keys.RISK_MAX_OPEN_POSITIONS, str(current), actor=HUMAN),))
+        same = RiskLimitSet.from_values(settings.values, status=LimitSetStatus.USER_SET)
+        default = RiskLimitSet.from_values(defaults.values, status=LimitSetStatus.REGISTRY_DEFAULT)
+        assert same.content_hash == default.content_hash
+        rig = _rig(runtime)
+&gt;       with pytest.raises(ValueError, match="built from other settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:557: Failed</failure></testcase></testsuite></testsuites>

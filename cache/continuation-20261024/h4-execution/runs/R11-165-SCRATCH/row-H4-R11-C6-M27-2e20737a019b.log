@@ -1,0 +1,48 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85] _
+
+rho = Decimal('0.85'), expected = (('BTC',), ('ETH',), ('XRP',))
+
+    @pytest.mark.parametrize(
+        ("rho", "expected"),
+        [(D("0.60"), (("BTC", "ETH"), ("XRP",))), (D("0.85"), (("BTC",), ("ETH",), ("XRP",)))],
+        ids=["registry-0.60", "above-btc-eth-0.85"],
+    )
+    def test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho(
+        rho: Decimal, expected: tuple[tuple[str, ...], ...]
+    ) -> None:
+        """The collector cuts the Stage A matrix at ``terms.method.cluster_rho``, not at the
+        registry's .60: BTC and ETH (rho .8) are one cluster at .60 and two at .85. Each partition
+        is the one L0 recomputes, so neither entry is refused STATS_UNAVAILABLE."""
+        case = _with_cluster_rho(golden_case(), rho)
+        policy = case[5]
+        configured = _terms(replace(policy, book_terms=replace(policy.book_terms, clusters=())))
+        assert configured.book_terms.clusters == ()
+        repository = _repository(case)
+        collector = _collector(repository, case, terms=configured)
+        packet = _collect(repository, collector, case[0])
+        assert packet.policy is not None
+>       assert packet.policy.book_terms.clusters == expected
+E       AssertionError: assert (('BTC', 'ETH'), ('XRP',)) == (('BTC',), ('ETH',), ('XRP',))
+E         
+E         At index 0 diff: ('BTC', 'ETH') != ('BTC',)
+E         Right contains one more item: ('XRP',)
+E         
+E         Full diff:
+E           (
+E               (
+E                   'BTC',
+E         -     ),
+E         -     (
+E                   'ETH',
+E               ),
+E               (
+E                   'XRP',
+E               ),
+E           )
+
+tests/unit/ctl/test_risk_engine_wiring.py:331: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_clusters_are_cut_at_the_terms_own_cluster_rho[above-btc-eth-0.85]
+1 failed, 1 passed in 2.88s

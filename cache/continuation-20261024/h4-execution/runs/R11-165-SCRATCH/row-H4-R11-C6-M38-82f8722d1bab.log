@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_the_release_identity_refuses_split_source_trees _____________
+
+tmp_path = PosixPath('/scratch/row-H4-R11-C6-M38-82f8722d1bab/basetemp/test_the_release_identity_refu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73e28756e9e0>
+
+    def test_the_release_identity_refuses_split_source_trees(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """By default both packages must come from one tree: trader.risk imported from elsewhere
+        would name a release whose sources are not the running ones."""
+        elsewhere = tmp_path / "other" / "trader" / "risk" / "__init__.py"
+        monkeypatch.setattr(risk_package, "__file__", str(elsewhere))
+>       with pytest.raises(ValueError, match="different source trees"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:845: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_refuses_split_source_trees
+1 failed in 2.52s

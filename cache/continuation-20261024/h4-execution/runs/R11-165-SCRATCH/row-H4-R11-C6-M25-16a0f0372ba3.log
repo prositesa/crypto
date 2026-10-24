@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_a_runtime_built_from_other_method_constants_is_refused __________
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7b93be8d1550>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(624540, 624540))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_a_runtime_built_from_other_method_constants_is_refused(
+        runtime: VirtualAccountRuntime, defaults: Settings
+    ) -> None:
+        """Settings whose one method constant differs from the runtime's (another release) agree
+        with it on every key with a row, and are still refused: the method is matched too."""
+        name = "risk.inv.cvar_alpha"
+        changed = _with_value(defaults, name, _another(defaults.values[name]))
+        rig = _rig(runtime)
+>       with pytest.raises(ValueError, match="built from other settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:541: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_built_from_other_method_constants_is_refused
+1 failed in 4.03s

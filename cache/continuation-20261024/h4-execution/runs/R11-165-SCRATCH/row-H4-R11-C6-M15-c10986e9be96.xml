@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="4.296" timestamp="2026-10-24T09:03:37.415737+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits" time="0.815"><failure message="Failed: DID NOT RAISE ValueError">def test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits() -&gt; None:
+        """The same HUMAN limit rows in both: the engine composes, and its limit set is the user's,
+        equal to the runtime's configured limits (another hash than the defaults, USER_SET); the
+        SYSTEM paper rows are read the same way."""
+        rows = (
+            row(keys.RISK_MAX_OPEN_POSITIONS, "7", actor=HUMAN),
+            row(keys.RISK_MAX_RISK_PER_TRADE_FRACTION, '"0.004"', actor=HUMAN),
+            row(keys.PAPER_STARTING_EQUITY_USD, '"25000"', actor=SYSTEM),
+        )
+        runtime = _runtime(rows)
+        settings = _settings(rows)
+        rig = _rig(runtime)
+        collector = _collector_of(_engine(settings, runtime, rig))
+        limits = collector._offline
+        assert limits.max_open_positions == 7
+        assert limits.max_risk_per_trade_fraction == D("0.004")
+        assert limits.status is LimitSetStatus.USER_SET
+        configured = _configured_limits(runtime)
+        assert limits == configured
+        assert limits.content_hash == configured.content_hash
+        default = RiskLimitSet.from_values(_settings().values, status=LimitSetStatus.REGISTRY_DEFAULT)
+        assert limits.content_hash != default.content_hash
+        assert runtime.genesis.genesis.starting_equity_usd == D(25000)
+        # Another value of the same limit is USER_SET too: only the content hash tells them apart.
+        other = _settings((row(keys.RISK_MAX_OPEN_POSITIONS, "6", actor=HUMAN), *rows[1:]))
+&gt;       with pytest.raises(ValueError, match="built from other settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/ctl/test_risk_engine_wiring.py:595: Failed</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[paper.starting_equity_usd]" time="0.533" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[paper.fee.taker_rate]" time="0.092" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[paper.fee.maker_rate]" time="0.093" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[risk.limits.max_open_positions]" time="0.093" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_built_from_other_settings_is_refused[exec.intent.ttl_s]" time="0.090" /></testsuite></testsuites>

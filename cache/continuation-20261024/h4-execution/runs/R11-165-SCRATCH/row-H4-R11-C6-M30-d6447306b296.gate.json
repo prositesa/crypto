@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_injected_outcomes_reach_the_loss_chasing_rule",
+   "kind": "failed",
+   "fingerprint": "3ed3363de952f0c362a23fd0447009a15bf300bcc0358985a85e3046d7b19977",
+   "lines": [
+    "E       AssertionError: assert None is FakeOutcomeReader(items=(TradeOutcome(trade_ref='trd_00000000000000000000000002', book=<RiskBook.SIMULATION: 'SIMULATION'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.0005'), risk_fraction=Decimal('0.00001'), r_net=Decimal('-1'), pnl_net=D",
+    "E        +  where None = <trader.risk.inputs.RiskCollector object at 0x?>._outcomes",
+    "E        +    where <trader.risk.inputs.RiskCollector object at 0x?> = _collector_of(<trader.risk.engine.RiskEngine object at 0x?>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

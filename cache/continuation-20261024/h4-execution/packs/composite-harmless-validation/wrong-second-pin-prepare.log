@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\h4-execution\harness-composite-proposal\host.py", line 229, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\h4-execution\harness-composite-proposal\host.py", line 225, in main
+    return prepare(args) if args.mode == "prepare" else execute(args)
+           ~~~~~~~^^^^^^
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\h4-execution\harness-composite-proposal\host.py", line 56, in prepare
+    rows = validate_pack(pack, manifest, sha(manifest_raw))
+  File "C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\h4-execution\harness-composite-proposal\common.py", line 192, in validate_pack
+    raise ValueError(f"{ident}: wrong target source pin: {name}")
+ValueError: COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS: wrong target source pin: src/trader_domain/risk_verify.py

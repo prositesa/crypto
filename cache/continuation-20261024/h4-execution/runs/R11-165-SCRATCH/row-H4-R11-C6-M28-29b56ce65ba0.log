@@ -1,0 +1,67 @@
+.F.....F                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_changing_one_control_key_changes_the_policy_hash[exec.risk.max_verdict_age_ms] _
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='exec.risk.max_verdict_age_ms', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=...s below the shim deadline); a risk verdict is valid this long', check=None, restrictable=False, secret_reference=False)
+text = '5001', path = 'verdict_max_age_ns', value = 5001000000
+
+    @pytest.mark.parametrize(
+        ("key", "text", "path", "value"), ROW_CHANGES, ids=[key.name for key, *_ in ROW_CHANGES]
+    )
+    def test_changing_one_control_key_changes_the_policy_hash(
+        defaults: Settings, key: AnyKey, text: str, path: str, value: object
+    ) -> None:
+        """Each class-H key the terms read, changed by one HUMAN row, changes exactly its own term,
+        to the row's value in nanoseconds, and with it the policy hash."""
+        changed = _settings((row(key, text, actor=HUMAN),))
+        assert changed.version_of(key) == 1
+        before, after = _term_values(defaults), _term_values(changed)
+>       assert {name for name in before if before[name] != after[name]} == {path}
+E       AssertionError: assert set() == {'verdict_max_age_ns'}
+E         
+E         Extra items in the right set:
+E         'verdict_max_age_ns'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'verdict_max_age_ns',
+E         - }
+
+tests/unit/ctl/test_risk_engine_wiring.py:456: AssertionError
+_ test_changing_one_control_key_changes_the_policy_hash[data.max_age_ms.depth_snapshot] _
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='data.max_age_ms.depth_snapshot', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotatio...his old, not older than a verdict's life (plan decision D-16)", check=None, restrictable=False, secret_reference=False)
+text = '4999', path = 'gate_policy.depth_snapshot_max_age_ns'
+value = 4999000000
+
+    @pytest.mark.parametrize(
+        ("key", "text", "path", "value"), ROW_CHANGES, ids=[key.name for key, *_ in ROW_CHANGES]
+    )
+    def test_changing_one_control_key_changes_the_policy_hash(
+        defaults: Settings, key: AnyKey, text: str, path: str, value: object
+    ) -> None:
+        """Each class-H key the terms read, changed by one HUMAN row, changes exactly its own term,
+        to the row's value in nanoseconds, and with it the policy hash."""
+        changed = _settings((row(key, text, actor=HUMAN),))
+        assert changed.version_of(key) == 1
+        before, after = _term_values(defaults), _term_values(changed)
+>       assert {name for name in before if before[name] != after[name]} == {path}
+E       AssertionError: assert {'gate_policy.depth_snapshot_max_age_ns', 'verdict_max_age_ns'} == {'gate_policy.depth_snapshot_max_age_ns'}
+E         
+E         Extra items in the left set:
+E         'verdict_max_age_ns'
+E         
+E         Full diff:
+E           {
+E               'gate_policy.depth_snapshot_max_age_ns',
+E         +     'verdict_max_age_ns',
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:456: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash[exec.risk.max_verdict_age_ms]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_changing_one_control_key_changes_the_policy_hash[data.max_age_ms.depth_snapshot]
+2 failed, 6 passed in 3.57s

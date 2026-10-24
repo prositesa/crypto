@@ -167,6 +167,33 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: CLAIM actual A70 whole-gate repair13 disjoint paths.
+  A70 P4-H4-V1 finished NATURALLY RED EXIT1, logc9d43878; all1278source unchanged.
+  Eachleg33429PASS/22FAIL/3knowncollect/115knownskip; known5FAIL preserved, new17distinct
+  failures/34legfindings. No cancellation ran; approvalrejection93bd1d65 stayszeroactions.
+  Mostcauses also apply frozenDDD:10WLWassertions from SettlementDriver._transitions direct
+  RiskState.model_validate outsideR8; newpure SettlementPool import absenttest's data-type
+  whitelist; missinginert safebox/allowlist package marker; two explicitNone-context inventory
+  omissions; two exactaggregate importconstant/helpers notsizing; REAL replaypolicygap drops
+  KR12 settlement_limits/settlement_total_loss_fraction; R12one-win catalogpositive alsofails,
+  actualretry/deadline cause UNKNOWN (computedunmappedrefusal, notclockNone). No greenclaim.
+  OWNERS beforecode: handoff_audit risk_replay.py +test_r10_replay_context.py +test_r11_context_v2.py
+  +test_inputs.py +test_risk_aggregate.py. PreserveV1bytes/typedV2metadata andactualchecks; no
+  skippingpolicyfields tohidebug. mv14c_review test_verify_independence.py (ONLYSettlementPool
+  rawinputmodel), new src/trader_safebox/data/allowlist/__init__.py +data/MANIFEST.toml appendrow,
+  originalrows/locks retained. ROOT risk_state.py +trader/risk/settlement.py +test_kr12_composition.py:
+  move pre-flow ledger mark into narrowR8owned helper preservingworking/allotherstatefields,
+  removeoutsideR8 reconstruction, no scannerallowlist relaxation. kr4_review risk_support.py
+  +test_risk_command.py ONLY: diagnose exactdeadline/root/retry readsinfailedparam, no product
+  deadline/clock/caps changes or acceptingrefusalaspositive. Syncsuccessrequired beforeedits.
+  CurrentDDD gate74198/88293 stillrunning with nowknownsharedfailures; no newwholegate until
+  coherentrepairs+meaningfulfocusedchecks. THOROUGH23033 untouched. Reopenaffectedbatch/source
+  binding only; preserveall prior native outcomes and1005/1031, no blindcampaignreplays.
+  PR10audit9d8ea7dc:12uniqueownpaths absentmain/PR9, exactnative1175adblobs. OnlyHANDOFF merge
+  conflict; prep scopefullKR6notrequired, butno authoritativefinalsourcegate. AfterPR9eligiblemerge,
+  ordinarymain→PR10 with12blobspreserved, narrowreview+gate thenagentmerge; no languishing draft.
+  Phase4 remainsOPEN. SAMEthreadheartbeatautomation10min mustreadthislatestNowbeforeaction.
+
 - 2026-10-24, Codex01a16a93 ROOT + kr4_review / win-naji: coherent R12 clock/lifetime delivery candidate.
   R12 successful result now samples native lifetime_charged_weight AFTER both hub.stop and the
   resource async-with have completed; preview retains its real verdict, no injected/fake metric.
@@ -7751,6 +7778,10 @@ also answers U-KR-4 and half of U-KR-1).
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first991 bounded. Guard174GREEN; literalINDEP02 causal proof CLOSED. KR12 finalnative/14mutations/impact, publicriskcheckEXIT4, finalH4/V/ARM/thorough/report OPEN. |
+| P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLAIMED exact5 paths in Now; real typed replay repair, exact input/import inventories. Sync before code. |
+| P4 whole-gate guard package/import metadata | win-naji; Codex01a16a93 / mv14c_review; PR9 | CLAIMED exact3 paths in Now; pure SettlementPool type + inert package/MANIFEST row. Sync before code. |
+| P4 whole-gate R8 pre-flow ledger ownership | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED risk_state.py/settlement.py/test_kr12_composition.py; no working-limit authority relaxation. Sync before code. |
+| P4 whole-gate catalog retry fixture diagnosis | win-naji; Codex01a16a93 / kr4_review; PR9 | CLAIMED test_risk_command.py/risk_support.py; actual failure/deadline/root evidence; no product deadline change. Sync before code. |
 | P4 final phase report | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED docs/evidence/phase-4/report.md. Cache proposal only until synced; limits unchanged, source/evidence accurate, no acceptance before final exits. |
 | R12 whole-run charged-weight metric | win-naji; Codex01a16a93 ROOT / handoff_audit; PR9 | CLAIMED BEFORE edit: ONLY src/trader/adapters/binance/budget.py + tests/unit/binance_read/test_budget.py, read-only lifetime_charged_weight with unchanged quota/Snapshot/native admit-refund semantics incl expiry+duplicate. Coordinate one-line consumer with kr4_review; code waits canonical+PR9 committed synced claim. No weight acceptance. |
 | P4 R12 public boundary repair | win-naji; Codex01a16a93 ROOT / kr4_review; PR9 | Existing3pathclaim ACTIVE: risk_wiring.py + tests/unit/ctl/test_risk_command.py/risk_support.py. Native13 bounded PASS; A70public4 clockNone. New2 expiry/clockendpoint controls test-only checkpoint, native baseline NEXT; genuine native refresh only, no clock/store/policy/default/exit relaxation. |

@@ -161,6 +161,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 REVIEW DRAFT, NOT ACCEPTED.
+  Implemented the claimed13 paths: original typed Kraken currency/account/history facts;
+  component-aware adverse aggregate equity/exposures; independent verifier conversion/state
+  checks; USD remains local to the actual Kraken pool; observed collector and audited native
+  state-event CAS composition. Existing no-Kraken serialized packets/policy hashes remain exact.
+  The released native RiskObservation.reference_flow / NavLedger.reference_delta extension
+  books worst-case Fagg in R while p_last/par unit flow preserves trip NAV/DD. Approval R-E is
+  neutral; literal stored trip-ledger R-E changes by reference_flow minus unit_flow and is NOT
+  claimed neutral. Existing same-argument flow behavior and None serialization stay unchanged.
+  Four APIr1 findings have targeted GREEN Windows controls: signed negative equity total trip,
+  independent LIVE venue-state freshness, unrelated held-fault preservation, and split flow;
+  configured FX/no-Kraken byte equality also GREEN. Three appended MVP8/9/10 properties GREEN;
+  all94/119/92 original top-level AST nodes in their files are unchanged. Scoped Ruff/format
+  and strict mypy13 PASS in .cache/continuation-20261024/kr12-implementation/static-r2.
+  Immutable APIr2 draft/receipt1689173d is under kr12-implementation/api-r2 for peer follow-up.
+  NEXT: independent semantic review, frozen-source native NEW tests plus ONLY3 appended property
+  nodes, then14 original KR12 mutation proposals/dedup against accepted first inventory before
+  any execution. Native Linux, mutations, final review and Phase4 acceptance remain OPEN.
+
 - 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 CLAIM EXTENSION BEFORE EDIT.
   Add ONLY src/trader_domain/risk_state.py to existing12path task, exactpreimage in
   h4-execution/packs/kr12-proposal/claim-extension-native-flow.json. No engine/store edits.
@@ -7632,4 +7651,4 @@ authority.
 
 | P4 AMD8 frozen guard dependency adoption | win-naji; Codex01a16a93 ROOT / mv14c_review; PR9 | CLAIMED original SI1 fifteen paths +realSI2 Kraken data+ARM registration; preimages frozen beforeedit. Reviewdraft only, nofutureSAFE_BOX approvals/mainmerge/router/LIVE. |
 
-| P4 KR12 aggregate integration | Codex01a16a93 / handoff_audit / win-naji; codex/p4-kr12-aggregate | CLAIMED12paths; published claim/sync before source writes; 14originalmutations, focusednative/review and PR9 integration pending. |
+| P4 KR12 aggregate integration | Codex01a16a93 / handoff_audit / win-naji; codex/p4-kr12-aggregate | REVIEW DRAFT13paths; scoped static13GREEN and new targeted Windows controls/propertiesGREEN; original property ASTs unchanged. Independent semantic/native/14originalmutations/PR9 integration pending; no task or phase acceptance. |

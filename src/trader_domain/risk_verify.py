@@ -16,7 +16,7 @@ alone.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Context, Decimal
 from fractions import Fraction
 from hashlib import sha256
@@ -55,6 +55,7 @@ from trader_domain.risk_inputs import (
     PoolBalance,
     ReconciliationStatus,
     RiskInputs,
+    SettlementPool,
     TradeOutcome,
     VenueStateName,
 )
@@ -69,7 +70,8 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_sizing import KellyPhase
 from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import VerdictDecision
-from trader_domain.venues import MarginModel, venue_of
+from trader_domain.settlement import BasisState, SettlementAsset
+from trader_domain.venues import MarginModel, VenueId, venue_of
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping, Sequence
@@ -79,7 +81,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_inputs import MarketFacts
     from trader_domain.risk_limits import RiskLimitSet
     from trader_domain.risk_ports import GateAnswer
-    from trader_domain.venues import InstrumentKey, VenueId
+    from trader_domain.venues import InstrumentKey
 
 _ZERO = Fraction(0)
 _MONEY = Fraction(1, 100_000_000)
@@ -181,6 +183,140 @@ def _down(value: Fraction) -> Fraction:
 
 def _ratio_down(value: Fraction) -> Fraction:
     return floor(value / _RATIO) * _RATIO
+
+
+def _settlement_fresh(inputs: RiskInputs, policy: EvaluationPolicy) -> bool:
+    limits = _known(policy.settlement_limits)
+    quote = inputs.settlement
+    return (
+        quote is not None
+        and 0 <= inputs.now_utc_ns // 1_000_000 - quote.as_of_ms <= limits.quote_max_age_ms
+    )
+
+
+def _settlement_factor(
+    inputs: RiskInputs, policy: EvaluationPolicy, *, down: bool, last_only: bool = False
+) -> Fraction:
+    """Independent exact FX factors; no aggregate/evaluator/settlement executable helper."""
+    limits = _known(policy.settlement_limits)
+    history = _known(inputs.settlement_history)
+    _require(history.as_of_utc_ns <= inputs.now_utc_ns)
+    quote = inputs.settlement
+    fresh = _settlement_fresh(inputs, policy)
+    last = history.last_fresh
+    price = (
+        _f(quote.usdt_usd)
+        if fresh and quote is not None
+        else (Fraction(1) if last is None else _f(last.usdt_usd))
+    )
+    if fresh or last_only:
+        return min(Fraction(1), 1 / price) if down else max(Fraction(1), 1 / price)
+    basis = _f(limits.max_usdt_usd_basis)
+    return (
+        min(1 / (1 + basis), Fraction(1), 1 / price)
+        if down
+        else max(1 / (1 - basis), Fraction(1), 1 / price)
+    )
+
+
+def _settlement_equity(
+    pool: SettlementPool, inputs: RiskInputs, policy: EvaluationPolicy, *, last_only: bool = False
+) -> Fraction:
+    usdt, collateral = _ZERO, _ZERO
+    for row in pool.currencies:
+        if row.asset is SettlementAsset.USDT:
+            collateral += _f(row.collateral)
+            if row.quantity:
+                usdt += _f(row.quantity) * _f(row.collateral) / _f(row.value)
+    residual = min(_f(pool.collateral_value), _f(pool.margin_equity)) - collateral
+    factor = _settlement_factor(inputs, policy, down=residual >= 0, last_only=last_only)
+    return _down(usdt + _down(residual * factor))
+
+
+def _settlement_state(inputs: RiskInputs, policy: EvaluationPolicy) -> BasisState:
+    """Independently replay the native one-level hysteresis from original history."""
+    history = _known(inputs.settlement_history)
+    limits = _known(policy.settlement_limits)
+    _require(history.as_of_utc_ns <= inputs.now_utc_ns)
+    if not _settlement_fresh(inputs, policy):
+        return BasisState.UNKNOWN
+    quote = _known(inputs.settlement)
+    distance = abs(1 - _f(quote.usdt_usd))
+    extreme, pair = _f(limits.max_usdt_usd_basis), _f(limits.two_leg_max_basis)
+    level = (
+        BasisState.EXTREME
+        if distance >= extreme
+        else (BasisState.TWO_LEG_BLOCKED if distance >= pair else BasisState.OK)
+    )
+    ranks = {BasisState.OK: 0, BasisState.TWO_LEG_BLOCKED: 1, BasisState.EXTREME: 2}
+    held = history.held
+    _require(held in ranks)
+    if ranks[level] >= ranks[held]:
+        return level
+    half = (extreme if held is BasisState.EXTREME else pair) / 2
+    if distance >= half or history.since_ms is None:
+        return held
+    now_ms = inputs.now_utc_ns // 1_000_000
+    _require(history.since_ms <= now_ms)
+    if now_ms - history.since_ms < limits.clear_s * 1_000:
+        return held
+    return BasisState.TWO_LEG_BLOCKED if held is BasisState.EXTREME else BasisState.OK
+
+
+def _settlement_account_current(
+    account: AccountState, inputs: RiskInputs, policy: EvaluationPolicy
+) -> bool:
+    if (
+        not account.reconciled
+        or not 0 <= inputs.now_utc_ns - account.as_of_utc_ns <= policy.book_terms.max_account_age_ns
+    ):
+        return False
+    if inputs.book is not RiskBook.LIVE:
+        return True
+    facts = inputs.activation_of(account.venue_id)
+    age = _known(policy.gate_policy).operating_max_age_ns
+    return (
+        facts is not None
+        and facts.state is not VenueStateName.UNKNOWN
+        and age is not None
+        and 0 <= inputs.now_utc_ns - facts.as_of_utc_ns <= age
+    )
+
+
+def _settlement_plain_equity(
+    account: AccountState, inputs: RiskInputs, policy: EvaluationPolicy
+) -> Fraction:
+    """Native stable/coin pools, independently resolving only original confirmed indexes."""
+    indexes: dict[str, tuple[int, Fraction]] = {}
+    for market in inputs.markets:
+        spec = inputs.instrument(market.key)
+        mapping = inputs.coin_mapping(market.key)
+        if (
+            spec is None
+            or market.mark is None
+            or mapping is None
+            or mapping.match is not CoinMatch.MATCHED
+            or mapping.coin is None
+        ):
+            continue
+        if spec.quote_asset not in _STABLE | {"USD"} or mapping.multiplier not in {
+            Decimal(10**power) for power in range(7)
+        }:
+            continue
+        price = _f(market.mark.index_price) / _f(mapping.multiplier)
+        at = market.mark.as_of_utc_ns
+        previous = indexes.get(mapping.coin)
+        if previous is None or at > previous[0] or (at == previous[0] and price < previous[1]):
+            indexes[mapping.coin] = (at, price)
+    equity = _ZERO
+    for pool in account.pools:
+        amount = min(_f(pool.wallet_balance), _f(pool.margin_balance))
+        if pool.asset not in _STABLE:
+            at, index = indexes[pool.asset]
+            _require(0 <= inputs.now_utc_ns - at <= policy.book_terms.max_price_age_ns)
+            amount *= index
+        equity += _down(amount)
+    return equity
 
 
 def _sign(value: PositionDirection) -> int:
@@ -652,6 +788,30 @@ class _RawGates:
         )
         _require(context.policy.trading_enabled[venue] is True)
 
+    def _settlement(self) -> None:
+        if self.inputs.account(VenueId.KRAKEN) is None:
+            return
+        _require(self.policy.settlement_limits is not None)
+        state = _settlement_state(self.inputs, self.policy)
+        _require(state is self.inputs.settlement_basis)
+        if self.venue is VenueId.KRAKEN:
+            _require(state in {BasisState.OK, BasisState.TWO_LEG_BLOCKED})
+        if self.aggregate is None or _settlement_fresh(self.inputs, self.policy):
+            return
+        reference = next(
+            s.ledger.reference_capital for s in self.aggregate.states if s.scope.venue is None
+        )
+        total = _f(_known(self.policy.settlement_total_loss_fraction))
+        equity = _ZERO
+        for account in self.inputs.accounts:
+            if not _settlement_account_current(account, self.inputs, self.policy):
+                continue
+            if account.settlement_pool is not None:
+                equity += _settlement_equity(account.settlement_pool, self.inputs, self.policy)
+            else:
+                equity += _settlement_plain_equity(account, self.inputs, self.policy)
+        _require(equity > _f(reference) * (1 - total))
+
     def run(self) -> None:
         if (
             self.policy.paper_fee_selection is not None
@@ -664,6 +824,7 @@ class _RawGates:
         self._instrument()
         self._guard()
         self._aggregate()
+        self._settlement()
 
 
 @dataclass(frozen=True, slots=True)
@@ -928,6 +1089,9 @@ class _Check:
     def _usd(self, asset: str, amount: Fraction) -> Fraction:
         if asset in _STABLE:
             return amount
+        account = self.inputs.account(VenueId.KRAKEN)
+        if asset == "USD" and account is not None and account.settlement_pool is not None:
+            return amount  # native venue USD; converted separately at AGGREGATE
         at, index = self.indexes[asset]
         _require(self._fresh(at, self.policy.book_terms.max_price_age_ns))
         return amount * index
@@ -1006,6 +1170,12 @@ class _Check:
     def _collateral(self, account: AccountState) -> dict[str, Fraction]:
         collateral: dict[str, Fraction] = {}
         for pool in account.pools:
+            if (
+                account.venue_id is VenueId.KRAKEN
+                and pool.asset == "USD"
+                and account.settlement_pool is not None
+            ):
+                continue
             if pool.asset in _STABLE:
                 continue
             coin = _f(pool.wallet_balance)
@@ -1623,6 +1793,9 @@ class _Check:
         for account in self.inputs.accounts:
             if self._venue_fresh(account):
                 fresh.add(account.venue_id)
+                if account.settlement_pool is not None:
+                    equity += _settlement_equity(account.settlement_pool, self.inputs, self.policy)
+                    continue
                 equity += sum(
                     (
                         _down(self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance))))
@@ -1633,6 +1806,31 @@ class _Check:
         _require(self.venue in fresh and equity > 0)
         venues = {account.venue_id for account in self.inputs.accounts}
         rows, _ = self._rows(venues, venues - fresh)
+        factor = None
+        if VenueId.KRAKEN in venues:
+            factor = _settlement_factor(self.inputs, self.policy, down=False)
+            rows = [
+                replace(
+                    row,
+                    notional=_up(abs(row.notional) * factor) * (-1 if row.notional < 0 else 1),
+                    delta=_up(abs(row.delta) * factor) * (-1 if row.delta < 0 else 1),
+                    risk=_up(abs(row.risk) * factor) * (-1 if row.risk < 0 else 1),
+                    stress=_up(abs(row.stress) * factor) * (-1 if row.stress < 0 else 1),
+                    margin=_up(abs(row.margin) * factor) * (-1 if row.margin < 0 else 1),
+                )
+                if row.venue is VenueId.KRAKEN
+                else row
+                for row in rows
+            ]
+            if self.venue is VenueId.KRAKEN:
+                unit = replace(
+                    unit,
+                    **{
+                        name: getattr(unit, name) * factor
+                        for name in ("n", "delta", "stress", "total_stress", "margin")
+                    },
+                )
+                loss *= factor
         if self.management:
             rows = [row for row in rows if not (row.position and row.key == self.spec.key)]
         self._portfolio(rows, unit, loss, equity)

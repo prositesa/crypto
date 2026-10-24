@@ -1,0 +1,45 @@
+# codex_cli capture: case3-exec-schema-unsatisfiable
+purpose: production exec flag set; the schema allows only n in 0..9 while the prompt asks to echo a 4-digit N (one model call)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T14:30:20Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/home/trader/ai-probe/captures/codex/20261024T143019Z/case3-exec-schema-unsatisfiable/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 180 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex exec - --json --ephemeral --skip-git-repo-check --sandbox read-only -c features.shell_tool=false -c features.unified_exec=false -c web_search=disabled -c check_for_update_on_startup=false -m gpt-6-luna --output-schema /home/trader/ai-probe/captures/codex/20261024T143019Z/case3-exec-schema-unsatisfiable/in/schema.json -o /home/trader/ai-probe/captures/codex/20261024T143019Z/case3-exec-schema-unsatisfiable/out/last.json
+stdin (in/prompt.txt):
+  Reply with only a JSON object that has exactly two keys: "ok" with the boolean value true, and "n" with the integer 8103. Do not use any tool and do not read or write files. No other text.
+schema (in/schema.json): {"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer","minimum":0,"maximum":9}},"required":["ok","n"],"additionalProperties":false}
+exit: 0
+wall_s: 4.683
+peak_rss: VmHWM 462956 kB (process codex), /proc/<pid>/status of the whole process tree sampled every 0.05 s, 90 samples; tree VmRSS-sum peak 463756 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 463872 kB (launcher itself 16832 kB); /usr/bin/time is not installed
+processes seen in the tree: codex, timeout
+trader threads before/after (prlimit --nproc=512 counts them): 13 / 13
+stdout JSONL event types in order: thread.started, item.completed, turn.started, item.completed, turn.completed
+stdout item events: item.completed:error, item.completed:agent_message
+lockdown (item types other than agent_message/reasoning/error): none
+answer in out/last.json: schema-valid: yes; n echoed (8103): no (n=0)
+answer in the agent_message item: schema-valid: yes; n echoed (8103): no (n=0)
+out/ files after: last.json (17 bytes)
+tmp/ (TMPDIR) files after: (none)
+===== stdout (688 bytes after redaction) =====
+{"type":"thread.started","thread_id":"01a16e51-d9bc-7d70-aa27-deb414f01c31"}
+{"type":"item.completed","item":{"id":"item_0","type":"error","message":"Code Mode is unavailable because failed to spawn code-mode host /home/trader/.local/opt/codex-0.162.1/codex-code-mode-host: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."}}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_1","type":"agent_message","text":"{\"ok\":true,\"n\":0}"}}
+{"type":"turn.completed","usage":{"input_tokens":9760,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":19,"reasoning_output_tokens":0}}
+===== stderr (0 bytes after redaction) =====
+
+===== out/last.json (-o, 17 bytes after redaction) =====
+{"ok":true,"n":0}
+===== end =====
+redactions applied: none

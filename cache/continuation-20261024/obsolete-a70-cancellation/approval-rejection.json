@@ -1,0 +1,30 @@
+{
+  "status": "AUTO_REVIEW_REJECTED_BEFORE_CREATEPROCESS_ZERO_EXECUTIONS_SAFE_ALTERNATIVE_ACCEPTED",
+  "proposal_sha256": "7f0ffc5116d610780e315b9c3cf4230af9106c55695d97637ae40f9401e37ccb",
+  "attempted_command": "C:/Python314/python.exe -I .cache/continuation-20261024/obsolete-a70-cancellation/execute_exact_cancellation.py",
+  "attempted_workdir": "C:/Users/NSDAA/CRYPTO",
+  "attempted_shell": "C:/Windows/System32/cmd.exe",
+  "attempted_sandbox_permissions": "require_escalated",
+  "scope": {
+    "parent_pid": 28908,
+    "source_head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+    "gate_label": "P4-H4-V1",
+    "target_full_ids": [
+      "d9989f85ef3cdd4c01cfaee80d34b1016550aefad9891465bec539a94c2e74c9",
+      "8287bed94a52a131c46c0f99b7ae16b4448f86c304537a3250e7d6461a84944c"
+    ]
+  },
+  "approval_rejection_text": "This action was rejected due to unacceptable risk.\nReason: الأمر سيُنهي عملية Windows ويوقف حاويتين Docker فعليًا؛ هذا أثر تشغيلي تدميري/صعب العكس، ولا يوجد في رسائل المستخدم الموثوقة تفويض صريح لهذا الإيقاف المحدد.\nDo not bypass this rejection through a workaround or indirect execution. Continue with a safer alternative, or carry out checks to prove that the action is authorized or low risk before trying again. Complete unaffected work without asking for confirmation. Report anything that remains blocked, clarify why it was blocked by auto-review, inform the user of the risk and ask for approval.",
+  "tool_failure_boundary": "exec_command failed at CreateProcess: Rejected; execute_exact_cancellation.py never started",
+  "cancellation_helper_processes_started": 0,
+  "docker_log_collectors_started_by_attempt": 0,
+  "windows_process_termination_actions": 0,
+  "docker_stop_kill_remove_actions": 0,
+  "retry_or_indirect_executor_actions": 0,
+  "partial_acceptance_credit": 0,
+  "original_read_only_proposal_and_partial_logs_preserved": true,
+  "root_followup": "Accepted rejection; do NOT retry/indirect stop or solicit other executor. Leave A70 naturally completing; final pair/thorough continue. No user input needed because safe alternative completes work. No further Docker action.",
+  "safe_alternative": "Leave the obsolete A70 gate to finish naturally while current final pair and thorough gate continue",
+  "human_approval_requested": false,
+  "tracked_source_Git_docs_or_network_changes": 0
+}

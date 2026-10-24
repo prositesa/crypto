@@ -83,17 +83,17 @@ def call_stream(lines, **kw):
 
 
 ANSWER = '{"ok":true,"n":5840}'
-CASE2 = stream("runB2-out.txt")      # the captured success call (S01)
-CASE3 = stream("runC-out.txt")       # the captured schema-constrained answer (S02)
-DEAD = stream("runB-out.txt")        # the captured dead-token call (S10)
+CASE2 = stream("case2-exec-success.txt")      # the captured success call (S01)
+CASE3 = stream("case3-exec-schema-unsatisfiable.txt")  # the captured schema-constrained answer (S02)
+DEAD = stream("case2-exec-dead-token.txt")    # the captured dead-token call (S10)
 USAGE = '{"type":"turn.completed","usage":{"input_tokens":10148,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":20,"reasoning_output_tokens":0}}'
 T0 = '{"type":"thread.started","thread_id":"<redacted:uuid>"}'
 TURN0 = '{"type":"turn.started"}'
 MSG = '{"type":"item.completed","item":{"id":"item_1","type":"agent_message","text":%s}}' % json.dumps(ANSWER)
 
-src2 = f".cache/brain-design/captures/codex/runB2-out.txt (sha256 {sha('runB2-out.txt')}..., captured 2026-10-24)"
-src3 = f".cache/brain-design/captures/codex/runC-out.txt (sha256 {sha('runC-out.txt')}..., captured 2026-10-24)"
-src10 = f".cache/brain-design/captures/codex/runB-out.txt (sha256 {sha('runB-out.txt')}..., captured 2026-10-24)"
+src2 = f".cache/brain-design/captures/codex/case2-exec-success.txt (sha256 {sha('case2-exec-success.txt')}..., captured 2026-10-24)"
+src3 = f".cache/brain-design/captures/codex/case3-exec-schema-unsatisfiable.txt (sha256 {sha('case3-exec-schema-unsatisfiable.txt')}..., captured 2026-10-24)"
+src10 = f".cache/brain-design/captures/codex/case2-exec-dead-token.txt (sha256 {sha('case2-exec-dead-token.txt')}..., captured 2026-10-24)"
 src1b = f".cache/brain-design/captures/codex/case1b-login-status-signed-out.txt (sha256 {sha('case1b-login-status-signed-out.txt')}..., captured 2026-10-24)"
 src1 = f".cache/brain-design/captures/codex/case1-login-status-20261024.txt (sha256 {sha('case1-login-status-20261024.txt')}..., captured 2026-10-24)"
 src5 = f".cache/brain-design/captures/codex/case5-version.txt (sha256 {sha('case5-version.txt')}..., captured 2026-10-15)"
@@ -209,7 +209,7 @@ call_stream([], scenario="S22", title="binary-cannot-be-executed", provenance="S
 # S23: crash by a signal
 call_stream([T0, TURN0], scenario="S23", title="crash-by-a-signal", provenance="SYNTHETIC",
             source="brain plan B5 matrix S23", derivation="SIGSEGV after the turn started",
-            signal=11, reason="PROV.CLI_ERROR", detail="signal:11")
+            exit_code=None, signal=11, reason="PROV.CLI_ERROR", detail="signal:11")
 # S24: an invalid flag (CAPTURED case4)
 call_stream([], scenario="S24", title="an-invalid-flag", provenance="CAPTURED", source=src4,
             derivation="the captured case4: exit 2, empty stdout, the clap usage error on stderr",
@@ -233,7 +233,7 @@ fx("K01", "status-signed-in", "CAPTURED", src1,
    "the captured stderr line as the status text (on the wire it is stderr)", "status",
    ["Logged in using ChatGPT"], reason=None)
 # K02: version (CAPTURED case5)
-fx("K02", "version", "CAPTURED", src5, "the captured version line as it is", "version",
+fx("K02", "version-pinned-binary", "CAPTURED", src5, "the captured version line as it is", "version",
    ["codex-cli 0.162.1"], reason=None)
 
 print("wrote", len(list(OUT.glob('*.json'))), "fixtures to", OUT)

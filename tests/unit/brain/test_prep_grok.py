@@ -202,7 +202,13 @@ def test_lstat_metadata_preserves_kind_mode_and_owner(
 
 def test_scope_adds_only_grok_and_keeps_existing_grants_empty() -> None:
     assert (
-        frozenset({"trader_harness.providers.chatgpt", "trader_harness.providers.grok"})
+        frozenset(
+            {
+                "trader_harness.providers.chatgpt",
+                "trader_harness.providers.grok",
+                "trader_harness.supervisor",
+            }
+        )
         == scope_brain.EARLY_BRAIN_PACKAGES
     )
     assert "trader_harness.providers.unknown" not in scope_brain.EARLY_BRAIN_PACKAGES

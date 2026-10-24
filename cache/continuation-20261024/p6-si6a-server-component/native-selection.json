@@ -1,0 +1,46 @@
+{
+  "actual_kernel_evidence": "Native Linux uid1000 is observed with SO_PEERCRED and refused by actual AttestServer.start listener. It is not a permitted brn positive.",
+  "affected_shared_controls_root_must_append_after_coherent_metadata": [
+    "tests/safebox/frozen/test_boundary.py exact affected FILE inventory controls",
+    "tests/architecture/test_tripwires.py exact scope/clock/encoding/package/grant controls"
+  ],
+  "case_counts": {
+    "tests/safebox/attestd/test_server.py::test_a_receiver_cannot_change_acknowledged_bytes_before_the_reply": 1,
+    "tests/safebox/attestd/test_server.py::test_all_listeners_share_the_host_pool_instead_of_each_admitting_three": 1,
+    "tests/safebox/attestd/test_server.py::test_backend_exception_text_is_not_a_reply_and_capacity_is_returned": 1,
+    "tests/safebox/attestd/test_server.py::test_backend_frames_cannot_cross_call_provider_or_byte_boundaries": 10,
+    "tests/safebox/attestd/test_server.py::test_cancellation_or_disconnect_cancels_the_backend_and_releases_once": 2,
+    "tests/safebox/attestd/test_server.py::test_canonical_body_decoder_still_rejects_unknown_execution_or_peer_overrides": 1,
+    "tests/safebox/attestd/test_server.py::test_frame_size_is_checked_before_reading_or_allocating_a_body": 3,
+    "tests/safebox/attestd/test_server.py::test_missing_trusted_composition_refuses_without_running_a_backend": 3,
+    "tests/safebox/attestd/test_server.py::test_no_answer_bytes_leave_before_the_exact_attestation_acknowledgement": 1,
+    "tests/safebox/attestd/test_server.py::test_non_exact_acknowledgements_never_return_an_answer": 4,
+    "tests/safebox/attestd/test_server.py::test_real_partial_client_has_one_whole_frame_timeout": 3,
+    "tests/safebox/attestd/test_server.py::test_real_unix_socket_reports_the_kernel_uid_and_rejects_its_unlisted_peer": 1,
+    "tests/safebox/attestd/test_server.py::test_timeout_configuration_is_explicit_finite_and_not_coerced": 6,
+    "tests/safebox/attestd/test_server.py::test_unknown_actual_release_pins_never_reach_execution": 1,
+    "tests/safebox/attestd/test_slots.py::test_a_constructed_receipt_has_no_capacity_authority": 1,
+    "tests/safebox/attestd/test_slots.py::test_an_unknown_provider_cannot_get_a_separate_counter": 5,
+    "tests/safebox/attestd/test_slots.py::test_another_listener_must_share_the_same_admission_domain": 1,
+    "tests/safebox/attestd/test_slots.py::test_atomic_host_acquisition_admits_three_of_four_simultaneous_providers": 1,
+    "tests/safebox/attestd/test_slots.py::test_counts_are_immutable_snapshots_not_live_mutable_maps": 1,
+    "tests/safebox/attestd/test_slots.py::test_duplicate_foreign_and_copied_receipts_cannot_underflow_capacity": 1,
+    "tests/safebox/attestd/test_slots.py::test_exact_host_three_and_provider_one_are_authoritative": 1,
+    "tests/safebox/attestd/test_slots.py::test_release_uses_the_original_counter_not_mutable_receipt_metadata": 1
+  },
+  "expected_new_cases_static": 50,
+  "no_replays": "No old149/8/70/145/97/2327 suite replay; root checkpoints and chooses precise affected controls.",
+  "real_timeout_evidence": "Real partial AF_UNIX clients, prefix/body/slow-split; one timeout surrounds the entire frame, never reset per read.",
+  "selectors": [
+    "tests/safebox/attestd/test_slots.py",
+    "tests/safebox/attestd/test_server.py"
+  ],
+  "source_pins": {
+    "src/trader_safebox/attestd/server.py": "64bb7c46d4105fff14d7757db6f82b5ea2600e90e1f302654246f784ba5c6959",
+    "src/trader_safebox/attestd/slots.py": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+    "tests/safebox/attestd/test_server.py": "86d21b1883cd4700fb992af5501544f74f71127eecb5997a1c76f62d72c9a84c",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f"
+  },
+  "status": "FROZEN_NATIVE_PROPOSAL_ONLY_NO_EXECUTION",
+  "synthetic_positive_scope": "Internal admitted-profile coroutine with synthetic tree pins/backend/ack only; no actual vendor/IMAGE/charter/attestation authority."
+}

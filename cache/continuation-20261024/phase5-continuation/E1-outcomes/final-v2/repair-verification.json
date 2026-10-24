@@ -1,0 +1,132 @@
+{
+  "status": "NARROW_REPAIR_SOURCE_FROZEN_STATIC_TWO_GREEN_NATIVE_ZERO",
+  "prior_source_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-outcomes\\final\\source-ready.json",
+    "sha256": "522d6427a39b38843dd9c0679838c01b0b7b9ccd52d1f0b3a247a84904cdceaa"
+  },
+  "prior_static_six": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-outcomes\\final\\static-verification.json",
+    "sha256": "c6f0f3ef99b7226f23a566b0b7b34e208a1d57cb75657d47bd8c1ee285743869"
+  },
+  "current_source_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-outcomes\\final-v2\\source-ready.json",
+    "sha256": "e8ed89f0de1768d156429aac75ece730a31ff927bd12fe3eebf117d7a009ad1d"
+  },
+  "changed_exact_paths": [
+    "src/trader_domain/outcomes.py",
+    "tests/unit/execution/test_write_outcome.py"
+  ],
+  "unchanged_other_four_byteexact": true,
+  "function_delta": {
+    "src/trader_domain/outcomes.py": {
+      "changed": [
+        "_write_unknown",
+        "_ack_shape_valid",
+        "_write_sent",
+        "_write_gate",
+        "_write_raw",
+        "classify_write_outcome"
+      ],
+      "added": [
+        "_validated_write_status",
+        "_write_evidence_status"
+      ],
+      "old_unchanged": [
+        "OutcomeClass",
+        "TransportPhase",
+        "ClassifiedOutcome",
+        "ExchangeReadError",
+        "_is_plain_int",
+        "_is_text",
+        "_indeterminate",
+        "_in_rejected_family",
+        "_fault_outcome",
+        "_code_outcome",
+        "_status_outcome",
+        "_input_problem",
+        "_response_outcome",
+        "classify_read_outcome",
+        "ClassifiedWriteOutcome",
+        "_write_result",
+        "_write_rejection",
+        "_write_code",
+        "_write_response",
+        "_write_fault",
+        "_gate_identity_valid",
+        "_gate_shape_valid",
+        "_guard_identity_valid",
+        "_write_guard_refusal",
+        "_rate_headers_valid",
+        "_sent_shape_valid",
+        "_write_context_valid"
+      ]
+    },
+    "tests/unit/execution/test_write_outcome.py": {
+      "changed": [
+        "test_native_sent_unparsed_or_unverified_status_never_grants_success"
+      ],
+      "added": [
+        "test_explicit_native_success_true_is_a_valid_acknowledgement",
+        "test_an_error_code_with_ack_fields_is_not_a_definitive_no_order",
+        "test_native_418_keeps_the_ban_when_its_body_is_uncertain",
+        "test_raw_418_keeps_the_ban_with_malformed_code_or_message",
+        "test_418_is_preserved_without_trusting_contradictory_evidence",
+        "test_a_malformed_status_is_not_promoted_to_a_ban"
+      ],
+      "old_unchanged": [
+        "_sent",
+        "_refused",
+        "test_doc_rejection_rows_need_a_definitive_4xx",
+        "test_code_precedes_http_including_rate_status",
+        "test_native_modify_conflicts_stay_unknown_to_the_oms",
+        "test_native_clock_codes_never_broadcast_between_segments",
+        "test_foreign_doc_numbers_do_not_inherit_a_known_write_meaning",
+        "test_http_only_doc_rows",
+        "test_transport_fault_is_not_a_read_retry",
+        "test_guard_categorical_and_race_preserve_typed_provenance",
+        "test_guard_not_ready_is_zero_sent_without_a_fabricated_clock_probe",
+        "test_native_guard_fault_uses_the_same_send_boundary",
+        "test_native_sent_success_is_only_acknowledgement",
+        "test_native_sent_code_and_503_text_keep_documented_precedence",
+        "test_local_refusal_and_contradictory_evidence",
+        "test_forged_wire_parts_and_advice_fail_closed",
+        "test_native_sent_fields_are_revalidated_at_the_classifier_boundary",
+        "test_binance_response_rows_do_not_classify_other_venues",
+        "test_write_mapping_is_immutable_and_never_calls_read_classifier",
+        "test_untrusted_text_and_native_codes_never_reach_fixed_messages"
+      ]
+    }
+  },
+  "root_findings_closed_source_only": [
+    "validated HTTP418 survives malformed JSON/code/msg and unverified REJECTED acknowledgement",
+    "validated HTTP418 survives contradictory raw/gate evidence without gaining verdict trust",
+    "only validated integer HTTP100..599 retained; malformed status never promoted to 418",
+    "explicit success requires native bool True",
+    "ack state or success with non-success native code remains INDETERMINATE even on 4XX"
+  ],
+  "static": {
+    "tool_chunk_format_ruff": "89ff22",
+    "tool_chunk_mypy": "d448bc",
+    "format_stdout": "2 files reformatted\nAll checks passed!\n",
+    "mypy_stdout": "Success: no issues found in 2 source files\n",
+    "ruff_exit": 0,
+    "mypy_exit": 0,
+    "exact_paths": [
+      "src/trader_domain/outcomes.py",
+      "tests/unit/execution/test_write_outcome.py"
+    ],
+    "mypy_flags": [
+      "--strict"
+    ],
+    "other_four_static_reused_exact_from_prior_six": true
+  },
+  "repair_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-outcomes\\final-v2\\repair-only.patch",
+    "sha256": "f122e8b76747fbf99065c55dffcbed1bfbd29de553e7185db104dd51b5279be9"
+  },
+  "old_read_definitions_tables_oracles_exact": true,
+  "new_property_file_unchanged": "011c2e395537b71ba4dba9816510b91e5d2d4c47915173f516a3d3e02025e63d",
+  "native_tests_executed": 0,
+  "no_Git_actions": true,
+  "required_native": "ROOT checkpoint/coherent integration, then exact selection once with thorough; no default OP4 run"
+}

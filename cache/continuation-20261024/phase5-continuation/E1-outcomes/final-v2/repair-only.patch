@@ -1,0 +1,234 @@
+--- a/src/trader_domain/outcomes.py
++++ b/src/trader_domain/outcomes.py
+@@ -556,8 +556,29 @@
+     )
+ 
+ 
+-def _write_unknown(segment: ContractVenue | None) -> ClassifiedWriteOutcome:
+-    return _write_result(OutcomeClass.INDETERMINATE, "write:indeterminate", segment)
++def _validated_write_status(status: object) -> int | None:
++    if _input_problem(status, None, None) is None and isinstance(status, int):
++        return status
++    return None
++
++
++def _write_evidence_status(status: object, gate: object) -> int | None:
++    raw = _validated_write_status(status)
++    native = (
++        _validated_write_status(gate.sent.status)
++        if isinstance(gate, GateOutcome) and isinstance(gate.sent, SentAnswer)
++        else None
++    )
++    if HTTP_TEAPOT_BAN in (raw, native):
++        return HTTP_TEAPOT_BAN
++    return raw if raw is not None else native
++
++
++def _write_unknown(segment: ContractVenue | None, status: object = None) -> ClassifiedWriteOutcome:
++    # A parse failure removes verdict certainty, never a validated HTTP ban.
++    return _write_result(
++        OutcomeClass.INDETERMINATE, "write:indeterminate", segment, _validated_write_status(status)
++    )
+ 
+ 
+ def _write_rejection(segment: ContractVenue, code: int) -> str | None:
+@@ -661,11 +682,18 @@
+         return False
+     if "msg" in payload and not _is_text(payload["msg"]):
+         return False
++    ack_fields = ("status", "algoStatus", "success")
++    if (
++        "code" in payload
++        and payload["code"] != EXCHANGE_SUCCESS_CODE
++        and any(key in payload for key in ack_fields)
++    ):
++        return False
+     states = (("status", _ORDER_ACK_STATES), ("algoStatus", _ALGO_ACK_STATES))
+     for key, allowed in states:
+         if key in payload and (not isinstance(payload[key], str) or payload[key] not in allowed):
+             return False
+-    return payload.get("success") is not False
++    return "success" not in payload or payload["success"] is True
+ 
+ 
+ def _rate_headers_valid(headers: object) -> bool:
+@@ -683,22 +711,24 @@
+ 
+ 
+ def _write_sent(segment: ContractVenue, sent: object) -> ClassifiedWriteOutcome:
+-    if not isinstance(sent, SentAnswer) or not _sent_shape_valid(sent):
++    if not isinstance(sent, SentAnswer):
+         return _write_unknown(segment)
++    if not _sent_shape_valid(sent):
++        return _write_unknown(segment, sent.status)
+     try:
+         payload = loads_strict(sent.body.encode("utf-8"))
+     except (CanonicalJsonError, UnicodeEncodeError):
+         if sent.status == HTTP_SERVICE_UNAVAILABLE:
+             return _write_raw(segment, sent.status, None, sent.body)
+-        return _write_unknown(segment)
++        return _write_unknown(segment, sent.status)
+     if not isinstance(payload, dict) or not _ack_shape_valid(payload):
+-        return _write_unknown(segment)
++        return _write_unknown(segment, sent.status)
+     return _write_raw(segment, sent.status, payload.get("code"), payload.get("msg"))
+ 
+ 
+ def _write_gate(segment: ContractVenue, gate: object) -> ClassifiedWriteOutcome:
+     if not isinstance(gate, GateOutcome) or not _gate_shape_valid(gate):
+-        return _write_unknown(segment)
++        return _write_unknown(segment, _write_evidence_status(None, gate))
+     if gate.outcome is GateOutcomeKind.SENT and gate.sent is not None:
+         return _write_sent(segment, gate.sent)
+     if gate.outcome is GateOutcomeKind.REFUSED and gate.refusal is not None:
+@@ -721,15 +751,15 @@
+     segment: ContractVenue, status: object, code: object, message: object
+ ) -> ClassifiedWriteOutcome:
+     if _input_problem(status, code, message) is not None:
+-        return _write_unknown(segment)
++        return _write_unknown(segment, status)
+     if segment not in WRITE_REJECTED_EXTRA or not isinstance(status, int):
+-        return _write_unknown(segment)
++        return _write_unknown(segment, status)
+     # The whole-input check above excludes bools and wrong types. Keep those
+     # checks local too so the narrowed values never cross an untyped boundary.
+     if code is not None and (not isinstance(code, int) or isinstance(code, bool)):
+-        return _write_unknown(segment)
++        return _write_unknown(segment, status)
+     if message is not None and not isinstance(message, str):
+-        return _write_unknown(segment)
++        return _write_unknown(segment, status)
+     return _write_response(segment, status, code, message)
+ 
+ 
+@@ -755,26 +785,27 @@
+     Other venues need their native classifiers; Binance codes never spill over.
+     The old read function, tables and clock/retry policy are unchanged.
+     """
++    status = _write_evidence_status(http_status, gate_outcome)
+     if not _write_context_valid(segment, local_refused):
+-        return _write_unknown(None)
++        return _write_unknown(None, status)
+     raw_present = any(
+         value is not None for value in (http_status, exchange_code, message, fault_phase)
+     )
+     if gate_outcome is not None:
+         result = (
+-            _write_unknown(segment)
++            _write_unknown(segment, status)
+             if raw_present or local_refused
+             else _write_gate(segment, gate_outcome)
+         )
+     elif local_refused:
+         result = (
+-            _write_unknown(segment)
++            _write_unknown(segment, status)
+             if raw_present
+             else _write_result(OutcomeClass.NOT_SENT, "write:local_refused", segment)
+         )
+     elif fault_phase is not None:
+         result = (
+-            _write_unknown(segment)
++            _write_unknown(segment, status)
+             if any(value is not None for value in (http_status, exchange_code, message))
+             else _write_fault(segment, fault_phase)
+         )
+--- a/tests/unit/execution/test_write_outcome.py
++++ b/tests/unit/execution/test_write_outcome.py
+@@ -343,6 +343,11 @@
+         '{"status":"FUTURE"}',
+         '{"status":{}}',
+         '{"success":false}',
++        '{"success":0}',
++        '{"success":1}',
++        '{"success":null}',
++        '{"success":"false"}',
++        '{"success":[]}',
+     ],
+ )
+ def test_native_sent_unparsed_or_unverified_status_never_grants_success(body: str) -> None:
+@@ -374,6 +379,84 @@
+         segment=UM, gate_outcome=_sent(503, '{"code":-999999,"msg":"Service Unavailable."}')
+     )
+     assert unknown.outcome_class is OutcomeClass.INDETERMINATE
++
++
++def test_explicit_native_success_true_is_a_valid_acknowledgement() -> None:
++    result = classify_write_outcome(segment=UM, gate_outcome=_sent(200, '{"success":true}'))
++    assert result.outcome_class is OutcomeClass.ACCEPTED
++    assert result.http_status == 200
++    assert not result.read_retry_allowed
++
++
++@pytest.mark.parametrize("ack", ['"status":"FILLED"', '"algoStatus":"TRIGGERED"', '"success":true'])
++def test_an_error_code_with_ack_fields_is_not_a_definitive_no_order(ack: str) -> None:
++    body = '{"code":-2019,' + ack + "}"
++    result = classify_write_outcome(segment=UM, gate_outcome=_sent(400, body))
++    assert result.outcome_class is OutcomeClass.INDETERMINATE
++    assert result.reason_code is RiskCode.INDETERMINATE
++    assert not result.data_trustworthy
++
++
++@pytest.mark.parametrize(
++    "body",
++    [
++        "not JSON",
++        '{"code":true}',
++        '{"msg":null}',
++        '{"status":"REJECTED"}',
++        '{"algoStatus":"REJECTED"}',
++        '{"success":0}',
++    ],
++)
++def test_native_418_keeps_the_ban_when_its_body_is_uncertain(body: str) -> None:
++    result = classify_write_outcome(segment=UM, gate_outcome=_sent(418, body))
++    assert result.outcome_class is OutcomeClass.INDETERMINATE
++    assert result.http_status == 418
++    assert result.stop_all_requests
++    assert not result.data_trustworthy
++    assert not result.read_retry_allowed
++    assert body not in repr(result)
++
++
++@pytest.mark.parametrize(
++    ("code", "message"),
++    [(True, None), ("bad", None), (None, []), (None, 0)],
++)
++def test_raw_418_keeps_the_ban_with_malformed_code_or_message(
++    code: object, message: object
++) -> None:
++    result = classify_write_outcome(
++        segment=UM,
++        http_status=418,
++        exchange_code=cast("int | None", code),
++        message=cast("str | None", message),
++    )
++    assert result.outcome_class is OutcomeClass.INDETERMINATE
++    assert result.http_status == 418
++    assert result.stop_all_requests
++
++
++def test_418_is_preserved_without_trusting_contradictory_evidence() -> None:
++    results = [
++        classify_write_outcome(segment=UM, http_status=418, local_refused=True),
++        classify_write_outcome(segment=UM, http_status=418, fault_phase=TransportPhase.CONNECT),
++        classify_write_outcome(
++            segment=UM, gate_outcome=_sent(418, "{}"), fault_phase=TransportPhase.CONNECT
++        ),
++        classify_write_outcome(segment=UM, gate_outcome=_sent(418, "{}"), http_status=200),
++    ]
++    for result in results:
++        assert result.outcome_class is OutcomeClass.INDETERMINATE
++        assert result.http_status == 418
++        assert result.stop_all_requests
++
++
++@pytest.mark.parametrize("status", [True, "418", [418], 999])
++def test_a_malformed_status_is_not_promoted_to_a_ban(status: object) -> None:
++    result = classify_write_outcome(segment=UM, gate_outcome=_sent(cast("int", status), "not JSON"))
++    assert result.outcome_class is OutcomeClass.INDETERMINATE
++    assert result.http_status is None
++    assert not result.stop_all_requests
+ 
+ 
+ def test_local_refusal_and_contradictory_evidence() -> None:

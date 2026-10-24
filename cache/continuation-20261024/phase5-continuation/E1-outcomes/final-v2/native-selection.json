@@ -1,0 +1,33 @@
+{
+  "status": "PROPOSED_AFTER_ROOT_CHECKPOINT_NO_NATIVE_EXECUTED",
+  "selectors": [
+    "tests/unit/execution/test_write_outcome.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/risk/test_reason_codes.py",
+    "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order",
+    "tests/unit/exchange_core/test_outcomes.py::test_only_accepted_carries_trustworthy_data",
+    "tests/unit/exchange_core/test_outcomes.py::test_when_a_read_may_be_repeated",
+    "tests/unit/exchange_core/test_outcomes.py::test_clock_resync_is_required_only_for_a_timestamp_refusal"
+  ],
+  "hypothesis_profile": "thorough",
+  "pytest_additional_args": [
+    "--hypothesis-show-statistics"
+  ],
+  "new_properties": [
+    "tests/unit/execution/test_oms_properties.py::test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+    "tests/unit/execution/test_oms_properties.py::test_op4_native_sent_body_never_turns_parse_uncertainty_into_success"
+  ],
+  "required_generated_passing_per_property": 10000,
+  "record_actual": [
+    "passing",
+    "failing",
+    "invalid",
+    "stop_reason",
+    "outcome_events",
+    "source_pin_invariance"
+  ],
+  "domain": "unbounded integers plus large Unicode strings and valid/malformed tuples, no assume/filter or local settings",
+  "no_default_property_replay": true,
+  "old_ids94": "retained; not selected",
+  "no_old40_property_or_full_read_cohort_replay": true
+}

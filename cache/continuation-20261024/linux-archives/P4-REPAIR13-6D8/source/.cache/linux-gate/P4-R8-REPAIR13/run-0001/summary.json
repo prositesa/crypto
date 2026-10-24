@@ -1,0 +1,39 @@
+{
+ "label": "P4-R8-REPAIR13",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-24T15:54:27.560833+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 141184,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.1,
+   "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}",
+   "files": 1279,
+   "directories": 135,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 13.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 18
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -146,6 +146,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: PR9 coherent review is OPEN/DRAFT/unmerged:
+  https://github.com/prositesa/crypto/pull/9, codex/phase4-integration; combines preservedPR4..8.
+  New unsupported-cost finding REPAIRED: only existing BYBIT_LINEAR/OKX_SWAP model budgets
+  whitelisted; booklegacy/raw explicitly CALC_FAILURE on unsupported models, independentverifier
+  ValueError. No Kraken cost/conversion/account/entry authority invented. Baseline3genuine
+  assertionFAIL before repair ->7WindowsPASS (5newdistinct+2existingpositive controls),0skip;
+  sourcepins stable, scopedRuff/format/strictmypy4PASS. Equivalent assert/style cleanup proven
+  normalizedASTequal; originalrawRED/toolstyleRED retained. Root+independentfinaldiff reviewed.
+  Binance numericalbranches +allother top-level AST unchanged, modeledpositive calculations
+  unchanged. Earlier mergedsourcee9 financialLinux11PASS1255pinsunchanged causallyreused;
+  not repeated after guard-only change. Evidence integration-refusal/result.json and reviewers.
+  Known Linux debt separately proven EXACT acceptedB1ledger:5FAIL/3collect/6mypy/115skip,
+  fingerprint/owner equality,9causalfilesunchanged. DeferredL6/L7, no vault edits/ledgerrelaxation.
+  NEXT freeze THIS committed source once; only7affected nativeLinux checks, then ONE unchanged
+  coherentfullgate +currentARM and targetedchangedP5thorough10000. OriginalR14thorough continues
+  on0525; no oldjob restart, no fullphaseapproval or mainmerge. Root owns git/HANDOFF; reviewer
+  sourcefiles FROZEN pending nativecheck. Source/main refs remain independently recoverable.
+
 - 2026-10-24, Codex01a16a93 / win-naji: FOUR published taskbranches now assembled in
   codex/phase4-integration at6b6c829cb (ordinary merges, allparents preserved), main untouched.
   KR1bf045 +MV8335df +KR5ec8d8 +H1/H2856dc retained; canonical sharedsource9e0a31 retained.
@@ -6855,7 +6873,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration | Assembled6b6c829cb from4published taskrefs; shared49LinuxPASS reused. One new unsupported-cost refusal fix under disjoint review, then focused probes and ONE combined full gate. Main user merge only. |
+| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Fourpublishedrefs assembled; unsupportedcost refusal repaired/reviewed,7WindowsPASS/toolsPASS,11mergedLinuxcostPASS reused. Sourcefreeze +7nativeLinux next, thenONEfullgate/currentARM/changedP5thorough. Main usermerge only. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |
 | KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93, codex/kr1-risk-recovery PR7 | Publishedbf045testrepairs; financial336f unchanged, independent20/20mutants preserved. OriginalfullRED kept; included in coherent integration review, no oldgate rerun. |

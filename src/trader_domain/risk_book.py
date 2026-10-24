@@ -147,6 +147,8 @@ _SIGNS: Final = MappingProxyType({PositionDirection.LONG: 1, PositionDirection.S
 _LIMIT: Final = "risk.limits."
 _COST_ROWS: Final = frozenset({MarginModel.BINANCE_USDM, MarginModel.BINANCE_COINM})
 """The margin models with a cost-to-open row (task R4's ``cost_to_open``)."""
+_MODELED_POOL_ROWS: Final = frozenset({MarginModel.BYBIT_LINEAR, MarginModel.OKX_SWAP})
+"""The existing notional-plus-fee model budgets, not official cash rows (multi-venue plan 4.4)."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1413,9 +1415,11 @@ def pool_cost_per_unit_usd(
     """What one unit takes from its pool at leverage 1, in USD (``cap_candidate``)."""
     fee_rate = _taker(inputs, spec.key)
     model = spec.margin_model
-    if model not in _COST_ROWS:
+    if model in _MODELED_POOL_ROWS:
         size = _size_usd(spec, Fraction(1), Fraction(entry_price))
         return _away(size + fee_rate * size)
+    if model not in _COST_ROWS:
+        raise _failure(f"unsupported pool cost model {model.value}")
     _mark_of(inputs, spec.key, terms)  # a missing or stale mark is CALC_FAILURE
     market = inputs.market(spec.key)
     if market is None or market.mark is None:
@@ -1456,9 +1460,11 @@ def _pool_cost_exact(
 ) -> PoolCost:
     """Native raw opening margin, entry fee and margin-asset rounding quantum, all in USD."""
     fee_rate = _taker(inputs, spec.key)
-    if spec.margin_model not in _COST_ROWS:
+    if spec.margin_model in _MODELED_POOL_ROWS:
         size = _size_usd(spec, Fraction(1), Fraction(entry_price))
         return PoolCost(margin=size, fee=fee_rate * size, quantum=_ZERO)
+    if spec.margin_model not in _COST_ROWS:
+        raise _failure(f"unsupported pool cost model {spec.margin_model.value}")
     market = inputs.market(spec.key)
     _mark_of(inputs, spec.key, terms)  # a missing or stale mark is CALC_FAILURE
     if market is None or market.mark is None:

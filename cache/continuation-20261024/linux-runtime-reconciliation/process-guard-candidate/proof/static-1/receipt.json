@@ -1,0 +1,29 @@
+{
+  "files": {
+    "src/trader/admin/vault/process_guard.py": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+    "tests/unit/vault/test_process_guard.py": "6226c979a5c210576fc3f302f727077fec6bcb1ceb308c0801f7cfa7a6e47008"
+  },
+  "checks": [
+    {
+      "path": "src/trader/admin/vault/process_guard.py",
+      "check": "ruff",
+      "exit": 0
+    },
+    {
+      "path": "src/trader/admin/vault/process_guard.py",
+      "check": "format",
+      "exit": 0
+    },
+    {
+      "path": "tests/unit/vault/test_process_guard.py",
+      "check": "ruff",
+      "exit": 1
+    },
+    {
+      "path": "tests/unit/vault/test_process_guard.py",
+      "check": "format",
+      "exit": 1
+    }
+  ],
+  "native_or_product_imports": 0
+}

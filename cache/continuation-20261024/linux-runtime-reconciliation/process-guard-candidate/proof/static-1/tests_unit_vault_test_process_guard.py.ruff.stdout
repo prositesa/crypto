@@ -1,0 +1,95 @@
+bad-quotes-multiline-string: [*] Single quote multiline found but double quotes preferred
+  --> tests\unit\vault\test_process_guard.py:11:10
+   |
+ 9 |   from tests.conftest import PROJECT_ROOT
+10 |
+11 |   _CHILD = r'''
+   |  __________^
+12 | | import ctypes
+13 | | import json
+14 | | import os
+15 | | import resource
+16 | | import sys
+17 | |
+18 | | sys.path.insert(0, sys.argv[1])
+19 | | from trader.admin.vault.process_guard import ProcessGuardError, guard_process
+20 | |
+21 | | mode = sys.argv[2]
+22 | | canary = "guard-foreign-error-canary"
+23 | |
+24 | | def fail(*args, **kwargs):
+25 | |     raise RuntimeError(canary)
+26 | |
+27 | | if mode == "umask-error":
+28 | |     os.umask = fail
+29 | | elif mode == "umask-no-effect":
+30 | |     os.umask = lambda value: 0
+31 | | elif mode == "limit-error":
+32 | |     resource.setrlimit = fail
+33 | | elif mode == "limit-no-effect":
+34 | |     resource.getrlimit = lambda target: (1, 1)
+35 | | elif mode == "library-error":
+36 | |     ctypes.CDLL = fail
+37 | | elif mode.startswith("prctl-"):
+38 | |     class NativeCall:
+39 | |         def __call__(self, option, *args):
+40 | |             if mode == "prctl-set-error" and option == 4:
+41 | |                 raise RuntimeError(canary)
+42 | |             if mode == "prctl-get-error" and option == 3:
+43 | |                 raise RuntimeError(canary)
+44 | |             if mode == "prctl-set-refused" and option == 4:
+45 | |                 return -1
+46 | |             if mode == "prctl-still-dumpable" and option == 3:
+47 | |                 return 1
+48 | |             return 0
+49 | |     class NativeLibrary:
+50 | |         prctl = NativeCall()
+51 | |     ctypes.CDLL = lambda *args, **kwargs: NativeLibrary()
+52 | |
+53 | | try:
+54 | |     guard_process()
+55 | |     if mode == "native-twice":
+56 | |         guard_process()
+57 | | except ProcessGuardError as error:
+58 | |     own_frames = []
+59 | |     frame = error.__traceback__
+60 | |     while frame is not None:
+61 | |         if frame.tb_frame.f_globals.get("__name__") == guard_process.__module__:
+62 | |             own_frames.append(repr(frame.tb_frame.f_locals))
+63 | |         frame = frame.tb_next
+64 | |     print(json.dumps({
+65 | |         "protected": False,
+66 | |         "error_type": type(error).__name__,
+67 | |         "message": str(error),
+68 | |         "cause_none": error.__cause__ is None,
+69 | |         "context_none": error.__context__ is None,
+70 | |         "owned_frames_seen": bool(own_frames),
+71 | |         "owned_canary_absent": all(canary not in value for value in own_frames),
+72 | |     }))
+73 | | else:
+74 | |     native = ctypes.CDLL(None, use_errno=True).prctl
+75 | |     native.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
+76 | |     native.restype = ctypes.c_int
+77 | |     print(json.dumps({
+78 | |         "protected": True,
+79 | |         "dumpable": native(3, 0, 0, 0, 0),
+80 | |         "core": list(resource.getrlimit(resource.RLIMIT_CORE)),
+81 | |         "umask": os.umask(0o077),
+82 | |     }))
+83 | | '''
+   | |___^
+help: Replace single multiline quotes with double quotes
+   |
+10 |
+   - _CHILD = r'''
+11 + _CHILD = r"""
+12 | import ctypes
+--------------------------------------------------------------------------------
+82 |     }))
+   - '''
+83 + """
+84 |
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

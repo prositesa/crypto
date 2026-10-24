@@ -8,7 +8,7 @@ import pytest
 
 from tests.conftest import PROJECT_ROOT
 
-_CHILD = r'''
+_CHILD = r"""
 import ctypes
 import json
 import os
@@ -80,7 +80,7 @@ else:
         "core": list(resource.getrlimit(resource.RLIMIT_CORE)),
         "umask": os.umask(0o077),
     }))
-'''
+"""
 
 
 def _observe(mode: str) -> dict[str, object]:

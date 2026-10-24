@@ -1,0 +1,29 @@
+{
+  "status": "FROZEN_ROOT_GUARD_TWO_SOURCE_ONLY_PEER_AND_ACTUAL_NATIVE_PENDING",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\process-guard-candidate\\source",
+  "files": {
+    "src/trader/admin/vault/process_guard.py": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+    "tests/unit/vault/test_process_guard.py": "de8aa832a5bb35e983242dbe47d2f4beeb5c04fd3b1c4dc24cce1a8de789e603"
+  },
+  "style": {
+    "new_test_checks": [
+      {
+        "path": "tests/unit/vault/test_process_guard.py",
+        "check": "ruff",
+        "exit": 0
+      },
+      {
+        "path": "tests/unit/vault/test_process_guard.py",
+        "check": "format",
+        "exit": 0
+      }
+    ],
+    "production_two_checks_retained": "proof/static-1/receipt.json, production source d0fb9498 unchanged"
+  },
+  "initial_test_style_RED_retained": true,
+  "test_ast_exact_across_format": true,
+  "meaningful_native_cases_planned": 11,
+  "mypy_native_imports_tests_Git": 0,
+  "implementation": "native umask077 verified, RLIMIT_CORE(0,0) verified, Linux PR_SET_DUMPABLE0/GET verified, fixed refusal with no foreign context; all native settings only in child tests",
+  "API": "guard_process()->None; ProcessGuardError on refusal; protected roots before secret/backend intake, public paths remain Vault-cold"
+}

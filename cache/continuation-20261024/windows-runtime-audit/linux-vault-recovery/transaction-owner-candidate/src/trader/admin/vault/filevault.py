@@ -1095,7 +1095,7 @@ def _restore_source(ctx: _OwnerContext, selector: BackupSelector) -> _Opened:
     return opened
 
 
-def _rotate_index(ctx: _OwnerContext, opened: _Opened, written: int) -> tuple[_VaultIndex, Subkeys]:
+def _rotate_index(ctx: _OwnerContext, opened: _Opened) -> tuple[_VaultIndex, Subkeys]:
     target = ctx.config.keys.next
     if target is None:
         raise _OwnerRefusal("MISSING")
@@ -1107,6 +1107,24 @@ def _rotate_index(ctx: _OwnerContext, opened: _Opened, written: int) -> tuple[_V
         finally:
             value.wipe()
     return make_index(ctx.config.namespace, tuple(records)), target
+
+
+def _retain_restore_source(ctx: _OwnerContext, source: _Opened, source_fd: int, source_parent: int, source_name: str) -> None:
+    """Keep the authenticated source durable before replacing a corrupt primary/prev."""
+    name = _backup_name(source[0].generation)
+    identity = _write_identity(os.fstat(source_fd))
+    if not _write_named_file(source_parent, source_name, identity, ctx.config.uid):
+        raise _OwnerRefusal("PERMISSIONS")
+    if name in ctx.managed:
+        if not _write_named_file(ctx.backup, name, identity, ctx.config.uid):
+            raise _OwnerRefusal("CORRUPT")
+        return
+    os.link(source_name, name, src_dir_fd=source_parent, dst_dir_fd=ctx.backup, follow_symlinks=False)
+    opened, fd = _read_named(ctx, ctx.backup, name)
+    if opened[0].generation != source[0].generation or _write_identity(os.fstat(fd)) != identity:
+        raise _OwnerRefusal("CORRUPT")
+    ctx.managed[name] = source[0].generation, fd
+    os.fsync(ctx.backup)
 
 
 def _purge_rotation_history(ctx: _OwnerContext) -> None:
@@ -1180,7 +1198,15 @@ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
     elif operation.kind == "restore":
         if operation.selector is None:
             raise _OwnerRefusal("UNAVAILABLE")
-        source = _restore_source(ctx, operation.selector)
+        if operation.selector.generation is None:
+            source_name = "vault.tv1.prev"
+            source_parent = ctx.parent
+        else:
+            source_name = _backup_name(operation.selector.generation)
+            source_parent = ctx.backup
+            if source_name not in ctx.managed:
+                raise _OwnerRefusal("NOT_FOUND")
+        source, source_fd = _read_named(ctx, source_parent, source_name)
         generations.append(source[0].generation)
         previous_generation = _previous_generation(ctx)
         if previous_generation is not None:
@@ -1188,6 +1214,7 @@ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
         if opened is not None:
             generations.append(opened[0].generation)
         generation = _next_generation(generations)
+        _retain_restore_source(ctx, source, source_fd, source_parent, source_name)
         data = seal_index_file(source[2], source[1], generation, _written_time(ctx.config), _owner_nonce, expected_namespace=ctx.config.namespace)
     else:
         if opened is None:
@@ -1223,7 +1250,7 @@ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
             records.append(record)
             index = make_index(ctx.config.namespace, tuple(sorted(records, key=lambda item: item.name)))
         elif operation.kind == "rotate":
-            index, target = _rotate_index(ctx, opened, _written_time(ctx.config))
+            index, target = _rotate_index(ctx, opened)
         else:
             raise _OwnerRefusal("UNAVAILABLE")
         data = seal_index_file(target, index, generation, _written_time(ctx.config), _owner_nonce, expected_namespace=ctx.config.namespace)
@@ -1232,6 +1259,11 @@ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
         return
     if operation.kind == "rotate":
         _purge_rotation_history(ctx)
+    if operation.kind == "restore" and opened is None and ctx.old is not None:
+        # The explicit source was authenticated and retained before publication.
+        # Do not present the known-unopenable old primary as a valid .prev.
+        _checked_unlink(ctx, ctx.parent, "vault.tv1.prev", ctx.old)
+        os.fsync(ctx.parent)
     # Re-read the new primary with actual configured roles before retaining it.
     ctx.result.backup = _link_current_backup(ctx, generation)
 

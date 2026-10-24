@@ -39,3 +39,10 @@ elif mode == 'file':
         p=ROOT/name
         print('\nFILE',name)
         print(p.read_text())
+elif mode == 'search':
+    p=ROOT/sys.argv[2]
+    needle=sys.argv[3]
+    s=p.read_text()
+    for n in ast.parse(s).body:
+        if isinstance(n,(ast.FunctionDef,ast.ClassDef)) and needle in ast.get_source_segment(s,n):
+            print(ast.get_source_segment(s,n))

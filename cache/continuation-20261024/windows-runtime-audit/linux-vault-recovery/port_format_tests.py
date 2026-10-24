@@ -122,6 +122,7 @@ def main():
             changes.append('single-importer placement: exact original leaf function group, global import closure separately pinned by test_linux_vault_vectors')
         if name=='test_entry_payload':
             text=text.replace('frame.f_code.co_name == "_refuse"','frame.f_code.co_name == "_value_refuse"')
+            text=text.replace('own_frames == ["seal_value", "_refuse"]','own_frames == ["seal_value", "_value_refuse"]')
         if name=='test_key_intake':
             text=text.replace('from tests.safebox.vault.support import leaked_fragments, renderings\n','')
             # The independently implemented synthetic leak oracle is carried locally,

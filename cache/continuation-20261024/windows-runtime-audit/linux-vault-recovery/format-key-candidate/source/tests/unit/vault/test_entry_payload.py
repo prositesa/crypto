@@ -551,7 +551,7 @@ def test_refusal_traceback_own_frames_clear_sensitive_locals(
                 assert frame.f_code.co_name == "_value_refuse"
                 assert set(frame.f_locals) == {"problem"}
         trace = trace.tb_next
-    assert own_frames == ["seal_value", "_refuse"]
+    assert own_frames == ["seal_value", "_value_refuse"]
     assert_zeroed(held)
     assert contents(value) == PUBLIC
     assert_private(caught.value)

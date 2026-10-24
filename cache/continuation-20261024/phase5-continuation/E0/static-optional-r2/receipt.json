@@ -1,0 +1,75 @@
+{
+  "status": "RED_STATIC_REPAIR_REQUIRED",
+  "before": {
+    "tests/architecture/rules/exec_static.py": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+    "tests/architecture/rules/contracts.py": "ba86aa703af0cbd06ce829e0600fe3a3cfdeb35144e51967c316e4daec06e66c",
+    "tests/architecture/test_import_contracts.py": "ffef9fd950d0242fd34ed02c4d06a7901a0747023ee71e0950c13c81836747eb",
+    "tests/architecture/rules/linter.py": "a4a7d12d05998747672a3f816a63a3c9ce407a564f9c3c242515770a45662762",
+    "pyproject.toml": "e6985113e5a6e576304255ae92a0cff06e5c5af2d471c34df308b13ddb691a6e"
+  },
+  "after": {
+    "tests/architecture/rules/exec_static.py": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+    "tests/architecture/rules/contracts.py": "ba86aa703af0cbd06ce829e0600fe3a3cfdeb35144e51967c316e4daec06e66c",
+    "tests/architecture/test_import_contracts.py": "ffef9fd950d0242fd34ed02c4d06a7901a0747023ee71e0950c13c81836747eb",
+    "tests/architecture/rules/linter.py": "a4a7d12d05998747672a3f816a63a3c9ce407a564f9c3c242515770a45662762",
+    "pyproject.toml": "e6985113e5a6e576304255ae92a0cff06e5c5af2d471c34df308b13ddb691a6e"
+  },
+  "source_unchanged": true,
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/rules/linter.py"
+      ],
+      "exit": 1,
+      "duration_ms": 245,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\ruff.log",
+      "sha256": "86eec2db564be64fae07a57012fcb7805106cc1e0e20f84eaad94a4da57ce4a1"
+    },
+    {
+      "label": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/rules/linter.py"
+      ],
+      "exit": 0,
+      "duration_ms": 288,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\format.log",
+      "sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de"
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\mypy-cache",
+        "tests/architecture/rules/exec_static.py",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/rules/linter.py"
+      ],
+      "exit": 0,
+      "duration_ms": 5957,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\mypy.log",
+      "sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76"
+    }
+  ],
+  "no_pytest_or_native_or_git": true
+}

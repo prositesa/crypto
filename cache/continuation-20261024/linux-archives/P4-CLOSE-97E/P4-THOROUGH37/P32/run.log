@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_engine_limit_properties.py::test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_engine_limit_properties.py::test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account:
+
+  - during generate phase (67.14 seconds):
+    - Typical runtimes: ~ 4-8 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+1 passed in 68.23s (0:01:08)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T18:15:22.191664+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 127120, "steps": {"snapshot": {"exit": 0, "seconds": 9.6, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 70.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P4-THOROUGH37-P32: pytest-B

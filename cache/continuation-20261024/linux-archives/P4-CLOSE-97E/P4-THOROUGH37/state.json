@@ -985,6 +985,108 @@
         "raw_text": "\n  - during generate phase (1069.51 seconds):\n    - Typical runtimes: ~ 2-134 ms, of which ~ 1-5 ms in data generation\n    - 10000 passing, 0 failing, and 1299 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 1071.44s (0:17:51)\n\n"
       },
       "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 30,
+      "log_sha256": "a35fabe2b35a972cb3b2e883360d91f344d97e3a2f582bf92b422631bf15c0df",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P30\\run-0001\\summary.json",
+      "native_summary_sha256": "b0aa62451a3cc15a3565929fff1605ac7de802fe40171fbcaf719283094f02ed",
+      "node": "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          1245
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (1044.41 seconds):\n    - Typical runtimes: ~ 2-137 ms, of which ~ 1-5 ms in data generation\n    - 10000 passing, 0 failing, and 1245 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 1045.91s (0:17:25)\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 31,
+      "log_sha256": "b4840d54d548e480063f6506a2092f1c1bbc8664a3075976c8dea669af8e17a4",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P31\\run-0001\\summary.json",
+      "native_summary_sha256": "bf37455b9a41a3d1bfd28277061c8c273bc40f559ff091e65604a3fb6a3926de",
+      "node": "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          433
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (34.30 seconds):\n    - Typical runtimes: ~ 1-4 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 433 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 35.89s\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 32,
+      "log_sha256": "a1d56fa175f67fbfd22a1db7b6cd793f9765faca8cef12f87509f8b487ea9b1b",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P32\\run-0001\\summary.json",
+      "native_summary_sha256": "88a475c17317b514dc0f4b1a22be799eebcce894781bbe22faa938aba321b3d1",
+      "node": "tests/unit/risk/test_engine_limit_properties.py::test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          0
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (67.14 seconds):\n    - Typical runtimes: ~ 4-8 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 0 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 68.23s (0:01:08)\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
     }
   ],
   "status": "RUNNING",

@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+  --> tests\architecture\rules\linter.py:50:101
+   |
+48 |         'sha256': None if origin is None else hashlib.sha256(origin.read_bytes()).hexdigest(),
+49 |         'locations': [] if spec is None or spec.submodule_search_locations is None else
+50 |                      [Path(value).resolve().as_posix() for value in spec.submodule_search_locations],
+   |                                                                                                     ^
+51 |     }
+52 | print('LINTER-PROVENANCE ' + json.dumps(proof, sort_keys=True))
+   |
+
+Found 1 error.

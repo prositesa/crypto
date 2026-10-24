@@ -26,6 +26,11 @@ if len(sys.argv) > 2 and sys.argv[2] == '--exec-rule-only':
 if len(sys.argv) > 2 and sys.argv[2] == '--optional-repair-owned':
     PATHS = ('tests/architecture/rules/exec_static.py', 'tests/architecture/rules/contracts.py',
              'tests/architecture/test_import_contracts.py')
+if len(sys.argv) > 2 and sys.argv[2] == '--optional-repair-all':
+    PATHS = ('tests/architecture/rules/exec_static.py', 'tests/architecture/rules/contracts.py',
+             'tests/architecture/test_import_contracts.py', 'tests/architecture/rules/linter.py')
+if len(sys.argv) > 2 and sys.argv[2] == '--linter-only':
+    PATHS = ('tests/architecture/rules/linter.py',)
 
 
 def pins() -> dict[str, str]:

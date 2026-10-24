@@ -117,7 +117,7 @@ write(OUT / 'original-node-inventory.json', inventory)
 
 r14result = R14 / 'thorough3-result.json'
 reused = json.loads(r14result.read_text(encoding='utf-8'))
-r14log = R14 / 'source/.cache/linux-gate/R14-PROPERTY-DOMAINS-THOROUGH3/run-0001/pytest-B.log'
+r14log = R14 / 'thorough3.log'
 assert reused['exit'] == 0 and reused['source_unchanged'] is True
 assert reused['raw_sha256'] == sha(r14log)
 reuse_proof = {}
@@ -129,8 +129,36 @@ for node in reused['nodes']:
     assert dump(originals[name]) == dump(old[name]) == dump(current[name])
     assert reused['statistics'][node]['counts'] == [[10000, 0, 0]]
     assert reused['statistics'][node]['max_examples_stop'] is True
+    # Include every local helper/constant referenced transitively by the selected property.
+    def named(tree):
+        found = defs(tree)
+        for item in tree.body:
+            if isinstance(item, ast.Assign) and isinstance(item.targets[0], ast.Name):
+                found[item.targets[0].id] = item
+            elif isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
+                found[item.target.id] = item
+        return found
+    named_old = named(ast.parse((R14 / 'source' / p).read_bytes()))
+    named_a70 = named(ast.parse((A70 / 'source' / p).read_bytes()))
+    named_current = named(ast.parse((WT / p).read_bytes()))
+    pending, closure = [name], set()
+    while pending:
+        current_name = pending.pop()
+        if current_name in closure:
+            continue
+        closure.add(current_name)
+        current_node = named_old[current_name]
+        assert dump(current_node) == dump(named_a70[current_name]) == dump(named_current[current_name])
+        pending.extend(n.id for n in ast.walk(current_node)
+                       if isinstance(n, ast.Name) and n.id in named_old and n.id not in closure)
     reuse_proof[node] = {'function_ast_sha256': hashlib.sha256(dump(current[name]).encode()).hexdigest(),
-                        'function_ast_exact_R14_A70_current': True, 'actual': [10000, 0, 0]}
+                        'function_ast_exact_R14_A70_current': True, 'actual': [10000, 0, 0],
+                        'all_referenced_local_helper_constant_asts_exact': sorted(closure)}
+fixture_pins = {}
+for name in ['engine_support.py', 'family_support.py', 'input_support.py', 'gate_support.py']:
+    p = 'tests/unit/risk/' + name
+    assert sha(R14 / 'source' / p) == sha(A70 / 'source' / p) == sha(WT / p)
+    fixture_pins[p] = sha(WT / p)
 remaining = [n for n in properties if n not in reuse_proof]
 assert len(remaining) == 37
 plugin = ROOT / '.venv/Lib/site-packages/_hypothesis_pytestplugin.py'
@@ -146,7 +174,11 @@ write(OUT / 'diagnosis.json', {'status': 'INFRA_TIMEOUT_NO_ASSERTION_FAILURE_OR_
     'total_property_functions': 40, 'total_pytest_nodecases': 68,
     'original_report_missing_reason': 'official pytest_sessionfinish hook and terminal summary never completed',
     'terminal_R14_reuse': {'result': str(r14result), 'result_sha256': sha(r14result),
-                          'raw': str(r14log), 'raw_sha256': sha(r14log), 'nodes': reuse_proof},
+                          'raw': str(r14log), 'raw_sha256': sha(r14log), 'nodes': reuse_proof,
+                          'shared_fixture_files_exact': fixture_pins,
+                          'scope': 'same original Binance USD-M/USDT fixture domain, no Kraken USD pool; '
+                              'KR12 settlement branches remain inactive; new replay and dual-purpose '
+                              'flow changes are not called by these three direct evaluator properties'},
     'local_plugin_observation_research': {'plugin': str(plugin), 'sha256': sha(plugin),
         'statistics_module_sha256': sha(statmodule),
         'seam': 'teardown report._hypothesis_stats / item.hypothesis_statistics, lines313-318/339-366',

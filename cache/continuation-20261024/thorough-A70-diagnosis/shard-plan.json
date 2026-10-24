@@ -1,0 +1,108 @@
+{
+  "acceptance": "each actual native1PASS, generate10000/0failing, max_examples stop, no skip/error, source unchanged",
+  "excluded_R14_source_scope_limit": "exact property ASTs and existing source-domain applicability; not a fresh current-source run",
+  "excluded_terminal_R14_three": {
+    "tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate": {
+      "actual": [
+        10000,
+        0,
+        0
+      ],
+      "all_referenced_local_helper_constant_asts_exact": [
+        "GOOD_GLOBALS",
+        "GOOD_STATES",
+        "_P3_BAD_STATES",
+        "_P3_CRITICAL_KINDS",
+        "_P3_GOOD_STATES",
+        "_p3_critical_states",
+        "_p3_only_bad",
+        "test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate"
+      ],
+      "function_ast_exact_R14_A70_current": true,
+      "function_ast_sha256": "1994f6edb743ccabf44a379bc8562d5bc3249742b781c4ebf4be60720dba9829"
+    },
+    "tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles": {
+      "actual": [
+        10000,
+        0,
+        0
+      ],
+      "all_referenced_local_helper_constant_asts_exact": [
+        "D",
+        "test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles"
+      ],
+      "function_ast_exact_R14_A70_current": true,
+      "function_ast_sha256": "f22422f5d5b202659eebb8a0bc2518a476b253869f174dc0a5200fe2faeb7e5e"
+    },
+    "tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity": {
+      "actual": [
+        10000,
+        0,
+        0
+      ],
+      "all_referenced_local_helper_constant_asts_exact": [
+        "D",
+        "_downward_multiplier_pairs",
+        "test_tightening_a_downward_multiplier_never_enlarges_quantity"
+      ],
+      "function_ast_exact_R14_A70_current": true,
+      "function_ast_sha256": "3f42f290ae203b770b9f1f89d67e4de57480ce44b1d5fe9be4aff4a02e344b39"
+    }
+  },
+  "expected_passing_examples": 10000,
+  "nodes": [
+    "tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account",
+    "tests/unit/risk/test_risk_math_properties.py::test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too",
+    "tests/unit/risk/test_risk_math_properties.py::test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin",
+    "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+    "tests/unit/risk/test_risk_math_properties.py::test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor",
+    "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table",
+    "tests/unit/risk/test_risk_math_properties.py::test_an_inverse_long_is_liquidated_nearer_its_entry_than_a_linear_long",
+    "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses",
+    "tests/unit/risk/test_risk_math_properties.py::test_cv07_cvar_used_scales_with_the_book",
+    "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step",
+    "tests/unit/risk/test_risk_math_properties.py::test_cr01_clusters_are_the_components_whatever_the_order",
+    "tests/unit/risk/test_risk_math_properties.py::test_quantize_ratio_is_the_exact_float_rounded_half_even",
+    "tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up",
+    "tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum",
+    "tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises",
+    "tests/unit/risk/test_risk_math_properties.py::test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown",
+    "tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional",
+    "tests/unit/risk/test_risk_math_properties.py::test_kl_one_more_loss_never_raises_the_kelly_cap",
+    "tests/unit/risk/test_risk_math_properties.py::test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e",
+    "tests/unit/risk/test_risk_math_properties.py::test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books",
+    "tests/unit/risk/test_risk_math_properties.py::test_kr12_components_and_residuals_follow_independent_fraction_bounds",
+    "tests/unit/risk/test_risk_math_properties.py::test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws",
+    "tests/unit/risk/test_engine_limit_properties.py::test_p1_every_approval_obeys_independent_core_and_guard_inequalities",
+    "tests/unit/risk/test_engine_limit_properties.py::test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start",
+    "tests/unit/risk/test_engine_limit_properties.py::test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling",
+    "tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+    "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+    "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+    "tests/unit/risk/test_engine_limit_properties.py::test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split",
+    "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval",
+    "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop",
+    "tests/unit/risk/test_engine_limit_properties.py::test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account",
+    "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard",
+    "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+    "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues",
+    "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes",
+    "tests/unit/risk/test_engine_gate_properties.py::test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis"
+  ],
+  "old_whole_run_preserved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\P4-V-THOROUGH",
+  "profile": "thorough",
+  "property_count": 37,
+  "schema": "phase4-thorough-shards-v1",
+  "source_pins": {
+    "pyproject.toml": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "scripts/linux_gate.py": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/unit/risk/test_engine_gate_properties.py": "2b170a975e98e0023477946f73c45cdc6c482e2e50961fba10d90b487d67ca55",
+    "tests/unit/risk/test_engine_limit_properties.py": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+    "tests/unit/risk/test_risk_math_properties.py": "17ef0ef27dad29e71ee6282879fc13558d0471686d547768e91206ab02ff53b5"
+  },
+  "status": "FROZEN_SOURCE_PLAN_NATIVE_PENDING",
+  "timeout_policy": "unchanged official PYTEST_TIMEOUT_S=7200 per job; no automatic retry",
+  "workers_default": 1,
+  "workers_maximum": 2
+}

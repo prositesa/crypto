@@ -1,0 +1,17 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional:
+
+  - during generate phase (13.64 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+1 passed in 14.55s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T16:32:23.373218+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 159184, "steps": {"snapshot": {"exit": 0, "seconds": 12.9, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 16.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}

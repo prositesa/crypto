@@ -16,6 +16,11 @@ PATHS = ('tests/architecture/rules/exec_static.py', 'tests/architecture/test_exe
          'tests/architecture/rules/scope.py', 'tests/architecture/test_tripwires.py',
          'tests/architecture/rules/contracts.py', 'tests/architecture/test_import_contracts.py',
          'tests/security/test_write_path_confinement.py', 'tests/security/test_no_withdraw_path.py')
+if len(sys.argv) > 2 and sys.argv[2] == '--without-frozen-tripwire':
+    PATHS = tuple(name for name in PATHS if name != 'tests/architecture/test_tripwires.py')
+if len(sys.argv) > 2 and sys.argv[2] == '--exec-only':
+    PATHS = tuple(name for name in PATHS if name in {
+        'tests/architecture/rules/exec_static.py', 'tests/architecture/test_exec_static.py'})
 
 
 def pins() -> dict[str, str]:

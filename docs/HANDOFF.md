@@ -163,6 +163,11 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: ordinary merge preserves shared
+  coordination history dabab80f01698952d373bfe041487af26f8d5b23. Current PR9 Now entries remain authoritative;
+  the complete incoming HANDOFF is preserved in this merge parent and in
+  shared-docs-integration evidence. This docs merge changes no source/test blobs.
+
 - 2026-10-24, Codex01a16a93 / win-naji: INDEP02 FIRST TRIAL HONESTLY UNRELATED; NARROW ORACLE REPAIR.
   Source59ac nativeordinary10PASS/dc28dd3a/all1275pinsunchanged, sourcepeer37fc5221 CLOSED.
   Actual INDEP02-NATIVE-59AC trial returned genuine nativeapprovalq15/L5, but ordinaryadapter

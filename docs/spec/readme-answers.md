@@ -856,6 +856,20 @@ still merges into main. Never present focused passes or missing evidence as 100%
 - This does not mark partial mutation evidence or draft PRs as phase acceptance, waive a gate,
   request another routine permission pause, or change the existing user-merge rule for main.
 
+
+## 2026-10-24 — Leave Phase 5, start Phase 6 (ChatGPT provider)
+
+- User: «شوف مرحله خمسه وش انجزت وابدا فيها وكمل عليها» then «طيب اترك خمسه ابدا ب 6».
+- Kimi inspected Phase 5 (order management + reconciliation): its plan and P1/P2 verification
+  are done (Claude lane B), the P5-E0 guardrail draft is preserved deferred on
+  codex/p5-e0-guardrails with Codex01a16a93; then the user redirected Kimi to Phase 6.
+- Phase 6 of the master prompt (M§84) is the ChatGPT provider, which the brain plan builds as
+  wave 2.1 `codex_cli` in task B13. Kimi claims the B13 Codex slice on branch
+  kimi/p6-chatgpt-provider. Phase 4 closure stays with Codex unchanged; the earlier Phase5
+  priority row above is not cancelled for the lanes that own it.
+- This does not mark any phase accepted, merge anything into main (the user merges), waive the
+  missing codex captures 1b/2/3 (they need his router-write permission), or authorize LIVE.
+
 ## 2026-10-24 — Complete Phase 4 and publish its verified result
 
 User: «كمل الى ان تقفلها رسميا وتنشرها».

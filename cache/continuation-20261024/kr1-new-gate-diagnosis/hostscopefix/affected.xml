@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.976" timestamp="2026-10-24T03:56:03.815878+03:00" hostname="NAJI"><testcase classname="" name="tests.unit.ctl.test_market_scope" time="0.000"><error message="collection failure">ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_scope.py:26: in &lt;module&gt;
+    from trader.admin.ctl import (
+src\trader\admin\ctl\market.py:75: in &lt;module&gt;
+    from trader.admin.ctl import market_plan
+src\trader\admin\ctl\market_plan.py:43: in &lt;module&gt;
+    from trader.admin.ctl.render import LINE_WIDTH
+src\trader\admin\ctl\render.py:31: in &lt;module&gt;
+    from trader.admin.ctl.wiring import ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in &lt;module&gt;
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in &lt;module&gt;
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in &lt;module&gt;
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in &lt;module&gt;
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'</error></testcase></testsuite></testsuites>

@@ -1,0 +1,41 @@
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py::test_phase_3_grants_are_exactly_the_websocket_module_and_the_two_stream_hosts
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py::test_a_copy_of_a_stream_host_in_another_ctl_module_is_a_finding_no_grant_covers
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py::test_the_literal_in_the_composition_root_is_covered_and_a_third_host_is_not
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py::test_a_copy_of_the_bybit_stream_origin_outside_its_exact_grant_is_refused
+
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py::test_another_stream_origin_in_bybit_settings_is_not_covered
+
+CANONICAL_HOSTSCOPE_PIN c81f07998383c227e27ad91f485f8dce26478a6217ae5ab34f1817084348e025 COLLECTED 0
+
+=================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/ctl/test_market_scope.py _____________
+ImportError while importing test module 'C:\Users\NSDAA\CRYPTO\tests\unit\ctl\test_market_scope.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+tests\unit\ctl\test_market_scope.py:26: in <module>
+    from trader.admin.ctl import (
+src\trader\admin\ctl\market.py:75: in <module>
+    from trader.admin.ctl import market_plan
+src\trader\admin\ctl\market_plan.py:43: in <module>
+    from trader.admin.ctl.render import LINE_WIDTH
+src\trader\admin\ctl\render.py:31: in <module>
+    from trader.admin.ctl.wiring import ReadKeyInfo
+src\trader\admin\ctl\wiring.py:22: in <module>
+    from trader.store.grade import SqliteGradeRecord
+src\trader\store\__init__.py:14: in <module>
+    from trader.store.connection import (
+src\trader\store\connection.py:47: in <module>
+    from trader.store.writer_lock import LockAcquisition, WriterLock
+src\trader\store\writer_lock.py:68: in <module>
+    import fcntl
+E   ModuleNotFoundError: No module named 'fcntl'
+=========================== short test summary info ===========================
+ERROR tests/unit/ctl/test_market_scope.py
+1 error in 0.98s

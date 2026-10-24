@@ -1,12 +1,16 @@
 {
   "H5_handoff_full_section_byte_exact": true,
   "H5_section_sha256": "b1ddb17c588d502d403014695e634247507db0081b590520d53638cf15c83a8d",
-  "checkpoint_utc": "2026-10-24T14:59:38.309447+00:00",
-  "draft_sha256": "ee74b8f155a34bf1d2969f8beee12fa6b9ed28d50188c895cd02c5e9a36db2ad",
+  "checkpoint_utc": "2026-10-24T15:01:17.947246+00:00",
+  "draft_sha256": "5ca194d222002bf26c587ce34ce79d583ba0b6b77ebe470bced52d5fe7b1551f",
   "evidence": {
     "arm_a70_host": {
       "path": ".cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\arm64-P4-V-ARM-result.json",
       "sha256": "d39bc9753f76bff4918c909e1440a35cce7dfaab200cad342d2b11e0ebc2a84e"
+    },
+    "arm_a70_native": {
+      "path": ".cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-V-ARM\\run-0001\\summary.json",
+      "sha256": "b2aca837121712aef84642ed52800cef3dd01363d4e0c70e640200293ff8a579"
     },
     "clock2": {
       "path": ".cache\\continuation-20261024\\r12-clock-repair\\final-verification.json",
@@ -36,6 +40,10 @@
       "path": ".cache\\continuation-20261024\\linux-archives\\P4-GUARD-REPAIRED-V2\\source\\.cache\\linux-gate\\P4-GUARD-REPAIRED-NATIVE\\run-0001\\summary.json",
       "sha256": "323e114c3c4a0d41d2460bc1d5f70b7bfd20b2ba5a83ccf401f149ca77ead3a8"
     },
+    "kr12_14_runtime_review": {
+      "path": ".cache\\continuation-20261024\\h4-execution\\packs\\kr12-14-0691\\mv14-runtime-review.json",
+      "sha256": "f9052e52b8ad270250d885558403454b4f763299f2bacfe1fece334e0eaef4c3"
+    },
     "kr12_native84": {
       "path": ".cache\\continuation-20261024\\linux-archives\\KR12-FOCUSED-0691ca070\\source\\.cache\\linux-gate\\KR12-FOCUSED-NATIVE\\run-0001\\summary.json",
       "sha256": "72a90a5b6b534c0ff7a0dbb2845f302505d349c5339e95174f278e5a7180f970"
@@ -55,10 +63,14 @@
     "public_actual": {
       "path": ".cache\\continuation-20261024\\r12-public-smoke-lifetime\\runs\\P4-R12-PUBLIC-FINAL\\actual\\result.json",
       "sha256": "cce277ac3450b09331bb7832049bfb7cb7a84e72a70e95effe229b332a30d78a"
+    },
+    "source_bound_obligation_closure": {
+      "path": ".cache\\continuation-20261024\\h4-execution\\acceptance\\source-bound-obligations-final-dddaf3.json",
+      "sha256": "968210460cda630545b8da3ebe99558e6c8d44138792239c536734fb09898ad3"
     }
   },
   "existing_report_sha256": "078d901e35d08b3c0addf8073589814ce4d47ad4d79bbbfdde11223b645fe578",
-  "helper_sha256": "1ea0397331fbb9f4862c8a883cc55ee6bdf5b30dc856434ac6f68f1009332905",
+  "helper_sha256": "e440a6ac2a1919e74a00e81848c16f9887d7c4872ab739f84fa30516c5b57059",
   "limits_label_table_full_section_byte_exact": true,
   "limits_section_sha256": "e573f758521178aa989e0442abf7e72f5366609cf646c169fb37035fe782dfea",
   "manifest_sha256": "3a0e759ca4216fdabd94b5f36f4d25c686b3275f38448981c6934e0450e0f783",
@@ -74,7 +86,7 @@
     },
     "combined_final_batch_formal_close": null,
     "formal_phase_exit_verdict": null,
-    "root_final_H4_acceptance_publication": null,
+    "root_H4_gate_full_acceptance": null,
     "thorough40": {
       "property_counts": {
         "gates": 6,
@@ -201,7 +213,16 @@
       "seconds": 147.2,
       "verdict": "REJECTED",
       "whole_run_lifetime_weight": 56
+    },
+    "root_source_bound_obligations": {
+      "H4_full_acceptance": false,
+      "H4_gate_green": false,
+      "closed": true,
+      "new_credit": 0,
+      "new_executions": 0,
+      "phase_acceptance": false,
+      "receipt_sha256": "968210460cda630545b8da3ebe99558e6c8d44138792239c536734fb09898ad3"
     }
   },
-  "word_count": 1324
+  "word_count": 1331
 }

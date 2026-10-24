@@ -72,7 +72,8 @@ The final source review reconciles **1031 original obligations**: 1015 causally 
 links reduce to 984 distinct task-fault payloads; 20 new own faults and actual INDEP02 yield
 1005 unique complete payloads. Equivalences, supersessions and rechecks add no kill credit.
 All four CTX faults have actual accepted evidence; old hold prose is retained as history.
-Final source H4 acceptance is for the lead to publish with the combined batch record.
+The lead accepted this final-source obligation closure in receipt `96821046...`;
+its H4 gate/full-acceptance and whole-phase flags remain false pending final exit evidence.
 
 KR12 passed **84 focused Linux cases**; all **14 original KR12 mutations** reached their
 named causal assertions with exact restoration. R12's historical 299-case union and its

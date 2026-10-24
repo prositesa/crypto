@@ -38,6 +38,11 @@ dispositions = load(batch_dir / 'original1031-disposition-review.json')
 assert dispositions['counts']['original_obligations'] == 1031
 assert dispositions['counts']['unresolved_original_rows'] == 0
 assert dispositions['counts']['total_unique_accepted_payloads'] == 1005
+qualified_path = BASE / 'h4-execution/acceptance/source-bound-obligations-final-dddaf3.json'
+qualified = load(qualified_path)
+assert sha(qualified_path) == '968210460cda630545b8da3ebe99558e6c8d44138792239c536734fb09898ad3'
+assert qualified['source_bound_mutation_obligations_closed'] is True
+assert qualified['H4_gate_green'] is False and qualified['phase_acceptance'] is False
 
 prefix = '''# Phase 4 report: risk engine and public diagnostics
 
@@ -83,7 +88,8 @@ The final source review reconciles **1031 original obligations**: 1015 causally 
 links reduce to 984 distinct task-fault payloads; 20 new own faults and actual INDEP02 yield
 1005 unique complete payloads. Equivalences, supersessions and rechecks add no kill credit.
 All four CTX faults have actual accepted evidence; old hold prose is retained as history.
-Final source H4 acceptance is for the lead to publish with the combined batch record.
+The lead accepted this final-source obligation closure in receipt `96821046...`;
+its H4 gate/full-acceptance and whole-phase flags remain false pending final exit evidence.
 
 KR12 passed **84 focused Linux cases**; all **14 original KR12 mutations** reached their
 named causal assertions with exact restoration. R12's historical 299-case union and its
@@ -147,6 +153,16 @@ router deployment, LIVE runtime or Phase 5 acceptance is claimed.
 '''
 draft = prefix.encode() + limits + middle.encode() + h5 + tail.encode()
 out = HERE / 'final-delivery-draft.md'
+if out.exists():
+    history = HERE / 'history/pre-source-bound-closure'
+    history.mkdir(parents=True, exist_ok=True)
+    old_copy = history / out.name
+    if not old_copy.exists():
+        old_copy.write_bytes(out.read_bytes())
+    previous_claims = HERE / 'final-delivery-claims.json'
+    old_claims = history / previous_claims.name
+    if previous_claims.exists() and not old_claims.exists():
+        old_claims.write_bytes(previous_claims.read_bytes())
 out.write_bytes(draft)
 assert limits in draft and h5 in draft
 assert sha(REPORT) == manifest['files']['docs/evidence/phase-4/report.md']
@@ -157,6 +173,7 @@ evidence_paths = {
     'clock2': BASE / 'r12-clock-repair/final-verification.json',
     'meter16': BASE / 'r12-lifetime-weight-proposal/final/native-verification.json',
     'first1005': BASE / 'h4-execution/acceptance/first1005.json',
+    'source_bound_obligation_closure': qualified_path,
     'original1031_review': batch_dir / 'original1031-disposition-review.json',
     'final_batch_snapshot': batch_dir / 'batch-review-snapshot.json',
     'final_runtime_binding': batch_dir / 'runtime-evidence-review.json',
@@ -164,6 +181,8 @@ evidence_paths = {
     'guard174': BASE / 'linux-archives/P4-GUARD-REPAIRED-V2/source/.cache/linux-gate/P4-GUARD-REPAIRED-NATIVE/run-0001/summary.json',
     'kr12_native84': BASE / 'linux-archives/KR12-FOCUSED-0691ca070/source/.cache/linux-gate/KR12-FOCUSED-NATIVE/run-0001/summary.json',
     'arm_a70_host': BASE / 'linux-archives/P4-INTEGRATED-A70/arm64-P4-V-ARM-result.json',
+    'arm_a70_native': BASE / 'linux-archives/P4-INTEGRATED-A70/source/.cache/linux-gate/P4-V-ARM/run-0001/summary.json',
+    'kr12_14_runtime_review': BASE / 'h4-execution/packs/kr12-14-0691/mv14-runtime-review.json',
     'defaults': FINAL / 'source/config/settings/defaults.export.toml',
 }
 acceptance = load(evidence_paths['first1005'])
@@ -187,6 +206,11 @@ claims = {
         'kr12_native': 84, 'kr12_original_mutations': 14,
         'first1005_unique_complete_payloads': 1005,
         'original_dispositions': dispositions['counts'],
+        'root_source_bound_obligations': {
+            'closed': True, 'receipt_sha256': sha(qualified_path),
+            'H4_gate_green': False, 'H4_full_acceptance': False, 'phase_acceptance': False,
+            'new_executions': 0, 'new_credit': 0,
+        },
         'clock_native': 2, 'meter_native': 16,
         'ARM': {'passed': 1102, 'source': 'a70bb5ec662869300df12c7ccb26ac5d44cfc024',
                 'final_applicability': 'Bounded unchanged financial/guard source and reviewed reversible quota/clock delta reasoning; never fresh FINAL execution.'},
@@ -204,7 +228,7 @@ claims = {
         'thorough40': {'tool_session': 23033, 'terminal_result': None,
                        'required_passing_examples_each': 10000,
                        'property_counts': {'math': 22, 'limits': 12, 'gates': 6}},
-        'root_final_H4_acceptance_publication': None,
+        'root_H4_gate_full_acceptance': None,
         'combined_final_batch_formal_close': None,
         'formal_phase_exit_verdict': None,
     },

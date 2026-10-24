@@ -1,0 +1,23 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound",
+   "kind": "failed",
+   "fingerprint": "471da447d96674891828643426fb77a235b73307da1112b4316a21b8834d85d7",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.050') == Decimal('0.0507')",
+    "E        +  where Decimal('0.050') = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, m_eff=Decimal('0.050'), bracket_sha256='963c0161242fc60be2dd21be5f70948b79a0646a5038bc5781159fb7798db369', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff",
+    "E        +    where GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, m_eff=Decimal('0.050'), bracket_sha256='963c0161242fc60be2dd21be5f70948b79a0646a5038bc5781159fb7798db369', max_leverage=50, as_of_utc_ns=1791619200000000000) = leverage_bound(InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTCUSDT'))",
+    "E        +      where leverage_bound = <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>.leverage_bound",
+    "E        +        where <trader.risk.paper_leverage.PaperLeverageBound object at 0x?> = _source(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: ",
+    "E        +  and   Decimal('0.0507') = D('0.0507')"
+   ]
+  }
+ ],
+ "skips": {}
+}

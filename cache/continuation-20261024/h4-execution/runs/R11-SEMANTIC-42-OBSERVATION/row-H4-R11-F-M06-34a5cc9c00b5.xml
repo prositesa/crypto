@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.642" timestamp="2026-10-24T08:49:52.351329+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_collector" name="test_a_configuration_that_is_not_active_binds_no_fee_model[another-book]" time="0.012"><failure message="ValueError: a local fee model cannot mix with an observation-age policy">state = 'another-book'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x73c173b3be10&gt;
+
+    @pytest.mark.parametrize("state", ["UNAVAILABLE", "CLOSED", "another-book"])
+    def test_a_configuration_that_is_not_active_binds_no_fee_model(
+        state: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """Only an ACTIVE capture of the book's own configuration is bound; an UNAVAILABLE or
+        CLOSED one, or a capture of another book, leaves the policy without a fee model (and the
+        configured rows then have no usable age, so L0 refuses an entry on them)."""
+        case = _referenced(entry_case())
+        if state == "another-book":
+            configuration = _configuration(RiskBook.SIMULATION, NOW_UTC_NS)
+        else:
+            configuration = _configuration(RiskBook.PAPER, NOW_UTC_NS, PaperConfigAvailability(state))
+        repository, asked = _configured_world(case, configuration, monkeypatch)
+&gt;       packet = _collect(repository, _collector(repository, case), case[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_collector.py:1495: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1533: in _collect
+    policy = terms.policy(
+src/trader/risk/inputs.py:1217: in policy
+    return EvaluationPolicy(
+&lt;string&gt;:32: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...ource='REGISTRY_DEFAULT', history=(), selected_history_index=None)), paper_fee_effective_at_utc_ns=1791619201000000000)
+
+    def __post_init__(self) -&gt; None:
+        if (self.paper_fee_selection is None) != (self.paper_fee_effective_at_utc_ns is None):
+            raise ValueError(
+                "a paper fee model requires its selection and original effect together"
+            )
+        if self.paper_fee_selection is not None:
+            selected = copy_paper_fee_selection(self.paper_fee_selection)
+            paper_fee_model_record(selected, _present(self.paper_fee_effective_at_utc_ns))
+            if self.gate_policy is not None and self.gate_policy.fee_max_age_ns is not None:
+&gt;               raise ValueError("a local fee model cannot mix with an observation-age policy")
+E               ValueError: a local fee model cannot mix with an observation-age policy
+
+src/trader_domain/risk_evaluate.py:429: ValueError</failure></testcase></testsuite></testsuites>

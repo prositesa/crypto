@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_m_eff_is_floored_at_the_view_minimum_and_the_guard_minimum",
+   "kind": "failed",
+   "fingerprint": "6d8f6c1cab78e25b24d596e63be55f9b3cd401b96e1937d76a158b0f88ee9110",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.003') == Decimal('0.005')",
+    "E        +  where Decimal('0.003') = virtual_m_eff(BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.002'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('1000000'), cap=Decimal(",
+    "E        +    where <VenueId.BINANCE: 'BINANCE'> = VenueId.BINANCE",
+    "E        +  and   Decimal('0.005') = D('0.005')"
+   ]
+  }
+ ],
+ "skips": {}
+}

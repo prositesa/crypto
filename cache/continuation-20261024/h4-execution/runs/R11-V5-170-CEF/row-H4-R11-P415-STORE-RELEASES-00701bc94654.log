@@ -1,0 +1,128 @@
+FF...FF.....                                                             [100%]
+=================================== FAILURES ===================================
+_ test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[silent release] _
+
+forgery = 'silent release'
+
+    @pytest.mark.parametrize(
+        "forgery",
+        [
+            "silent release",
+            "kept trip",
+            "silent engagement",
+            "foreign event",
+            "foreign kind",
+            "phantom release",
+            "double release",
+            "engage standing",
+            "engage absent",
+            "undeclared update",
+            "broken chain",
+            "state before event",
+        ],
+    )
+    def test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition(forgery: str) -> None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+>       with pytest.raises(AuditWriteError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditWriteError
+
+tests/unit/risk/test_resume_app.py:1072: Failed
+_ test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip] _
+
+forgery = 'kept trip'
+
+    @pytest.mark.parametrize(
+        "forgery",
+        [
+            "silent release",
+            "kept trip",
+            "silent engagement",
+            "foreign event",
+            "foreign kind",
+            "phantom release",
+            "double release",
+            "engage standing",
+            "engage absent",
+            "undeclared update",
+            "broken chain",
+            "state before event",
+        ],
+    )
+    def test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition(forgery: str) -> None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+>       with pytest.raises(AuditWriteError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditWriteError
+
+tests/unit/risk/test_resume_app.py:1072: Failed
+_ test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release] _
+
+forgery = 'phantom release'
+
+    @pytest.mark.parametrize(
+        "forgery",
+        [
+            "silent release",
+            "kept trip",
+            "silent engagement",
+            "foreign event",
+            "foreign kind",
+            "phantom release",
+            "double release",
+            "engage standing",
+            "engage absent",
+            "undeclared update",
+            "broken chain",
+            "state before event",
+        ],
+    )
+    def test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition(forgery: str) -> None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+>       with pytest.raises(AuditWriteError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditWriteError
+
+tests/unit/risk/test_resume_app.py:1072: Failed
+_ test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release] _
+
+forgery = 'double release'
+
+    @pytest.mark.parametrize(
+        "forgery",
+        [
+            "silent release",
+            "kept trip",
+            "silent engagement",
+            "foreign event",
+            "foreign kind",
+            "phantom release",
+            "double release",
+            "engage standing",
+            "engage absent",
+            "undeclared update",
+            "broken chain",
+            "state before event",
+        ],
+    )
+    def test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition(forgery: str) -> None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+>       with pytest.raises(AuditWriteError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditWriteError
+
+tests/unit/risk/test_resume_app.py:1072: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[silent release]
+FAILED tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]
+FAILED tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release]
+FAILED tests/unit/risk/test_resume_app.py::test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release]
+4 failed, 8 passed in 1.08s

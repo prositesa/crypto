@@ -1,0 +1,63 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_state_unit_keeps_the_ledger_cash_holds_and_receipts_of_committed_decisions",
+   "kind": "failed",
+   "fingerprint": "0366a8da0b05750a83cf8b5a37cd4b651a47a15df5edad6380daa9c0c5cf3702",
+   "lines": [
+    "E       AssertionError: assert (ReservationLedger(book=<RiskBook.PAPER: 'PAPER'>, revision=1, items=(ReservationItem(spec=ReservationSpec(original=ReservationView(reservation_id='memory-1', intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('1",
+    "E",
+    "E         At index 1 diff: () != (CashHoldView(reservation_id='memory-1', record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2', context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BI",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               ReservationLedger(",
+    "E                   book=<RiskBook.PAPER: 'PAPER'>,",
+    "E                   revision=1,",
+    "E                   items=(",
+    "E                             ReservationItem(",
+    "E                                 spec=ReservationSpec(",
+    "E                                          original=ReservationView(reservation_id='memory-1', intent_id='ti_4KQBMG7VSVV557K7P0NY4JMR3G', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('1'), entry_price=Decimal('100'), stop_price=Decimal('99'), margin_asset='USDT', margin=Decimal('",
+    "E                                          scope=RiskScope(",
+    "E                                                    kind=<ScopeKind.VENUE: 'VENUE'>,",
+    "E                                                    venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E                                                ),",
+    "E                                      ),",
+    "E                                 binding=None,",
+    "E                                 events=(),",
+    "E                                 expired_at_ns=None,",
+    "E                                 conflicts=(),",
+    "E                             ),",
+    "E                         ),",
+    "E               ),",
+    "E         -     (",
+    "E         +     (),",
+    "E         ?      ++",
+    "E         -         CashHoldView(",
+    "E         -             reservation_id='memory-1',",
+    "E         -             record_hash='a9b409dacf53d9caf43e0ffee222470c62b619b25e53b231372119b851440df2',",
+    "E         -             context_hash='2bdc88b898d234574561538e1e0247d96b2bde2e3d53286cccebf91a58156a21',",
+    "E         -             release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',",
+    "E         -             paying_pool=PayingPool(",
+    "E         -                             book=<RiskBook.PAPER: 'PAPER'>,",
+    "E         -                             venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E         -                             segment=<ContractVenue.USD_M: 'USD_M'>,",
+    "E         -                             asset='USDT',",
+    "E         -                         ),",
+    "E         -             native_amount=Decimal('1E+2'),",
+    "E         -         ),",
+    "E         -     ),",
+    "E               (",
+    "E                   RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('10000'), reference_capital=Decimal('10000'), units=Rational(numerator=10000, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, de",
+    "E               ),",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

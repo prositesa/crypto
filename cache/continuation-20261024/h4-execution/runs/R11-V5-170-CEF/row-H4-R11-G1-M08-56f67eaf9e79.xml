@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="1.134" timestamp="2026-10-24T08:50:51.761027+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_bound_caps_leverage_at_the_order_free_part_of_g7[five]" time="0.003" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_bound_caps_leverage_at_the_order_free_part_of_g7[fraction-floored]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_bound_caps_leverage_at_the_order_free_part_of_g7[fifty]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_bound_caps_leverage_at_the_order_free_part_of_g7[above-fifty]" time="0.002"><failure message="AssertionError: assert 80 == 50&#10; +  where 80 = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=80, as_of_utc_ns=1791619200000000000).max_leverage">ceiling = '80', expected = 50
+
+    @pytest.mark.parametrize(
+        ("ceiling", "expected"),
+        [("5", 5), ("7.9", 7), ("50", 50), ("80", LEVERAGE_MAX), ("1", 1)],
+        ids=["five", "fraction-floored", "fifty", "above-fifty", "one"],
+    )
+    def test_the_bound_caps_leverage_at_the_order_free_part_of_g7(ceiling: str, expected: int) -&gt; None:
+        """L_max without the order: min(the LEVERAGE ceiling, 50); L0 draws the distance line."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(view=_with_leverage(ceiling), tables=(table,)).leverage_bound(BTC)
+&gt;       assert bound.max_leverage == expected
+E       AssertionError: assert 80 == 50
+E        +  where 80 = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=80, as_of_utc_ns=1791619200000000000).max_leverage
+
+tests/unit/risk/test_paper_guard_source.py:864: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_bound_caps_leverage_at_the_order_free_part_of_g7[one]" time="0.002" /></testsuite></testsuites>

@@ -1,0 +1,72 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits __
+
+    def test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits() -> None:
+        """The same HUMAN limit rows in both: the engine composes, and its limit set is the user's,
+        equal to the runtime's configured limits (another hash than the defaults, USER_SET); the
+        SYSTEM paper rows are read the same way."""
+        rows = (
+            row(keys.RISK_MAX_OPEN_POSITIONS, "7", actor=HUMAN),
+            row(keys.RISK_MAX_RISK_PER_TRADE_FRACTION, '"0.004"', actor=HUMAN),
+            row(keys.PAPER_STARTING_EQUITY_USD, '"25000"', actor=SYSTEM),
+        )
+        runtime = _runtime(rows)
+        settings = _settings(rows)
+        rig = _rig(runtime)
+>       collector = _collector_of(_engine(settings, runtime, rig))
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_risk_engine_wiring.py:582: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/ctl/test_risk_engine_wiring.py:202: in _engine
+    return build_risk_engine(settings, runtime, unkeyed=rig.unkeyed, **rig.ports)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:3023: in build_risk_engine
+    fees = _configured_model(settings, runtime, terms, limits)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x72be3a24d7f0>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(625064, 625064))))
+terms = PolicyTerms(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_...x_age_ns=120000000000, integrity_enabled=False, integrity_max_age_ns=None), venue_terms=None, canary_other_venues=None)
+limits = RiskLimitSet(status=<LimitSetStatus.USER_SET: 'USER_SET'>, max_risk_per_trade_fraction=Decimal('0.005'), initial_risk_...ional_share_of_volume_24h=Decimal('0.001'), max_notional_share_of_depth=Decimal('0.10'), new_listing_cooldown_hours=72)
+
+    def _configured_model(
+        settings: Settings, runtime: VirtualAccountRuntime, terms: PolicyTerms, limits: RiskLimitSet
+    ) -> PaperConfigurationOwner:
+        """The runtime's ACTIVE configured model, refused unless it was loaded from these same
+        settings: its starting equity (``paper.starting_equity_usd``), its fee rates
+        (``paper.fee.*``), its hard limits and their status (the content hash leaves the status
+        out), method constants and controls. A preview never mixes two configurations, and the
+        commit of a virtual book checks the same operands against this model (paper_config.py
+        ``_check_risk_model``)."""
+        owner = runtime.configuration
+        view = None if owner is None else owner.capture()
+        selection = None if owner is None else owner.risk_selection()
+        activation = None if view is None else view.activation
+        if (
+            owner is None
+            or view is None
+            or view.availability is not PaperConfigAvailability.ACTIVE
+            or activation is None
+            or selection is None
+        ):
+            raise PaperConfigurationUnavailable("the runtime has no active configured model")
+        values, fees = settings.values, activation.payload.selection
+        if (
+            runtime.genesis.genesis.starting_equity_usd != values[PAPER_STARTING_EQUITY_USD.name]
+            or fees.maker_rate != values[PAPER_FEE_MAKER_RATE.name]
+            or fees.taker_rate != values[PAPER_FEE_TAKER_RATE.name]
+            or selection.configured_limits.content_hash != limits.content_hash
+            or selection.configured_limits.status is not limits.status
+            or selection.method != terms.method
+            or selection.controls != _RISK_CONTROLS_NATIVE(settings)
+        ):
+>           raise ValueError("the runtime was built from other settings")
+E           ValueError: the runtime was built from other settings
+
+src/trader/admin/ctl/virtual_account.py:2972: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits
+1 failed in 4.12s

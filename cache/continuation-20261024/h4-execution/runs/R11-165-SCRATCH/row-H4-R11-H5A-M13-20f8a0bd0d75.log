@@ -1,0 +1,55 @@
+.F.F                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming[BACKTEST-PLAN] _
+
+book = <RiskBook.BACKTEST: 'BACKTEST'>, registry = <AuthorityKind.PLAN: 'PLAN'>
+
+    @pytest.mark.parametrize("registry", [AuthorityKind.ARMING, AuthorityKind.PLAN])
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -> None:
+        """The verifier's own kind comparison: a lab approval resealed over a registry that holds the
+        same id as a plan fails; over the ARMING it was approved against, it passes."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB)
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.approval is not None, answer.verdict.reason_codes
+        _, _, _, _, _, changed = _authorised(book, _LAB, registry=registry)
+        assert changed.guard is not None
+        assert changed.guard.registered_authorities[ARMING_ID].kind is registry
+        forged = _resealed(answer, intent, changed)
+        verified = verify_approval(intent, inputs, limits, current, derived, changed, forged)
+>       assert verified is (registry is AuthorityKind.ARMING)
+E       AssertionError: assert True is (<AuthorityKind.PLAN: 'PLAN'> is <AuthorityKind.ARMING: 'ARMING'>)
+E        +  where <AuthorityKind.ARMING: 'ARMING'> = AuthorityKind.ARMING
+
+tests/unit/risk/test_verify_independence.py:1659: AssertionError
+_ test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming[SIMULATION-PLAN] _
+
+book = <RiskBook.SIMULATION: 'SIMULATION'>
+registry = <AuthorityKind.PLAN: 'PLAN'>
+
+    @pytest.mark.parametrize("registry", [AuthorityKind.ARMING, AuthorityKind.PLAN])
+    @pytest.mark.parametrize("book", _LAB_BOOKS)
+    def test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming(
+        book: RiskBook, registry: AuthorityKind
+    ) -> None:
+        """The verifier's own kind comparison: a lab approval resealed over a registry that holds the
+        same id as a plan fails; over the ARMING it was approved against, it passes."""
+        intent, inputs, limits, current, derived, policy = _authorised(book, _LAB)
+        answer = evaluate(intent, inputs, limits, current, derived, policy)
+        assert answer.approval is not None, answer.verdict.reason_codes
+        _, _, _, _, _, changed = _authorised(book, _LAB, registry=registry)
+        assert changed.guard is not None
+        assert changed.guard.registered_authorities[ARMING_ID].kind is registry
+        forged = _resealed(answer, intent, changed)
+        verified = verify_approval(intent, inputs, limits, current, derived, changed, forged)
+>       assert verified is (registry is AuthorityKind.ARMING)
+E       AssertionError: assert True is (<AuthorityKind.PLAN: 'PLAN'> is <AuthorityKind.ARMING: 'ARMING'>)
+E        +  where <AuthorityKind.ARMING: 'ARMING'> = AuthorityKind.ARMING
+
+tests/unit/risk/test_verify_independence.py:1659: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming[BACKTEST-PLAN]
+FAILED tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming[SIMULATION-PLAN]
+2 failed, 2 passed in 0.75s

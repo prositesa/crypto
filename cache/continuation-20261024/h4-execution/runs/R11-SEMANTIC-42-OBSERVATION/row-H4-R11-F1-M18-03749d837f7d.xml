@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="3.708" timestamp="2026-10-24T08:49:11.462003+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_cash_requirement" name="test_rederivation_judges_freshness_by_the_later_epochs_book_terms[looser]" time="1.626"><failure message="trader_domain.risk_book.BookError: RISK.CALC_FAILURE: the last price of USD_M:BTCUSDT is stale">later_terms = 'looser'
+
+    @pytest.mark.parametrize("later_terms", ["looser", "tighter"])
+    def test_rederivation_judges_freshness_by_the_later_epochs_book_terms(later_terms: str) -&gt; None:
+        """The held BTC last price is aged at the later read; only the LATER terms judge it.
+    
+        Looser later terms (20 s) keep a 15 s old price fresh that the held 10 s terms would
+        call stale; tighter ones (4 s) call a 5 s old price stale that the held terms accept.
+        """
+        held_case, later_case = _held_epoch(D(99))
+        held_terms = held_case[5].book_terms
+        age, limit = (
+            (15 * _SECOND, 20 * _SECOND) if later_terms == "looser" else (5 * _SECOND, 4 * _SECOND)
+        )
+        assert (limit &lt; age &lt;= held_terms.max_price_age_ns) is (later_terms == "tighter")
+        assert (held_terms.max_price_age_ns &lt; age &lt;= limit) is (later_terms == "looser")
+        raw = later_case[1]
+        markets = tuple(
+            row.model_copy(update={"last_price_as_of_utc_ns": raw.now_utc_ns - age})
+            if row.symbol == "BTCUSDT"
+            else row
+            for row in raw.markets
+        )
+        inputs = RiskInputs.model_validate(
+            plain_object(raw.model_copy(update={"markets": markets}))
+        ).canonical_snapshot()
+        terms = replace(later_case[5].book_terms, max_price_age_ns=limit)
+        later_case = later_case[0], inputs, *later_case[2:5], replace(later_case[5], book_terms=terms)
+        held, answer = _produce(held_case)
+        epoch, later = _produce(later_case)
+        assert later.approval is not None
+        assert epoch.financial_projection != held.financial_projection
+        if later_terms == "tighter":
+            with pytest.raises(ValueError, match=r"the last price of USD_M:BTCUSDT is stale"):
+                rederived_native_amount(held, epoch)
+            return
+        e, v, index = _oracles((held_case[0], later_case[1], *held_case[2:]), answer)
+&gt;       actual = rederived_native_amount(held, epoch)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_cash_requirement.py:579: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/cash.py:334: in rederived_native_amount
+    return _budget(
+src/trader/risk/cash.py:129: in _budget
+    pool_cost_per_unit_usd(
+src/trader_domain/risk_book.py:1428: in pool_cost_per_unit_usd
+    last = _last_of(inputs, spec.key, terms)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+inputs = RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...coin='ETH', multiplier=Decimal('1'), reference_symbol='ETHUSDT', as_of_ms=1791619201000)), settlement=None, basis=None)
+key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT')
+terms = BookTerms(max_account_age_ns=10000000000, max_price_age_ns=10000000000, stress_moves=mappingproxy({('BTC', &lt;PositionDi...'LONG'&gt;): Decimal('0.3'), ('ETH', &lt;PositionDirection.SHORT: 'SHORT'&gt;): Decimal('0.3')}), clusters=(('BTC',), ('ETH',)))
+
+    def _last_of(inputs: RiskInputs, key: InstrumentKey, terms: BookTerms) -&gt; Decimal:
+        market = inputs.market(key)
+        if market is None or market.last_price is None or market.last_price_as_of_utc_ns is None:
+            raise _failure(f"no last price for {key}")
+        if not 0 &lt;= inputs.now_utc_ns - market.last_price_as_of_utc_ns &lt;= terms.max_price_age_ns:
+&gt;           raise _failure(f"the last price of {key} is stale")
+E           trader_domain.risk_book.BookError: RISK.CALC_FAILURE: the last price of USD_M:BTCUSDT is stale
+
+src/trader_domain/risk_book.py:1402: BookError</failure></testcase><testcase classname="tests.unit.risk.test_cash_requirement" name="test_rederivation_judges_freshness_by_the_later_epochs_book_terms[tighter]" time="1.569"><failure message="Failed: DID NOT RAISE ValueError">later_terms = 'tighter'
+
+    @pytest.mark.parametrize("later_terms", ["looser", "tighter"])
+    def test_rederivation_judges_freshness_by_the_later_epochs_book_terms(later_terms: str) -&gt; None:
+        """The held BTC last price is aged at the later read; only the LATER terms judge it.
+    
+        Looser later terms (20 s) keep a 15 s old price fresh that the held 10 s terms would
+        call stale; tighter ones (4 s) call a 5 s old price stale that the held terms accept.
+        """
+        held_case, later_case = _held_epoch(D(99))
+        held_terms = held_case[5].book_terms
+        age, limit = (
+            (15 * _SECOND, 20 * _SECOND) if later_terms == "looser" else (5 * _SECOND, 4 * _SECOND)
+        )
+        assert (limit &lt; age &lt;= held_terms.max_price_age_ns) is (later_terms == "tighter")
+        assert (held_terms.max_price_age_ns &lt; age &lt;= limit) is (later_terms == "looser")
+        raw = later_case[1]
+        markets = tuple(
+            row.model_copy(update={"last_price_as_of_utc_ns": raw.now_utc_ns - age})
+            if row.symbol == "BTCUSDT"
+            else row
+            for row in raw.markets
+        )
+        inputs = RiskInputs.model_validate(
+            plain_object(raw.model_copy(update={"markets": markets}))
+        ).canonical_snapshot()
+        terms = replace(later_case[5].book_terms, max_price_age_ns=limit)
+        later_case = later_case[0], inputs, *later_case[2:5], replace(later_case[5], book_terms=terms)
+        held, answer = _produce(held_case)
+        epoch, later = _produce(later_case)
+        assert later.approval is not None
+        assert epoch.financial_projection != held.financial_projection
+        if later_terms == "tighter":
+&gt;           with pytest.raises(ValueError, match=r"the last price of USD_M:BTCUSDT is stale"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_cash_requirement.py:575: Failed</failure></testcase></testsuite></testsuites>

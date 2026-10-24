@@ -1,0 +1,11 @@
+{
+  "approval_helper_source": "def _approved(case: FamilyCase) -> GateAnswer:\n    answer = evaluate(*case)\n    assert answer.approval is not None, answer.verdict.reason_codes\n    assert verify_approval(*case, answer)\n    return answer",
+  "expected": "pristine baseline PASS; two comment edits SURVIVED; restored fresh PASS",
+  "fixture": "unchanged native _case / zero measured impact",
+  "native_runs": 0,
+  "no_product_or_fixture_changes": true,
+  "purpose": "harness-validation only, H4 credit zero",
+  "selector": "tests/unit/risk/test_engine_boundaries.py::test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order",
+  "test_sha256": "8d0e252bc5f8a67a35727127d8f06370f8b2c6bddf693f788b1ce0b0520e5186",
+  "test_source": "def test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order() -> None:\n    intent, inputs, limits, state, derived, policy = _case()\n    market = inputs.markets[0]\n    impact = PriceImpact(fraction_per_million_notional=D(0), window_s=60, as_of_utc_ns=NOW_UTC_NS)\n    market = market.model_copy(\n        update={\"liquidity\": market.liquidity.model_copy(update={\"impact\": impact})}\n    )\n    inputs = inputs.model_copy(update={\"markets\": (market,)})\n    answer = _approved((intent, inputs, limits, state, derived, policy))\n    assert answer.approval is not None\n    assert answer.approval.quantity == D(1)"
+}

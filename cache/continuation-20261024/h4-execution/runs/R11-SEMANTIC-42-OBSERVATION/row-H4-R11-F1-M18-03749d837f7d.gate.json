@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms[looser]",
+   "kind": "failed",
+   "fingerprint": "063826d9a870b09561d85d56e3c024aa290cc70a4f33eeca2286fac2b2079add",
+   "lines": [
+    "E           trader_domain.risk_book.BookError: RISK.CALC_FAILURE: the last price of USD_M:BTCUSDT is stale"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms[tighter]",
+   "kind": "failed",
+   "fingerprint": "fb76bf723f4cb479cc0e62f03b2c541068ff769a1e8d51f4f4ea82358e419a84",
+   "lines": [
+    "E           Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {}
+}

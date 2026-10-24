@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.800" timestamp="2026-10-24T08:49:36.949607+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_collector" name="test_live_never_reads_a_paper_fee_model" time="0.028"><failure message="ValueError: a local fee model cannot mix with an observation-age policy">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f5bdb20fe10&gt;
+
+    def test_live_never_reads_a_paper_fee_model(monkeypatch: pytest.MonkeyPatch) -&gt; None:
+        case, repository, collector, _status = _live_rig(None)
+        configuration = _configuration(RiskBook.LIVE, NOW_UTC_NS)
+        asked: list[RiskBook] = []
+    
+        def registered(book: RiskBook) -&gt; Any:
+            asked.append(book)
+            return configuration
+    
+        monkeypatch.setattr(repository, "paper_configuration", registered)
+&gt;       packet = _collect(repository, collector, case[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_collector.py:1515: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1533: in _collect
+    policy = terms.policy(
+src/trader/risk/inputs.py:1217: in policy
+    return EvaluationPolicy(
+&lt;string&gt;:32: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = EvaluationPolicy(method=RiskMethod(stats_timeframe=&lt;Timeframe.H1: '1h'&gt;, vol_half_life_bars=24, vol_reference_days=30,...ource='REGISTRY_DEFAULT', history=(), selected_history_index=None)), paper_fee_effective_at_utc_ns=1791619201000000000)
+
+    def __post_init__(self) -&gt; None:
+        if (self.paper_fee_selection is None) != (self.paper_fee_effective_at_utc_ns is None):
+            raise ValueError(
+                "a paper fee model requires its selection and original effect together"
+            )
+        if self.paper_fee_selection is not None:
+            selected = copy_paper_fee_selection(self.paper_fee_selection)
+            paper_fee_model_record(selected, _present(self.paper_fee_effective_at_utc_ns))
+            if self.gate_policy is not None and self.gate_policy.fee_max_age_ns is not None:
+&gt;               raise ValueError("a local fee model cannot mix with an observation-age policy")
+E               ValueError: a local fee model cannot mix with an observation-age policy
+
+src/trader_domain/risk_evaluate.py:429: ValueError</failure></testcase></testsuite></testsuites>

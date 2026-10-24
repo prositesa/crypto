@@ -1,0 +1,35 @@
+{
+  "harmless": {
+    "baseline_cases": 1,
+    "catalogue": "control-harmless-two-comments.json",
+    "credit": 0,
+    "distinct_cases": 1,
+    "expected_status": "SURVIVED",
+    "expected_two_target_modules": [
+      "src/trader_domain/risk_evaluate.py",
+      "src/trader_domain/risk_verify.py"
+    ],
+    "mutant_cases": 1,
+    "required_all_two_target_hashes_and_complete_identity": true,
+    "required_full_source_private_inventory_count": 1257,
+    "restored_cases": 1
+  },
+  "legacy_schema_refusal": {
+    "new_schema": "h4-composite-pack-v1",
+    "old_schema": "h4-pack-v1",
+    "single_target_fields_forbidden": [
+      "path",
+      "base_sha256",
+      "application",
+      "target_kind"
+    ]
+  },
+  "status": "PROPOSED_NOT_EXECUTED",
+  "wrong_second_pin": {
+    "catalogue": "control-wrong-second-pin.json",
+    "credit": 0,
+    "expected": "ValueError wrong target source pin from common.validate_pack during prepare before load_gate/output creation/Docker/native trial",
+    "native_runs": 0,
+    "only_changed_json_leaf": "mutations[0].targets[1].base_sha256"
+  }
+}

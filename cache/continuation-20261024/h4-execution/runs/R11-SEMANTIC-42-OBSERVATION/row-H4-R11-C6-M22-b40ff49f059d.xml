@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="3.392" timestamp="2026-10-24T08:50:48.580208+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_release_identity_follows_every_risk_source_byte_and_nothing_else" time="0.012"><failure message="FileNotFoundError: [Errno 2] No such file or directory: '/scratch/row-H4-R11-C6-M22-b40ff49f059d/basetemp/test_the_release_identity_foll0/src/trader/risk/notes.txt'">tmp_path = PosixPath('/scratch/row-H4-R11-C6-M22-b40ff49f059d/basetemp/test_the_release_identity_foll0')
+
+    def test_the_release_identity_follows_every_risk_source_byte_and_nothing_else(
+        tmp_path: Path,
+    ) -&gt; None:
+        root = tmp_path / "src"
+        _copy_sources(root)
+        original = risk_release_sha256(root)
+        assert original == risk_release_sha256()  # the copy is the same release
+        (root / "trader_domain" / "candles.py").write_bytes(b"# not a risk source\n")
+&gt;       (root / "trader" / "risk" / "notes.txt").write_bytes(b"not python\n")
+
+tests/unit/ctl/test_risk_engine_wiring.py:817: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/pathlib/__init__.py:796: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/row-H4-R11-C6-M22-b40ff49f059d/basetemp/test_the_release_identity_foll0/src/trader/risk/notes.txt')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+&gt;       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/scratch/row-H4-R11-C6-M22-b40ff49f059d/basetemp/test_the_release_identity_foll0/src/trader/risk/notes.txt'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_release_identity_names_the_risk_sources_of_the_running_tree" time="0.010"><failure message="AssertionError: assert 'ed04ab79545dda01a53c2be604c9e3881e85e2bc313246da14b06fde553c70af' == '15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de'&#10;  &#10;  - 15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de&#10;  + ed04ab79545dda01a53c2be604c9e3881e85e2bc313246da14b06fde553c70af">def test_the_release_identity_names_the_risk_sources_of_the_running_tree() -&gt; None:
+        identity = risk_release_sha256()
+        assert len(identity) == 64
+        assert int(identity, 16) &gt;= 0
+&gt;       assert identity == _oracle(SOURCE_ROOT) == risk_release_sha256(SOURCE_ROOT)
+E       AssertionError: assert 'ed04ab79545dda01a53c2be604c9e3881e85e2bc313246da14b06fde553c70af' == '15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de'
+E         
+E         - 15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de
+E         + ed04ab79545dda01a53c2be604c9e3881e85e2bc313246da14b06fde553c70af
+
+tests/unit/ctl/test_risk_engine_wiring.py:805: AssertionError</failure></testcase></testsuite></testsuites>

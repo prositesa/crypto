@@ -1,0 +1,56 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused[missing]",
+   "kind": "failed",
+   "fingerprint": "7ebbd09bcc3f0187b808e00f164c4cbd3ef72a957296f242bb3e0e8795358430",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_held_symbol_without_its_rederivation_source_keeps_the_entry_refused[stale]",
+   "kind": "failed",
+   "fingerprint": "d4ceba126749ddd509e331109c0959f77c1ff92818abf3b12ea49a355d3dc4e2",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.5-True]",
+   "kind": "failed",
+   "fingerprint": "473fde2ba54418d317f11afe86b00b32f59754ccfed2aaf22ca8a2db336fab8f",
+   "lines": [
+    "E           assert Fraction(2001, 4) == Fraction(2021, 4)",
+    "E            +  where Fraction(2001, 4) = CashPublication(before=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed'), baseline_record_hash='6cdfb4b22573f284b0b8525c7c1da50eab66743e2e368efec48adffcc2775177', requirement=OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id",
+    "E            +  and   Fraction(2021, 4) = Fraction(2021, 4)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1005.49999999-False]",
+   "kind": "failed",
+   "fingerprint": "f2cd747bdc1575d3341fbe9d7ac9337ce51ba997f5effb406c340f0f2292ea53",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundary[1000.5-False]",
+   "kind": "failed",
+   "fingerprint": "c4a25f0148c9ffec0eca0ae04a13a5acacf0ecd685bfe3116fbd2062b4ce97cf",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol"
+   ]
+  }
+ ],
+ "skips": {}
+}

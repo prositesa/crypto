@@ -1,0 +1,37 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[fee_timestamp]",
+   "kind": "failed",
+   "fingerprint": "55512f60e179e5b34b2c686c41debc5a796541a4778b34d7c4b6b807f0e0ab1d",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = isinstance(CashBudgetRejected(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol='ETHUSDT', act"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[account_timestamp]",
+   "kind": "failed",
+   "fingerprint": "d14a4344c70d015340df549dff54f46ea5277ee0cc2ff937c9711249008b104a",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = isinstance(CashBudgetRejected(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol='ETHUSDT', act"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[available]",
+   "kind": "failed",
+   "fingerprint": "4a6cf77e0f1e1b1e9fa4b4766f601fc1f12b811b1c65a3d8cca364ba85554afb",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = isinstance(CashBudgetRejected(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol='ETHUSDT', act"
+   ]
+  }
+ ],
+ "skips": {}
+}

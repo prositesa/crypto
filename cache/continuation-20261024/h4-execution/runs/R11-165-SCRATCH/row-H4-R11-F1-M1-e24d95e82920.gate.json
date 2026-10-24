@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_later_read_never_lowers_a_retained_hold",
+   "kind": "failed",
+   "fingerprint": "d7b9eb63967654b199264f5b3c615aedf957edbbb5692cef857141eebea537be",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol"
+   ]
+  }
+ ],
+ "skips": {}
+}

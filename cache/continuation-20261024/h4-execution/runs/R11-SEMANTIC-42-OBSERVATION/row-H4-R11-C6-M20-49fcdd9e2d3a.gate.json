@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "698f22e0ea9fd33225edd1783888e7820742b365b6edc8d7b6a99fb954113927",
+   "lines": [
+    "E           TypeError: an InstrumentSource names each instrument's family"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]",
+   "kind": "failed",
+   "fingerprint": "698f22e0ea9fd33225edd1783888e7820742b365b6edc8d7b6a99fb954113927",
+   "lines": [
+    "E           TypeError: an InstrumentSource names each instrument's family"
+   ]
+  }
+ ],
+ "skips": {}
+}

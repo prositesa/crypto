@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="12" time="0.979" timestamp="2026-10-24T08:49:08.934327+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[silent release]" time="0.051" /><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[kept trip]" time="0.010" /><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[silent engagement]" time="0.012"><failure message="Failed: DID NOT RAISE AuditWriteError">forgery = 'silent engagement'
+
+    @pytest.mark.parametrize(
+        "forgery",
+        [
+            "silent release",
+            "kept trip",
+            "silent engagement",
+            "foreign event",
+            "foreign kind",
+            "phantom release",
+            "double release",
+            "engage standing",
+            "engage absent",
+            "undeclared update",
+            "broken chain",
+            "state before event",
+        ],
+    )
+    def test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition(forgery: str) -&gt; None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+&gt;       with pytest.raises(AuditWriteError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditWriteError
+
+tests/unit/risk/test_resume_app.py:1072: Failed</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign event]" time="0.008" /><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[foreign kind]" time="0.008" /><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[phantom release]" time="0.009" /><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[double release]" time="0.009" /><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage standing]" time="0.012"><failure message="Failed: DID NOT RAISE AuditWriteError">forgery = 'engage standing'
+
+    @pytest.mark.parametrize(
+        "forgery",
+        [
+            "silent release",
+            "kept trip",
+            "silent engagement",
+            "foreign event",
+            "foreign kind",
+            "phantom release",
+            "double release",
+            "engage standing",
+            "engage absent",
+            "undeclared update",
+            "broken chain",
+            "state before event",
+        ],
+    )
+    def test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition(forgery: str) -&gt; None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+&gt;       with pytest.raises(AuditWriteError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditWriteError
+
+tests/unit/risk/test_resume_app.py:1072: Failed</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[engage absent]" time="0.014"><failure message="Failed: DID NOT RAISE AuditWriteError">forgery = 'engage absent'
+
+    @pytest.mark.parametrize(
+        "forgery",
+        [
+            "silent release",
+            "kept trip",
+            "silent engagement",
+            "foreign event",
+            "foreign kind",
+            "phantom release",
+            "double release",
+            "engage standing",
+            "engage absent",
+            "undeclared update",
+            "broken chain",
+            "state before event",
+        ],
+    )
+    def test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition(forgery: str) -&gt; None:
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+&gt;       with pytest.raises(AuditWriteError) as raised:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AuditWriteError
+
+tests/unit/risk/test_resume_app.py:1072: Failed</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[undeclared update]" time="0.011" /><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[broken chain]" time="0.010" /><testcase classname="tests.unit.risk.test_resume_app" name="test_the_state_unit_refuses_an_unaudited_or_inconsistent_transition[state before event]" time="0.008" /></testsuite></testsuites>

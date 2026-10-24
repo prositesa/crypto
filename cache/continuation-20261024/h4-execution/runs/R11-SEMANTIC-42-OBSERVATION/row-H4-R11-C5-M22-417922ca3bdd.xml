@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.118" timestamp="2026-10-24T08:49:22.763990+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_collector" name="test_a_moved_book_or_an_unusable_clock_is_refused" time="0.012"><failure message="ValueError: now_utc_ns and max_age_ns are nonnegative integers">def test_a_moved_book_or_an_unusable_clock_is_refused() -&gt; None:
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        snapshot = repository.read(RiskBook.PAPER)
+        assert snapshot is not None
+        moved = AdmissionStamp(RiskBook.PAPER, snapshot.stamp.revision + 1, snapshot.stamp.audit_head)
+        collector = _collector(repository, case)
+        with pytest.raises(CollectorUnavailable, match="moved"):
+            asyncio.run(collector.collect(case[0], moved))
+        no_time = _collector(
+            repository, case, clock=FixedClock((None,)), stage_a=_stage_a(case, unavailable=True)
+        )
+        with pytest.raises(CollectorUnavailable, match="moment"):
+&gt;           _collect(repository, no_time, case[0])
+
+tests/unit/risk/test_collector.py:1205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1524: in _collect
+    selection = guard.select(now_utc_ns=now, max_age_ns=terms.max_guard_age_ns)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:402: in select
+    _moment(now_utc_ns, max_age_ns)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+now_utc_ns = None, max_age_ns = 3000000000
+
+    def _moment(now_utc_ns: object, max_age_ns: object) -&gt; None:
+        for value in (now_utc_ns, max_age_ns):
+            if type(value) is not int or value &lt; 0:
+&gt;               raise ValueError("now_utc_ns and max_age_ns are nonnegative integers")
+E               ValueError: now_utc_ns and max_age_ns are nonnegative integers
+
+src/trader/risk/inputs.py:356: ValueError</failure></testcase></testsuite></testsuites>

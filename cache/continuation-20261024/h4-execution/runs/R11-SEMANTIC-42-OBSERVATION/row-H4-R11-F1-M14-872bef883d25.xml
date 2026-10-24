@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.092" timestamp="2026-10-24T08:49:06.219353+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.risk.test_cash_requirement" name="test_rederivation_takes_only_checked_requirements" time="0.694"><failure message="AttributeError: 'dict' object has no attribute 'expected_release_sha256'">def test_rederivation_takes_only_checked_requirements() -&gt; None:
+        held, _ = _produce(_boundary("BTC", D("1000.5")))
+        copied: Any = {field.name: getattr(held, field.name) for field in fields(held)}
+        with pytest.raises(TypeError, match="checked opening cash"):
+&gt;           rederived_native_amount(held, copied)
+
+tests/unit/risk/test_cash_requirement.py:639: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+held = OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='cash-BTC', intent_id=...fter":"5","limit":"6","used":"1"}],"valid_until_utc_ns":1791619206000000000,"venue":"USD_M","worst_case_loss_r":"1"}}')
+epoch = {'reservation_spec': ReservationSpec(original=ReservationView(reservation_id='cash-BTC', intent_id='ti_4KQBMG7VSVV557K...'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, asset='USDT'), 'e_usd': Fraction(2001, 4), 'v_usd': Fraction(2001, 4), ...}
+
+    def rederived_native_amount(held: OpeningCashRequirement, epoch: OpeningCashRequirement) -&gt; Decimal:
+        """A held ENTRY's native opening cash, derived again at another ENTRY's financial epoch.
+    
+        The hold keeps its own instrument, quantity, approved price, side, original
+        order kind and paying pool; every financial source, the book terms and the
+        decision time come from ``epoch``'s stored original. Both are checked values
+        (construction replays their evidence); the caller binds them to its own owned
+        originals and charges the larger of this and the hold's original amount.
+    
+        Raises:
+            ValueError: the releases differ, or the epoch lacks a source the hold needs
+                (its instrument, mark, fee row, exactly its paying pool, a fresh index).
+        """
+        if False:
+            raise TypeError("re-derivation needs two checked opening cash requirements")
+&gt;       if held.expected_release_sha256 != epoch.expected_release_sha256:
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'dict' object has no attribute 'expected_release_sha256'
+
+src/trader/risk/cash.py:323: AttributeError</failure></testcase></testsuite></testsuites>

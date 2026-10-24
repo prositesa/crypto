@@ -1,0 +1,62 @@
+{
+  "mutations": [
+    {
+      "complete_payload_sha256": "870bbf7d85d32462c956971b23a95b818ed53dc083e71de8322d6218cb6b2030",
+      "description": "Insert one comment in each of two native risk modules; both normalized ASTs identical",
+      "disposition": "Validation only, expected SURVIVED, H4 credit zero; runtime pending root review",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "COMPOSITE-VALIDATION-HARMLESS-TWO-COMMENTS",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-composite-proposal\\control-authority.json",
+        "id": "two-comments-no-financial-change",
+        "row_index": 0,
+        "sha256": "48b10c5e9913c8fcd6a0a1332d4b14494cd5c9d035ea02aed8c6750325735627",
+        "task": "H4-harness-validation"
+      },
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_boundaries.py::test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order"
+      ],
+      "recheck_restored": true,
+      "requirement": "Prove complete two-file application/import/byte restoration without replaying accepted faults",
+      "status": "READY",
+      "targets": [
+        {
+          "application": {
+            "expected_matches": 1,
+            "kind": "scoped_replace",
+            "new": "# Composite harness validation: harmless target 1.\nfrom collections.abc import Mapping\n",
+            "old": "from collections.abc import Mapping\n",
+            "scope": null
+          },
+          "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+          "candidate_mutant_sha256": "3ce3715dd0365c8d09d1dc9e574759ba719aef8db16a5ffda6e9eebdcc9678b6",
+          "path": "src/trader_domain/risk_evaluate.py",
+          "target_kind": "python_module"
+        },
+        {
+          "application": {
+            "expected_matches": 1,
+            "kind": "scoped_replace",
+            "new": "# Composite harness validation: harmless target 2.\nfrom __future__ import annotations\n",
+            "old": "from __future__ import annotations\n",
+            "scope": null
+          },
+          "base_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "candidate_mutant_sha256": "951c9c0d47e46c837ddbc38813f0f3ada4c7848c2f11bcfd519c8c4193a5bb42",
+          "path": "src/trader_domain/risk_verify.py",
+          "target_kind": "python_module"
+        }
+      ],
+      "tests": [
+        "tests/unit/risk/test_engine_boundaries.py::test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order"
+      ]
+    }
+  ],
+  "pack_id": "composite-two-comment-validation",
+  "schema": "h4-composite-pack-v1",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630"
+}

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="4.299" timestamp="2026-10-24T08:50:38.993318+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]" time="0.587"><failure message="TypeError: an InstrumentSource names each instrument's family">book_runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7201c6c41be0&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(635071, 635071))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """Without an injected listing the instruments are the owned native risk listings of the
+        runtime's own market source; the account, fees, guard, brackets and clock are the
+        runtime's; each injected port sits in its own slot; Binance is the one venue; the limits
+        and terms are the settings'. The guard and the leverage bound are keyed by the runtime's
+        own book, so a PAPER entry is APPROVED as a SIMULATION one is."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "instruments"}
+&gt;       engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_risk_engine_wiring.py:643: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/ctl/virtual_account.py:3023: in build_risk_engine
+    guard, brackets, clock = runtime.guard, SyntheticBrackets(owned), RepositoryClock(repository)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;trader.risk.inputs.SyntheticBrackets object at 0x7201c6c41010&gt;
+instruments = None
+
+    def __init__(self, instruments: InstrumentSource) -&gt; None:
+        if not isinstance(instruments, InstrumentSource):
+&gt;           raise TypeError("an InstrumentSource names each instrument's family")
+E           TypeError: an InstrumentSource names each instrument's family
+
+src/trader/risk/inputs.py:1899: TypeError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]" time="0.521"><failure message="TypeError: an InstrumentSource names each instrument's family">book_runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7201c5651450&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(638506, 638506))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default(
+        book_runtime: VirtualAccountRuntime, defaults: Settings
+    ) -&gt; None:
+        """Without an injected listing the instruments are the owned native risk listings of the
+        runtime's own market source; the account, fees, guard, brackets and clock are the
+        runtime's; each injected port sits in its own slot; Binance is the one venue; the limits
+        and terms are the settings'. The guard and the leverage bound are keyed by the runtime's
+        own book, so a PAPER entry is APPROVED as a SIMULATION one is."""
+        runtime = book_runtime
+        book = runtime.genesis.book
+        rig = _rig(runtime)
+        ports = {name: port for name, port in rig.ports.items() if name != "instruments"}
+&gt;       engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_risk_engine_wiring.py:643: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/ctl/virtual_account.py:3023: in build_risk_engine
+    guard, brackets, clock = runtime.guard, SyntheticBrackets(owned), RepositoryClock(repository)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;trader.risk.inputs.SyntheticBrackets object at 0x7201c5653750&gt;
+instruments = None
+
+    def __init__(self, instruments: InstrumentSource) -&gt; None:
+        if not isinstance(instruments, InstrumentSource):
+&gt;           raise TypeError("an InstrumentSource names each instrument's family")
+E           TypeError: an InstrumentSource names each instrument's family
+
+src/trader/risk/inputs.py:1899: TypeError</failure></testcase></testsuite></testsuites>

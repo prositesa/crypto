@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.902" timestamp="2026-10-24T08:49:39.086362+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_state_unit_loses_a_race_after_its_validation" time="0.064"><failure message="trader.risk.memory_store.AuditTapRefused: the audit tap does not stand at the store's head">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7cc6bf42b230&gt;
+
+    def test_a_state_unit_loses_a_race_after_its_validation(monkeypatch: pytest.MonkeyPatch) -&gt; None:
+        """A competitor publishes between the unit's off-lock validation and its swap: the unit
+        answers Stale under the publication lock and the competitor's root stands."""
+        stopped = _stopped(TripKind.DATA_OUTAGE)
+        rig = _rig(stopped)
+        stamp = _stamp(rig)
+        validate = memory_store._trip_events  # the off-lock validation step the race follows
+        armed = [True]
+        competing: list[StateEventsCommitted] = []
+    
+        def racing(*args: Any) -&gt; None:
+            if armed.pop() if armed else False:
+                competing.append(_commit_observation(rig, START + 2 * SECOND))
+            validate(*args)
+    
+        monkeypatch.setattr(memory_store, "_trip_events", racing)
+        released = _released(stopped, START + DAY)
+        records = transition_records(released, at_utc_ns=START + DAY, prev_hash=stamp.audit_head)
+&gt;       answer = rig.repository.commit_state_events(
+            PreparedStateEvents(stamp, (released.state,), records)
+        )
+
+tests/unit/risk/test_resume_app.py:1183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/memory_store.py:1892: in commit_state_events
+    self._tap_state_unit(tapped, expected.audit_head)  # a refusal aborts the swap
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;trader.risk.memory_store.MemoryRiskRepository object at 0x7cc6bed0fb60&gt;
+records = (RiskEventRecord(record_kind=&lt;RecordKind.RISK_EVENT: 'RISK_EVENT'&gt;, prev_hash='000000000000000000000000000000000000000...wdown': '0.15', 'drawdown_pending': None, 'fast': '0.02', 'risk_per_trade': '0.005'}, 'working_reset_pending': False}))
+head = '0000000000000000000000000000000000000000000000000000000000000000'
+
+    def _tap_state_unit(self, records: tuple[StateItem, ...], head: str) -&gt; None:
+        """Hand a state unit to the tap when the tap stands at ``head``; else AuditTapRefused."""
+        tap = self._audit_tap
+        if tap is None:
+            return
+        try:
+            tapped_head = tap.head_hash()
+        except Exception as exc:
+            raise AuditTapRefused("the audit tap head is unreadable") from exc
+        if tapped_head != head:
+&gt;           raise AuditTapRefused("the audit tap does not stand at the store's head")
+E           trader.risk.memory_store.AuditTapRefused: the audit tap does not stand at the store's head
+
+src/trader/risk/memory_store.py:1906: AuditTapRefused</failure></testcase></testsuite></testsuites>

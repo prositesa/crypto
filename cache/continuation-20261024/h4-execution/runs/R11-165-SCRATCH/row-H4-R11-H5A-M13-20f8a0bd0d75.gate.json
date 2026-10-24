@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming[BACKTEST-PLAN]",
+   "kind": "failed",
+   "fingerprint": "45978fc86f2719b5f44edcd5f624c2ea5f5b4daabe4d14d286111f0bf4e28dd4",
+   "lines": [
+    "E       AssertionError: assert True is (<AuthorityKind.PLAN: 'PLAN'> is <AuthorityKind.ARMING: 'ARMING'>)",
+    "E        +  where <AuthorityKind.ARMING: 'ARMING'> = AuthorityKind.ARMING"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_the_verifier_matches_the_lab_assumption_only_to_a_registered_arming[SIMULATION-PLAN]",
+   "kind": "failed",
+   "fingerprint": "45978fc86f2719b5f44edcd5f624c2ea5f5b4daabe4d14d286111f0bf4e28dd4",
+   "lines": [
+    "E       AssertionError: assert True is (<AuthorityKind.PLAN: 'PLAN'> is <AuthorityKind.ARMING: 'ARMING'>)",
+    "E        +  where <AuthorityKind.ARMING: 'ARMING'> = AuthorityKind.ARMING"
+   ]
+  }
+ ],
+ "skips": {}
+}

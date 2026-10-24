@@ -1,0 +1,166 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 17,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "eeb440773df65b15ea003a27c499529a233e60b4acf96ad02dd7e0e8505504ac",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_R72WZTXRBAV55DN04A5NGPH6JS', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.001'), approved_notional_usd",
+    "E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[PAPER]",
+   "kind": "failed",
+   "fingerprint": "219c5240adee6f96a612b3486440a0a79450424b715edb8c4c6ee87d6a3cabfa",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_C6HKSD8BYZ5ZF89RNAESVFGXF5', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.001'), approved_notional_usd=Decimal('",
+    "E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.002]",
+   "kind": "failed",
+   "fingerprint": "6ad599e50f177bb30d538296fd2e49c93bf46fbabfee37989de2083ad53af5de",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.01]",
+   "kind": "failed",
+   "fingerprint": "6ad599e50f177bb30d538296fd2e49c93bf46fbabfee37989de2083ad53af5de",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.05]",
+   "kind": "failed",
+   "fingerprint": "6ad599e50f177bb30d538296fd2e49c93bf46fbabfee37989de2083ad53af5de",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.11]",
+   "kind": "failed",
+   "fingerprint": "6ad599e50f177bb30d538296fd2e49c93bf46fbabfee37989de2083ad53af5de",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.12]",
+   "kind": "failed",
+   "fingerprint": "6ad599e50f177bb30d538296fd2e49c93bf46fbabfee37989de2083ad53af5de",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.2]",
+   "kind": "failed",
+   "fingerprint": "6ad599e50f177bb30d538296fd2e49c93bf46fbabfee37989de2083ad53af5de",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-CRYPTO_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "98eeecde3b26dfb6d914e1ef32ef72e774cef544edada806eb4da2a64929ba1b",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.010') == Decimal('0.050')",
+    "E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-QUARTERLY_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "8356a683851c7e56cc7f94390d2ddc56e0672aed2ca873a45d41ea1ba429b199",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.010') == Decimal('0.050')",
+    "E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-TRADIFI_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "df106451713ae2a643ecf9fb7301be3d413785d95ace3ce01d98613f11da4a5b",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.050') == Decimal('0.100')",
+    "E        +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-CRYPTO_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "98eeecde3b26dfb6d914e1ef32ef72e774cef544edada806eb4da2a64929ba1b",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.010') == Decimal('0.050')",
+    "E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-QUARTERLY_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "8356a683851c7e56cc7f94390d2ddc56e0672aed2ca873a45d41ea1ba429b199",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.010') == Decimal('0.050')",
+    "E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-TRADIFI_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "df106451713ae2a643ecf9fb7301be3d413785d95ace3ce01d98613f11da4a5b",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.050') == Decimal('0.100')",
+    "E        +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-CRYPTO_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "98eeecde3b26dfb6d914e1ef32ef72e774cef544edada806eb4da2a64929ba1b",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.010') == Decimal('0.050')",
+    "E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-QUARTERLY_DELIVERY]",
+   "kind": "failed",
+   "fingerprint": "8356a683851c7e56cc7f94390d2ddc56e0672aed2ca873a45d41ea1ba429b199",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.010') == Decimal('0.050')",
+    "E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-TRADIFI_PERPETUAL]",
+   "kind": "failed",
+   "fingerprint": "df106451713ae2a643ecf9fb7301be3d413785d95ace3ce01d98613f11da4a5b",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.050') == Decimal('0.100')",
+    "E        +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff"
+   ]
+  }
+ ],
+ "skips": {}
+}

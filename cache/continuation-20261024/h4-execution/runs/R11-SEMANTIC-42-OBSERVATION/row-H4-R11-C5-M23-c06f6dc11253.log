@@ -1,0 +1,67 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_the_moment_is_pinned_once_after_every_read[own-clock] __________
+
+stage = 'own-clock'
+
+    @pytest.mark.parametrize("stage", ["stage-a", "own-clock"])
+    def test_the_moment_is_pinned_once_after_every_read(stage: str) -> None:
+        """Stage A's own owned-clock reading pins the moment when Stage A is collected; without
+        it the decision clock is read exactly once. Either way the pin follows the awaited depth
+        read, the guard read (a virtual guard derives its facts at its own clock read) and the
+        read of the candidate's leverage bound."""
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        log: list[str] = []
+        later = NOW_UTC_NS + 1_000_000_000
+        clock = LoggedClock(log, (later,))
+        producer = _stage_a(case, log=log, unavailable=stage == "own-clock")
+        collector = _collector(
+            repository,
+            case,
+            venues={BINANCE: _logged(case, log)},
+            clock=clock,
+            stage_a=producer,
+            guards=_guards(case, LoggedGuard(log, _virtual(case)), LoggedLeverage(log, _bounds(case))),
+        )
+>       packet = _collect(repository, collector, case[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_collector.py:1126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1522: in _collect
+    stage_a = self._stage_a_of(intent)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1712: in _stage_a_of
+    retained = producer(intent)
+               ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = FixedStageA(derived=DerivedInputs(instruments=(InstrumentDerived(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_...19411536059), now_utc_ns=1791619201000000000, log=['depth', 'guard', 'bound', 'stage-a'], clock=None, unavailable=True)
+intent = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+
+    def __call__(self, intent: TradeIntent) -> NativeStageA:
+        self.log.append("stage-a")
+        if self.unavailable:
+>           raise NativeStageAUnavailable("the fixture producer is unavailable")
+E           trader.risk.inputs.NativeStageAUnavailable: the fixture producer is unavailable
+
+tests/unit/risk/test_collector.py:177: NativeStageAUnavailable
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]
+1 failed in 2.79s

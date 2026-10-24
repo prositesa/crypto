@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.890" timestamp="2026-10-24T08:50:40.000648+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound" time="0.003"><failure message="AssertionError: assert Decimal('0.0507') == Decimal('0.050')&#10; +  where Decimal('0.0507') = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.0507'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff&#10; +    where GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.0507'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000) = leverage_bound(InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'))&#10; +      where leverage_bound = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x762bd4f7d590&gt;.leverage_bound&#10; +  and   Decimal('0.050') = D('0.050')">def test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound() -&gt; None:
+        """c_v is the view's f_v on OKX (its liquidation line includes the close fee) and 0 on
+        Binance and Bybit, whatever their f_v; OKX without its constant is unknown."""
+        view = replace(quiet_ceiling(), f_v=MappingProxyType({venue: D(".0007") for venue in VenueId}))
+        okx = InstrumentKey(ContractVenue.OKX_SWAP, "BTCUSDT")
+        table = _synthetic(okx, ContractFamily.CRYPTO_PERPETUAL)
+        assert _source(view=view, tables=(table,)).leverage_bound(okx).m_eff == D("0.0507")
+        for segment in (ContractVenue.USD_M, ContractVenue.BYBIT_LINEAR):
+            key = InstrumentKey(segment, "BTCUSDT")
+            source = _source(view=view, tables=(_synthetic(key, ContractFamily.CRYPTO_PERPETUAL),))
+&gt;           assert source.leverage_bound(key).m_eff == D("0.050")
+E           AssertionError: assert Decimal('0.0507') == Decimal('0.050')
+E            +  where Decimal('0.0507') = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.0507'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+E            +    where GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.0507'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000) = leverage_bound(InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'))
+E            +      where leverage_bound = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x762bd4f7d590&gt;.leverage_bound
+E            +  and   Decimal('0.050') = D('0.050')
+
+tests/unit/risk/test_paper_guard_source.py:846: AssertionError</failure></testcase></testsuite></testsuites>

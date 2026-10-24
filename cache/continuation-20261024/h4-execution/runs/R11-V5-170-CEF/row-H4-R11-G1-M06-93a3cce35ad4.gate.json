@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound",
+   "kind": "failed",
+   "fingerprint": "4ddd0717e59a8a9ac0e02045d9c1152cc5a3f1f4a0121bdb6e11d8985f54a5af",
+   "lines": [
+    "E           AssertionError: assert Decimal('0.0507') == Decimal('0.050')",
+    "E            +  where Decimal('0.0507') = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.0507'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff",
+    "E            +    where GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.0507'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000) = leverage_bound(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'))",
+    "E            +      where leverage_bound = <trader.risk.paper_leverage.PaperLeverageBound object at 0x?>.leverage_bound",
+    "E            +  and   Decimal('0.050') = D('0.050')"
+   ]
+  }
+ ],
+ "skips": {}
+}

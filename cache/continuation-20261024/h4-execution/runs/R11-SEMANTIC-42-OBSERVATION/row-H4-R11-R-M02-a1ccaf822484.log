@@ -1,0 +1,52 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_a_reduction_is_answered_without_a_usable_owned_clock[CLOSE] _______
+
+action = 'CLOSE'
+
+    @pytest.mark.parametrize("action", REDUCTIONS)
+    def test_a_reduction_is_answered_without_a_usable_owned_clock(action: str) -> None:
+        """INV-20: L0 decides a reduction from the position alone, so an owned clock without a
+        usable time does not refuse it (an entry is refused: see below). Its packet carries the
+        unread moment 0, never host time."""
+        case = _reduction(RiskBook.PAPER, action)
+        repository = _repository(case)
+        clock = FixedClock((None,))
+        collector = _reducing_collector(repository, case, clock)
+>       packet = _collect(repository, collector, case[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_collector.py:1073: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_collector.py:421: in _collect
+    return asyncio.run(collector.collect(intent, snapshot.stamp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1454: in collect
+    return await self._collect(intent, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:1490: in _collect
+    inputs=_inputs(book, self._pin(), known, (), _Read(), ()),
+                         ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.risk.inputs.RiskCollector object at 0x77342279ee40>
+
+    def _pin(self) -> int:
+        now = self._clock.now_utc_ns()
+        if type(now) is not int or now < 0:
+>           raise CollectorUnavailable("no owned exchange-corrected moment")
+E           trader.risk.inputs.CollectorUnavailable: no owned exchange-corrected moment
+
+src/trader/risk/inputs.py:1670: CollectorUnavailable
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_a_reduction_is_answered_without_a_usable_owned_clock[CLOSE]
+1 failed in 2.68s

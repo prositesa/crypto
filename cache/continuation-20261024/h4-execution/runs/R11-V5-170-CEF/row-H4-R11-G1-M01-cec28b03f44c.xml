@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="17" skipped="0" tests="23" time="11.680" timestamp="2026-10-24T08:50:00.328853+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.ctl.test_paper_engine_end_to_end" name="test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]" time="2.966"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = RiskVerdict(intent_id='ti_R72WZTXRBAV55DN04A5NGPH6JS', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.001'), approved_notional_usd=Decimal('82.76'), approved_notional_fraction=Decimal('0.008276'), effective_leverage=1, margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, margin_asset='USDT', max_loss_fraction=Decimal('0.001030016395'), worst_case_loss_r=Decimal('0.5150081975'), risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=Decimal('0.49408'), cvar_contribution_fraction=None, utilization=(LimitUse(code=&lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'&gt;, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;, used=Decimal('10.30016395'), limit=Decimal('150'), headroom_after=Decimal('139.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, used=Decimal('82.76'), limit=Decimal('15000'), headroom_after=Decimal('14917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, used=Decimal('82.76'), limit=Decimal('10000'), headroom_after=Decimal('9917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'&gt;, used=Decimal('10.30016395'), limit=Decimal('150'), headroom_after=Decimal('139.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;, used=Decimal('10.30016395'), limit=Decimal('100'), headroom_after=Decimal('89.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'&gt;, used=Decimal('10.30016395'), limit=Decimal('75'), headroom_after=Decimal('64.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, used=Decimal('24.86938'), limit=Decimal('300'), headroom_after=Decimal('275.13062'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, used=Decimal('24.86938'), limit=Decimal('1200'), headroom_after=Decimal('1175.13062'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, used=Decimal('82.76'), limit=Decimal('6000'), headroom_after=Decimal('5917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, used=Decimal('82.80138'), limit=Decimal('10000'), headroom_after=Decimal('9917.19862'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;, used=Decimal('1'), limit=Decimal('6'), headroom_after=Decimal('5'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;)), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=1792831811310461957, inputs_hash='a7e0480f2c6745f63940527f1f343df1797eb856d65db8bdcc39fe304e40aecc', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id='rsv_ec7da948f86a790c60079a5663d1794a690fdc86', binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;, management_action=None, policy_hash='049d50df2faeb56a76a2f6c0c734707cde6ea4dbe933afb6b539a425a09b5492', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+
+    @pytest.mark.parametrize("book", BOOKS, ids=[book.value for book in BOOKS])
+    def test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code(
+        defaults: Settings, book: RiskBook
+    ) -&gt; None:
+        """The cap of G7 (P4:1736, RISK.LIMIT_LIQUIDATION_BUFFER) with the book's own bound: a stop
+        12% below the entry needs leverage 1, above floor(.52 / .53) = 0 at the virtual m_eff .05,
+        so the entry is REJECTED with exactly that code, committed, and reserves nothing. A stop 11%
+        below fits leverage 1 (floor(.56 / .49) = 1) and is APPROVED. The tier-0 rate .01 (the
+        fixture's bound) would have admitted the 12% stop: the refusal is the virtual bound's."""
+        assert not _g7_allows_one(D("0.12"), D("0.050"))
+        assert _g7_allows_one(D("0.12"), D("0.010"))
+        assert _g7_allows_one(D("0.11"), D("0.050"))
+        runtime = _runtime(book=book)
+        risk = "0.002"  # 20 USD of the 10,000: at least the 0.001 BTC minimum at a 12% stop
+        rig = _rig(runtime)
+        intent = _btc_entry(rig, risk=risk, stop="72828.80", trigger_ref="opp-g7-twelve")
+        refused = _evaluate(_engine(runtime, defaults, rig), intent)
+        verdict = refused.verdict
+&gt;       assert verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = RiskVerdict(intent_id='ti_R72WZTXRBAV55DN04A5NGPH6JS', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.001'), approved_notional_usd=Decimal('82.76'), approved_notional_fraction=Decimal('0.008276'), effective_leverage=1, margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, margin_asset='USDT', max_loss_fraction=Decimal('0.001030016395'), worst_case_loss_r=Decimal('0.5150081975'), risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=Decimal('0.49408'), cvar_contribution_fraction=None, utilization=(LimitUse(code=&lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'&gt;, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;, used=Decimal('10.30016395'), limit=Decimal('150'), headroom_after=Decimal('139.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, used=Decimal('82.76'), limit=Decimal('15000'), headroom_after=Decimal('14917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, used=Decimal('82.76'), limit=Decimal('10000'), headroom_after=Decimal('9917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'&gt;, used=Decimal('10.30016395'), limit=Decimal('150'), headroom_after=Decimal('139.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;, used=Decimal('10.30016395'), limit=Decimal('100'), headroom_after=Decimal('89.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'&gt;, used=Decimal('10.30016395'), limit=Decimal('75'), headroom_after=Decimal('64.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, used=Decimal('24.86938'), limit=Decimal('300'), headroom_after=Decimal('275.13062'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, used=Decimal('24.86938'), limit=Decimal('1200'), headroom_after=Decimal('1175.13062'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, used=Decimal('82.76'), limit=Decimal('6000'), headroom_after=Decimal('5917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, used=Decimal('82.80138'), limit=Decimal('10000'), headroom_after=Decimal('9917.19862'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;, used=Decimal('1'), limit=Decimal('6'), headroom_after=Decimal('5'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;)), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=1792831811310461957, inputs_hash='a7e0480f2c6745f63940527f1f343df1797eb856d65db8bdcc39fe304e40aecc', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id='rsv_ec7da948f86a790c60079a5663d1794a690fdc86', binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;, management_action=None, policy_hash='049d50df2faeb56a76a2f6c0c734707cde6ea4dbe933afb6b539a425a09b5492', gates=GateReport(codes=(), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests/unit/ctl/test_paper_engine_end_to_end.py:211: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_paper_engine_end_to_end" name="test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[PAPER]" time="2.605"><failure message="AssertionError: assert &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;&#10; +  where &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = RiskVerdict(intent_id='ti_C6HKSD8BYZ5ZF89RNAESVFGXF5', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.001'), approved_notional_usd=Decimal('82.76'), approved_notional_fraction=Decimal('0.008276'), effective_leverage=1, margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, margin_asset='USDT', max_loss_fraction=Decimal('0.001030016395'), worst_case_loss_r=Decimal('0.5150081975'), risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=Decimal('0.49408'), cvar_contribution_fraction=None, utilization=(LimitUse(code=&lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'&gt;, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;, used=Decimal('10.30016395'), limit=Decimal('150'), headroom_after=Decimal('139.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, used=Decimal('82.76'), limit=Decimal('15000'), headroom_after=Decimal('14917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, used=Decimal('82.76'), limit=Decimal('10000'), headroom_after=Decimal('9917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'&gt;, used=Decimal('10.30016395'), limit=Decimal('150'), headroom_after=Decimal('139.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;, used=Decimal('10.30016395'), limit=Decimal('100'), headroom_after=Decimal('89.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'&gt;, used=Decimal('10.30016395'), limit=Decimal('75'), headroom_after=Decimal('64.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, used=Decimal('24.86938'), limit=Decimal('300'), headroom_after=Decimal('275.13062'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, used=Decimal('24.86938'), limit=Decimal('1200'), headroom_after=Decimal('1175.13062'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, used=Decimal('82.76'), limit=Decimal('6000'), headroom_after=Decimal('5917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, used=Decimal('82.80138'), limit=Decimal('10000'), headroom_after=Decimal('9917.19862'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;, used=Decimal('1'), limit=Decimal('6'), headroom_after=Decimal('5'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;)), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=1792831814588828284, inputs_hash='33924ae701d52afeebefb694b3fa61c092110d8cc03e99271b670b76a5f1520d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id='rsv_3e3d4da72c394a090a77a5be05e86a7a78a07cd2', binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;, management_action=None, policy_hash='a9fd0b142744aee64ea160e7c7f22cae06d62ec10d7e17196553684475919595', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision&#10; +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize("book", BOOKS, ids=[book.value for book in BOOKS])
+    def test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code(
+        defaults: Settings, book: RiskBook
+    ) -&gt; None:
+        """The cap of G7 (P4:1736, RISK.LIMIT_LIQUIDATION_BUFFER) with the book's own bound: a stop
+        12% below the entry needs leverage 1, above floor(.52 / .53) = 0 at the virtual m_eff .05,
+        so the entry is REJECTED with exactly that code, committed, and reserves nothing. A stop 11%
+        below fits leverage 1 (floor(.56 / .49) = 1) and is APPROVED. The tier-0 rate .01 (the
+        fixture's bound) would have admitted the 12% stop: the refusal is the virtual bound's."""
+        assert not _g7_allows_one(D("0.12"), D("0.050"))
+        assert _g7_allows_one(D("0.12"), D("0.010"))
+        assert _g7_allows_one(D("0.11"), D("0.050"))
+        runtime = _runtime(book=book)
+        risk = "0.002"  # 20 USD of the 10,000: at least the 0.001 BTC minimum at a 12% stop
+        rig = _rig(runtime)
+        intent = _btc_entry(rig, risk=risk, stop="72828.80", trigger_ref="opp-g7-twelve")
+        refused = _evaluate(_engine(runtime, defaults, rig), intent)
+        verdict = refused.verdict
+&gt;       assert verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; is &lt;VerdictDecision.REJECTED: 'REJECTED'&gt;
+E        +  where &lt;VerdictDecision.APPROVED: 'APPROVED'&gt; = RiskVerdict(intent_id='ti_C6HKSD8BYZ5ZF89RNAESVFGXF5', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.001'), approved_notional_usd=Decimal('82.76'), approved_notional_fraction=Decimal('0.008276'), effective_leverage=1, margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, margin_asset='USDT', max_loss_fraction=Decimal('0.001030016395'), worst_case_loss_r=Decimal('0.5150081975'), risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=Decimal('0.49408'), cvar_contribution_fraction=None, utilization=(LimitUse(code=&lt;RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'&gt;, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_UNDERLYING: 'RISK.LIMIT_UNDERLYING'&gt;, used=Decimal('82.76'), limit=Decimal('2500'), headroom_after=Decimal('2417.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_FAMILY: 'RISK.LIMIT_FAMILY'&gt;, used=Decimal('10.30016395'), limit=Decimal('150'), headroom_after=Decimal('139.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, used=Decimal('82.76'), limit=Decimal('15000'), headroom_after=Decimal('14917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, used=Decimal('82.76'), limit=Decimal('10000'), headroom_after=Decimal('9917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_OPEN_RISK: 'RISK.LIMIT_OPEN_RISK'&gt;, used=Decimal('10.30016395'), limit=Decimal('150'), headroom_after=Decimal('139.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'&gt;, used=Decimal('10.30016395'), limit=Decimal('100'), headroom_after=Decimal('89.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_SECTOR: 'RISK.LIMIT_SECTOR'&gt;, used=Decimal('10.30016395'), limit=Decimal('75'), headroom_after=Decimal('64.69983605'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, used=Decimal('24.86938'), limit=Decimal('300'), headroom_after=Decimal('275.13062'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;, used=Decimal('24.86938'), limit=Decimal('1200'), headroom_after=Decimal('1175.13062'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_MARGIN_BUDGET: 'RISK.LIMIT_MARGIN_BUDGET'&gt;, used=Decimal('82.76'), limit=Decimal('6000'), headroom_after=Decimal('5917.24'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;, used=Decimal('82.80138'), limit=Decimal('10000'), headroom_after=Decimal('9917.19862'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;), LimitUse(code=&lt;RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'&gt;, used=Decimal('1'), limit=Decimal('6'), headroom_after=Decimal('5'), binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;)), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=1792831814588828284, inputs_hash='33924ae701d52afeebefb694b3fa61c092110d8cc03e99271b670b76a5f1520d', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id='rsv_3e3d4da72c394a090a77a5be05e86a7a78a07cd2', binding_scope=&lt;ScopeKind.VENUE: 'VENUE'&gt;, management_action=None, policy_hash='a9fd0b142744aee64ea160e7c7f22cae06d62ec10d7e17196553684475919595', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +  and   &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = VerdictDecision.REJECTED
+
+tests/unit/ctl/test_paper_engine_end_to_end.py:211: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.002]" time="0.002"><failure message="assert False&#10; +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x792647b3aa40&gt;)">distance = '0.002'
+
+    @pytest.mark.parametrize("distance", ["0.002", "0.01", "0.05", "0.11", "0.12", "0.2"])
+    def test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw(
+        distance: str,
+    ) -&gt; None:
+        """The safe box answers one order with the rate of ITS tier (si-design G7). Whatever tier an
+        order of the table lands in, the line L0 draws with the virtual m_eff is at or below the
+        line drawn with that tier's own m_eff, and equal for the top tier (the bound is tight)."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(tables=(table,)).leverage_bound(BTC)
+        price = D(100)
+        stop = price * (1 - D(distance))
+    
+        def line(m_eff: Decimal) -&gt; int:
+            case = FenceLeverageCase(
+                entry_price=price,
+                declared_stop=stop,
+                buffer_beyond_stop=D(3),
+                m_eff=m_eff,
+                guard_l_max=50,
+                ceiling_l_max=50,
+                target_leverage=1,
+            )
+            return fence_leverage(case).max_leverage
+    
+        safe_box = [line(max(D("0.005"), tier.maint_margin_ratio)) for tier in table.tiers]
+&gt;       assert all(bound.m_eff &gt;= tier.maint_margin_ratio for tier in table.tiers)
+E       assert False
+E        +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x792647b3aa40&gt;)
+
+tests/unit/risk/test_paper_guard_source.py:817: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.01]" time="0.002"><failure message="assert False&#10; +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x792647b3b3e0&gt;)">distance = '0.01'
+
+    @pytest.mark.parametrize("distance", ["0.002", "0.01", "0.05", "0.11", "0.12", "0.2"])
+    def test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw(
+        distance: str,
+    ) -&gt; None:
+        """The safe box answers one order with the rate of ITS tier (si-design G7). Whatever tier an
+        order of the table lands in, the line L0 draws with the virtual m_eff is at or below the
+        line drawn with that tier's own m_eff, and equal for the top tier (the bound is tight)."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(tables=(table,)).leverage_bound(BTC)
+        price = D(100)
+        stop = price * (1 - D(distance))
+    
+        def line(m_eff: Decimal) -&gt; int:
+            case = FenceLeverageCase(
+                entry_price=price,
+                declared_stop=stop,
+                buffer_beyond_stop=D(3),
+                m_eff=m_eff,
+                guard_l_max=50,
+                ceiling_l_max=50,
+                target_leverage=1,
+            )
+            return fence_leverage(case).max_leverage
+    
+        safe_box = [line(max(D("0.005"), tier.maint_margin_ratio)) for tier in table.tiers]
+&gt;       assert all(bound.m_eff &gt;= tier.maint_margin_ratio for tier in table.tiers)
+E       assert False
+E        +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x792647b3b3e0&gt;)
+
+tests/unit/risk/test_paper_guard_source.py:817: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.05]" time="0.002"><failure message="assert False&#10; +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x79264794fae0&gt;)">distance = '0.05'
+
+    @pytest.mark.parametrize("distance", ["0.002", "0.01", "0.05", "0.11", "0.12", "0.2"])
+    def test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw(
+        distance: str,
+    ) -&gt; None:
+        """The safe box answers one order with the rate of ITS tier (si-design G7). Whatever tier an
+        order of the table lands in, the line L0 draws with the virtual m_eff is at or below the
+        line drawn with that tier's own m_eff, and equal for the top tier (the bound is tight)."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(tables=(table,)).leverage_bound(BTC)
+        price = D(100)
+        stop = price * (1 - D(distance))
+    
+        def line(m_eff: Decimal) -&gt; int:
+            case = FenceLeverageCase(
+                entry_price=price,
+                declared_stop=stop,
+                buffer_beyond_stop=D(3),
+                m_eff=m_eff,
+                guard_l_max=50,
+                ceiling_l_max=50,
+                target_leverage=1,
+            )
+            return fence_leverage(case).max_leverage
+    
+        safe_box = [line(max(D("0.005"), tier.maint_margin_ratio)) for tier in table.tiers]
+&gt;       assert all(bound.m_eff &gt;= tier.maint_margin_ratio for tier in table.tiers)
+E       assert False
+E        +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x79264794fae0&gt;)
+
+tests/unit/risk/test_paper_guard_source.py:817: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.11]" time="0.002"><failure message="assert False&#10; +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x79264794edc0&gt;)">distance = '0.11'
+
+    @pytest.mark.parametrize("distance", ["0.002", "0.01", "0.05", "0.11", "0.12", "0.2"])
+    def test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw(
+        distance: str,
+    ) -&gt; None:
+        """The safe box answers one order with the rate of ITS tier (si-design G7). Whatever tier an
+        order of the table lands in, the line L0 draws with the virtual m_eff is at or below the
+        line drawn with that tier's own m_eff, and equal for the top tier (the bound is tight)."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(tables=(table,)).leverage_bound(BTC)
+        price = D(100)
+        stop = price * (1 - D(distance))
+    
+        def line(m_eff: Decimal) -&gt; int:
+            case = FenceLeverageCase(
+                entry_price=price,
+                declared_stop=stop,
+                buffer_beyond_stop=D(3),
+                m_eff=m_eff,
+                guard_l_max=50,
+                ceiling_l_max=50,
+                target_leverage=1,
+            )
+            return fence_leverage(case).max_leverage
+    
+        safe_box = [line(max(D("0.005"), tier.maint_margin_ratio)) for tier in table.tiers]
+&gt;       assert all(bound.m_eff &gt;= tier.maint_margin_ratio for tier in table.tiers)
+E       assert False
+E        +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x79264794edc0&gt;)
+
+tests/unit/risk/test_paper_guard_source.py:817: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.12]" time="0.002"><failure message="assert False&#10; +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x79264794fbc0&gt;)">distance = '0.12'
+
+    @pytest.mark.parametrize("distance", ["0.002", "0.01", "0.05", "0.11", "0.12", "0.2"])
+    def test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw(
+        distance: str,
+    ) -&gt; None:
+        """The safe box answers one order with the rate of ITS tier (si-design G7). Whatever tier an
+        order of the table lands in, the line L0 draws with the virtual m_eff is at or below the
+        line drawn with that tier's own m_eff, and equal for the top tier (the bound is tight)."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(tables=(table,)).leverage_bound(BTC)
+        price = D(100)
+        stop = price * (1 - D(distance))
+    
+        def line(m_eff: Decimal) -&gt; int:
+            case = FenceLeverageCase(
+                entry_price=price,
+                declared_stop=stop,
+                buffer_beyond_stop=D(3),
+                m_eff=m_eff,
+                guard_l_max=50,
+                ceiling_l_max=50,
+                target_leverage=1,
+            )
+            return fence_leverage(case).max_leverage
+    
+        safe_box = [line(max(D("0.005"), tier.maint_margin_ratio)) for tier in table.tiers]
+&gt;       assert all(bound.m_eff &gt;= tier.maint_margin_ratio for tier in table.tiers)
+E       assert False
+E        +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x79264794fbc0&gt;)
+
+tests/unit/risk/test_paper_guard_source.py:817: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw[0.2]" time="0.001"><failure message="assert False&#10; +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x79264b7d1ee0&gt;)">distance = '0.2'
+
+    @pytest.mark.parametrize("distance", ["0.002", "0.01", "0.05", "0.11", "0.12", "0.2"])
+    def test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw(
+        distance: str,
+    ) -&gt; None:
+        """The safe box answers one order with the rate of ITS tier (si-design G7). Whatever tier an
+        order of the table lands in, the line L0 draws with the virtual m_eff is at or below the
+        line drawn with that tier's own m_eff, and equal for the top tier (the bound is tight)."""
+        table = _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL)
+        bound = _source(tables=(table,)).leverage_bound(BTC)
+        price = D(100)
+        stop = price * (1 - D(distance))
+    
+        def line(m_eff: Decimal) -&gt; int:
+            case = FenceLeverageCase(
+                entry_price=price,
+                declared_stop=stop,
+                buffer_beyond_stop=D(3),
+                m_eff=m_eff,
+                guard_l_max=50,
+                ceiling_l_max=50,
+                target_leverage=1,
+            )
+            return fence_leverage(case).max_leverage
+    
+        safe_box = [line(max(D("0.005"), tier.maint_margin_ratio)) for tier in table.tiers]
+&gt;       assert all(bound.m_eff &gt;= tier.maint_margin_ratio for tier in table.tiers)
+E       assert False
+E        +  where False = all(&lt;generator object test_no_order_of_the_table_gets_a_looser_g7_line_than_the_safe_box_would_draw.&lt;locals&gt;.&lt;genexpr&gt; at 0x79264b7d1ee0&gt;)
+
+tests/unit/risk/test_paper_guard_source.py:817: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-CRYPTO_PERPETUAL]" time="0.002"><failure message="AssertionError: assert Decimal('0.010') == Decimal('0.050')&#10; +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT')
+family = &lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;
+highest = Decimal('0.050'), book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.010') == Decimal('0.050')
+E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-QUARTERLY_DELIVERY]" time="0.002"><failure message="AssertionError: assert Decimal('0.010') == Decimal('0.050')&#10; +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT_261225')
+family = &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;
+highest = Decimal('0.050'), book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.010') == Decimal('0.050')
+E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-TRADIFI_PERPETUAL]" time="0.002"><failure message="AssertionError: assert Decimal('0.050') == Decimal('0.100')&#10; +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XAUUSDT')
+family = &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;
+highest = Decimal('0.100'), book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.050') == Decimal('0.100')
+E        +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_PERPETUAL]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[PAPER-COIN_M_DELIVERY]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-CRYPTO_PERPETUAL]" time="0.002"><failure message="AssertionError: assert Decimal('0.010') == Decimal('0.050')&#10; +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT')
+family = &lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;
+highest = Decimal('0.050'), book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.010') == Decimal('0.050')
+E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-QUARTERLY_DELIVERY]" time="0.001"><failure message="AssertionError: assert Decimal('0.010') == Decimal('0.050')&#10; +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT_261225')
+family = &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;
+highest = Decimal('0.050'), book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.010') == Decimal('0.050')
+E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-TRADIFI_PERPETUAL]" time="0.001"><failure message="AssertionError: assert Decimal('0.050') == Decimal('0.100')&#10; +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XAUUSDT')
+family = &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;
+highest = Decimal('0.100'), book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.050') == Decimal('0.100')
+E        +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_PERPETUAL]" time="0.002" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[SIMULATION-COIN_M_DELIVERY]" time="0.002" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-CRYPTO_PERPETUAL]" time="0.002"><failure message="AssertionError: assert Decimal('0.010') == Decimal('0.050')&#10; +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT')
+family = &lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;
+highest = Decimal('0.050'), book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.010') == Decimal('0.050')
+E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-QUARTERLY_DELIVERY]" time="0.002"><failure message="AssertionError: assert Decimal('0.010') == Decimal('0.050')&#10; +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT_261225')
+family = &lt;ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'&gt;
+highest = Decimal('0.050'), book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.010') == Decimal('0.050')
+E        +  where Decimal('0.010') = GuardLeverageBound(symbol='BTCUSDT_261225', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.010'), bracket_sha256='d0e2c533d8ca14fb5c45fe9d576e0a6054acf2a4ea52eae95bcd5a6a6f9faf71', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-TRADIFI_PERPETUAL]" time="0.002"><failure message="AssertionError: assert Decimal('0.050') == Decimal('0.100')&#10; +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff">key = InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='XAUUSDT')
+family = &lt;ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'&gt;
+highest = Decimal('0.100'), book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+
+    @pytest.mark.parametrize(
+        ("key", "family", "highest"), FAMILY_TABLES, ids=[row[1].value for row in FAMILY_TABLES]
+    )
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on(
+        key: InstrumentKey, family: ContractFamily, highest: Decimal, book: RiskBook
+    ) -&gt; None:
+        """m_eff is the table's HIGHEST maintenance rate (Binance has no fee in its line), the cited
+        sha256 is that of the synthetic table L0 sizes on (both L0's and the verifier's hash), L_max
+        is the order-free part of G7 (the LEVERAGE ceiling 50) and the time is one owned reading."""
+        table = _synthetic(key, family)
+        source = _source(tables=(table,), book=book)
+        bound = source.leverage_bound(key)
+        assert type(bound) is GuardLeverageBound
+        assert bound.key == key
+&gt;       assert bound.m_eff == highest
+E       AssertionError: assert Decimal('0.050') == Decimal('0.100')
+E        +  where Decimal('0.050') = GuardLeverageBound(symbol='XAUUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, m_eff=Decimal('0.050'), bracket_sha256='4a70f81008d954ef4a60431f562a54c1573f89f8511afa62c6e6b0309acf64c5', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+
+tests/unit/risk/test_paper_guard_source.py:785: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_PERPETUAL]" time="0.001" /><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_the_virtual_bound_answers_for_the_worst_order_of_the_table_l0_sizes_on[BACKTEST-COIN_M_DELIVERY]" time="0.001" /></testsuite></testsuites>

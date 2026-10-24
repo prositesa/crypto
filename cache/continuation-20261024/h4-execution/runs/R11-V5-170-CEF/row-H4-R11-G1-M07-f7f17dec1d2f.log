@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound ____
+
+    def test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound() -> None:
+        """c_v is the view's f_v on OKX (its liquidation line includes the close fee) and 0 on
+        Binance and Bybit, whatever their f_v; OKX without its constant is unknown."""
+        view = replace(quiet_ceiling(), f_v=MappingProxyType({venue: D(".0007") for venue in VenueId}))
+        okx = InstrumentKey(ContractVenue.OKX_SWAP, "BTCUSDT")
+        table = _synthetic(okx, ContractFamily.CRYPTO_PERPETUAL)
+        assert _source(view=view, tables=(table,)).leverage_bound(okx).m_eff == D("0.0507")
+        for segment in (ContractVenue.USD_M, ContractVenue.BYBIT_LINEAR):
+            key = InstrumentKey(segment, "BTCUSDT")
+            source = _source(view=view, tables=(_synthetic(key, ContractFamily.CRYPTO_PERPETUAL),))
+            assert source.leverage_bound(key).m_eff == D("0.050")
+        binance_only = replace(view, f_v=MappingProxyType({VenueId.BINANCE: D(".0006")}))
+>       with pytest.raises(PaperLeverageUnavailable, match="fee constant"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperLeverageUnavailable
+
+tests/unit/risk/test_paper_guard_source.py:848: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound
+1 failed in 1.03s

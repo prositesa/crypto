@@ -1,0 +1,85 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_a_later_read_rederives_the_retained_hold_and_binds_it_once[fee_timestamp] _
+
+changed = 'fee_timestamp'
+
+    @pytest.mark.parametrize("changed", ["fee_timestamp", "account_timestamp", "available"])
+    def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str) -> None:
+        """R11 F1 replaces the one-epoch refusal: each read is its own financial epoch."""
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        if changed == "available":
+            case = _reread(case, available=D("1001.5"))
+        else:
+            case = _reread(case, stamp="fee" if changed == "fee_timestamp" else "account")
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.financial_projection != first.requirement.financial_projection
+        stored = _snapshot(repo).cash_holds
+        result = repo.commit(unit)
+>       assert isinstance(result, Committed)
+E       AssertionError: assert False
+E        +  where False = isinstance(CashBudgetRejected(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol='ETHUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('100'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.NOTIONAL_FRACTION: 'NOTIONAL_FRACTION'>, value=Decimal('0.05')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('99'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)), current=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed'), reason=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, detail='retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance', paying_pool=PayingPool(book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, asset='USDT'), available_native=Decimal('1000.5'), held_native=Fraction(2001, 2), new_native=Decimal('500.25'), baseline_record_hash='392e37aef8bb59965a580b92f4c4bc131bdd94bf1cd0e58ac4bfd7bbc9712119'), Committed)
+
+tests/unit/risk/test_cash_memory.py:269: AssertionError
+_ test_a_later_read_rederives_the_retained_hold_and_binds_it_once[account_timestamp] _
+
+changed = 'account_timestamp'
+
+    @pytest.mark.parametrize("changed", ["fee_timestamp", "account_timestamp", "available"])
+    def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str) -> None:
+        """R11 F1 replaces the one-epoch refusal: each read is its own financial epoch."""
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        if changed == "available":
+            case = _reread(case, available=D("1001.5"))
+        else:
+            case = _reread(case, stamp="fee" if changed == "fee_timestamp" else "account")
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.financial_projection != first.requirement.financial_projection
+        stored = _snapshot(repo).cash_holds
+        result = repo.commit(unit)
+>       assert isinstance(result, Committed)
+E       AssertionError: assert False
+E        +  where False = isinstance(CashBudgetRejected(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol='ETHUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('100'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.NOTIONAL_FRACTION: 'NOTIONAL_FRACTION'>, value=Decimal('0.05')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('99'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)), current=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed'), reason=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, detail='retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance', paying_pool=PayingPool(book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, asset='USDT'), available_native=Decimal('1000.5'), held_native=Fraction(2001, 2), new_native=Decimal('500.25'), baseline_record_hash='d04fd92e7d422d32c8a37023eeb819d6fe7192b7c86d662f3a06ca385f128e69'), Committed)
+
+tests/unit/risk/test_cash_memory.py:269: AssertionError
+__ test_a_later_read_rederives_the_retained_hold_and_binds_it_once[available] __
+
+changed = 'available'
+
+    @pytest.mark.parametrize("changed", ["fee_timestamp", "account_timestamp", "available"])
+    def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str) -> None:
+        """R11 F1 replaces the one-epoch refusal: each read is its own financial epoch."""
+        repo, _, case = _fee_boundary_unit(D("1000.5"))
+        first = _first_receipt(repo, D("1000.5")).cash
+        assert first is not None
+        if changed == "available":
+            case = _reread(case, available=D("1001.5"))
+        else:
+            case = _reread(case, stamp="fee" if changed == "fee_timestamp" else "account")
+        unit = _unit(repo, case)
+        assert unit.answer.approval is not None
+        assert verify_approval(*case, unit.answer)
+        new = _cash(unit)
+        assert new.financial_projection != first.requirement.financial_projection
+        stored = _snapshot(repo).cash_holds
+        result = repo.commit(unit)
+>       assert isinstance(result, Committed)
+E       AssertionError: assert False
+E        +  where False = isinstance(CashBudgetRejected(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#00000002', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT', reference_symbol='ETHUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('100'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.NOTIONAL_FRACTION: 'NOTIONAL_FRACTION'>, value=Decimal('0.05')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('99'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)), current=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=1, audit_head='2c5dc2dd38eafa15a44633713a6a1c0131a2f0b43cad5413b7dbeba588e6b3ed'), reason=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, detail='retained cash holds (each the larger of its original and its re-derived amount) plus new opening cost exceed raw available balance', paying_pool=PayingPool(book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, asset='USDT'), available_native=Decimal('1001.5'), held_native=Fraction(2001, 2), new_native=Decimal('500.25'), baseline_record_hash='d9b1a3b814beb4dbb7c67b5b32797bd719d2b7661008984d53b2fe9d85e04505'), Committed)
+
+tests/unit/risk/test_cash_memory.py:269: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[fee_timestamp]
+FAILED tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[account_timestamp]
+FAILED tests/unit/risk/test_cash_memory.py::test_a_later_read_rederives_the_retained_hold_and_binds_it_once[available]
+3 failed in 14.68s

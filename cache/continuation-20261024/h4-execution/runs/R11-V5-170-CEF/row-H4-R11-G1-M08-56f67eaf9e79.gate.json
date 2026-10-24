@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_the_bound_caps_leverage_at_the_order_free_part_of_g7[above-fifty]",
+   "kind": "failed",
+   "fingerprint": "5286e7f5a5baef3128aa2821f3207a77198b673efef4e35d72808da62ff6b7a5",
+   "lines": [
+    "E       AssertionError: assert 80 == 50",
+    "E        +  where 80 = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.050'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=80, as_of_utc_ns=1791619200000000000).max_leverage"
+   ]
+  }
+ ],
+ "skips": {}
+}

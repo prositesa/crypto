@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound ____
+
+    def test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound() -> None:
+        """c_v is the view's f_v on OKX (its liquidation line includes the close fee) and 0 on
+        Binance and Bybit, whatever their f_v; OKX without its constant is unknown."""
+        view = replace(quiet_ceiling(), f_v=MappingProxyType({venue: D(".0007") for venue in VenueId}))
+        okx = InstrumentKey(ContractVenue.OKX_SWAP, "BTCUSDT")
+        table = _synthetic(okx, ContractFamily.CRYPTO_PERPETUAL)
+>       assert _source(view=view, tables=(table,)).leverage_bound(okx).m_eff == D("0.0507")
+E       AssertionError: assert Decimal('0.050') == Decimal('0.0507')
+E        +  where Decimal('0.050') = GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, m_eff=Decimal('0.050'), bracket_sha256='963c0161242fc60be2dd21be5f70948b79a0646a5038bc5781159fb7798db369', max_leverage=50, as_of_utc_ns=1791619200000000000).m_eff
+E        +    where GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, m_eff=Decimal('0.050'), bracket_sha256='963c0161242fc60be2dd21be5f70948b79a0646a5038bc5781159fb7798db369', max_leverage=50, as_of_utc_ns=1791619200000000000) = leverage_bound(InstrumentKey(segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, symbol='BTCUSDT'))
+E        +      where leverage_bound = <trader.risk.paper_leverage.PaperLeverageBound object at 0x74d34e86d940>.leverage_bound
+E        +        where <trader.risk.paper_leverage.PaperLeverageBound object at 0x74d34e86d940> = _source(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('50'), <CeilingKey.LIQ_BUFFER_MULT: 'LIQ_BUFFER_MULT'>: Decimal('3'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.10'), <CeilingKey.OPEN_POSITIONS: 'OPEN_POSITIONS'>: Decimal('10'), <CeilingKey.MARGIN_MODE: 'MARGIN_MODE'>: <MarginMode.ISOLATED: 'ISOLATED'>}, liquidity=LiquidityLimits(min_quote_volume_24h=Decimal('1'), max_notional_share_of_volume_24h=Decimal('0.01'), new_listing_cooldown_hours=1, max_spread_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('10')}), max_slippage_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('10')}, allowed_families=(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,), gap_budget_on=True, f_v=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: Decimal('0.0007'), <VenueId.BYBIT: 'BYBIT'>: Decimal('0.0007'), <VenueId.OKX: 'OKX'>: Decimal('0.0007'), <VenueId.KRAKEN: 'KRAKEN'>: Decimal('0.0007')}), slippage_allowance=Decimal('0.002'), m_min=Decimal('0.005'), band_tol_bps=Decimal('5'), version=1, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1000000000000), tables=(BracketTable(symbol='BTCUSDT', venue=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, source=<BracketSource.SYNTHETIC_PAPER: 'SYNTHETIC_PAPER'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.010'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.020'), cum=Decimal('500'), max_leverage=10), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.050'), cum=Decimal('8000'), max_leverage=5)), as_of_utc_ns=None),))
+E        +  and   Decimal('0.0507') = D('0.0507')
+
+tests/unit/risk/test_paper_guard_source.py:842: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_okx_adds_its_taker_fee_ceiling_and_a_view_without_it_has_no_bound
+1 failed in 1.01s

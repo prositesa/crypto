@@ -1,1 +1,15 @@
 {"head": "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa", "command": ["C:\\Python314\\python.exe", "-I", "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION-INTEGRATED\\source\\scripts\\linux_gate.py", "gate", "--label", "KR6-FOUNDATION-FINAL"], "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION-INTEGRATED\\gate-KR6-FOUNDATION-FINAL.log"}
+{"head": "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa", "exit": 1, "source_unchanged": true, "log_sha256": "02377b77c52fa66b3d8528a415ebf0c3aa0587f958567243e622c1aaba39b025"}
+gate KR6-FOUNDATION-FINAL: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001
+started tools
+started pytest-A
+started pytest-B
+  note: owner order not checked: 'KR6-FOUNDATION-FINAL' is not a task label (L<n>)
+  - new pytest failed in leg B: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call
+  - new pytest failed in leg B: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rechecks_private_configured_source_after_heavy_work[after-configuration-active]
+  - new pytest failed in leg B: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rechecks_private_configured_source_after_heavy_work[after-derive-active]
+  - new pytest failed in leg B: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_changed_original_readers_before_any_donor_call[series_facts-class]
+  - new pytest failed in leg A: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_native_proxy_registry_key_before_hash_or_equality_callbacks
+  - new pytest failed in leg A: tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read[owner-repository]
+RED KR6-FOUNDATION-FINAL: 6 finding(s) against the ledger; pytest-A {'collect': 3, 'failed': 7, 'passed': 33608, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 9, 'passed': 33606, 'skipped': 115}; .cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001
+

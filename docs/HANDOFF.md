@@ -5,6 +5,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24: المرحلة الرابعة غير مقفلة: إصلاح الحارس نجح في174اختبار Linux؛ جارٍ ربطKR12 واختبار استقلال الحارس، ثم بوابات الإغلاق. الطلبات المفتوحة الآنPR9 وPR10 فقط؛ الطلبات المكررة أغلقت مع حفظ تاريخها.
+
 - 2026-10-24، المرحلة الرابعة غير مكتملة وغير معتمدة رسميًا.أولوية المستخدم إغلاق كل متبقياتها وبواباتها؛تحضير الخامسة محفوظ ومؤجل.الـ302 دليل تحوير محدد وليست قبول مرحلة،والـPRs المفتوحة لم تُدمج.
 
 - 2026-10-24، الحالي المرحلة4 وتوسعات المنصات؛ المراحل1-3 منجزة حسب الخطة.اعتمدت أدلة302تحويرًا مختلفًا دون تضخيم المكرر، وأُغلقت كل عمليات الفحص المذكورة.تُحفظ النجاحات ولا تُعاد إلا لتغيّر محدد أو بوابة قبول لازمة.بقيةH4والقبول النهائي مفتوحان؛ لا موعد أو نسبة مكتملة مختلقة.
@@ -160,6 +162,32 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24 11:48UTC, Codex01a16a93 / win-naji: GUARDFIX NATIVE174 GREEN; INDEP02 BASELINE DRAFT.
+  Sourcef6a2364f/1272files native P4-GUARD-REPAIRED-NATIVE:174PASS/0FAIL/0SKIP,
+  logcfbff546c61a4122a020ec1619d67b80fb34be2b098cf3fecb560c9df0ed5b99; allsourcepins
+  unchanged, frozen75f67054exact. Original23assertionFAIL10PASS preservede88c2c8c, no replay.
+  Adopt namedFakeGuard3claimedpaths after actualclaimsync and rootfullsource read; SI1-only
+  ownedpublications(no corearithmeticimports/callbacks), legitimateLIVE HUMAN.005small/.001large
+  worlds, explicitdocumented.10ladder, unchanged otherhardlimits/Kelly. Newfixture-static3PASS
+  ruff/format/strictmypy;2newmanifestrows only(initFILE/helperINVARIANT). Firstnative10cases
+  pending; baseline identities/rawmappings mustactuallypassbeforemutantrelease. No forged
+  approval/no verifierbypass. Planned actual2target entry-core human-ceiling omission changes
+  evaluatorsizing+entryverifier, sameownedFakeGuard unchanged; literalINDEP02stillOPEN.
+  first972368bf296 accepted:16newMVpayloads/13originalobligations; raw14strict+2INFRAstatus
+  preserved, exactvalidcall/rootqualification andscopeactualimportproofb0979bb3, no own20extra.
+  KR0-18-CEF terminal18strict/fullrestore; peer/rawqualification pending before990claim;
+  twoexactKR1supersessions301da577 zero extra. CEF-proofscope stillbounded, KR12impactreview due.
+  All6duplicatePR5/6/7/8/11/12 CLOSEDasSUPERSEDED intoPR9; oldbranches/evidence retained.
+  PR11/12completeheads preservedbyordinarydocsonlymergesc3bf4e5d/f1645860, no productchange.
+  PR4externallyMERGED270653e7; openPRs9and10only. No phaseacceptance inferredfromPRstate.
+  KR1213thpathrisk_stateCLAIMED659f2a57/a779dbbd: typeddual unit/referenceflow, preserving
+  worstreferencebooking andp_lastNAVpurpose. Syncpending/livewatcherlock firstretry; never
+  deleteactivelock. Author continues other12paths andrepairs4APIr1findings4026c67b.
+  NEXT actualFakeGuardbaseline+literal2targetproof, KR12 source/focusednative/14mutations/
+  independentreview/affectedoldproofimpact, thenH4gate/finalVtwice/ARM/thorough/report/publicexit.
+  Userautoverifiedmergeauthorized; GitHubsettingactualfalse(accountprivateplanrestriction),
+  assistantwillperformverifiedmergewithoutanotherquestion. No router/LIVE deployment.
 
 - 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 CLAIM EXTENSION BEFORE EDIT.
   Add ONLY src/trader_domain/risk_state.py to existing12path task, exactpreimage in
@@ -7172,7 +7200,7 @@ also answers U-KR-4 and half of U-KR-1).
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first956 CLOSED bounded proofs;1031originalscope indexed incl47explicitprereqs. MV01-12/createcontrol terminalreviewpending; KR020/KR1214 mapping. SI1originaldraftsourceaudit3findings/currentFakeGuard dependency; H4gate/finalV OPEN. No completed-proof replay. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first972 CLOSED bounded proofs. KR018terminalreviewpending/2KR1superseded0. SI1repair174nativeGREEN; namedINDEP02fixturefirstbaseline/truecoremutantpending. KR12implementation+14originalmutations, H4/finalV OPEN. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation PR10 | Published5ad6572;117Windows+117Linux same117unique cases,static5PASS,1causalmutantkill,independentreviewsCLOSED,5Gitfixturesbyteexact. FullKR6/runtime/dependencies/ARM pending; no duplicatefullgate. |

@@ -207,6 +207,14 @@ def test_every_sign_in_url_is_refused_until_the_screen_is_captured() -> None:
     assert not paste_code_accepted(CODEX_SPEC, "ABCD-1234")
 
 
+def test_a_forbidden_environment_name_in_the_codex_spec_is_refused() -> None:
+    """B13 mutation (an env-forbidden leak): a codex spec variant carrying a key name is refused
+    by ``render_env`` before any process starts."""
+    leaky = dataclasses.replace(CODEX_SPEC, env_required=(("OPENAI_API_KEY", "x"),))
+    with pytest.raises(ValueError, match="forbidden environment names"):
+        render_env(leaky, {"home": "/h", "tmp": "/t"})
+
+
 def test_the_model_grammar_keeps_chatgpt_on_the_gpt_family() -> None:
     """docs/research/ai-providers.md: the runbook model is gpt-6-luna (bundled catalog)."""
     assert model_accepted(CODEX_SPEC, "gpt-6-luna")

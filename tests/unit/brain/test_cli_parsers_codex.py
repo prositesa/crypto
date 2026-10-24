@@ -279,6 +279,24 @@ def test_the_captured_invalid_flag_rejection_is_cli_error() -> None:
     assert (result.reason, result.detail_code) == (BrainReason.CLI_ERROR, "codex_cli.text0")
 
 
+def test_the_item_watch_is_what_kills_a_tool_call() -> None:
+    """B13 mutation (a lockdown event ignored): the SAME stream passes without the tool item and
+    breaches with it — the item-type watch is the cause of the kill."""
+    clean = _stream(
+        {"type": "item.completed", "item": {"type": "agent_message", "text": ANSWER}},
+        {"type": "turn.completed"},
+    )
+    armed = _stream(
+        {"type": "item.started", "item": {"type": "command_execution", "command": "ls"}},
+        {"type": "item.completed", "item": {"type": "agent_message", "text": ANSWER}},
+        {"type": "turn.completed"},
+    )
+    ok = classify(CODEX, 0, None, "", "", parse_stdout(CODEX, clean), now_utc=NOW)
+    breached = classify(CODEX, 0, None, "", "", parse_stdout(CODEX, armed), now_utc=NOW)
+    assert ok.reason is None
+    assert breached.reason is BrainReason.LOCKDOWN_VIOLATION
+
+
 def test_codex_has_no_live_stop_prompt_until_one_is_captured() -> None:
     assert CODEX_SPEC.sign_in_prompts == ()
     assert live_stop_reason(CODEX_SPEC, "Please sign in to continue") is None

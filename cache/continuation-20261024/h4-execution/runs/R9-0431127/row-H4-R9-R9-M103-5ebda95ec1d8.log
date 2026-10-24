@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21] _
+
+stop = '99', maintenance = '.005', expected = 21
+
+    @pytest.mark.parametrize(
+        ("stop", "maintenance", "expected"),
+        [("99", ".005", 21), ("99.5", ".005", 39), ("99.7", ".011", 42), ("99.5", ".051", 13)],
+    )
+    def test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator(
+        stop: str,
+        maintenance: str,
+        expected: int,
+    ) -> None:
+        case = FenceLeverageCase(
+            entry_price=D(100),
+            declared_stop=D(stop),
+            buffer_beyond_stop=D(3),
+            m_eff=D(maintenance),
+            guard_l_max=125,
+            ceiling_l_max=125,
+            target_leverage=expected,
+        )
+        d = abs(Fraction(100) - Fraction(stop)) / 100
+        oracle = min(50, int((1 - 4 * d) // (4 * d + Fraction(maintenance))))
+        assert oracle == expected
+>       assert fence_leverage(case).max_leverage == expected
+E       AssertionError: assert 22 == 21
+E        +  where 22 = FenceLeverageResult(max_leverage=22, allowed=True).max_leverage
+E        +    where FenceLeverageResult(max_leverage=22, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=21))
+
+tests/unit/risk/test_ceilings.py:361: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]
+1 failed in 0.17s

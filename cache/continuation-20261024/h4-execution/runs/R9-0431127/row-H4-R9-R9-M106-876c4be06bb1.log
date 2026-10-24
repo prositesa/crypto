@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg __
+
+    def test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg() -> None:
+        venue = replace(_venue(), positions=(_position(),), pending_entries=(_pending(),))
+        facts = paper_guard_facts(_paper(venue), _ceiling(), _steps(), None)
+        # Same (venue,symbol) is one position; each financial commitment still counts.
+        assert facts.open_count == 1
+        assert facts.venues[BINANCE].pending_entries == 1
+        assert facts.gap_exposure_usd == D("25.24")
+>       assert facts.headroom_gap_usd == D("54.76")
+E       AssertionError: assert Decimal('80.00000000') == Decimal('54.76')
+E        +  where Decimal('80.00000000') = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('200.00000000'), day_start_equity_usd=Decimal('200.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('200'), open_at_risk_usd=Decimal('11.31740000'), pending_entries=1, headroom_daily_usd=Decimal('28.68260000'), headroom_drawdown_usd=Decimal('38.68260000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('20.00000000'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.10'), daily_loss=Decimal('0.20'), drawdown=Decimal('0.25'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.20'), drawdown=Decimal('0.25')), positions=(PositionFact(symbol='BTCUSDT', s_star=Decimal('90'), whole_cover=True, x_pos_usd=Decimal('-10.00000000'), f_next_usd=Decimal('0E-8')),), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({'BTCUSDT': 10}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('68.68260000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('20.00000000'), sbox_unstable=False, open_count=1, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.10'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('25.24000000'), headroom_gap_usd=Decimal('80.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=7, as_of_ns=1000000000000).headroom_gap_usd
+E        +  and   Decimal('54.76') = D('54.76')
+
+tests/unit/risk/test_ceilings.py:478: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_ceilings.py::test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg
+1 failed in 0.24s

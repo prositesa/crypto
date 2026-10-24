@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps",
+   "kind": "failed",
+   "fingerprint": "a7cc7c2780a0eb80076de116e7affb3cfa8d313336a8a7d4b3a54103cbec61ae",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>,",
+    "E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]",
+   "kind": "failed",
+   "fingerprint": "4a0671688baa45d94985091bd2b2e4f6d66ae4038d2c6ede1c2d7024c0b78f05",
+   "lines": [
+    "E       AssertionError: assert 27 == 21",
+    "E        +  where 27 = FenceLeverageResult(max_leverage=27, allowed=True).max_leverage",
+    "E        +    where FenceLeverageResult(max_leverage=27, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=21))"
+   ]
+  }
+ ],
+ "skips": {}
+}

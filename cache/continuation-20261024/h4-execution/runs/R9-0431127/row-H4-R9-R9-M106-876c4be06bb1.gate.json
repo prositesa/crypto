@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg",
+   "kind": "failed",
+   "fingerprint": "09a57b0f5672d8c5c539ac6b80ed4f96063537cf36ddecde94590f9a83623359",
+   "lines": [
+    "E       AssertionError: assert Decimal('80.00000000') == Decimal('54.76')",
+    "E        +  where Decimal('80.00000000') = GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('200.00000000'), day_start_equity_usd=Decimal('200.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('200'), open_at_risk_usd=Decimal('11.31740000'), pending_entries=1, head",
+    "E        +  and   Decimal('54.76') = D('54.76')"
+   ]
+  }
+ ],
+ "skips": {}
+}

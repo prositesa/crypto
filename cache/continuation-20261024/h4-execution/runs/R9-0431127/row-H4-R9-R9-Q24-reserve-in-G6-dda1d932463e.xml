@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.304" timestamp="2026-10-24T04:37:02.790198+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_verify_independence" name="test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget" time="0.029"><failure message="AssertionError: assert (None is not None) is True&#10; +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='f3b38a1b8fc3ff31c51b23150951a525ff37c2947caa869135b1048e797ca01c', derived_hash='2c05e914a3a12d6e2abddce8186e410bc2d3ec49f9ba9924b2ba035076a5c84a', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='1fe5e09c83fa49975d0ede7978edff24a4bea132602ad6fae4d03fa6c6339eb5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval">def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget() -&gt; None:
+        intent, inputs, limits, current, derived, policy, answer = _case()
+        assert policy.guard is not None
+        assert policy.ceiling is not None
+        ceiling = policy.ceiling
+        assert answer.approval is not None
+        assert answer.approval.provenance is not None
+        assert answer.verdict.approved_notional_usd is not None
+        assert inputs.markets[0].mark is not None
+        index = inputs.markets[0].mark.index_price
+        equity = D(100000)
+        current = state(equity=equity, now_ns=NOW_UTC_NS)
+        inverse = make_coin_m_spec()
+        coin = make_pool(
+            venue=ContractVenue.COIN_M,
+            asset="BTC",
+            wallet_balance=D("0.2"),
+            margin_balance=D("0.2"),
+            available_balance=D("0.2"),
+        )
+        stable_balance = equity - coin.wallet_balance * index
+        stable = make_pool(
+            wallet_balance=stable_balance,
+            margin_balance=stable_balance,
+            available_balance=stable_balance,
+        )
+        account = inputs.accounts[0].model_copy(update={"pools": (stable, coin)})
+        reserve = make_reservation(
+            symbol=inverse.symbol,
+            venue=inverse.venue,
+            quantity=D(1),
+            entry_price=D("82760"),
+            stop_price=D(60000),
+            margin_asset="BTC",
+            margin=D("0.00121"),
+        )
+        inputs = inputs.model_copy(
+            update={
+                "accounts": (account,),
+                "instruments": (*inputs.instruments, inverse),
+                "fees": (*inputs.fees, make_fees(inverse.symbol, inverse.venue)),
+                "markets": (*inputs.markets, make_market(inverse.symbol, inverse.venue)),
+                "reservations": (reserve,),
+                "coin_mappings": (
+                    *inputs.coin_mappings,
+                    CoinMappingFacts(
+                        venue=inverse.venue,
+                        symbol=inverse.symbol,
+                        match=CoinMatch.MATCHED,
+                        coin="BTC",
+                        multiplier=D(1),
+                        reference_symbol=intent.reference_symbol,
+                        as_of_ms=NOW_UTC_NS // 1_000_000,
+                    ),
+                ),
+            }
+        ).canonical_snapshot()
+        derived = replace(
+            derived,
+            instruments=(
+                *derived.instruments,
+                replace(derived.instruments[0], key=inverse.key),
+            ),
+        )
+        policy = replace(
+            policy,
+            funding=(
+                *policy.funding,
+                FundingSample(
+                    symbol=inverse.symbol,
+                    venue=inverse.venue,
+                    predicted_rate=D(0),
+                    last_rate=D(0),
+                    as_of_utc_ns=NOW_UTC_NS,
+                ),
+            ),
+        )
+        # The undispatched inverse LONG lowers the pool's worst stop to 60,000.
+        # Its K is over $4,500, far beyond the $490 trade budget; its own W is only ~$38.
+        k = D("0.2") * (index - D(60000)) * D("1.002")
+        assert k &gt; D(4000)
+        snapshot = policy.guard
+        assert snapshot is not None
+        steps = PaperSteps(
+            venues={VenueId.BINANCE: snapshot.venues[VenueId.BINANCE].steps}, fast=snapshot.steps
+        )
+        total_loss = ceiling.values[CeilingKey.TOTAL_LOSS]
+        assert isinstance(total_loss, D)
+        for facts_seq, (total, expected) in enumerate(((D(10000), True), (k / 2, False)), start=2):
+            # Historical reference capital controls the lifetime-loss headroom. The
+            # undispatched reservation stays outside the published virtual account.
+            changed, origin = paper_guard_snapshot(
+                PaperAccount(
+                    book=RiskBook.PAPER,
+                    venues=(
+                        PaperVenueAccount(
+                            venue=VenueId.BINANCE,
+                            pools=tuple(
+                                PaperPool(
+                                    pool_id=f"{pool.venue.value}:{pool.asset}",
+                                    wallet_balance=pool.wallet_balance,
+                                    margin_balance=pool.margin_balance,
+                                    usd_price=index if pool.asset == "BTC" else D(1),
+                                    coin_collateral=pool.asset == "BTC",
+                                )
+                                for pool in account.pools
+                            ),
+                            positions=(),
+                            pending_entries=(),
+                            day_start_equity_usd=equity,
+                            hwm_nav=D(1),
+                            nav_units=equity,
+                            reference_capital_usd=(equity - total) / (1 - total_loss),
+                            fast_realized_pnl_usd=D(0),
+                        ),
+                    ),
+                    as_of_ns=NOW_UTC_NS,
+                    facts_seq=facts_seq,
+                ),
+                ceiling,
+                steps,
+                None,
+                canary_source=CanarySource.UNAVAILABLE,
+                canary_other_venues=None,
+            )
+            policy = replace(policy, guard=changed, guard_origin=origin)
+            verdict = answer.verdict.model_copy(
+                update={
+                    "inputs_hash": canonical_sha256(inputs.model_dump()),
+                    "derived_hash": derived.derived_hash,
+                    "policy_hash": policy.policy_hash,
+                    "approved_notional_fraction": answer.verdict.approved_notional_usd / equity,
+                    "gates": evaluate_gates(intent, inputs, limits, current, policy),
+                }
+            )
+            provenance = answer.approval.provenance.model_copy(
+                update={
+                    "guard_snapshot_sha256": sha256(encode(changed)).hexdigest(),
+                    "guard_facts_seq": changed.facts_seq,
+                }
+            )
+            approval = answer.approval.model_copy(
+                update={
+                    "inputs_hash": verdict.inputs_hash,
+                    "verdict_hash": verdict.verdict_hash,
+                    "provenance": provenance,
+                }
+            ).sealed()
+            assert (
+                verify_approval(
+                    intent,
+                    inputs,
+                    limits,
+                    current,
+                    derived,
+                    policy,
+                    GateAnswer(verdict=verdict, approval=approval),
+                )
+                is expected
+            )
+    
+            evaluated = evaluate(intent, inputs, limits, current, derived, policy)
+&gt;           assert (evaluated.approval is not None) is expected
+E           AssertionError: assert (None is not None) is True
+E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='f3b38a1b8fc3ff31c51b23150951a525ff37c2947caa869135b1048e797ca01c', derived_hash='2c05e914a3a12d6e2abddce8186e410bc2d3ec49f9ba9924b2ba035076a5c84a', engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='1fe5e09c83fa49975d0ede7978edff24a4bea132602ad6fae4d03fa6c6339eb5', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_verify_independence.py:1212: AssertionError</failure></testcase></testsuite></testsuites>

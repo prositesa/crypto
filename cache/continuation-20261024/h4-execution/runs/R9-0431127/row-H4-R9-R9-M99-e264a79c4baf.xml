@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.128" timestamp="2026-10-24T04:36:16.019031+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_ceilings" name="test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]" time="0.001"><failure message="AssertionError: assert 27 == 21&#10; +  where 27 = FenceLeverageResult(max_leverage=27, allowed=True).max_leverage&#10; +    where FenceLeverageResult(max_leverage=27, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=21))">stop = '99', maintenance = '.005', expected = 21
+
+    @pytest.mark.parametrize(
+        ("stop", "maintenance", "expected"),
+        [("99", ".005", 21), ("99.5", ".005", 39), ("99.7", ".011", 42), ("99.5", ".051", 13)],
+    )
+    def test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator(
+        stop: str,
+        maintenance: str,
+        expected: int,
+    ) -&gt; None:
+        case = FenceLeverageCase(
+            entry_price=D(100),
+            declared_stop=D(stop),
+            buffer_beyond_stop=D(3),
+            m_eff=D(maintenance),
+            guard_l_max=125,
+            ceiling_l_max=125,
+            target_leverage=expected,
+        )
+        d = abs(Fraction(100) - Fraction(stop)) / 100
+        oracle = min(50, int((1 - 4 * d) // (4 * d + Fraction(maintenance))))
+        assert oracle == expected
+&gt;       assert fence_leverage(case).max_leverage == expected
+E       AssertionError: assert 27 == 21
+E        +  where 27 = FenceLeverageResult(max_leverage=27, allowed=True).max_leverage
+E        +    where FenceLeverageResult(max_leverage=27, allowed=True) = fence_leverage(FenceLeverageCase(entry_price=Decimal('100'), declared_stop=Decimal('99'), buffer_beyond_stop=Decimal('3'), m_eff=Decimal('0.005'), guard_l_max=125, ceiling_l_max=125, target_leverage=21))
+
+tests/unit/risk/test_ceilings.py:361: AssertionError</failure></testcase></testsuite></testsuites>

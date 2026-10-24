@@ -1,0 +1,40 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.01--.001-.01] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, predicted = '-.01', last = '-.001'
+adverse = '.01'
+
+    @pytest.mark.parametrize(
+        ("side", "predicted", "last", "adverse"),
+        [
+            (SHORT, "-.01", "-.001", ".01"),
+            (SHORT, "-.003", "-.01", ".01"),
+            (LONG, ".001", ".01", ".01"),
+            (SHORT, ".005", ".002", "0"),
+            (LONG, "-.01", "-.001", "0"),
+        ],
+    )
+    def test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face(
+        side: PositionDirection,
+        predicted: str,
+        last: str,
+        adverse: str,
+    ) -> None:
+        case = FenceFundingCase(
+            side=side,
+            notional_usd=D(200),
+            predicted_rate=D(predicted),
+            last_rate=D(last),
+            core_funding_usd=D(2),
+        )
+        result = fence_funding(case)
+>       assert result.adverse_rate == D(adverse)
+E       AssertionError: assert Decimal('0.001') == Decimal('0.01')
+E        +  where Decimal('0.001') = FenceFundingResult(adverse_rate=Decimal('0.001'), next_payment_usd=Decimal('0.20000000'), covered=True).adverse_rate
+E        +  and   Decimal('0.01') = D('.01')
+
+tests/unit/risk/test_ceilings.py:293: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_ceilings.py::test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.01--.001-.01]
+1 failed in 0.17s

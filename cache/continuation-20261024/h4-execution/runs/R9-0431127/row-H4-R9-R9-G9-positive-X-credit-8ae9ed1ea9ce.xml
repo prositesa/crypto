@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.287" timestamp="2026-10-24T04:36:59.894829+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_families" name="test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]" time="0.022"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">old_stop = '102', old_x = '1.7348', headroom = '1', allowed = False
+
+    @pytest.mark.parametrize(
+        ("old_stop", "old_x", "headroom", "allowed"),
+        [("102", "1.7348", "1", False), ("102", "1.7348", "3", True), ("99", "-1.2574", "1.1", True)],
+    )
+    def test_g9_widening_credits_old_stop_loss_but_never_old_profit(
+        old_stop: str, old_x: str, headroom: str, *, allowed: bool
+    ) -&gt; None:
+        case = _widening_case(old_stop=D(old_stop), old_x=D(old_x), headroom=D(headroom))
+        # Exit-only X is signed PnL. A profitable old stop consumes zero A; it
+        # cannot finance the new loss after a widening crosses the entry price.
+        fee, slip = Fraction(6, 10000), Fraction(2, 1000)
+        old_signed = Fraction(old_stop) - 100 - (fee + slip) * Fraction(old_stop)
+        new_signed = Fraction(98) - 100 - (fee + slip) * 98
+        assert old_signed == Fraction(old_x)
+        old_loss, new_loss = max(Fraction(0), -old_signed), max(Fraction(0), -new_signed)
+        w = Fraction(2) + fee * 198 + slip * 98
+        bound = max(Fraction(0), w - old_loss)
+        room = Fraction(headroom) * Fraction(98, 100)
+        assert (bound &lt;= room) is allowed
+        # Independent pool oracle: max(0, losses+U) is 1-Lipschitz. Crediting
+        # old_loss is conservative for every pool offset, including losing pools.
+        for other_losses in (Fraction(0), Fraction(7), Fraction(100)):
+            for pool_u in (Fraction(-110), Fraction(-5), Fraction(0), Fraction(12)):
+                before = max(Fraction(0), old_loss + other_losses + pool_u)
+                after = max(Fraction(0), new_loss + other_losses + pool_u)
+                assert max(Fraction(0), after - before) &lt;= bound
+        answer = evaluate(*case)
+        if allowed:
+            assert answer.protection_approval is not None, answer.verdict.reason_codes
+            assert verify_approval(*case, answer)
+        else:
+            assert new_loss &gt; Fraction(headroom)
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;           assert answer.verdict.reason_codes == (RiskCode.CEILING_HEADROOM,)
+E           AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;,)
+E             
+E             At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+E             
+E             Full diff:
+E               (
+E             -     &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;,
+E             +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E               )
+
+tests/unit/risk/test_families.py:486: AssertionError</failure></testcase></testsuite></testsuites>

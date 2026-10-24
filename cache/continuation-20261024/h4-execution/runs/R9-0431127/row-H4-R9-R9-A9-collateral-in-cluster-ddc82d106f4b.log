@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL] _
+
+family = <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, coin = 'BTC'
+price = '100000', face = '100', side = <PositionDirection.LONG: 'LONG'>
+
+    @pytest.mark.parametrize("family", INVERSE_FAMILIES)
+    @pytest.mark.parametrize(
+        ("coin", "price", "face"), [("BTC", "100000", "100"), ("ETH", "2500", "10")]
+    )
+    @pytest.mark.parametrize("side", [LONG, SHORT])
+    def test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid(
+        family: ContractFamily,
+        coin: str,
+        price: str,
+        face: str,
+        side: PositionDirection,
+    ) -> None:
+        case = family_case(family_spec(coin, family), price=D(price), direction=side)
+        answer = evaluate(*case)
+>       assert answer.verdict.decision is VerdictDecision.APPROVED, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,)
+E       assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a0e91b75e453bb2560d9ed48ab737d8d7c94e80d9fb4a0a65abe2f6d978de998', derived_hash='12b8662243bfed3d54140ded2fe6814c168f681e81b2f5d0202bd3c466b21492', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='1b13248ff2add03abc18e77357224da522c63549ebae81125159459995bf8c2a', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a0e91b75e453bb2560d9ed48ab737d8d7c94e80d9fb4a0a65abe2f6d978de998', derived_hash='12b8662243bfed3d54140ded2fe6814c168f681e81b2f5d0202bd3c466b21492', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='1b13248ff2add03abc18e77357224da522c63549ebae81125159459995bf8c2a', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.COIN_M: 'COIN_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_CORRELATION: 'RISK.LIMIT_CORRELATION'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a0e91b75e453bb2560d9ed48ab737d8d7c94e80d9fb4a0a65abe2f6d978de998', derived_hash='12b8662243bfed3d54140ded2fe6814c168f681e81b2f5d0202bd3c466b21492', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='1b13248ff2add03abc18e77357224da522c63549ebae81125159459995bf8c2a', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+E        +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+
+tests/unit/risk/test_families.py:56: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]
+1 failed in 0.31s

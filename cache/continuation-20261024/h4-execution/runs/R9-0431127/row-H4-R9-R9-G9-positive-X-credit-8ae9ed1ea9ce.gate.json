@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]",
+   "kind": "failed",
+   "fingerprint": "1997146474f72810bfeea16afe2bf2cf2fe85413d206c651f6316ba021da46b6",
+   "lines": [
+    "E           AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,)",
+    "E",
+    "E             At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>",
+    "E",
+    "E             Full diff:",
+    "E               (",
+    "E             -     <RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'>,",
+    "E             +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E               )"
+   ]
+  }
+ ],
+ "skips": {}
+}

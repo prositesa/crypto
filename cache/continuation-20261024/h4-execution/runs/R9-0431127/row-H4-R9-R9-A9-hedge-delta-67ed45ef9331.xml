@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.316" timestamp="2026-10-24T04:36:53.556351+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_families" name="test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps" time="0.024"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">def test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps() -&gt; None:
+        eth = family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL)
+        btc = family_spec("BTC", ContractFamily.COIN_M_PERPETUAL)
+        held = make_position(
+            symbol=btc.symbol,
+            venue=btc.venue,
+            direction=SHORT,
+            quantity=D(50),
+            entry_price=D(100000),
+            leverage=20,
+            isolated_wallet=D(".0025"),
+            margin_asset="BTC",
+            stop_price=D(101000),
+            liquidation_price=D(104000),
+        )
+        limits = make_limits({"risk.limits.max_net_exposure_fraction": D(".1")})
+        case = family_case(
+            eth,
+            price=D(2500),
+            direction=SHORT,
+            extra_specs=(btc,),
+            prices={"BTC": D(100000)},
+            pools=_collateral_wallets(),
+            positions=(held,),
+            limits=limits,
+        )
+        # D_c is zero, so its allowance cannot catch a missing ordinary hedge delta.
+        assert (Fraction(".05") - 50 * 100 / Fraction(100000)) * 100000 == 0
+        ordinary_after = -Fraction(50 * 100) - 100
+        assert abs(ordinary_after) &gt; Fraction(".1") * 10000
+        answer = evaluate(*case)
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert answer.verdict.reason_codes == (RiskCode.LIMIT_ACCOUNT_EXPOSURE,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_families.py:237: AssertionError</failure></testcase></testsuite></testsuites>

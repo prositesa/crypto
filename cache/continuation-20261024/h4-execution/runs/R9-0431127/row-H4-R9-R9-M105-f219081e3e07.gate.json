@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_ceilings.py::test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves",
+   "kind": "failed",
+   "fingerprint": "f21370e83290144e02aef4ab7fe3362e68dc9d9e805a4bfe8f49808f4761707e",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = FenceGapResult(allowed=True, exposure_usd=Decimal('22.46222223'), budget_usd=Decimal('20.24000000')).allowed",
+    "E        +    where FenceGapResult(allowed=True, exposure_usd=Decimal('22.46222223'), budget_usd=Decimal('20.24000000')) = fence_gap(FenceGapCase(notional_usd=Decimal('200'), target_leverage=9, fee_rate=Decimal('0.0006'), headroom_gap_usd=Decimal('20.24'), fence_margin=Decimal('0'), reserved_gap_usd=Decimal('0'), gap_budget_on=True))",
+    "E        +      where FenceGapCase(notional_usd=Decimal('200'), target_leverage=9, fee_rate=Decimal('0.0006'), headroom_gap_usd=Decimal('20.24'), fence_margin=Decimal('0'), reserved_gap_usd=Decimal('0'), gap_budget_on=True) = replace(FenceGapCase(notional_usd=Decimal('200'), target_leverage=10, fee_rate=Decimal('0.0006'), headroom_gap_usd=Decimal('20.24'), fence_margin=Decimal('0'), reserved_gap_u"
+   ]
+  }
+ ],
+ "skips": {}
+}

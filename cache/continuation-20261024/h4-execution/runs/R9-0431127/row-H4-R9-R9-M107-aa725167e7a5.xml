@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.112" timestamp="2026-10-24T04:36:44.067606+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_ceilings" name="test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.01--.001-.01]" time="0.001"><failure message="AssertionError: assert Decimal('0.001') == Decimal('0.01')&#10; +  where Decimal('0.001') = FenceFundingResult(adverse_rate=Decimal('0.001'), next_payment_usd=Decimal('0.20000000'), covered=True).adverse_rate&#10; +  and   Decimal('0.01') = D('.01')">side = &lt;PositionDirection.SHORT: 'SHORT'&gt;, predicted = '-.01', last = '-.001'
+adverse = '.01'
+
+    @pytest.mark.parametrize(
+        ("side", "predicted", "last", "adverse"),
+        [
+            (SHORT, "-.01", "-.001", ".01"),
+            (SHORT, "-.003", "-.01", ".01"),
+            (LONG, ".001", ".01", ".01"),
+            (SHORT, ".005", ".002", "0"),
+            (LONG, "-.01", "-.001", "0"),
+        ],
+    )
+    def test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face(
+        side: PositionDirection,
+        predicted: str,
+        last: str,
+        adverse: str,
+    ) -&gt; None:
+        case = FenceFundingCase(
+            side=side,
+            notional_usd=D(200),
+            predicted_rate=D(predicted),
+            last_rate=D(last),
+            core_funding_usd=D(2),
+        )
+        result = fence_funding(case)
+&gt;       assert result.adverse_rate == D(adverse)
+E       AssertionError: assert Decimal('0.001') == Decimal('0.01')
+E        +  where Decimal('0.001') = FenceFundingResult(adverse_rate=Decimal('0.001'), next_payment_usd=Decimal('0.20000000'), covered=True).adverse_rate
+E        +  and   Decimal('0.01') = D('.01')
+
+tests/unit/risk/test_ceilings.py:293: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="6" time="2.344" timestamp="2026-10-24T05:46:23.456270+03:00" hostname="NAJI"><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_scheduled_underlying_keeps_the_session_risk_brake[inside-EQUITY]" time="0.029"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(1, 2)&#10; +  where Fraction(1, 1) = Fraction(Decimal('1.000'))&#10; +    where Decimal('1.000') = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).approved_quantity&#10; +      where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='1a8a3ae2c4c5323c00c6c88c2d3e8829de25899e0f6c3e835e0aea6c78c8ba7c'), protection_approval=None).verdict">underlying = &lt;UnderlyingKind.EQUITY: 'EQUITY'&gt;, offset_ms = -1
+
+    @pytest.mark.parametrize("underlying", [UnderlyingKind.EQUITY, UnderlyingKind.COMMODITY])
+    @pytest.mark.parametrize("offset_ms", [-1, 0, 1], ids=["inside", "at-window", "outside"])
+    def test_a_scheduled_underlying_keeps_the_session_risk_brake(
+        underlying: UnderlyingKind, offset_ms: int
+    ) -&gt; None:
+        """D-17 halves risk within 3600 s of a session transition, including the boundary.
+    
+        A 100 USD request at price 100 has one unit of quantity and a stop at 99: one USD of
+        loss on 10,000 USD equity. The native listing is deliberately mislabeled CRYPTO, so only
+        the actual scheduled underlying can select the brake. Both adjacent sessions are open.
+        """
+        case = _with_spec(family_case(BTC, price=D(100)), BTC.key, underlying_type=underlying)
+        spec = case[1].instrument(BTC.key)
+        assert spec is not None
+        now_ms = case[1].now_utc_ns // 1_000_000
+        transition = now_ms + 3_600_000 + offset_ms
+        sessions = (
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.REGULAR,
+                start_ms=now_ms - 86_400_000,
+                end_ms=transition,
+            ),
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.AFTER_MARKET,
+                start_ms=transition,
+                end_ms=now_ms + 86_400_000,
+            ),
+        )
+        case = _with_market(
+            case,
+            BTC.key,
+            lambda market: market.model_copy(
+                update={"sessions": sessions, "sessions_as_of_utc_ns": case[1].now_utc_ns}
+            ),
+        )
+        answer = _approved(case)
+        expected_quantity = Fraction(1, 2) if offset_ms &lt;= 0 else Fraction(1)
+        assert answer.verdict.approved_quantity is not None
+&gt;       assert Fraction(answer.verdict.approved_quantity) == expected_quantity
+E       AssertionError: assert Fraction(1, 1) == Fraction(1, 2)
+E        +  where Fraction(1, 1) = Fraction(Decimal('1.000'))
+E        +    where Decimal('1.000') = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).approved_quantity
+E        +      where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='1a8a3ae2c4c5323c00c6c88c2d3e8829de25899e0f6c3e835e0aea6c78c8ba7c'), protection_approval=None).verdict
+
+tests\unit\risk\test_hardening_gates.py:902: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_scheduled_underlying_keeps_the_session_risk_brake[inside-COMMODITY]" time="0.027"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(1, 2)&#10; +  where Fraction(1, 1) = Fraction(Decimal('1.000'))&#10; +    where Decimal('1.000') = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).approved_quantity&#10; +      where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='e13b388049ede1c289f875ea22bfc6e1e718c8bfe8857892aa2b130db74c18bd'), protection_approval=None).verdict">underlying = &lt;UnderlyingKind.COMMODITY: 'COMMODITY'&gt;, offset_ms = -1
+
+    @pytest.mark.parametrize("underlying", [UnderlyingKind.EQUITY, UnderlyingKind.COMMODITY])
+    @pytest.mark.parametrize("offset_ms", [-1, 0, 1], ids=["inside", "at-window", "outside"])
+    def test_a_scheduled_underlying_keeps_the_session_risk_brake(
+        underlying: UnderlyingKind, offset_ms: int
+    ) -&gt; None:
+        """D-17 halves risk within 3600 s of a session transition, including the boundary.
+    
+        A 100 USD request at price 100 has one unit of quantity and a stop at 99: one USD of
+        loss on 10,000 USD equity. The native listing is deliberately mislabeled CRYPTO, so only
+        the actual scheduled underlying can select the brake. Both adjacent sessions are open.
+        """
+        case = _with_spec(family_case(BTC, price=D(100)), BTC.key, underlying_type=underlying)
+        spec = case[1].instrument(BTC.key)
+        assert spec is not None
+        now_ms = case[1].now_utc_ns // 1_000_000
+        transition = now_ms + 3_600_000 + offset_ms
+        sessions = (
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.REGULAR,
+                start_ms=now_ms - 86_400_000,
+                end_ms=transition,
+            ),
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.AFTER_MARKET,
+                start_ms=transition,
+                end_ms=now_ms + 86_400_000,
+            ),
+        )
+        case = _with_market(
+            case,
+            BTC.key,
+            lambda market: market.model_copy(
+                update={"sessions": sessions, "sessions_as_of_utc_ns": case[1].now_utc_ns}
+            ),
+        )
+        answer = _approved(case)
+        expected_quantity = Fraction(1, 2) if offset_ms &lt;= 0 else Fraction(1)
+        assert answer.verdict.approved_quantity is not None
+&gt;       assert Fraction(answer.verdict.approved_quantity) == expected_quantity
+E       AssertionError: assert Fraction(1, 1) == Fraction(1, 2)
+E        +  where Fraction(1, 1) = Fraction(Decimal('1.000'))
+E        +    where Decimal('1.000') = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).approved_quantity
+E        +      where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='e13b388049ede1c289f875ea22bfc6e1e718c8bfe8857892aa2b130db74c18bd'), protection_approval=None).verdict
+
+tests\unit\risk\test_hardening_gates.py:902: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_scheduled_underlying_keeps_the_session_risk_brake[at-window-EQUITY]" time="0.025"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(1, 2)&#10; +  where Fraction(1, 1) = Fraction(Decimal('1.000'))&#10; +    where Decimal('1.000') = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).approved_quantity&#10; +      where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='e1297a4d2c60ff348df3852146cc306d067efea18ab2a3dc8fe87383361e3fa8'), protection_approval=None).verdict">underlying = &lt;UnderlyingKind.EQUITY: 'EQUITY'&gt;, offset_ms = 0
+
+    @pytest.mark.parametrize("underlying", [UnderlyingKind.EQUITY, UnderlyingKind.COMMODITY])
+    @pytest.mark.parametrize("offset_ms", [-1, 0, 1], ids=["inside", "at-window", "outside"])
+    def test_a_scheduled_underlying_keeps_the_session_risk_brake(
+        underlying: UnderlyingKind, offset_ms: int
+    ) -&gt; None:
+        """D-17 halves risk within 3600 s of a session transition, including the boundary.
+    
+        A 100 USD request at price 100 has one unit of quantity and a stop at 99: one USD of
+        loss on 10,000 USD equity. The native listing is deliberately mislabeled CRYPTO, so only
+        the actual scheduled underlying can select the brake. Both adjacent sessions are open.
+        """
+        case = _with_spec(family_case(BTC, price=D(100)), BTC.key, underlying_type=underlying)
+        spec = case[1].instrument(BTC.key)
+        assert spec is not None
+        now_ms = case[1].now_utc_ns // 1_000_000
+        transition = now_ms + 3_600_000 + offset_ms
+        sessions = (
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.REGULAR,
+                start_ms=now_ms - 86_400_000,
+                end_ms=transition,
+            ),
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.AFTER_MARKET,
+                start_ms=transition,
+                end_ms=now_ms + 86_400_000,
+            ),
+        )
+        case = _with_market(
+            case,
+            BTC.key,
+            lambda market: market.model_copy(
+                update={"sessions": sessions, "sessions_as_of_utc_ns": case[1].now_utc_ns}
+            ),
+        )
+        answer = _approved(case)
+        expected_quantity = Fraction(1, 2) if offset_ms &lt;= 0 else Fraction(1)
+        assert answer.verdict.approved_quantity is not None
+&gt;       assert Fraction(answer.verdict.approved_quantity) == expected_quantity
+E       AssertionError: assert Fraction(1, 1) == Fraction(1, 2)
+E        +  where Fraction(1, 1) = Fraction(Decimal('1.000'))
+E        +    where Decimal('1.000') = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).approved_quantity
+E        +      where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='e1297a4d2c60ff348df3852146cc306d067efea18ab2a3dc8fe87383361e3fa8'), protection_approval=None).verdict
+
+tests\unit\risk\test_hardening_gates.py:902: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_scheduled_underlying_keeps_the_session_risk_brake[at-window-COMMODITY]" time="0.025"><failure message="AssertionError: assert Fraction(1, 1) == Fraction(1, 2)&#10; +  where Fraction(1, 1) = Fraction(Decimal('1.000'))&#10; +    where Decimal('1.000') = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).approved_quantity&#10; +      where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='47e8d6d7d1d2a8527fd5fe6557f4b5ce4e5c216a34ad979599e7526ca428d92b'), protection_approval=None).verdict">underlying = &lt;UnderlyingKind.COMMODITY: 'COMMODITY'&gt;, offset_ms = 0
+
+    @pytest.mark.parametrize("underlying", [UnderlyingKind.EQUITY, UnderlyingKind.COMMODITY])
+    @pytest.mark.parametrize("offset_ms", [-1, 0, 1], ids=["inside", "at-window", "outside"])
+    def test_a_scheduled_underlying_keeps_the_session_risk_brake(
+        underlying: UnderlyingKind, offset_ms: int
+    ) -&gt; None:
+        """D-17 halves risk within 3600 s of a session transition, including the boundary.
+    
+        A 100 USD request at price 100 has one unit of quantity and a stop at 99: one USD of
+        loss on 10,000 USD equity. The native listing is deliberately mislabeled CRYPTO, so only
+        the actual scheduled underlying can select the brake. Both adjacent sessions are open.
+        """
+        case = _with_spec(family_case(BTC, price=D(100)), BTC.key, underlying_type=underlying)
+        spec = case[1].instrument(BTC.key)
+        assert spec is not None
+        now_ms = case[1].now_utc_ns // 1_000_000
+        transition = now_ms + 3_600_000 + offset_ms
+        sessions = (
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.REGULAR,
+                start_ms=now_ms - 86_400_000,
+                end_ms=transition,
+            ),
+            SessionSegment(
+                group=spec.session_group,
+                session_type=SessionType.AFTER_MARKET,
+                start_ms=transition,
+                end_ms=now_ms + 86_400_000,
+            ),
+        )
+        case = _with_market(
+            case,
+            BTC.key,
+            lambda market: market.model_copy(
+                update={"sessions": sessions, "sessions_as_of_utc_ns": case[1].now_utc_ns}
+            ),
+        )
+        answer = _approved(case)
+        expected_quantity = Fraction(1, 2) if offset_ms &lt;= 0 else Fraction(1)
+        assert answer.verdict.approved_quantity is not None
+&gt;       assert Fraction(answer.verdict.approved_quantity) == expected_quantity
+E       AssertionError: assert Fraction(1, 1) == Fraction(1, 2)
+E        +  where Fraction(1, 1) = Fraction(Decimal('1.000'))
+E        +    where Decimal('1.000') = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).approved_quantity
+E        +      where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'US...('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='47e8d6d7d1d2a8527fd5fe6557f4b5ce4e5c216a34ad979599e7526ca428d92b'), protection_approval=None).verdict
+
+tests\unit\risk\test_hardening_gates.py:902: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_scheduled_underlying_keeps_the_session_risk_brake[outside-EQUITY]" time="0.022" /><testcase classname="tests.unit.risk.test_hardening_gates" name="test_a_scheduled_underlying_keeps_the_session_risk_brake[outside-COMMODITY]" time="0.024" /></testsuite></testsuites>

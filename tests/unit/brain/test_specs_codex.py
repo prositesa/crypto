@@ -45,13 +45,13 @@ from trader_domain.brain_specs import (
 )
 from trader_domain.brain_wire import MAX_USER_TEXT_BYTES, BrainReason
 
-# O2 case4 (CAPTURED 2026-10-15): the production exec flag set codex-cli 0.162.1 accepts, with
-# the run-directory paths and the model as the placeholders the runner fills.
+# O2 case4's accepted flags, with AMENDMENT 6/PC2-19 removing -o/{last_file}.
+# attestd owns the invocation and reads the final JSONL event through its own pipe.
 CODEX_ARGV: Final = (
     "exec", "-", "--json", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
     "-c", "features.shell_tool=false", "-c", "features.unified_exec=false",
     "-c", "web_search=disabled", "-c", "check_for_update_on_startup=false",
-    "-m", "{model}", "--output-schema", "{schema_file}", "-o", "{last_file}",
+    "-m", "{model}", "--output-schema", "{schema_file}",
 )  # fmt: skip
 # Brain plan C14 and the ai-tools plan's never-list ("Never use --dangerously-skip-permissions,
 # --yolo, danger-full-access, ..., --bare"): what a codex call must never see. ``-c`` and
@@ -91,14 +91,13 @@ def test_the_pin_is_the_approved_version_and_no_tree_is_accepted_yet() -> None:
     assert binary_path(CODEX_SPEC) == "/data/bin/codex_cli/0.162.1/bin/codex"
 
 
-def test_the_argument_template_is_the_captured_production_flag_set() -> None:
+def test_the_argument_template_is_the_captured_flag_set_with_the_no_file_amendment() -> None:
     assert CODEX_SPEC.argv_template == CODEX_ARGV
     assert CODEX_ARGV[CODEX_ARGV.index("--sandbox") + 1] == "read-only"
     assert (CODEX_ARGV[0], CODEX_ARGV[1]) == ("exec", "-")
     overrides = {CODEX_ARGV[index + 1] for index, token in enumerate(CODEX_ARGV) if token == "-c"}
     assert overrides == CODEX_C_OVERRIDES
     assert sorted(token for token in CODEX_ARGV if token.startswith("{")) == [
-        "{last_file}",
         "{model}",
         "{schema_file}",
     ]
@@ -122,22 +121,30 @@ def test_how_the_prompt_and_the_answer_travel() -> None:
     assert CODEX_SPEC.schema_mode is SchemaMode.NATIVE
 
 
-def test_render_argv_replaces_the_three_placeholders() -> None:
+def test_render_argv_replaces_only_the_model_and_schema_placeholders() -> None:
     argv = render_argv(
         CODEX_SPEC,
         {
             "model": "gpt-6-luna",
             "schema_file": "/r/in/schema.json",
-            "last_file": "/r/out/last.json",
         },
     )
     assert argv[1] == "-"
     assert argv[argv.index("-m") + 1] == "gpt-6-luna"
     assert argv[argv.index("--output-schema") + 1] == "/r/in/schema.json"
-    assert argv[argv.index("-o") + 1] == "/r/out/last.json"
     assert len(argv) == len(CODEX_ARGV)
     with pytest.raises(ValueError, match="does not have"):
-        render_argv(CODEX_SPEC, {"model": "m", "schema_file": "s", "last_file": "l", "x": "1"})
+        render_argv(CODEX_SPEC, {"model": "m", "schema_file": "s", "last_file": "l"})
+
+
+def test_codex_answers_through_jsonl_instead_of_a_provider_writable_file() -> None:
+    assert CODEX_SPEC.output_kind is OutputKind.CODEX_JSONL
+    assert CODEX_SPEC.io_mode is IoMode.PIPE
+    assert "--json" in CODEX_SPEC.argv_template
+    assert "{last_file}" not in CODEX_SPEC.argv_template
+    assert not any(
+        token.startswith(("-o", "--output-last-message")) for token in CODEX_SPEC.argv_template
+    )
 
 
 def test_the_child_environment_is_constants_plus_codex_home() -> None:

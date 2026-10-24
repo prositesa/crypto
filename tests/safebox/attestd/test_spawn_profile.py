@@ -61,15 +61,10 @@ def test_all_shipped_profiles_are_held_instead_of_inventing_release_facts() -> N
             table.for_peer(item.runner_uid)
 
 
-def test_each_copied_fact_matches_b5_except_the_explicit_codex_no_file_amendment() -> None:
+def test_each_copied_fact_matches_the_b5_subset_exactly() -> None:
     for item in load_profiles(data()).profiles:
         spec = SPECS[ProviderId(item.provider)]
-        expected = spec.argv_template
-        if item.provider == "codex_cli":
-            index = expected.index("-o")
-            assert expected[index + 1] == "{last_file}"
-            expected = expected[:index] + expected[index + 2 :]
-        assert item.argv == expected
+        assert item.argv == spec.argv_template
         assert item.env == BASE_ENV + spec.env_required
         assert item.version == spec.version_pin
         assert (

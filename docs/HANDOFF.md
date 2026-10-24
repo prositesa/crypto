@@ -167,6 +167,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: B5 exact4source checkpoint.
+  AMD6 removesONLYCodex-o/{last_file}; rawprofilec7cbf963 and8fieldsubset70c2f09d literalpins
+  bind L0mirror without runtimeSAFE_BOX read/import. All19productionclass/functionASTs exact,
+  otherproviderfacts/parser/prep/B6/SI8production/data unchanged; directcomparisonreplacesone
+  temporarySI8test. ROOTupdatedONLYits existingFILEtest manifestdigest3269ce95, no kind/grant.
+  Static4GREEN/source-ready2d60a87a8df8412ac30fe2a201ee04491ca9a411d189e22104888202efc559d9.
+  NEXT immutablearchive+only8namedchangedargv/bindingnativecases, independentpeerpending.
+  ActualSI8native149retained with1changedcomparisonselectedagain; no whole128/cohort replay.
+  No actualserver/IMAGE/attestation/releasepin/PROBEpromotion or fullPhase6 acceptance.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / kr4_review / win-naji: SI6A protocol/profile149 CLOSED.
   ActualnativeLinuxx86_64/Python3.14.8 on d0679be6c:149PASS/0fail/skip/deselect, all1356sourcepins
   unchanged; raw7b91fdb1e4063fddecda330597a9c5a227b9c8da4cb11e37dc977c02de27a7bd,

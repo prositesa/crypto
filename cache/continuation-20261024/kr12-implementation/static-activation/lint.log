@@ -1,0 +1,45 @@
+unsorted-dunder-all: [*] `__all__` is not sorted
+   --> src\trader_domain\risk_aggregate.py:108:11
+    |
+106 |   from trader_domain.venues import InstrumentKey, VenueId, coin_key
+107 |
+108 |   __all__ = [
+    |  ___________^
+109 | |     "RULE_CODES",
+110 | |     "AggregateCandidate",
+111 | |     "AggregateEquity",
+112 | |     "AggregateError",
+113 | |     "AggregatePolicy",
+114 | |     "AggregateRefusal",
+115 | |     "AggregateRule",
+116 | |     "CoinHolding",
+117 | |     "FastBudget",
+118 | |     "FastUse",
+119 | |     "VenueLedgers",
+120 | |     "VenueStanding",
+121 | |     "activate_venue",
+122 | |     "activate_settlement_venue",
+123 | |     "aggregate_equity",
+124 | |     "aggregate_refusals",
+125 | |     "candidate_of",
+126 | |     "coin_holdings",
+127 | |     "refusal_codes",
+128 | |     "remove_venue",
+129 | |     "venue_flow",
+130 | |     "venue_standings",
+131 | | ]
+    | |_^
+132 |
+133 |   _EXACT: Final = Context(
+    |
+help: Apply an isort-style sorting to `__all__`
+    |
+120 |     "VenueStanding",
+121 +     "activate_settlement_venue",
+122 |     "activate_venue",
+    -     "activate_settlement_venue",
+123 |     "aggregate_equity",
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

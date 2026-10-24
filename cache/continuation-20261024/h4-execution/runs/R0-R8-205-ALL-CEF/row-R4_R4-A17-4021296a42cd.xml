@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.729" timestamp="2026-10-24T09:23:56.737997+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line[LONG-CALC_FAILURE]" time="0.003"><failure message="AssertionError: assert &lt;LiquidationStatus.PRICE: 'PRICE'&gt; is &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt;&#10; +  where &lt;LiquidationStatus.PRICE: 'PRICE'&gt; = LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('-900000.0'), tier_index=0, iterations=1).status">side = &lt;PositionDirection.LONG: 'LONG'&gt;
+status = &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt;
+
+    @pytest.mark.parametrize(
+        ("side", "status"), [(LONG, LiquidationStatus.CALC_FAILURE), (SHORT, LiquidationStatus.PRICE)]
+    )
+    def test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line(
+        side: PositionDirection, status: LiquidationStatus
+    ) -&gt; None:
+        # mmr 0.6 + f 0.5 = 1.1: the long's denominator ctVal n (mmr + f - 1) has the wrong sign
+        estimate = liquidation_price(
+            one_tier("0.6", basis=BracketBasis.QUANTITY),
+            model=OKX,
+            side=side,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(Decimal("0.5"), "0"),
+        )
+&gt;       assert estimate.status is status
+E       AssertionError: assert &lt;LiquidationStatus.PRICE: 'PRICE'&gt; is &lt;LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'&gt;
+E        +  where &lt;LiquidationStatus.PRICE: 'PRICE'&gt; = LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('-900000.0'), tier_index=0, iterations=1).status
+
+tests/unit/risk/test_risk_math_golden.py:1619: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line[SHORT-PRICE]" time="0.001" /></testsuite></testsuites>

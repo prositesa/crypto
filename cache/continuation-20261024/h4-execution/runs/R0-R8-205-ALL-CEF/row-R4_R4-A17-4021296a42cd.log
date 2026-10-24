@@ -1,0 +1,35 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line[LONG-CALC_FAILURE] _
+
+side = <PositionDirection.LONG: 'LONG'>
+status = <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>
+
+    @pytest.mark.parametrize(
+        ("side", "status"), [(LONG, LiquidationStatus.CALC_FAILURE), (SHORT, LiquidationStatus.PRICE)]
+    )
+    def test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line(
+        side: PositionDirection, status: LiquidationStatus
+    ) -> None:
+        # mmr 0.6 + f 0.5 = 1.1: the long's denominator ctVal n (mmr + f - 1) has the wrong sign
+        estimate = liquidation_price(
+            one_tier("0.6", basis=BracketBasis.QUANTITY),
+            model=OKX,
+            side=side,
+            quantity=Decimal(10),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(Decimal("0.5"), "0"),
+        )
+>       assert estimate.status is status
+E       AssertionError: assert <LiquidationStatus.PRICE: 'PRICE'> is <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>
+E        +  where <LiquidationStatus.PRICE: 'PRICE'> = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('-900000.0'), tier_index=0, iterations=1).status
+
+tests/unit/risk/test_risk_math_golden.py:1619: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line[LONG-CALC_FAILURE]
+1 failed, 1 passed in 0.81s

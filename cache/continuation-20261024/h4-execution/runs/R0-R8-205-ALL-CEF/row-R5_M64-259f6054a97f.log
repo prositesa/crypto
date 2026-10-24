@@ -1,0 +1,16 @@
+............F...                                                         [100%]
+=================================== FAILURES ===================================
+__________ test_vt01_quantize_ratio_refuses_what_has_no_decimal[nan] ___________
+
+value = nan
+
+    @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf, 1e300], ids=str)
+    def test_vt01_quantize_ratio_refuses_what_has_no_decimal(value: float) -> None:
+>       with pytest.raises(StatsError) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE StatsError
+
+tests/unit/risk/test_stats.py:193: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_stats.py::test_vt01_quantize_ratio_refuses_what_has_no_decimal[nan]
+1 failed, 15 passed in 1.11s

@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys
+sys.stdout.reconfigure(encoding='utf-8')
 root=Path('C:/Users/NSDAA/CRYPTO')
 p=root/sys.argv[1]
 assert p.resolve().is_relative_to(root)

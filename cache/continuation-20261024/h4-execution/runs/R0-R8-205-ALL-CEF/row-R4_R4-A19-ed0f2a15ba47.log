@@ -1,0 +1,28 @@
+......................................FF...                              [100%]
+=================================== FAILURES ===================================
+______ test_an_input_that_cannot_be_priced_is_refused[stale next funding] ______
+
+call = <function <lambda> at 0x7542b0fcfcc0>
+
+    @pytest.mark.parametrize("call", [case[1] for case in REFUSED], ids=[case[0] for case in REFUSED])
+    def test_an_input_that_cannot_be_priced_is_refused(call: Callable[[], Any]) -> None:
+>       with pytest.raises(ValueError):  # noqa: PT011 - each case names its own refusal
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:2016: Failed
+__ test_an_input_that_cannot_be_priced_is_refused[no next funding (delivery)] __
+
+call = <function <lambda> at 0x7542b0fcfd70>
+
+    @pytest.mark.parametrize("call", [case[1] for case in REFUSED], ids=[case[0] for case in REFUSED])
+    def test_an_input_that_cannot_be_priced_is_refused(call: Callable[[], Any]) -> None:
+>       with pytest.raises(ValueError):  # noqa: PT011 - each case names its own refusal
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:2016: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused[stale next funding]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused[no next funding (delivery)]
+2 failed, 41 passed in 0.97s

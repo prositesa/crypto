@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_a_contract_linear_notional_is_contracts_times_contract_value_times_price",
+   "kind": "failed",
+   "fingerprint": "72aea77bd401211fd3fbd9e03d7d993cf7d2340c5175fcc81ee7edbed11c6a88",
+   "lines": [
+    "E       AssertionError: assert Decimal('568546.65') == Decimal('5685.4665')",
+    "E        +  where Decimal('5685.4665') = Decimal('5685.4665')"
+   ]
+  }
+ ],
+ "skips": {}
+}

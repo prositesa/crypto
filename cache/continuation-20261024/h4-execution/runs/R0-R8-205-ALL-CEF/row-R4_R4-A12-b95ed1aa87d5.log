@@ -1,0 +1,40 @@
+..F.                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_one_funding_payment_is_the_position_value_at_the_mark_times_the_rate[OKX_SWAP-10-None-0.01-3] _
+
+model = <MarginModel.OKX_SWAP: 'OKX_SWAP'>, quantity = '10', cs = None
+cv = '0.01', expected = '3'
+
+    @pytest.mark.parametrize(
+        ("model", "quantity", "cs", "cv", "expected"),
+        [
+            # 0.1 BTC at the mark 100,000, 3 payments of 0.01%: 3 USDT
+            (USDM, "0.1", None, None, "3"),
+            (BYBIT, "0.1", None, None, "3"),
+            # 10 OKX contracts of 0.01 BTC are the same 0.1 BTC
+            (OKX, "10", None, "0.01", "3"),
+            # 100 COIN-M contracts of 100 USD are 0.1 BTC at 100,000: 0.00003 BTC
+            (COINM, "100", "100", None, "0.00003"),
+        ],
+    )
+    def test_one_funding_payment_is_the_position_value_at_the_mark_times_the_rate(
+        model: MarginModel, quantity: str, cs: str | None, cv: str | None, expected: str
+    ) -> None:
+        paid = funding_estimate(
+            model=model,
+            side=LONG,
+            quantity=Decimal(quantity),
+            mark_price=Decimal(100_000),
+            rate=Decimal("0.0001"),
+            intervals=3,
+            contract_size=None if cs is None else Decimal(cs),
+            contract_value=None if cv is None else Decimal(cv),
+        )
+>       assert paid == Decimal(expected)
+E       AssertionError: assert Decimal('300.00000000') == Decimal('3')
+E        +  where Decimal('3') = Decimal('3')
+
+tests/unit/risk/test_risk_math_golden.py:1647: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_one_funding_payment_is_the_position_value_at_the_mark_times_the_rate[OKX_SWAP-10-None-0.01-3]
+1 failed, 3 passed in 0.75s

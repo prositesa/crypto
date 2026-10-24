@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="48" time="1.143" timestamp="2026-10-24T09:24:08.214582+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[negative quantity]" time="0.003" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero step]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[NaN value]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[float value]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero price]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[flat side]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero contract size]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[infinite price]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[flat pnl]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[no leg]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero leg]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[negative size]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[bool leverage]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero leverage]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[market with a price]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[limit without a price]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[negative intervals]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[stop on the profit side]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[stop at the entry]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[slipped stop below zero]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[negative slippage]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero tick]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero quantity]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[NaN wallet]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[model as text]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[usd-m with a contract size]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[coin-m without a contract size]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[okx without a contract value]" time="0.002"><failure message="Failed: DID NOT RAISE ValueError">call = &lt;function &lt;lambda&gt; at 0x725e96d83530&gt;
+
+    @pytest.mark.parametrize("call", [case[1] for case in REFUSED], ids=[case[0] for case in REFUSED])
+    def test_an_input_that_cannot_be_priced_is_refused(call: Callable[[], Any]) -&gt; None:
+&gt;       with pytest.raises(ValueError):  # noqa: PT011 - each case names its own refusal
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:2016: Failed</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[bybit with a contract value]" time="0.002"><failure message="Failed: DID NOT RAISE ValueError">call = &lt;function &lt;lambda&gt; at 0x725e96d835e0&gt;
+
+    @pytest.mark.parametrize("call", [case[1] for case in REFUSED], ids=[case[0] for case in REFUSED])
+    def test_an_input_that_cannot_be_priced_is_refused(call: Callable[[], Any]) -&gt; None:
+&gt;       with pytest.raises(ValueError):  # noqa: PT011 - each case names its own refusal
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:2016: Failed</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero okx contract value]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[bybit without venue terms]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[usd-m with venue terms]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[bybit in a cross pool]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[okx in a cross pool]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[coin-m cost without a contract size]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[usd-m cost with a contract size]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[zero funding interval]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[bool funding interval]" time="0.000" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[stale next funding]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[no next funding (delivery)]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[hold ends before it starts]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[negative contract value]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_input_that_cannot_be_priced_is_refused[negative contracts]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[BINANCE_USDM]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">model = &lt;MarginModel.BINANCE_USDM: 'BINANCE_USDM'&gt;
+
+    @pytest.mark.parametrize("model", list(MarginModel))
+    def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
+        model: MarginModel,
+    ) -&gt; None:
+        assert model not in PLACEHOLDER_ROWS  # none is left since Kraken task KR1
+        cs, cv = CONTRACT_ARGUMENTS[model]
+        hourly = funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY
+    
+        def funding(size: Decimal | None, value: Decimal | None) -&gt; Decimal:
+            return funding_estimate(
+                model=model,
+                side=SHORT,
+                quantity=Decimal(1),
+                mark_price=Decimal(100),
+                rate=Decimal("-0.0001"),
+                intervals=1,
+                contract_size=size,
+                contract_value=value,
+                caps=HOURLY_CAPS if hourly else None,
+            )
+    
+        assert funding(cs, cv) &gt; 0  # a short pays a negative rate
+        with pytest.raises(ValueError, match="contract size"):
+            funding(Decimal(10) if cs is None else None, cv)
+&gt;       with pytest.raises(ValueError, match="contract value"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:1688: Failed</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[BINANCE_COINM]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">model = &lt;MarginModel.BINANCE_COINM: 'BINANCE_COINM'&gt;
+
+    @pytest.mark.parametrize("model", list(MarginModel))
+    def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
+        model: MarginModel,
+    ) -&gt; None:
+        assert model not in PLACEHOLDER_ROWS  # none is left since Kraken task KR1
+        cs, cv = CONTRACT_ARGUMENTS[model]
+        hourly = funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY
+    
+        def funding(size: Decimal | None, value: Decimal | None) -&gt; Decimal:
+            return funding_estimate(
+                model=model,
+                side=SHORT,
+                quantity=Decimal(1),
+                mark_price=Decimal(100),
+                rate=Decimal("-0.0001"),
+                intervals=1,
+                contract_size=size,
+                contract_value=value,
+                caps=HOURLY_CAPS if hourly else None,
+            )
+    
+        assert funding(cs, cv) &gt; 0  # a short pays a negative rate
+        with pytest.raises(ValueError, match="contract size"):
+            funding(Decimal(10) if cs is None else None, cv)
+&gt;       with pytest.raises(ValueError, match="contract value"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:1688: Failed</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[BYBIT_LINEAR]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">model = &lt;MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'&gt;
+
+    @pytest.mark.parametrize("model", list(MarginModel))
+    def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
+        model: MarginModel,
+    ) -&gt; None:
+        assert model not in PLACEHOLDER_ROWS  # none is left since Kraken task KR1
+        cs, cv = CONTRACT_ARGUMENTS[model]
+        hourly = funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY
+    
+        def funding(size: Decimal | None, value: Decimal | None) -&gt; Decimal:
+            return funding_estimate(
+                model=model,
+                side=SHORT,
+                quantity=Decimal(1),
+                mark_price=Decimal(100),
+                rate=Decimal("-0.0001"),
+                intervals=1,
+                contract_size=size,
+                contract_value=value,
+                caps=HOURLY_CAPS if hourly else None,
+            )
+    
+        assert funding(cs, cv) &gt; 0  # a short pays a negative rate
+        with pytest.raises(ValueError, match="contract size"):
+            funding(Decimal(10) if cs is None else None, cv)
+&gt;       with pytest.raises(ValueError, match="contract value"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:1688: Failed</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[OKX_SWAP]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">model = &lt;MarginModel.OKX_SWAP: 'OKX_SWAP'&gt;
+
+    @pytest.mark.parametrize("model", list(MarginModel))
+    def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
+        model: MarginModel,
+    ) -&gt; None:
+        assert model not in PLACEHOLDER_ROWS  # none is left since Kraken task KR1
+        cs, cv = CONTRACT_ARGUMENTS[model]
+        hourly = funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY
+    
+        def funding(size: Decimal | None, value: Decimal | None) -&gt; Decimal:
+            return funding_estimate(
+                model=model,
+                side=SHORT,
+                quantity=Decimal(1),
+                mark_price=Decimal(100),
+                rate=Decimal("-0.0001"),
+                intervals=1,
+                contract_size=size,
+                contract_value=value,
+                caps=HOURLY_CAPS if hourly else None,
+            )
+    
+        assert funding(cs, cv) &gt; 0  # a short pays a negative rate
+        with pytest.raises(ValueError, match="contract size"):
+            funding(Decimal(10) if cs is None else None, cv)
+&gt;       with pytest.raises(ValueError, match="contract value"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:1688: Failed</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[KRAKEN_PF]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">model = &lt;MarginModel.KRAKEN_PF: 'KRAKEN_PF'&gt;
+
+    @pytest.mark.parametrize("model", list(MarginModel))
+    def test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms(
+        model: MarginModel,
+    ) -&gt; None:
+        assert model not in PLACEHOLDER_ROWS  # none is left since Kraken task KR1
+        cs, cv = CONTRACT_ARGUMENTS[model]
+        hourly = funding_model_of(model) is FundingModel.CONTINUOUS_HOURLY
+    
+        def funding(size: Decimal | None, value: Decimal | None) -&gt; Decimal:
+            return funding_estimate(
+                model=model,
+                side=SHORT,
+                quantity=Decimal(1),
+                mark_price=Decimal(100),
+                rate=Decimal("-0.0001"),
+                intervals=1,
+                contract_size=size,
+                contract_value=value,
+                caps=HOURLY_CAPS if hourly else None,
+            )
+    
+        assert funding(cs, cv) &gt; 0  # a short pays a negative rate
+        with pytest.raises(ValueError, match="contract size"):
+            funding(Decimal(10) if cs is None else None, cv)
+&gt;       with pytest.raises(ValueError, match="contract value"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:1688: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,67 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7,
+  "passed": 41
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused[okx without a contract value]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused[bybit with a contract value]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[BINANCE_USDM]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[BINANCE_COINM]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[BYBIT_LINEAR]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[OKX_SWAP]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_every_margin_model_has_its_rows_and_refuses_the_other_contract_terms[KRAKEN_PF]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {}
+}

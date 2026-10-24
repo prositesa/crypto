@@ -1,0 +1,16 @@
+...............................F...........                              [100%]
+=================================== FAILURES ===================================
+____ test_an_input_that_cannot_be_priced_is_refused[usd-m with venue terms] ____
+
+call = <function <lambda> at 0x7e506ba7b7f0>
+
+    @pytest.mark.parametrize("call", [case[1] for case in REFUSED], ids=[case[0] for case in REFUSED])
+    def test_an_input_that_cannot_be_priced_is_refused(call: Callable[[], Any]) -> None:
+>       with pytest.raises(ValueError):  # noqa: PT011 - each case names its own refusal
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_risk_math_golden.py:2016: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused[usd-m with venue terms]
+1 failed, 42 passed in 0.88s

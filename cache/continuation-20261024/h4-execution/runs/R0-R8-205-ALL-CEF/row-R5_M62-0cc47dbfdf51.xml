@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="4.337" timestamp="2026-10-24T09:24:14.333333+00:00" hostname="16d4b761bf4f"><properties><property name="hypothesis-statistics-tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses" value="dGVzdHMvdW5pdC9yaXNrL3Rlc3Rfcmlza19tYXRoX3Byb3BlcnRpZXMucHk6OnRlc3RfY3YwMV90aGVfZmhzX2N2YXJfaXNfdGhlX21lYW5fb2ZfdGhlX2NlaWxfd29yc3RfbG9zc2VzOgoKICAtIGR1cmluZyBnZW5lcmF0ZSBwaGFzZSAoMC41MSBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiAzLTExOSBtcywgb2Ygd2hpY2ggfiAxLTYgbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDMgcGFzc2luZywgNiBmYWlsaW5nLCBhbmQgMSBpbnZhbGlkIHRlc3QgY2FzZXMKICAgIC0gRm91bmQgMSBkaXN0aW5jdCBlcnJvciBpbiB0aGlzIHBoYXNlCgogIC0gZHVyaW5nIHNocmluayBwaGFzZSAoMi4wMyBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiAyLTM4IG1zLCBvZiB3aGljaCB+IDAtMiBtcyBpbiBkYXRhIGdlbmVyYXRpb24KICAgIC0gMjQgcGFzc2luZywgMzIgZmFpbGluZywgYW5kIDEzMCBpbnZhbGlkIHRlc3QgY2FzZXMKICAgIC0gVHJpZWQgMTg2IHNocmlua3Mgb2Ygd2hpY2ggMzMgd2VyZSBzdWNjZXNzZnVsCgogIC0gZHVyaW5nIGV4cGxhaW4gcGhhc2UgKDAuMTEgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gMzEtMzIgbXMsIG9mIHdoaWNoIDwgMW1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAwIHBhc3NpbmcsIDMgZmFpbGluZywgYW5kIDAgaW52YWxpZCB0ZXN0IGNhc2VzCgogIC0gU3RvcHBlZCBiZWNhdXNlIG5vdGhpbmcgbGVmdCB0byBkbw==" /></properties><testcase classname="tests.unit.risk.test_risk_math_properties" name="test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses" time="2.695"><failure message="AssertionError: assert Fraction(-1, 1000) == Fraction(0, 1)&#10; +  where Fraction(-1, 1000) = Fraction(Decimal('-0.00100000'))&#10; +    where Decimal('-0.00100000') = CvarResult(cvar=Decimal('-0.00100000'), k=1, window=2, tail_days=(86400000,), components=mappingproxy({'AAA': Decimal('-0.00100000')})).cvar&#10; +  and   Fraction(0, 1) = ceil_quantum(Fraction(0, 1), Decimal('1E-8'))&#10;Failing test case: test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses(&#10;    data=data(...),&#10;    scenarios=ScenarioSet(coins=('AAA',),&#10;     days=(0, 86400000),&#10;     moves=((Decimal('0'),), (Decimal('0.001'),)),&#10;     sigmas=mappingproxy({'AAA': Decimal('0.001')}),&#10;     short_history=()),&#10;    alpha=Decimal('0.5'),  # or any other generated value&#10;)&#10;Draw 1: [1]&#10;&#10;You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEBQQJBAEEBQQFBAEEB') as a decorator on your test function">@given(data=st.data(), scenarios=scenario_sets(), alpha=ALPHAS)
+&gt;   def test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses(
+                   ^^^
+        data: st.DataObject, scenarios: ScenarioSet, alpha: Decimal
+    ) -&gt; None:
+
+tests/unit/risk/test_risk_math_properties.py:720: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = data(...)
+scenarios = ScenarioSet(coins=('AAA',), days=(0, 86400000), moves=((Decimal('0'),), (Decimal('0.001'),)), sigmas=mappingproxy({'AAA': Decimal('0.001')}), short_history=())
+alpha = Decimal('0.5')
+
+    @given(data=st.data(), scenarios=scenario_sets(), alpha=ALPHAS)
+    def test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses(
+        data: st.DataObject, scenarios: ScenarioSet, alpha: Decimal
+    ) -&gt; None:
+        book = _book(data, scenarios)
+        result = portfolio_cvar(scenarios, book, alpha=alpha)
+        expected = oracle_cvar(_losses(scenarios, book), scenarios.days, Fraction(alpha))
+&gt;       assert Fraction(result.cvar) == ceil_quantum(expected, MONEY_QUANTUM)
+E       AssertionError: assert Fraction(-1, 1000) == Fraction(0, 1)
+E        +  where Fraction(-1, 1000) = Fraction(Decimal('-0.00100000'))
+E        +    where Decimal('-0.00100000') = CvarResult(cvar=Decimal('-0.00100000'), k=1, window=2, tail_days=(86400000,), components=mappingproxy({'AAA': Decimal('-0.00100000')})).cvar
+E        +  and   Fraction(0, 1) = ceil_quantum(Fraction(0, 1), Decimal('1E-8'))
+E       Failing test case: test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses(
+E           data=data(...),
+E           scenarios=ScenarioSet(coins=('AAA',),
+E            days=(0, 86400000),
+E            moves=((Decimal('0'),), (Decimal('0.001'),)),
+E            sigmas=mappingproxy({'AAA': Decimal('0.001')}),
+E            short_history=()),
+E           alpha=Decimal('0.5'),  # or any other generated value
+E       )
+E       Draw 1: [1]
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEBQQJBAEEBQQFBAEEB') as a decorator on your test function
+
+tests/unit/risk/test_risk_math_properties.py:726: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_cv01_golden_cvar_on_minus_five_to_four[0.8-4.5-2]" time="0.002"><failure message="AssertionError: assert Decimal('-3.50000000') == Decimal('4.5')&#10; +  where Decimal('-3.50000000') = CvarResult(cvar=Decimal('-3.50000000'), k=2, window=10, tail_days=(1791936000000, 1791849600000), components=mappingproxy({'BTC': Decimal('-3.50000000')})).cvar&#10; +  and   Decimal('4.5') = Decimal('4.5')">alpha = '0.8', expected = '4.5', k = 2
+
+    @pytest.mark.parametrize(("alpha", "expected", "k"), [("0.8", "4.5", 2), ("0.95", "5", 1)])
+    def test_cv01_golden_cvar_on_minus_five_to_four(alpha: str, expected: str, k: int) -&gt; None:
+        result = portfolio_cvar(
+            _one_coin_set(MINUS_FIVE_TO_FOUR), {"BTC": Decimal(100)}, alpha=Decimal(alpha)
+        )
+&gt;       assert result.cvar == Decimal(expected)
+E       AssertionError: assert Decimal('-3.50000000') == Decimal('4.5')
+E        +  where Decimal('-3.50000000') = CvarResult(cvar=Decimal('-3.50000000'), k=2, window=10, tail_days=(1791936000000, 1791849600000), components=mappingproxy({'BTC': Decimal('-3.50000000')})).cvar
+E        +  and   Decimal('4.5') = Decimal('4.5')
+
+tests/unit/risk/test_stats.py:765: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_stats" name="test_cv01_golden_cvar_on_minus_five_to_four[0.95-5-1]" time="0.002"><failure message="AssertionError: assert Decimal('-4.00000000') == Decimal('5')&#10; +  where Decimal('-4.00000000') = CvarResult(cvar=Decimal('-4.00000000'), k=1, window=10, tail_days=(1791936000000,), components=mappingproxy({'BTC': Decimal('-4.00000000')})).cvar&#10; +  and   Decimal('5') = Decimal('5')">alpha = '0.95', expected = '5', k = 1
+
+    @pytest.mark.parametrize(("alpha", "expected", "k"), [("0.8", "4.5", 2), ("0.95", "5", 1)])
+    def test_cv01_golden_cvar_on_minus_five_to_four(alpha: str, expected: str, k: int) -&gt; None:
+        result = portfolio_cvar(
+            _one_coin_set(MINUS_FIVE_TO_FOUR), {"BTC": Decimal(100)}, alpha=Decimal(alpha)
+        )
+&gt;       assert result.cvar == Decimal(expected)
+E       AssertionError: assert Decimal('-4.00000000') == Decimal('5')
+E        +  where Decimal('-4.00000000') = CvarResult(cvar=Decimal('-4.00000000'), k=1, window=10, tail_days=(1791936000000,), components=mappingproxy({'BTC': Decimal('-4.00000000')})).cvar
+E        +  and   Decimal('5') = Decimal('5')
+
+tests/unit/risk/test_stats.py:765: AssertionError</failure></testcase></testsuite></testsuites>

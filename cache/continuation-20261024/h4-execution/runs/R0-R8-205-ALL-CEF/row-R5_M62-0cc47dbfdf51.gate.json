@@ -1,0 +1,53 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses",
+   "kind": "failed",
+   "fingerprint": "e6e4ba62bf55f7ae53376dfe67b885001ef5c1bf5672a7bee6dcc39de84d12b2",
+   "lines": [
+    "E       AssertionError: assert Fraction(-1, 1000) == Fraction(0, 1)",
+    "E        +  where Fraction(-1, 1000) = Fraction(Decimal('-0.00100000'))",
+    "E        +    where Decimal('-0.00100000') = CvarResult(cvar=Decimal('-0.00100000'), k=1, window=2, tail_days=(86400000,), components=mappingproxy({'AAA': Decimal('-0.00100000')})).cvar",
+    "E        +  and   Fraction(0, 1) = ceil_quantum(Fraction(0, 1), Decimal('1E-8'))",
+    "E       Failing test case: test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses(",
+    "E           data=data(...),",
+    "E           scenarios=ScenarioSet(coins=('AAA',),",
+    "E            days=(0, 86400000),",
+    "E            moves=((Decimal('0'),), (Decimal('0.001'),)),",
+    "E            sigmas=mappingproxy({'AAA': Decimal('0.001')}),",
+    "E            short_history=()),",
+    "E           alpha=Decimal('0.5'),  # or any other generated value",
+    "E       )",
+    "E       Draw 1: [1]",
+    "E",
+    "E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEBQQJBAEEBQQFBAEEB') as a decorator on your test function"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four[0.8-4.5-2]",
+   "kind": "failed",
+   "fingerprint": "d931fadd9eadab8eb0d70ec6acfa5c5e4e76a803bf88292565af8bef6f5c6a8d",
+   "lines": [
+    "E       AssertionError: assert Decimal('-3.50000000') == Decimal('4.5')",
+    "E        +  where Decimal('-3.50000000') = CvarResult(cvar=Decimal('-3.50000000'), k=2, window=10, tail_days=(1791936000000, 1791849600000), components=mappingproxy({'BTC': Decimal('-3.50000000')})).cvar",
+    "E        +  and   Decimal('4.5') = Decimal('4.5')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four[0.95-5-1]",
+   "kind": "failed",
+   "fingerprint": "29eec5c5a17d780c6ff251cb5388a72413a1d3db3f323189f28072f43a14ec90",
+   "lines": [
+    "E       AssertionError: assert Decimal('-4.00000000') == Decimal('5')",
+    "E        +  where Decimal('-4.00000000') = CvarResult(cvar=Decimal('-4.00000000'), k=1, window=10, tail_days=(1791936000000,), components=mappingproxy({'BTC': Decimal('-4.00000000')})).cvar",
+    "E        +  and   Decimal('5') = Decimal('5')"
+   ]
+  }
+ ],
+ "skips": {}
+}

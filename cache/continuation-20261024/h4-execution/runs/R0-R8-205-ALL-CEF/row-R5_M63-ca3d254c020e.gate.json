@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_stats.py::test_vt05_m63_fewer_bars_than_the_minimum_are_insufficient",
+   "kind": "failed",
+   "fingerprint": "efbd5543fbe395081c0fd12d4350d569cd23f7b8d6ebfe910df7d9f34639ac5a",
+   "lines": [
+    "E       AssertionError: assert <VolQuality.OK: 'OK'> is <VolQuality.INSUFFICIENT: 'INSUFFICIENT'>",
+    "E        +  where <VolQuality.OK: 'OK'> = _quality((Candle(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, kind=<CandleKind.TRADE: 'TRADE'>, source=<CandleSource.REST: 'REST'>, open_time_ms=1790316000000, close_time_ms=1790319599999, open=Decimal('84152.00'), high=Decimal('84246.60'), low=Decimal('83885.70'), close=Decimal('83999.30'), volume=Decimal('0'), quote_volume=Decimal('0'), trades=0, ta",
+    "E        +  and   <VolQuality.INSUFFICIENT: 'INSUFFICIENT'> = VolQuality.INSUFFICIENT"
+   ]
+  }
+ ],
+ "skips": {}
+}

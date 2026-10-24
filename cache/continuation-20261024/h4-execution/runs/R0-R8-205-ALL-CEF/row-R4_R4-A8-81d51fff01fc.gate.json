@@ -1,0 +1,179 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 10,
+  "passed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK1-ESTIMATE-okx-btc-long-10x]",
+   "kind": "failed",
+   "fingerprint": "d074b81866ab3ea6dc9c150c347f47ab765b8674c218184efbb55636f58c9622",
+   "lines": [
+    "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('100351.6'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('90406.9'), 0, 1)",
+    "E",
+    "E         At index 1 diff: Decimal('100351.6') != Decimal('90406.9')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+    "E         -     Decimal('90406.9'),",
+    "E         ?              ^ -  --",
+    "E         +     Decimal('100351.6'),",
+    "E         ?              ^  ++++",
+    "E               0,",
+    "E               1,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK2-ESTIMATE-okx-btc-short-10x]",
+   "kind": "failed",
+   "fingerprint": "7902dcef790060db705456a7daea90ccb370933d689e525813ccdaf2fe633536",
+   "lines": [
+    "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('99651.5'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('109507.2'), 0, 1)",
+    "E",
+    "E         At index 1 diff: Decimal('99651.5') != Decimal('109507.2')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+    "E         -     Decimal('109507.2'),",
+    "E         ?               ^^ ----",
+    "E         +     Decimal('99651.5'),",
+    "E         ?              ++++ ^",
+    "E               0,",
+    "E               1,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts]",
+   "kind": "failed",
+   "fingerprint": "22100629650847d3cbf60e73cfddb17fd2e32e8be96bfb17e69679981cf65dd1",
+   "lines": [
+    "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('100502.8'), 1, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('95525.4'), 1, 1)",
+    "E",
+    "E         At index 1 diff: Decimal('100502.8') != Decimal('95525.4')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+    "E         -     Decimal('95525.4'),",
+    "E         ?              ^ ^ - ^",
+    "E         +     Decimal('100502.8'),",
+    "E         ?              ^^^ ^  ^",
+    "E               1,",
+    "E               1,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]",
+   "kind": "failed",
+   "fingerprint": "9be1b5c4dbd84e824d4c757c8af610a7acdcbcf568c5c12a8e5777fb57769476",
+   "lines": [
+    "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4061.80'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('4779.32'), 0, 1)",
+    "E",
+    "E         At index 1 diff: Decimal('4061.80') != Decimal('4779.32')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+    "E         -     Decimal('4779.32'),",
+    "E         ?               ^^^ ^^",
+    "E         +     Decimal('4061.80'),",
+    "E         ?               ^^^ ^^",
+    "E               0,",
+    "E               1,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0-LONG]",
+   "kind": "failed",
+   "fingerprint": "2fe58264dc4a5d673b0b2541344d1905a2eaf77700dd983aafde5028420ce29e",
+   "lines": [
+    "E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('100301.3'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1)",
+    "E",
+    "E         Full diff:",
+    "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90361.5'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^  ^  ^",
+    "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('100301.3'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^^  ^  ^"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0-SHORT]",
+   "kind": "failed",
+   "fingerprint": "83b2d1b742bc99a02091f7ad975eb6dd23deacd80e1e8290060fdb9d67e8ccf3",
+   "lines": [
+    "E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('99701.1'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1)",
+    "E",
+    "E         Full diff:",
+    "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109561.7'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^ ---  ^",
+    "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('99701.1'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^^^   ^"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.0005-LONG]",
+   "kind": "failed",
+   "fingerprint": "c652c619fc6160e2f850f4e23db235cb4930cdd11563e97ce442c846fbd3c197",
+   "lines": [
+    "E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('100351.6'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90406.9'), tier_index=0, iterations=1)",
+    "E",
+    "E         Full diff:",
+    "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90406.9'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^ -  --",
+    "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('100351.6'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^  ++++"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.0005-SHORT]",
+   "kind": "failed",
+   "fingerprint": "913e72dbb94f72cb1fdbc6e288a0e67e4594bd62dfe3c34399025a9082eddc0f",
+   "lines": [
+    "E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('99651.5'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109507.2'), tier_index=0, iterations=1)",
+    "E",
+    "E         Full diff:",
+    "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109507.2'), tier_index=0, iterations=1)",
+    "E         ?                                                                                ^^ ----",
+    "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('99651.5'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ++++ ^"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.002-LONG]",
+   "kind": "failed",
+   "fingerprint": "b963e11b06157f9cb2537f42047147098382e1d64a75dd71be8977e4266ce062",
+   "lines": [
+    "E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('100503.1'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90543.3'), tier_index=0, iterations=1)",
+    "E",
+    "E         Full diff:",
+    "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('90543.3'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^  ^  ^",
+    "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('100503.1'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^^  ^  ^"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_okx_row_is_the_usd_m_row_with_the_taker_fee_added_to_the_rate[0.002-SHORT]",
+   "kind": "failed",
+   "fingerprint": "809a276d7a66f76dd33d97263039f18c2b229c0f58ff2d528d34170d00682eba",
+   "lines": [
+    "E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('99502.9'), tier_index=0, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109343.9'), tier_index=0, iterations=1)",
+    "E",
+    "E         Full diff:",
+    "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('109343.9'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^ ^^^^",
+    "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('99502.9'), tier_index=0, iterations=1)",
+    "E         ?                                                                               ^^^ ^"
+   ]
+  }
+ ],
+ "skips": {}
+}

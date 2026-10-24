@@ -1,0 +1,138 @@
+..FF.....F                                                               [100%]
+=================================== FAILURES ===================================
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5] _
+
+case_id = 'BY3-ESTIMATE-bybit-btc-long-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89796.4'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89796.1'), 0, 1)
+E         
+E         At index 1 diff: Decimal('89796.4') != Decimal('89796.1')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('89796.1'),
+E         ?                    ^
+E         +     Decimal('89796.4'),
+E         ?                    ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1455: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5] _
+
+case_id = 'BY4-ESTIMATE-bybit-btc-short-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.5'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.2'), 0, 1)
+E         
+E         At index 1 diff: Decimal('110136.5') != Decimal('110136.2')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('110136.2'),
+E         ?                     ^
+E         +     Decimal('110136.5'),
+E         ?                     ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1455: AssertionError
+____ test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price ____
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 368, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+  |     model=st.sampled_from(sorted(VENUE_ROWS)),
+  |                ^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2295, in wrapped_test
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 471, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+    |     assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)
+    | AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('49.0')) == (<LiquidationStatus.NONE: 'NONE'>, None)
+    |   
+    |   At index 0 diff: <LiquidationStatus.PRICE: 'PRICE'> != <LiquidationStatus.NONE: 'NONE'>
+    |   
+    |   Full diff:
+    |     (
+    |   -     <LiquidationStatus.NONE: 'NONE'>,
+    |   ?                        ^^^    ^^^
+    |   +     <LiquidationStatus.PRICE: 'PRICE'>,
+    |   ?                        ^^^^    ^^^^
+    |   -     None,
+    |   +     Decimal('49.0'),
+    |     )
+    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+    |     model=<MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>,
+    |     side=<PositionDirection.LONG: 'LONG'>,
+    |     units=1,
+    |     entry_ticks=5735492,
+    |     leverage=107,
+    |     rate_bp=1,
+    |     fee_bp=1,
+    |     extra_cents=55914,
+    |     deduction=9,
+    |     tick=Decimal('0.1'),
+    | )
+    | 
+    | You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAQQBBAUNXhERBa0EBQQFDANpqQQlBAA==') as a decorator on your test function
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 476, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+    |     assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)
+    | AssertionError: assert Fraction(578959, 5) == Fraction(1157917, 10)
+    |  +  where Fraction(578959, 5) = Fraction(Decimal('115791.8'))
+    |  +    where Decimal('115791.8') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('115791.8'), tier_index=0, iterations=1).price
+    |  +  and   Fraction(1157917, 10) = toward_entry(Fraction(3858951366250, 33326667), Fraction(1, 10), 1)
+    |  +    where Fraction(1, 10) = Fraction(Decimal('0.1'))
+    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+    |     model=<MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>,
+    |     side=<PositionDirection.LONG: 'LONG'>,
+    |     units=1,
+    |     entry_ticks=1544535,
+    |     leverage=4,
+    |     rate_bp=1,
+    |     fee_bp=1,
+    |     extra_cents=6,
+    |     deduction=0,
+    |     tick=Decimal('0.1'),
+    | )
+    | 
+    | You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAQQBBAUMXkVdBBEEBQQFBBkEAQQA=') as a decorator on your test function
+    +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+3 failed, 7 passed in 54.10s

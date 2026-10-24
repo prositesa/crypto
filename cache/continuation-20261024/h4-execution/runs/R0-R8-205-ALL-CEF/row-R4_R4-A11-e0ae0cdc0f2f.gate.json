@@ -1,0 +1,35 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_a_funding_time_at_either_end_of_the_hold_counts[1000-1000-1000-1]",
+   "kind": "failed",
+   "fingerprint": "468e74aaae1097e24ef5d69c019b24b0d8d907ce46d379f4dc471dd9caf17327",
+   "lines": [
+    "E       assert 0 == 1"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_a_funding_time_at_either_end_of_the_hold_counts[1000-0-1000-1]",
+   "kind": "failed",
+   "fingerprint": "468e74aaae1097e24ef5d69c019b24b0d8d907ce46d379f4dc471dd9caf17327",
+   "lines": [
+    "E       assert 0 == 1"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_a_funding_time_at_either_end_of_the_hold_counts[1000-0-10801000-4]",
+   "kind": "failed",
+   "fingerprint": "2b73c4b738daf93b5c5dc63c78a481de788aaacde2b5d19ed3361c41b4aabb4f",
+   "lines": [
+    "E       assert 3 == 4"
+   ]
+  }
+ ],
+ "skips": {}
+}

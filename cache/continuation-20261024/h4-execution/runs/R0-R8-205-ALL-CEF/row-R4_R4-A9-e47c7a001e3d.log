@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_contract_linear_notional_is_contracts_times_contract_value_times_price _
+
+    def test_a_contract_linear_notional_is_contracts_times_contract_value_times_price() -> None:
+        # 7 BTC-USDT-SWAP contracts (0.07 BTC) at the LIVE BTCUSDT mark 81,220.95 of 2026-10-15
+        btc = contract_linear_notional(Decimal(7), OKX_BTC_CONTRACT, Decimal("81220.95"))
+>       assert btc == Decimal("5685.4665")
+E       AssertionError: assert Decimal('568546.65') == Decimal('5685.4665')
+E        +  where Decimal('5685.4665') = Decimal('5685.4665')
+
+tests/unit/risk/test_risk_math_golden.py:1345: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_contract_linear_notional_is_contracts_times_contract_value_times_price
+1 failed in 0.75s

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="5" time="0.851" timestamp="2026-10-24T09:23:27.273100+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_funding_time_at_either_end_of_the_hold_counts[1000-1000-1000-1]" time="0.004"><failure message="assert 0 == 1">next_ms = 1000, start_ms = 1000, end_ms = 1000, expected = 1
+
+    @pytest.mark.parametrize(
+        ("next_ms", "start_ms", "end_ms", "expected"),
+        [
+            (1_000, 1_000, 1_000, 1),  # a funding time at the start counts
+            (1_000, 0, 1_000, 1),  # and at the end
+            (1_000, 0, 999, 0),  # the hold ends before the next funding
+            (1_000, 0, 1_000 + 3 * HOUR_MS, 4),
+            (1_000, 0, 1_000 + 3 * HOUR_MS - 1, 3),
+        ],
+    )
+    def test_a_funding_time_at_either_end_of_the_hold_counts(
+        next_ms: int, start_ms: int, end_ms: int, expected: int
+    ) -&gt; None:
+        found = funding_times_within(
+            next_funding_ms=next_ms, interval_ms=HOUR_MS, start_ms=start_ms, end_ms=end_ms
+        )
+&gt;       assert found == expected
+E       assert 0 == 1
+
+tests/unit/risk/test_risk_math_golden.py:1728: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_funding_time_at_either_end_of_the_hold_counts[1000-0-1000-1]" time="0.001"><failure message="assert 0 == 1">next_ms = 1000, start_ms = 0, end_ms = 1000, expected = 1
+
+    @pytest.mark.parametrize(
+        ("next_ms", "start_ms", "end_ms", "expected"),
+        [
+            (1_000, 1_000, 1_000, 1),  # a funding time at the start counts
+            (1_000, 0, 1_000, 1),  # and at the end
+            (1_000, 0, 999, 0),  # the hold ends before the next funding
+            (1_000, 0, 1_000 + 3 * HOUR_MS, 4),
+            (1_000, 0, 1_000 + 3 * HOUR_MS - 1, 3),
+        ],
+    )
+    def test_a_funding_time_at_either_end_of_the_hold_counts(
+        next_ms: int, start_ms: int, end_ms: int, expected: int
+    ) -&gt; None:
+        found = funding_times_within(
+            next_funding_ms=next_ms, interval_ms=HOUR_MS, start_ms=start_ms, end_ms=end_ms
+        )
+&gt;       assert found == expected
+E       assert 0 == 1
+
+tests/unit/risk/test_risk_math_golden.py:1728: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_funding_time_at_either_end_of_the_hold_counts[1000-0-999-0]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_funding_time_at_either_end_of_the_hold_counts[1000-0-10801000-4]" time="0.001"><failure message="assert 3 == 4">next_ms = 1000, start_ms = 0, end_ms = 10801000, expected = 4
+
+    @pytest.mark.parametrize(
+        ("next_ms", "start_ms", "end_ms", "expected"),
+        [
+            (1_000, 1_000, 1_000, 1),  # a funding time at the start counts
+            (1_000, 0, 1_000, 1),  # and at the end
+            (1_000, 0, 999, 0),  # the hold ends before the next funding
+            (1_000, 0, 1_000 + 3 * HOUR_MS, 4),
+            (1_000, 0, 1_000 + 3 * HOUR_MS - 1, 3),
+        ],
+    )
+    def test_a_funding_time_at_either_end_of_the_hold_counts(
+        next_ms: int, start_ms: int, end_ms: int, expected: int
+    ) -&gt; None:
+        found = funding_times_within(
+            next_funding_ms=next_ms, interval_ms=HOUR_MS, start_ms=start_ms, end_ms=end_ms
+        )
+&gt;       assert found == expected
+E       assert 3 == 4
+
+tests/unit/risk/test_risk_math_golden.py:1728: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_funding_time_at_either_end_of_the_hold_counts[1000-0-10800999-3]" time="0.001" /></testsuite></testsuites>

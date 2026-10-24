@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 41
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused[stale next funding]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_an_input_that_cannot_be_priced_is_refused[no next funding (delivery)]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {}
+}

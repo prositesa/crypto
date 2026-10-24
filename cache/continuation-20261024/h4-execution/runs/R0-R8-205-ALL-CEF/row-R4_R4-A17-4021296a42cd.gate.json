@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_an_okx_long_whose_rate_and_fee_reach_one_has_no_line[LONG-CALC_FAILURE]",
+   "kind": "failed",
+   "fingerprint": "6f92e743d58a6512e45da9e75e42076c60ecee5fb7f1596c5cc8b0fa8316aaae",
+   "lines": [
+    "E       AssertionError: assert <LiquidationStatus.PRICE: 'PRICE'> is <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>",
+    "E        +  where <LiquidationStatus.PRICE: 'PRICE'> = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('-900000.0'), tier_index=0, iterations=1).status"
+   ]
+  }
+ ],
+ "skips": {}
+}

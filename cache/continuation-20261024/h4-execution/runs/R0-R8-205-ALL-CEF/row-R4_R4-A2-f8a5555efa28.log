@@ -1,0 +1,230 @@
+..FF.....F                                                               [100%]
+=================================== FAILURES ===================================
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5] _
+
+case_id = 'BY3-ESTIMATE-bybit-btc-long-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89796.7'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('89796.1'), 0, 1)
+E         
+E         At index 1 diff: Decimal('89796.7') != Decimal('89796.1')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('89796.1'),
+E         ?                    ^
+E         +     Decimal('89796.7'),
+E         ?                    ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1455: AssertionError
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5] _
+
+case_id = 'BY4-ESTIMATE-bybit-btc-short-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.8'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('110136.2'), 0, 1)
+E         
+E         At index 1 diff: Decimal('110136.8') != Decimal('110136.2')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('110136.2'),
+E         ?                     ^
+E         +     Decimal('110136.8'),
+E         ?                     ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1455: AssertionError
+____ test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price ____
+
+    @given(
+>       model=st.sampled_from(sorted(VENUE_ROWS)),
+                   ^^^
+        side=SIDES,
+        units=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        fee_bp=st.integers(min_value=0, max_value=100),
+        extra_cents=st.integers(min_value=0, max_value=10**6),
+        deduction=st.integers(min_value=0, max_value=1_000),
+        tick=st.sampled_from(TICKS),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+model = <MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+side = <PositionDirection.LONG: 'LONG'>, units = 1, entry_ticks = 119
+leverage = 24, rate_bp = 1, fee_bp = 5, extra_cents = 1, deduction = 0
+tick = Decimal('0.1')
+
+    @given(
+        model=st.sampled_from(sorted(VENUE_ROWS)),
+        side=SIDES,
+        units=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        fee_bp=st.integers(min_value=0, max_value=100),
+        extra_cents=st.integers(min_value=0, max_value=10**6),
+        deduction=st.integers(min_value=0, max_value=1_000),
+        tick=st.sampled_from(TICKS),
+    )
+    # A 1x long on each venue is never liquidated: the margin is the whole position.
+    @example(
+        model=MarginModel.OKX_SWAP, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.BYBIT_LINEAR, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=33, fee_bp=6, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.BYBIT_LINEAR, side=SHORT, units=10**6, entry_ticks=10**7, leverage=125,
+        rate_bp=2_500, fee_bp=100, extra_cents=10**6, deduction=1_000, tick=Decimal(1),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.KRAKEN_PF, side=LONG, units=1, entry_ticks=11_805, leverage=125,
+        rate_bp=1, fee_bp=60, extra_cents=17, deduction=0, tick=Decimal("0.01"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.KRAKEN_PF, side=SHORT, units=13, entry_ticks=500_000, leverage=50,
+        rate_bp=40, fee_bp=6, extra_cents=19, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.KRAKEN_PF, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # noqa: PLR0913
+        *,
+        model: MarginModel,
+        side: PositionDirection,
+        units: int,
+        entry_ticks: int,
+        leverage: int,
+        rate_bp: int,
+        fee_bp: int,
+        extra_cents: int,
+        deduction: int,
+        tick: Decimal,
+    ) -> None:
+        sign = SIGN[side]
+        rate, fee = Fraction(rate_bp, BP), Fraction(fee_bp, BP)
+        extra = Fraction(extra_cents, 100)
+        okx = model is MarginModel.OKX_SWAP
+        # OKX: units / 100 contracts (lot 0.01) of 0.01 coin, tiers in contracts, no deduction;
+        # Bybit/Kraken: units / 1,000 coin, tiers on the notional; only Bybit has a deduction.
+        quantity = Fraction(units, 100) if okx else Fraction(units, 1_000)
+        value = Fraction(1, 100) if okx else None
+        base = quantity * value if value is not None else quantity
+        cum = Fraction(deduction) if model is MarginModel.BYBIT_LINEAR else Fraction(0)
+        table = make_table(
+            [("0", "1E+30", _text(rate), _text(cum), 125)],
+            basis=BracketBasis.QUANTITY if okx else BracketBasis.NOTIONAL,
+        )
+        entry = Fraction(_price(entry_ticks, Decimal("0.1")))
+        margin = _wallet(base * entry, leverage)
+        estimate = liquidation_price(
+            table,
+            model=model,
+            side=side,
+            quantity=Decimal(_text(quantity)),
+            entry_price=Decimal(_text(entry)),
+            wallet=margin,
+            contract_size=None,
+            contract_value=None if value is None else Decimal(_text(value)),
+            tick=tick,
+            cross=None,
+            venue_terms=VenueMarginTerms(
+                taker_fee_rate=Decimal(_text(fee)), extra_margin=Decimal(_text(extra))
+            ),
+        )
+        im = Fraction(margin)
+        if okx:
+            assert value is not None
+            root = okx_plan_root(sign, quantity, value, entry, im + extra, fee, rate)
+            assert root is not None  # mmr + f stays below 1 here
+            due = base * root * (rate + fee)  # maintenance plus the closing fee
+            held = im + extra
+        elif model is MarginModel.KRAKEN_PF:
+            # Kraken plan4.4: IM + Extra + side*Q*(P-EP) = Q*P*(MMR+taker fee).
+            # Solve that equation directly in Fractions, independently of every production row.
+            held = im + extra
+            root = (sign * base * entry - held) / (base * (sign - rate - fee))
+            due = base * root * (rate + fee)
+        else:
+            assert model is MarginModel.BYBIT_LINEAR
+            root = bybit_plan_root(
+                sign, base, entry, initial_margin=im, extra=extra, fee=fee, rate=rate, deduction=cum
+            )
+            due = base * root * rate - cum
+            held = im + extra / (1 - sign * fee)
+        if root <= 0:
+            # an isolated margin is never under water: no price means never liquidated (a long)
+            assert sign > 0
+            assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)
+            return
+        assert held + sign * base * (root - entry) == due
+        assert estimate.status is LiquidationStatus.PRICE
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)
+E       AssertionError: assert Fraction(3, 2) == Fraction(7, 5)
+E        +  where Fraction(3, 2) = Fraction(Decimal('1.5'))
+E        +    where Decimal('1.5') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1.5'), tier_index=0, iterations=1).price
+E        +  and   Fraction(7, 5) = toward_entry(Fraction(46615264, 33313335), Fraction(1, 10), 1)
+E        +    where Fraction(1, 10) = Fraction(Decimal('0.1'))
+E       Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+E           model=<MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'>,
+E           side=<PositionDirection.LONG: 'LONG'>,
+E           units=1,
+E           entry_ticks=119,
+E           leverage=24,
+E           rate_bp=1,
+E           fee_bp=5,
+E           extra_cents=1,
+E           deduction=0,
+E           tick=Decimal('0.1'),
+E       )
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAQQBBAUF3QRhBAUEFQQFBAEEA') as a decorator on your test function
+
+tests/unit/risk/test_risk_math_properties.py:476: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+3 failed, 7 passed in 3.71s

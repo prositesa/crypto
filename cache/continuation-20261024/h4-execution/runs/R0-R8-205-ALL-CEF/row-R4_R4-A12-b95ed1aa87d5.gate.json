@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_one_funding_payment_is_the_position_value_at_the_mark_times_the_rate[OKX_SWAP-10-None-0.01-3]",
+   "kind": "failed",
+   "fingerprint": "b20a1cb03fe64a9ede297436e6d4a227518f319abd192cfbf526bd1605157aa6",
+   "lines": [
+    "E       AssertionError: assert Decimal('300.00000000') == Decimal('3')",
+    "E        +  where Decimal('3') = Decimal('3')"
+   ]
+  }
+ ],
+ "skips": {}
+}

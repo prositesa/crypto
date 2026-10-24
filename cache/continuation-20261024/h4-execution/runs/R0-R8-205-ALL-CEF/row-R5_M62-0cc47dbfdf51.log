@@ -1,0 +1,78 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses __________
+
+    @given(data=st.data(), scenarios=scenario_sets(), alpha=ALPHAS)
+>   def test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses(
+                   ^^^
+        data: st.DataObject, scenarios: ScenarioSet, alpha: Decimal
+    ) -> None:
+
+tests/unit/risk/test_risk_math_properties.py:720: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = data(...)
+scenarios = ScenarioSet(coins=('AAA',), days=(0, 86400000), moves=((Decimal('0'),), (Decimal('0.001'),)), sigmas=mappingproxy({'AAA': Decimal('0.001')}), short_history=())
+alpha = Decimal('0.5')
+
+    @given(data=st.data(), scenarios=scenario_sets(), alpha=ALPHAS)
+    def test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses(
+        data: st.DataObject, scenarios: ScenarioSet, alpha: Decimal
+    ) -> None:
+        book = _book(data, scenarios)
+        result = portfolio_cvar(scenarios, book, alpha=alpha)
+        expected = oracle_cvar(_losses(scenarios, book), scenarios.days, Fraction(alpha))
+>       assert Fraction(result.cvar) == ceil_quantum(expected, MONEY_QUANTUM)
+E       AssertionError: assert Fraction(-1, 1000) == Fraction(0, 1)
+E        +  where Fraction(-1, 1000) = Fraction(Decimal('-0.00100000'))
+E        +    where Decimal('-0.00100000') = CvarResult(cvar=Decimal('-0.00100000'), k=1, window=2, tail_days=(86400000,), components=mappingproxy({'AAA': Decimal('-0.00100000')})).cvar
+E        +  and   Fraction(0, 1) = ceil_quantum(Fraction(0, 1), Decimal('1E-8'))
+E       Failing test case: test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses(
+E           data=data(...),
+E           scenarios=ScenarioSet(coins=('AAA',),
+E            days=(0, 86400000),
+E            moves=((Decimal('0'),), (Decimal('0.001'),)),
+E            sigmas=mappingproxy({'AAA': Decimal('0.001')}),
+E            short_history=()),
+E           alpha=Decimal('0.5'),  # or any other generated value
+E       )
+E       Draw 1: [1]
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEBQQJBAEEBQQFBAEEB') as a decorator on your test function
+
+tests/unit/risk/test_risk_math_properties.py:726: AssertionError
+____________ test_cv01_golden_cvar_on_minus_five_to_four[0.8-4.5-2] ____________
+
+alpha = '0.8', expected = '4.5', k = 2
+
+    @pytest.mark.parametrize(("alpha", "expected", "k"), [("0.8", "4.5", 2), ("0.95", "5", 1)])
+    def test_cv01_golden_cvar_on_minus_five_to_four(alpha: str, expected: str, k: int) -> None:
+        result = portfolio_cvar(
+            _one_coin_set(MINUS_FIVE_TO_FOUR), {"BTC": Decimal(100)}, alpha=Decimal(alpha)
+        )
+>       assert result.cvar == Decimal(expected)
+E       AssertionError: assert Decimal('-3.50000000') == Decimal('4.5')
+E        +  where Decimal('-3.50000000') = CvarResult(cvar=Decimal('-3.50000000'), k=2, window=10, tail_days=(1791936000000, 1791849600000), components=mappingproxy({'BTC': Decimal('-3.50000000')})).cvar
+E        +  and   Decimal('4.5') = Decimal('4.5')
+
+tests/unit/risk/test_stats.py:765: AssertionError
+____________ test_cv01_golden_cvar_on_minus_five_to_four[0.95-5-1] _____________
+
+alpha = '0.95', expected = '5', k = 1
+
+    @pytest.mark.parametrize(("alpha", "expected", "k"), [("0.8", "4.5", 2), ("0.95", "5", 1)])
+    def test_cv01_golden_cvar_on_minus_five_to_four(alpha: str, expected: str, k: int) -> None:
+        result = portfolio_cvar(
+            _one_coin_set(MINUS_FIVE_TO_FOUR), {"BTC": Decimal(100)}, alpha=Decimal(alpha)
+        )
+>       assert result.cvar == Decimal(expected)
+E       AssertionError: assert Decimal('-4.00000000') == Decimal('5')
+E        +  where Decimal('-4.00000000') = CvarResult(cvar=Decimal('-4.00000000'), k=1, window=10, tail_days=(1791936000000,), components=mappingproxy({'BTC': Decimal('-4.00000000')})).cvar
+E        +  and   Decimal('5') = Decimal('5')
+
+tests/unit/risk/test_stats.py:765: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses
+FAILED tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four[0.8-4.5-2]
+FAILED tests/unit/risk/test_stats.py::test_cv01_golden_cvar_on_minus_five_to_four[0.95-5-1]
+3 failed in 4.46s

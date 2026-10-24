@@ -1,0 +1,112 @@
+.......F..FF                                                             [100%]
+=================================== FAILURES ===================================
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts] _
+
+case_id = 'OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('95429.5'), 0, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('95525.4'), 1, 1)
+E         
+E         At index 1 diff: Decimal('95429.5') != Decimal('95525.4')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('95525.4'),
+E         ?                 ----
+E         +     Decimal('95429.5'),
+E         ?                ++++
+E         -     1,
+E         ?     ^
+E         +     0,
+E         ?     ^
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1455: AssertionError
+____________ test_the_okx_tiers_count_contracts_not_coin[1000.01-1] ____________
+
+contracts = '1000.01', tier_index = 1
+
+    @pytest.mark.parametrize(("contracts", "tier_index"), [("1000", 0), ("1000.01", 1), ("5000", 1)])
+    def test_the_okx_tiers_count_contracts_not_coin(contracts: str, tier_index: int) -> None:
+        estimate = liquidation_price(
+            OKX_BTC_TABLE,
+            model=OKX,
+            side=LONG,
+            quantity=Decimal(contracts),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(contracts) * OKX_BTC_CONTRACT * 100_000 / 10,
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(OKX_TAKER, "0"),
+        )
+>       assert (estimate.status, estimate.tier_index) == (LiquidationStatus.PRICE, tier_index)
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 0) == (<LiquidationStatus.PRICE: 'PRICE'>, 1)
+E         
+E         At index 1 diff: 0 != 1
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     1,
+E         ?     ^
+E         +     0,
+E         ?     ^
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1570: AssertionError
+_____________ test_the_okx_tiers_count_contracts_not_coin[5000-1] ______________
+
+contracts = '5000', tier_index = 1
+
+    @pytest.mark.parametrize(("contracts", "tier_index"), [("1000", 0), ("1000.01", 1), ("5000", 1)])
+    def test_the_okx_tiers_count_contracts_not_coin(contracts: str, tier_index: int) -> None:
+        estimate = liquidation_price(
+            OKX_BTC_TABLE,
+            model=OKX,
+            side=LONG,
+            quantity=Decimal(contracts),
+            entry_price=Decimal(100_000),
+            wallet=Decimal(contracts) * OKX_BTC_CONTRACT * 100_000 / 10,
+            contract_size=None,
+            contract_value=OKX_BTC_CONTRACT,
+            tick=Decimal("0.1"),
+            cross=None,
+            venue_terms=_terms(OKX_TAKER, "0"),
+        )
+>       assert (estimate.status, estimate.tier_index) == (LiquidationStatus.PRICE, tier_index)
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, 0) == (<LiquidationStatus.PRICE: 'PRICE'>, 1)
+E         
+E         At index 1 diff: 0 != 1
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     1,
+E         ?     ^
+E         +     0,
+E         ?     ^
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1570: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_okx_tiers_count_contracts_not_coin[1000.01-1]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_okx_tiers_count_contracts_not_coin[5000-1]
+3 failed, 9 passed in 0.97s

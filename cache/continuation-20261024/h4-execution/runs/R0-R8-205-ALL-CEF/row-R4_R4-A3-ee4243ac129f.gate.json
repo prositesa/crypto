@@ -1,0 +1,60 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 11
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2]",
+   "kind": "failed",
+   "fingerprint": "3fb6c752bec7b38f6658f6a6fdc2451c01aefbcd7b0de14886608699d3ef9132",
+   "lines": [
+    "E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('50251.3'), 1, 2) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('50228.0'), 1, 2)",
+    "E",
+    "E         At index 1 diff: Decimal('50251.3') != Decimal('50228.0')",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <LiquidationStatus.PRICE: 'PRICE'>,",
+    "E         -     Decimal('50228.0'),",
+    "E         ?                 ^^ ^",
+    "E         +     Decimal('50251.3'),",
+    "E         ?                 ^^ ^",
+    "E               1,",
+    "E               2,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-22-2]",
+   "kind": "failed",
+   "fingerprint": "255bf0506bbdb1aec6bb4b9b77cbd3766e452eb18a33ad457ff968ff131a4d7a",
+   "lines": [
+    "E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50251.3'), tier_index=1, iterations=2) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50228.0'), tier_index=1, iterations=2)",
+    "E",
+    "E         Full diff:",
+    "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50228.0'), tier_index=1, iterations=2)",
+    "E         ?                                                                                  ^^ ^",
+    "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50251.3'), tier_index=1, iterations=2)",
+    "E         ?                                                                                  ^^ ^"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-5-3]",
+   "kind": "failed",
+   "fingerprint": "3c6a96f53120d64d545ed325828a1e334cc2c48af1f47be71b854905bba96c70",
+   "lines": [
+    "E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132669.9'), tier_index=1, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132771.4'), tier_index=1, iterations=1)",
+    "E",
+    "E         Full diff:",
+    "E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132771.4'), tier_index=1, iterations=1)",
+    "E         ?                                                                                  ^^^ ^",
+    "E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132669.9'), tier_index=1, iterations=1)",
+    "E         ?                                                                                  ^^^ ^"
+   ]
+  }
+ ],
+ "skips": {}
+}

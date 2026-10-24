@@ -1,0 +1,119 @@
+....F......FF.                                                           [100%]
+=================================== FAILURES ===================================
+_ test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2] _
+
+case_id = 'BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -> None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+>       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('50251.3'), 1, 2) == (<LiquidationStatus.PRICE: 'PRICE'>, Decimal('50228.0'), 1, 2)
+E         
+E         At index 1 diff: Decimal('50251.3') != Decimal('50228.0')
+E         
+E         Full diff:
+E           (
+E               <LiquidationStatus.PRICE: 'PRICE'>,
+E         -     Decimal('50228.0'),
+E         ?                 ^^ ^
+E         +     Decimal('50251.3'),
+E         ?                 ^^ ^
+E               1,
+E               2,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1455: AssertionError
+_ test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-22-2] _
+
+side = <PositionDirection.LONG: 'LONG'>, quantity = '22', leverage = 2
+
+    @pytest.mark.parametrize(
+        ("side", "quantity", "leverage"),
+        [(LONG, "0.01", 10), (SHORT, "0.01", 10), (LONG, "22", 2), (SHORT, "5", 3), (LONG, "1", 1)],
+    )
+    def test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers(
+        side: PositionDirection, quantity: str, leverage: int
+    ) -> None:
+        # DERIVED: with Extra 0 the Bybit formula is the USD-M one with WB = IM and cum = MMded
+        wallet = Decimal(100_000) * Decimal(quantity) / leverage
+    
+        def estimate(model: MarginModel, terms: VenueMarginTerms | None) -> LiquidationEstimate:
+            return liquidation_price(
+                BYBIT_BTC_TABLE,
+                model=model,
+                side=side,
+                quantity=Decimal(quantity),
+                entry_price=Decimal(100_000),
+                wallet=wallet,
+                contract_size=None,
+                contract_value=None,
+                tick=Decimal("0.1"),
+                cross=None,
+                venue_terms=terms,
+            )
+    
+>       assert estimate(BYBIT, _terms(BYBIT_TAKER, "0")) == estimate(USDM, None)
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50251.3'), tier_index=1, iterations=2) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50228.0'), tier_index=1, iterations=2)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50228.0'), tier_index=1, iterations=2)
+E         ?                                                                                  ^^ ^
+E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('50251.3'), tier_index=1, iterations=2)
+E         ?                                                                                  ^^ ^
+
+tests/unit/risk/test_risk_math_golden.py:1517: AssertionError
+_ test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-5-3] _
+
+side = <PositionDirection.SHORT: 'SHORT'>, quantity = '5', leverage = 3
+
+    @pytest.mark.parametrize(
+        ("side", "quantity", "leverage"),
+        [(LONG, "0.01", 10), (SHORT, "0.01", 10), (LONG, "22", 2), (SHORT, "5", 3), (LONG, "1", 1)],
+    )
+    def test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers(
+        side: PositionDirection, quantity: str, leverage: int
+    ) -> None:
+        # DERIVED: with Extra 0 the Bybit formula is the USD-M one with WB = IM and cum = MMded
+        wallet = Decimal(100_000) * Decimal(quantity) / leverage
+    
+        def estimate(model: MarginModel, terms: VenueMarginTerms | None) -> LiquidationEstimate:
+            return liquidation_price(
+                BYBIT_BTC_TABLE,
+                model=model,
+                side=side,
+                quantity=Decimal(quantity),
+                entry_price=Decimal(100_000),
+                wallet=wallet,
+                contract_size=None,
+                contract_value=None,
+                tick=Decimal("0.1"),
+                cross=None,
+                venue_terms=terms,
+            )
+    
+>       assert estimate(BYBIT, _terms(BYBIT_TAKER, "0")) == estimate(USDM, None)
+E       AssertionError: assert LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132669.9'), tier_index=1, iterations=1) == LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132771.4'), tier_index=1, iterations=1)
+E         
+E         Full diff:
+E         - LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132771.4'), tier_index=1, iterations=1)
+E         ?                                                                                  ^^^ ^
+E         + LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('132669.9'), tier_index=1, iterations=1)
+E         ?                                                                                  ^^^ ^
+
+tests/unit/risk/test_risk_math_golden.py:1517: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[LONG-22-2]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_bybit_row_without_added_margin_is_the_usd_m_row_on_its_tiers[SHORT-5-3]
+3 failed, 11 passed in 0.91s

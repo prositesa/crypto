@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.675" timestamp="2026-10-24T09:23:15.783217+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_contract_linear_notional_is_contracts_times_contract_value_times_price" time="0.003"><failure message="AssertionError: assert Decimal('568546.65') == Decimal('5685.4665')&#10; +  where Decimal('5685.4665') = Decimal('5685.4665')">def test_a_contract_linear_notional_is_contracts_times_contract_value_times_price() -&gt; None:
+        # 7 BTC-USDT-SWAP contracts (0.07 BTC) at the LIVE BTCUSDT mark 81,220.95 of 2026-10-15
+        btc = contract_linear_notional(Decimal(7), OKX_BTC_CONTRACT, Decimal("81220.95"))
+&gt;       assert btc == Decimal("5685.4665")
+E       AssertionError: assert Decimal('568546.65') == Decimal('5685.4665')
+E        +  where Decimal('5685.4665') = Decimal('5685.4665')
+
+tests/unit/risk/test_risk_math_golden.py:1345: AssertionError</failure></testcase></testsuite></testsuites>

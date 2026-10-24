@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="10" time="53.993" timestamp="2026-10-24T09:21:49.158024+00:00" hostname="16d4b761bf4f"><properties><property name="hypothesis-statistics-tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price" value="dGVzdHMvdW5pdC9yaXNrL3Rlc3Rfcmlza19tYXRoX3Byb3BlcnRpZXMucHk6OnRlc3RfcDVfdGhlX3ZlbnVlX3Jvd3NfbWVldF90aGVpcl9vd25fbWFpbnRlbmFuY2VfYXRfdGhlX2Zvcm11bGFfcHJpY2U6CgogIC0gZHVyaW5nIGdlbmVyYXRlIHBoYXNlICgwLjMyIHNlY29uZHMpOgogICAgLSBUeXBpY2FsIHJ1bnRpbWVzOiB+IDEtNTUgbXMsIG9mIHdoaWNoIH4gMC0yIG1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAxMiBwYXNzaW5nLCA2IGZhaWxpbmcsIGFuZCAwIGludmFsaWQgdGVzdCBjYXNlcwogICAgLSBGb3VuZCAxIGRpc3RpbmN0IGVycm9yIGluIHRoaXMgcGhhc2UKCiAgLSBkdXJpbmcgc2hyaW5rIHBoYXNlICg1MS42OCBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiA0LTYwIG1zLCBvZiB3aGljaCB+IDAtMSBtcyBpbiBkYXRhIGdlbmVyYXRpb24KICAgIC0gNzYwIHBhc3NpbmcsIDk3MCBmYWlsaW5nLCBhbmQgNzIgaW52YWxpZCB0ZXN0IGNhc2VzCiAgICAtIEZvdW5kIDEgbW9yZSBkaXN0aW5jdCBlcnJvciBpbiB0aGlzIHBoYXNlCiAgICAtIFRyaWVkIDE4MDIgc2hyaW5rcyBvZiB3aGljaCA1MDAgd2VyZSBzdWNjZXNzZnVsCgogIC0gZHVyaW5nIGV4cGxhaW4gcGhhc2UgKDAuMjQgc2Vjb25kcyk6CiAgICAtIFR5cGljYWwgcnVudGltZXM6IH4gNC00OCBtcywgb2Ygd2hpY2ggfiAwLTEgbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDYgcGFzc2luZywgNCBmYWlsaW5nLCBhbmQgMCBpbnZhbGlkIHRlc3QgY2FzZXMKCiAgLSBTdG9wcGVkIGJlY2F1c2Ugc2hydW5rIHRlc3QgY2FzZSA1MDAgdGltZXM=" /></properties><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY1-ESTIMATE-bybit-btc-long-10x]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY2-ESTIMATE-bybit-btc-short-10x]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY3-ESTIMATE-bybit-btc-long-10x-extra-5]" time="0.002"><failure message="AssertionError: assert (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('89796.4'), 0, 1) == (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('89796.1'), 0, 1)&#10;  &#10;  At index 1 diff: Decimal('89796.4') != Decimal('89796.1')&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;LiquidationStatus.PRICE: 'PRICE'&gt;,&#10;  -     Decimal('89796.1'),&#10;  ?                    ^&#10;  +     Decimal('89796.4'),&#10;  ?                    ^&#10;        0,&#10;        1,&#10;    )">case_id = 'BY3-ESTIMATE-bybit-btc-long-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -&gt; None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+&gt;       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('89796.4'), 0, 1) == (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('89796.1'), 0, 1)
+E         
+E         At index 1 diff: Decimal('89796.4') != Decimal('89796.1')
+E         
+E         Full diff:
+E           (
+E               &lt;LiquidationStatus.PRICE: 'PRICE'&gt;,
+E         -     Decimal('89796.1'),
+E         ?                    ^
+E         +     Decimal('89796.4'),
+E         ?                    ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1455: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY4-ESTIMATE-bybit-btc-short-10x-extra-5]" time="0.002"><failure message="AssertionError: assert (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('110136.5'), 0, 1) == (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('110136.2'), 0, 1)&#10;  &#10;  At index 1 diff: Decimal('110136.5') != Decimal('110136.2')&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;LiquidationStatus.PRICE: 'PRICE'&gt;,&#10;  -     Decimal('110136.2'),&#10;  ?                     ^&#10;  +     Decimal('110136.5'),&#10;  ?                     ^&#10;        0,&#10;        1,&#10;    )">case_id = 'BY4-ESTIMATE-bybit-btc-short-10x-extra-5'
+
+    @pytest.mark.parametrize("case_id", list(VENUE_CASES))
+    def test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick(
+        case_id: str,
+    ) -&gt; None:
+        case = VENUE_CASES[case_id]
+        model, table, side, quantity, entry, _, value, fee, extra, tick = case[:10]
+        price, tier_index, evaluations = case[10:]
+        estimate = _venue_estimate(case)
+&gt;       assert (estimate.status, estimate.price, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            Decimal(price),
+            tier_index,
+            evaluations,
+        )
+E       AssertionError: assert (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('110136.5'), 0, 1) == (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('110136.2'), 0, 1)
+E         
+E         At index 1 diff: Decimal('110136.5') != Decimal('110136.2')
+E         
+E         Full diff:
+E           (
+E               &lt;LiquidationStatus.PRICE: 'PRICE'&gt;,
+E         -     Decimal('110136.2'),
+E         ?                     ^
+E         +     Decimal('110136.5'),
+E         ?                     ^
+E               0,
+E               1,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:1455: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[BY5-ESTIMATE-bybit-btc-long-2x-tier-3-to-2]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK1-ESTIMATE-okx-btc-long-10x]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK2-ESTIMATE-okx-btc-short-10x]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK3-ESTIMATE-okx-btc-long-20x-tier-2-by-contracts]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_bybit_and_okx_rows_give_their_documented_formula_on_the_safe_tick[OK4-ESTIMATE-okx-eth-short-5x-extra-1]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_properties" name="test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price" time="52.443"><failure message="ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)">+ Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 368, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+  |     model=st.sampled_from(sorted(VENUE_ROWS)),
+  |                ^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2295, in wrapped_test
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 471, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+    |     assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)
+    | AssertionError: assert (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, Decimal('49.0')) == (&lt;LiquidationStatus.NONE: 'NONE'&gt;, None)
+    |   
+    |   At index 0 diff: &lt;LiquidationStatus.PRICE: 'PRICE'&gt; != &lt;LiquidationStatus.NONE: 'NONE'&gt;
+    |   
+    |   Full diff:
+    |     (
+    |   -     &lt;LiquidationStatus.NONE: 'NONE'&gt;,
+    |   ?                        ^^^    ^^^
+    |   +     &lt;LiquidationStatus.PRICE: 'PRICE'&gt;,
+    |   ?                        ^^^^    ^^^^
+    |   -     None,
+    |   +     Decimal('49.0'),
+    |     )
+    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+    |     model=&lt;MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'&gt;,
+    |     side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+    |     units=1,
+    |     entry_ticks=5735492,
+    |     leverage=107,
+    |     rate_bp=1,
+    |     fee_bp=1,
+    |     extra_cents=55914,
+    |     deduction=9,
+    |     tick=Decimal('0.1'),
+    | )
+    | 
+    | You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAQQBBAUNXhERBa0EBQQFDANpqQQlBAA==') as a decorator on your test function
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/risk/test_risk_math_properties.py", line 476, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+    |     assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)
+    | AssertionError: assert Fraction(578959, 5) == Fraction(1157917, 10)
+    |  +  where Fraction(578959, 5) = Fraction(Decimal('115791.8'))
+    |  +    where Decimal('115791.8') = LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('115791.8'), tier_index=0, iterations=1).price
+    |  +  and   Fraction(1157917, 10) = toward_entry(Fraction(3858951366250, 33326667), Fraction(1, 10), 1)
+    |  +    where Fraction(1, 10) = Fraction(Decimal('0.1'))
+    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+    |     model=&lt;MarginModel.BYBIT_LINEAR: 'BYBIT_LINEAR'&gt;,
+    |     side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+    |     units=1,
+    |     entry_ticks=1544535,
+    |     leverage=4,
+    |     rate_bp=1,
+    |     fee_bp=1,
+    |     extra_cents=6,
+    |     deduction=0,
+    |     tick=Decimal('0.1'),
+    | )
+    | 
+    | You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAQQBBAUMXkVdBBEEBQQFBBkEAQQA=') as a decorator on your test function
+    +------------------------------------</failure></testcase></testsuite></testsuites>

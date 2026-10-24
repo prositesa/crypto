@@ -1,0 +1,46 @@
+{
+  "job": "mutant-429",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-q",
+    "-o",
+    "cache_dir=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\mutant-429\\pytest-cache",
+    "--basetemp",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\mutant-429\\tmp",
+    "--junitxml",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\mutant-429\\junit.xml",
+    "tests/unit/adapters/kraken/test_budget.py::test_http_429_stops_the_shared_public_pool_for_600_seconds"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+  "returncode": 1,
+  "pins_before": {
+    "src/trader/adapters/kraken/outcomes.py": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+    "src/trader/adapters/kraken/budget.py": "191218e6bf92c2a2d02e24d04ccd7422303142e4ec9f2d9446e42d3cbea61e49",
+    "tests/unit/adapters/kraken/test_outcomes.py": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+    "tests/unit/adapters/kraken/test_budget.py": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+    "tests/unit/adapters/kraken/data/README.md": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+    "tests/unit/adapters/kraken/__init__.py": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1"
+  },
+  "pins_after": {
+    "src/trader/adapters/kraken/outcomes.py": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+    "src/trader/adapters/kraken/budget.py": "191218e6bf92c2a2d02e24d04ccd7422303142e4ec9f2d9446e42d3cbea61e49",
+    "tests/unit/adapters/kraken/test_outcomes.py": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+    "tests/unit/adapters/kraken/test_budget.py": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+    "tests/unit/adapters/kraken/data/README.md": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+    "tests/unit/adapters/kraken/__init__.py": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1"
+  },
+  "pins_unchanged": true,
+  "syntax_unchanged": true
+}

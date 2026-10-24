@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.370" timestamp="2026-10-24T05:04:55.412095+03:00" hostname="NAJI"><testcase classname="tests.unit.adapters.kraken.test_budget" name="test_http_429_stops_the_shared_public_pool_for_600_seconds" time="0.004"><failure message="Failed: DID NOT RAISE BudgetRefusal">def test_http_429_stops_the_shared_public_pool_for_600_seconds() -&gt; None:
+        """K6-5: discarding the native 429 outcome must make this real assertion fail."""
+        clock = ManualClock(start_utc_ns=0)
+        budget = RequestBudget(clock)
+        budget.record_outcome(classify_kraken_read(http_status=429, body="Too Many Requests"))
+&gt;       with pytest.raises(BudgetRefusal) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BudgetRefusal
+
+tests\unit\adapters\kraken\test_budget.py:75: Failed</failure></testcase></testsuite></testsuites>

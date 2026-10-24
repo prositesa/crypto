@@ -1,0 +1,19 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________ test_http_429_stops_the_shared_public_pool_for_600_seconds __________
+
+    def test_http_429_stops_the_shared_public_pool_for_600_seconds() -> None:
+        """K6-5: discarding the native 429 outcome must make this real assertion fail."""
+        clock = ManualClock(start_utc_ns=0)
+        budget = RequestBudget(clock)
+        budget.record_outcome(classify_kraken_read(http_status=429, body="Too Many Requests"))
+>       with pytest.raises(BudgetRefusal) as caught:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BudgetRefusal
+
+tests\unit\adapters\kraken\test_budget.py:75: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/kraken/test_budget.py::test_http_429_stops_the_shared_public_pool_for_600_seconds
+1 failed in 0.37s
+
+{"receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\mutant-429\\receipt.json", "returncode": 1, "pins_unchanged": true, "syntax_unchanged": true}

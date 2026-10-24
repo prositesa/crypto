@@ -1,0 +1,15 @@
+{
+  "status": "BASELINE_GREEN_MUTANT_ACTUAL_FAILURE_RESTORED_GREEN",
+  "node": "tests/unit/adapters/kraken/test_budget.py::test_http_429_stops_the_shared_public_pool_for_600_seconds",
+  "baseline": "pytest-outcomes-final/junit.xml",
+  "baseline_result": "82PASS includes exact429 node",
+  "mutant_result": "1FAIL 0ERROR 0SKIP; native BudgetRefusal not raised",
+  "restored_result": "1PASS 0FAIL 0ERROR 0SKIP",
+  "mutant_returncode": 1,
+  "restored_returncode": 0,
+  "original_sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+  "mutant_sha256": "191218e6bf92c2a2d02e24d04ccd7422303142e4ec9f2d9446e42d3cbea61e49",
+  "restored_sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+  "source_restored_byte_exact": true,
+  "scope": "Single own-file one-token documented429-stop removal; no new unique test credit for rechecks"
+}

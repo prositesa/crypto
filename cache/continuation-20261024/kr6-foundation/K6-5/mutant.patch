@@ -1,0 +1,11 @@
+--- original/budget.py
++++ mutant/budget.py
+@@ -97,7 +97,7 @@
+         now = self._now()
+         delay = outcome.retry_after_s
+         seconds = delay if type(delay) is int and delay >= 0 else 0
+-        public_stop = outcome.http_status in {403, 429} or (
++        public_stop = outcome.http_status in {403} or (
+             outcome.outcome_class is OutcomeClass.RATE_LIMITED
+             and outcome.rule == RULE_CLOUDFLARE_1015
+         )

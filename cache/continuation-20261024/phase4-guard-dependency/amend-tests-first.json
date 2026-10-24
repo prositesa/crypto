@@ -1,0 +1,16 @@
+{
+  "status": "TESTS_FIRST_ORIGINAL_RULES_UNCHANGED_NATIVE_RED_NOT_YET_OBSERVED",
+  "proposal_sha256": "57a4bf9733a454eadc7ee0e0d522bbe05f20e01cc8ee6eecf3c75f810dfa660b",
+  "test_before_sha256": "0d39553ec2c6fab62170594f2b2db7eabff28b62b10cf068db6290d09c8e3628",
+  "test_after_sha256": "45c472cc57cc7ce20f5023e9d027135863ebc950fd24e35789ce3fd542d38d49",
+  "original_rules_sha256": "fb0665fca27ab74d9a9aaa6ac758bb797d8c5cfeed37c30141ea56d5e1445e20",
+  "new_test_functions": [
+    "test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane",
+    "test_a_conditional_entry_amend_is_increasing",
+    "test_a_conditional_entry_amend_is_refused_by_form",
+    "test_a_noncover_reduce_only_conditional_amend_remains_reducing"
+  ],
+  "parametrized_native_cases_expected": 11,
+  "purpose": "All original native test ASTs and frozen75f67054 remain exact; 10 conditional-entry-amend negative/classification cases and1 true reducing takeprofit positive control. Rules patch NOT applied until actual RED is recorded.",
+  "phase_acceptance": false
+}

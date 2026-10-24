@@ -27,6 +27,7 @@ from trader_domain.stream_seam import (
     CONTROL_FRAMES_PER_SECOND,
     DEFAULT_CLOSE_MS,
     DEFAULT_CONNECT_MS,
+    DIALECT_METHODS,
     MAX_CONTROL_FRAMES_PER_SECOND,
     MAX_DETAIL_CHARS,
     MAX_PARAM_CHARS,
@@ -37,6 +38,7 @@ from trader_domain.stream_seam import (
     REFUSED_SESSION_CEILING,
     CloseInfo,
     CloseInitiator,
+    ControlDialect,
     ControlMethod,
     ControlRateLimiter,
     StreamAccess,
@@ -72,20 +74,49 @@ def subscribe(*params: str, request_id: int = 1) -> StreamControl:
 # --- route, access, target -------------------------------------------------------------------
 
 
-def test_route_has_exactly_the_two_members_and_their_paths() -> None:
-    assert [member.name for member in StreamRoute] == ["PUBLIC", "MARKET"]
+def test_route_has_exactly_the_planned_members_and_their_paths() -> None:
+    # Phase 3: the two Binance Futures routes; multi-venue plan MV5 appends the Bybit linear and
+    # the two OKX public routes (and nothing private: that is task MV19); Kraken plan KR4 appends
+    # the one Kraken Derivatives route (DOC: wss://futures.kraken.com/ws/v1).
+    assert [member.name for member in StreamRoute] == [
+        "PUBLIC",
+        "MARKET",
+        "BYBIT_LINEAR_PUBLIC",
+        "OKX_PUBLIC",
+        "OKX_BUSINESS",
+        "KRAKEN_PUBLIC",
+    ]
     assert StreamRoute.PUBLIC.path == "/public/stream"
     assert StreamRoute.MARKET.path == "/market/stream"
-    assert {member.path for member in StreamRoute} == {"/public/stream", "/market/stream"}
+    assert StreamRoute.BYBIT_LINEAR_PUBLIC.path == "/v5/public/linear"
+    assert StreamRoute.OKX_PUBLIC.path == "/ws/v5/public"
+    assert StreamRoute.OKX_BUSINESS.path == "/ws/v5/business"
+    assert StreamRoute.KRAKEN_PUBLIC.path == "/ws/v1"
+    assert len({member.path for member in StreamRoute}) == len(StreamRoute)
 
 
 def test_no_route_can_name_a_private_or_legacy_path() -> None:
+    binance = [route for route in StreamRoute if route.dialect is ControlDialect.BINANCE]
+    assert binance == [StreamRoute.PUBLIC, StreamRoute.MARKET]
     for member in StreamRoute:
         assert "private" not in member.path
         assert "ws-fapi" not in member.path
-        assert member.path.endswith("/stream")
+        assert "login" not in member.path
         assert member.path != "/ws"
         assert member.path != "/stream"
+    for member in binance:
+        assert member.path.endswith("/stream")
+
+
+def test_every_route_has_exactly_one_dialect() -> None:
+    assert {route: route.dialect for route in StreamRoute} == {
+        StreamRoute.PUBLIC: ControlDialect.BINANCE,
+        StreamRoute.MARKET: ControlDialect.BINANCE,
+        StreamRoute.BYBIT_LINEAR_PUBLIC: ControlDialect.BYBIT,
+        StreamRoute.OKX_PUBLIC: ControlDialect.OKX,
+        StreamRoute.OKX_BUSINESS: ControlDialect.OKX,
+        StreamRoute.KRAKEN_PUBLIC: ControlDialect.KRAKEN,
+    }
 
 
 def test_access_has_exactly_one_member_and_every_route_uses_it() -> None:
@@ -191,12 +222,18 @@ def test_the_bounds_are_the_planned_ones() -> None:
     assert MAX_CONTROL_FRAMES_PER_SECOND == 10
 
 
-def test_there_are_exactly_three_control_methods() -> None:
+def test_there_are_exactly_four_control_methods_and_binance_keeps_its_three() -> None:
     assert [member.value for member in ControlMethod] == [
         "SUBSCRIBE",
         "UNSUBSCRIBE",
         "LIST_SUBSCRIPTIONS",
+        "PING",
     ]
+    assert DIALECT_METHODS[ControlDialect.BINANCE] == {
+        ControlMethod.SUBSCRIBE,
+        ControlMethod.UNSUBSCRIBE,
+        ControlMethod.LIST_SUBSCRIPTIONS,
+    }
 
 
 @pytest.mark.parametrize("method", [ControlMethod.SUBSCRIBE, ControlMethod.UNSUBSCRIBE])
@@ -383,7 +420,12 @@ def test_encode_control_keeps_utf8_raw_and_never_escapes_it() -> None:
     )
 
 
-@pytest.mark.parametrize("method", list(ControlMethod))
+BINANCE_METHODS = [
+    method for method in ControlMethod if method in DIALECT_METHODS[ControlDialect.BINANCE]
+]
+
+
+@pytest.mark.parametrize("method", BINANCE_METHODS)
 def test_encode_control_round_trips_and_keeps_key_order(method: ControlMethod) -> None:
     params = () if method is ControlMethod.LIST_SUBSCRIPTIONS else (BOOK_TICKER, "!bookTicker")
     text = encode_control(StreamControl(method, params, 8))

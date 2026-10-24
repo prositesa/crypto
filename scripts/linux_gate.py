@@ -120,7 +120,9 @@ MEMORY_LIMIT: Final = "4g"
 CACHE_VOLUME: Final = "trader-linux-cache"
 HYPOTHESIS_VOLUME_PREFIX: Final = "trader-linux-hyp-"
 TOOLS_LOCK: Final = "/work/.cache/.linux-gate-tools.lock"
-SLOT_COUNT: Final = 3
+# Six slots (2026-10-23): the laptop's Docker has 20 CPUs and 16.6 GB; a gate takes three, so
+# focused runs and mutation drivers no longer queue behind it. Verdicts do not depend on it.
+SLOT_COUNT: Final = 6
 SLOT_PREFIX: Final = "trader-linux-slot-"
 LABEL_KEY: Final = "trader.linux-gate"
 RESULT_MARKER: Final = "LINUX-GATE-RESULT "
@@ -199,10 +201,15 @@ ARM64_SPOT_TESTS: Final = (
     "tests/unit/store/test_fault_kill.py",
     "tests/unit/transport/test_wire_and_tls.py",
     "tests/contract/stream/test_ws_transport_live.py",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py",
+    "tests/unit/risk/test_determinism.py",
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------
-PYTEST_TIMEOUT_S: Final = 3600
+# A whole leg took 3093-3365 s on its own (gates P4-R11-B2/B3) and was killed at 3600 s when other
+# slots were busy (P4-R11 run-0001, 2026-10-23), so the budget is twice that.
+PYTEST_TIMEOUT_S: Final = 7200
 TOOLS_TIMEOUT_S: Final = 2400
 ARM64_TIMEOUT_S: Final = 5400
 RESOLVE_TIMEOUT_S: Final = 5400

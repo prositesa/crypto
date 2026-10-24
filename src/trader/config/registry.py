@@ -269,6 +269,19 @@ NAMESPACE_RULES: Final[tuple[NamespaceRule, ...]] = (
     NamespaceRule(
         "map.", KeyClass.C, AiReach.NEVER, "MARKET_INTELLIGENCE", note="multi-venue coin map"
     ),
+    # The multi-venue build (.cache/mv-design/PLAN.md, task MV14): the user's switch of each venue
+    # (``venue.<venue>.trading_enabled``); no AI path and no learning layer reads or writes a venue
+    # switch (the plan's section 5.1, law 3).
+    NamespaceRule(
+        "venue.", KeyClass.H, AiReach.NEVER, "EXECUTION", note="the user's switch of each venue"
+    ),
+    NamespaceRule(
+        "venue.kraken.ws_ping_s",
+        KeyClass.C,
+        AiReach.NEVER,
+        "MARKET_INTELLIGENCE",
+        note="Kraken plan KR4: the WebSocket protocol ping interval",
+    ),
 )
 
 

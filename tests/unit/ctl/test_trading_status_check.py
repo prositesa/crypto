@@ -45,7 +45,7 @@ from tests.unit.exchange_core.support import (
     make_trading_status,
 )
 from trader.admin.ctl import render
-from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_UNVERIFIED, exit_code_for
+from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_OK, EXIT_UNVERIFIED, exit_code_for
 from trader.sys.preflight import (
     StatusOptions,
     checks,
@@ -608,9 +608,9 @@ def _wiring() -> ScenarioWiring:
 def test_the_command_reads_it_signed_in_the_documented_place_and_a_clean_account_passes() -> None:
     wiring = _wiring()
     result = run_ctl(STATUS, wiring)
-    assert result.code == EXIT_UNVERIFIED
+    assert result.code == EXIT_OK
     assert "[PASS]    BX-DC-13.api_trading_status" in result.stdout
-    assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 | {LEVERAGE_CHECK}
+    assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2
     assert "TRADING STATUS (apiTradingStatus, as the exchange reports it)" in result.stdout
 
 

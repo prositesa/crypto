@@ -28,7 +28,7 @@ from tests.unit.ctl.fake_exchange import (
     clean_bodies,
     open_position_row,
 )
-from tests.unit.ctl.support import LABEL, LEVERAGE_CHECK, NO_READ_IN_PHASE_2, unknown_check_ids
+from tests.unit.ctl.support import LABEL, NO_READ_IN_PHASE_2, unknown_check_ids
 from tests.unit.ctl.world import World, world
 from tests.unit.vault.support import leaked_fragments
 from trader.adapters.base.transport import TransportKind
@@ -89,13 +89,14 @@ def _assert_all_reads_were_signed_correctly(w: World) -> None:
 def test_status_reads_everything_signs_correctly_and_fails_no_check(kind: TransportKind) -> None:
     with world(kind=kind) as w:
         result = w.run(*STATUS)
-        # Nothing fails, but BX-DC-13 also asks for a leverage cap, which Phase 2 cannot judge
-        # (nobody has configured one): UNKNOWN, so never exit 0 (F2). The COIN-M side is read.
-        assert result.code == EXIT_UNVERIFIED, result.stdout + result.stderr
+        # Nothing fails and every mandatory check is judged (F2): the leverage cap against the
+        # limit set's caps (Phase 4 plan R13), the lock and the COIN-M side are read.
+        assert result.code == EXIT_OK, result.stdout + result.stderr
         assert result.stderr == ""
         assert "[FAIL]" not in result.stdout
-        assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 | {LEVERAGE_CHECK}
-        assert "NOT VERIFIED: nothing failed, but 1 of 16 checks" in result.stdout
+        assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2
+        assert "[PASS]    BX-DC-13.leverage_cap" in result.stdout
+        assert "16 of 16 checks passed" in result.stdout
         assert "[PASS]    BX-FLT-01.listing_live" in result.stdout
         assert "[PASS]    BX-DC-13.api_trading_status" in result.stdout
         assert "[PASS]    BX-DC-13.coinm_flat" in result.stdout
@@ -187,8 +188,8 @@ def test_options_and_fix_flags_missing_from_the_answer_are_a_note_not_an_unknown
     del restrictions["enableFixApiTrade"]
     with world(bodies={"/sapi/v1/account/apiRestrictions": restrictions}) as w:
         result = w.run(*STATUS)
-        assert result.code == EXIT_UNVERIFIED
-        assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 | {LEVERAGE_CHECK}
+        assert result.code == EXIT_OK
+        assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2
         assert "[PASS]    BX-DC-14.other_trading_permissions" in result.stdout
         assert "enableFixApiTrade not reported" in " ".join(result.stdout.split())
 
@@ -380,7 +381,7 @@ def test_a_lock_whose_time_has_passed_unlocked_passes() -> None:
     body["indicators"]["BTCUSDT"][0]["isLocked"] = False  # type: ignore[index]
     with world(bodies={TRADING_PATH: body}) as w:
         result = w.run(*STATUS)
-        assert result.code == EXIT_UNVERIFIED
+        assert result.code == EXIT_OK
         assert f"[PASS]    {TRADING_LINE}" in result.stdout
 
 
@@ -570,7 +571,7 @@ def test_a_trading_symbol_with_no_live_row_warns_in_the_ping_and_the_status() ->
         assert "[WARN]    PING.exchange_info" in ping.stdout
         assert "with no live book row: ETHUSDT" in _flat(ping.stdout)
         status = w.run(*STATUS)
-        assert status.code == EXIT_UNVERIFIED  # the two Phase 2 UNKNOWN checks, as always
+        assert status.code == EXIT_OK  # a WARN passes; the leverage cap is judged (R13)
         assert "[WARN]    BX-FLT-01.listing_live" in status.stdout
         assert "with no live book row: ETHUSDT" in _flat(status.stdout)
 

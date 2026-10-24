@@ -13,7 +13,7 @@ import pytest
 
 from tests.unit.ctl.support import ScenarioWiring, clean_wiring, not_ready, run_ctl, sqlite_record
 from tests.unit.vault.support import canary, leaked_fragments
-from trader.admin.ctl.exit_codes import EXIT_UNVERIFIED
+from trader.admin.ctl.exit_codes import EXIT_OK
 from trader.store.grade import SqliteGrade
 from trader_domain.outcomes import ExchangeReadError, classify_read_outcome
 
@@ -92,7 +92,7 @@ def test_a_report_text_that_contains_the_secret_is_masked_by_the_output_wall() -
     record = sqlite_record(SqliteGrade.WARN)
     wiring.grade = record.model_copy(update={"reasons": (f"reason mentions {secret} here",)})
     result = run_ctl(STATUS, wiring)
-    assert result.code == EXIT_UNVERIFIED  # the COIN-M and trading-status checks are unreadable
+    assert result.code == EXIT_OK  # a WARN passes and every mandatory check is judged (R13)
     assert secret not in result.everything
     assert "reason mentions *** here" in " ".join(result.stdout.split())
 

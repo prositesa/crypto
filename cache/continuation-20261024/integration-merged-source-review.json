@@ -1,0 +1,3772 @@
+{
+  "status": "BASELINE_MERGED_NATIVE_AST_PRESERVED_REFUSAL_FIX_PENDING",
+  "observed_utc": "2026-10-24T01:24:45.374706+00:00",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration",
+  "head_as_provided_by_parent": "6b6c829cb",
+  "git_head_not_read_or_mutated": true,
+  "source_pins": {
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader_domain/risk_evaluate.py": "6acb6508b06bd227d8397ffb0d99db995813127fe597b1301e2ecb6f7c395191",
+    "src/trader_domain/risk_verify.py": "4b1a23f8d16dd63a57a1a1555d0f2a0f2ca9837eb015c7dfeb399f6561257794",
+    "src/trader_domain/risk_book.py": "4407bf5a42ff673c1b24ac05dc4dc01819bd3fa5214a2fb83166a7bb65aaf603",
+    "src/trader_domain/ws_book.py": "315eabd920106815553f30679275ed9c8c201631c4dd4b7ef4c44d54964de0c6",
+    "src/trader/adapters/base/transport/__init__.py": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677"
+  },
+  "source_unchanged_during_review": true,
+  "reference_preflight_sha256": "0baabeaa5d6cb9b2a44b289c2231dfacece99979b24b1cfad5fff7e991e27f45",
+  "task_heads": {
+    "KR1": "bf04515562ba938253059fdbf9c054141bba4cf6",
+    "MV8": "335dfc5bc1a9422166663f0f1a4cd3990e2515f3",
+    "KR5": "ec8d8b5f708ecfe3912b1e2d662c7785ac73ecec",
+    "H1_H2": "856dc85d0e57ef540f74520a7fb822c4ad0ae775"
+  },
+  "task_function_preservation": {
+    "KR1": [
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "FundingCaps._bounds",
+        "body_ast_sha256": "6ef25dec95e828c8e13fb5129fd23cd700ec05bd1d5401fa59e2f01bcfc59f95",
+        "signature_ast_sha256": "7ed7761c010d8a748eb7cb20eeb0f3f0ef2a824b2f33adcd0ff471cf12aaefae",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "FundingCaps.lower",
+        "body_ast_sha256": "2c75e0521018b1d8ddfb44cadc468fc1f367e6e0c6061fe2850f0301f0b34f96",
+        "signature_ast_sha256": "262b4eec210a5698b18c207ddfde39f94f84535a0900b7a787db5795db62ab0c",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "PositionCaps._ranges",
+        "body_ast_sha256": "32856998f3ebcadf76fb8262fb9e9fdee2dc31fcba156edea2e0a997fb55d504",
+        "signature_ast_sha256": "c739cb5f4d033e304e190f880d6a0e66ab8a5c335f70c97d58f9fe100b9366e4",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "adverse_hourly_rate",
+        "body_ast_sha256": "8db9d156dd4149381f2b5a9d2cec9ef36897abb7dc64d3a43316a6add483bf05",
+        "signature_ast_sha256": "8fe706f8a6e2f3753f1e28082a14addc876451a3d1c85a40604868c93af409d2",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "capped_hourly_rate",
+        "body_ast_sha256": "7ecc0f5297622549f68c43d3974c71604ccc0abffd90aa5daf7a773ef0d1e996",
+        "signature_ast_sha256": "4cc6abf86049d5da3e4b04b1a8c938c3f364fa00c6d3259cb19e1b4180111a68",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "funding_intervals_of",
+        "body_ast_sha256": "07c041cfebb74bd64967fe8fde6acf37e419e5873b3374819ad388707e05712c",
+        "signature_ast_sha256": "b0e4dca554bf7823c3aa03b6431ce646244ff74ff69d8ad3bfa49fa411ae8bff",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "funding_model_of",
+        "body_ast_sha256": "4e07a9c0fbe13db845c18a7275d4b28904f865461dfa23cf6dc5d9e7f432b9ec",
+        "signature_ast_sha256": "1bd3eb15de96b0ec1d85c9facbf29d994d3eeabd9caf4499f28e36b547cda0fd",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "hourly_cost_terms",
+        "body_ast_sha256": "1357b7f5f57917fba3efc59115c8b7d109a456b89af6bba3f95d372d5bb6b1ca",
+        "signature_ast_sha256": "8b99d1b1d4ae44a20613d7d097df08301c3c488bfe684758abd97b36480cf043",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "hourly_funding_reserve",
+        "body_ast_sha256": "ee54bb24c7768937b6615dd51265bae4d764d87b66beb8abc22267c385081881",
+        "signature_ast_sha256": "ed4c1eae626014de0d9ab4e335f44308e72c5104eda19d6ec604235416f7182b",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "venue_position_cap",
+        "body_ast_sha256": "053ca7079511380f80c5538e7856be4a701fba443b2aa1c0c6f752c62943b8d0",
+        "signature_ast_sha256": "2eef16b3641cc5a06069463a1fa3a9876ec455d3fc6a40d8c2e4b16a8699d4fd",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "_tier_line",
+        "body_ast_sha256": "976fa7f0b52a6191ab61661a09b977da92b0efb120dcca7de1de95c3190a27c1",
+        "signature_ast_sha256": "a45fedd3e289449f0425e944fc6157777013cd48cad5f4691aec33462c96fb68",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "funding_estimate",
+        "body_ast_sha256": "ebf2b9e85eccecc5d0347dcaa5dc1f8cd8720a2ea6eda0ba235bbebce0bba5ba",
+        "signature_ast_sha256": "c488eb2c2a67a692463a97e715566492df95fa066996a44577841e03e6015a65",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "liquidation_price",
+        "body_ast_sha256": "b23617862fefc2048ef5c653d94e13e8c454d5fe2758ac3f5dce71890d9636c1",
+        "signature_ast_sha256": "08bc349771fc1781a0a2a3f70f48bb8713e456262d168f8affd53d53afed03a8",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "AccountModes.of_collateral_wallet",
+        "body_ast_sha256": "a3de55fb36ec54e60e4b8eefa598a7d2517270711ebe0b890faf74689554a5c5",
+        "signature_ast_sha256": "0e0dd876ea1f138c792ad989c2cddc4749e14afb00a7d24b60789e502dc56a38",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "AccountState.modes_supported",
+        "body_ast_sha256": "a06857a0323d22a94d8ce22dbc48aeeb870207b87b23f921643fc552955bc2df",
+        "signature_ast_sha256": "c79d555902620a6bed255d3f7dc5a65d5469e85aea31ec12cbd5157a56749891",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "RiskInputs._basis_of_the_quote",
+        "body_ast_sha256": "f6e669dc7381afbd52045546126e491462eb8dbcd57c17ac002f3d6f2b887922",
+        "signature_ast_sha256": "e455f74183285880d3df9b606273877a4e139d85a608bf481fcbf90f92f8d7c7",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "RiskInputs.settlement_basis",
+        "body_ast_sha256": "88e5ab7e276d5d1a7e530c5d94ce8fb0ab9182286e37e9281a1925d46ee99bf1",
+        "signature_ast_sha256": "6392f3b54e5d3a51cbfc6bfda6bedda6921d799a4dfcb6f98b08d7b11b886a5d",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "_absent",
+        "body_ast_sha256": "088c8f4fd9e6276d5f0937df857d3a0e21b85f8efbd7116aae686802beac457f",
+        "signature_ast_sha256": "efe3db63e0b4938a0b0b9e9955194d6683ad2563d6a19ab718fbe1b95d1f9985",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "_distinct_symbols",
+        "body_ast_sha256": "71ef2767fc70ea740df66f531a4f2e433d7f8caee8b4b921968a10d4bf861ef4",
+        "signature_ast_sha256": "6eeba6803f4b160549a4f8c1bfb1ccef9fa51f3583db325f71ef4972419dd379",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "wallet_modes_of",
+        "body_ast_sha256": "64c860bb54af45b54046f1f429a09a3bef31a1cee1311fa930439f6356653f6b",
+        "signature_ast_sha256": "dc13bc9be8d5148fcc835e1c1302518881b404fdb402f4951ebb3b34d6851d4f",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "AccountState._one_venue_one_of_each",
+        "body_ast_sha256": "c45e6bf4eb2e5632c8537cffce485e499a28878a2b4b203ecbcac61500348c1b",
+        "signature_ast_sha256": "24906a0afbafd75c3120d9dd097173a1c87a95cb3a78a53ad384cbe5b60fd244",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "function": "InstrumentRiskSpec._segment_problems",
+        "body_ast_sha256": "f84a2d9c09a35d4752c699b1f2171f54e0cbc4fac7674369aa23c7017391ec8f",
+        "signature_ast_sha256": "67047680c177a74f1ec3c0fa1e96b2e8d21fedad263e3810678fd9c8798b5c20",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_GateRun.account",
+        "body_ast_sha256": "91a7cb64e1a99967dde5ba9389382f56b25a70fb4a1a647856957a436dc15947",
+        "signature_ast_sha256": "e577b74a47234110da1458123b554122bd7505f97a73bfbc15c2e6925d79d94f",
+        "exact_body_and_signature_match": true
+      }
+    ],
+    "MV8": [],
+    "KR5": [
+      {
+        "path": "src/trader_domain/ws_book.py",
+        "function": "KrakenBookFrame.__post_init__",
+        "body_ast_sha256": "13be086bc3d7c3fc366e7a70fb457120b031e9c0cb90052c4d5523130fc73c05",
+        "signature_ast_sha256": "357042a3171f6606407dd78ec8c0329b54511e19bb96222cb906ce77c3f5afbd",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/ws_book.py",
+        "function": "KrakenBookFrame.fault",
+        "body_ast_sha256": "72fca8db17a5dc0f3738ec6b02bcd6cf6696d02ed1ed1e7df3c97b551c65f4d4",
+        "signature_ast_sha256": "4047f4d7fe735c18254a99c1445e50ccad46a4fc5c14f4dd34b89653a5ec474c",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/ws_book.py",
+        "function": "KrakenBookSync.__init__",
+        "body_ast_sha256": "cddc6b751f097296db60a49bbc814ea48443e65dbfb35242e0636ee36c8ef029",
+        "signature_ast_sha256": "331bac708c740dc9b9af776613e644dd8ab24f03c76d2eb04061e868dbc687db",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/ws_book.py",
+        "function": "KrakenBookSync._refusal",
+        "body_ast_sha256": "d65665d1f03893b2419c3eb38c0161df98cb36bd9d004c75f6c328fc309dcb25",
+        "signature_ast_sha256": "d8a95d78fcf1b54f51c7377d002fe866fa5fb02a35587cbf3d55c25c9730f061",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/ws_book.py",
+        "function": "KrakenBookSync.apply",
+        "body_ast_sha256": "d323ea42715751dd1221003689c6ff29ceac617d1e02dca432f7267cc2e43152",
+        "signature_ast_sha256": "f02674a1a1a256debf886beeb671a94056bc4bd1e27e67add5db1e705ed409b1",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/ws_book.py",
+        "function": "_BookSync.__init__",
+        "body_ast_sha256": "9a84743571f2e3697f694ba0f645b66d2f7e958746b7c6e2c90e2268eabb43f6",
+        "signature_ast_sha256": "761014a005763f51bdbbb85b54e6ae8a0e3e6a5848a3d2027161cefe6f6d6ac0",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/ws_book.py",
+        "function": "_Window.__init__",
+        "body_ast_sha256": "7a6c885bc6b98f34b50828a4d6019e3e97875ab0042fe4db4f82b2e542091f97",
+        "signature_ast_sha256": "761014a005763f51bdbbb85b54e6ae8a0e3e6a5848a3d2027161cefe6f6d6ac0",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/ws_book.py",
+        "function": "_Window._listed",
+        "body_ast_sha256": "6fed00aadf97d5c06a3da770bef7ec5ea84e0029896fff926d7440bee11ab96a",
+        "signature_ast_sha256": "047def5ddb08b8c15ba6a4f77d7f674df97c7098e83dc1affb45556fc6711bf7",
+        "exact_body_and_signature_match": true
+      }
+    ],
+    "H1_H2": [
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "function": "opening_cost",
+        "body_ast_sha256": "d9d595eee5d9e30d24bffe3f7f6a9fde1e33c9bb62d4580e68febe6334bed4b8",
+        "signature_ast_sha256": "e76d149fa009aff68e3e6622304c6f564b13b80528e37c9fdc67d0c2feb114d2",
+        "exact_body_and_signature_match": false
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_EntryCase._cap_candidate",
+        "body_ast_sha256": "35853000695e197abc3ba7d205feec7dd5c50565b5d9bc438357f2226ffcbaf6",
+        "signature_ast_sha256": "57dce764558a63d91962cf30d6054867e27c7df311da55884eebf4a5d4c20ee5",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_EntryCase._martingale_quantity",
+        "body_ast_sha256": "f3dbca93cb61e124e2a2114b695d84f9b94eef36dc3d8c2960541137a03737a0",
+        "signature_ast_sha256": "ac99e82586020747ae4a6d1ad247c0196e977a92d001d3af44bb20adc35b5dfa",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_cap_use",
+        "body_ast_sha256": "4b7013f9d83c6c9a1e54421019ab62ba928fd2f936ecd5da99eb854e9a97fa4c",
+        "signature_ast_sha256": "d0ead5a7f5c6f1606606cfd6122710f2e0e19c1065a904adc5599642861ce6f0",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_worst_entry_price",
+        "body_ast_sha256": "33de630e1c6de039b68b836c25c6ca28df3b16bbfd0687d43a27bac4ae2795f1",
+        "signature_ast_sha256": "3429943d84e0837775e3867c740dbd7a900b605e3f50211ec67d7fca14810edb",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_EntryCase._caps",
+        "body_ast_sha256": "bc0277bc422e8f3002d4544d1491aaabf14cbe70b45b30b225fbd7c655b8e13e",
+        "signature_ast_sha256": "fa68cc0169156ae1f50d2fb8a4ec100426f1de6d5e9e447d367f7ee4ab1e664c",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_EntryCase._fences",
+        "body_ast_sha256": "022300a1c98b2610c8927c60f0f93eff6b11a2423853751ba87e8788881d6be7",
+        "signature_ast_sha256": "2ebd2d40b85ba653a250ba49f44d647d275e96986bc7e4b23dd44c4281ca23b9",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_EntryCase._instrument_context",
+        "body_ast_sha256": "a54ac9de60b52cf248a7965dc6092f0b6dc6eed6e488a683b39b620fb971e9a6",
+        "signature_ast_sha256": "b1d87c79cbb6eda82543e63e3bb14d46c28d210468cf0719b7e44e43536bda62",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_EntryCase._liquidation",
+        "body_ast_sha256": "cde00e34955f5b1feca9d47d609469071d25bb63b5f9c22668979013457e04d0",
+        "signature_ast_sha256": "7516395a3bb63bdf93b5c5d2a0962ecb62266455767614eb3b80afc12b5f3299",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_EntryCase.answer",
+        "body_ast_sha256": "0c39a33c881fd1fb7ff58ab31bdc35e7148200e36555618531a05ef0a67525e2",
+        "signature_ast_sha256": "cec13ff23ba72660f8e96f54837e90eed29ff5935507ce6fc559a4862b112401",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_early_codes",
+        "body_ast_sha256": "f97820358fac3880c70ff86cffe2fd39816d0ecbbe632d19811dc915212304db",
+        "signature_ast_sha256": "3d7c2bfa7002317d1706e92b47d8b29898cc166cfeec583b48172268384f8e95",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_geometry_codes",
+        "body_ast_sha256": "e679abf8c50dfaed0567b7e89365f8a6bafcc00d506c6856523238ed0320ab36",
+        "signature_ast_sha256": "26e0eb407b4b6664785e1543ba65aaa60769b9387c869b19d1b3f48298c3f8d3",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_evaluate.py",
+        "function": "_target_codes",
+        "body_ast_sha256": "c6536b97ab96f0c29f2a7a33e15690c288b108623a0e0dc553622bbc91fbe7f9",
+        "signature_ast_sha256": "4964f0979512581edaeb9b818e1f8d9520c67a3f4cf75ed72770f3232a352f4e",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_verify.py",
+        "function": "_Check._sole_pending",
+        "body_ast_sha256": "50e1cb38c53bb4b8262a582fa46939d000fc1ea21e00c7f0c250e08a1888f1b5",
+        "signature_ast_sha256": "766cf5011c7d4ee96c37972c5279fddd74fcdf3fca9a63c293fbbc9e1c2599dd",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_verify.py",
+        "function": "_Check._guard_headrooms",
+        "body_ast_sha256": "48c856db742b3204c226532f8f56ca2d745305a60c220332aaa0ee3a8b5b678b",
+        "signature_ast_sha256": "a45ede715e27ef38fed9df3ae90a79280a4d25722ef418facc3638b9106e784b",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_verify.py",
+        "function": "_Check._price_shape",
+        "body_ast_sha256": "8464baba8cf1d90c6aa6fe51a71627257b630b2822e5540134534a035ad2fc4b",
+        "signature_ast_sha256": "6d27729d1207b9bdf09e40fa901fa1b76bb3e69b95034bb63eddd42396194410",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_verify.py",
+        "function": "_Check.run",
+        "body_ast_sha256": "80c9451da1a249397cae099da76c36f2ab2f148673dc53f4261c27f038b9172d",
+        "signature_ast_sha256": "d8533f87c559ebd45b9ceaf3d5930652eaeac1a19cef1a511f83c19c09f67604",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_verify.py",
+        "function": "_ProtectionCheck._guard_headrooms",
+        "body_ast_sha256": "b31c0159d1637eef6fdb76efc65d8416b957ea4e9122c75dccf37bf552b36a44",
+        "signature_ast_sha256": "a45ede715e27ef38fed9df3ae90a79280a4d25722ef418facc3638b9106e784b",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_verify.py",
+        "function": "_ProtectionCheck.run",
+        "body_ast_sha256": "aaa64288c2f1cd24838b69dcb338f3c0d6f807b83d7d3d48a0994d5e223e13d1",
+        "signature_ast_sha256": "d8533f87c559ebd45b9ceaf3d5930652eaeac1a19cef1a511f83c19c09f67604",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "PoolCost.__post_init__",
+        "body_ast_sha256": "fd29ad4543006488e005a9ef495213ca4015459cdaf35462c58ce6cf79c16900",
+        "signature_ast_sha256": "357042a3171f6606407dd78ec8c0329b54511e19bb96222cb906ce77c3f5afbd",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "PoolCost.use",
+        "body_ast_sha256": "f7b95b2a77d0b4eb4af962bf6b8a0abf0fe2a453daae95ed5050c768f0e9de67",
+        "signature_ast_sha256": "fa6895f187a664bef4dd4ef1a1c0e84b38f89a1885e0468665cdb0c9b5a19df2",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "UnitUses.__post_init__",
+        "body_ast_sha256": "6d633df9c22cc95e3378103072ae8d08925ac990b717f1ec6c66fc97e9539cf3",
+        "signature_ast_sha256": "357042a3171f6606407dd78ec8c0329b54511e19bb96222cb906ce77c3f5afbd",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "_pool_cost_exact",
+        "body_ast_sha256": "52f0f3a73e4188e211adc3154bfda9cbd1964f6bac513127062102919e67d3c2",
+        "signature_ast_sha256": "38d50dcfea7e3a6c40ff21690c1eb90c36ec6ae672a8b5660ab734012187369b",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "_pool_room",
+        "body_ast_sha256": "0ee92fd18dacac8a846b06fc087430cf3ccb6d11181e1c8c33cfeaea937e6eca",
+        "signature_ast_sha256": "e4371c046205028d3e087bf3c39ef2db06a1e4f9fe5b7f6a22e910534dd48c73",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "_unit_stress_and_margin",
+        "body_ast_sha256": "92b18bfd6dd88ca779c74ccd2fbcdce9e5863353955adde2aa682d69bfb60352",
+        "signature_ast_sha256": "2a0f8122d8ecea7986a0547caea21ef4d2949cf32731368acb7fa8635e44834b",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "CapCandidate.__post_init__",
+        "body_ast_sha256": "c809b0dc5bacc8eb8496e8a75402ed6f8e300289ab523cf0b073698174526aae",
+        "signature_ast_sha256": "357042a3171f6606407dd78ec8c0329b54511e19bb96222cb906ce77c3f5afbd",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "_net_room",
+        "body_ast_sha256": "57c58e4b583e7acba5fc04ca7d1d061f30eb5700794107445a888975486522e8",
+        "signature_ast_sha256": "af4d32b6b1b2cc1c611e00dd03dfe2865e8d9b3b1bd2a28b841aff9429044264",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "_room",
+        "body_ast_sha256": "c44d102c5b70a4f656fa0289df0788968dfadffd53ce8e1f472a3ee3e6cd1fbf",
+        "signature_ast_sha256": "bef99e7923e337bbd2c46b2288562aad85a402b846bdf4522d27de99ad56dc99",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "candidate_unit",
+        "body_ast_sha256": "d11eb74ec346247b9447c848396fbe70d831fcee4d8715484744fcc95c2146a2",
+        "signature_ast_sha256": "f6cb16ac42607f6bd2aea6354fbdd90a666a0285e8006d08d706c3daf8e307e5",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "cap_candidate",
+        "body_ast_sha256": "8d14b553330d605180a18a7d1c7b61a027e17dac3e4245e0aa76ed6182aba06e",
+        "signature_ast_sha256": "5c13f118c4d672254adea1fcb52f58e93e286241f2a0737931854b2aeea536b0",
+        "exact_body_and_signature_match": true
+      },
+      {
+        "path": "src/trader_domain/risk_book.py",
+        "function": "cap_headroom",
+        "body_ast_sha256": "8e11d235ec650f6fb8dca5d1ca48765410daaa050ec050e31d110e161aed9862",
+        "signature_ast_sha256": "632d8b2bbc18bf557402d09edfa0bcbbf93e65131c6b6ec50b837f6c3168a1fe",
+        "exact_body_and_signature_match": true
+      }
+    ]
+  },
+  "exact_preserved_changed_function_counts": {
+    "KR1": 23,
+    "MV8": 0,
+    "KR5": 8,
+    "H1_H2": 30
+  },
+  "intentional_transfer_exceptions": [
+    {
+      "path": "src/trader_domain/risk_money.py",
+      "function": "opening_cost",
+      "body_ast_sha256": "d9d595eee5d9e30d24bffe3f7f6a9fde1e33c9bb62d4580e68febe6334bed4b8",
+      "signature_ast_sha256": "e76d149fa009aff68e3e6622304c6f564b13b80528e37c9fdc67d0c2feb114d2",
+      "exact_body_and_signature_match": false
+    }
+  ],
+  "cost_transfer": {
+    "KR1_raw_executable_body_normalized_match": true,
+    "normalized_body_ast_sha256": "b33252384917469fc3fb3777ab7311c0c706f000a80653891d645f2cb18c63be",
+    "signature_contracts_match_H2": true,
+    "only_final_public_rounding": "cost_to_open returns exactly _up(opening_cost(...)) with each original operand once, same names/order.",
+    "raw_helper_refusal": "Merged VENUE_ROWS/PLACEHOLDER_ROWS checks remain; KR1 updated unsupported-row message preserved.",
+    "no_new_numerical_formula": true
+  },
+  "input_schema": {
+    "all_KR1_module_class_declaration_types_defaults_preserved_except_tier_bound": true,
+    "only_declaration_delta": [
+      "MAX_BRACKET_TIERS"
+    ],
+    "MAX_BRACKET_TIERS": 128,
+    "MAX_BRACKET_TIERS_annotation": "Final",
+    "all_KR1_validator_method_bodies_preserved": true
+  },
+  "ws_book_exact_KR5_file_preserved": true,
+  "transport_exact_current_canonical_preserved": {
+    "sha256": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677",
+    "ordinary_local_factory_import_retained": true,
+    "MV8_eager_init_not_restored": true
+  },
+  "all_merged_function_origin_matches": {
+    "src/trader_domain/risk_money.py": {
+      "_finite": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_positive": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_not_negative": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_any_sign": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_sign": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_contract_size": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_margin_model": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_contract": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_venue_terms": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_integer": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_leverage": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_exact_decimal": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_whole": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_snap": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_significant": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_up": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "floor_to_step": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "price_on_tick": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "stop_toward_entry": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "linear_notional": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "inverse_notional_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "contract_linear_notional": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "coin_value": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "linear_pnl": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "inverse_pnl": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "combined_entry": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_tier_index": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "bracket_for": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_size_at": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_moves_with_price": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_cum_usable": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_margin_notional": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "maintenance_margin": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "CumContinuity.continuous": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "cum_continuity_report": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "LiquidationEstimate._price_of_a_price": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_tier_line": [
+        "KR1"
+      ],
+      "_root": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_failure": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "liquidation_price": [
+        "KR1"
+      ],
+      "initial_margin": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "assumed_price": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "cost_to_open": [],
+      "opening_cost": [],
+      "fee_estimate": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "funding_model_of": [
+        "KR1"
+      ],
+      "FundingCaps._bounds": [
+        "KR1"
+      ],
+      "FundingCaps.lower": [
+        "KR1"
+      ],
+      "capped_hourly_rate": [
+        "KR1"
+      ],
+      "adverse_hourly_rate": [
+        "KR1"
+      ],
+      "funding_estimate": [
+        "KR1"
+      ],
+      "funding_times_within": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "CostTerms._ranges": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "loss_per_unit": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "funding_intervals_of": [
+        "KR1"
+      ],
+      "hourly_cost_terms": [
+        "KR1"
+      ],
+      "hourly_funding_reserve": [
+        "KR1"
+      ],
+      "PositionCaps._ranges": [
+        "KR1"
+      ],
+      "venue_position_cap": [
+        "KR1"
+      ]
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "_in_range": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_positive": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_not_negative": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_open_unit": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_fee_rate": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_label": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "GuardOrigin._book_source": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "CoinMappingFacts._matched_fields": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "CoinMappingFacts.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_distinct": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_paired": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "segment_families": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec._consistent": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec._segment_problems": [
+        "KR1"
+      ],
+      "InstrumentRiskSpec._filter_problems": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec.status": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec.is_trading": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec.venue_id": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec.margin_model": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec.is_inverse": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec.session_group": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskSpec.entry_side_blocked": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskListing._one_segment_one_spec_per_instrument": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "InstrumentRiskListing.spec": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BracketTier._floor_below_cap": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BracketTable._contiguous": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BracketTable.max_size": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BracketTable.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_tier": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "synthetic_paper_table": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "bracket_admissible": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "best_bracket_table": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "FeeRates.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "HeldPosition._wallet_of_isolated": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "HeldPosition.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "WorkingEntry.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "ReservationView.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_absent": [
+        "KR1"
+      ],
+      "_distinct_symbols": [
+        "KR1"
+      ],
+      "AccountModes.of_collateral_wallet": [
+        "KR1"
+      ],
+      "AccountModes.of_flags": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "wallet_modes_of": [
+        "KR1"
+      ],
+      "AccountState._canonical_rows": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AccountState._one_venue_one_of_each": [
+        "KR1"
+      ],
+      "AccountState.position": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AccountState.pool": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AccountState.modes_supported": [
+        "KR1"
+      ],
+      "VenueOperatingFacts._canonical_symbols": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "VenueOperatingFacts._distinct_symbols": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "VenueOperatingFacts.position_unknown": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "FundingSample.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "GuardLeverageBound.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "SymbolQuality.of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "SymbolQuality.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "GlobalQuality.of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "SeriesCompleteness._consistent": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "SeriesCompleteness.complete": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "TopSample._not_crossed": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "TopSample.mid_price": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "TopSample.spread_bps": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "TopSample.spread_above": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "DepthSample._not_crossed": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_usable": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_side_ordered": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_level_notional": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_band_sum": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "depth_sample": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "liquidity_input_admissible": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "authority_admissible": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "LiquidityFacts._one_symbol": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "SessionSegment._well_formed": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "SessionSegment.is_no_trading": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "SessionSegment.contains": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "session_at": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "MarketFacts._one_instrument": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "MarketFacts.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "TradeOutcome._closed_after_opened": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "TradeOutcome.is_loss": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "TradeOutcome.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "VenueAuthorization._consistent": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "VenueAuthorization.bound_to": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs._canonical_rows": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.canonical_snapshot": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs._one_per_instrument_and_venue": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs._basis_of_the_quote": [
+        "KR1"
+      ],
+      "RiskInputs.settlement_basis": [
+        "KR1"
+      ],
+      "RiskInputs.account": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.activation_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.coin_mapping": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.operating_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.venue_authorization": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.instrument": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.market": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.fee_rates": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.bracket_tables": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskInputs.trade_segments": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "venue_binding_code": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ]
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "_down": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_up": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_sign": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "DerivedInputs.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "DerivedInputs.instrument": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "DerivedInputs.derived_hash": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "GatePolicy.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "GatePolicy.canonical": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "EvaluationPolicy.policy_hash": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "EvaluationPolicy.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_scope_order": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_venues_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AggregateContext.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AggregateContext.state_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AggregateContext.with_states": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AggregateContext.to_record": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AggregateContext.from_record": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "AggregateContext.content_hash": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "decision_policy_hash": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_mapped_stage_a_key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_mapped_stage_a_bars": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_mapped_stage_a_decisions": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_mapped_stage_a_references": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "derive_inputs": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_held": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "classify_effect": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "reduce_only_valid": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_verdict": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "evaluate": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "evaluate_minimum": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_minimum_increasing": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_evaluate_increasing": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_invalid_snapshot_answer": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.require": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.fresh": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.model_fees_match": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.system": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.account": [
+        "KR1"
+      ],
+      "_GateRun.activation": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.mappings": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.instrument": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.quality": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.sessions": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.liquidity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.integrity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.guard": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.authority": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.permission_states": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.aggregate_layer": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.c26_pause": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_GateRun.run": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_coin_holdings": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "evaluate_gates": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "decide": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RefusedError.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_require": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_present": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_finite_ratio": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_ratio": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_exact": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_away": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_quantity_binding": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_cap_use": [
+        "H1_H2"
+      ],
+      "_worst_entry_price": [
+        "H1_H2"
+      ],
+      "_joint_step": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_early_codes": [
+        "H1_H2"
+      ],
+      "_state_codes": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_target_codes": [
+        "H1_H2"
+      ],
+      "_geometry_codes": [
+        "H1_H2"
+      ],
+      "_unverified_risk": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._instrument_context": [
+        "H1_H2"
+      ],
+      "_EntryCase._statistics_context": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._book_context": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._aggregate_context": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._cost_context": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._add_risk_terms": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._add_risk_quantity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._martingale_quantity": [
+        "H1_H2"
+      ],
+      "_EntryCase._trade_loss": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._guard_inputs": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._risk_fraction": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._usd_fraction": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._reservations": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._published_coin_stops": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._collateral_extra": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._cap_candidate": [
+        "H1_H2"
+      ],
+      "_EntryCase._caps": [
+        "H1_H2"
+      ],
+      "_EntryCase._aggregate_capped": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._net_floor": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._liquidity_quantity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._liquidation": [
+        "H1_H2"
+      ],
+      "_EntryCase._fences": [
+        "H1_H2"
+      ],
+      "_EntryCase._fence_leverage": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase.minimum": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase.search": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._sized_at": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._check_minimum": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase._management_size": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_EntryCase.answer": [
+        "H1_H2"
+      ],
+      "_EntryCase._protection_answer": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_entry": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_refusal_scope": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "check_setting_change": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ]
+    },
+    "src/trader_domain/risk_verify.py": {
+      "_HoldingView.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_HoldingView.coin": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_FastUseView.venue": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_FastUseView.trades": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_FastUseView.day_loss_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_FastView.max_trades": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_FastView.daily_loss_fraction": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_FastView.day_start_equity_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_FastView.uses": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregatePolicyView.one_venue_per_underlying": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregatePolicyView.lock_scope": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregatePolicyView.trading_enabled": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregateView.policy": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregateView.venues": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregateView.states": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregateView.manual": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregateView.fast": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregateView.pause_cleared": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_AggregateView.content_hash": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_require": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_known": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_f": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_up": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_down": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_ratio_down": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_sign": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_native_notional": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "approval_pool_requirement_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._fresh": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._model_fees": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._operating": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._mapping": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._extra_mappings": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._quality": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._instrument": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._session": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._guard": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates._aggregate": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_RawGates.run": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._configure": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._policy_hash": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._statistics": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._statistics_clusters": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._account": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._identity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._coin": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._fresh": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._mark": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._size": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._cluster": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._row": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._duplicates": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._collateral": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._rows": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._table": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._loss": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._brake": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._trade_loss": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._budget": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._liquidity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._cvar": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._candidate": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._portfolio": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._ordinary": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._venue_fresh": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._aggregate_rules": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._aggregate_book": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._pool": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._liquidation_line": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._liquidation": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._authorization": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._shape": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._price_shape": [
+        "H1_H2"
+      ],
+      "_Check._minimum_quantity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._sole_pending": [
+        "H1_H2"
+      ],
+      "_Check.run": [
+        "H1_H2"
+      ],
+      "_Check._lowest": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._old_coin_stops": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._coin_reserve": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._guard_snapshot": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._authority": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._guard_trade": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._guard_reserves": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._guard_headrooms": [
+        "H1_H2"
+      ],
+      "_Check._guard_counts": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._guard_geometry": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._guard_bound_tier": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._guard_leverage": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Check._fences": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_ProtectionCheck.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_ProtectionCheck._management_shape": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_ProtectionCheck._management_loss": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_ProtectionCheck._guard_trade": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_ProtectionCheck._guard_headrooms": [
+        "H1_H2"
+      ],
+      "_ProtectionCheck.run": [
+        "H1_H2"
+      ],
+      "verify_approval": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "verify_minimum_approval": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ]
+    },
+    "src/trader_domain/risk_book.py": {
+      "BookError.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_failure": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_unavailable": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_decimal": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_not_negative": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_positive": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_whole": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_sign": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_grid": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_away": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_down": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_ratio_up": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskScope.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskScope.of_venue": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskScope.aggregate": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskScope.venues": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "RiskScope.covers": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_instrument_identity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "instrument_coin": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_coin_price_rows": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "coin_prices": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "coin_price_sources": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BookTerms.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BookTerms.stress_move": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BookTerms.cluster_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_fresh_account": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_coin_price": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_asset_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_scope_accounts": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_pools_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_sizing_amount": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_marked_amount": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "equity_for_sizing": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "equity_marked": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "base_equity": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "Exposure.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "Exposure.key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "Exposure.counted": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "Exposure.order_key": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_spec_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_coin_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "sectors_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_size_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_taker": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_stop_loss_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_row_exposure": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_mark_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_position_row": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_entry_row": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_reservation_row": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_collateral": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_matched": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "book_exposures": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "candidate_unit": [
+        "H1_H2"
+      ],
+      "_unit_stress_and_margin": [
+        "H1_H2"
+      ],
+      "pool_available_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "position_count": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BookMetrics.position_count": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BookMetrics.cvar_exposures": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BookMetrics.fraction": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BookMetrics.collateral_coins": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_total": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "book_metrics": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "PoolCost.__post_init__": [
+        "H1_H2"
+      ],
+      "PoolCost.use": [
+        "H1_H2"
+      ],
+      "UnitUses.__post_init__": [
+        "H1_H2"
+      ],
+      "CapCandidate.__post_init__": [
+        "H1_H2"
+      ],
+      "cap_candidate": [
+        "H1_H2"
+      ],
+      "_last_of": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "pool_cost_per_unit_usd": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_pool_cost_exact": [
+        "H1_H2"
+      ],
+      "_room": [
+        "H1_H2"
+      ],
+      "_net_room": [
+        "H1_H2"
+      ],
+      "_pool_room": [
+        "H1_H2"
+      ],
+      "cap_headroom": [
+        "H1_H2"
+      ],
+      "tightest": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ]
+    },
+    "src/trader_domain/ws_book.py": {
+      "_is_plain_int": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_symbol_fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_level_fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_side_fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_sides_fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_time_fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BybitBookFrame.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BybitBookFrame.fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookFrame.__post_init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookFrame.is_snapshot": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookFrame.fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookFrame._sequence_fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "KrakenBookFrame.__post_init__": [
+        "KR5"
+      ],
+      "KrakenBookFrame.fault": [
+        "KR5"
+      ],
+      "_Side.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Side.clear": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Side.load": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Side.set_level": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Side.best": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Side.top_levels": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_distance_bps": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Window.__init__": [
+        "KR5"
+      ],
+      "_Window.clear": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Window.install": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Window.update": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Window.fault": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Window.view": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_Window._listed": [
+        "KR5"
+      ],
+      "_Window._bump": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.__init__": [
+        "KR5"
+      ],
+      "_BookSync.symbol": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.depth": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.state": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.last_update_id": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.last_confirmed_ms": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.version": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.last_resync": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.counters": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.view": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync.reset": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync._resync": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync._confirm": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync._install": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "_BookSync._chain": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BybitBookSync.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BybitBookSync.apply": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BybitBookSync._refusal": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BybitBookSync._snapshot": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "BybitBookSync._delta": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookSync.__init__": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookSync.channel": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookSync.apply": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookSync._refusal": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookSync._update": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "OkxBookSync._heartbeat": [
+        "canonical",
+        "KR1",
+        "MV8",
+        "KR5",
+        "H1_H2"
+      ],
+      "KrakenBookSync.__init__": [
+        "KR5"
+      ],
+      "KrakenBookSync.apply": [
+        "KR5"
+      ],
+      "KrakenBookSync._refusal": [
+        "KR5"
+      ]
+    },
+    "src/trader/adapters/base/transport/__init__.py": {
+      "_make_signing_resolvers": [
+        "canonical"
+      ],
+      "_make_signing_resolvers.export": [
+        "canonical"
+      ],
+      "_make_signing_resolvers.signer_type": [
+        "canonical",
+        "KR1",
+        "KR5",
+        "H1_H2"
+      ],
+      "_make_signing_resolvers.refused_type": [
+        "canonical",
+        "KR1",
+        "KR5",
+        "H1_H2"
+      ],
+      "__getattr__": [
+        "canonical",
+        "KR1",
+        "KR5",
+        "H1_H2"
+      ]
+    }
+  },
+  "unexplained_changed_or_added_functions": [],
+  "remaining": "kr4_review owns unsupported Kraken cost-row refusal repair and scoped tests. Final-diff review follows stable pins. Root owns moved-kernel probe/gates; no acceptance credit created.",
+  "issues": [],
+  "audit_actions": "Read source bytes and retained AST receipts only; no project imports, tests, code/docs edits or git commands."
+}

@@ -1,0 +1,77 @@
+INTEGRATION_REFUSAL_PIN C:\Users\NSDAA\CRYPTO\.claude\worktrees\codex-phase4-integration COLLECTED 3
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+__ test_kraken_has_no_documented_legacy_pool_cost_even_with_complete_sources __
+
+    def test_kraken_has_no_documented_legacy_pool_cost_even_with_complete_sources() -> None:
+        spec, inputs = _kraken_cash_sources()
+        refusal = None
+        try:
+            pool_cost_per_unit_usd(
+                inputs,
+                spec,
+                make_terms(),
+                side=PositionDirection.LONG,
+                order_kind=OrderKind.LIMIT,
+                entry_price=Decimal(100),
+            )
+        except BookError as error:
+            refusal = error
+>       assert refusal is not None, "KRAKEN_PF was given an undocumented opening pool cost"
+E       AssertionError: KRAKEN_PF was given an undocumented opening pool cost
+E       assert None is not None
+
+tests\unit\risk\test_cash_pool_cost.py:379: AssertionError
+___ test_kraken_has_no_documented_raw_pool_cost_even_with_complete_sources ____
+
+    def test_kraken_has_no_documented_raw_pool_cost_even_with_complete_sources() -> None:
+        spec, inputs = _kraken_cash_sources()
+        refusal = None
+        try:
+            risk_book._pool_cost_exact(  # noqa: SLF001 - pin its independent unsupported-model branch
+                inputs,
+                spec,
+                make_terms(),
+                side=PositionDirection.LONG,
+                order_kind=OrderKind.LIMIT,
+                entry_price=Decimal(100),
+            )
+        except BookError as error:
+            refusal = error
+>       assert refusal is not None, "KRAKEN_PF was given an undocumented raw opening pool cost"
+E       AssertionError: KRAKEN_PF was given an undocumented raw opening pool cost
+E       assert None is not None
+
+tests\unit\risk\test_cash_pool_cost.py:398: AssertionError
+_ test_kraken_has_no_documented_independent_pool_budget_even_with_complete_arguments _
+
+    def test_kraken_has_no_documented_independent_pool_budget_even_with_complete_arguments() -> None:
+        spec = make_spec(
+            venue=ContractVenue.KRAKEN_PF,
+            symbol="PF_XBTUSD",
+            base_asset="XBT",
+            quote_asset="USD",
+            margin_asset="USD",
+            min_notional=None,
+            step=D(".0001"),
+            min_qty=D(".0001"),
+            market_step=D(".0001"),
+            market_min_qty=D(".0001"),
+        )
+        assert spec.margin_model is MarginModel.KRAKEN_PF
+        raw = arguments(spec)
+        refusal = None
+        try:
+            approval_pool_requirement_usd(**raw)
+        except ValueError as error:
+            refusal = error
+>       assert refusal is not None, "KRAKEN_PF was given an undocumented independent opening budget"
+E       AssertionError: KRAKEN_PF was given an undocumented independent opening budget
+E       assert None is not None
+
+tests\unit\risk\test_cash_verifier_cost.py:210: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_cash_pool_cost.py::test_kraken_has_no_documented_legacy_pool_cost_even_with_complete_sources
+FAILED tests/unit/risk/test_cash_pool_cost.py::test_kraken_has_no_documented_raw_pool_cost_even_with_complete_sources
+FAILED tests/unit/risk/test_cash_verifier_cost.py::test_kraken_has_no_documented_independent_pool_budget_even_with_complete_arguments
+3 failed in 2.12s

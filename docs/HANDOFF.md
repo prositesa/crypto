@@ -161,6 +161,37 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: FIRST956 BOUNDED H4 PROOFS CLOSED, SCOPE RECONCILED.
+  first9566f3e01e2 adds R0-R8 ALL206origins/205actualtrials as203newdistinct+2neworiginal
+  witnesses0extra. Raw187strict+18INFRA unchanged; exact root18qualificationb80dd60d and
+  independent8cb81bf2 pin real call causes,2 enumvalue-dependent IDs, groupedAssertions,
+  originalscanner AR-P04/BROKEN/RSK1 and canonicaljson2alias/all4actualnamedfailures.
+  Prior165 andCTX4/root5exact callqualifications CLOSED11ba41e7/9fd73724; composite8 CLOSED
+  9e5825a0, both16targets actually applied/imported/restored; allparent753/745/583 retained.
+  Full1031original scopeoverlay6484966f resolves no unidentified row; explicitlyOPEN47
+  prerequisite rows: MV0/MV1 thirteen inclM0-8 fourspellings, KR0 retained20, KR12 fourteen.
+  MV01-12-CEF terminal10strict+2semantic, fullrestore; peerrawreview pending. Metadata-only
+  scope-helper declaredkind concern being checked against ACTUAL savedimports, no rerun bydefault.
+  Create-source narrowdriver independently read byROOT; wrongexistingpin actually refused
+  beforegateimport/output/native cb2b3f40. Harmlesscreatecontrol terminalSURVIVED1expected,
+  fullabsence/private/source restored, independentreviewpending;0H4credit, real4notyetreleased.
+  OriginalSI1 authority48files restoredbyteexact to canonical.cache/si-impl/SI1 (4d492fc1).
+  ExistingPR9REVIEWDRAFT17source paths applied after publishedclaim+sync, originalfrozen
+  75f67054unchanged, realSI2KrakenE5b5 notstub,20manifestrows+4locks preserved,2ARMappends.
+  Additive actualshippedKR1fee-cap integrationpin+11amendregressioncases; original121testASTs
+  unchanged. Originalrulesfb0665still UNCHANGED, NO nativeRED yet. Independent source audit
+  found conditional-entry AMEND routing/classification hole;3site cachefixproposed57a4bf97.
+  Two further reviewed concerns(applicableKrakenIMtier andaccepted40digitroundingdirection)
+  have test/repair proposals pending. DoNOTacceptsavedSI1/currentdraftorPhase4until actual
+  regressionRED/repairGREEN/source review and finalgates; no futureSAFEBOX vendorapprovalclaimed.
+  CLAIM EXTENSION before sourceedit: tests/invariants/fakes/{__init__,fake_guard}.py and
+  tests/integration/risk/test_guard_independence.py; rootsharedMANIFESTalreadyowned.
+  Exact preimagesNone in phase4-guard-dependency/fake-guard-claim-before-code.json; kr4cache-only
+  proposal implementsnamed P4INDEP-02 via actualindependentkernel, not enginehelpers; futureSI6
+  publisher/signing/deploy outofscope. ROOTsourcewriter only. No newproperty/frozenedit.
+  NEXT finishremaining47scope/proof dispositions, SI1nativeRED+boundedrepairs/currentFakeGuard,
+  thenH4gate/finalVtwice/ARM/thorough/scope/report/publicexits. mainusermerge, no router/LIVE.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CLAIM P4 AMD8 ORIGINAL GUARD DEPENDENCY BEFORE EDIT.
   Existing SI1 saved candidate/adoption6b91b54e from stopped review worktree is recoverable;
  14declared new guard/data/test files absent in PR9, only MANIFEST existing. Scope includes
@@ -7442,7 +7473,7 @@ also answers U-KR-4 and half of U-KR-1).
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first583 CLOSED bounded proofs, duplicate0extra; v3reuse and complete2target controls CLOSED. Native165/205/composite8/CTX4 underway or finishing, read terminal before relaunch. Exact original scope reconciliation, H4gate/finalV OPEN. User requests formal closure/publication. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first956 CLOSED bounded proofs;1031originalscope indexed incl47explicitprereqs. MV01-12/createcontrol terminalreviewpending; KR020/KR1214 mapping. SI1originaldraftsourceaudit3findings/currentFakeGuard dependency; H4gate/finalV OPEN. No completed-proof replay. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT; PR9 | H3+R14 merged with file pins preserved; focused residual closure234PASS source0431127 and independent audit closed. Old180 whole terminalRED retained; ARM926 bounded. H4/final V pending, main user merge only. |

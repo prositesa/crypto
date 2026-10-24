@@ -147,6 +147,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: H2 count-report determinism pin repair SOURCE FROZEN.
+  ONLY tests/unit/risk/test_determinism.py changed:10justified outputhashliterals, provenance,
+  ScopeKind nativeimport and explicit uniqueVENUE limit6/used3/headroom3 BEFORE hashes.
+  All6input/policy/derivedpins unchanged; allbuilders/cases/originalassertions preserved.
+  Independent semanticJSON whitelist and finalwholeASTreview CLOSED/issues[], all316production
+  files match1f withnoextras. NewtestSHA1b5bdf9e72321c73d5bcf404d667b1389177186f77886994887ae0ccf239da6c.
+  ScopedRuff/format/mypy1filePASS; no newproductmath/limits/ledger or approvalchanges.
+  Exact75distinct failedARMnodeIDs extracted fromnative rawreport (not76wrapperfindings),
+  integrated-arm-determinism/selection.json. NEXT native x64 ONLY75failedcases on thiscommit,
+  then unchanged currentARMcommand, reuse unaffected/source-scoped proofs and P5native10000.
+  Only after green native/ARM run authoritativefullgate. Original1fARM RED851/75 and identical
+  onefailedLinux probe remain; oldwholecancelled/sourceunchanged/0credit. No blindregeneration.
+  KR6 offline foundation continues in its separatelyclaimednewfiles; oldR14thorough unchanged.
+
 - 2026-10-24, Codex01a16a93 / win-naji: integrated1f ARM terminal RED851PASS/75FAIL/0skip,
   all75 failures in test_determinism.py pinned output bytes (wrapper76findings). Raw retained,
  1255sourcepins unchanged. ONE firstfailednode also actualFAIL on native x64 with EXACT same

@@ -1,0 +1,20 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `PLC0415`)
+    --> tests\unit\risk\test_risk_math_properties.py:1301:27
+     |
+1299 |         LIMITS,
+1300 |         component_pool,
+1301 |         with_settlement,  # noqa: PLC0415 - append-only KR12 extension
+     |                           ^^^^^^^^^^^^^^^
+1302 |     )
+1303 |     from trader_domain.contract_family import ContractFamily  # noqa: PLC0415 - append-only KR12 extension
+     |
+help: Remove unused `noqa` directive
+     |
+1300 |         component_pool,
+     -         with_settlement,  # noqa: PLC0415 - append-only KR12 extension
+1301 +         with_settlement,
+1302 |     )
+     |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

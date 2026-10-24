@@ -1,0 +1,51 @@
+{
+  "activation_authority_precondition": "Only financial projection. No repository state slot creation/removal or activation authorization; configured native state slots remain original owner authority. State CAS still rejects missing/foreign slots.",
+  "aggregate_existing_top_level_function_and_class_ASTs_unchanged": 41,
+  "native_selection": [
+    "tests/unit/risk/test_kr12_aggregate.py",
+    "tests/unit/risk/test_kr12_composition.py",
+    "tests/unit/risk/test_risk_math_properties.py::test_kr12_components_and_residuals_follow_independent_fraction_bounds",
+    "tests/unit/risk/test_engine_gate_properties.py::test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis",
+    "tests/unit/risk/test_engine_limit_properties.py::test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account",
+    "tests/unit/risk/test_risk_math_properties.py::test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws"
+  ],
+  "new_controls": [
+    "configured-only and stored-only account completeness",
+    "native USDT wallet haircut flow and no R revaluation",
+    "activation golden198.72936USD/199aggregate and UNKNOWN first/existing aggregate",
+    "MVP6 independent Fraction reference/unit law and MVP8 exposure inequality"
+  ],
+  "new_functions": [
+    "activate_settlement_venue"
+  ],
+  "pins": {
+    "src/trader/risk/inputs.py": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+    "src/trader/risk/settlement.py": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+    "src/trader_domain/risk_aggregate.py": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+    "src/trader_domain/risk_book.py": "ea5c529bb6ea365f45770867248c9715a37d8ef353c8de8a3548bbf5f66645b3",
+    "src/trader_domain/risk_evaluate.py": "55880f7acd831202d1eeb33c9bf1bd940690ff7c049824de9f37ef5948ddc278",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "src/trader_domain/risk_state.py": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+    "src/trader_domain/risk_verify.py": "0286b2b237dbfc5d9ede62399fb7d6dd0fb3b4ab5a80fc5cee2d5afcea40b303",
+    "tests/unit/risk/test_engine_gate_properties.py": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+    "tests/unit/risk/test_engine_limit_properties.py": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+    "tests/unit/risk/test_kr12_aggregate.py": "f6b0a680765b9e8acfc62f7200451d1519852c70ea321f986e898485a4283b2f",
+    "tests/unit/risk/test_kr12_composition.py": "9499636d87b1c9ecff60b1651da0c8930dac44c36e8241b73ec1c716b51b3d2b",
+    "tests/unit/risk/test_risk_math_properties.py": "54868db8ac5178cba0a797edfb413e6c065cb0c7a2cf2624e14c64a6a87a0cfa"
+  },
+  "property_append_proof": {
+    "tests/unit/risk/test_engine_gate_properties.py": {
+      "appended_nodes": 1,
+      "old_AST_nodes_unchanged": 94
+    },
+    "tests/unit/risk/test_engine_limit_properties.py": {
+      "appended_nodes": 1,
+      "old_AST_nodes_unchanged": 119
+    },
+    "tests/unit/risk/test_risk_math_properties.py": {
+      "appended_nodes": 2,
+      "old_AST_nodes_unchanged": 92
+    }
+  },
+  "status": "FROZEN_SOURCE_FOR_INDEPENDENT_ACTIVATION_REVIEW_NATIVE_PENDING"
+}

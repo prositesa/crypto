@@ -1,0 +1,18 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_written[guard-refreshed]",
+   "kind": "failed",
+   "fingerprint": "b8302e18dbd9bcb7fcb6d58e1754d75ad2d6ca0b5e2abb5278180a7c328f8bfb",
+   "lines": [
+    "E       AssertionError: assert GateAnswer(verdict=RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RI"
+   ]
+  }
+ ],
+ "skips": {}
+}

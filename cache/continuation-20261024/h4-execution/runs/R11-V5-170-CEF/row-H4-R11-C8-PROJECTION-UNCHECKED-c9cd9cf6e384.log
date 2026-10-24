@@ -1,0 +1,42 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77272e8176f0>
+
+    def test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """The packet must carry the stored projection whole; only the engine leaves out the
+        prior's own reservation. A provider that drops it is refused."""
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        _other_limit_set(rig, intent, prior)
+        original = rig.source.collect
+    
+        async def collect(request: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
+            packet = await original(request, expected)
+            kept = tuple(
+                view for view in packet.inputs.reservations if view.reservation_id != _held(prior)
+            )
+            return replace(packet, inputs=packet.inputs.model_copy(update={"reservations": kept}))
+    
+        monkeypatch.setattr(rig.source, "collect", collect)
+        answer = _recheck(rig, intent, prior)
+>       assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E         
+E         At index 0 diff: <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'> != <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>
+E         Left contains one more item: <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E         +     <RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>,
+E         +     <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>,
+E           )
+
+tests/unit/risk/test_engine_recheck.py:1205: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior
+1 failed in 3.61s

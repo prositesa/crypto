@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.553" timestamp="2026-10-24T08:38:50.172246+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior" time="2.476"><failure message="AssertionError: assert (&lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;&#10;  Left contains one more item: &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  +     &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;,&#10;  +     &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;,&#10;    )">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x77272e8176f0&gt;
+
+    def test_a_packet_without_the_stored_projection_is_refused_and_revokes_the_prior(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        """The packet must carry the stored projection whole; only the engine leaves out the
+        prior's own reservation. A provider that drops it is refused."""
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        _other_limit_set(rig, intent, prior)
+        original = rig.source.collect
+    
+        async def collect(request: TradeIntent, expected: AdmissionStamp) -&gt; PreviewPacket:
+            packet = await original(request, expected)
+            kept = tuple(
+                view for view in packet.inputs.reservations if view.reservation_id != _held(prior)
+            )
+            return replace(packet, inputs=packet.inputs.model_copy(update={"reservations": kept}))
+    
+        monkeypatch.setattr(rig.source, "collect", collect)
+        answer = _recheck(rig, intent, prior)
+&gt;       assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (&lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;, &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt; != &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;
+E         Left contains one more item: &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E         +     &lt;RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'&gt;,
+E         +     &lt;RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'&gt;,
+E           )
+
+tests/unit/risk/test_engine_recheck.py:1205: AssertionError</failure></testcase></testsuite></testsuites>

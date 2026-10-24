@@ -1,0 +1,35 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked _
+
+    def test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked() -> None:
+        """A retry is answered with its committed recheck only while that answer can still be
+        dispatched; after its reservation's TTL passed, the retry is refused and the latest answer
+        is the one to recheck (its tombstoned reservation has moved)."""
+        rig, intent, prior = _approved()
+        _other_limit_set(rig, intent, prior)
+        first = _recheck(rig, intent, prior)
+        assert first.approval is not None
+        assert _recheck(rig, intent, prior) == first  # still the one to dispatch
+        valid_until = first.verdict.valid_until_utc_ns
+        assert valid_until is not None
+        assert isinstance(rig.repository.expire_due(BOOK, valid_until), LifecycleApplied)
+        assert _item(rig, _held(first)).phase is ReservationPhase.EXPIRED
+        root, records = rig.repository._capture_root(), list(rig.tap.records)
+        stale = _recheck(rig, intent, prior)
+        assert stale.approval is None
+        assert _notes(stale) == ("RECHECK_REFUSED/successor: fault identity hash, not source evidence",)
+        assert rig.repository._capture_root() is root
+        assert rig.tap.records == records
+        second = _recheck(rig, intent, first)
+        assert second.approval is not None
+        receipt = _successor(rig, intent, _evaluation(rig, intent))
+        assert receipt is not None
+        replaced = _successor(rig, intent, receipt)
+>       assert replaced is not None
+E       assert None is not None
+
+tests/unit/risk/test_engine_recheck.py:1099: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked
+1 failed in 7.13s

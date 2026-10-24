@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="7.062" timestamp="2026-10-24T08:38:32.988153+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_engine_recheck" name="test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked" time="5.763"><failure message="assert None is not None">def test_a_successor_whose_reservation_was_tombstoned_is_refused_and_the_latest_rechecked() -&gt; None:
+        """A retry is answered with its committed recheck only while that answer can still be
+        dispatched; after its reservation's TTL passed, the retry is refused and the latest answer
+        is the one to recheck (its tombstoned reservation has moved)."""
+        rig, intent, prior = _approved()
+        _other_limit_set(rig, intent, prior)
+        first = _recheck(rig, intent, prior)
+        assert first.approval is not None
+        assert _recheck(rig, intent, prior) == first  # still the one to dispatch
+        valid_until = first.verdict.valid_until_utc_ns
+        assert valid_until is not None
+        assert isinstance(rig.repository.expire_due(BOOK, valid_until), LifecycleApplied)
+        assert _item(rig, _held(first)).phase is ReservationPhase.EXPIRED
+        root, records = rig.repository._capture_root(), list(rig.tap.records)
+        stale = _recheck(rig, intent, prior)
+        assert stale.approval is None
+        assert _notes(stale) == ("RECHECK_REFUSED/successor: fault identity hash, not source evidence",)
+        assert rig.repository._capture_root() is root
+        assert rig.tap.records == records
+        second = _recheck(rig, intent, first)
+        assert second.approval is not None
+        receipt = _successor(rig, intent, _evaluation(rig, intent))
+        assert receipt is not None
+        replaced = _successor(rig, intent, receipt)
+&gt;       assert replaced is not None
+E       assert None is not None
+
+tests/unit/risk/test_engine_recheck.py:1099: AssertionError</failure></testcase></testsuite></testsuites>

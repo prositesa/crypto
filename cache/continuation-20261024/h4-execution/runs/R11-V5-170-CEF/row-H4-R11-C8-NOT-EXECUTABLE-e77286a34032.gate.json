@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_a_committed_reduction_returns_unchanged_without_the_lock",
+   "kind": "failed",
+   "fingerprint": "f42d17de2215fa66cc6ea7bc031b32fa442e137f89beb866e708e805f03920ff",
+   "lines": [
+    "E       AssertionError: assert GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=N",
+    "E        +  where GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effectiv",
+    "E        +    where <function run at 0x?> = asyncio.run",
+    "E        +    and   <coroutine object test_a_committed_reduction_returns_unchanged_without_the_lock.<locals>.run at 0x?> = <function test_a_committed_reduction_returns_unchanged_without_the_lock.<locals>.run at 0x?>()"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_recheck.py::test_a_committed_refusal_has_nothing_to_dispatch_and_returns_unchanged",
+   "kind": "failed",
+   "fingerprint": "92c6d43af3ef721bda95b1134697b73850fe0372140d97ca58c86dd52341a281",
+   "lines": [
+    "E       AssertionError: assert GateAnswer(verdict=RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_",
+    "E        +  where GateAnswer(verdict=RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None"
+   ]
+  }
+ ],
+ "skips": {}
+}

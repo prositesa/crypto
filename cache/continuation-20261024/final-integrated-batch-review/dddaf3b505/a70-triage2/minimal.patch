@@ -1,0 +1,26 @@
+--- a/tests/unit/risk/test_verify_independence.py
++++ b/tests/unit/risk/test_verify_independence.py
+@@ -466,6 +466,7 @@
+             "BracketTier",
+             "InstrumentRiskSpec",
+             "RiskInputs",
++            "SettlementPool",
+         },
+         "risk_intent": {
+             "IntentAction",
+--- a/src/trader_safebox/data/allowlist/__init__.py
++++ b/src/trader_safebox/data/allowlist/__init__.py
+@@ -0,0 +1 @@
++"""Static endpoint allowlist data for the independent safe box (SI2)."""
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -213,3 +213,9 @@
+ path = "tests/invariants/fakes/fake_guard.py"
+ kind = "INVARIANT"
+ sha256 = "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c"
++
++# Regular package marker for the static allowlist data.
++[[file]]
++path = "src/trader_safebox/data/allowlist/__init__.py"
++kind = "FILE"
++sha256 = "c6d93a828d0d68916c68411278111e900adbfee4b8dc3795265779a35b7e55a1"

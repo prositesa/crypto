@@ -147,6 +147,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: KR6 Git-byte preservation guard caught5fixture CRLF->LF
+  normalization in firstLOCAL sourcecommit82d08 BEFORE push/native. Originalcache and working
+  bytes remained intact; no data loss or behavioralfailure. Added ONLY five named -text rules
+  in tests/unit/adapters/kraken/data/.gitattributes and restaged originalbytes; GitindexSHA now
+  matches everyoriginalfixture. New ordinaryfixcommit preserves history, noamend/reset/forcepush.
+  Newsource/testcode unchanged:117Windows proof/mutationreview reused, no repeatedpytest.
+  Independentsemanticsreview CLOSED; finalcommittedbytepreservationreview/native117 areNEXT.
+
 - 2026-10-24, Codex01a16a93 / win-naji: KR6 offline foundation source FROZEN for review.
   Added only outcomes.py/budget.py and new nativefixture tests:117distinct WindowsPASS by
   causalunion (initial117, affected82 replacesaffectedresults,35unaffectedbudget reused).

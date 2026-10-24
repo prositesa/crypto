@@ -5,6 +5,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24: المتبقي لإغلاق المرحلة4: ربطKR12 واختباراته المتأثرة، إصلاح فشلrisk check الفعلي، ثم بوابات الإغلاق والدمج. الحارس174اختباراً واستقلاله الفعلي نجحا؛ المنجز محفوظ ولا يعاد دون سبب.
+
 - 2026-10-24: المرحلة الرابعة غير مقفلة: إصلاح الحارس نجح في174اختبار Linux؛ جارٍ ربطKR12 واختبار استقلال الحارس، ثم بوابات الإغلاق. الطلبات المفتوحة الآنPR9 وPR10 فقط؛ الطلبات المكررة أغلقت مع حفظ تاريخها.
 
 - 2026-10-24، المرحلة الرابعة غير مكتملة وغير معتمدة رسميًا.أولوية المستخدم إغلاق كل متبقياتها وبواباتها؛تحضير الخامسة محفوظ ومؤجل.الـ302 دليل تحوير محدد وليست قبول مرحلة،والـPRs المفتوحة لم تُدمج.
@@ -162,6 +164,29 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: CURRENT PHASE4 CLOSEOUT, not accepted.
+  Literal INDEP02 CLOSED bounded source350995e3: native two-producer HUMAN ceiling omission
+  actually emits q15; unchanged independent FakeGuard refuses GUARD.RISK_PER_TRADE at decisive
+  assertion320. Fresh baseline1PASS/restored1PASS and full1275 source/private/oracle restoration.
+  Peerf10ae5b0; root first99167e66c4f469155bb7fdd697e2c022158ce4f64b65369344da7c13a294cd8bfce.
+  Original UNRELATED_ASSERTION trial remains zero credit; own20extra0. No old proofs replayed.
+  Guard repair174nativePASS retained. KR12 source68e37884/api-r3 has narrow residual review
+  418341ce: missing configured/stored account estimated; no-USD legacy collector skips FX.
+  Author handoff_audit owns13claimedpaths and is finishing decisive consumer controls plus
+  typed component activation in existing risk_aggregate; old same-unit helpers preserved.
+  Native final new scope,14original KR12 mutations and source-impact review remain OPEN.
+  Actual public risk limits EXIT0/a5bdf28a; actual risk check EXIT4 ValueError/8283436c,
+  no CheckResult/weightUNKNOWN. One failure-only trace instead met MarketRestError/d26148c9;
+  that different failure does NOT diagnose original or count as accepted smoke. No retry loop.
+  PR9 ordinary docs/history merge779d38e3 preserves canonicaldabab80f and main270653e7,
+  no source/test blobs changed. PR4 externallymerged; PR5/6/7/8/11/12 supersededclosed,
+  histories retained. PR9/10 open; Kimi's separate Phase6 PR13 is independentlyowned.
+  NEXT finish KR12 focusednative/mutants/review/impact and diagnose/repair actual public CLI;
+  integrate reviewedsource, then required H4/finalVtwice/ARM/thorough/scope/report/publicexit.
+  Completed checks reused unless source impact/new failure justifies affected work.
+  Verified agent merge remains authorized; no router/LIVE deployment. Sync watcher lock
+  caused latestmanualattempt/status to exit1; never delete an active lock, retry at quiet point.
 
 - 2026-10-24, Codex01a16a93 / win-naji: ordinary merge preserves shared
   coordination history dabab80f01698952d373bfe041487af26f8d5b23. Current PR9 Now entries remain authoritative;
@@ -7591,7 +7616,7 @@ also answers U-KR-4 and half of U-KR-1).
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first972 CLOSED bounded proofs. KR018terminalreviewpending/2KR1superseded0. SI1repair174nativeGREEN; namedINDEP02fixturefirstbaseline/truecoremutantpending. KR12implementation+14originalmutations, H4/finalV OPEN. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first991 bounded. Guard174GREEN; literalINDEP02 causal proof CLOSED. KR12 finalnative/14mutations/impact, publicriskcheckEXIT4, finalH4/V/ARM/thorough/report OPEN. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT; PR9 | H3+R14 merged with file pins preserved; focused residual closure234PASS source0431127 and independent audit closed. Old180 whole terminalRED retained; ARM926 bounded. H4/final V pending, main user merge only. |

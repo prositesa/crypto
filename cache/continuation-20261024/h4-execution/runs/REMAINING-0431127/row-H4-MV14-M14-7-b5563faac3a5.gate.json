@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_properties.py::test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e",
+   "kind": "failed",
+   "fingerprint": "3fd67dea6f2e59e591b6d7c3c86440faf7ec52e52da459e47b0740ae826ca9fc",
+   "lines": [
+    "E       assert Rational(numerator=77, denominator=60) == Rational(numerator=19, denominator=20)",
+    "E",
+    "E         Full diff:",
+    "E         - Rational(numerator=19, denominator=20)",
+    "E         ?                    ^^              ^",
+    "E         + Rational(numerator=77, denominator=60)",
+    "E         ?                    ^^              ^",
+    "E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)",
+    "E       Failing explicit example: test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e(",
+    "E           events=[('activate', <VenueId.BINANCE: 'BINANCE'>, 60000),",
+    "E            ('mark', <VenueId.BINANCE: 'BINANCE'>, 57000),",
+    "E            ('activate', <VenueId.BYBIT: 'BYBIT'>, 20000)],",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,83 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop ___
+
+    @given(
+>       venue=st.sampled_from((None, _MV_BINANCE, _MV_BYBIT, _MV_OKX)),
+                   ^^^
+        equity=mv_equities(),
+        loss_pct=st.integers(min_value=0, max_value=_MV_PERCENT),
+        conditions=st.lists(
+            st.sampled_from((TripKind.TOTAL_LOSS, TripKind.DRAWDOWN, TripKind.DAILY_LOSS)),
+            unique=True,
+        ),
+    )
+
+tests/unit/risk/test_engine_limit_properties.py:2053: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+venue = <VenueId.OKX: 'OKX'>, equity = Decimal('10'), loss_pct = 0
+conditions = [<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>]
+
+    @given(
+        venue=st.sampled_from((None, _MV_BINANCE, _MV_BYBIT, _MV_OKX)),
+        equity=mv_equities(),
+        loss_pct=st.integers(min_value=0, max_value=_MV_PERCENT),
+        conditions=st.lists(
+            st.sampled_from((TripKind.TOTAL_LOSS, TripKind.DRAWDOWN, TripKind.DAILY_LOSS)),
+            unique=True,
+        ),
+    )
+    @example(venue=None, equity=D(1_000), loss_pct=40, conditions=[])
+    @example(venue=_MV_BYBIT, equity=D(1_000), loss_pct=15, conditions=[])
+    @example(venue=_MV_OKX, equity=D(10), loss_pct=0, conditions=[TripKind.TOTAL_LOSS])
+    @example(venue=_MV_BINANCE, equity=D(10), loss_pct=0, conditions=[TripKind.DRAWDOWN])
+    def test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop(
+        venue: VenueId | None, equity: Decimal, loss_pct: int, conditions: list[TripKind]
+    ) -> None:
+        """MVP-4, never trips (plan 4.4: the estimated equity of a stale venue may set entry latches,
+        but never FLATTEN or a total-loss trip): a slot of a venue or of AGGREGATE marked at an
+        ESTIMATED equity 0 to 100 % below its start, whatever conditions its caller reports, engages
+        no flattening trip, no FLATTEN command and no total-loss stop, while a venue's daily latch
+        may still engage. The control: the same mark KNOWN engages the total-loss stop at or below
+        1 - total_loss_fraction of the reference (AGGREGATE) and the flattening drawdown at or beyond
+        the working drawdown (a venue), and so does a caller's condition."""
+        scope = RiskScope.aggregate() if venue is None else RiskScope.of_venue(venue)
+        start = RiskState.start(
+            book=RiskBook.PAPER, scope=scope, equity=equity, durable=False, now_ns=NOW_UTC_NS
+        )
+        marked = equity * (_MV_PERCENT - loss_pct) / _MV_PERCENT
+        policy = RiskPolicy()
+    
+        def observed(*, estimated: bool) -> tuple[RiskState, tuple[KillCommand, ...]]:
+            moved = evaluate_trips(
+                start,
+                RiskObservation(
+                    now_ns=NOW_UTC_NS,
+                    equity=marked,
+                    estimated=estimated,
+                    active_conditions=tuple(conditions),
+                ),
+                policy,
+            )
+            return moved.state, tuple(command.kind for command in moved.commands)
+    
+        estimate, commands = observed(estimated=True)
+>       assert not any(trip.flatten for trip in estimate.trips)
+E       assert not True
+E        +  where True = any(<generator object test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop.<locals>.<genexpr> at 0x7e36ea17f370>)
+E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E       Failing explicit example: test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop(
+E           venue=<VenueId.OKX: 'OKX'>,
+E           equity=Decimal('10'),
+E           loss_pct=0,
+E           conditions=[<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>],
+E       )
+
+tests/unit/risk/test_engine_limit_properties.py:2096: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop
+1 failed in 0.59s

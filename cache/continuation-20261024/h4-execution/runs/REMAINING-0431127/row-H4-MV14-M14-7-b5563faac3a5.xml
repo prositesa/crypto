@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.525" timestamp="2026-10-24T04:49:00.618217+00:00" hostname="d39be3153937"><testcase classname="tests.unit.risk.test_risk_math_properties" name="test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e" time="0.049"><failure message="assert Rational(numerator=77, denominator=60) == Rational(numerator=19, denominator=20)&#10;  &#10;  Full diff:&#10;  - Rational(numerator=19, denominator=20)&#10;  ?                    ^^              ^&#10;  + Rational(numerator=77, denominator=60)&#10;  ?                    ^^              ^&#10;(note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)&#10;Failing explicit example: test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e(&#10;    events=[('activate', &lt;VenueId.BINANCE: 'BINANCE'&gt;, 60000),&#10;     ('mark', &lt;VenueId.BINANCE: 'BINANCE'&gt;, 57000),&#10;     ('activate', &lt;VenueId.BYBIT: 'BYBIT'&gt;, 20000)],&#10;)">@given(
+&gt;       events=st.lists(
+                   ^^^
+            st.tuples(
+                st.sampled_from(_MV_EVENTS),
+                st.sampled_from(MV_VENUES),
+                st.integers(min_value=1, max_value=10**8),
+            ),
+            max_size=14,
+        )
+    )
+
+tests/unit/risk/test_risk_math_properties.py:1128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+tests/unit/risk/test_risk_math_properties.py:1171: in test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e
+    whole = _mv_activate(venues, whole, venue, amount)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/test_risk_math_properties.py:1190: in _mv_activate
+    _assert_flow_neutral(whole, joined.aggregate, Fraction(amount))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+before = NavLedger(equity=Decimal('570'), reference_capital=Decimal('600'), units=Rational(numerator=600, denominator=1), nav=R...0), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False)
+after = NavLedger(equity=Decimal('770'), reference_capital=Decimal('600'), units=Rational(numerator=600, denominator=1), nav=R..., hwm_nav=Rational(numerator=77, denominator=60), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False)
+amount = Fraction(200, 1)
+
+    def _assert_flow_neutral(before: NavLedger, after: NavLedger, amount: Fraction) -&gt; None:
+        """A flow of ``amount`` moved units by amount / NAV, R and E by amount, and nothing else."""
+&gt;       assert after.nav == before.nav
+E       assert Rational(numerator=77, denominator=60) == Rational(numerator=19, denominator=20)
+E         
+E         Full diff:
+E         - Rational(numerator=19, denominator=20)
+E         ?                    ^^              ^
+E         + Rational(numerator=77, denominator=60)
+E         ?                    ^^              ^
+E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E       Failing explicit example: test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e(
+E           events=[('activate', &lt;VenueId.BINANCE: 'BINANCE'&gt;, 60000),
+E            ('mark', &lt;VenueId.BINANCE: 'BINANCE'&gt;, 57000),
+E            ('activate', &lt;VenueId.BYBIT: 'BYBIT'&gt;, 20000)],
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:1116: AssertionError</failure></testcase></testsuite></testsuites>

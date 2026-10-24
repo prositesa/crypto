@@ -1,0 +1,202 @@
+..FFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it[DATA_OUTAGE-False] _
+
+kind = <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, stops = False
+
+    @pytest.mark.parametrize(
+        ("kind", "stops"),
+        [
+            (TripKind.WITHDRAWALS_ENABLED, True),
+            (TripKind.USER_STOP, True),
+            (TripKind.DATA_OUTAGE, False),
+            (TripKind.EXCHANGE_FAULT, False),
+        ],
+    )
+    def test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it(
+        kind: TripKind, stops: bool
+    ) -> None:
+        """A HUMAN-only stop engaged on the Bybit slot is AGGREGATE-scoped and stops every venue; a
+        Bybit outage or exchange fault is scoped to Bybit and leaves Binance approved."""
+        case = world()
+        context = scope(case)
+        observation = RiskObservation(
+            now_ns=NOW_UTC_NS,
+            equity=D(1_000),
+            active_conditions=(kind,),
+        )
+        tripped = evaluate_trips(slot(case, BYBIT, D(1_000)), observation, RiskPolicy()).state
+        trip = tripped.trip(kind, TripSource.ENGINE)
+        assert trip is not None
+        assert (trip.scope == RiskScope.aggregate()) is stops
+        answer = judged(case, with_slot(context, tripped))
+        if stops:
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+            assert codes(answer) == (RiskCode.KILL_SWITCH_ACTIVE,)
+        else:
+>           assert answer.verdict.decision in APPROVED
+E           AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}
+E            +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='d6c87ffcba427da66d74665c2ed027ee1a2f3d367567a0d7fe13b259d21850b3', gates=GateReport(codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E            +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='d6c87ffcba427da66d74665c2ed027ee1a2f3d367567a0d7fe13b259d21850b3', gates=GateReport(codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='d6c87ffcba427da66d74665c2ed027ee1a2f3d367567a0d7fe13b259d21850b3', gates=GateReport(codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests/unit/risk/test_engine_aggregate.py:847: AssertionError
+_ test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it[EXCHANGE_FAULT-False] _
+
+kind = <TripKind.EXCHANGE_FAULT: 'EXCHANGE_FAULT'>, stops = False
+
+    @pytest.mark.parametrize(
+        ("kind", "stops"),
+        [
+            (TripKind.WITHDRAWALS_ENABLED, True),
+            (TripKind.USER_STOP, True),
+            (TripKind.DATA_OUTAGE, False),
+            (TripKind.EXCHANGE_FAULT, False),
+        ],
+    )
+    def test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it(
+        kind: TripKind, stops: bool
+    ) -> None:
+        """A HUMAN-only stop engaged on the Bybit slot is AGGREGATE-scoped and stops every venue; a
+        Bybit outage or exchange fault is scoped to Bybit and leaves Binance approved."""
+        case = world()
+        context = scope(case)
+        observation = RiskObservation(
+            now_ns=NOW_UTC_NS,
+            equity=D(1_000),
+            active_conditions=(kind,),
+        )
+        tripped = evaluate_trips(slot(case, BYBIT, D(1_000)), observation, RiskPolicy()).state
+        trip = tripped.trip(kind, TripSource.ENGINE)
+        assert trip is not None
+        assert (trip.scope == RiskScope.aggregate()) is stops
+        answer = judged(case, with_slot(context, tripped))
+        if stops:
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+            assert codes(answer) == (RiskCode.KILL_SWITCH_ACTIVE,)
+        else:
+>           assert answer.verdict.decision in APPROVED
+E           AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}
+E            +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='298f7f6890ecdf67879b824ae35d501d5286840855aebb646d671dec7947a6dc', gates=GateReport(codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E            +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='298f7f6890ecdf67879b824ae35d501d5286840855aebb646d671dec7947a6dc', gates=GateReport(codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='298f7f6890ecdf67879b824ae35d501d5286840855aebb646d671dec7947a6dc', gates=GateReport(codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests/unit/risk/test_engine_aggregate.py:847: AssertionError
+___ test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved ___
+
+    def test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved() -> None:
+        """Bybit loses exactly its daily limit (10 percent of 1,000): its daily latch and its loss
+        trips engage on its own slot, scoped to Bybit alone, and the Binance entry keeps its whole
+        answer (each exchange stops alone)."""
+        case = world()
+        context = scope(case)
+        bybit = slot(case, BYBIT, D(1_000))
+        tripped = _observed(bybit, D(1_000) * (1 - bybit.working.daily_loss))
+        assert tripped.day.latched
+        assert tripped.trips
+        assert {trip.scope for trip in tripped.trips} == {RiskScope.of_venue(BYBIT)}
+        assert {trip.kind for trip in tripped.trips} >= {TripKind.DAILY_LOSS}
+        clean = judged(case, context)
+        latched_context = with_slot(context, tripped)
+        answer = judged(case, latched_context)
+>       assert answer.verdict.decision in APPROVED
+E       AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}
+E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='2d50ebe48f6fd7efb70133d0934fa088b9a2ee2eecbfe2f9e48990a74dd82969', gates=GateReport(codes=(<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='2d50ebe48f6fd7efb70133d0934fa088b9a2ee2eecbfe2f9e48990a74dd82969', gates=GateReport(codes=(<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='45ee7ce4569182c4e928bc3020bf3c35a885ed78eb9cee310e1da5f448886040', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='2d50ebe48f6fd7efb70133d0934fa088b9a2ee2eecbfe2f9e48990a74dd82969', gates=GateReport(codes=(<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).verdict
+
+tests/unit/risk/test_engine_aggregate.py:779: AssertionError
+_ test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes _
+
+    @settings(max_examples=mv_examples(4))
+>   @given(stops=st.tuples(*(st.one_of(st.just(([], 0)), _MVP5_STOPS) for _ in _MVP5_SLOTS)))
+                   ^^^
+
+tests/unit/risk/test_engine_gate_properties.py:947: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+stops = (([], 0), ([], 0), ([], 15), ([], 0))
+
+    @settings(max_examples=mv_examples(4))
+    @given(stops=st.tuples(*(st.one_of(st.just(([], 0)), _MVP5_STOPS) for _ in _MVP5_SLOTS)))
+    @example(stops=(([], 0), ([], 0), ([], 15), ([], 0)))
+    @example(stops=(([], 40), ([], 0), ([], 0), ([], 0)))
+    @example(stops=(([], 0), ([], 0), ([TripKind.USER_STOP], 0), ([], 0)))
+    @example(stops=(([], 0), ([], 0), ([TripKind.DATA_OUTAGE, TripKind.LOSS_VELOCITY], 10), ([], 0)))
+    @example(stops=(([], 0), ([TripKind.EXCHANGE_FAULT], 0), ([], 0), ([], 0)))
+    def test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes(
+        stops: tuple[tuple[list[TripKind], int], ...],
+    ) -> None:
+        """MVP-5 (P4 AMENDMENT 7, each exchange stops alone): with stops engaged on the AGGREGATE slot
+        and on each venue's slot (any kind a caller reports, and the loss trips and daily latch of a
+        fall in equity), an entry on Binance is refused RISK.KILL_SWITCH_ACTIVE, with the code of each
+        loss kind among them, exactly when some stop's scope covers Binance (AGGREGATE, or Binance
+        itself: the HUMAN-only stops and the total-loss stop are AGGREGATE-scoped wherever they
+        engaged); a stop scoped to Bybit or OKX alone leaves the answer the clean book's, size and
+        rows. The inverse: a reduction of Binance's own position (a CLOSE) passes under the same stops,
+        exactly as it does without the AGGREGATE layer."""
+        world = _mvp5_world()
+        slots = tuple(
+            _mvp5_slot(world, venue, kinds, loss)
+            for venue, (kinds, loss) in zip(_MVP5_SLOTS, stops, strict=True)
+        )
+        policy = mv_policy()
+        intent, inputs, limits, _, derived, entry_policy = world.entry(_MV_BINANCE, "BTC", 1_000)
+        own = next(item for item in slots if item.scope == RiskScope.of_venue(_MV_BINANCE))
+        stopped = world.scope(policy, states=slots)
+        answer = decide(intent, inputs, limits, own, derived, entry_policy, aggregate=stopped)
+        clean = _mvp5_clean()
+        trips = [trip for slot in slots for trip in slot.trips]
+        covering = [trip for trip in trips if trip.scope.venue in {None, _MV_BINANCE}]
+        codes = set(answer.verdict.reason_codes)
+        if covering:
+            assert answer.verdict.decision is VerdictDecision.REJECTED
+            assert RiskCode.KILL_SWITCH_ACTIVE in codes
+            expected = {_MVP5_CODES[trip.kind] for trip in covering if trip.kind in _MVP5_CODES}
+            assert expected <= codes
+            others = {_MVP5_CODES[trip.kind] for trip in trips if trip.kind in _MVP5_CODES}
+            assert not (others - expected) & codes
+        else:
+            fields = ("decision", "reason_codes", "approved_quantity", "binding_constraint")
+>           assert {name: getattr(answer.verdict, name) for name in fields} == {
+                name: getattr(clean.verdict, name) for name in fields
+            }
+E           AssertionError: assert {'decision': <VerdictDecision.REJECTED: 'REJECTED'>, 'reason_codes': (<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>), 'approved_quantity': None, 'binding_constraint': None} == {'decision': <VerdictDecision.APPROVED: 'APPROVED'>, 'reason_codes': (), 'approved_quantity': Decimal('10.000'), 'binding_constraint': None}
+E             
+E             Common items:
+E             {'binding_constraint': None}
+E             Differing items:
+E             {'decision': <VerdictDecision.REJECTED: 'REJECTED'>} != {'decision': <VerdictDecision.APPROVED: 'APPROVED'>}
+E             {'reason_codes': (<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>)} != {'reason_codes': ()}
+E             {'approved_quantity': None} != {'approved_quantity': Decimal('10.000')}
+E             
+E             Full diff:
+E               {
+E             -     'decision': <VerdictDecision.APPROVED: 'APPROVED'>,
+E             ?                                  --- ^^     --- ^^
+E             +     'decision': <VerdictDecision.REJECTED: 'REJECTED'>,
+E             ?                                   ^^^^^      ^^^^^
+E             -     'reason_codes': (),
+E             ?                      --
+E             +     'reason_codes': (
+E             -     'approved_quantity': Decimal('10.000'),
+E             +         <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,
+E             +         <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,
+E             +         <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>,
+E             +         <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,
+E             +     ),
+E             +     'approved_quantity': None,
+E                   'binding_constraint': None,
+E               }
+E           (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E           Failing explicit example: test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes(
+E               stops=(([], 0), ([], 0), ([], 15), ([], 0)),
+E           )
+
+tests/unit/risk/test_engine_gate_properties.py:987: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it[DATA_OUTAGE-False]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it[EXCHANGE_FAULT-False]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved
+FAILED tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes
+4 failed, 2 passed in 1.57s

@@ -1,0 +1,71 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary[tie] _____
+
+short = Decimal('15')
+
+    @pytest.mark.parametrize("short", [TIE_SHORT, TIGHTER_SHORT], ids=["tie", "tighter"])
+    def test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary(short: Decimal) -> None:
+        case = world(held=(eth_short(short),))
+        alone = judged(case, None)
+        assert alone.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert alone.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        assert alone.verdict.binding_scope is ScopeKind.VENUE
+        venue_q = Fraction(alone.verdict.approved_quantity or 0)
+        room = _aggregate_room(short)
+        assert room == (venue_q if short == TIE_SHORT else venue_q - STEP)
+        context = scope(case)
+        answer = judged(case, context)
+        verdict = answer.verdict
+        assert verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert Fraction(verdict.approved_quantity or 0) == min(venue_q, room)
+        if room < venue_q:
+            # one step tighter: the AGGREGATE layer binds, the first of its caps in the cap order
+            assert verdict.binding_scope is ScopeKind.AGGREGATE
+            assert verdict.binding_constraint is RiskCode.LIMIT_FAMILY
+            assert codes(answer) == (RiskCode.SIZE_CLIPPED, RiskCode.LIMIT_FAMILY)
+        else:
+            # the tie names the VENUE layer and its own cap
+            assert verdict.binding_scope is ScopeKind.VENUE
+            assert verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        layers = {use.binding_scope for use in verdict.utilization}
+>       assert layers == {ScopeKind.VENUE, ScopeKind.AGGREGATE}
+E       AssertionError: assert {<ScopeKind.VENUE: 'VENUE'>} == {<ScopeKind.AGGREGATE: 'AGGREGATE'>, <ScopeKind.VENUE: 'VENUE'>}
+E         
+E         Extra items in the right set:
+E         <ScopeKind.AGGREGATE: 'AGGREGATE'>
+E         
+E         Full diff:
+E           {
+E         -     <ScopeKind.AGGREGATE: 'AGGREGATE'>,
+E               <ScopeKind.VENUE: 'VENUE'>,
+E           }
+
+tests/unit/risk/test_engine_aggregate.py:390: AssertionError
+___ test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary[tighter] ___
+
+short = Decimal('15.0001')
+
+    @pytest.mark.parametrize("short", [TIE_SHORT, TIGHTER_SHORT], ids=["tie", "tighter"])
+    def test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary(short: Decimal) -> None:
+        case = world(held=(eth_short(short),))
+        alone = judged(case, None)
+        assert alone.verdict.decision is VerdictDecision.APPROVED_CLIPPED
+        assert alone.verdict.binding_constraint is RiskCode.LIMIT_STRESS_LOSS
+        assert alone.verdict.binding_scope is ScopeKind.VENUE
+        venue_q = Fraction(alone.verdict.approved_quantity or 0)
+        room = _aggregate_room(short)
+        assert room == (venue_q if short == TIE_SHORT else venue_q - STEP)
+        context = scope(case)
+        answer = judged(case, context)
+        verdict = answer.verdict
+>       assert verdict.decision is VerdictDecision.APPROVED_CLIPPED
+E       AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>
+E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='09d410b0853a5bf4dbe96c7e98087e55537df13e1598d9c233bd0905f7e51327', derived_hash='695f8acc70377c236785ef3ce2afac34307cd4fb7b938a87c11d193a6a8b79d0', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='b954ba2997a4626c4278c501af8916f63e975acdb4baa1438df6c75f228ab1c4', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))).decision
+E        +  and   <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = VerdictDecision.APPROVED_CLIPPED
+
+tests/unit/risk/test_engine_aggregate.py:378: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary[tie]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary[tighter]
+2 failed in 1.19s

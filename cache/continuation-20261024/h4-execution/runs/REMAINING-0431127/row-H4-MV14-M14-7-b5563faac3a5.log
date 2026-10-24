@@ -1,0 +1,52 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e ____________
+
+    @given(
+>       events=st.lists(
+                   ^^^
+            st.tuples(
+                st.sampled_from(_MV_EVENTS),
+                st.sampled_from(MV_VENUES),
+                st.integers(min_value=1, max_value=10**8),
+            ),
+            max_size=14,
+        )
+    )
+
+tests/unit/risk/test_risk_math_properties.py:1128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+tests/unit/risk/test_risk_math_properties.py:1171: in test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e
+    whole = _mv_activate(venues, whole, venue, amount)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/risk/test_risk_math_properties.py:1190: in _mv_activate
+    _assert_flow_neutral(whole, joined.aggregate, Fraction(amount))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+before = NavLedger(equity=Decimal('570'), reference_capital=Decimal('600'), units=Rational(numerator=600, denominator=1), nav=R...0), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False)
+after = NavLedger(equity=Decimal('770'), reference_capital=Decimal('600'), units=Rational(numerator=600, denominator=1), nav=R..., hwm_nav=Rational(numerator=77, denominator=60), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False)
+amount = Fraction(200, 1)
+
+    def _assert_flow_neutral(before: NavLedger, after: NavLedger, amount: Fraction) -> None:
+        """A flow of ``amount`` moved units by amount / NAV, R and E by amount, and nothing else."""
+>       assert after.nav == before.nav
+E       assert Rational(numerator=77, denominator=60) == Rational(numerator=19, denominator=20)
+E         
+E         Full diff:
+E         - Rational(numerator=19, denominator=20)
+E         ?                    ^^              ^
+E         + Rational(numerator=77, denominator=60)
+E         ?                    ^^              ^
+E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E       Failing explicit example: test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e(
+E           events=[('activate', <VenueId.BINANCE: 'BINANCE'>, 60000),
+E            ('mark', <VenueId.BINANCE: 'BINANCE'>, 57000),
+E            ('activate', <VenueId.BYBIT: 'BYBIT'>, 20000)],
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:1116: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_properties.py::test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e
+1 failed in 0.57s

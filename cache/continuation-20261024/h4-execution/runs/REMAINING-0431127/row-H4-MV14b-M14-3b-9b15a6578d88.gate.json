@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 8
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_the_verifier_refuses_an_approval_the_aggregate_layer_refuses[bybit-reservation]",
+   "kind": "failed",
+   "fingerprint": "e55deff6887aa433547a338a23c6603fcef2274cddcd34b7b274acbed89cfa55",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -254,6 +254,74 @@ write("reviewed-functions.json", {
         {"path": "tests/unit/risk/test_virtual_account.py", "names": ["_UNSOUND_ROWS", "_FORGED_GENESES"], "file_sha256": USED_PINS["tests/unit/risk/test_virtual_account.py"]},
     ],
 })
+
+
+def source_excerpt(path: str, qualified: str, needle: str | None = None) -> dict:
+    """Save pinned semantic witness text, without importing the source module."""
+    node = definition(path, qualified)
+    text = TEXT[path]
+    lines = text.splitlines(keepends=True)
+    first, last = node.lineno, node.end_lineno
+    if needle is not None:
+        found = [i for i in range(first - 1, last) if needle in lines[i]]
+        assert len(found) == 1, (path, qualified, needle, found)
+        first = max(node.lineno, found[0] - 2 + 1)
+        last = min(node.end_lineno, found[0] + 4 + 1)
+    return {
+        "path": path, "qualified_name": qualified, "file_sha256": USED_PINS[path],
+        "first_line": first, "last_line": last,
+        "source": "".join(lines[first - 1:last]),
+    }
+
+
+domain_path = "src/trader_domain/virtual_account.py"
+owner_path = "src/trader/risk/virtual_account.py"
+guard_path = "src/trader/risk/paper_guard.py"
+native_path = "tests/unit/ctl/test_native_guard_policy_binding.py"
+virtual_test_path = "tests/unit/risk/test_virtual_account.py"
+policy_details = {
+    1: {
+        "expected_valid_api": "Every sequential simulation commit binds using facts of its own new root.",
+        "potential_semantic_outcome": "pytest.fail explicit commit-refused assertion; not DID NOT RAISE and not an import/infrastructure label.",
+        "path": [source_excerpt(native_path, "_bound"), source_excerpt(guard_path, "PaperGuardOwner._check_guard_model", "or declared != encode(owned_facts)"), source_excerpt(guard_path, "PaperGuardOwner._check_guard_model", "origin.virtual_account_hash != owned_origin.virtual_account_hash")],
+    },
+    13: {
+        "expected_valid_api": "A valid initialized account read1ms before genesis within clock tolerance returns None.",
+        "potential_semantic_outcome": "Raw ValueError from _read_time after account's removed pre-genesis boundary, before the None assertion compares.",
+        "path": [source_excerpt(owner_path, "VirtualAccount.account"), source_excerpt(domain_path, "virtual_account_state"), source_excerpt(domain_path, "_read_time")],
+    },
+    16: {
+        "expected_valid_api": "Accept the valid isolated ETHUSDT SHORT entry2500/loss-side stop2600 before testing invalid profit-side stops.",
+        "potential_semantic_outcome": "Raw ValueError at VirtualStaticPosition.__post_init__ loss-side guard during the valid initial constructor call.",
+        "path": [source_excerpt(virtual_test_path, "_short_held"), source_excerpt(domain_path, "VirtualStaticPosition.__post_init__", "long = held.direction is PositionDirection.LONG")],
+    },
+    22: {
+        "expected_valid_api": "A valid PAPER copied SBOX_LAST canary commit binds; forged CIJ provenance remains independently refused.",
+        "potential_semantic_outcome": "pytest.fail explicit commit-refused assertion reached by _bound after a valid SBOX commit is wrongly refused.",
+        "path": [source_excerpt(native_path, "_bound"), source_excerpt(guard_path, "PaperGuardOwner._check_guard_model", "_declared_canary(facts, origin)"), source_excerpt(guard_path, "PaperGuardOwner._check_guard_model", "origin.canary_source is not owned_origin.canary_source")],
+    },
+    31: {
+        "expected_valid_api": "PaperAccount carries the same valid static row into derived risk facts and open_count1.",
+        "potential_semantic_outcome": "IndexError evaluating venue.positions[0] within the unchanged USD risk assertion; another retained primary has a direct open_count assertion. No selector removal or automatic credit.",
+        "path": [source_excerpt(domain_path, "_paper_account"), source_excerpt(virtual_test_path, "test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures", "Fraction(venue.positions[0].x_pos_usd)")],
+    },
+}
+for number, details in policy_details.items():
+    details["id"] = f"H4-R11-C3-M{number}"
+    details["current_driver_disposition"] = "BLOCKED_PENDING_ROOT_SEMANTIC_POLICY_REVIEW"
+    details["baseline_fixture_and_call_source"] = [
+        source_excerpt(ref["path"], ref["qualified_name"])
+        for ref in rows[f"C3-M{number}"]["primary_causal_review"]["references"]
+    ]
+    details["actual_native_baseline_or_mutant_executed_in_this_review"] = False
+write("policy-review-holds.json", {
+    "schema": "h4-static-semantic-call-policy-witnesses-v1",
+    "source_head": HEAD, "source_manifest_sha256": PINNED_INPUTS[ARCHIVE / "manifest.json"],
+    "static_potential_paths_only_not_actual_outcomes": True,
+    "classifier_changed": False, "tests_or_selectors_changed": False,
+    "root_policy_instruction": "Preserve valid-call semantic exceptions with exact provenance; do not call them import/infrastructure faults. Default strict driver remains unchanged, so these rows stay BLOCKED until separately reviewed.",
+    "rows": list(policy_details.values()),
+})
 review = {
     "schema": "h4-r11-bounded-static-extension-v2",
     "status": "FROZEN_BOUNDED_C3_REVIEW_26_ELIGIBLE_FIVE_SEMANTIC_POLICY_HOLDS",
@@ -296,7 +364,7 @@ write("review.json", review)
     "`review.json` records per-row reasoning and pins; `reviewed-functions.json` records exact definition/AST hashes and original assertion/raises/fail lines. `catalogue.json` is eligibility metadata, never a fresh kill table or phase acceptance.\n",
     encoding="utf-8",
 )
-files = ["inspect_batch.py", "build_extension.py", "catalogue.json", "reviewed-functions.json", "review.json", "README.md"]
+files = ["inspect_batch.py", "build_extension.py", "catalogue.json", "reviewed-functions.json", "policy-review-holds.json", "review.json", "README.md"]
 write("pack-finalization.json", {
     "status": "FROZEN_BOUNDED_C3_EXTENSION_INCOMPLETE_NATIVE_PENDING",
     "source_head": HEAD, "source_files": 1257,

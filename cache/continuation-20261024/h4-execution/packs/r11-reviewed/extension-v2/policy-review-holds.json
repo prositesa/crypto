@@ -1,0 +1,226 @@
+{
+  "classifier_changed": false,
+  "root_policy_instruction": "Preserve valid-call semantic exceptions with exact provenance; do not call them import/infrastructure faults. Default strict driver remains unchanged, so these rows stay BLOCKED until separately reviewed.",
+  "rows": [
+    {
+      "actual_native_baseline_or_mutant_executed_in_this_review": false,
+      "baseline_fixture_and_call_source": [
+        {
+          "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+          "first_line": 885,
+          "last_line": 918,
+          "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+          "qualified_name": "test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root",
+          "source": "def test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root(count: int) -> None:\n    runtime = native_risk._runtime(book=RiskBook.SIMULATION)\n    repository, owner = runtime.clock_bundle.repository, _owner(runtime)\n    epoch = _epoch(runtime, _COINS[:count])\n    now = epoch.case[1].now_utc_ns\n    flat = _derived(runtime, now)[0]\n    for index in range(count):\n        source = _derived(runtime, now)\n        assert source[0].facts_seq == index\n        # Undispatched reservations stay in R9's reserved terms, as for the live\n        # guard; the paper facts never charge them a second time.\n        assert source[0].open_count == flat.open_count == 0\n        assert source[0].headroom_gap_usd == flat.headroom_gap_usd\n        assert not source[0].venues[VenueId.BINANCE].canary.active\n        chosen = _entry(runtime, epoch, index, source)\n        assert len(chosen[1].reservations) == index\n        unit = _approved(runtime, chosen)\n        # ... but R9 charges them: each earlier reservation counts as an open\n        # position (RK-S4b) in this approval's own utilization.\n        counts = {\n            use.used\n            for use in unit.answer.verdict.utilization\n            if use.code is RiskCode.LIMIT_OPEN_POSITIONS\n        }\n        assert counts == {Decimal(index + 1)}\n        # No sbox facts exist: the canary is inactive and the verdict says so (P4:1766).\n        gates = unit.answer.verdict.gates\n        assert gates is not None\n        assert \"guard facts: SIMULATION (sbox unavailable)\" in gates.notes\n        result = _bound(repository, unit)\n        assert not result.duplicate\n        assert len(result.receipt.ledger_after.items) == index + 1\n        assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE\n    assert owner.snapshot()[0].facts_seq == count\n"
+        },
+        {
+          "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+          "first_line": 810,
+          "last_line": 841,
+          "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+          "qualified_name": "test_facts_not_derived_from_the_current_root_are_refused",
+          "source": "def test_facts_not_derived_from_the_current_root_are_refused(donor: str) -> None:\n    \"\"\"Anti-forgery purpose of the old anchor test, kept: only this root's facts bind.\n\n    previous-root is the activation's own facts (empty ledger) at this decision's time.\n    \"\"\"\n    runtime = native_risk._runtime()\n    repository = runtime.clock_bundle.repository\n    epoch = _epoch(runtime, _COINS[:2])\n    now = epoch.case[1].now_utc_ns\n    _bound(repository, _approved(runtime, _entry(runtime, epoch, 0, _derived(runtime, now))))\n    if donor == \"previous-root\":\n        source = _derived(runtime, now, ledger=empty_ledger(runtime.genesis.book))\n    elif donor == \"foreign-static\":\n        # Small enough that L0 still approves; only the commit can tell it is foreign.\n        row = VirtualStaticPosition(\n            held=make_position(quantity=D(\"0.001\"), isolated_wallet=D(\"41.38\")),\n            contract_size=None,\n            margin_usd_price=Decimal(1),\n            predicted_funding_rate=Decimal(0),\n            last_funding_rate=Decimal(0),\n        )\n        source = _derived(runtime, now, static=(row,))\n    else:\n        # This root's own facts, re-labelled to another moment: the hash no longer matches.\n        facts, origin = _derived(runtime, now)\n        source = replace(facts, as_of_ns=now - 1), origin\n    stale = _approved(runtime, _entry(runtime, epoch, 1, source))\n    _refused(runtime, stale, lambda: None, late=False)\n    current = _approved(runtime, _entry(runtime, epoch, 1, _derived(runtime, now)))\n    second = _bound(repository, current)\n    assert not second.duplicate\n    assert len(second.receipt.ledger_after.items) == 2\n"
+        }
+      ],
+      "current_driver_disposition": "BLOCKED_PENDING_ROOT_SEMANTIC_POLICY_REVIEW",
+      "expected_valid_api": "Every sequential simulation commit binds using facts of its own new root.",
+      "id": "H4-R11-C3-M1",
+      "path": [
+        {
+          "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+          "first_line": 144,
+          "last_line": 153,
+          "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+          "qualified_name": "_bound",
+          "source": "def _bound(repository: memory.MemoryRiskRepository, unit: PreparedDecision) -> Committed:\n    \"\"\"Commit a unit that must bind. A refusal fails with its reasons only: the frames\n    hold whole repository roots, whose full repr would exhaust memory.\"\"\"\n    try:\n        result = repository.commit(unit)\n    except InvalidCommit as exc:\n        pytest.fail(f\"commit refused: {exc} (cause: {exc.__cause__})\", pytrace=False)\n    if type(result) is not Committed:\n        pytest.fail(f\"commit did not bind: {type(result).__name__}\", pytrace=False)\n    return result\n"
+        },
+        {
+          "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+          "first_line": 2144,
+          "last_line": 2150,
+          "path": "src/trader/risk/paper_guard.py",
+          "qualified_name": "PaperGuardOwner._check_guard_model",
+          "source": "        if (\n            encode(ceiling) != encode(payload.profile.ceilings)\n            or declared != encode(owned_facts)\n            or origin.book is not owned_origin.book\n            or origin.source is not owned_origin.source\n            or origin.virtual_account_hash != owned_origin.virtual_account_hash\n            or origin.canary_source is not owned_origin.canary_source\n"
+        },
+        {
+          "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+          "first_line": 2147,
+          "last_line": 2153,
+          "path": "src/trader/risk/paper_guard.py",
+          "qualified_name": "PaperGuardOwner._check_guard_model",
+          "source": "            or origin.book is not owned_origin.book\n            or origin.source is not owned_origin.source\n            or origin.virtual_account_hash != owned_origin.virtual_account_hash\n            or origin.canary_source is not owned_origin.canary_source\n            or origin.canary_other_venues is not owned_origin.canary_other_venues\n        ):\n            raise PaperGuardUnavailable(\"declared guard differs from this root's derived source\")\n"
+        }
+      ],
+      "potential_semantic_outcome": "pytest.fail explicit commit-refused assertion; not DID NOT RAISE and not an import/infrastructure label."
+    },
+    {
+      "actual_native_baseline_or_mutant_executed_in_this_review": false,
+      "baseline_fixture_and_call_source": [
+        {
+          "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+          "first_line": 760,
+          "last_line": 775,
+          "path": "tests/unit/risk/test_virtual_account.py",
+          "qualified_name": "test_unusable_owned_clock_makes_the_account_unavailable",
+          "source": "def test_unusable_owned_clock_makes_the_account_unavailable(failure: str) -> None:\n    world = pending_world()\n    world.initialize()\n    if failure == \"invalidated\":\n        world.repo.clock_source().invalidate()\n    elif failure == \"expired\":\n        policy = world.repo.clock_source().capture().snapshot.policy\n        world.clock.advance_ns((policy.max_sample_age_s + 1) * SECOND)\n    elif failure == \"stepped-back\":\n        world.clock.step_utc_ns(-SECOND)\n    else:\n        # The offset still projects, but to a moment before the genesis: never a past read.\n        world.clock.step_utc_ns(-MS)\n    root = world.repo._capture_root()\n    assert world.owner.account(RiskBook.PAPER, VenueId.BINANCE) is None\n    assert world.repo._capture_root() is root\n"
+        }
+      ],
+      "current_driver_disposition": "BLOCKED_PENDING_ROOT_SEMANTIC_POLICY_REVIEW",
+      "expected_valid_api": "A valid initialized account read1ms before genesis within clock tolerance returns None.",
+      "id": "H4-R11-C3-M13",
+      "path": [
+        {
+          "file_sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+          "first_line": 238,
+          "last_line": 260,
+          "path": "src/trader/risk/virtual_account.py",
+          "qualified_name": "VirtualAccount.account",
+          "source": "    def account(self, book: RiskBook, venue: VenueId) -> AccountState | None:\n        \"\"\"This actual book's Binance account now, or unavailable (None).\n\n        The ephemeral account is its own truth, so the read is current and\n        reconciled at the owned clock's exchange-corrected time (DECISION D3).\n        A pending genesis or an unusable clock gives None, never a past or host time.\n        \"\"\"\n        if type(book) is not RiskBook or type(venue) is not VenueId:\n            raise TypeError(\"account identities require native book and venue values\")\n        if book is not self._book or venue is not VenueId.BINANCE:\n            return None\n        base = self._repository._capture_root()  # noqa: SLF001 - same-root owner\n        virtual = base.books[self._book].virtual\n        if type(virtual) is not _OwnedVirtual:\n            return None\n        genesis = virtual.receipt.genesis\n        try:\n            now = _owned_reading(base, self._clock)[3]\n        except VirtualGenesisUnavailable:\n            return None\n        if now < genesis.as_of_utc_ns:\n            return None\n        return virtual_account_state(genesis, self._config.static_positions, now)\n"
+        },
+        {
+          "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+          "first_line": 517,
+          "last_line": 530,
+          "path": "src/trader_domain/virtual_account.py",
+          "qualified_name": "virtual_account_state",
+          "source": "def virtual_account_state(\n    genesis: VirtualGenesis,\n    static_positions: tuple[VirtualStaticPosition, ...],\n    now_utc_ns: int,\n) -> AccountState:\n    \"\"\"The ephemeral account at a caller's read time (DECISION D3: its own truth).\n\n    It is current and reconciled because nothing else holds it. Reservations are\n    not working orders: R9 reads them from the stored ledger, never from here.\n    An empty static book at the genesis time returns the genesis account exactly.\n    \"\"\"\n    _, capital, created = _genesis_scalars(genesis)\n    rows = _static_book(static_positions, capital)\n    return _account_state(capital, rows, _read_time(now_utc_ns, created))\n"
+        },
+        {
+          "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+          "first_line": 510,
+          "last_line": 514,
+          "path": "src/trader_domain/virtual_account.py",
+          "qualified_name": "_read_time",
+          "source": "def _read_time(now_utc_ns: int, created: int) -> int:\n    now = _time(now_utc_ns)\n    if now < created:\n        raise ValueError(\"a virtual read cannot precede its genesis\")\n    return now\n"
+        }
+      ],
+      "potential_semantic_outcome": "Raw ValueError from _read_time after account's removed pre-genesis boundary, before the None assertion compares."
+    },
+    {
+      "actual_native_baseline_or_mutant_executed_in_this_review": false,
+      "baseline_fixture_and_call_source": [
+        {
+          "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+          "first_line": 607,
+          "last_line": 636,
+          "path": "tests/unit/risk/test_virtual_account.py",
+          "qualified_name": "test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused",
+          "source": "def test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused() -> None:\n    row = VirtualStaticPosition(\n        held=_short_held(),\n        contract_size=None,\n        margin_usd_price=D(1),\n        predicted_funding_rate=D(0),\n        last_funding_rate=D(0),\n    )\n    account = virtual_account_state(_genesis(), (row,), DAY)\n    assert [(item.symbol, item.direction) for item in account.positions] == [\n        (\"ETHUSDT\", PositionDirection.SHORT)\n    ]\n    assert Fraction(account.pools[0].available_balance) == 10_000 - 1_250\n    paper = paper_account_of(_genesis(), (row,), empty_ledger(RiskBook.PAPER), DAY)\n    (position,) = paper.venues[0].positions\n    assert position.side is PositionDirection.SHORT\n    facts, _origin = _facts(paper)\n    (fact,) = facts.venues[VenueId.BINANCE].positions\n    assert fact.s_star == D(2_600)\n    assert Fraction(fact.x_pos_usd) == -(1_250 + 2 * FEE * 2_500)\n    assert facts.open_count == 1\n    for stop in (D(2_400), D(2_500)):\n        with pytest.raises(ValueError, match=\"loss side\"):\n            VirtualStaticPosition(\n                held=_short_held(stop_price=stop),\n                contract_size=None,\n                margin_usd_price=D(1),\n                predicted_funding_rate=D(0),\n                last_funding_rate=D(0),\n            )\n"
+        }
+      ],
+      "current_driver_disposition": "BLOCKED_PENDING_ROOT_SEMANTIC_POLICY_REVIEW",
+      "expected_valid_api": "Accept the valid isolated ETHUSDT SHORT entry2500/loss-side stop2600 before testing invalid profit-side stops.",
+      "id": "H4-R11-C3-M16",
+      "path": [
+        {
+          "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+          "first_line": 592,
+          "last_line": 604,
+          "path": "tests/unit/risk/test_virtual_account.py",
+          "qualified_name": "_short_held",
+          "source": "def _short_held(**overrides: Any) -> HeldPosition:\n    \"\"\"An ISOLATED ETHUSDT short of 1 at 2,500 posting 1,250 USDT, its stop above at 2,600.\"\"\"\n    fields: dict[str, Any] = {\n        \"symbol\": \"ETHUSDT\",\n        \"direction\": PositionDirection.SHORT,\n        \"quantity\": D(\"1.000\"),\n        \"entry_price\": D(2_500),\n        \"liquidation_price\": D(3_700),\n        \"isolated_wallet\": D(1_250),\n        \"stop_price\": D(2_600),\n    }\n    fields.update(overrides)\n    return make_position(**fields)\n"
+        },
+        {
+          "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+          "first_line": 219,
+          "last_line": 225,
+          "path": "src/trader_domain/virtual_account.py",
+          "qualified_name": "VirtualStaticPosition.__post_init__",
+          "source": "        if stop is None:\n            raise ValueError(\"a static row declares its stop\")\n        long = held.direction is PositionDirection.LONG\n        if (stop < held.entry_price) is not long or stop == held.entry_price:\n            raise ValueError(\"a static stop lies on the loss side of its entry\")\n        price = _positive(self.margin_usd_price, \"margin USD price\")\n        if inverse:\n"
+        }
+      ],
+      "potential_semantic_outcome": "Raw ValueError at VirtualStaticPosition.__post_init__ loss-side guard during the valid initial constructor call."
+    },
+    {
+      "actual_native_baseline_or_mutant_executed_in_this_review": false,
+      "baseline_fixture_and_call_source": [
+        {
+          "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+          "first_line": 1042,
+          "last_line": 1118,
+          "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+          "qualified_name": "test_paper_selects_and_binds_the_copied_safe_box_canary",
+          "source": "def test_paper_selects_and_binds_the_copied_safe_box_canary() -> None:\n    \"\"\"C3 implements C4's VirtualGuardSource: PAPER copies only the canary block (P4:1766).\"\"\"\n    runtime = native_risk._runtime()\n    owner, repository = _owner(runtime), runtime.clock_bundle.repository\n    assert isinstance(owner, VirtualGuardSource)\n    configuration = runtime.configuration\n    assert configuration is not None\n    selected = configuration.risk_selection()\n    assert selected is not None\n    max_age = selected.controls.facts_max_age_ns\n    flat, _flat_origin = owner.snapshot()\n    # The last safe-box facts: a halted, latched, fully used live book with a canary.\n    live = replace(\n        flat,\n        halt=True,\n        total_latch=True,\n        open_count=7,\n        headroom_total_usd=Decimal(1),\n        venues={VenueId.BINANCE: replace(flat.venues[VenueId.BINANCE], canary=_CANARY)},\n    )\n    account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)\n    assert account is not None\n    now = account.as_of_utc_ns + max_age // 2\n    common: dict[str, Any] = {\n        \"live_ceilings\": None,\n        \"virtual_guard\": owner,\n        \"now_utc_ns\": now,\n        \"max_age_ns\": max_age,\n    }\n    copied = select_guard(\n        RiskBook.PAPER,\n        live_facts=_LastSafeBoxFacts(live),\n        canary_other_venues=CanaryOtherVenues.PAUSE,\n        **common,\n    )\n    absent = select_guard(RiskBook.PAPER, live_facts=None, **common)\n    assert copied.note == \"guard facts: PAPER\"\n    assert absent.note == \"guard facts: PAPER (sbox unavailable)\"\n    assert copied.guard is not None\n    assert copied.origin is not None\n    assert copied.guard.venues[VenueId.BINANCE].canary == _CANARY\n    assert copied.origin.canary_source is CanarySource.SBOX_LAST\n    assert copied.origin.canary_other_venues is CanaryOtherVenues.PAUSE\n    # No other live field crosses: the account facts are this root's own.\n    assert (copied.guard.halt, copied.guard.total_latch) == (False, False)\n    assert (copied.guard.open_count, copied.guard.headroom_total_usd) == (\n        flat.open_count,\n        flat.headroom_total_usd,\n    )\n    assert (copied.guard, copied.origin) == _derived(\n        runtime,\n        copied.guard.as_of_ns,\n        canary=MappingProxyType({VenueId.BINANCE: _CANARY}),\n        scope=CanaryOtherVenues.PAUSE,\n    )\n    assert absent.origin is not None\n    assert absent.origin.canary_source is CanarySource.UNAVAILABLE\n    # The commit re-derives with the declared canary and binds it.\n    # With SI28's PAUSE the evidence venue trades at the canary cap (no policy blocks all).\n    source = owner.guard_snapshot(\n        MappingProxyType({VenueId.BINANCE: _CANARY}), CanaryOtherVenues.PAUSE\n    )\n    unit = _approved(runtime, _current_case(runtime, source))\n    gates = unit.answer.verdict.gates\n    assert gates is not None\n    assert \"guard facts: PAPER\" in gates.notes\n    assert \"guard facts: PAPER (sbox unavailable)\" not in gates.notes\n    # L0 accepts a CIJ-named canary; the commit binds only the safe box's last one.\n    twin = source[1].model_copy(update={\"canary_source\": CanarySource.CIJ})\n    _refused(\n        runtime,\n        _approved(runtime, _current_case(runtime, (source[0], twin))),\n        lambda: None,\n        late=False,\n    )\n    result = _bound(repository, unit)\n    assert not result.duplicate\n"
+        }
+      ],
+      "current_driver_disposition": "BLOCKED_PENDING_ROOT_SEMANTIC_POLICY_REVIEW",
+      "expected_valid_api": "A valid PAPER copied SBOX_LAST canary commit binds; forged CIJ provenance remains independently refused.",
+      "id": "H4-R11-C3-M22",
+      "path": [
+        {
+          "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+          "first_line": 144,
+          "last_line": 153,
+          "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+          "qualified_name": "_bound",
+          "source": "def _bound(repository: memory.MemoryRiskRepository, unit: PreparedDecision) -> Committed:\n    \"\"\"Commit a unit that must bind. A refusal fails with its reasons only: the frames\n    hold whole repository roots, whose full repr would exhaust memory.\"\"\"\n    try:\n        result = repository.commit(unit)\n    except InvalidCommit as exc:\n        pytest.fail(f\"commit refused: {exc} (cause: {exc.__cause__})\", pytrace=False)\n    if type(result) is not Committed:\n        pytest.fail(f\"commit did not bind: {type(result).__name__}\", pytrace=False)\n    return result\n"
+        },
+        {
+          "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+          "first_line": 2137,
+          "last_line": 2143,
+          "path": "src/trader/risk/paper_guard.py",
+          "qualified_name": "PaperGuardOwner._check_guard_model",
+          "source": "            self._static_positions,\n            facts.as_of_ns,\n            _declared_canary(facts, origin),\n            origin.canary_other_venues,\n        )\n        # Full existing canonical wire includes hashes, timestamps, sequence and\n        # every unused field as well as exact financial Decimal values.\n"
+        },
+        {
+          "file_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+          "first_line": 2148,
+          "last_line": 2154,
+          "path": "src/trader/risk/paper_guard.py",
+          "qualified_name": "PaperGuardOwner._check_guard_model",
+          "source": "            or origin.source is not owned_origin.source\n            or origin.virtual_account_hash != owned_origin.virtual_account_hash\n            or origin.canary_source is not owned_origin.canary_source\n            or origin.canary_other_venues is not owned_origin.canary_other_venues\n        ):\n            raise PaperGuardUnavailable(\"declared guard differs from this root's derived source\")\n        if not current(self, root, active, cutset, header):\n"
+        }
+      ],
+      "potential_semantic_outcome": "pytest.fail explicit commit-refused assertion reached by _bound after a valid SBOX commit is wrongly refused."
+    },
+    {
+      "actual_native_baseline_or_mutant_executed_in_this_review": false,
+      "baseline_fixture_and_call_source": [
+        {
+          "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+          "first_line": 462,
+          "last_line": 493,
+          "path": "tests/unit/risk/test_virtual_account.py",
+          "qualified_name": "test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+          "source": "def test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures() -> None:\n    row = _usd_row()\n    genesis = _genesis(NOW_UTC_NS - SECOND)\n    account = virtual_account_state(genesis, (row,), NOW_UTC_NS)\n    (pool,) = account.pools\n    assert (pool.wallet_balance, pool.margin_balance) == (CAPITAL, CAPITAL)\n    assert Fraction(pool.available_balance) == 10_000 - Fraction(\"1241.4\")\n    assert account.positions == (make_position(),)\n    paper = paper_account_of(genesis, (row,), empty_ledger(RiskBook.PAPER), NOW_UTC_NS)\n    facts, _origin = _facts(paper)\n    venue = facts.venues[VenueId.BINANCE]\n    # Independent GR-1 oracle: uncovered, so the whole posted margin plus 2 f_v N.\n    notional = Fraction(\"0.030\") * 82_760\n    loss = Fraction(\"1241.4\") + 2 * FEE * notional\n    funding = notional * Fraction(\"0.0002\")\n    assert venue.equity_guard_usd == CAPITAL\n    assert Fraction(venue.positions[0].x_pos_usd) == -loss\n    # The published stop is the row's declared stop; no virtual cover credit.\n    assert venue.positions[0].s_star == make_position().stop_price == D(\"81518.60\")\n    assert venue.positions[0].whole_cover is False\n    assert Fraction(venue.open_at_risk_usd) == loss + funding\n    assert Fraction(facts.gap_exposure_usd) == loss\n    assert Fraction(facts.headroom_gap_usd) == 4_000 - loss\n    assert Fraction(facts.headroom_total_usd) == 4_000 - loss - funding\n    assert facts.open_count == 1\n    assert dict(venue.leverage_in_force) == {\"BTCUSDT\": 2}\n    inputs = book_inputs([make_spec()], accounts=(account,))\n    rows = [\n        item for item in book_exposures(inputs, make_terms()) if item.kind is ExposureKind.POSITION\n    ]\n    assert [(item.segment, item.symbol) for item in rows] == [(BTC_USD_M.segment, BTC_USD_M.symbol)]\n    assert rows[0].side is PositionDirection.LONG\n"
+        },
+        {
+          "file_sha256": "241f3acaf292f3808a621306f7761e4be74a5b97873bfbba618b096849f0a587",
+          "first_line": 484,
+          "last_line": 511,
+          "path": "tests/unit/risk/test_paper_guard_source.py",
+          "qualified_name": "test_the_owner_static_book_reaches_the_derived_facts",
+          "source": "def test_the_owner_static_book_reaches_the_derived_facts() -> None:\n    \"\"\"GR-1 oracle over the owner's own static book: uncovered, margin + 2 f_v N at risk.\"\"\"\n    row = VirtualStaticPosition(\n        held=make_position(),\n        contract_size=None,\n        margin_usd_price=D(1),\n        predicted_funding_rate=D(0),\n        last_funding_rate=D(0),\n    )\n    world = pending_world(static=(row,))\n    world.initialize()\n    root = world.repo._capture_root()\n    profile = guard._build_initial_profile(_risk_selection(), RiskBook.PAPER, SystemClock())\n    virtual = root.books[RiskBook.PAPER].virtual\n    assert type(virtual) is _OwnedVirtual\n    created = virtual.receipt.genesis.as_of_utc_ns\n    # The fixed guard owner detached the same book's configured static rows once.\n    static = world.repo._paper_guards[RiskBook.PAPER]._static_positions\n    assert static == (row,)\n    facts, origin = _derive(root, profile, created, static)\n    flat, flat_origin = _derive(root, profile, created)\n    fee = Fraction(profile.ceilings.f_v[VenueId.BINANCE])\n    loss = Fraction(\"1241.4\") + 2 * fee * Fraction(\"0.030\") * 82_760\n    assert (facts.open_count, flat.open_count) == (1, 0)\n    assert Fraction(facts.gap_exposure_usd) == loss\n    assert flat.gap_exposure_usd == 0\n    assert Fraction(flat.headroom_gap_usd) - Fraction(facts.headroom_gap_usd) == loss\n    assert origin.virtual_account_hash != flat_origin.virtual_account_hash\n"
+        }
+      ],
+      "current_driver_disposition": "BLOCKED_PENDING_ROOT_SEMANTIC_POLICY_REVIEW",
+      "expected_valid_api": "PaperAccount carries the same valid static row into derived risk facts and open_count1.",
+      "id": "H4-R11-C3-M31",
+      "path": [
+        {
+          "file_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+          "first_line": 426,
+          "last_line": 475,
+          "path": "src/trader_domain/virtual_account.py",
+          "qualified_name": "_paper_account",
+          "source": "def _paper_account(\n    book: RiskBook,\n    capital: Decimal,\n    rows: tuple[VirtualStaticPosition, ...],\n    sequence: int,\n    now: int,\n) -> PaperAccount:\n    pools = _static_pools(capital, rows)\n    return PaperAccount(\n        book=book,\n        venues=(\n            PaperVenueAccount(\n                venue=VenueId.BINANCE,\n                pools=(\n                    PaperPool(\n                        pool_id=_GENESIS_POOL,\n                        wallet_balance=pools.wallet,\n                        margin_balance=pools.wallet,\n                        usd_price=Decimal(1),\n                        coin_collateral=False,\n                    ),\n                    *(\n                        PaperPool(\n                            pool_id=asset,\n                            wallet_balance=amount,\n                            margin_balance=amount,\n                            usd_price=price,\n                            coin_collateral=True,\n                        )\n                        for asset, amount, price in pools.coins\n                    ),\n                ),\n                positions=tuple(_paper_position(row) for row in rows),\n                pending_entries=(),\n                day_start_equity_usd=capital,\n                hwm_nav=Decimal(1),\n                nav_units=capital,\n                reference_capital_usd=capital,\n                fast_realized_pnl_usd=Decimal(0),\n                daily_latch=False,\n                fast_latch=False,\n                drawdown_rest_until_ns=None,\n            ),\n        ),\n        as_of_ns=now,\n        facts_seq=sequence,\n        registered_authorities={},\n        total_latch=False,\n        fast_latch_total=False,\n    )\n"
+        },
+        {
+          "file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+          "first_line": 476,
+          "last_line": 482,
+          "path": "tests/unit/risk/test_virtual_account.py",
+          "qualified_name": "test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+          "source": "    funding = notional * Fraction(\"0.0002\")\n    assert venue.equity_guard_usd == CAPITAL\n    assert Fraction(venue.positions[0].x_pos_usd) == -loss\n    # The published stop is the row's declared stop; no virtual cover credit.\n    assert venue.positions[0].s_star == make_position().stop_price == D(\"81518.60\")\n    assert venue.positions[0].whole_cover is False\n    assert Fraction(venue.open_at_risk_usd) == loss + funding\n"
+        }
+      ],
+      "potential_semantic_outcome": "IndexError evaluating venue.positions[0] within the unchanged USD risk assertion; another retained primary has a direct open_count assertion. No selector removal or automatic credit."
+    }
+  ],
+  "schema": "h4-static-semantic-call-policy-witnesses-v1",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "static_potential_paths_only_not_actual_outcomes": true,
+  "tests_or_selectors_changed": false
+}

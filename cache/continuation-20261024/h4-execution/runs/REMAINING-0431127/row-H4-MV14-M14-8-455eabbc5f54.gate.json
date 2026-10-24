@@ -1,0 +1,39 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues",
+   "kind": "failed",
+   "fingerprint": "71d525c6c2951753a1a096851e72614f9e23f470c2f2101b89dce8cc796df5a7",
+   "lines": [
+    "E           AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E            +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_RCPACAZCFN7CW4AHX48F15E1RZ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.010'), approved_notional_usd=Decim",
+    "E            +    where RiskVerdict(intent_id='ti_RCPACAZCFN7CW4AHX48F15E1RZ', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.010'), approved_notional_usd=Decimal('1000.00000000'), approved_notional_",
+    "E            +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED",
+    "E           (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)",
+    "E           Failing explicit example: test_mvp3_one_bet_per_coin_across_venues(",
+    "E               draw=MvDraw(venues=(MvVenue(venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E                  equity=Decimal('10000'),",
+    "E                  flaw='fresh'),",
+    "E                 MvVenue(venue=<VenueId.OKX: 'OKX'>, equity=Decimal('5000'), flaw='old')),",
+    "E                rows=(MvRow(venue=<VenueId.OKX: 'OKX'>,",
+    "E                  kind=<ExposureKind.POSITION: 'POSITION'>,",
+    "E                  coin='PEPE',",
+    "E                  side=<PositionDirection.SHORT: 'SHORT'>,",
+    "E                  cents=300,",
+    "E                  stop_bp=500,",
+    "E                  leverage=2,",
+    "E                  dispatched=False),),",
+    "E                coin='PEPE',",
+    "E                request_bp=1000),",
+    "E               registered=True,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,198 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[fresh-position] _
+
+as_of = 1791619201000000000, kind = 'position'
+
+    @pytest.mark.parametrize("kind", BTC_ON_BYBIT)
+    @pytest.mark.parametrize("as_of", [NOW_UTC_NS, STALE_UTC_NS], ids=["fresh", "stale"])
+    def test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth(as_of: int, kind: str) -> None:
+        """The golden of the plan at decide: one venue (fresh, or stale: it still holds BTC at its
+        last reconciled snapshot) holding BTC as a position, a resting entry or a reservation
+        refuses BTC on Binance (RISK.UNDERLYING_HELD_ON_OTHER_VENUE) and allows ETH; without the
+        scope, or with the key off, the BTC entry is approved."""
+        held = bybit_btc(kind)
+        btc = world(bybit_as_of=as_of, **held)
+        assert judged(btc, None).verdict.decision in APPROVED
+        refused = judged(btc, scope(btc))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:506: AssertionError
+_ test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[fresh-working-entry] _
+
+as_of = 1791619201000000000, kind = 'working-entry'
+
+    @pytest.mark.parametrize("kind", BTC_ON_BYBIT)
+    @pytest.mark.parametrize("as_of", [NOW_UTC_NS, STALE_UTC_NS], ids=["fresh", "stale"])
+    def test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth(as_of: int, kind: str) -> None:
+        """The golden of the plan at decide: one venue (fresh, or stale: it still holds BTC at its
+        last reconciled snapshot) holding BTC as a position, a resting entry or a reservation
+        refuses BTC on Binance (RISK.UNDERLYING_HELD_ON_OTHER_VENUE) and allows ETH; without the
+        scope, or with the key off, the BTC entry is approved."""
+        held = bybit_btc(kind)
+        btc = world(bybit_as_of=as_of, **held)
+        assert judged(btc, None).verdict.decision in APPROVED
+        refused = judged(btc, scope(btc))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:506: AssertionError
+_ test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[fresh-reservation] _
+
+as_of = 1791619201000000000, kind = 'reservation'
+
+    @pytest.mark.parametrize("kind", BTC_ON_BYBIT)
+    @pytest.mark.parametrize("as_of", [NOW_UTC_NS, STALE_UTC_NS], ids=["fresh", "stale"])
+    def test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth(as_of: int, kind: str) -> None:
+        """The golden of the plan at decide: one venue (fresh, or stale: it still holds BTC at its
+        last reconciled snapshot) holding BTC as a position, a resting entry or a reservation
+        refuses BTC on Binance (RISK.UNDERLYING_HELD_ON_OTHER_VENUE) and allows ETH; without the
+        scope, or with the key off, the BTC entry is approved."""
+        held = bybit_btc(kind)
+        btc = world(bybit_as_of=as_of, **held)
+        assert judged(btc, None).verdict.decision in APPROVED
+        refused = judged(btc, scope(btc))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:506: AssertionError
+_ test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[stale-position] _
+
+as_of = 1791619141000000000, kind = 'position'
+
+    @pytest.mark.parametrize("kind", BTC_ON_BYBIT)
+    @pytest.mark.parametrize("as_of", [NOW_UTC_NS, STALE_UTC_NS], ids=["fresh", "stale"])
+    def test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth(as_of: int, kind: str) -> None:
+        """The golden of the plan at decide: one venue (fresh, or stale: it still holds BTC at its
+        last reconciled snapshot) holding BTC as a position, a resting entry or a reservation
+        refuses BTC on Binance (RISK.UNDERLYING_HELD_ON_OTHER_VENUE) and allows ETH; without the
+        scope, or with the key off, the BTC entry is approved."""
+        held = bybit_btc(kind)
+        btc = world(bybit_as_of=as_of, **held)
+        assert judged(btc, None).verdict.decision in APPROVED
+        refused = judged(btc, scope(btc))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:506: AssertionError
+_ test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[stale-working-entry] _
+
+as_of = 1791619141000000000, kind = 'working-entry'
+
+    @pytest.mark.parametrize("kind", BTC_ON_BYBIT)
+    @pytest.mark.parametrize("as_of", [NOW_UTC_NS, STALE_UTC_NS], ids=["fresh", "stale"])
+    def test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth(as_of: int, kind: str) -> None:
+        """The golden of the plan at decide: one venue (fresh, or stale: it still holds BTC at its
+        last reconciled snapshot) holding BTC as a position, a resting entry or a reservation
+        refuses BTC on Binance (RISK.UNDERLYING_HELD_ON_OTHER_VENUE) and allows ETH; without the
+        scope, or with the key off, the BTC entry is approved."""
+        held = bybit_btc(kind)
+        btc = world(bybit_as_of=as_of, **held)
+        assert judged(btc, None).verdict.decision in APPROVED
+        refused = judged(btc, scope(btc))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:506: AssertionError
+_ test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[stale-reservation] _
+
+as_of = 1791619141000000000, kind = 'reservation'
+
+    @pytest.mark.parametrize("kind", BTC_ON_BYBIT)
+    @pytest.mark.parametrize("as_of", [NOW_UTC_NS, STALE_UTC_NS], ids=["fresh", "stale"])
+    def test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth(as_of: int, kind: str) -> None:
+        """The golden of the plan at decide: one venue (fresh, or stale: it still holds BTC at its
+        last reconciled snapshot) holding BTC as a position, a resting entry or a reservation
+        refuses BTC on Binance (RISK.UNDERLYING_HELD_ON_OTHER_VENUE) and allows ETH; without the
+        scope, or with the key off, the BTC entry is approved."""
+        held = bybit_btc(kind)
+        btc = world(bybit_as_of=as_of, **held)
+        assert judged(btc, None).verdict.decision in APPROVED
+        refused = judged(btc, scope(btc))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert codes(refused) == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:506: AssertionError
+___________ test_his_switch_stops_new_entries_on_its_own_venue_only ____________
+
+    def test_his_switch_stops_new_entries_on_its_own_venue_only() -> None:
+        case = world()
+        off = dict.fromkeys(VenueId, True)
+        off[BINANCE] = False
+        refused = judged(case, scope(case, policy=agg_policy(trading_enabled=off)))
+>       assert codes(refused) == (RiskCode.VENUE_NOT_ACTIVE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.VENUE_NOT_ACTIVE: 'RISK.VENUE_NOT_ACTIVE'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.VENUE_NOT_ACTIVE: 'RISK.VENUE_NOT_ACTIVE'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.VENUE_NOT_ACTIVE: 'RISK.VENUE_NOT_ACTIVE'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_aggregate.py:954: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_aggregate.py::test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[fresh-position]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[fresh-working-entry]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[fresh-reservation]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[stale-position]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[stale-working-entry]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth[stale-reservation]
+FAILED tests/unit/risk/test_engine_aggregate.py::test_his_switch_stops_new_entries_on_its_own_venue_only
+7 failed in 1.61s

@@ -1,0 +1,79 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it[DATA_OUTAGE-False]",
+   "kind": "failed",
+   "fingerprint": "30daabaa7538a743e700de1fd534571d3124693b1fc5509f194b27b6552f690a",
+   "lines": [
+    "E           AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E            +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approv",
+    "E            +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it[EXCHANGE_FAULT-False]",
+   "kind": "failed",
+   "fingerprint": "79e8ef6b28cbf33d6b2d5d91a2d2934b8963fc92f031bfa91d0dafcc23d870c5",
+   "lines": [
+    "E           AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E            +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approv",
+    "E            +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_aggregate.py::test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved",
+   "kind": "failed",
+   "fingerprint": "dd0554bed55fc9f35f6ee56915bb86d728bccc08e01f7488a1987c61dfc7f6c7",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMI",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITC"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes",
+   "kind": "failed",
+   "fingerprint": "fd1265f0c194b7bd35d9cf5aa146c9a2239ece1fef32ad6c6480bf7a20a90f1f",
+   "lines": [
+    "E           AssertionError: assert {'decision': <VerdictDecision.REJECTED: 'REJECTED'>, 'reason_codes': (<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>), 'approved_quantity': None, 'binding_constraint': None} == {'decision': <",
+    "E",
+    "E             Common items:",
+    "E             {'binding_constraint': None}",
+    "E             Differing items:",
+    "E             {'decision': <VerdictDecision.REJECTED: 'REJECTED'>} != {'decision': <VerdictDecision.APPROVED: 'APPROVED'>}",
+    "E             {'reason_codes': (<RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>, <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>, <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>, <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>)} != {'reason_codes': ()}",
+    "E             {'approved_quantity': None} != {'approved_quantity': Decimal('10.000')}",
+    "E",
+    "E             Full diff:",
+    "E               {",
+    "E             -     'decision': <VerdictDecision.APPROVED: 'APPROVED'>,",
+    "E             ?                                  --- ^^     --- ^^",
+    "E             +     'decision': <VerdictDecision.REJECTED: 'REJECTED'>,",
+    "E             ?                                   ^^^^^      ^^^^^",
+    "E             -     'reason_codes': (),",
+    "E             ?                      --",
+    "E             +     'reason_codes': (",
+    "E             -     'approved_quantity': Decimal('10.000'),",
+    "E             +         <RiskCode.LIMIT_DAILY_LOSS: 'RISK.LIMIT_DAILY_LOSS'>,",
+    "E             +         <RiskCode.LIMIT_DRAWDOWN: 'RISK.LIMIT_DRAWDOWN'>,",
+    "E             +         <RiskCode.LIMIT_LOSS_VELOCITY: 'RISK.LIMIT_LOSS_VELOCITY'>,",
+    "E             +         <RiskCode.KILL_SWITCH_ACTIVE: 'RISK.KILL_SWITCH_ACTIVE'>,",
+    "E             +     ),",
+    "E             +     'approved_quantity': None,",
+    "E                   'binding_constraint': None,",
+    "E               }",
+    "E           (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)",
+    "E           Failing explicit example: test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes(",
+    "E               stops=(([], 0), ([], 0), ([], 15), ([], 0)),",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

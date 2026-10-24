@@ -132,6 +132,20 @@ and ask for access to the existing source, rather than claiming automatic contin
 
 ## 3. Rules while working
 
+- HANDOFF is part of every completed step (user, 2026-10-24): after each meaningful repair,
+  terminal check result, review disposition or merge, update the existing `docs/HANDOFF.md`
+  current Now, corresponding work-board row and current summary in the SAME commit as the
+  work/result it describes; do not defer this until the session ends. Record the actual status,
+  source commit and saved evidence, owner, remaining work/blockers and exact next step.
+  Replace superseded current-state claims instead of appending a contradictory new status.
+  Keep one current Now and one current row per task; mark retained old checkpoints explicitly
+  historical, below the current state. Preserve original failures and evidence. Read the latest
+  shared file immediately before editing and preserve other sessions' updates. Never infer
+  unfinished work from an old historical entry or replay completed checks without a new change,
+  failure or concrete concern. Verify GitHub's actual merge result before recording MERGED;
+  report bounded component completion separately from full phase acceptance. Do not invent
+  different meanings for CLOSED and complete to conceal unfinished work.
+
 - User 2026-10-24: «مو نفس الفرع كل الفروع اشتغل بالتوازي مثل ماكان كلاودي يشتغل».
   Continue multiple independent task branches in parallel, preserving the current PR's unfinished
   work first. This supersedes the earlier no-new-branch/no-new-checkout restriction ONLY for

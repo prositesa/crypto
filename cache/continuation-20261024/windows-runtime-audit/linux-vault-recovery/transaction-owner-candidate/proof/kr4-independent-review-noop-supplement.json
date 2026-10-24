@@ -1,0 +1,25 @@
+{
+  "actions": {
+    "imports_tests_native_source_edits": 0
+  },
+  "finding": {
+    "allocation_line": 1397,
+    "contract": "Existing Vault Protocol delete returns True if entry existed; approved ownerlifecycle explicitly says missing delete is no-op. The existing normal missing-delete test also asserts unchanged generation.",
+    "function": "_prepare_update",
+    "id": "L6-WRITER-REVIEW-03",
+    "issue": "A valid OPEN file at UINT64_MAX cannot perform the specified no-op missing delete: _next_generation refuses before the missing-name branch can return None, so FileVault.delete raises Storage instead of False despite no required mutation.",
+    "meaningful_control": "Write a complete authenticated generationMAX empty/index fixture through existing sealer, then assert delete(missing)==False, unchanged generation/ciphertext and no nonce/publication; existing actualmutation overflow controls retained.",
+    "minimal_repair": "Determine absent-delete no-op before allocating a new generation. Preserve exhaustion refusal before entropy/publication for actual store/delete/rotate mutations.",
+    "missing_delete_return_line": 1402,
+    "priority": "P2",
+    "source_derivation": "Native _next_generation refuses largest==UINT64_MAX; it unconditionally runs before the delete records equality/no-op check. No invalid constructor/import/fixture assumptions are needed for this control-flow result."
+  },
+  "next": "ROOT/author classify with original2findings before bounded repair; no oldproof replay.",
+  "preserved_primary_review": {
+    "path": "proof/kr4-independent-review.json",
+    "sha256": "d9227ba5f553d2dd527a7574fe6792f5fc00eef7c4e08ed5411269ae8dd68443"
+  },
+  "reviewer": "/root/kr4_review",
+  "source_sha256": "108b2fa444eebc3320b9e12138c7286aece46f99f1dc86bc7b457477d066b1de",
+  "status": "BOUNDED_SOURCE_REVIEW_SUPPLEMENT_FINDING_03_OPEN"
+}

@@ -200,9 +200,18 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         document="GLOSSARY 2.2 (Vault); SECURITY section 4; ARCHITECTURE section 6",
         options={
             "source_modules": CORE_PACKAGES - {"trader.admin"},
-            "forbidden_modules": frozenset({"win32cred", "win32crypt", "cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.kdf"}),
+            "forbidden_modules": frozenset(
+                {
+                    "win32cred",
+                    "win32crypt",
+                    "cryptography.hazmat.primitives.ciphers",
+                    "cryptography.hazmat.primitives.kdf",
+                }
+            ),
         },
-        fixture={"trader/adapters/binance/leak.py": "import win32crypt\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n"},
+        fixture={
+            "trader/adapters/binance/leak.py": "import win32crypt\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n"
+        },
         scalars={"allow_indirect_imports": True},
     ),
     ContractSpec(

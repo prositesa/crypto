@@ -1371,7 +1371,9 @@ def test_linux_port_table_has_only_its_literal_owned_crypto_row() -> None:
     _assert_exact_linux_port_rows(LINUX_PORT_GRANTS)
 
 
-@pytest.mark.parametrize("path", ["src/trader/admin/vault/fileformat.py", "src/trader/admin/vault/filevault.py"])
+@pytest.mark.parametrize(
+    "path", ["src/trader/admin/vault/fileformat.py", "src/trader/admin/vault/filevault.py"]
+)
 def test_a_second_linux_port_grant_cannot_pass_the_literal_pin(path: str) -> None:
     extra = Grant(path, "SCOPE-CRED", "imports cryptography", "unapproved", "unapproved")
     with pytest.raises(AssertionError):
@@ -1421,7 +1423,9 @@ def test_linux_port_crypto_grant_does_not_hide_other_restricted_imports() -> Non
 
 def test_linux_port_identity_does_not_forgive_a_new_equal_restricted_row() -> None:
     original = LINUX_PORT_GRANTS[0]
-    copied = Grant(original.path, original.rule, original.detail, original.document, original.reason)
+    copied = Grant(
+        original.path, original.rule, original.detail, original.document, original.reason
+    )
     assert copied == original
     assert copied is not original
     assert new_restricted_grants(PHASE_2_GRANTS + LINUX_PORT_GRANTS, (copied,)) == [copied]

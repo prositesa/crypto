@@ -503,8 +503,7 @@ def test_linux_port_grants_are_exactly_the_single_literal_file_vault_import() ->
     """Independent literal: a second row or a changed capability is a failure."""
     assert len(LINUX_PORT_GRANTS) == 1
     assert [
-        (row.path, row.rule, row.detail, row.document, row.reason)
-        for row in LINUX_PORT_GRANTS
+        (row.path, row.rule, row.detail, row.document, row.reason) for row in LINUX_PORT_GRANTS
     ] == [
         (
             "src/trader/admin/vault/fileformat.py",

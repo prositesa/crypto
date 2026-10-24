@@ -1,0 +1,55 @@
+{
+  "updates": [
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "3db6493b7ea92a48045b542861090c23871bd44c"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "a5e16e3c54c92894a0459832b2eaf3098d140e72"
+    }
+  ],
+  "cli_paths": [
+    "src/trader/admin/ctl/entry.py",
+    "src/trader/admin/vault/__main__.py",
+    "src/trader/admin/vault/production.py",
+    "src/trader/admin/vault/vault_commands.py",
+    "src/trader/admin/vault/commands.py",
+    "src/trader/admin/vault/console.py",
+    "src/trader/admin/vault/vault.py",
+    "tests/unit/ctl/test_entry.py",
+    "tests/unit/ctl/test_market_entry.py",
+    "tests/unit/ctl/test_key_model_wiring.py",
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/unit/ctl/test_public_composition.py",
+    "tests/unit/vault/test_commands.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "tests/unit/vault/test_vault_commands.py"
+  ],
+  "guard_paths": [
+    "src/trader/admin/vault/process_guard.py",
+    "tests/unit/vault/test_process_guard.py"
+  ],
+  "preimages": {
+    "src/trader/admin/ctl/entry.py": "1c57999b1acbe8e7e8758240061eb1863e922c5838c1fe044cc01efc4635f6f4",
+    "src/trader/admin/vault/__main__.py": "9a720bd20262426dfd9f127e69243f2f865d201717b6f3257d44e0483075073c",
+    "src/trader/admin/vault/production.py": null,
+    "src/trader/admin/vault/vault_commands.py": null,
+    "src/trader/admin/vault/commands.py": "45be88354dc765125ba9c23ad2bcec82b9945f2d866bfc61e9824dd450c42b5b",
+    "src/trader/admin/vault/console.py": "f470089b1f247a5e25aa5ec32b96d5e06797b189cb5a282daa0e0f00e450b52d",
+    "src/trader/admin/vault/vault.py": "57e4a988c6f2314029ec5e0a35db19bc6b2240bd71a1aa6d2bb2a643c915b7ce",
+    "tests/unit/ctl/test_entry.py": "a4fcfc0023d2be882457319860aacc3c6a27a4c7c45f1855e9594f4b37b7e49d",
+    "tests/unit/ctl/test_market_entry.py": "a0dda4a9ed20bfd7ad4c2ce59ea4b799cf3eb9526ef2d36f93e48e02d4978002",
+    "tests/unit/ctl/test_key_model_wiring.py": "26d99ab25f56b3d1d6e767af00c3f217f7916d98bbafb34e044bae1f0aa7717e",
+    "tests/unit/ctl/test_risk_command.py": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad",
+    "tests/unit/ctl/test_public_composition.py": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3",
+    "tests/unit/vault/test_commands.py": "6449875159401d43736776c305b93ada30514d6e1a077ebdaaa5cf8e73a092f6",
+    "tests/unit/vault/test_linux_cli.py": null,
+    "tests/unit/vault/test_vault_commands.py": null,
+    "src/trader/admin/vault/process_guard.py": null,
+    "tests/unit/vault/test_process_guard.py": null
+  },
+  "source_release": "WAIT_SUCCESSFUL_SYNC",
+  "native": 0,
+  "composition_clarification": "Guard first before secrets in both protected roots; public routes remain Vault-cold."
+}

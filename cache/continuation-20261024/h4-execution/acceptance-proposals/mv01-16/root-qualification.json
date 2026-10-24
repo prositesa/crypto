@@ -1,0 +1,58 @@
+{
+  "schema": "h4-root-mv01-sixteen-qualification-v1",
+  "proposal_sha256": "76e89eeb4725b6c1e5090b33ced82d63f07b8c8d0677eaf493faf3bbc5f714a6",
+  "reviewer": "root",
+  "reviewed_exact_fixture_source_trace_and_late_import_proof": true,
+  "phase_acceptance": false,
+  "approved_payload_ids": [
+    "H4-MV0-M0-1",
+    "H4-MV0-M0-2",
+    "H4-MV0-M0-3",
+    "H4-MV0-M0-4",
+    "H4-MV0-M0-5",
+    "H4-MV0-M0-6",
+    "H4-MV0-M0-7",
+    "H4-MV0-M0-8-enum-alias",
+    "H4-MV0-M0-8-enum-member",
+    "H4-MV0-M0-8-match-value",
+    "H4-MV0-M0-8-value-string",
+    "H4-MV1-M1-1",
+    "H4-MV1-M1-2",
+    "H4-MV1-M1-3",
+    "H4-MV1-M1-4",
+    "H4-MV1-M1-5"
+  ],
+  "semantic_failure_signatures": {
+    "H4-MV1-M1-1": [
+      {
+        "actual_assertion": false,
+        "exception_type": "ValidationError",
+        "longrepr_sha256": "b7d346df5c6e4552da030727e25d40d55fb0a2c5e07c7574580a57f672598ab1",
+        "message_sha256": "3705308c2622a95c11dfe2b6b2550b9db3d1faf7b475aa931dead01dce101e13",
+        "nodeid": "tests/unit/risk/test_venue_inputs.py::test_btcusdt_on_usd_m_and_on_bybit_linear_coexist_and_are_found_by_key",
+        "when": "call"
+      }
+    ],
+    "H4-MV1-M1-4": [
+      {
+        "actual_assertion": false,
+        "exception_type": "KeyError",
+        "longrepr_sha256": "22b5408d17185b63d1e439407efe5a71f201e5e0d39f5d97ae064f3cb4ce8714",
+        "message_sha256": "57fc427d4cf0e62766679efddfae076d97951d7a16071b585b489aeb8a2becf9",
+        "nodeid": "tests/unit/risk/test_venue_inputs.py::test_a_segment_without_a_rule_is_refused_not_a_lookup_error",
+        "when": "call"
+      }
+    ]
+  },
+  "late_scope_import_ids": [
+    "H4-MV0-M0-5",
+    "H4-MV0-M0-6"
+  ],
+  "exact_qualification": {
+    "H4-MV1-M1-1": "Valid same bare symbol on distinct admitted venuekeys. Mutated RiskInputs uniqueness rejects these validfacts, actual fresh call ValidationError at input_support548; stable originalnamedcollection, modulehash and freshrestore verified. No fabricated validator internal frame or genericPydantic whitelist. RawINFRA unchanged.",
+    "H4-MV1-M1-4": "Existing explicit missing-row negative uses valid OKX spec and intentional partialrulemap. Mutated directlookup leaksKeyError atactualcall559 instead of required validatedrefusal. Exact class/message/node/trace pins only; no generalKeyError credit. RawINFRA unchanged.",
+    "H4-MV0-M0-5/M0-6": "Original configurephaseabsence retained. Actual final native sys.modules scope path/hash and exact before/afterfiles +originalnativecalls prove mutated realhelperloaded duringcollection. Immutableactualproofb0979bb3 qualifiesthese2only, no implicitpreload/importclaim.",
+    "M0-8four": "One originalobligation+fourrequiredspellings, actual nativeSRC_CODE304\u2192305\u2192304 inclusion andfullabsencejounalrestore, AssertionErrorVEN1 onoriginalnamedscanner; no scratchmoduleimportclaimed. All4distinct completepayloads, zeroown20extra."
+  },
+  "scope": "CEF-source-bound sixteen newcompletepayloads, thirteenoriginals. Guardnewpackage/KR12producer changes require explicit impactassessment before finalscopeacceptance; no finalgate donated."
+}

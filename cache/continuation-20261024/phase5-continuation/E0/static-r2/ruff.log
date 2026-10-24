@@ -1,0 +1,80 @@
+line-too-long: Line too long (120 > 100)
+  --> tests\architecture\rules\exec_static.py:86:101
+   |
+84 | # accepted. P5 E7 / LX L6 / SI9 remove these original signing paths; E0 does not migrate keys.
+85 | LEGACY_SIGNING_AST = {
+86 |     "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+87 |     "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+88 |     "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d",
+   |
+
+line-too-long: Line too long (121 > 100)
+  --> tests\architecture\rules\exec_static.py:87:101
+   |
+85 | LEGACY_SIGNING_AST = {
+86 |     "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+87 |     "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+88 |     "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d",
+89 |     "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\architecture\rules\exec_static.py:88:101
+   |
+86 |     "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+87 |     "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+88 |     "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d",
+   |                                                                                                     ^^^^^^^^^
+89 |     "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+90 | }
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\architecture\rules\exec_static.py:89:101
+   |
+87 |     "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+88 |     "src/trader/admin/vault/keypairs.py": "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d",
+89 |     "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+   |                                                                                                     ^^^^^^^^^^^^
+90 | }
+91 | _SECRET_HEADER_KEYS = frozenset(
+   |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> tests\architecture\rules\exec_static.py:351:5
+    |
+351 | def forbidden_path(path: str, *, method: str | None = None) -> bool:
+    |     ^^^^^^^^^^^^^^
+352 |     """AMD5 forbids financial escape paths and /sapi WRITES; one permission GET is retained."""
+353 |     text = unquote(path).split("?", 1)[0].split("#", 1)[0].lower()
+    |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+  --> tests\architecture\test_exec_static.py:34:9
+   |
+32 |           "try: work()\nexcept: recover()\n",
+33 |           "try: work()\nexcept BaseException: recover()\n",
+34 | /         "from builtins import BaseException as Crash\n"
+35 | |         "try: work()\nexcept (ValueError, Crash): recover()\n",
+   | |______________________________________________________________^
+36 |           "import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n",
+37 |       ],
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+line-too-long: Line too long (108 > 100)
+   --> tests\architecture\test_exec_static.py:160:101
+    |
+158 |         "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
+159 |         "from trader_domain import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
+160 |         "from trader_domain import phase_gate\nphase_gate.live_lock_open(passed, requires)\nLiveLockOpen()",
+    |                                                                                                     ^^^^^^^^
+161 |     ],
+162 | )
+    |
+
+Found 7 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

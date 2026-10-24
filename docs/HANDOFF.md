@@ -161,6 +161,29 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 final focused REVIEW DRAFT.
+  New activate_settlement_venue is only the typed financial projection: venue capital USD,
+  aggregate reference adverse Fagg, aggregate units p_last/par. Native golden gives
+  198.72936USD /199aggregate on200USDT; UNKNOWN first/existing aggregate laws are controlled.
+  All41 earlier aggregate top-level functions/classes, including the3 same-unit helpers,
+  remain AST-identical. No new repository slot/admission/configuration authority is added;
+  the observer requires existing configured state slots and native CAS retains that fence.
+  Native consumer controls now explicitly cover post-haircut USDT wallet flows, USD EQUITY
+  conversion, quote moves that never revalue R, and each separate expected-account union arm.
+  APIr5 immutable source/receipt0143927a is under kr12-implementation; peer delta review pending.
+  Two foreign-row USD parity controls first genuinely failed DID NOT RAISE BookError;4 targeted
+  checks PASS after25 owning-venue callsite arguments in book/evaluator/verifier. Empty validated
+  Kraken account0E/noUSD first wrongly refused FX_UNKNOWN;5 targeted checks PASS after aligning
+  actual-USD-pool predicates, retaining missing realUSD components failclosed. Static13 GREEN.
+  Native selection is ONLY2 new KR12 files plus4 appended property functions (MVP6/8/9/10).
+  Catalogue mutations-v3/catalogue-proposed.json611a0b5d has14 exact original scoped proposals,
+  syntax checked, NO execution/credit. Self-review rejected v1/v2 K12-6 reuse: accepted K1-4
+  changes entering levels, not removal of below-held hysteresis. Those proposals remain raw;
+  v3 uses the actual hysteresis-removal fault and finds no exact accepted first990 payload.
+  NEXT: close peer source review; freeze committed source and run focused native selection
+  once; independently review/bind14 proposals then native mutation execution/restore evidence.
+  Task/Phase4 acceptance and final integration remain OPEN.
+
 - 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: KR12 peer boundary follow-up.
   Original APIr2 source review found two further concrete isolation gaps. Both first REDs are
   retained: missing-account-red is an actual estimated=False assertion; irrelevant-fx-red

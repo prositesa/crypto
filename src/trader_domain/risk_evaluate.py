@@ -1773,7 +1773,8 @@ class _GateRun:
 
     def settlement(self) -> None:
         """KR12 basis scope and conservative aggregate total-loss headroom, never a venue pause."""
-        if self.inputs.account(VenueId.KRAKEN) is None:
+        account = self.inputs.account(VenueId.KRAKEN)
+        if account is None or not any(pool.asset == "USD" for pool in account.pools):
             return
         limits = self.policy.settlement_limits
         if limits is None:
@@ -2441,7 +2442,7 @@ class _EntryCase:
                 value = (
                     value
                     / Fraction(held_row.entry_price)
-                    * Fraction(self._usd(row_spec.margin_asset, _ONE))
+                    * Fraction(self._usd(row_spec.margin_asset, _ONE, venue=row_spec.venue))
                 )
                 row = replace(row, delta=_away(delta * value))
             ordinary_rows.append(row)
@@ -2478,7 +2479,8 @@ class _EntryCase:
         alone (``_aggregate_capped``)."""
         terms = self.policy.book_terms
         settings = _present(self.policy.gate_policy)
-        if self.inputs.account(VenueId.KRAKEN) is not None:
+        account = self.inputs.account(VenueId.KRAKEN)
+        if account is not None and any(pool.asset == "USD" for pool in account.pools):
             values = aggregate_valuation(
                 self.inputs,
                 terms,
@@ -2819,17 +2821,22 @@ class _EntryCase:
         )
         return effective.fraction, effective.binding
 
-    def _usd(self, asset: str, amount: Decimal) -> Decimal:
+    def _usd(self, asset: str, amount: Decimal, *, venue: ContractVenue) -> Decimal:
         if asset in {"USDT", "USDC", "USD1", "U"}:
             return amount
-        return _down(self._usd_fraction(asset, amount))
+        return _down(self._usd_fraction(asset, amount, venue=venue))
 
-    def _usd_fraction(self, asset: str, amount: Decimal) -> Fraction:
+    def _usd_fraction(self, asset: str, amount: Decimal, *, venue: ContractVenue) -> Fraction:
         """Convert liabilities without first discarding fractions of a money quantum."""
         if asset in {"USDT", "USDC", "USD1", "U"}:
             return Fraction(amount)
         account = self.inputs.account(VenueId.KRAKEN)
-        if asset == "USD" and account is not None and account.settlement_pool is not None:
+        if (
+            asset == "USD"
+            and venue_of(venue) is VenueId.KRAKEN
+            and account is not None
+            and account.settlement_pool is not None
+        ):
             return Fraction(amount)  # local venue USD, not aggregate parity
         price = _present(coin_prices(self.inputs).get(asset))
         _require(
@@ -2898,9 +2905,9 @@ class _EntryCase:
                     else Fraction(mark.mark_price) * Fraction(scale)
                 )
                 risk += Fraction(_up(face * phi))
-            gap += Fraction(self._usd(row.margin_asset, row.margin)) + 2 * Fraction(
-                self.ceiling.f_v[spec.venue_id]
-            ) * Fraction(checked.notional_usd)
+            gap += Fraction(
+                self._usd(row.margin_asset, row.margin, venue=row.venue)
+            ) + 2 * Fraction(self.ceiling.f_v[spec.venue_id]) * Fraction(checked.notional_usd)
             keys.add(row.key)
         self.reserved_collateral = self._collateral_extra(include_candidate=False)
         return _up(risk), _up(gap), frozenset(keys)
@@ -2964,7 +2971,7 @@ class _EntryCase:
                     extras.append(Fraction(self.raw_stop))
                 if not extras:
                     continue
-                index = Fraction(self._usd(pool.asset, _ONE))
+                index = Fraction(self._usd(pool.asset, _ONE, venue=pool.venue))
                 before = max(Fraction(0), index - min(existing, default=index))
                 after = max(Fraction(0), index - min([*existing, *extras], default=index))
                 _require(pool.wallet_balance >= 0)
@@ -2999,7 +3006,7 @@ class _EntryCase:
         if candidate.pool_available is not None:
             pending_margin = sum(
                 (
-                    self._usd_fraction(row.margin_asset, row.margin)
+                    self._usd_fraction(row.margin_asset, row.margin, venue=row.venue)
                     for row in self.inputs.reservations
                     if not row.dispatched
                     and row.venue is self.spec.venue

@@ -161,6 +161,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: CLAIM P4 AMD8 ORIGINAL GUARD DEPENDENCY BEFORE EDIT.
+  Existing SI1 saved candidate/adoption6b91b54e from stopped review worktree is recoverable;
+ 14declared new guard/data/test files absent in PR9, only MANIFEST existing. Scope includes
+ those15declared paths, real SI2allowlist/kraken.json(e5b588ce,NEVERstub), scripts/linux_gate.py
+ additive ARM path. Exact fullpath preimages: phase4-guard-dependency/claim-before-code.json.
+ ROOT owns source adoption/sharedMANIFEST/ARM/docs; mv14c_review source gap/compatibility audit.
+ Preserve original frozen75f67054 and old421GREEN/1110PASS+1RED raw evidence; inspect actual
+ failure/import boundary and two source reviews before accepting. Same pre-GO-LIVE normal
+ lead review flow(SI5.1:1594), PR9 draft only; no futureSAFE_BOX cross-vendor approvals claimed.
+ Kernel/data/Frozen AMD8 dependency only; later SI5/6/7/9 services/deploy are not pulled in.
+ Separate required H4 scope reconciliation recovered MV0/MV1 originals/amendments and KR0/KR12
+ prerequisites; map/executecurrentoriginals without donating historical kills. first753aec46a30
+ accepted bounded proofs. RemainingR0native/finalH4/V stillOPEN. No mainmerge/router/LIVE.
+
 - 2026-10-24, Codex01a16a93 / win-naji: FIRST583 BOUNDED H4 CAUSAL PROOFS CLOSED.
   first583904ea9a7 extends361 with223 actual trials (single11+semantic42+V5-170),
   one globally identical payload adds only a new original witness,0extra uniquecredit.
@@ -7208,3 +7222,5 @@ steps with CPython 3.14 and the same hash-pinned locks, as uid 1000, in separate
 namespaces with the gate's own leg environments, and judges them with the gate's own
 `observe()`/`compare()` against `scripts/linux_ledger.json`. The laptop's Docker gate stays the
 authority.
+
+| P4 AMD8 frozen guard dependency adoption | win-naji; Codex01a16a93 ROOT / mv14c_review; PR9 | CLAIMED original SI1 fifteen paths +realSI2 Kraken data+ARM registration; preimages frozen beforeedit. Reviewdraft only, nofutureSAFE_BOX approvals/mainmerge/router/LIVE. |

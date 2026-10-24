@@ -1,0 +1,106 @@
+{
+  "status": "STATIC_MAPPING_REVIEW_COMPLETE_EXECUTION_HOLD",
+  "mapping_complete": true,
+  "execution_complete": false,
+  "phase_acceptance_claimed": false,
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_files": 1257,
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "source_archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "main_rows": 102,
+  "static_READY": 98,
+  "BLOCKED": 4,
+  "equivalent_report_rows": 8,
+  "all_110_original_rows_preserved": true,
+  "all_current_scoped_anchors_equal_one": true,
+  "all_named_primaries_resolve": true,
+  "all_named_primaries_have_assertion_or_raises_oracles": true,
+  "all_102_candidate_texts_AST_parse_only": true,
+  "source_referenced_pins": 27,
+  "referenced_source_and_test_bytes_unchanged_from_b909_to0431127": true,
+  "K1_9_saved_adaptation": "Only optional-name resolver guard in the same SET-1 helper branch; original tuple and adaptation SHA retained.",
+  "unresolved_witnesses": [
+    {
+      "id": "H4-KR1-second-CTX-1",
+      "reason": "Historical direct numeric oracle intentionally traps decimal.Inexact, not AssertionError/DID NOT RAISE. It is a causal financial-context witness, not import infrastructure, but outside the currently approved assertion-only H4 classifier. Root semantic-policy review pending; no test rewrite or old-kill donation."
+    },
+    {
+      "id": "H4-KR1-second-CTX-2",
+      "reason": "Historical direct numeric oracle intentionally traps decimal.Inexact, not AssertionError/DID NOT RAISE. It is a causal financial-context witness, not import infrastructure, but outside the currently approved assertion-only H4 classifier. Root semantic-policy review pending; no test rewrite or old-kill donation."
+    },
+    {
+      "id": "H4-KR1-second-CTX-3",
+      "reason": "Historical direct numeric oracle intentionally traps decimal.Inexact, not AssertionError/DID NOT RAISE. It is a causal financial-context witness, not import infrastructure, but outside the currently approved assertion-only H4 classifier. Root semantic-policy review pending; no test rewrite or old-kill donation."
+    },
+    {
+      "id": "H4-KR1-second-CTX-4",
+      "reason": "Historical direct numeric oracle intentionally traps decimal.Inexact, not AssertionError/DID NOT RAISE. It is a causal financial-context witness, not import infrastructure, but outside the currently approved assertion-only H4 classifier. Root semantic-policy review pending; no test rewrite or old-kill donation."
+    }
+  ],
+  "duplicate_accounting": {
+    "MV14c": "Eight exact old/new/path/tests report duplicates linked EQUIVALENT; no extra execution or credit.",
+    "other_shared_payload_groups": [
+      [
+        "H4-MV14-M14-2",
+        "H4-MV14b-M14-2a"
+      ],
+      [
+        "H4-MV14-M14-3",
+        "H4-MV14b-M14-3a"
+      ],
+      [
+        "H4-MV14-M14-4",
+        "H4-MV14b-M14-4"
+      ],
+      [
+        "H4-MV14-M14-6",
+        "H4-MV14b-M14-6a"
+      ]
+    ],
+    "distinct_named_oracles_preserved": true
+  },
+  "obsolete_rows": {
+    "ids": [
+      "M14-9",
+      "M14-10"
+    ],
+    "reason": "Not in the preserved implemented tables. P4 PLAN.md:1621 later amendment removes escalation/contagion; never reinstate them to satisfy older MV plan prose."
+  },
+  "execution": {
+    "project_imports": 0,
+    "pytest": 0,
+    "Docker": 0,
+    "mutants_executed": 0,
+    "new_kill_credit": 0,
+    "product_or_git_edits": 0
+  },
+  "catalogues": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\R13-static-catalogue.json",
+      "sha256": "6fdd04468b028fd563a1de10f27f5071eb65b4b46e6cb172eb1a093897910c22",
+      "rows": 22
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14-static-catalogue.json",
+      "sha256": "14dcd99318e35ffbc9b5a219d36531ea3a88c7c004540a4a39ec8604c99d02d8",
+      "rows": 8
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14b-static-catalogue.json",
+      "sha256": "3c6acd59fa7d2495d5c68b026ca53c780bfb0c3b279952bae8ca0f0c886eb279",
+      "rows": 52
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\KR1-second-static-catalogue.json",
+      "sha256": "fa4e3f57b8759de908f6cfbfe5ee31341169adc8c10d3a4d8b53ff8fa4bdb190",
+      "rows": 20
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14c-witnesses-static-catalogue.json",
+      "sha256": "c6e00140bd4cbdab16e91e4ec93665df174644324a92b72bc4efe30acbc9ecdf",
+      "rows": 8
+    }
+  ],
+  "mapping_summary_sha256": "a1066e146f2f3d805c4c4bda739c35c9ce5c8b99b9d94da80be368d6b5f5ca3e",
+  "next": "Root mapping review/release. CTX1..4 remain blocked until narrow semantic classifier decision; do not alter tests or rerun historical campaigns to satisfy tool wording."
+}

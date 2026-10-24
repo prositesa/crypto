@@ -1,0 +1,21 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_engine_limit_properties.py::test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling
+Timeout (0:02:00)!
+Thread 0x00007261f8db1380 [python] (most recent call first):
+  <invalid frame>
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_engine_limit_properties.py::test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling:
+
+  - during generate phase (171.54 seconds):
+    - Typical runtimes: ~ 7-27 ms, of which ~ 1-2 ms in data generation
+    - 10000 passing, 0 failing, and 256 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+1 passed in 172.67s (0:02:52)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T17:10:47.800505+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 249844, "steps": {"snapshot": {"exit": 0, "seconds": 10.7, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 175.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P4-THOROUGH37-P25: pytest-B

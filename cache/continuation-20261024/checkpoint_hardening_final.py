@@ -8,6 +8,10 @@ tree = root / '.claude/worktrees/codex-p4-hardening'
 cache = root / '.cache/continuation-20261024/hardening-recovery'
 audit_path = cache / 'union-audit.json'
 assert audit_path.exists(), 'Wait for independent raw-XML union audit.'
+audit = json.loads(audit_path.read_text(encoding='utf-8'))
+assert audit['status'] == 'FOCUSED_WINDOWS_UNION_VERIFIED_LINUX_PENDING'
+assert audit['distinct_cases'] == 755 and audit['final_outcomes'] == {'passed': 755}
+assert audit['issues'] == []
 h1 = json.loads((cache / 'H1/result.json').read_text(encoding='utf-8'))
 h2 = json.loads((cache / 'H2/final-verification.json').read_text(encoding='utf-8'))
 assert 'engine never calls verifier' not in h2['independence']

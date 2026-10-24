@@ -1,0 +1,7 @@
+Depends on #4; the user merges into main.
+
+Saved H1/H2 hardening changes were unfinished and absent from the active source. This recovers them after reproducing25 assertion failures: same-instrument pending-leg guards and independent verification, fail-closed prior-day restore, exact sizing/leverage/cap arithmetic, and the actual MARKET-to-LIMIT execution price.
+
+Compatibility checks exposed an additional whole-order pool-rounding defect. Pool caps now round native margin once, add the exact fee, choose the largest feasible grid quantity and report the actual rounded cash use. Existing limits, defaults, ledger and gate budgets remain unchanged.
+
+Validation:755 distinct focused Windows cases by raw-XML union, with unaffected results reused and no duplicate recheck credit; scoped Ruff/format/mypy pass. Two bounded independent reviews are closed. Original RED/INFRA results and source pins are preserved in the canonical shared cache. The first source-pinned Linux check is next; full Linux/ARM and phase acceptance remain pending. See docs/HANDOFF.md for exact evidence and next step.

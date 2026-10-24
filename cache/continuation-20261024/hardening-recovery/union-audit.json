@@ -1,5 +1,5 @@
 {
-  "status": "AUDIT_MISMATCH_DO_NOT_CREDIT_755",
+  "status": "FOCUSED_WINDOWS_UNION_VERIFIED_LINUX_PENDING",
   "created_utc": "2026-10-24T00:36:19.218423+00:00",
   "audit_scope": "Evidence only: parsed raw XML case identities and final replacement maps, read receipts, hashed current files. No tests, imports of project code, product/docs/git edits, or new gate.",
   "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p4-hardening",
@@ -18,7 +18,6 @@
   "final_outcomes": {
     "passed": 755
   },
-  "raw_credited_cohort_observations": 811,
   "repeat_observations_not_additional_cases": 56,
   "cross_cohort_intersections": {
     "H1 / H2": [],
@@ -176,7 +175,8 @@
       "H2/final-verification.json"
     ],
     "phase_acceptance": false,
-    "authoritative_linux_gate": "PENDING_PARENT_COORDINATION; this is focused Windows causal union only."
+    "authoritative_linux_gate": "PENDING_PARENT_COORDINATION; this is focused Windows causal union only.",
+    "H1_mapping_correction": "Five existing restore node labels corrected only in this independent audit from wrong test_hardening_bypass namespace to actual XML test_state namespace; producer file and all raw XML preserved."
   },
   "current_eight_key_pins": {
     "src/trader_domain/risk_book.py": {
@@ -502,9 +502,7 @@
     "H2/saved-r1-result.json": "aae1e2059248e65a3d572ebe46b8f43e24802f3176a0551b5d866e44073939a5",
     "H2/pool-counterexample-red-result.json": "269f86dc189dd6664e5698ae3bbd266e608a8a3ab66104f3030092d2f95734e0"
   },
-  "issues": [
-    "H1 selected22/reused42 mapping mismatch"
-  ],
+  "issues": [],
   "cases": [
     {
       "identity": "tests.unit.risk.test_book::test_a_binance_candidate_without_a_fresh_last_price_is_a_calc_failure",
@@ -11300,5 +11298,54 @@
       "causal_production_reuse": true,
       "reuse_basis": "Original300 passing compatibility cases retained; exact five pool-underfill failure identities replaced by final repair run."
     }
-  ]
+  ],
+  "resolved_audit_findings": [
+    {
+      "original_audit_status": "AUDIT_MISMATCH_DO_NOT_CREDIT_755",
+      "original_issue": "H1 selected22/reused42 mapping mismatch",
+      "classification": "Producer causal-map module-label error; no result/count/coverage deficit.",
+      "producer_file_preserved_unchanged": true,
+      "explicit_identity_corrections": [
+        {
+          "producer_label": "tests.unit.risk.test_hardening_bypass::test_durable_books_fail_closed_until_a_verified_restore",
+          "authoritative_xml_identity": "tests.unit.risk.test_state::test_durable_books_fail_closed_until_a_verified_restore",
+          "evidence": "H1/final-windows/results.xml",
+          "passed": true,
+          "reason": "Five separately selected existing restore compatibility cases were mistakenly assigned the new H1 test module in the saved causal-selection labels. Raw XML identifies test_state; unique exact names resolve the labels without adding or rerunning cases."
+        },
+        {
+          "producer_label": "tests.unit.risk.test_hardening_bypass::test_future_outcomes_and_state_snapshots_are_refused",
+          "authoritative_xml_identity": "tests.unit.risk.test_state::test_future_outcomes_and_state_snapshots_are_refused",
+          "evidence": "H1/final-windows/results.xml",
+          "passed": true,
+          "reason": "Five separately selected existing restore compatibility cases were mistakenly assigned the new H1 test module in the saved causal-selection labels. Raw XML identifies test_state; unique exact names resolve the labels without adding or rerunning cases."
+        },
+        {
+          "producer_label": "tests.unit.risk.test_hardening_bypass::test_state_record_round_trip_keeps_every_counter_and_scope",
+          "authoritative_xml_identity": "tests.unit.risk.test_state::test_state_record_round_trip_keeps_every_counter_and_scope",
+          "evidence": "H1/final-windows/results.xml",
+          "passed": true,
+          "reason": "Five separately selected existing restore compatibility cases were mistakenly assigned the new H1 test module in the saved causal-selection labels. Raw XML identifies test_state; unique exact names resolve the labels without adding or rerunning cases."
+        },
+        {
+          "producer_label": "tests.unit.risk.test_hardening_bypass::test_tampering_and_foreign_scope_cannot_restore",
+          "authoritative_xml_identity": "tests.unit.risk.test_state::test_tampering_and_foreign_scope_cannot_restore",
+          "evidence": "H1/final-windows/results.xml",
+          "passed": true,
+          "reason": "Five separately selected existing restore compatibility cases were mistakenly assigned the new H1 test module in the saved causal-selection labels. Raw XML identifies test_state; unique exact names resolve the labels without adding or rerunning cases."
+        },
+        {
+          "producer_label": "tests.unit.risk.test_hardening_bypass::test_unknown_or_malformed_saved_fields_fail_closed_even_with_recomputed_hash",
+          "authoritative_xml_identity": "tests.unit.risk.test_state::test_unknown_or_malformed_saved_fields_fail_closed_even_with_recomputed_hash",
+          "evidence": "H1/final-windows/results.xml",
+          "passed": true,
+          "reason": "Five separately selected existing restore compatibility cases were mistakenly assigned the new H1 test module in the saved causal-selection labels. Raw XML identifies test_state; unique exact names resolve the labels without adding or rerunning cases."
+        }
+      ],
+      "corrected_map_partitions_base_64_into22and42": true
+    }
+  ],
+  "resolved_utc": "2026-10-24T00:37:31.189222+00:00",
+  "raw_final_cohort_observations": 811,
+  "raw_observations_note": "811 observations include seven original assertion failures and56 repeat observations. Only755 final unique passing identities receive credit."
 }

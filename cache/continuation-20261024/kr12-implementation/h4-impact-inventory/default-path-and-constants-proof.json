@@ -1,0 +1,193 @@
+{
+  "status": "CONDITIONAL_DEFAULT_PATH_AND_FIVE_CONSTANT_PROOFS_SOURCE_ONLY_NOT_ACCEPTANCE",
+  "source_r5_receipt_sha256": "0143927a2588cb60fd381b5860693bf73dd6ef132dd3c40eebd7500322b259a3",
+  "first991_sha256": "67e66c4f469155bb7fdd697e2c022158ce4f64b65369344da7c13a294cd8bfce",
+  "executable_AST_reduction_proofs": [
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "declaration": "NavLedger",
+      "original_file_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+      "final_r5_file_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+      "original_AST_sha256": "a74708bed56838469732d87faa1bf484d372f3ed72053bd702cdac0e1a6ff886",
+      "final_r5_AST_sha256": "33c6b1493add77498edb41d130464bf0494aebfd00d8794bacc74cb68c37c2cb",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "reference_delta/reference_flow are absent or None, as in original APIs. Old fields/serialization remain; explicit KR12 reference-flow values are excluded from this reduction.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "declaration": "RiskObservation",
+      "original_file_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+      "final_r5_file_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+      "original_AST_sha256": "d7af158342a094a69b88ee70501bd96cd4992c9f7952b24780a5a173c9af43b3",
+      "final_r5_AST_sha256": "62bd10db88ebbb1d7de8805ff7e0d304d784c889b3cd82672d5d3f725dbbbbdd",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "reference_delta/reference_flow are absent or None, as in original APIs. Old fields/serialization remain; explicit KR12 reference-flow values are excluded from this reduction.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "declaration": "_observe",
+      "original_file_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+      "final_r5_file_sha256": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+      "original_AST_sha256": "391e54609cddb7f85d845ba0f624c04a26526519405dad04aebe95ba4ca81ebd",
+      "final_r5_AST_sha256": "0706b00da37e630d918cef807e5816e1933cf86286da5607e67aeeeb6a23df77",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "reference_delta/reference_flow are absent or None, as in original APIs. Old fields/serialization remain; explicit KR12 reference-flow values are excluded from this reduction.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "declaration": "EvaluationPolicy",
+      "original_file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "final_r5_file_sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "original_AST_sha256": "39556278d300408a3388305a73adbec62bf0fa4585140bbc4207c71581119846",
+      "final_r5_AST_sha256": "6a46d708f75704b4e62eeaabf34369dbd22e641739b526d7165da2db519186cf",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "Both new optional settlement policy fields are None. The conditional hash insert and settlement-only validation do not execute.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "declaration": "AccountState",
+      "original_file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "final_r5_file_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "original_AST_sha256": "5de66343b847e3e119288093af8260ad070d0eeabdb69ff3fadd268946fb56af",
+      "final_r5_AST_sha256": "2f9f032d7b04717966b0eb6e2cdabff3c762af99b7c17098d59e33efd8cdbab0",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "New settlement_pool and settlement_history are absent/None. Existing settlement/basis fields already existed in original KR1 and are not deleted or assumed absent.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "declaration": "RiskInputs",
+      "original_file_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "final_r5_file_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "original_AST_sha256": "5533fc551206ac9bb8a3679715a0872a061026475c8aa80c070a772ea827364a",
+      "final_r5_AST_sha256": "df4e79d506cebb0033a441c8e7c38540ad25604dedf34b5507a2da3100cc7d35",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "New settlement_pool and settlement_history are absent/None. Existing settlement/basis fields already existed in original KR1 and are not deleted or assumed absent.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "declaration": "_asset_usd",
+      "original_file_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "final_r5_file_sha256": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1",
+      "original_AST_sha256": "b0e66e25f5f8b5b1c55421672309f32dd5d0cbe35f744c98b0434e3c3e93a444",
+      "final_r5_AST_sha256": "b2047a78d492a0634fdb985437c231616b5445b44de6adde82b781b236972da2",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "The native KrakenUSD parity predicate is false (source owner nonKraken OR no original Kraken componentaccount). Existing index/stable conversion is unchanged.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "declaration": "_EntryCase._usd",
+      "original_file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "final_r5_file_sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "original_AST_sha256": "6af6729b82fd6e3cec9d5f640f793d2e60b49adfbaf8eba2c5e29e71f21c7678",
+      "final_r5_AST_sha256": "5694475374eaeb4f2652655010fab8fd6b6ba64978fdbee2516a4d868fd2b7bc",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "The native KrakenUSD parity predicate is false. The required owner keyword is a new explicit caller context; reverse only it for old-function comparison.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "declaration": "_EntryCase._usd_fraction",
+      "original_file_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "final_r5_file_sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "original_AST_sha256": "619b56e9fd68c6cfd141435c830d13365914de064d7c88092f2fc99eaa08d217",
+      "final_r5_AST_sha256": "035dd297c6c7f0bec10ee0c63ffb9b1ebeed9a4df952e7536bc5806c79449399",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "The native KrakenUSD parity predicate is false. The required owner keyword is a new explicit caller context; reverse only it for old-function comparison.",
+      "docstrings_excluded_from_executable_comparison": true
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "declaration": "_Check._usd",
+      "original_file_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "final_r5_file_sha256": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741",
+      "original_AST_sha256": "17615e530cf2b36d9ac0d7ab5b296a2bc6e970eadcc5972e1cf1370330eab6cc",
+      "final_r5_AST_sha256": "03f520db29bb8f658df34d5325743a4cf84da43187c4cd488283e0e5327e5273",
+      "conditional_AST_exact_after_declared_dead_path_reduction": true,
+      "required_input_condition": "The native KrakenUSD parity predicate is false; stable/index/freshness paths remain exactly original.",
+      "docstrings_excluded_from_executable_comparison": true
+    }
+  ],
+  "module_constant_anchor_granularity_resolved": [
+    {
+      "id": "H4-KR1-second-K1-7",
+      "path": "src/trader_domain/risk_inputs.py",
+      "module_constant": "COLLATERAL_WALLET_ASSETS",
+      "whole_assignment_AST_exact": true,
+      "AST_sha256": "26561402158508e51d5049373dcb160ead507f97edfe7c7489d944cae8b8c691",
+      "primary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table"
+      ]
+    },
+    {
+      "id": "H4-KR1-second-K1-12",
+      "path": "src/trader_domain/risk_inputs.py",
+      "module_constant": "COLLATERAL_WALLET_ASSETS",
+      "whole_assignment_AST_exact": true,
+      "AST_sha256": "26561402158508e51d5049373dcb160ead507f97edfe7c7489d944cae8b8c691",
+      "primary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_collateral_wallet_modes_have_the_full_fail_closed_truth_table"
+      ]
+    },
+    {
+      "id": "H4-R11-H5A-M1",
+      "path": "src/trader_domain/risk_inputs.py",
+      "module_constant": "ASSUMED_AUTHORITY_BOOKS",
+      "whole_assignment_AST_exact": true,
+      "AST_sha256": "78922471758a0ce6b0b961377831f0f774eafef41e5457c6f2b19731d31a7f81",
+      "primary_nodes": [
+        "tests/unit/risk/test_r9_contracts.py::test_only_backtest_and_simulation_admit_the_lab_assumed_arming",
+        "tests/unit/risk/test_r9_contracts.py::test_the_lab_books_are_exactly_backtest_and_simulation",
+        "tests/unit/risk/test_verify_independence.py::test_the_entry_gate_refuses_the_lab_assumed_arming_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_every_entry_action_under_the_lab_kind_is_gated_by_its_book"
+      ]
+    },
+    {
+      "id": "R3.R3-M5b",
+      "path": "src/trader_domain/risk_inputs.py",
+      "module_constant": "SYNTHETIC_BRACKET_BOOKS",
+      "whole_assignment_AST_exact": true,
+      "AST_sha256": "0fb8e13116ad7db329e075fea508c8265dec0b972c00e90748e22a84bdfc81e5",
+      "primary_nodes": [
+        "tests/unit/risk/test_inputs.py::test_the_best_table_is_admissible_real_newest_and_the_read_wins_a_tie",
+        "tests/unit/risk/test_inputs.py::test_the_bracket_admissibility_matrix"
+      ]
+    },
+    {
+      "id": "R3.R3-M6",
+      "path": "src/trader_domain/risk_inputs.py",
+      "module_constant": "PROXY_LIQUIDITY_BOOKS",
+      "whole_assignment_AST_exact": true,
+      "AST_sha256": "130202cc32ebb6cbbb6fab1bd206f58e9d796599e3ec233969094626c2e20a08",
+      "primary_nodes": [
+        "tests/unit/risk/test_inputs.py::test_the_liquidity_source_admissibility_matrix"
+      ]
+    }
+  ],
+  "serialization_source_proof": [
+    "AccountState.settlement_pool and RiskInputs.settlement_history are new Field(default=None, exclude_if=_absent); _absent is value is None. Old RiskInputs.settlement/basis already used this exact omission rule and retain their prior AST.",
+    "RiskObservation.reference_flow is new Field(default=None, exclude_if=_absent). Removing only this omitted field yields the exact old class AST. Old fields, serializers and defaults are unchanged.",
+    "EvaluationPolicy.policy_hash conditionally adds the two settlement fields only when at least one is notNone. Reducing that conditional plus no-op validation at defaults yields the exact old EvaluationPolicy AST.",
+    "NavLedger.flow defaultreference_deltaNone reduces exactly to original amount-based unit/reference equations; _observe with absent/Nonereference_flow reduces to original flow condition/call and remainder AST."
+  ],
+  "important_limits": [
+    "These are conditional executable-source proofs, not per-baseline branch traces or current source mutation kills. Raw historical arbitrary RiskInputs were not serialized.",
+    "Original validated RiskInputs cannot supply new typed SettlementPool/history objects that were not defined by those source APIs; still inspect actual named fixtures for pre-existing KrakenUSD pools/quotes/basis and model_copy extras before applying a no-USD predicate proof.",
+    "The four newly aligned FX gate predicates require actualKrUSD-pool absence, a stronger condition than missing new component facts. Do not infer that condition solely from unchanged target/oracle AST or loaded module names.",
+    "New native venue keywords must be checked per original caller, already independently mapped25/25; no candidate-venue fallback is permitted.",
+    "Full final integrated manifest and unaffected dependency pin equality remain pending. Historical first991 acceptance is preserved on its original native sources."
+  ],
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "docker": 0,
+    "source_writes": 0
+  }
+}

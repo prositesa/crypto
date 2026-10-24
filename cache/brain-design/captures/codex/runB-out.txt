@@ -1,0 +1,107 @@
+SUMMARY case2-exec-success                 exit=1 wall=26.224s hwm=338880 kB samples=507 empty_after=0
+raw (unredacted) run dir, stays on the router: /home/trader/ai-probe/captures/codex/20261024T133225Z
+=====BEGIN-VIEW case2-exec-success.txt
+# codex_cli capture: case2-exec-success
+purpose: production exec flag set, 2-field schema, the prompt asks to echo the integer N (one model call)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T13:32:26Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/home/trader/ai-probe/captures/codex/20261024T133225Z/case2-exec-success/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 180 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex exec - --json --ephemeral --skip-git-repo-check --sandbox read-only -c features.shell_tool=false -c features.unified_exec=false -c web_search=disabled -c check_for_update_on_startup=false -m gpt-6-luna --output-schema /home/trader/ai-probe/captures/codex/20261024T133225Z/case2-exec-success/in/schema.json -o /home/trader/ai-probe/captures/codex/20261024T133225Z/case2-exec-success/out/last.json
+stdin (in/prompt.txt):
+  Reply with only a JSON object that has exactly two keys: "ok" with the boolean value true, and "n" with the integer 5485. Do not use any tool and do not read or write files. No other text.
+schema (in/schema.json): {"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false}
+exit: 1
+wall_s: 26.224
+peak_rss: VmHWM 338880 kB (process codex), /proc/<pid>/status of the whole process tree sampled every 0.05 s, 507 samples; tree VmRSS-sum peak 339664 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 348668 kB (launcher itself 16832 kB); /usr/bin/time is not installed
+processes seen in the tree: codex, timeout
+trader threads before/after (prlimit --nproc=512 counts them): 8 / 7
+stdout JSONL event types in order: thread.started, item.completed, turn.started, error, error, error, error, item.completed, error, error, error, error, error, error, turn.failed
+stdout item events: item.completed:error, item.completed:error
+lockdown (item types other than agent_message/reasoning/error): none
+error / turn.failed events: Reconnecting... 2/5 (workspace routing discovery unauthorized (401)) | Reconnecting... 3/5 (workspace routing discovery unauthorized (401)) | Reconnecting... 4/5 (workspace routing discovery unauthorized (401)) | Reconnecting... 5/5 (workspace routing discovery unauthorized (401)) | Reconnecting... 1/5 (workspace routing discovery unauthorized (401)) | Reconnecting... 2/5 (workspace routing discovery unauthorized (401)) | Reconnecting... 3/5 (workspace routing discovery unauthorized (401)) | Reconnecting... 4/5 (workspace routing discovery unauthorized (401)) | Reconnecting... 5/5 (workspace r
+answer in out/last.json: file absent
+out/ files after: (none)
+tmp/ (TMPDIR) files after: (none)
+===== stdout (1651 bytes after redaction) =====
+{"type":"thread.started","thread_id":"01a16e1c-d79c-7dd2-b163-0c3e96530feb"}
+{"type":"item.completed","item":{"id":"item_0","type":"error","message":"Code Mode is unavailable because failed to spawn code-mode host /home/trader/.local/opt/codex-0.162.1/codex-code-mode-host: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."}}
+{"type":"turn.started"}
+{"type":"error","message":"Reconnecting... 2/5 (workspace routing discovery unauthorized (401))"}
+{"type":"error","message":"Reconnecting... 3/5 (workspace routing discovery unauthorized (401))"}
+{"type":"error","message":"Reconnecting... 4/5 (workspace routing discovery unauthorized (401))"}
+{"type":"error","message":"Reconnecting... 5/5 (workspace routing discovery unauthorized (401))"}
+{"type":"item.completed","item":{"id":"item_1","type":"error","message":"Falling back from WebSockets to HTTPS transport. workspace routing discovery unauthorized (401)"}}
+{"type":"error","message":"Reconnecting... 1/5 (workspace routing discovery unauthorized (401))"}
+{"type":"error","message":"Reconnecting... 2/5 (workspace routing discovery unauthorized (401))"}
+{"type":"error","message":"Reconnecting... 3/5 (workspace routing discovery unauthorized (401))"}
+{"type":"error","message":"Reconnecting... 4/5 (workspace routing discovery unauthorized (401))"}
+{"type":"error","message":"Reconnecting... 5/5 (workspace routing discovery unauthorized (401))"}
+{"type":"error","message":"workspace routing discovery unauthorized (401)"}
+{"type":"turn.failed","error":{"message":"workspace routing discovery unauthorized (401)"}}
+===== stderr (2166 bytes after redaction) =====
+2026-10-24T13:32:26.873793Z ERROR codex_models_manager::manager: failed to refresh available models: unexpected status 401 Unauthorized: Encountered invalidated oauth token for user, failing request, url: https://chatgpt.com/backend-api/codex/models?client_version=<redacted:query-value> cf-ray: a4f958fabf0b78a7-JED, request id: req_c4459a8732a745f7a36310a0f3e226e1, auth error: 401, auth error code: token_revoked
+2026-10-24T13:32:27.083224Z ERROR codex_models_manager::manager: failed to refresh available models: unexpected status 401 Unauthorized: Encountered invalidated oauth token for user, failing request, url: https://chatgpt.com/backend-api/codex/models?client_version=<redacted:query-value> cf-ray: a4f958faba71b115-JED, request id: req_1c84291b6a654ab089c30a3f8fcdab94, auth error: 401, auth error code: token_revoked
+2026-10-24T13:32:27.444700Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 401: {\n  \"error\": {\n    \"message\": \"Encountered invalidated oauth token for user, failing request\",\n    \"type\": null,\n    \"code\": \"token_revoked\",\n    \"param\": null\n  },\n  \"status\": 401\n}")
+2026-10-24T13:32:27.713691Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 401: {\n  \"error\": {\n    \"message\": \"Encountered invalidated oauth token for user, failing request\",\n    \"type\": null,\n    \"code\": \"token_revoked\",\n    \"param\": null\n  },\n  \"status\": 401\n}")
+2026-10-24T13:32:27.962590Z ERROR codex_login::auth::manager: Failed to refresh token status=401 Unauthorized detail=TokenErrorDetail { error_code: Some("refresh_token_invalidated"), error_message: Some("Your session has ended. Please log in again."), .. }
+2026-10-24T13:32:29.803864Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 401: {\n  \"error\": {\n    \"message\": \"Encountered invalidated oauth token for user, failing request\",\n    \"type\": null,\n    \"code\": \"token_revoked\",\n    \"param\": null\n  },\n  \"status\": 401\n}")
+===== end =====
+redactions applied: query-value=2
+=====END-VIEW case2-exec-success.txt
+=====BEGIN-TGZ
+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
+/wvyeTyP5/E8nsfzeB7/4fEvicWDwwAoAAA=
+=====END-TGZ

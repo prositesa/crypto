@@ -1,0 +1,60 @@
+SUMMARY case1b-login-status-signed-out     exit=1 wall=0.22s hwm=124736 kB samples=5 empty_after=0
+raw (unredacted) run dir, stays on the router: /home/trader/ai-probe/captures/codex/20261024T133147Z
+=====BEGIN-VIEW case1b-login-status-signed-out.txt
+# codex_cli capture: case1b-login-status-signed-out
+purpose: status command with a fresh empty CODEX_HOME, i.e. signed out (no model call; the real login is not touched)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T13:31:47Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/home/trader/ai-probe/captures/codex/20261024T133147Z/case1b-login-status-signed-out/tmp
+  CODEX_HOME=/home/trader/ai-probe/captures/codex/20261024T133147Z/case1b-login-status-signed-out/codex-home-empty
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 60 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex login status
+stdin: /dev/null
+exit: 1
+wall_s: 0.22
+peak_rss: VmHWM 124736 kB (process codex), /proc/<pid>/status of the whole process tree sampled every 0.05 s, 5 samples; tree VmRSS-sum peak 125536 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 129184 kB (launcher itself 16828 kB); /usr/bin/time is not installed
+processes seen in the tree: codex, setpriv, timeout
+trader threads before/after (prlimit --nproc=512 counts them): 5 / 5
+out/ files after: (none)
+tmp/ (TMPDIR) files after: (none)
+empty CODEX_HOME files after: tmp/arg0/codex-arg0Q0m0Yx/.lock (0 bytes), tmp/arg0/codex-arg0Q0m0Yx/apply_patch (254866040 bytes), tmp/arg0/codex-arg0Q0m0Yx/applypatch (254866040 bytes), tmp/arg0/codex-arg0Q0m0Yx/codex-execve-wrapper (254866040 bytes), tmp/arg0/codex-arg0Q0m0Yx/codex-linux-sandbox (254866040 bytes)
+===== stdout (0 bytes after redaction) =====
+
+===== stderr (14 bytes after redaction) =====
+Not logged in
+===== end =====
+redactions applied: none
+=====END-VIEW case1b-login-status-signed-out.txt
+=====BEGIN-TGZ
+H4sIAAAAAAAAA+1WW2/qRhDm2b9ipL6AhK9gh5K6UpqkJ9EhlxJy2p4Xy9gDrOKbdtdA+us7a0PT
+pMlJeomqqvsh4b3MzM5+c7Etu/PucAgHjqOe7oH/6LlHx/W94MAduL4z6Diu4w+cDvjv71qnUwsZ
+c4CO5HGK/GW51/b/o7DsJBbozs2sXLLCJDJkLUzBlgWmZllLS27l3z1DBTh4Of5D+j2JP428Djj/
+xAVfw/88/l9BUqa4jZKMQRJXsuY4hi+nhFHVvCoFybVbZCHP4yKFDZMriGHBUawA80rew/HVyelP
+0dnVxWkfmIUWtGaAzEC3KCGnwzM6L8sOQa4QOMYZNOcCE1CUEmRZJytMe8aqFHIMbRjMdSWAkxHk
+dHohY1Yg78OEFfUWfCuwBhDHPFkFwz7UgoRaNWPOipjfj8FelTna7aJtZSU5YJeVtBsuTMdyA89y
+25mh8kNiGtUyGYPneIHpOqY3nLmD8cAdDw8+G8kmfWIyZmbFyznaLQtdLCRnKGCOi1IR7PQhXpDz
+NOoZWKyhqy5/PTm6tPKULuABMVJuzIwJ2Yd5zTJJtJa5uiz5U0hxqMhZsWIJrFghZ+Rhb2wAXB/N
+zsI3XW9s14LbxMhY/ZGqitIjVVojjz6Ex9bt7HtzpKbH0dFk8ruF2efwdnasBqfTizCt8zmNL6+i
+46vJ1TR01cbF9cn5NHyenl3GidYzW7HrOg23A5eYfaU32TKv6ISHHHufU1rWlGWzCaexz/fudVlh
+ATFfrvvQpElU4CYSKAQri3DGa+xDklGpRItUNPNDaJNWshxVDYSwj4K9XzLvwG9C+ewOBM7DhkBZ
+cbYG06xSjOWKnIaP55MJLRSlSb6YalvQ9EGn4hnLGRkzE0rF0GlkFyzDUHGiZkRaEvquR+OFYL9g
+SI3ZGY2CYWPn7ZWzq+OWUCqjlFIN7BTXdlFnmYFbRvXsGhtK9UhQJVieZ1QY30Vc0PRTfvbjBbje
+8GAQwN130FVuEbNtv+r1wVYL9jcVS7+1d42oXDRNZLMqM4S9vOSIIOK8yqjv4Br5PR3l+CD6xGa7
+TtXUSH3Kpzc3pqhzUH7Q4b7fHH4ICS+FMKkRJXewRMlrES+xO729OfpwGh2fnU9OpqeXPYvXUR5v
+yX/S/dodDRvHs7guSJMDkwKzBbjByBvRTu/wcYj3HY+pEs/IW2N3BWocAinRiEx1PeXquKWB0q5N
+gf4+o4w2NCRIrTTddxy76TaKw33wH6KclDX1E2U5742JEht8Q6U9qKQQ+z5FzbrAnkEVZ0O3rene
+sxJP+/5jIaVP9eLs8kUNf3By5+dtk0t30HVgfi9RUHxfFo2rKruPqlgmK+h6/nAUBPQJ8VbFv6DX
+LuAWkzWaG05mFJl/3kKm3k+moN4xL7d/NGCEClQwafN63C231NGbMY0TSX2lB42Y8SCNnLxxh18W
+v6TMooJcUhFQt291kZpYu/ubOOkTSQzpjabiafzb3ycaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoa
+Ghpvx68dQ8kTACgAAA==
+=====END-TGZ

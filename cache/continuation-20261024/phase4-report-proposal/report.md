@@ -96,6 +96,7 @@ inputs, 2 usage, and 4 not run. Actual `limits` exited 0. The original public `c
 with `ValueError` and no verdict; a separate diagnostic encountered `MarketRestError` and
 does not establish the first cause. A current-source post-repair public check and measured
 request weight below 40 remain open. Unprinted weight is UNKNOWN, not zero.
+A rolling-window snapshot alone is not a cumulative-weight measurement.
 
 Three production observations remain missing: rolling 24h quote volume, last trade price,
 and an independent predicted/last-settled funding pair. Explicit positive fixtures do not

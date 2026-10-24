@@ -3,36 +3,36 @@
   "records": [
     {
       "path": "src/trader/admin/ctl/entry.py",
-      "sha256": "15627c9299ee887a1e12b890fa5db10b60cb64669c3cc1175a322f3c15c39833",
-      "bytes": 5168,
+      "sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+      "bytes": 5202,
       "syntax": "PASS",
       "named_tests": []
     },
     {
       "path": "src/trader/admin/vault/__main__.py",
-      "sha256": "9ba8e416f53218776bf7ecfde6db639de52c6a6352f4003dee6749deadda0347",
-      "bytes": 2653,
+      "sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+      "bytes": 2693,
       "syntax": "PASS",
       "named_tests": []
     },
     {
       "path": "src/trader/admin/vault/production.py",
-      "sha256": "242a4797fd27c6c7fde5f87e668efce5b0537103c37431ec07a0a1fe959acd71",
-      "bytes": 5094,
+      "sha256": "c3538850ecdfe122aebd5fe5c4a046748039b9536c50f37c12fdf760b763d8c1",
+      "bytes": 5205,
       "syntax": "PASS",
       "named_tests": []
     },
     {
       "path": "src/trader/admin/vault/vault_commands.py",
-      "sha256": "d87b3a4cf6488138f2a04dcf7e9c270bb648e91c34cd58ee13c34ea1e4ebd291",
-      "bytes": 5605,
+      "sha256": "7c0f6f6b2ace6bf9a7956f00c4dde13d3a7908865ef748b894f53e30e868c317",
+      "bytes": 5886,
       "syntax": "PASS",
       "named_tests": []
     },
     {
       "path": "src/trader/admin/vault/commands.py",
-      "sha256": "2787e44878694b04b59324ed4c61f9a253f055ed53054bba73fd57cf52cf26dc",
-      "bytes": 21149,
+      "sha256": "382f4d70dd0709cbe1f436dc4a65d01ba077adb2dd287d46fd7970698c50c483",
+      "bytes": 21198,
       "syntax": "PASS",
       "named_tests": []
     },
@@ -52,8 +52,8 @@
     },
     {
       "path": "tests/unit/ctl/test_entry.py",
-      "sha256": "1a5e5897961b46f4482b9936f95ce415167902e28b97410135b6c99ef7d5f6ae",
-      "bytes": 11494,
+      "sha256": "5aec70b530c3cee8a36306a760713fa2471e0e12200fc25b7e7e809269640a2b",
+      "bytes": 11516,
       "syntax": "PASS",
       "named_tests": [
         "test_main_without_arguments_prints_the_usage_and_exits_with_two",
@@ -91,8 +91,8 @@
     },
     {
       "path": "tests/unit/ctl/test_key_model_wiring.py",
-      "sha256": "586ef45d4638f7f041f913f9340c688f0268c83a1b45774429bbf96e50dbb8c0",
-      "bytes": 10424,
+      "sha256": "bac86ce4c8de6a7781c783c1a87afeb33ad60c4c7f2214e4e31ebf1d305288ec",
+      "bytes": 10383,
       "syntax": "PASS",
       "named_tests": [
         "test_the_production_model_is_the_registry_default_which_is_the_users_decision",
@@ -211,8 +211,8 @@
     },
     {
       "path": "tests/unit/vault/test_commands.py",
-      "sha256": "15aba340d187ff512fbbd93e6c80ebfa5a91719e6a5f57336011bc7c1f50d832",
-      "bytes": 34291,
+      "sha256": "0f5c122c2e4990497e2245466dfaf6b478683110ce958c7ba6909725d6fa28c9",
+      "bytes": 34297,
       "syntax": "PASS",
       "named_tests": [
         "test_the_registry_lists_exactly_the_documented_commands",
@@ -294,8 +294,8 @@
     },
     {
       "path": "tests/unit/vault/test_linux_cli.py",
-      "sha256": "e43732155148395095b106cfb7f1ad579ccc620ce2f3add35ff61004347ffd43",
-      "bytes": 9860,
+      "sha256": "d7425dfafa4fd439acd95d40c4276e133755938389e117f3bd3828c2cd92e6f8",
+      "bytes": 10146,
       "syntax": "PASS",
       "named_tests": [
         "test_descriptor_metadata_is_bounded_and_never_echoed",
@@ -311,8 +311,8 @@
     },
     {
       "path": "tests/unit/vault/test_vault_commands.py",
-      "sha256": "0ad96aca2fed76a693ba054caeffc290e927543a77fef9e548840a7ed21b4336",
-      "bytes": 11610,
+      "sha256": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+      "bytes": 13424,
       "syntax": "PASS",
       "named_tests": [
         "test_exact_seven_vault_verbs_do_not_add_a_plaintext_private_export",
@@ -325,6 +325,9 @@
         "test_backup_is_exact_ciphertext_and_restore_uses_managed_generation",
         "test_export_is_same_uid_ciphertext_and_will_not_overwrite",
         "test_rotate_uses_delivered_next_and_carries_truthful_generation",
+        "test_locked_vault_only_offers_documented_status_or_recovery",
+        "test_export_rejects_an_unsafe_directory_without_writing",
+        "test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success",
         "test_postpublication_refusal_is_not_reported_as_unchanged_or_retried",
         "test_restore_rejects_nonmanaged_or_unbounded_selector_without_echo_or_write"
       ]

@@ -1,0 +1,636 @@
+{
+  "status": "INTERMEDIATE_STATIC_PIN_MAPPING_CHECK",
+  "source_ready_sha256": "356235687054edb6d62a1f62795ad85188b4b8893c811cc17130a1fd33d230f1",
+  "files": [
+    {
+      "path": "src/trader/admin/vault/fileformat.py",
+      "sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+      "bytes": 39964
+    },
+    {
+      "path": "src/trader/admin/vault/vaultkey.py",
+      "sha256": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
+      "bytes": 11983
+    },
+    {
+      "path": "tests/fixtures/vault/linux_vault_v1.json",
+      "sha256": "dd445f21883c95a05dfbaccf79b2dd11e0b73e6174cdac24a9e95571747c675b",
+      "bytes": 3292
+    },
+    {
+      "path": "tests/unit/vault/test_authenticated_payload.py",
+      "sha256": "02b23198c9bc6e02459d7ab62f4d0c3043d26bd96bf0075e7e6ac943a3a956e7",
+      "bytes": 15477
+    },
+    {
+      "path": "tests/unit/vault/test_entry_payload.py",
+      "sha256": "4c7e8b380b64e28fd80cc4ffb240f75bbf67e7eb0f1d6a2c6f2ff4e6797de6ee",
+      "bytes": 22054
+    },
+    {
+      "path": "tests/unit/vault/test_file_composition.py",
+      "sha256": "2ec62a41c5c979689b37b609d91e649d8c67850f1f389a6bb39a11cb0dbda014",
+      "bytes": 25340
+    },
+    {
+      "path": "tests/unit/vault/test_file_header.py",
+      "sha256": "c9e1d4581f09919f2de7dafff8e79137eda19812aaa57e7173cea4f3d93ef6f5",
+      "bytes": 8743
+    },
+    {
+      "path": "tests/unit/vault/test_index_codec.py",
+      "sha256": "1184d147234f7651fe2da38e506cfd3cca54e2ff10cd93f72175c7c81f697cf9",
+      "bytes": 25924
+    },
+    {
+      "path": "tests/unit/vault/test_key_intake.py",
+      "sha256": "f9686422cc68651cdb97389e7483ee3ab0e12d871915b89e1fc6a86dd99b29ab",
+      "bytes": 14146
+    },
+    {
+      "path": "tests/unit/vault/test_linux_vault_vectors.py",
+      "sha256": "41e33986c5b7250b9ffc6be68e03199cd205263c6c4ca9bb503c84320f6da325",
+      "bytes": 12047
+    },
+    {
+      "path": "tests/unit/vault/test_subkeys.py",
+      "sha256": "4a49e232e1126ae91f9795c157ef37a6db24f70894a43b21b5e7259cfaf17faa",
+      "bytes": 11935
+    },
+    {
+      "path": "tests/unit/vault/test_vault_key.py",
+      "sha256": "0012552f49e00b583194676a133b15688b61717cffcf0ef0f0d52a6845a2cd6a",
+      "bytes": 13823
+    }
+  ],
+  "mapped_nodes": 94,
+  "mapped": [
+    {
+      "part": "fileformat",
+      "original": "MAGIC",
+      "target": "MAGIC",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "fileformat",
+      "original": "FORMAT_VERSION",
+      "target": "FORMAT_VERSION",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "fileformat",
+      "original": "AEAD_AES_256_GCM",
+      "target": "AEAD_AES_256_GCM",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "fileformat",
+      "original": "KDF_HKDF_SHA256",
+      "target": "KDF_HKDF_SHA256",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "fileformat",
+      "original": "HEADER_BYTES",
+      "target": "HEADER_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "fileformat",
+      "original": "MAX_FILE_BYTES",
+      "target": "MAX_FILE_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "fileformat",
+      "original": "_HEADER",
+      "target": "_HEADER",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "fileformat",
+      "original": "VaultHeader",
+      "target": "VaultHeader",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "fileformat",
+      "original": "read_header",
+      "target": "read_header",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "subkeys",
+      "original": "_INDEX_INFO",
+      "target": "_INDEX_INFO",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "subkeys",
+      "original": "_ENTRY_INFO",
+      "target": "_ENTRY_INFO",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "subkeys",
+      "original": "_KEY_ID_INFO",
+      "target": "_KEY_ID_INFO",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "subkeys",
+      "original": "_KEY_ID_BYTES",
+      "target": "_SUBKEY_ID_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "subkeys",
+      "original": "_REDACTED",
+      "target": "_REDACTED",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "subkeys",
+      "original": "_NOT_COPYABLE",
+      "target": "_NOT_COPYABLE",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "subkeys",
+      "original": "Subkeys",
+      "target": "Subkeys",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "subkeys",
+      "original": "derive",
+      "target": "derive",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "_NONCE_BYTES",
+      "target": "_PAYLOAD_NONCE_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "_TAG_BYTES",
+      "target": "_PAYLOAD_TAG_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "_KEY_ID_BYTES",
+      "target": "_PAYLOAD_KEY_ID_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "_UINT64_MAX",
+      "target": "_PAYLOAD_UINT64_MAX",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "_valid_subkeys",
+      "target": "_valid_subkeys",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "_uint64",
+      "target": "_payload_uint64",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "_callable",
+      "target": "_callable",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "_refuse_open",
+      "target": "_refuse_open",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "seal_payload",
+      "target": "seal_payload",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "envelope",
+      "original": "open_payload",
+      "target": "open_payload",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_AAD_PREFIX",
+      "target": "_AAD_PREFIX",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_NONCE_BYTES",
+      "target": "_VALUE_NONCE_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_TAG_BYTES",
+      "target": "_VALUE_TAG_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_MAX_VALUE_BYTES",
+      "target": "_MAX_VALUE_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_MAX_SEALED_BYTES",
+      "target": "_VALUE_MAX_SEALED_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "SealedValue",
+      "target": "SealedValue",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_names",
+      "target": "_names",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_snapshot",
+      "target": "_snapshot",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_callable",
+      "target": "_value_callable",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "_refuse",
+      "target": "_value_refuse",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "seal_value",
+      "target": "seal_value",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "entry_payload",
+      "original": "open_value",
+      "target": "open_value",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_SCHEMA",
+      "target": "_SCHEMA",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_MAX_ENTRIES",
+      "target": "_MAX_ENTRIES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_NONCE_BYTES",
+      "target": "_NONCE_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_TAG_BYTES",
+      "target": "_TAG_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_MAX_SEALED_BYTES",
+      "target": "_MAX_SEALED_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_MAX_JSON_BYTES",
+      "target": "_MAX_JSON_BYTES",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_MAX_DEPTH",
+      "target": "_MAX_DEPTH",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_UINT64_MAX",
+      "target": "_UINT64_MAX",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_UINT64_TEXT",
+      "target": "_UINT64_TEXT",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_B64_ALPHABET",
+      "target": "_B64_ALPHABET",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_TOP_FIELDS",
+      "target": "_TOP_FIELDS",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_ENTRY_FIELDS",
+      "target": "_ENTRY_FIELDS",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_INDEX_FRAME",
+      "target": "_INDEX_FRAME",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_RECORD_FRAME",
+      "target": "_RECORD_FRAME",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_RecordFields",
+      "target": "_RecordFields",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_IndexFields",
+      "target": "_IndexFields",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_CodecRefusalError",
+      "target": "_CodecRefusalError",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_operation_refusal",
+      "target": "_operation_refusal",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_corrupt",
+      "target": "_corrupt",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_bad_namespace",
+      "target": "_bad_namespace",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_Redacted",
+      "target": "_Redacted",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_EntryRecord",
+      "target": "_EntryRecord",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_VaultIndex",
+      "target": "_VaultIndex",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_entry_name",
+      "target": "_entry_name",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_namespace",
+      "target": "_namespace",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_uint64",
+      "target": "_uint64",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_record_fields",
+      "target": "_record_fields",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_capture_record",
+      "target": "_capture_record",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_records",
+      "target": "_records",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_capture_index",
+      "target": "_capture_index",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "make_record",
+      "target": "make_record",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "make_index",
+      "target": "make_index",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_b64_size",
+      "target": "_b64_size",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_canonical_size",
+      "target": "_canonical_size",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_b64_encode",
+      "target": "_b64_encode",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_plain_index",
+      "target": "_plain_index",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "encode_index",
+      "target": "encode_index",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_depth_ok",
+      "target": "_depth_ok",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_json_integer",
+      "target": "_json_integer",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_no_number",
+      "target": "_no_number",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_unique_pairs",
+      "target": "_unique_pairs",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_binary",
+      "target": "_binary",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_entry_from_plain",
+      "target": "_entry_from_plain",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "_from_plain",
+      "target": "_from_plain",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "index_codec",
+      "original": "decode_index",
+      "target": "decode_index",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "_REASONS",
+      "target": "_REASONS",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "_failure",
+      "target": "_failure",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "_refuse",
+      "target": "_refuse",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "_name_refusal",
+      "target": "_name_refusal",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "_held_keys",
+      "target": "_held_keys",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "_held_index",
+      "target": "_held_index",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "seal_index_file",
+      "target": "seal_index_file",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "open_index_file",
+      "target": "open_index_file",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "seal_entry_record",
+      "target": "seal_entry_record",
+      "exact_after_declared_mapping": true
+    },
+    {
+      "part": "composition",
+      "original": "open_entry_record",
+      "target": "open_entry_record",
+      "exact_after_declared_mapping": true
+    }
+  ],
+  "mismatches": [],
+  "vaultkey_all_AST_except_module_doc_namespace_exact": true,
+  "runtime_imports_tests_native": 0
+}

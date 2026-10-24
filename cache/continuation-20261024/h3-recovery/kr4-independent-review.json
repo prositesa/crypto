@@ -1,0 +1,121 @@
+{
+  "status": "NARROW_H3_GUARDS_REVIEWED_SESSION_BRAKE_BOUNDARY_OPEN",
+  "review_mode": "Independent read-only source/test/evidence review; zero tests/code/git/docs changes",
+  "files_sha256": {
+    "src/trader_domain/risk_evaluate.py": "d8f16964a01fb7542e1abf6175bfe5fda0071c28b3fc504be79feed1d871b90a",
+    "src/trader_domain/risk_verify.py": "a977754fc206932ab5a3a1963f9a6c2bfa63d920f77ed64cf7d4c940afda0352",
+    "tests/unit/risk/test_hardening_gates.py": "d7ef0e9bcec48105c61e46d6aef11ea2ad9fbf51078632cddf7ce1c3be4ea8a3"
+  },
+  "spec_refs": [
+    "docs/spec/master-prompt.md:168-169 M55 fail-safe",
+    ".cache/p4-design/PLAN.md:181-194 D16 and D17",
+    ".cache/p4-design/PLAN.md:1420-1428 H3",
+    ".cache/p4-design/PLAN.md:1573 H5 liquidity proxy books",
+    ".cache/p4-design/PLAN.md:1762-1791 AMD8 guard book scope/reduction bypass"
+  ],
+  "independent_AST_proof": {
+    "risk_evaluate.py": {
+      "exact_changed_function_asts": [
+        "_GateRun.held_instruments",
+        "_GateRun.run",
+        "_GateRun.sessions",
+        "_scheduled"
+      ],
+      "all_other_function_ASTs_identical": true,
+      "unchanged_function_count": 104,
+      "unchanged_selected_critical_asts": [
+        "evaluate",
+        "evaluate_minimum",
+        "_target_codes"
+      ],
+      "entire_module_other_AST_unchanged_except_documented_enum_import_and_helper_constant": true
+    },
+    "risk_verify.py": {
+      "exact_changed_function_asts": [
+        "_RawGates._instrument",
+        "_RawGates._quality"
+      ],
+      "all_other_function_ASTs_identical": true,
+      "unchanged_function_count": 98,
+      "unchanged_selected_critical_asts": [
+        "_Check._sole_pending",
+        "verify_approval",
+        "verify_minimum_approval"
+      ],
+      "entire_module_other_AST_unchanged_except_documented_enum_import_and_helper_constant": true
+    }
+  },
+  "critical_other_source_files_byte_identical_to_real_baseline": {
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "src/trader_domain/risk_sizing.py": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "src/trader_domain/risk_state.py": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+    "src/trader_domain/risk_inputs.py": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2"
+  },
+  "actual_native_consumers_verified": {
+    "trader_domain.risk_evaluate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p4-h3\\src\\trader_domain\\risk_evaluate.py",
+      "sha256": "d8f16964a01fb7542e1abf6175bfe5fda0071c28b3fc504be79feed1d871b90a"
+    },
+    "trader_domain.risk_verify": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p4-h3\\src\\trader_domain\\risk_verify.py",
+      "sha256": "a977754fc206932ab5a3a1963f9a6c2bfa63d920f77ed64cf7d4c940afda0352"
+    },
+    "tests.unit.risk.test_hardening_gates": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p4-h3\\tests\\unit\\risk\\test_hardening_gates.py",
+      "sha256": "d7ef0e9bcec48105c61e46d6aef11ea2ad9fbf51078632cddf7ce1c3be4ea8a3"
+    }
+  },
+  "reused_evidence": {
+    "baseline": {
+      "PASS": 159,
+      "FAIL": 6,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "repaired6": {
+      "PASS": 6,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "postfix": {
+      "PASS": 165,
+      "FAIL": 0,
+      "ERROR": 0,
+      "SKIP": 0
+    },
+    "postfix_returncode": 0,
+    "no_duplicate_tests": true,
+    "builder5reversecontrols": "Not claimed by reviewer; builder owns current results"
+  },
+  "closed_checks": {
+    "held_spec": "Candidate already checked; every other held InstrumentKey now uses same nonfuture inclusive age test; missing spec remains INSTRUMENT_UNMAPPED; no collateral-only/mapping-only dependency promoted to held gate",
+    "held_proxy_depth": "Independent verifier checks LIQUIDITY_PROXY only when local book unjudged; PAPER/LIVE reject, BACKTEST/SIMULATION unchanged; exact keyed market and fresh depth required",
+    "session_gate": "Both sides separately use actual UnderlyingKind or explicit TradFi family; known crypto COIN/INDEX remain round-the-clock; unknown/no group fails independently",
+    "D16_degraded": "Test real DEGRADED positive control and masked-stale/held-UNKNOWN negatives; no globalDEGRADED blanket refusal",
+    "reduction_management": "Native evaluate reduction branch returns before canonical snapshot/entry gates; verify rejects non-increasing public answers as designed; H1 target/current-intent pending and management functions unchanged",
+    "provenance_cash_native_authority": "H1/H2/KR1 financial/provenance functions untouched; _RawGates instrument bracket block unchanged apart from session condition",
+    "test_strength": "Healthy controls approved+verified; bad inputs resealed with inputs/policy/guard hashes and open reports, so independent refusal is not a stale-hash check. Age exactlimit/+1/future, candidate/held, measured/proxy, actual own-group open session positive and entry/reduction inverse covered"
+  },
+  "findings": [
+    {
+      "id": "H3-SESSION-BRAKE",
+      "priority": 2,
+      "status": "OPEN_PARENT_BUILDER_CONTRACT_REVIEW",
+      "title": "Scheduled-underlying positive control still bypasses D17 near-transition brake when family label says crypto",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "lines": "_scheduled489-506; _SizingRun._effective_fraction passes family at native session_multiplier call",
+      "support": [
+        "src/trader_domain/risk_sizing.py:562-581 returns1 for every nonTRADIFI family",
+        "src/trader_domain/risk_verify.py:1252 independent brake also keys only TRADIFI family",
+        "tests/unit/risk/test_hardening_gates.py:816-852 now permits equity/commodity underlying with crypto-family label and valid own schedule, but positive segment edges are +/-86400000ms"
+      ],
+      "reason": "D17 includes0.5 within3600s of a session transition. Gate-only repair correctly refuses absent/closed sessions, but its new accepted scheduled-underlying positive can pass near a transition without corresponding brake; original family-only sizing remains unchanged.",
+      "suggested_next": "Parent decides bounded causal near-transition control versus explicit inconsistent-family refusal contract before new code; preserve all165/6/5 evidence, no blanket financial source rewrite.",
+      "regression_class": "Preexisting unaddressed boundary found in safe refusal-only change; no introduced approval expansion"
+    }
+  ],
+  "source_pins_unchanged_during_review": true
+}

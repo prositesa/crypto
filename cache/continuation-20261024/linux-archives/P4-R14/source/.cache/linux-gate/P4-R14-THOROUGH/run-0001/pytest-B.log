@@ -1,0 +1,786 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_engine_limit_properties.py tests/unit/risk/test_engine_gate_properties.py
+...................Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/work/tests/unit/risk/input_support.py", line 384 in make_quality
+  File "/work/tests/unit/risk/input_support.py", line 477 in make_market
+  File "/work/tests/unit/risk/strategies.py", line 1349 in <genexpr>
+  File "/work/tests/unit/risk/strategies.py", line 1348 in mv_world
+  File "/work/tests/unit/risk/strategies.py", line 1476 in mv_world_of
+  File "/work/tests/unit/risk/test_risk_math_properties.py", line 1223 in test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_risk_math_properties.py", line 1215 in test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1359 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_risk_math_properties.py", line 1215 in test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/work/src/trader_domain/market_quality.py", line ??? in <genexpr>
+  <invalid frame>
+...Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/enum.py", line 782 in <genexpr>
+  File "/work/src/trader_domain/risk_codes.py", line 250 in <genexpr>
+  File "/work/src/trader_domain/risk_codes.py", line 250 in catalogue_order
+  File "/work/src/trader_domain/risk_evaluate.py", line 387 in policy_hash
+  File "/work/src/trader_domain/risk_evaluate.py", line 665 in decision_policy_hash
+  File "/work/src/trader_domain/risk_evaluate.py", line 919 in _verdict
+  File "/work/src/trader_domain/risk_evaluate.py", line 3574 in answer
+  File "/work/src/trader_domain/risk_evaluate.py", line 3841 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1151 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 957 in evaluate
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 283 in test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 233 in test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 552 in cached_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1510 in generate_mutations_from
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1370 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 233 in test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line 848 in _div
+  File "/usr/local/lib/python3.14/fractions.py", line 698 in forward
+  <invalid frame>
+.Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 732 in model_validate
+  File "/work/src/trader_domain/risk_inputs.py", line 1886 in canonical_snapshot
+  File "/work/src/trader_domain/risk_evaluate.py", line 954 in evaluate
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 616 in test_amd6_a_working_value_above_its_ceiling_changes_no_answer
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 550 in test_amd6_a_working_value_above_its_ceiling_changes_no_answer
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 552 in cached_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1510 in generate_mutations_from
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1370 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 550 in test_amd6_a_working_value_above_its_ceiling_changes_no_answer
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.............Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/fractions.py", line ??? in _div
+  <invalid frame>
+.................Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/datatree.py", line 463 in split_at
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/datatree.py", line 1067 in draw_value
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/choice.py", line ??? in choices_size
+  <invalid frame>
+.Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/work/src/trader_domain/risk_book.py", line 1357 in _room
+  File "/work/src/trader_domain/risk_book.py", line 1501 in cap_headroom
+  File "/work/src/trader_domain/risk_evaluate.py", line 2944 in _aggregate_capped
+  File "/work/src/trader_domain/risk_evaluate.py", line 2919 in _caps
+  File "/work/src/trader_domain/risk_evaluate.py", line 3462 in _sized_at
+  File "/work/src/trader_domain/risk_evaluate.py", line 3447 in search
+  File "/work/src/trader_domain/risk_evaluate.py", line 3841 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1151 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 957 in evaluate
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 1964 in test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 1941 in test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 552 in cached_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1510 in generate_mutations_from
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1370 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 1941 in test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/work/src/trader_domain/risk_records.py", line 118 in _plain_object
+  File "/work/src/trader_domain/risk_records.py", line 107 in plain
+  File "/work/src/trader_domain/risk_records.py", line 109 in plain
+  File "/work/src/trader_domain/risk_records.py", line 118 in _plain_object
+  File "/work/src/trader_domain/risk_records.py", line 107 in plain
+  File "/work/src/trader_domain/risk_records.py", line 154 in content_hash
+  File "/work/src/trader_domain/risk_evaluate.py", line 657 in content_hash
+  File "/work/src/trader_domain/risk_evaluate.py", line 666 in decision_policy_hash
+  File "/work/src/trader_domain/risk_evaluate.py", line 919 in _verdict
+  File "/work/src/trader_domain/risk_evaluate.py", line 3574 in answer
+  File "/work/src/trader_domain/risk_evaluate.py", line 3841 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1151 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 957 in evaluate
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 2014 in test_mvp4_an_unknown_venue_only_shrinks_an_approval
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 1996 in test_mvp4_an_unknown_venue_only_shrinks_an_approval
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 552 in cached_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1510 in generate_mutations_from
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1370 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 1996 in test_mvp4_an_unknown_venue_only_shrinks_an_approval
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+....Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 263 in __init__
+  File "/work/src/trader_domain/risk_money.py", line ??? in liquidation_price
+  <invalid frame>
+.Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/work/src/trader_domain/risk_inputs.py", line 1845 in _canonical_rows
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 475 in model_dump
+  File "/work/src/trader_domain/risk_inputs.py", line 1886 in canonical_snapshot
+  File "/work/tests/unit/risk/strategies.py", line 1394 in mv_world
+  File "/work/tests/unit/risk/strategies.py", line 1476 in mv_world_of
+  File "/work/tests/unit/risk/test_engine_gate_properties.py", line 826 in test_mvp3_one_bet_per_coin_across_venues
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_engine_gate_properties.py", line 813 in test_mvp3_one_bet_per_coin_across_venues
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1359 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_engine_gate_properties.py", line 813 in test_mvp3_one_bet_per_coin_across_venues
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x00007062a1983380 [python] (most recent call first):
+  File "/work/src/trader_domain/exchange_models.py", line 126 in <genexpr>
+  File "/work/src/trader_domain/exchange_models.py", line 126 in _valid_symbol
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 732 in model_validate
+  File "/work/src/trader_domain/risk_inputs.py", line 1886 in canonical_snapshot
+  File "/work/src/trader_domain/risk_evaluate.py", line 1794 in evaluate_gates
+  File "/work/src/trader_domain/risk_evaluate.py", line 1102 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 957 in evaluate
+  File "/work/src/trader_domain/risk_evaluate.py", line 1816 in decide
+  File "/work/tests/unit/risk/test_engine_gate_properties.py", line 920 in test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_engine_gate_properties.py", line 894 in test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1359 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_engine_gate_properties.py", line 894 in test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.         [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account:
+
+  - during generate phase (11.75 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too:
+
+  - during generate phase (18.67 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 2226 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin:
+
+  - during generate phase (17.12 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price:
+
+  - during generate phase (19.15 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor:
+
+  - during generate phase (21.97 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 1459 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table:
+
+  - during generate phase (29.97 seconds):
+    - Typical runtimes: ~ 1-3 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 2067 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_an_inverse_long_is_liquidated_nearer_its_entry_than_a_linear_long:
+
+  - during generate phase (15.96 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses:
+
+  - during generate phase (45.15 seconds):
+    - Typical runtimes: ~ 1-6 ms, of which ~ 0-4 ms in data generation
+    - 10000 passing, 0 failing, and 918 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_cv07_cvar_used_scales_with_the_book:
+
+  - during generate phase (48.04 seconds):
+    - Typical runtimes: ~ 1-6 ms, of which ~ 0-4 ms in data generation
+    - 10000 passing, 0 failing, and 1059 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step:
+
+  - during generate phase (106.59 seconds):
+    - Typical runtimes: ~ 1-21 ms, of which ~ 0-3 ms in data generation
+    - 10000 passing, 0 failing, and 995 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_cr01_clusters_are_the_components_whatever_the_order:
+
+  - during generate phase (19.79 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 133 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_quantize_ratio_is_the_exact_float_rounded_half_even:
+
+  - during generate phase (5.76 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up:
+
+  - during generate phase (19.16 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 751 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum:
+
+  - during generate phase (15.43 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 575 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises:
+
+  - during generate phase (11.33 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown:
+
+  - during generate phase (10.67 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional:
+
+  - during generate phase (16.89 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_kl_one_more_loss_never_raises_the_kelly_cap:
+
+  - during generate phase (20.35 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 1214 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e:
+
+  - during generate phase (22.97 seconds):
+    - Typical runtimes: ~ 0-3 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 665 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_risk_math_properties.py::test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books:
+
+  - during generate phase (202.95 seconds):
+    - Typical runtimes: ~ 7-29 ms, of which ~ 1-8 ms in data generation
+    - 10000 passing, 0 failing, and 561 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_p1_every_approval_obeys_independent_core_and_guard_inequalities:
+
+  - during generate phase (200.41 seconds):
+    - Typical runtimes: ~ 9-30 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity:
+
+  - during generate phase (4.42 seconds):
+    - Typical runtimes: ~ 36-55 ms, of which < 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles:
+
+  - during generate phase (1.26 seconds):
+    - Typical runtimes: ~ 18-22 ms, of which < 1ms in data generation
+    - 61 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start:
+
+  - during generate phase (1298.04 seconds):
+    - Typical runtimes: ~ 0-212 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 801 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling:
+
+  - during generate phase (127.14 seconds):
+    - Typical runtimes: ~ 6-20 ms, of which ~ 1ms in data generation
+    - 10000 passing, 0 failing, and 267 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_value_above_its_ceiling_changes_no_answer:
+
+  - during generate phase (164.24 seconds):
+    - Typical runtimes: ~ 8-33 ms, of which ~ 1ms in data generation
+    - 10000 passing, 0 failing, and 109 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence:
+
+  - during generate phase (293.74 seconds):
+    - Typical runtimes: ~ 15-60 ms, of which ~ 5-7 ms in data generation
+    - 10000 passing, 0 failing, and 81 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting:
+
+  - during generate phase (557.80 seconds):
+    - Typical runtimes: ~ 2-69 ms, of which ~ 1-3 ms in data generation
+    - 10000 passing, 0 failing, and 680 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split:
+
+  - during generate phase (863.94 seconds):
+    - Typical runtimes: ~ 2-106 ms, of which ~ 1-4 ms in data generation
+    - 10000 passing, 0 failing, and 1292 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval:
+
+  - during generate phase (755.63 seconds):
+    - Typical runtimes: ~ 2-93 ms, of which ~ 1-4 ms in data generation
+    - 10000 passing, 0 failing, and 1194 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop:
+
+  - during generate phase (24.77 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 464 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate:
+
+  - during generate phase (0.91 seconds):
+    - Typical runtimes: ~ 5-16 ms, of which < 1ms in data generation
+    - 120 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because nothing left to do
+
+
+tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard:
+
+  - during generate phase (46.48 seconds):
+    - Typical runtimes: ~ 3-5 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 15 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved:
+
+  - during generate phase (273.38 seconds):
+    - Typical runtimes: ~ 20-32 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 48 invalid test cases
+    - Events:
+      * 13.72%, expired: registry
+      * 12.42%, expired: intent
+      * 12.24%, expired: both
+      * 11.35%, malformed
+      * 10.02%, lab assumed
+      * 9.81%, unregistered: other ids only
+      * 9.55%, missing
+      * 3.78%, unregistered: another id
+      * 1.91%, unregistered: another kind
+      * 1.63%, out of scope: intent cluster wider
+      * 1.40%, out of scope: intent symbols wider
+      * 1.38%, out of scope: registered symbols
+      * 1.28%, out of scope: intent families wider
+      * 1.21%, out of scope: intent excludes more
+      * 1.02%, out of scope: excluded
+      * 0.96%, out of scope: symbol
+      * 0.88%, out of scope: family
+      * 0.82%, out of scope: intent sides wider
+      * 0.78%, out of scope: registered families
+      * 0.74%, out of scope: venue
+      * 0.71%, out of scope: cluster
+      * 0.68%, out of scope: registered excluded
+      * 0.66%, out of scope: registered sides
+      * 0.58%, out of scope: side
+      * 0.01%, Retried draw from text(characters(categories=(), include_characters='0123456789ABCDEFGHJKMNPQRSTVWXYZ'), max_size=40).filter(lambda ulid: len(ulid) != 26) to satisfy filter
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues:
+
+  - during generate phase (344.92 seconds):
+    - Typical runtimes: ~ 2-46 ms, of which ~ 0-3 ms in data generation
+    - 10000 passing, 0 failing, and 678 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes:
+
+  - during generate phase (185.59 seconds):
+    - Typical runtimes: ~ 0-34 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 782 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+64 passed in 5830.55s (1:37:10)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T00:31:14.487354+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 431020, "steps": {"snapshot": {"exit": 0, "seconds": 9.9, "tail": "{\"files\": 1185, \"directories\": 129, \"skipped\": 0}", "files": 1185, "directories": 129, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 5833.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 64}, "deselected": 0, "failures": [], "skips": {}}}}}

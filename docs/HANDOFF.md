@@ -165,6 +165,31 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: PHASE 6 ChatGPT (codex_cli) SLICE 1 DELIVERED,
+  DRAFT PR #13 on kimi/p6-chatgpt-provider (ee60b0f18 + merge fa7a74b8e over the post-PR4 main;
+  the only overlap was test_tripwires.py, resolved keeping BOTH the Kraken and the brain rows).
+  CODEX_SPEC pins only evidenced facts: the captured production exec flag set (O2 case4), version
+  0.162.1 (case5), the signed-in status line "Logged in using ChatGPT" on stderr (case1), login
+  argv --device-auth from the ai-tools runbook (DOC); everything uncaptured fails CLOSED: empty
+  login_url_hosts (the B13 auth.openai.com grant row is NOT added, no host literal kept in src),
+  never-matching code_regex, uncaptured texts classify CLI_ERROR never a guessed QUOTA/sign-out.
+  brain_cli gained the codex JSONL parser (item-type lockdown: only agent_message/reasoning/error
+  may appear; any other item, known or not, breaches even on item.started) and the login-status
+  parser. providers/chatgpt/prep.py: lstat-only CODEX_HOME 0700 / auth.json 0600|0400 assertions,
+  MAX_PARALLEL=1, nothing opened. tests/architecture/rules/scope_brain.py created with the ONE
+  package row the plan assigns B13 (B6's supervisor/claude/gemini rows and its 3 grant rows stay
+  B6's); tripwires wired, KR included in the brain table's earlier-grants base. Focused checks on
+  the merged tree: 2238 brain+tripwire cases PASS, zero failures; ruff and strict mypy clean on
+  the changed files. Pre-existing main-only Windows failures unrelated to this slice were verified
+  on a pristine origin/main worktree: trader.store fcntl absence, the section-6 layout tmp-dir
+  quirk, test_venue_static _REST_HOST, IMP-3 pywintypes. NOT done (explicit): the codex fixture
+  corpus, CAPTURED S01/S02/S10/S11, the captured quota-string mutation, EARLY_BRAIN_GRANTS rows,
+  the AR-B-11-SPAWN/SCOPE-PROVCRED registration of prep.py (B6 debt), the Linux gate (queued
+  behind the H4 slots) and any phase acceptance. BLOCKED on the user: router-write permission for
+  the ready capture scripts .cache/brain-design/capture-kit/codex/codex-run1b.sh, codex-runB.sh,
+  codex-runC.sh. NEXT (same claim): independent review of this slice, then the corpus when the
+  captures land; the verify-20261023 facts stay open for whoever is free.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: R12 public boundary repair CLAIM BEFORE EDIT.
   Exclusive PR9 paths: src/trader/admin/ctl/risk_wiring.py,
   tests/unit/ctl/test_risk_command.py, tests/unit/ctl/risk_support.py. Original public
@@ -7232,7 +7257,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice 1: spec, parsers, prep module, focused tests | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | CLAIMED 2026-10-24 by user direction «اترك خمسه ابدا ب 6». Captures case1/4/5 reused; cases 1b/2/3 BLOCKED on user router-write permission (scripts ready in capture-kit/codex). No corpus registration, no keys.py change, no B6-contract rows, no gate slot, no phase acceptance. |
+| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice 1: spec, parsers, prep module, focused tests | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | SLICE 1 DELIVERED 2026-10-24, DRAFT PR #13 (ee60b0f18 + fa7a74b8e over post-PR4 main): CODEX_SPEC, codex JSONL/status parsers, chatgpt prep.py, scope_brain table + tripwires; 2238 focused brain+tripwire PASS, ruff/mypy clean. OPEN: independent review, fixture corpus + quota mutation (BLOCKED on user router-write for capture cases 1b/2/3), B6 contract rows, Linux gate. No phase acceptance. |
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |

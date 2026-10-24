@@ -165,6 +165,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: R12 public boundary repair CLAIM BEFORE EDIT.
+  Exclusive PR9 paths: src/trader/admin/ctl/risk_wiring.py,
+  tests/unit/ctl/test_risk_command.py, tests/unit/ctl/risk_support.py. Original public
+  checkEXIT4 ValueError remains unresolved; diagnostic actual MarketRestError confirms a
+  separate declared-public-read boundary failure. Correct optional reads to remain missing
+  for genuine native dry_run refusals, and skip depth on nontrading records. No synthesized
+  verdict, timestamp, success, weight or exit3; no-verdict/internal faults remain4.
+  Existing 299 focused cases retained. First reproduce new concrete boundaries, then minimal
+  fixes/affected checks, independent review and one current-source public command.
+  KR12 agent's13 paths are disjoint; no main merge or router/LIVE authorization inferred.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CURRENT PHASE4 CLOSEOUT, not accepted.
   Literal INDEP02 CLOSED bounded source350995e3: native two-producer HUMAN ceiling omission
   actually emits q15; unchanged independent FakeGuard refuses GUARD.RISK_PER_TRADE at decisive
@@ -7617,6 +7628,7 @@ also answers U-KR-4 and half of U-KR-1).
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first991 bounded. Guard174GREEN; literalINDEP02 causal proof CLOSED. KR12 finalnative/14mutations/impact, publicriskcheckEXIT4, finalH4/V/ARM/thorough/report OPEN. |
+| P4 R12 public boundary repair | win-naji; Codex01a16a93 ROOT / kr4_review; PR9 | CLAIMED risk_wiring.py + tests/unit/ctl/test_risk_command.py/risk_support.py only. PubliccheckEXIT4; concrete declared-read/nontrading-depth boundaries. Real native verdict required; no generic catch/exit relaxation. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT; PR9 | H3+R14 merged with file pins preserved; focused residual closure234PASS source0431127 and independent audit closed. Old180 whole terminalRED retained; ARM926 bounded. H4/final V pending, main user merge only. |

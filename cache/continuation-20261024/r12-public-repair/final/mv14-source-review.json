@@ -1,0 +1,51 @@
+{
+  "status": "INDEPENDENT_SOURCE_FIXTURE_ORACLE_REVIEW_CLOSED_NO_SOURCE_BLOCKER_NATIVE_RESULT_PENDING",
+  "verification_sha256": "ef4bb4d0128776f1d30073d2a7f6b60a1e97fc1d2418fb644b4b8b971e90e059",
+  "patch_sha256": "f4b1b5a6a08c2feea4109cd35e0bab784d4061ddb9808691034d0139059f16ed",
+  "reviewed_final_pins": {
+    "src/trader/admin/ctl/risk_wiring.py": "2fe9418537c0878627479af3e75c432ed726b965da8eeedafc24882b2aee1fee",
+    "tests/unit/ctl/risk_support.py": "afa4bb8559f005fcc44fd772b2cc299b5ad6a3462fbf31ccfe91de80b0510a87",
+    "tests/unit/ctl/test_risk_command.py": "1b5f29ed3921cf06087fd2daf1980615c7f58899790ad548ce0c09a697848dfc"
+  },
+  "listing_extraction_loop_AST_exact_to_v1": true,
+  "fixture_catalogue_payload_body_AST_exact_to_test_only_native_baseline": true,
+  "fixture_fault_response_method_AST_exact": true,
+  "old_test_functions_changed": [
+    "test_r12_optional_public_read_failure_reaches_the_native_verdict"
+  ],
+  "sole_changed_test_body_exact_after_splitting_same_order_AND_assert": true,
+  "reviewed_semantics": [
+    "_optional_public catches only MarketRestError, returns actual None, and records fixed operation plus fault enum without response body/URL. It preserves local REJECTED with noHTTP and all unrelated exceptions on the original fatal path.",
+    "Risk listing recovery remains sequential with the original bounded attempts, shared native budget, monotonic deadline and original owned publication checks. Extraction adds no catalog row authority or favorable fallback.",
+    "Schedule, directD1 history fallback and requested depth retain unknown facts on declared public read errors. New helper does not substitute data, retimestamp inputs or manufacture an approval/refusal.",
+    "Known nonTRADING snapshot skips depth so native status gates can judge it. This is distinct from an unanticipated native local argument REJECTED, which remains fatal.",
+    "R12 _preview still builds and calls the real risk engine dry_run, preserves repository nonmutation/approval-none/dry_run/reservation checks, and computes weight from the actual owned pool. Only the fixed gap tuple is appended to CheckResult.",
+    "The fixture keeps transport responses and measured source/time/publication paths. Its extracted fault dispatch increments physical catalog reads before the same publication boundary; payload construction and failure body are exact to the native test-only baseline.",
+    "The six optional failure cases assert actual native result/exit mapping, dry_run, no reservation/writes, charged weight, fixed safe ASCII output and resource cleanup. NonTRADING asserts native rejection/no candidate depth; clock and unexpectedValueError retain noresult/exit4."
+  ],
+  "scope_boundaries": [
+    "The klines wrapper covers the explicit bootstrap D1 fallback; the market hub separate history-repair path is unchanged. Do not claim all hub klines errors or the original production ValueError cause fixed solely from this source review.",
+    "The current tests do not directly inject MarketRestFault.REJECTED/http_statusNone into this wrapper; the narrow source rethrow is explicit. This is an additional coverage boundary, not a discovered source regression or reason to replay completed nine cases.",
+    "Original public smoke exit4, UNKNOWN weight and production input availability remain unaccepted until separately evidenced. No forced exit3 or fake raw verdict was added."
+  ],
+  "saved_baseline_not_reexecuted": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-PUBLIC-BOUNDARY-BASELINE",
+    "call_assertion_failures": 7,
+    "cases": 9,
+    "infra": 0,
+    "passes": 2,
+    "provenance": "Root terminal classification/pinned raw; no duplicate baseline execution by this agent.",
+    "raw_log_sha256": "78fc09edec93f7563a99b767d640d2b2b25af15e3cd8159ce12b0631103ae961",
+    "source_files_unchanged": 1275,
+    "source_head": "4e6a59ac6"
+  },
+  "native_repair_result": "Root owns the single current focused native9 execution; no result is inferred from static source review.",
+  "execution": {
+    "tests": 0,
+    "project_imports": 0,
+    "mutants": 0,
+    "docker": 0,
+    "network": 0,
+    "tracked_source_writes": 0
+  }
+}

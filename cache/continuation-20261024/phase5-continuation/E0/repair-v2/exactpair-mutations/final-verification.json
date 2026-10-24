@@ -1,0 +1,83 @@
+{
+  "Phase4_main_prerequisites_pending": true,
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\manifest.json",
+    "sha256": "d208801bce115b4c91bf4ccbe231b122d2f0af51de1339cd55777da90c7fd668"
+  },
+  "bundle": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\bundle\\bundle.json",
+    "sha256": "9a50b29eb2317b11bcbd7e3464734544c3dddde99f219f525c6ecdb83a874d23"
+  },
+  "current_branch_source_pins_match": true,
+  "formal_E0_acceptance": false,
+  "formal_Phase5_acceptance": false,
+  "full_E0_final_gate_pending": true,
+  "functional_impact": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\functional-impact.json",
+    "sha256": "aeece8cf8d5db39044262c5ec51675f4490c3fff0cb2994faefabe05c62c0d2a"
+  },
+  "functional_result": "Original321PASS/7actualFAIL retained unchanged. Repair selected29=28PASS/1new exact-set FAIL; only that node corrected and native1PASS. All7 original named failing oracles now PASS, original assertion function ASTs exact. Counts overlap; no sum/new whole338 execution claim.",
+  "independent_raw_review_pending": true,
+  "mutant_raw_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\author-runtime-review.json",
+    "sha256": "f1cb43a944d6d79500d73daf84934cf01768f41ca7b0c5c0c0e7aeca1361208e"
+  },
+  "mutations": {
+    "actual_primary_call_assertions": 7,
+    "all_full_source_private_restores": true,
+    "baseline_case_executions": 8,
+    "distinct_primary_nodes": 8,
+    "mutant_case_executions": 8,
+    "native_fresh_groups": 5,
+    "new_H4_own_credit": 0,
+    "original_faults": 5,
+    "restored_case_executions": 8,
+    "strict_classifier_resources_profiles_unchanged": true
+  },
+  "no_financial_writes_grants_endpoints_or_dependency_changes": true,
+  "restored_primary_union": {
+    "errors": 0,
+    "failed": 0,
+    "new_unique_credit": 0,
+    "passed": 8,
+    "process": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\restored-union\\process.json",
+      "sha256": "03577b82540c4bf4fc6c6397f97166342fbe9284c2cb1aa1f361122467befe57"
+    },
+    "raw_log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\P5-E0-RESTORED-PRIMARY-UNION\\run.log",
+      "sha256": "b8ae98c3eaecd61dbf9064c6474480816d7db21a034f55ebc74a02d3235c3f6e"
+    },
+    "report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\source\\.cache\\linux-gate\\P5-E0-RESTORED-PRIMARY-UNION\\run-0001\\summary.json",
+      "sha256": "e3796cd92b236df5ff0d1cced2361d6cf01dd41094a1366967285c7fe6f68a73"
+    },
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\P5-E0-RESTORED-PRIMARY-UNION\\result.json",
+      "sha256": "9526db750e62e672ef8f742e887677355f4b7adeeaeddb9ee9a6e32dc37f848e"
+    },
+    "selection": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\P5-E0-RESTORED-PRIMARY-UNION\\selection.json",
+      "sha256": "7e6a17338ad3b681e62ea2c01b2ea065243da21136dc065b05250e3a13937f23"
+    },
+    "skips": 0,
+    "source_unchanged": true
+  },
+  "source_files": 1261,
+  "source_head": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+  "source_pins": {
+    "pyproject.toml": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+    "src/trader/adapters/paper/__init__.py": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e",
+    "tests/architecture/rules/contracts.py": "d74fad38cb5ee6d3da72ac271f2659116d665677bc806ea320582096b668ffa8",
+    "tests/architecture/rules/exec_static.py": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+    "tests/architecture/rules/linter.py": "301ca91abf2de157421e45f1f637247ca29ddda764eae4082d3cc71cade2aad0",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+    "tests/architecture/test_import_contracts.py": "c07267434a702573c333fd8fa1eef7b6be5331f9d658cc3cfab57e97621991ed",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "tests/security/test_no_withdraw_path.py": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+    "tests/security/test_write_path_confinement.py": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d"
+  },
+  "status": "E0_FOCUSED_NATIVE_AND_FIVE_CAUSAL_MUTANTS_CLOSED_AUTHOR_PROOF_READY_FOR_PEER",
+  "whole_archive_sha256": "a993d143d92eb6656d379bb1399a4c8509ea5f5f902055bbfb1b4ecb07d4782d"
+}

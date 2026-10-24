@@ -1,0 +1,73 @@
+.FFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_a_crash_cannot_be_swallowed[try: work()\nexcept BaseException: recover()\n] _
+
+source = 'try: work()\nexcept BaseException: recover()\n'
+
+    @pytest.mark.parametrize(
+        "source",
+        [
+            "try: work()\nexcept: recover()\n",
+            "try: work()\nexcept BaseException: recover()\n",
+            (
+                "from builtins import BaseException as Crash\n"
+                "try: work()\nexcept (ValueError, Crash): recover()\n"
+            ),
+            "import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n",
+        ],
+    )
+    def test_a_crash_cannot_be_swallowed(source: str) -> None:
+>       assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
+E       assert False
+E        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a17015a40>)
+
+tests/architecture/test_exec_static.py:42: AssertionError
+_ test_a_crash_cannot_be_swallowed[from builtins import BaseException as Crash\ntry: work()\nexcept (ValueError, Crash): recover()\n] _
+
+source = 'from builtins import BaseException as Crash\ntry: work()\nexcept (ValueError, Crash): recover()\n'
+
+    @pytest.mark.parametrize(
+        "source",
+        [
+            "try: work()\nexcept: recover()\n",
+            "try: work()\nexcept BaseException: recover()\n",
+            (
+                "from builtins import BaseException as Crash\n"
+                "try: work()\nexcept (ValueError, Crash): recover()\n"
+            ),
+            "import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n",
+        ],
+    )
+    def test_a_crash_cannot_be_swallowed(source: str) -> None:
+>       assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
+E       assert False
+E        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a170d9ff0>)
+
+tests/architecture/test_exec_static.py:42: AssertionError
+_ test_a_crash_cannot_be_swallowed[import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n] _
+
+source = 'import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n'
+
+    @pytest.mark.parametrize(
+        "source",
+        [
+            "try: work()\nexcept: recover()\n",
+            "try: work()\nexcept BaseException: recover()\n",
+            (
+                "from builtins import BaseException as Crash\n"
+                "try: work()\nexcept (ValueError, Crash): recover()\n"
+            ),
+            "import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n",
+        ],
+    )
+    def test_a_crash_cannot_be_swallowed(source: str) -> None:
+>       assert any(row.rule == "EXC-1" for row in scan_text(scan_exec_controls, source, ENGINE))
+E       assert False
+E        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a170d8e10>)
+
+tests/architecture/test_exec_static.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[try: work()\nexcept BaseException: recover()\n]
+FAILED tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[from builtins import BaseException as Crash\ntry: work()\nexcept (ValueError, Crash): recover()\n]
+FAILED tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[import builtins as b\ntry: work()\nexcept b.BaseException: recover()\n]
+3 failed, 1 passed in 0.16s

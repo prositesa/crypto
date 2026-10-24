@@ -1,0 +1,278 @@
+{
+  "AST_pinned_original_oracle_functions": [
+    "test_violating_fixture_breaks_exactly_its_contract",
+    "test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter",
+    "test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole"
+  ],
+  "anti_double_counting": "321 historical passing cases,28 repaired-selection passes, and1 exact-pair recheck overlap in identity/scope. They are not added as new unique cases or advertised as one fresh full338-case execution. The24 selectors expand to29 distinct scoped cases, with7 original failures now passing and the sole new exact-set failure separately closed. Mutation baselines/restored rechecks are execution evidence, not additional functional-case credit.",
+  "exact_pair_recheck": {
+    "actual_passed": 1,
+    "node": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[execution]",
+    "report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\source\\.cache\\linux-gate\\P5-E0-EXACTPAIR-ONE\\run-0001\\summary.json",
+      "sha256": "3a23ce5d3a90ee87c1d6ec275131c65dca1c8271cfc9e4f455024a9d9777e614"
+    },
+    "source_changed_only": "Expected exact broken set for execution fixture adds pre-existing AR-R-01-ENG alongside TRADEFACE; native policy/source graph unchanged."
+  },
+  "historical_first_native": {
+    "disposition": "Preserved original result; not relabeled all-green. No routine replay of321.",
+    "failed": 7,
+    "passed": 321,
+    "report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-048CEF\\source\\.cache\\linux-gate\\P5-E0-FOCUSED\\run-0001\\summary.json",
+      "sha256": "32e7c7258b6e3a881787e860834d5527542c84cb8b742c8d087b76cf883fff7f"
+    }
+  },
+  "impact_limits": [
+    "Initial recorder has aggregate PASS count rather than a per-pass node ledger; no invented complete list of321 IDs.",
+    "Historical321 are retained with their source/AST impact qualification; only selected real concerns were rerun.",
+    "Full authoritative E0 final gate and integrated Phase4/main prerequisites remain mandatory; no full Phase5 acceptance from this delta."
+  ],
+  "original_seven": [
+    {
+      "after": "PASS_IN_REPAIR_DELTA",
+      "assertion_function_AST_unchanged": true,
+      "before": "ACTUAL_CALL_ASSERTION_FAIL",
+      "node": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]"
+    },
+    {
+      "after": "PASS_IN_REPAIR_DELTA",
+      "assertion_function_AST_unchanged": true,
+      "before": "ACTUAL_CALL_ASSERTION_FAIL",
+      "node": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]"
+    },
+    {
+      "after": "PASS_IN_REPAIR_DELTA",
+      "assertion_function_AST_unchanged": true,
+      "before": "ACTUAL_CALL_ASSERTION_FAIL",
+      "node": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency]"
+    },
+    {
+      "after": "PASS_IN_REPAIR_DELTA",
+      "assertion_function_AST_unchanged": true,
+      "before": "ACTUAL_CALL_ASSERTION_FAIL",
+      "node": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal]"
+    },
+    {
+      "after": "PASS_IN_REPAIR_DELTA",
+      "assertion_function_AST_unchanged": true,
+      "before": "ACTUAL_CALL_ASSERTION_FAIL",
+      "node": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile]"
+    },
+    {
+      "after": "PASS_IN_REPAIR_DELTA",
+      "assertion_function_AST_unchanged": true,
+      "before": "ACTUAL_CALL_ASSERTION_FAIL",
+      "node": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode]"
+    },
+    {
+      "after": "PASS_IN_REPAIR_DELTA",
+      "assertion_function_AST_unchanged": true,
+      "before": "ACTUAL_CALL_ASSERTION_FAIL",
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole"
+    }
+  ],
+  "repair_delta": {
+    "actual_failed": 1,
+    "actual_passed": 28,
+    "known_failed_node": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[execution]",
+    "nodes_by_saved_explicit_selection_and_literal_parameter_domains": [
+      "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]",
+      "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]",
+      "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency]",
+      "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal]",
+      "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile]",
+      "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode]",
+      "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole",
+      "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+      "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-DISPATCH]",
+      "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-GUARD]",
+      "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-TRADEFACE]",
+      "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_patterns_pin_every_named_future_source",
+      "tests/architecture/test_import_contracts.py::test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs",
+      "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+      "tests/architecture/test_import_contracts.py::test_the_exact_optional_contract_names_only_the_six_owned_future_leaves",
+      "tests/architecture/test_import_contracts.py::test_a_missing_required_or_misspelled_source_still_raises_the_native_error[trader.recon]",
+      "tests/architecture/test_import_contracts.py::test_a_missing_required_or_misspelled_source_still_raises_the_native_error[trader.execution.dispatch_typo]",
+      "tests/architecture/test_import_contracts.py::test_the_optional_source_contract_cannot_accept_a_wildcard",
+      "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[adapters]",
+      "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[admin]",
+      "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[execution]",
+      "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[sys/preflight]",
+      "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[sys/marketcheck]",
+      "tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror",
+      "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "tests/architecture/test_import_contracts.py::test_the_empty_mirror_keeps_every_contract",
+      "tests/architecture/test_import_contracts.py::test_phase_5_service_can_compose_the_private_face_without_a_global_exemption",
+      "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P5 recon to risk]"
+    ],
+    "report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-REPAIR2\\source\\.cache\\linux-gate\\P5-E0-REPAIR-FOCUSED\\run-0001\\summary.json",
+      "sha256": "7c0ce8aa6d834f851377c1d1c1482357f7595097c5aa789d61e4533d875bd6db"
+    }
+  },
+  "scoped_current_disposition": [
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-DISPATCH]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-GUARD]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-TRADEFACE]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_patterns_pin_every_named_future_source",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_the_exact_optional_contract_names_only_the_six_owned_future_leaves",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_a_missing_required_or_misspelled_source_still_raises_the_native_error[trader.recon]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_a_missing_required_or_misspelled_source_still_raises_the_native_error[trader.execution.dispatch_typo]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_the_optional_source_contract_cannot_accept_a_wildcard",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[adapters]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[admin]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[execution]",
+      "pass_authority": "exact_pair_recheck"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[sys/preflight]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face[sys/marketcheck]",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_the_empty_mirror_keeps_every_contract",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_phase_5_service_can_compose_the_private_face_without_a_global_exemption",
+      "pass_authority": "repair_delta_28_passes"
+    },
+    {
+      "new_unique_credit_for_recheck": 0,
+      "node": "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P5 recon to risk]",
+      "pass_authority": "repair_delta_28_passes"
+    }
+  ],
+  "selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\native-selection-r2.json",
+    "sha256": "a27b565175d11d301f2f60a8174f0ad8f1ee73df0bde24883b1b2e688298f80a"
+  },
+  "source_delta_reviews": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\final-source-review-r2.json",
+      "sha256": "e5d29a3d4687f62016f8a226841e48dfad7da069e885f55fbc431dc009443db6"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\native-repair2\\exact-pair-source-review.json",
+      "sha256": "dfe1a0340a35c00437bbde458b7d6c3a826270cd6369d2c6aee3d2700ba74639"
+    }
+  ],
+  "source_head": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+  "status": "NAMED_FUNCTIONAL_DELTA_CLOSED_WITH_HISTORICAL_PROOFS_RETAINED"
+}

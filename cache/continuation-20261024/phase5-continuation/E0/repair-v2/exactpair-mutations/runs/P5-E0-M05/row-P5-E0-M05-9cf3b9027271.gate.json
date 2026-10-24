@@ -1,0 +1,38 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[try: work()\\nexcept BaseException: recover()\\n]",
+   "kind": "failed",
+   "fingerprint": "835650a6951258654a32b6fd6101ec09e122cbd41b483884c0abae4b7ba46bc9",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[from builtins import BaseException as Crash\\ntry: work()\\nexcept (ValueError, Crash): recover()\\n]",
+   "kind": "failed",
+   "fingerprint": "835650a6951258654a32b6fd6101ec09e122cbd41b483884c0abae4b7ba46bc9",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x?>)"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n]",
+   "kind": "failed",
+   "fingerprint": "835650a6951258654a32b6fd6101ec09e122cbd41b483884c0abae4b7ba46bc9",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x?>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

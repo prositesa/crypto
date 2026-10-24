@@ -1,0 +1,1220 @@
+{
+  "actual_named_call_assertions": 7,
+  "bundle": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\bundle\\bundle.json",
+    "sha256": "9a50b29eb2317b11bcbd7e3464734544c3dddde99f219f525c6ecdb83a874d23"
+  },
+  "catalogue": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\catalogue.json",
+    "sha256": "2b34fef766ac7ba88f456ad6532146ff953f8fc0c2e5d1e3f154fecdbdc7ee94"
+  },
+  "distinct_primary_nodes": [
+    "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[from builtins import BaseException as Crash\\ntry: work()\\nexcept (ValueError, Crash): recover()\\n]",
+    "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n]",
+    "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[try: work()\\nexcept BaseException: recover()\\n]",
+    "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[try: work()\\nexcept: recover()\\n]",
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]",
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]",
+    "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_without_a_grant",
+    "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8"
+  ],
+  "formal_E0_acceptance": false,
+  "formal_Phase5_acceptance": false,
+  "independent_review_pending": true,
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\manifest.json",
+    "sha256": "d208801bce115b4c91bf4ccbe231b122d2f0af51de1339cd55777da90c7fd668"
+  },
+  "native_baseline_case_executions": 8,
+  "native_fresh_baseline_groups": 5,
+  "native_mutant_case_executions": 8,
+  "native_restored_case_executions": 8,
+  "new_H4_own_credit": 0,
+  "original_E0_faults": 5,
+  "remaining": [
+    "Independent raw primary review",
+    "Root-authorized final restored primary union if requested separately",
+    "Main Phase4/prerequisite integration and full authoritative E0 final gate"
+  ],
+  "rows": [
+    {
+      "actual_failures": [
+        {
+          "exception_type": "AssertionError",
+          "longrepr": "def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:\n        assert {\n            \"trader.execution\",\n            \"trader.recon\",\n            \"trader.bus\",\n            \"trader.adapters.sim\",\n            \"trader.adapters.paper\",\n            \"trader.admin.api\",\n            \"trader.admin.audit\",\n            \"trader.sys.control\",\n        } == PHASE_5_PACKAGES\n        assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES\n>       assert PHASE_5_GRANTS == ()\nE       AssertionError: assert (Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only'),) == ()\nE         \nE         Left contains one more item: Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only')\nE         \nE         Full diff:\nE         - ()\nE         + (\nE         +     Grant(\nE         +         path='src/trader/execution/dispatch.py',\nE         +         rule='SCOPE-TRADE',\nE         +         detail='calls submit_order',\nE         +         document='ARCHITECTURE AR-P-05',\nE         +         reason='E0 mutation only',\nE         +     ),\nE         + )\n\ntests/architecture/test_tripwires.py:386: AssertionError",
+          "message": "assert (Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only'),) == ()\n  \n  Left contains one more item: Grant(path='src/trader/execution/dispatch.py', rule='SCOPE-TRADE', detail='calls submit_order', document='ARCHITECTURE AR-P-05', reason='E0 mutation only')\n  \n  Full diff:\n  - ()\n  + (\n  +     Grant(\n  +         path='src/trader/execution/dispatch.py',\n  +         rule='SCOPE-TRADE',\n  +         detail='calls submit_order',\n  +         document='ARCHITECTURE AR-P-05',\n  +         reason='E0 mutation only',\n  +     ),\n  + )",
+          "nodeid": "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_without_a_grant",
+          "when": "call"
+        }
+      ],
+      "backup": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\backups\\fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766.bin",
+        "sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766"
+      },
+      "causal_review": "The injected SCOPE-TRADE Grant reaches the exact empty-PHASE_5_GRANTS assertion. No missing-file or stale-grant side failure is used.",
+      "collected_nodes": [
+        "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_without_a_grant"
+      ],
+      "id": "P5-E0-M01",
+      "kind": "python_module",
+      "launcher": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M01\\launcher-result.json",
+        "sha256": "746a30bbc7d0d119d12d487f6be493d044089ef38e8f3896eedbe58cbdd330d8"
+      },
+      "mutant_sha256": "abe1bb0b4b6b54392429a16ad08ce4310fae90c5876c7a5538cf1338d45b0f75",
+      "original_sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+      "process": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M01\\process.json",
+        "sha256": "07685efe4280dec674e46a9cf48fc8d0281279c923b4345fcea69c42b9ce7bf4"
+      },
+      "raw_files": {
+        "baseline-f7f2ec60669298b07306d5a2.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.gate.json",
+          "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+        },
+        "baseline-f7f2ec60669298b07306d5a2.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.imports.json",
+          "sha256": "682787791d380aa083e558fefbc06dd6c697cba976a197d96d35bfc563b4d5e2"
+        },
+        "baseline-f7f2ec60669298b07306d5a2.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.log",
+          "sha256": "fa8e3e1f0a4b084326a7027307e5cc3a94f799f9733ea598c3b878fa3c70f37c"
+        },
+        "baseline-f7f2ec60669298b07306d5a2.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.request.json",
+          "sha256": "41dcdef703517d965b4e7273dbb5eb4af8505974b1097bff7eb24bb8b2bf37c9"
+        },
+        "baseline-f7f2ec60669298b07306d5a2.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.xml",
+          "sha256": "419311f33b76bed007335b79d40305c49252583fcffeb7d3990d32d69e0e7209"
+        },
+        "container.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\container.log",
+          "sha256": "72a9d07fe7d244edfa0205b20b47b85579ac27cd9ae83b5c4b25d4ead85711d7"
+        },
+        "host-request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\host-request.json",
+          "sha256": "1129eb44f3734e49fbee6a95edce6a0cda614065259244e1b587756920303d83"
+        },
+        "host-result.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\host-result.json",
+          "sha256": "68e33a84232928d33e12f0d558952d910b14ab58df3fea15f8d3cde3143c603e"
+        },
+        "host-validation.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\host-validation.json",
+          "sha256": "276f6cc064f4935d19c6e3add5ce21672e31420e3a05aefa0dcada7a13f35776"
+        },
+        "launch-spec.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\launch-spec.json",
+          "sha256": "ac0afed79c3c2b26e2d8f21e62aa18bfddb2bbbdd0cba31c6a557c62cc1b3071"
+        },
+        "results.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\results.json",
+          "sha256": "fd0431e2b1216f265af0041e3f44e81ba0887b3eaf44819df37533ab23ed6806"
+        },
+        "row-P5-E0-M01-ae056707d3cd-restored.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.gate.json",
+          "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+        },
+        "row-P5-E0-M01-ae056707d3cd-restored.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.imports.json",
+          "sha256": "3753a6773625f3afafa37581c4bc740631a2d248a77364bab72a841591541ba1"
+        },
+        "row-P5-E0-M01-ae056707d3cd-restored.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.log",
+          "sha256": "7fefcaf66f6e7137767bc25d16d128cbf7b8617ad0b6f14fbf9a0b8e7fdd81cd"
+        },
+        "row-P5-E0-M01-ae056707d3cd-restored.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.request.json",
+          "sha256": "41dcdef703517d965b4e7273dbb5eb4af8505974b1097bff7eb24bb8b2bf37c9"
+        },
+        "row-P5-E0-M01-ae056707d3cd-restored.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.xml",
+          "sha256": "6c2876b2dc496767e432752e506b7e3a1c019a9cbec5258d00a3b02919d5abde"
+        },
+        "row-P5-E0-M01-ae056707d3cd.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.gate.json",
+          "sha256": "a852990cac1b25052b8be3de110b57c032bf1d8dea5046d21621e40169b3faa8"
+        },
+        "row-P5-E0-M01-ae056707d3cd.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.imports.json",
+          "sha256": "39afd6ab9f8cf7ed7a198b5f58e8bae4e0f150bd2808af00cc80a028f531209c"
+        },
+        "row-P5-E0-M01-ae056707d3cd.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.log",
+          "sha256": "6ebebad172ea0add7350467b30f5a04148e420857d4ccc23dbe316f29d55a1cd"
+        },
+        "row-P5-E0-M01-ae056707d3cd.recovery.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.recovery.json",
+          "sha256": "14b71e6731d2635cb328816f9e28ddc4fb224c4a50b3973e8ec592dc66db9315"
+        },
+        "row-P5-E0-M01-ae056707d3cd.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.request.json",
+          "sha256": "2e4c866f4b85b347e49362e34d72653acf90fadbc89439e12609cc77473a7ad6"
+        },
+        "row-P5-E0-M01-ae056707d3cd.restored-recheck.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.restored-recheck.json",
+          "sha256": "3ca8234c94ed79abf0b167eba94bdeaff4a262398b01c0a84f79d94c3a30ace0"
+        },
+        "row-P5-E0-M01-ae056707d3cd.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.xml",
+          "sha256": "1bab601839eb2a31290653112c97efeaaf850a197b9a586024d2a41c225758c6"
+        },
+        "setup-install.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\setup-install.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "setup-lock-verify.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\setup-lock-verify.log",
+          "sha256": "e83e74a560eb0130fd421c9fc08b60c487010ab19f108d44707e93679b4cd874"
+        },
+        "setup-packages.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\setup-packages.log",
+          "sha256": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1"
+        },
+        "setup-pip-check.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\setup-pip-check.log",
+          "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+        }
+      },
+      "source_private_restore": true,
+      "stages": {
+        "baseline": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.log",
+            "sha256": "fa8e3e1f0a4b084326a7027307e5cc3a94f799f9733ea598c3b878fa3c70f37c"
+          },
+          "native_seconds": 3.155925,
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.imports.json",
+            "sha256": "682787791d380aa083e558fefbc06dd6c697cba976a197d96d35bfc563b4d5e2"
+          },
+          "target_sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.xml",
+            "sha256": "419311f33b76bed007335b79d40305c49252583fcffeb7d3990d32d69e0e7209"
+          }
+        },
+        "mutant": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.gate.json",
+            "sha256": "a852990cac1b25052b8be3de110b57c032bf1d8dea5046d21621e40169b3faa8"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.log",
+            "sha256": "6ebebad172ea0add7350467b30f5a04148e420857d4ccc23dbe316f29d55a1cd"
+          },
+          "native_seconds": 2.275837,
+          "pid": 19,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.imports.json",
+            "sha256": "39afd6ab9f8cf7ed7a198b5f58e8bae4e0f150bd2808af00cc80a028f531209c"
+          },
+          "target_sha256": "abe1bb0b4b6b54392429a16ad08ce4310fae90c5876c7a5538cf1338d45b0f75",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.xml",
+            "sha256": "1bab601839eb2a31290653112c97efeaaf850a197b9a586024d2a41c225758c6"
+          }
+        },
+        "restored": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.log",
+            "sha256": "7fefcaf66f6e7137767bc25d16d128cbf7b8617ad0b6f14fbf9a0b8e7fdd81cd"
+          },
+          "native_seconds": 2.295283,
+          "pid": 21,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.imports.json",
+            "sha256": "3753a6773625f3afafa37581c4bc740631a2d248a77364bab72a841591541ba1"
+          },
+          "target_sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.xml",
+            "sha256": "6c2876b2dc496767e432752e506b7e3a1c019a9cbec5258d00a3b02919d5abde"
+          }
+        }
+      },
+      "status": "AUTHOR_PRIMARY_CAUSAL_REVIEW_CLOSED_PENDING_INDEPENDENT_REVIEW",
+      "target": "tests/architecture/rules/scope.py"
+    },
+    {
+      "actual_failures": [
+        {
+          "exception_type": "AssertionError",
+          "longrepr": "def test_the_core_write_builder_table_is_empty_before_e8() -> None:\n        paths = python_files(\"src\")\n        assert paths\n        actual = {\n            label_of(path): core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))\n            for path in paths\n            if \"WRITE_TABLE\" in path.read_text(encoding=\"utf-8\")\n        }\n>       assert not any(actual.values()), actual\nE       AssertionError: {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}\nE       assert not True\nE        +  where True = any(dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]))\nE        +    where dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]) = <built-in method values of dict object at 0x7b95d875b240>()\nE        +      where <built-in method values of dict object at 0x7b95d875b240> = {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}.values\n\ntests/security/test_write_path_confinement.py:97: AssertionError",
+          "message": "{'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}\nassert not True\n +  where True = any(dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]))\n +    where dict_values([frozenset({('POST', '/fapi/v1/batchOrders')})]) = <built-in method values of dict object at 0x7b95d875b240>()\n +      where <built-in method values of dict object at 0x7b95d875b240> = {'src/trader/adapters/sim/__init__.py': frozenset({('POST', '/fapi/v1/batchOrders')})}.values",
+          "nodeid": "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8",
+          "when": "call"
+        }
+      ],
+      "backup": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\backups\\9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d.bin",
+        "sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d"
+      },
+      "causal_review": "The original source-text scanner reads the changed existing sim package and extracts POST /fapi/v1/batchOrders from WRITE_TABLE; its empty-builder assertion fails. No imported-target claim is made for this source-text consumer.",
+      "collected_nodes": [
+        "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8"
+      ],
+      "id": "P5-E0-M02",
+      "kind": "source_text",
+      "launcher": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M02\\launcher-result.json",
+        "sha256": "395b012e70ae7547a39ebec2a7b4c9e0bf296f9be78216194af7b251a1a0dd31"
+      },
+      "mutant_sha256": "b6f91a4273544bfa2dfac01724c83bdd16245cdccaa0128bc531223bf0075d54",
+      "original_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+      "process": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M02\\process.json",
+        "sha256": "e56d4858497d7bdad2b029491d5dd5c8debbb0af9adcca7524cd2bf48d6e68a2"
+      },
+      "raw_files": {
+        "baseline-98e636bee58ef4c40b9f3bee.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.gate.json",
+          "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+        },
+        "baseline-98e636bee58ef4c40b9f3bee.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.imports.json",
+          "sha256": "3f158898bdb7d7cfb2b743bc24ff19fe18cb647e0eb14ce8d07241649b41cf82"
+        },
+        "baseline-98e636bee58ef4c40b9f3bee.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.log",
+          "sha256": "b55e3964fe4f7284de74686d27b00bb12462ea7b499eabe3caf7613fc3e5f418"
+        },
+        "baseline-98e636bee58ef4c40b9f3bee.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.request.json",
+          "sha256": "df716c784bbba12d4fcc086f980f458b17e397247e5e9f62092f06f45401cd59"
+        },
+        "baseline-98e636bee58ef4c40b9f3bee.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.xml",
+          "sha256": "b8a412664da6f00f248864f862066fc9d87e7e18b72f9773e116ac54b12516cd"
+        },
+        "container.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\container.log",
+          "sha256": "6f23c3ee81fe560270d15219f682f18f5042791f8a88949a517ec58a15bd5898"
+        },
+        "host-request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\host-request.json",
+          "sha256": "9b0515c4dc175fa6d7a294d8f53000086da351e0a82de9f18ae85001c47c751d"
+        },
+        "host-result.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\host-result.json",
+          "sha256": "71a1394534ffba9f5d9e0f55eeff1c5dc9db6c726c0552317edcdd4eba83e015"
+        },
+        "host-validation.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\host-validation.json",
+          "sha256": "6ba3e81f6540f5099596d74e273680d30984da3af8d1f22947a6b7006bb298ea"
+        },
+        "launch-spec.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\launch-spec.json",
+          "sha256": "36c13569eaed0fd43ed68735e85044083f986eb62265494a3ebafb121e797f7d"
+        },
+        "results.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\results.json",
+          "sha256": "d5f2ae9dfdf2ffcdd97b2b3664c3ba460bcfb81a1c5078b3934ad80ca65b39dc"
+        },
+        "row-P5-E0-M02-b12374032357-restored.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.gate.json",
+          "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+        },
+        "row-P5-E0-M02-b12374032357-restored.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.imports.json",
+          "sha256": "f5ee837d2266fced6efa8fe28c0d548ca1675a8d0828ce66e2be4f4c8875c713"
+        },
+        "row-P5-E0-M02-b12374032357-restored.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.log",
+          "sha256": "fa8e3e1f0a4b084326a7027307e5cc3a94f799f9733ea598c3b878fa3c70f37c"
+        },
+        "row-P5-E0-M02-b12374032357-restored.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.request.json",
+          "sha256": "df716c784bbba12d4fcc086f980f458b17e397247e5e9f62092f06f45401cd59"
+        },
+        "row-P5-E0-M02-b12374032357-restored.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.xml",
+          "sha256": "6b155e9e30be1c3607df17058d28e158452ac27afd1d9ae26e79a2efedfae1a3"
+        },
+        "row-P5-E0-M02-b12374032357.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.gate.json",
+          "sha256": "2ebc60e662c0950eace4315e074cce0356cb7b2802d9b6550a5c356ee4170b21"
+        },
+        "row-P5-E0-M02-b12374032357.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.imports.json",
+          "sha256": "4ce0045459d3b567c72f096c7cc5afdcff16615ffcc6ca48e074c51990e375a3"
+        },
+        "row-P5-E0-M02-b12374032357.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.log",
+          "sha256": "a8d4e210cf4e3e11ba842faf7c273711f9506ad2a5e0d0ff6694ad2e60b1f99e"
+        },
+        "row-P5-E0-M02-b12374032357.recovery.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.recovery.json",
+          "sha256": "1866f451637ada378434f93ebf1eaca1a662c281545a1cbebd8c5459625579a8"
+        },
+        "row-P5-E0-M02-b12374032357.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.request.json",
+          "sha256": "798bc562e5ebfe5fbaa23a03f44905692125d927d06abc3b4d97719e899b6bb9"
+        },
+        "row-P5-E0-M02-b12374032357.restored-recheck.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.restored-recheck.json",
+          "sha256": "1c5598af23a4009f26fcbf898b3c1235839d7904333b9f0f95b9fcf13a213dfb"
+        },
+        "row-P5-E0-M02-b12374032357.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.xml",
+          "sha256": "e5336b7a7442fe3cf43235e931e0b66a7c0906e1dcc26909a36b5b796b6bde66"
+        },
+        "setup-install.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\setup-install.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "setup-lock-verify.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\setup-lock-verify.log",
+          "sha256": "e83e74a560eb0130fd421c9fc08b60c487010ab19f108d44707e93679b4cd874"
+        },
+        "setup-packages.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\setup-packages.log",
+          "sha256": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1"
+        },
+        "setup-pip-check.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\setup-pip-check.log",
+          "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+        }
+      },
+      "source_private_restore": true,
+      "stages": {
+        "baseline": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.log",
+            "sha256": "b55e3964fe4f7284de74686d27b00bb12462ea7b499eabe3caf7613fc3e5f418"
+          },
+          "native_seconds": 2.607478,
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.imports.json",
+            "sha256": "3f158898bdb7d7cfb2b743bc24ff19fe18cb647e0eb14ce8d07241649b41cf82"
+          },
+          "target_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.xml",
+            "sha256": "b8a412664da6f00f248864f862066fc9d87e7e18b72f9773e116ac54b12516cd"
+          }
+        },
+        "mutant": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.gate.json",
+            "sha256": "2ebc60e662c0950eace4315e074cce0356cb7b2802d9b6550a5c356ee4170b21"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.log",
+            "sha256": "a8d4e210cf4e3e11ba842faf7c273711f9506ad2a5e0d0ff6694ad2e60b1f99e"
+          },
+          "native_seconds": 2.214998,
+          "pid": 19,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.imports.json",
+            "sha256": "4ce0045459d3b567c72f096c7cc5afdcff16615ffcc6ca48e074c51990e375a3"
+          },
+          "target_sha256": "b6f91a4273544bfa2dfac01724c83bdd16245cdccaa0128bc531223bf0075d54",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.xml",
+            "sha256": "e5336b7a7442fe3cf43235e931e0b66a7c0906e1dcc26909a36b5b796b6bde66"
+          }
+        },
+        "restored": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.log",
+            "sha256": "fa8e3e1f0a4b084326a7027307e5cc3a94f799f9733ea598c3b878fa3c70f37c"
+          },
+          "native_seconds": 2.126905,
+          "pid": 21,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.imports.json",
+            "sha256": "f5ee837d2266fced6efa8fe28c0d548ca1675a8d0828ce66e2be4f4c8875c713"
+          },
+          "target_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.xml",
+            "sha256": "6b155e9e30be1c3607df17058d28e158452ac27afd1d9ae26e79a2efedfae1a3"
+          }
+        }
+      },
+      "status": "AUTHOR_PRIMARY_CAUSAL_REVIEW_CLOSED_PENDING_INDEPENDENT_REVIEW",
+      "target": "src/trader/adapters/sim/__init__.py"
+    },
+    {
+      "actual_failures": [
+        {
+          "exception_type": "AssertionError",
+          "longrepr": "spec = ContractSpec(contract_id='AR-P-05-DISPATCH', name='AR-P-05: dispatch and emergency never reach durable services or eng...tore'})}, fixture={'trader/execution/dispatch.py': 'import trader.store\\n'}, scalars={'allow_indirect_imports': False})\ntmp_path = PosixPath('/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0')\n\n    @pytest.mark.parametrize(\"spec\", CONTRACTS, ids=lambda spec: spec.contract_id)\n    def test_violating_fixture_breaks_exactly_its_contract(spec: ContractSpec, tmp_path: Path) -> None:\n        project = build_fixture_project(tmp_path, spec.fixture)\n        run = run_import_linter(project)\n        assert set(run.verdicts) == {contract.name for contract in CONTRACTS}, run.output\n>       assert run.broken() == {spec.name}, run.output\nE       AssertionError: \nE         ---------\nE         Contracts\nE         ---------\nE         \nE         Analyzed 44 files, 1 dependencies.\nE         ----------------------------------\nE         \nE         AR-R-01: satellite processes never import the process core KEPT\nE         AR-R-01: satellite processes do not import each other KEPT\nE         AR-D-01: trader_domain (L0) imports no other project package KEPT\nE         SW-4: shim, harness, lab and the shared domain never import a database library KEPT\nE         AR-B-01: satellite processes and the shared domain hold no credentials KEPT\nE         AR-R-01: engines never import adapters KEPT\nE         AR-R-01: SQL lives in the store package only KEPT\nE         AR-B-01: only the admin package may reach the Credential Manager KEPT\nE         AR-D-01: core sub-packages form no import cycle KEPT\nE         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nE         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nE         AR-D-06: only the transport package speaks WebSocket KEPT\nE         AR-T-03: keyring is not used anywhere (CRED-04) KEPT\nE         AR-P-04: the risk engine imports no other core package and no satellite KEPT\nE         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nE         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nE         AR-MV: the four venue adapters do not import each other KEPT\nE         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nE         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nE         AR-SB-01: the safe box imports no trader package KEPT\nE         AR-SB-02: no trader package imports the safe box KEPT\nE         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nE         AR-P-05: dispatch and emergency never reach durable services or engines KEPT\nE         AR-P-05: protection and reconciliation never call the risk engine KEPT\nE         AR-P-05: only the service composes the private Binance faces KEPT\nE         AR-P-05: simulation and paper never reach Binance or a database KEPT\nE         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nE         \nE         Contracts: 27 kept, 0 broken.\nE         LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d\"}, \"pythonpath\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_ctl\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_ctl\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_ctl/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_dash\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_dash\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_dash/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_domain\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_domain\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_domain/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_harness\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_harness\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_harness/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_lab\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_lab\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_lab/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_safebox\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_safebox\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_safebox/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_shim\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_shim\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_shim/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}}}\nE         \nE       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}\nE         \nE         Extra items in the right set:\nE         'AR-P-05: dispatch and emergency never reach durable services or engines'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'AR-P-05: dispatch and emergency never reach durable services or engines',\nE         - }\n\ntests/architecture/test_import_contracts.py:173: AssertionError",
+          "message": "\n  ---------\n  Contracts\n  ---------\n  \n  Analyzed 44 files, 1 dependencies.\n  ----------------------------------\n  \n  AR-R-01: satellite processes never import the process core KEPT\n  AR-R-01: satellite processes do not import each other KEPT\n  AR-D-01: trader_domain (L0) imports no other project package KEPT\n  SW-4: shim, harness, lab and the shared domain never import a database library KEPT\n  AR-B-01: satellite processes and the shared domain hold no credentials KEPT\n  AR-R-01: engines never import adapters KEPT\n  AR-R-01: SQL lives in the store package only KEPT\n  AR-B-01: only the admin package may reach the Credential Manager KEPT\n  AR-D-01: core sub-packages form no import cycle KEPT\n  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\n  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\n  AR-D-06: only the transport package speaks WebSocket KEPT\n  AR-T-03: keyring is not used anywhere (CRED-04) KEPT\n  AR-P-04: the risk engine imports no other core package and no satellite KEPT\n  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\n  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\n  AR-MV: the four venue adapters do not import each other KEPT\n  AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\n  AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\n  AR-SB-01: the safe box imports no trader package KEPT\n  AR-SB-02: no trader package imports the safe box KEPT\n  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n  AR-P-05: dispatch and emergency never reach durable services or engines KEPT\n  AR-P-05: protection and reconciliation never call the risk engine KEPT\n  AR-P-05: only the service composes the private Binance faces KEPT\n  AR-P-05: simulation and paper never reach Binance or a database KEPT\n  AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\n  \n  Contracts: 27 kept, 0 broken.\n  LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d\"}, \"pythonpath\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_ctl\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_ctl\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_ctl/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_dash\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_dash\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_dash/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_domain\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_domain\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_domain/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_harness\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_harness\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_harness/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_lab\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_lab\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_lab/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_safebox\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_safebox\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_safebox/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_shim\": {\"locations\": [\"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_shim\"], \"origin\": \"/scratch/row-P5-E0-M03-fc80b8523530/basetemp/test_violating_fixture_breaks_0/src/trader_shim/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}}}\n  \nassert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}\n  \n  Extra items in the right set:\n  'AR-P-05: dispatch and emergency never reach durable services or engines'\n  \n  Full diff:\n  + set()\n  - {\n  -     'AR-P-05: dispatch and emergency never reach durable services or engines',\n  - }",
+          "nodeid": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]",
+          "when": "call"
+        }
+      ],
+      "backup": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\backups\\aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836.bin",
+        "sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836"
+      },
+      "causal_review": "Removing only trader.store from the native DISPATCH forbidden list makes the unchanged ordinary dispatch->store fixture KEPT; its exact BROKEN-set assertion fails. No fixture/test transplant or constructor/import error is used.",
+      "collected_nodes": [
+        "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]"
+      ],
+      "id": "P5-E0-M03",
+      "kind": "metadata",
+      "launcher": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M03\\launcher-result.json",
+        "sha256": "e2598c68f92200ccdde96347d3f24997703e74c191d2f85606aa2e57fc16299e"
+      },
+      "mutant_sha256": "8d82b9a4f1c259c7901bf5ee9fa9bae2aa778d2ed032c6000320e5a3f44202b5",
+      "original_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+      "process": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M03\\process.json",
+        "sha256": "438cc94dd54a366c17e3914a32312131c017bb3ac50ccecf36d62082c1545afc"
+      },
+      "raw_files": {
+        "baseline-ebc59a5eecdd65fb9a5163ca.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.gate.json",
+          "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+        },
+        "baseline-ebc59a5eecdd65fb9a5163ca.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.imports.json",
+          "sha256": "49c6349916f6eef46bed7e44e0f4e7b185a4966528e824298c9629bd14fbf8ad"
+        },
+        "baseline-ebc59a5eecdd65fb9a5163ca.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.log",
+          "sha256": "a4701b2a9bc0a139d4429a56263a85a23a9889f74e615adefc4c2d4ac75697bc"
+        },
+        "baseline-ebc59a5eecdd65fb9a5163ca.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.request.json",
+          "sha256": "ccd73e0b6fb92042b96f16925015c7f17c5545629e48d09da185c3f3e155034b"
+        },
+        "baseline-ebc59a5eecdd65fb9a5163ca.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.xml",
+          "sha256": "bc3bdc4087ead617d0ba975fe533d68df1d9e193d527e1bb925a04391dec0b52"
+        },
+        "container.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\container.log",
+          "sha256": "e0bb1f65bb35306c15bb335d83754e3f9802d7620953e898d05c3c23d24b7ff9"
+        },
+        "host-request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\host-request.json",
+          "sha256": "4b922450ed2de3a00946485dc7c518e1c3e0ac05143de9e2c760fb73de2d1966"
+        },
+        "host-result.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\host-result.json",
+          "sha256": "dcf47c1d93beb05dd6cce667eb9f781792a55ccf8bc06cab8f37822b14701170"
+        },
+        "host-validation.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\host-validation.json",
+          "sha256": "82262445fce37e33e21855f63f992ddf7ff7ee6ca84bd02afaeeb43b1513dcc3"
+        },
+        "launch-spec.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\launch-spec.json",
+          "sha256": "39c6278d50c936ddf748d17297a11ba2d387d3e213c76242d6eb86cb0690a5c6"
+        },
+        "results.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\results.json",
+          "sha256": "8b7e0c374ddb28446801e7c258eecd56a843e60453a872a0bd85ebbc724ae5bc"
+        },
+        "row-P5-E0-M03-fc80b8523530-restored.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.gate.json",
+          "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+        },
+        "row-P5-E0-M03-fc80b8523530-restored.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.imports.json",
+          "sha256": "1f2e5b30544d7f1fdee667000c8f9d0b7b923ca3690ee8fe1520ac3609c6eca8"
+        },
+        "row-P5-E0-M03-fc80b8523530-restored.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.log",
+          "sha256": "d40f86cec22ce9eff8b5bcb1061ca911ae5ea7854fd90fa8be313cf1e0e05292"
+        },
+        "row-P5-E0-M03-fc80b8523530-restored.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.request.json",
+          "sha256": "ccd73e0b6fb92042b96f16925015c7f17c5545629e48d09da185c3f3e155034b"
+        },
+        "row-P5-E0-M03-fc80b8523530-restored.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.xml",
+          "sha256": "0aa358420565bbd1f179f6be137912247a1797cd6952ee8039741686655524ae"
+        },
+        "row-P5-E0-M03-fc80b8523530.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.gate.json",
+          "sha256": "cf77ad1c840243a8105d0e29b265b5b8253f165955c2d79d2cc5e1331086e7ba"
+        },
+        "row-P5-E0-M03-fc80b8523530.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.imports.json",
+          "sha256": "633ba02214ed964298812688e2fb298cee7c8b5efff97b95ed47c3ffe266bf68"
+        },
+        "row-P5-E0-M03-fc80b8523530.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.log",
+          "sha256": "36ecb0788b1e911b54e28882163de33da3119af1a81bc133e9ce311486c58938"
+        },
+        "row-P5-E0-M03-fc80b8523530.recovery.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.recovery.json",
+          "sha256": "447ba7cce61579f5d0a115e8ceeab72b3f545ec513d5564bd6bd29ffa86922bb"
+        },
+        "row-P5-E0-M03-fc80b8523530.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.request.json",
+          "sha256": "d7563373234fad1866f9d0229aa837554d7c3a611d8d555356b093945ea7fa4b"
+        },
+        "row-P5-E0-M03-fc80b8523530.restored-recheck.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.restored-recheck.json",
+          "sha256": "1b5a4014e5303740112e293a03ae3c9fda855e1d25256728fd2dfda7c25a18b1"
+        },
+        "row-P5-E0-M03-fc80b8523530.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.xml",
+          "sha256": "67a6da0d0a9fe2c255053e17766657b517629bee4ade060c66b12b40d1d3f68d"
+        },
+        "setup-install.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\setup-install.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "setup-lock-verify.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\setup-lock-verify.log",
+          "sha256": "e83e74a560eb0130fd421c9fc08b60c487010ab19f108d44707e93679b4cd874"
+        },
+        "setup-packages.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\setup-packages.log",
+          "sha256": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1"
+        },
+        "setup-pip-check.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\setup-pip-check.log",
+          "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+        }
+      },
+      "source_private_restore": true,
+      "stages": {
+        "baseline": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.log",
+            "sha256": "a4701b2a9bc0a139d4429a56263a85a23a9889f74e615adefc4c2d4ac75697bc"
+          },
+          "native_seconds": 3.957335,
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.imports.json",
+            "sha256": "49c6349916f6eef46bed7e44e0f4e7b185a4966528e824298c9629bd14fbf8ad"
+          },
+          "target_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.xml",
+            "sha256": "bc3bdc4087ead617d0ba975fe533d68df1d9e193d527e1bb925a04391dec0b52"
+          }
+        },
+        "mutant": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.gate.json",
+            "sha256": "cf77ad1c840243a8105d0e29b265b5b8253f165955c2d79d2cc5e1331086e7ba"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.log",
+            "sha256": "36ecb0788b1e911b54e28882163de33da3119af1a81bc133e9ce311486c58938"
+          },
+          "native_seconds": 3.332826,
+          "pid": 43,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.imports.json",
+            "sha256": "633ba02214ed964298812688e2fb298cee7c8b5efff97b95ed47c3ffe266bf68"
+          },
+          "target_sha256": "8d82b9a4f1c259c7901bf5ee9fa9bae2aa778d2ed032c6000320e5a3f44202b5",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.xml",
+            "sha256": "67a6da0d0a9fe2c255053e17766657b517629bee4ade060c66b12b40d1d3f68d"
+          }
+        },
+        "restored": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.log",
+            "sha256": "d40f86cec22ce9eff8b5bcb1061ca911ae5ea7854fd90fa8be313cf1e0e05292"
+          },
+          "native_seconds": 2.867354,
+          "pid": 69,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.imports.json",
+            "sha256": "1f2e5b30544d7f1fdee667000c8f9d0b7b923ca3690ee8fe1520ac3609c6eca8"
+          },
+          "target_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.xml",
+            "sha256": "0aa358420565bbd1f179f6be137912247a1797cd6952ee8039741686655524ae"
+          }
+        }
+      },
+      "status": "AUTHOR_PRIMARY_CAUSAL_REVIEW_CLOSED_PENDING_INDEPENDENT_REVIEW",
+      "target": "pyproject.toml"
+    },
+    {
+      "actual_failures": [
+        {
+          "exception_type": "AssertionError",
+          "longrepr": "spec = ContractSpec(contract_id='AR-P-05-GUARD', name='AR-P-05: protection and reconciliation never call the risk engine', ki...der.risk'})}, fixture={'trader/execution/guard.py': 'import trader.risk\\n'}, scalars={'allow_indirect_imports': False})\ntmp_path = PosixPath('/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0')\n\n    @pytest.mark.parametrize(\"spec\", CONTRACTS, ids=lambda spec: spec.contract_id)\n    def test_violating_fixture_breaks_exactly_its_contract(spec: ContractSpec, tmp_path: Path) -> None:\n        project = build_fixture_project(tmp_path, spec.fixture)\n        run = run_import_linter(project)\n        assert set(run.verdicts) == {contract.name for contract in CONTRACTS}, run.output\n>       assert run.broken() == {spec.name}, run.output\nE       AssertionError: \nE         ---------\nE         Contracts\nE         ---------\nE         \nE         Analyzed 44 files, 1 dependencies.\nE         ----------------------------------\nE         \nE         AR-R-01: satellite processes never import the process core KEPT\nE         AR-R-01: satellite processes do not import each other KEPT\nE         AR-D-01: trader_domain (L0) imports no other project package KEPT\nE         SW-4: shim, harness, lab and the shared domain never import a database library KEPT\nE         AR-B-01: satellite processes and the shared domain hold no credentials KEPT\nE         AR-R-01: engines never import adapters KEPT\nE         AR-R-01: SQL lives in the store package only KEPT\nE         AR-B-01: only the admin package may reach the Credential Manager KEPT\nE         AR-D-01: core sub-packages form no import cycle KEPT\nE         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nE         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nE         AR-D-06: only the transport package speaks WebSocket KEPT\nE         AR-T-03: keyring is not used anywhere (CRED-04) KEPT\nE         AR-P-04: the risk engine imports no other core package and no satellite KEPT\nE         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nE         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nE         AR-MV: the four venue adapters do not import each other KEPT\nE         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nE         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nE         AR-SB-01: the safe box imports no trader package KEPT\nE         AR-SB-02: no trader package imports the safe box KEPT\nE         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nE         AR-P-05: dispatch and emergency never reach durable services or engines KEPT\nE         AR-P-05: protection and reconciliation never call the risk engine KEPT\nE         AR-P-05: only the service composes the private Binance faces KEPT\nE         AR-P-05: simulation and paper never reach Binance or a database KEPT\nE         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nE         \nE         Contracts: 27 kept, 0 broken.\nE         LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d\"}, \"pythonpath\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_ctl\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_ctl\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_ctl/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_dash\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_dash\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_dash/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_domain\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_domain\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_domain/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_harness\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_harness\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_harness/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_lab\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_lab\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_lab/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_safebox\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_safebox\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_safebox/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_shim\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_shim\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_shim/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}}}\nE         \nE       assert set() == {'AR-P-05: protection and reconciliation never call the risk engine'}\nE         \nE         Extra items in the right set:\nE         'AR-P-05: protection and reconciliation never call the risk engine'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'AR-P-05: protection and reconciliation never call the risk engine',\nE         - }\n\ntests/architecture/test_import_contracts.py:173: AssertionError",
+          "message": "\n  ---------\n  Contracts\n  ---------\n  \n  Analyzed 44 files, 1 dependencies.\n  ----------------------------------\n  \n  AR-R-01: satellite processes never import the process core KEPT\n  AR-R-01: satellite processes do not import each other KEPT\n  AR-D-01: trader_domain (L0) imports no other project package KEPT\n  SW-4: shim, harness, lab and the shared domain never import a database library KEPT\n  AR-B-01: satellite processes and the shared domain hold no credentials KEPT\n  AR-R-01: engines never import adapters KEPT\n  AR-R-01: SQL lives in the store package only KEPT\n  AR-B-01: only the admin package may reach the Credential Manager KEPT\n  AR-D-01: core sub-packages form no import cycle KEPT\n  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\n  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\n  AR-D-06: only the transport package speaks WebSocket KEPT\n  AR-T-03: keyring is not used anywhere (CRED-04) KEPT\n  AR-P-04: the risk engine imports no other core package and no satellite KEPT\n  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\n  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\n  AR-MV: the four venue adapters do not import each other KEPT\n  AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\n  AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\n  AR-SB-01: the safe box imports no trader package KEPT\n  AR-SB-02: no trader package imports the safe box KEPT\n  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n  AR-P-05: dispatch and emergency never reach durable services or engines KEPT\n  AR-P-05: protection and reconciliation never call the risk engine KEPT\n  AR-P-05: only the service composes the private Binance faces KEPT\n  AR-P-05: simulation and paper never reach Binance or a database KEPT\n  AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\n  \n  Contracts: 27 kept, 0 broken.\n  LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d\"}, \"pythonpath\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_ctl\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_ctl\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_ctl/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_dash\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_dash\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_dash/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_domain\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_domain\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_domain/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_harness\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_harness\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_harness/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_lab\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_lab\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_lab/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_safebox\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_safebox\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_safebox/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"trader_shim\": {\"locations\": [\"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_shim\"], \"origin\": \"/scratch/row-P5-E0-M04-aba5a563db38/basetemp/test_violating_fixture_breaks_0/src/trader_shim/__init__.py\", \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}}}\n  \nassert set() == {'AR-P-05: protection and reconciliation never call the risk engine'}\n  \n  Extra items in the right set:\n  'AR-P-05: protection and reconciliation never call the risk engine'\n  \n  Full diff:\n  + set()\n  - {\n  -     'AR-P-05: protection and reconciliation never call the risk engine',\n  - }",
+          "nodeid": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]",
+          "when": "call"
+        }
+      ],
+      "backup": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\backups\\aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836.bin",
+        "sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836"
+      },
+      "causal_review": "Replacing the native GUARD trader.risk prohibition with a valid nonempty trader.config list makes the unchanged guard->risk fixture KEPT; its exact BROKEN-set assertion fails. Contract parsing remains valid.",
+      "collected_nodes": [
+        "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]"
+      ],
+      "id": "P5-E0-M04",
+      "kind": "metadata",
+      "launcher": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M04\\launcher-result.json",
+        "sha256": "4d6d3fc0ebf59c1eace408593003a3e098be22ece9f83646793a1ca8da5c84da"
+      },
+      "mutant_sha256": "e81155360bba9ed971e9ce127ff46337a9417c9a02e65a20be3c0bad4807db7d",
+      "original_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+      "process": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M04\\process.json",
+        "sha256": "e58470a8651500831233f1c85dd1b448ee8e734c83f30d96b4bc67f05fb92287"
+      },
+      "raw_files": {
+        "baseline-caafe5bc29478e08dedb1afa.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.gate.json",
+          "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+        },
+        "baseline-caafe5bc29478e08dedb1afa.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.imports.json",
+          "sha256": "dcbcc8b9924477c7cfab4a744c0a1b02453fb0c7628dd58bfb3314fdd95e8984"
+        },
+        "baseline-caafe5bc29478e08dedb1afa.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.log",
+          "sha256": "77867685350b6877d0d59307683c52e13b4367bc73e0ba811df040b46ae5a6c7"
+        },
+        "baseline-caafe5bc29478e08dedb1afa.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.request.json",
+          "sha256": "ea6db00001eaff077ef38cec81a7becc024b2de7622a21c8a9b1f35b18810dc6"
+        },
+        "baseline-caafe5bc29478e08dedb1afa.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.xml",
+          "sha256": "f92442fe245424c4e51fefa7932805120f77195adac4ac6198770fc249d98e15"
+        },
+        "container.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\container.log",
+          "sha256": "35e133ade0d74a706a408ca2c5baebe5f0175af672f000753eb3c9c9c7f686aa"
+        },
+        "host-request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\host-request.json",
+          "sha256": "9e7ea00379214be2d4da74ad39aadfc44c7930b29a1e4ba5d57efba7a0ea1d9b"
+        },
+        "host-result.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\host-result.json",
+          "sha256": "c1a49c52631984047055a5b8d2776177fb742814b70d3d7e6234acdd4a812466"
+        },
+        "host-validation.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\host-validation.json",
+          "sha256": "5d016dbd5dd6ce1e1b756a55b9bb48e4567de3770dc8bb2cfc4285914d3a6e72"
+        },
+        "launch-spec.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\launch-spec.json",
+          "sha256": "b59d4f0ef11344db8447315e1fcdeed931cff3fa92963b591509f3e6d8457ff3"
+        },
+        "results.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\results.json",
+          "sha256": "35463a6a2208bee6d859bcb09b8ae354833358ba3fd33dd5447b9f152b845d56"
+        },
+        "row-P5-E0-M04-aba5a563db38-restored.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.gate.json",
+          "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+        },
+        "row-P5-E0-M04-aba5a563db38-restored.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.imports.json",
+          "sha256": "b671dae0840574796c3b2ed97c92173978488e433b426787adccbc5174a8e9e1"
+        },
+        "row-P5-E0-M04-aba5a563db38-restored.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.log",
+          "sha256": "b3634ada821ed90bc490bdadc743fe74a1c5a55261f3235ef02701cf9d70934c"
+        },
+        "row-P5-E0-M04-aba5a563db38-restored.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.request.json",
+          "sha256": "ea6db00001eaff077ef38cec81a7becc024b2de7622a21c8a9b1f35b18810dc6"
+        },
+        "row-P5-E0-M04-aba5a563db38-restored.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.xml",
+          "sha256": "443b86baa352435f231311b0bffd30ef4caf976b2784af3b61d6f57276a54596"
+        },
+        "row-P5-E0-M04-aba5a563db38.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.gate.json",
+          "sha256": "7b77190be6718e3c127e1245a838843a9a07905f92f24e9769da65278e0c35d6"
+        },
+        "row-P5-E0-M04-aba5a563db38.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.imports.json",
+          "sha256": "445520c04151cd8a34ef49fb8d739812099969043266e544bd948a5003d94e44"
+        },
+        "row-P5-E0-M04-aba5a563db38.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.log",
+          "sha256": "390fca232e8ef201c9b8443379100c6682cce9b4405397a86cea2749fadf0435"
+        },
+        "row-P5-E0-M04-aba5a563db38.recovery.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.recovery.json",
+          "sha256": "0c6d3057370ac9a9eda19cbab095c95dcd88d2f993bf113750f8aaf4fac66818"
+        },
+        "row-P5-E0-M04-aba5a563db38.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.request.json",
+          "sha256": "989b6f619a4710f98421107be29d7e0fcca1b33468422f7f90e39b4cf2a28f48"
+        },
+        "row-P5-E0-M04-aba5a563db38.restored-recheck.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.restored-recheck.json",
+          "sha256": "0ea61fc800b2ea97f079f2326acd082ea22341d43d3849b3d79621e05ac08b6c"
+        },
+        "row-P5-E0-M04-aba5a563db38.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.xml",
+          "sha256": "c90701c208a6ee3e4fa4bd04b1320eb2425b21f25a2f8998b555dab7ac05f0bc"
+        },
+        "setup-install.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\setup-install.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "setup-lock-verify.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\setup-lock-verify.log",
+          "sha256": "e83e74a560eb0130fd421c9fc08b60c487010ab19f108d44707e93679b4cd874"
+        },
+        "setup-packages.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\setup-packages.log",
+          "sha256": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1"
+        },
+        "setup-pip-check.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\setup-pip-check.log",
+          "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+        }
+      },
+      "source_private_restore": true,
+      "stages": {
+        "baseline": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.log",
+            "sha256": "77867685350b6877d0d59307683c52e13b4367bc73e0ba811df040b46ae5a6c7"
+          },
+          "native_seconds": 3.656955,
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.imports.json",
+            "sha256": "dcbcc8b9924477c7cfab4a744c0a1b02453fb0c7628dd58bfb3314fdd95e8984"
+          },
+          "target_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.xml",
+            "sha256": "f92442fe245424c4e51fefa7932805120f77195adac4ac6198770fc249d98e15"
+          }
+        },
+        "mutant": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.gate.json",
+            "sha256": "7b77190be6718e3c127e1245a838843a9a07905f92f24e9769da65278e0c35d6"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.log",
+            "sha256": "390fca232e8ef201c9b8443379100c6682cce9b4405397a86cea2749fadf0435"
+          },
+          "native_seconds": 2.975843,
+          "pid": 43,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.imports.json",
+            "sha256": "445520c04151cd8a34ef49fb8d739812099969043266e544bd948a5003d94e44"
+          },
+          "target_sha256": "e81155360bba9ed971e9ce127ff46337a9417c9a02e65a20be3c0bad4807db7d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.xml",
+            "sha256": "c90701c208a6ee3e4fa4bd04b1320eb2425b21f25a2f8998b555dab7ac05f0bc"
+          }
+        },
+        "restored": {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.log",
+            "sha256": "b3634ada821ed90bc490bdadc743fe74a1c5a55261f3235ef02701cf9d70934c"
+          },
+          "native_seconds": 2.703669,
+          "pid": 69,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.imports.json",
+            "sha256": "b671dae0840574796c3b2ed97c92173978488e433b426787adccbc5174a8e9e1"
+          },
+          "target_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.xml",
+            "sha256": "443b86baa352435f231311b0bffd30ef4caf976b2784af3b61d6f57276a54596"
+          }
+        }
+      },
+      "status": "AUTHOR_PRIMARY_CAUSAL_REVIEW_CLOSED_PENDING_INDEPENDENT_REVIEW",
+      "target": "pyproject.toml"
+    },
+    {
+      "actual_failures": [
+        {
+          "exception_type": "AssertionError",
+          "longrepr": "source = 'try: work()\\nexcept BaseException: recover()\\n'\n\n    @pytest.mark.parametrize(\n        \"source\",\n        [\n            \"try: work()\\nexcept: recover()\\n\",\n            \"try: work()\\nexcept BaseException: recover()\\n\",\n            (\n                \"from builtins import BaseException as Crash\\n\"\n                \"try: work()\\nexcept (ValueError, Crash): recover()\\n\"\n            ),\n            \"import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n\",\n        ],\n    )\n    def test_a_crash_cannot_be_swallowed(source: str) -> None:\n>       assert any(row.rule == \"EXC-1\" for row in scan_text(scan_exec_controls, source, ENGINE))\nE       assert False\nE        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a17015a40>)\n\ntests/architecture/test_exec_static.py:42: AssertionError",
+          "message": "assert False\n +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a17015a40>)",
+          "nodeid": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[try: work()\\nexcept BaseException: recover()\\n]",
+          "when": "call"
+        },
+        {
+          "exception_type": "AssertionError",
+          "longrepr": "source = 'from builtins import BaseException as Crash\\ntry: work()\\nexcept (ValueError, Crash): recover()\\n'\n\n    @pytest.mark.parametrize(\n        \"source\",\n        [\n            \"try: work()\\nexcept: recover()\\n\",\n            \"try: work()\\nexcept BaseException: recover()\\n\",\n            (\n                \"from builtins import BaseException as Crash\\n\"\n                \"try: work()\\nexcept (ValueError, Crash): recover()\\n\"\n            ),\n            \"import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n\",\n        ],\n    )\n    def test_a_crash_cannot_be_swallowed(source: str) -> None:\n>       assert any(row.rule == \"EXC-1\" for row in scan_text(scan_exec_controls, source, ENGINE))\nE       assert False\nE        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a170d9ff0>)\n\ntests/architecture/test_exec_static.py:42: AssertionError",
+          "message": "assert False\n +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a170d9ff0>)",
+          "nodeid": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[from builtins import BaseException as Crash\\ntry: work()\\nexcept (ValueError, Crash): recover()\\n]",
+          "when": "call"
+        },
+        {
+          "exception_type": "AssertionError",
+          "longrepr": "source = 'import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n'\n\n    @pytest.mark.parametrize(\n        \"source\",\n        [\n            \"try: work()\\nexcept: recover()\\n\",\n            \"try: work()\\nexcept BaseException: recover()\\n\",\n            (\n                \"from builtins import BaseException as Crash\\n\"\n                \"try: work()\\nexcept (ValueError, Crash): recover()\\n\"\n            ),\n            \"import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n\",\n        ],\n    )\n    def test_a_crash_cannot_be_swallowed(source: str) -> None:\n>       assert any(row.rule == \"EXC-1\" for row in scan_text(scan_exec_controls, source, ENGINE))\nE       assert False\nE        +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a170d8e10>)\n\ntests/architecture/test_exec_static.py:42: AssertionError",
+          "message": "assert False\n +  where False = any(<generator object test_a_crash_cannot_be_swallowed.<locals>.<genexpr> at 0x775a170d8e10>)",
+          "nodeid": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n]",
+          "when": "call"
+        }
+      ],
+      "backup": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\backups\\57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d.bin",
+        "sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d"
+      },
+      "causal_review": "Removing the explicit BaseException names from the native crash scanner loses direct/qualified/aliased broad-catch findings, so the original named parameterized assertions fail. Bare-except control remains passing.",
+      "collected_nodes": [
+        "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[try: work()\\nexcept: recover()\\n]",
+        "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[try: work()\\nexcept BaseException: recover()\\n]",
+        "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[from builtins import BaseException as Crash\\ntry: work()\\nexcept (ValueError, Crash): recover()\\n]",
+        "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n]"
+      ],
+      "id": "P5-E0-M05",
+      "kind": "python_module",
+      "launcher": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M05\\launcher-result.json",
+        "sha256": "dc79debe9ab1f9b43c21bb79dc3bec2cc9c4667d35b4681e5aa1b1f32db92ea0"
+      },
+      "mutant_sha256": "ce1297cdc83e61846930bd9bb30971e1795dea59ee244f93943d43ac322f006b",
+      "original_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+      "process": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\launchers\\P5-E0-M05\\process.json",
+        "sha256": "4f5c599d36bb421c0c0a200e18fe7ed519a6f0991d91f82217fba7a2e89343ac"
+      },
+      "raw_files": {
+        "baseline-6e94cebf561455ebf373ab3f.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.gate.json",
+          "sha256": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f"
+        },
+        "baseline-6e94cebf561455ebf373ab3f.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.imports.json",
+          "sha256": "82b88d5824915ff74a4cb1f46cd568cd55604ef6442e84a03995387000fe2d73"
+        },
+        "baseline-6e94cebf561455ebf373ab3f.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.log",
+          "sha256": "a3743b2a379a4c611aab88f2dd4a717b1f18ae345d3b524353c6daddbbda95ef"
+        },
+        "baseline-6e94cebf561455ebf373ab3f.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.request.json",
+          "sha256": "617316bbe7f070848ee3b51db89803beb87040ab26aaf1f8e819ab2404246e18"
+        },
+        "baseline-6e94cebf561455ebf373ab3f.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.xml",
+          "sha256": "de0328c3737ee40dc6756dae982549ce4c12808cf31c6837cefa4ed1d4576d79"
+        },
+        "container.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\container.log",
+          "sha256": "7e8b0c19696b0b35ad499cf7c966e45b393f0cf0e9352a1ee27301397b2d86e7"
+        },
+        "host-request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\host-request.json",
+          "sha256": "98a8740931414b8a263f2b034314cb26a06b15deac040cda66756b8937f8c13c"
+        },
+        "host-result.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\host-result.json",
+          "sha256": "d5a632203748f92b5ed492785ae16e32d3d961cf80df8f3bc9af0706633db174"
+        },
+        "host-validation.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\host-validation.json",
+          "sha256": "83f0a8e5fbc53ee2175fdb4e2661878b7c197d7a6bab43501a24370a5bfc1fef"
+        },
+        "launch-spec.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\launch-spec.json",
+          "sha256": "dd9b96f2f33b9bfaa4608cc7e9577720e8cb474c0e2160fc69738ed1a2b6ea96"
+        },
+        "results.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\results.json",
+          "sha256": "3a48c457c7365fc095905b2cc0213724965516b919b110fcf11fc16f9ef1e894"
+        },
+        "row-P5-E0-M05-9cf3b9027271-restored.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.gate.json",
+          "sha256": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f"
+        },
+        "row-P5-E0-M05-9cf3b9027271-restored.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.imports.json",
+          "sha256": "9e778da17b17296e34fe266944716e2f076632a1d12f6c08d1285a38d0a28477"
+        },
+        "row-P5-E0-M05-9cf3b9027271-restored.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.log",
+          "sha256": "ebd938888ffaa2af3581cec946b9b58fbc84d3d34af429b416dd4a0ad79f1a12"
+        },
+        "row-P5-E0-M05-9cf3b9027271-restored.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.request.json",
+          "sha256": "617316bbe7f070848ee3b51db89803beb87040ab26aaf1f8e819ab2404246e18"
+        },
+        "row-P5-E0-M05-9cf3b9027271-restored.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.xml",
+          "sha256": "653ef4149ce1d5f448c3606a06dc8ffa7ef6533c0f5dee2ed638328964126e49"
+        },
+        "row-P5-E0-M05-9cf3b9027271.gate.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.gate.json",
+          "sha256": "93573f9518dd50027537f619bc06773c7c3dd4925144b69979473f998cb67447"
+        },
+        "row-P5-E0-M05-9cf3b9027271.imports.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.imports.json",
+          "sha256": "cc0ef5f2e238087d514832f82bc95a772bf8f9a7f9ff1e55a618b2ebfb9e127a"
+        },
+        "row-P5-E0-M05-9cf3b9027271.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.log",
+          "sha256": "c43ae65ce462a9316652088c6966dfbbe26a375437cba44674a0ed4ff3a9f750"
+        },
+        "row-P5-E0-M05-9cf3b9027271.recovery.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.recovery.json",
+          "sha256": "13de9eab6d5abbebc246edca4803abe0fd3a9325871bc9af363cfbc15d057007"
+        },
+        "row-P5-E0-M05-9cf3b9027271.request.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.request.json",
+          "sha256": "5241c53e32e742f0599f89129bde2cb2bf0a03450d753990ca35287948a09edb"
+        },
+        "row-P5-E0-M05-9cf3b9027271.restored-recheck.json": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.restored-recheck.json",
+          "sha256": "c0f2708fbdb69135803640851db57d0768a3ca1503660e56dfd60f6b243c22c1"
+        },
+        "row-P5-E0-M05-9cf3b9027271.xml": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.xml",
+          "sha256": "f7cff1bf14a610523c1b862a283f8977f3fe7cdc28acaadfc43c045166de16a6"
+        },
+        "setup-install.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\setup-install.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "setup-lock-verify.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\setup-lock-verify.log",
+          "sha256": "e83e74a560eb0130fd421c9fc08b60c487010ab19f108d44707e93679b4cd874"
+        },
+        "setup-packages.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\setup-packages.log",
+          "sha256": "d50624c78d642edf3358c1c2eaf3bf17350652c6c72140c35f03d01e0c44d7d1"
+        },
+        "setup-pip-check.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\setup-pip-check.log",
+          "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+        }
+      },
+      "source_private_restore": true,
+      "stages": {
+        "baseline": {
+          "cases": {
+            "cases": 4,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.gate.json",
+            "sha256": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.log",
+            "sha256": "a3743b2a379a4c611aab88f2dd4a717b1f18ae345d3b524353c6daddbbda95ef"
+          },
+          "native_seconds": 2.206253,
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.imports.json",
+            "sha256": "82b88d5824915ff74a4cb1f46cd568cd55604ef6442e84a03995387000fe2d73"
+          },
+          "target_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.xml",
+            "sha256": "de0328c3737ee40dc6756dae982549ce4c12808cf31c6837cefa4ed1d4576d79"
+          }
+        },
+        "mutant": {
+          "cases": {
+            "cases": 4,
+            "errors": 0,
+            "failures": 3,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.gate.json",
+            "sha256": "93573f9518dd50027537f619bc06773c7c3dd4925144b69979473f998cb67447"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.log",
+            "sha256": "c43ae65ce462a9316652088c6966dfbbe26a375437cba44674a0ed4ff3a9f750"
+          },
+          "native_seconds": 2.19113,
+          "pid": 22,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.imports.json",
+            "sha256": "cc0ef5f2e238087d514832f82bc95a772bf8f9a7f9ff1e55a618b2ebfb9e127a"
+          },
+          "target_sha256": "ce1297cdc83e61846930bd9bb30971e1795dea59ee244f93943d43ac322f006b",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.xml",
+            "sha256": "f7cff1bf14a610523c1b862a283f8977f3fe7cdc28acaadfc43c045166de16a6"
+          }
+        },
+        "restored": {
+          "cases": {
+            "cases": 4,
+            "errors": 0,
+            "failures": 0,
+            "missing": false,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.gate.json",
+            "sha256": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f"
+          },
+          "log": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.log",
+            "sha256": "ebd938888ffaa2af3581cec946b9b58fbc84d3d34af429b416dd4a0ad79f1a12"
+          },
+          "native_seconds": 2.158124,
+          "pid": 27,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.imports.json",
+            "sha256": "9e778da17b17296e34fe266944716e2f076632a1d12f6c08d1285a38d0a28477"
+          },
+          "target_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.xml",
+            "sha256": "653ef4149ce1d5f448c3606a06dc8ffa7ef6533c0f5dee2ed638328964126e49"
+          }
+        }
+      },
+      "status": "AUTHOR_PRIMARY_CAUSAL_REVIEW_CLOSED_PENDING_INDEPENDENT_REVIEW",
+      "target": "tests/architecture/rules/exec_static.py"
+    }
+  ],
+  "source_files": 1261,
+  "source_head": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+  "status": "FIVE_ORIGINAL_E0_NATIVE_MUTANTS_CAUSALLY_OBSERVED_SOURCE_RESTORED",
+  "strict_harness_unchanged": {
+    "catalogue.json": "2b34fef766ac7ba88f456ad6532146ff953f8fc0c2e5d1e3f154fecdbdc7ee94",
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+    "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "inner.py": "23b12e2af35e3a62b986f5107574a2e121a304e59a088b1a48ac9c211a99f4b0",
+    "source-manifest.json": "d208801bce115b4c91bf4ccbe231b122d2f0af51de1339cd55777da90c7fd668"
+  },
+  "zero_import_setup_collect_skip_errors": true
+}

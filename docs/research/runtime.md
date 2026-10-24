@@ -1,5 +1,8 @@
 # RT - Desktop runtime and tool-server research
 
+> **Historical platform research:** Windows-specific findings and commands below describe the original 2026-10-08/09 investigation. They are not current runtime or deployment instructions, and their probe results are not Linux evidence. All product runtime belongs on Linux in the CCR2116 router containers; the laptop is a development, test, sync and browser client. [Rules precedence](../spec/RULES-PRECEDENCE.md) and [current architecture](../ARCHITECTURE.md) govern current platform work. This annotation makes no new claim about provider capabilities or completed deployment.
+
+
 Document ID: RT. Date: 2026-10-08. Role: research analyst (runtime). Status: research input to ARCHITECTURE.md, TOOLS.md, SECURITY.md, DEPLOYMENT_DESKTOP.md. No implementation code; snippets are illustrative and under 30 lines.
 
 Scope: MCP (spec and Python SDK), how provider CLIs start a local stdio tool server, Windows credential storage and OS-level isolation limits, embedded database, local dashboard, sleep/time/autostart on a Windows laptop, Python 3.14 package availability, Docker Desktop status. Exchange facts (Binance), provider terms of use and Ollama are out of scope and live in other research documents. `docs/research/providers.md` did not exist when this was written, so the CLI section researches the minimum itself and does NOT assess whether a provider permits unattended use.

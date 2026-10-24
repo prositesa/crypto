@@ -1,9 +1,9 @@
-# MASTER PROMPT — AUTONOMOUS MULTI-AI CRYPTO TRADING DESKTOP (supplied by the user on 2026-10-08)
+# MASTER PROMPT — AUTONOMOUS MULTI-AI CRYPTO TRADING PLATFORM (supplied by the user on 2026-10-08)
 
-> Verbatim in substance (formatting condensed: code fences collapsed to inline lists, wording unchanged). Section numbers (§1-§87) are the traceability keys. This prompt extends and partly supersedes ai-native-spec.md; both are inputs; user-decisions.md records how they were reconciled.
+> Supplied by the user on 2026-10-08; the original wording is preserved in Git and the reconciliation recovery cache. This operative copy incorporates the user's Linux/router amendments of 2026-10-15 and explicit correction of 2026-10-25 for OS, runtime placement, portal and deployment. Section numbers (§1-§87) remain the traceability keys. Other product requirements are unchanged; docs/spec/RULES-PRECEDENCE.md and the user's later answers govern conflicts.
 
 ## 1. ROLE
-Senior software architect, quantitative trading engineer, AI systems engineer, cybersecurity engineer, autonomous-agent engineer. Build a production-grade autonomous AI crypto trading desktop application for Windows. NOT a simple trading bot: an AI-driven autonomous trading, research, execution, learning and strategy-evolution platform. Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS. If the computer is off or offline, autonomous trading cannot continue; therefore include: connection monitoring, crash recovery, automatic restart/recovery, exchange-state reconciliation, persistent state, safe recovery after Windows restart, safe recovery after internet interruption.
+Senior software architect, quantitative trading engineer, AI systems engineer, cybersecurity engineer, autonomous-agent engineer. Build a production-grade autonomous AI crypto trading platform for Linux on the user's MikroTik CCR2116 router. NOT a simple trading bot: an AI-driven autonomous trading, research, execution, learning and strategy-evolution platform. All product runtime (core, risk, execution, storage, portal and brain coordination) runs on the router's Linux containers. Preserve the separate trader-vps, trader-brain, trader-sbox and trader-workshop containers and their existing boundaries; do not combine them into one container. The laptop is for development, builds, tests, synchronization and browser access only; product services must not depend on Windows or on the laptop remaining on. HARD REQUIREMENT: no external VPS for product runtime; the approved router containers provide the private-VPS role. If the router or required runtime containers are down or offline, autonomous trading cannot continue; therefore include: connection monitoring, crash recovery, automatic restart/recovery, exchange-state reconciliation, persistent state, safe recovery after Linux router or container restart, safe recovery after internet interruption.
 
 ## 2. PRIMARY OBJECTIVE
 Autonomous system that: 1 continuously monitors crypto markets; 2 studies historical and real-time behavior; 3 detects opportunities; 4 analyzes bullish and bearish scenarios; 5 understands market regimes; 6 evaluates liquidity, volatility, funding, OI, liquidations, order flow; 7 generates hypotheses; 8 tests hypotheses; 9 selects best opportunities; 10 calculates risk; 11 executes trades; 12 verifies execution; 13 manages open positions; 14 decides when to reduce, modify or close; 15 records every decision; 16 performs post-trade autopsy; 17 learns from wins and losses; 18 detects strategy degradation; 19 creates and tests improved strategies; 20 promotes validated strategies; 21 improves continuously without blindly changing live behavior; 22 operates autonomously without the user telling it what to trade.
@@ -169,7 +169,7 @@ Emergency Stop; Close All Positions; Cancel Orders; Disable New Orders; Provider
 If critical data is missing or corrupted: NO TRADE (stale market data, invalid price, missing order book, exchange API inconsistency, reconciliation failure, abnormal latency, corrupted database state, malformed AI response, risk calculation failure).
 
 ## 56. SECURITY
-Never store exchange secrets in plain text; use Windows Credential Manager, DPAPI, encrypted local vault. API keys: trading + read permission; WITHDRAWAL PERMISSION = DISABLED. The AI must NEVER receive raw API secrets.
+Never store exchange secrets in plain text; use the approved encrypted local Linux vault arrangement on the router (Q-SI3-1: temporary CORE vault/KeyManager and a separate safe-box vault until SI9 migrates the data and removes the CORE vault; no TMP-SB-L6 shim or boundary/invariant exception). API keys: trading + read permission; WITHDRAWAL PERMISSION = DISABLED. The AI must NEVER receive raw API secrets.
 
 ## 57. AI TOOL PERMISSIONS
 AI agents get no unrestricted access to filesystem, shell, operating system, credentials, database, network. Explicit tools, each enforcing authorization: get_market_data(), get_order_book(), get_positions(), get_balance(), get_open_orders(), calculate_risk(), submit_order(), cancel_order(), modify_protection(), close_position(), get_trade_history(), run_backtest(), run_simulation().
@@ -181,13 +181,13 @@ Only the Execution Engine can submit orders. AI can request EXECUTE_TRADE but ca
 Start with SQLite; architecture must allow migration to PostgreSQL. Store users/settings, providers, AI decisions, market snapshots, signals, opportunities, orders, fills, positions, trades, strategies, strategy versions, backtests, paper trades, learning records, loss autopsies, winning autopsies, missed opportunities, AI performance, risk events, audit logs.
 
 ## 60. RECOMMENDED STACK
-Python 3.12+, FastAPI, SQLAlchemy, Pydantic, asyncio, WebSockets, httpx, PySide6, Cryptography, SQLite. Optional: PostgreSQL, Redis, Docker, Ollama. Do not add unnecessary infrastructure unless justified.
+Python 3.12+, FastAPI, SQLAlchemy, Pydantic, asyncio, WebSockets, httpx, a router-served web portal, Cryptography, SQLite. Optional: PostgreSQL, Redis, Docker, Ollama. Do not add unnecessary infrastructure unless justified.
 
 ## 61. EVENT-DRIVEN ARCHITECTURE
 Avoid a naive `while True: sleep(60)`. Event-driven services. Events: MarketUpdate, OpportunityDetected, AIAnalysisRequested, AIAnalysisCompleted, RiskCheckRequested, TradeApproved, TradeRejected, OrderSubmitted, OrderFilled, OrderPartiallyFilled, OrderCancelled, PositionOpened, PositionUpdated, PositionClosed, TradeCompleted, LearningEvent, StrategyEvaluation.
 
 ## 62. DASHBOARD
-Professional Windows dashboard. Overview: account equity, available balance, daily PnL, total PnL, open positions, exposure, drawdown. AI Center: ChatGPT, Claude, Gemini, Local AI with status, model, latency, usage, recent decisions, accuracy. Market Center: BTC, ETH, top opportunities, market regime, volatility, funding, OI, liquidations. Trading Center: open positions, orders, execution, entry, current price, PnL, risk, protection. Learning Center: winning trades, losing trades, loss causes, missed opportunities, patterns, strategy versions, champion, challenger.
+Professional web portal served by the Linux runtime on the router and reached securely from the user's own browser; the browser device hosts no trading service. Overview: account equity, available balance, daily PnL, total PnL, open positions, exposure, drawdown. AI Center: ChatGPT, Claude, Gemini, Local AI with status, model, latency, usage, recent decisions, accuracy. Market Center: BTC, ETH, top opportunities, market regime, volatility, funding, OI, liquidations. Trading Center: open positions, orders, execution, entry, current price, PnL, risk, protection. Learning Center: winning trades, losing trades, loss causes, missed opportunities, patterns, strategy versions, champion, challenger.
 
 ## 63. AI DECISION LOG
 Every significant decision visible (timestamp, symbol, market regime, Bull AI LONG 84%, Bear AI HOLD 61%, Risk AI acceptable, Portfolio AI acceptable, Final AI LONG, Risk Engine APPROVED, Execution FILLED).
@@ -238,7 +238,7 @@ Before LIVE: explicit user confirmation. Display exchange, account, balance, ris
 Unit, integration, exchange adapter, AI provider, risk, order reconciliation, crash recovery, database, backtest, paper trading, security tests. Critical test: simulate a crash after order submission but before the response; expected: system reconnects, queries the exchange, detects the actual order state, does NOT duplicate the trade.
 
 ## 79. INSTALLER
-Windows installer. First-run wizard: 1 create local encryption key; 2 configure exchange; 3 configure AI providers; 4 test ChatGPT; 5 test Claude; 6 test Gemini; 7 configure Local AI if desired; 8 configure risk; 9 select Paper/Live; 10 run system health check.
+Linux router deployment and service/update package, preserving the separate vps, brain, sbox and workshop containers. First-run wizard: 1 create local encryption key; 2 configure exchange; 3 configure AI providers; 4 test ChatGPT; 5 test Claude; 6 test Gemini; 7 configure Local AI if desired; 8 configure risk; 9 select Paper/Live; 10 run system health check.
 
 ## 80. FIRST-RUN AI PROVIDER SETUP
 Connect ChatGPT, Claude, Gemini independently. Each shows Connected / Authentication Required / Unavailable / Rate Limited / Error. Do not expose secrets in logs.
@@ -247,13 +247,13 @@ Connect ChatGPT, Claude, Gemini independently. Each shows Connected / Authentica
 settings.yaml or database-backed configuration for AI providers, models, routing, risk, exchanges, symbols, timeframes, trading mode, learning, strategy promotion, notifications, dashboard. Sensitive credentials not stored as plaintext configuration.
 
 ## 82. NOTIFICATIONS
-Optional desktop notifications, Telegram, email for trade opened/closed, large loss, large profit, risk alert, exchange error, AI provider failure, strategy promotion, emergency stop.
+Optional portal/browser notifications, Telegram, email for trade opened/closed, large loss, large profit, risk alert, exchange error, AI provider failure, strategy promotion, emergency stop.
 
 ## 83. NO GUARANTEES
 Never advertise or internally assume guaranteed $3,000/day, guaranteed millionaire, 99% win rate, no-loss trading, guaranteed returns. Operate probabilistically. Objective: SURVIVAL + LEARNING + EDGE + EXECUTION + COMPOUNDING.
 
 ## 84. DEVELOPMENT METHODOLOGY
-Do NOT build an enormous untested system in one step. PHASE 1 architecture + project skeleton; 2 exchange connectivity; 3 market data; 4 risk engine; 5 order management + reconciliation; 6 ChatGPT provider; 7 Claude provider; 8 Gemini provider; 9 multi-AI routing and ensemble; 10 AI opportunity detection; 11 position management; 12 backtesting; 13 paper trading; 14 learning engine; 15 Strategy Lab; 16 Champion/Challenger; 17 dashboard; 18 security hardening; 19 crash recovery; 20 Windows installer. Do not move to the next phase until the previous phase passes its tests.
+Do NOT build an enormous untested system in one step. PHASE 1 architecture + project skeleton; 2 exchange connectivity; 3 market data; 4 risk engine; 5 order management + reconciliation; 6 ChatGPT provider; 7 Claude provider; 8 Gemini provider; 9 multi-AI routing and ensemble; 10 AI opportunity detection; 11 position management; 12 backtesting; 13 paper trading; 14 learning engine; 15 Strategy Lab; 16 Champion/Challenger; 17 dashboard; 18 security hardening; 19 crash recovery; 20 Linux router deployment. Do not move to the next phase until the previous phase passes its tests.
 
 ## 85. DEVELOPMENT RULE
 For every component: Design -> Implement -> Test -> Run -> Validate -> Document -> Continue. No placeholder code pretending the feature is complete. If a feature cannot be legitimately implemented because a provider does not support the required integration, document the limitation and create the proper adapter interface for future support.

@@ -167,6 +167,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: E0 repair extends exact ownership
+  by ONE path tests/architecture/rules/linter.py. Native048321PASS/7FAIL established Grimp**
+  one-or-more; exact optional-source customcontract in ownedexec_static replaces two failed
+  futureleaf patterns, keeping original ForbiddenContract forbidden/indirect behavior and all
+  seven BROKEN oracles. No productplaceholder or widerroot exception.
+  The linter fixture seam may append PROJECT_ROOT AFTER fixture/src in childPYTHONPATH solely
+  to load the actual pinned testpolicyplugin (never PROJECT_ROOT/src). Everyproducer root stays
+  regular mirroredfixture first; add origin/graph controls in ownedtest_import_contracts.
+  Also cover TRADEFACE parent__init__ correctly without admitting adapters or banning the exact
+  allowedsys.servicecomposition. Native produceredge/origin proof required, not syntax alone.
+  Prior9paths stay owned except releasedE0test_tripwires stays frozen7ed9d6a0; ROOTPaperdoconly.
+  Original linter preimage pinned in cache; afterclaim+sync allow this exacttest-infrastructure
+  seam, no lockbreak or timeoutoverride. OriginalRED/removalmutants0 are preserved.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: B6 component8 source checkpoint.
   BrainRunner now implements fixed-provider/account admission, constant-only env preflight,
   native request/result JSON revalidation and exact correlation/version/model/deadline checks,

@@ -1,0 +1,287 @@
+{
+  "acceptance_debts_preserved": [
+    "ALL new functional/native proofs unexecuted, including real5s/twoforkwriters/50SIGKILL cases",
+    "H1 requires200processdeath events separately; sourceplan currently50gatecases",
+    "test_vault_contract fileparameter/conftest/no-secret-leak integration and signer lockedstate proof belongROOT/nextclaim",
+    "actual CLI/processguard/intake/rootUID composition and off-device crossuser export transfer authority not supplied by4ownerfiles",
+    "init --replace lost/ archive is not implemented; explicit create only refusesexisting state. No fullL6claim",
+    "restore oversized/nonregular/permission-refused current failsclosed by retained kernel checks; no silent bypass/removal. Root must decide administrative recovery authority if fullcorrupt-file recovery includes these shapes",
+    "no sourcegrant/contracts/MANIFEST/ledger mutations; no fullLinux migration/L6/L7/SI9/ARM/powerloss/latest/antirollback acceptance",
+    "New owner fixtures explicitly require /vault-test uid1000 trusted mount. Default gate provisioning is not assumed equivalent; ROOT must bind actual supported setup.",
+    "Existing IO source test covers first/current role and normal error paths; source review does not donate actual coverage for unexecuted50SIGKILL/native5s/fork controls."
+  ],
+  "actions": {
+    "Git_docs": 0,
+    "imports_tests_native_mutants_processes_network_credentials": 0,
+    "source_writes": 0
+  },
+  "author": "/root/handoff_audit",
+  "authority": {
+    "extracts_sha256": "13499c9d114bccab8fc5f06bbf57cb62bc60572261439fef6ba63574d66c15e2",
+    "format_source_ready_sha256": "356235687054edb6d62a1f62795ad85188b4b8893c811cc17130a1fd33d230f1",
+    "proposal_sha256": "b609e238086fb5732201ecbf6c633fea2a9dde9d34f74c5f11fd5271783bd21a"
+  },
+  "errors_qualification": {
+    "dcdb_preimage_sha256": "dcdb5bae4ba24c8660d57b6f4e01871ad022d9b289a6519165140369b7a2992d",
+    "new_sha256": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
+    "only_AST_difference": "VaultUnavailableError docstring whitespace; all other AST exact"
+  },
+  "exact_NEXT": "ROOT/author review and repair only findings01/02 with precise source/test delta; preserve this frozen108b receipt and32kernel ASTs. Rebind independent delta afterward; actualWT mypy/native/checkpoint remain ROOT-controlled.",
+  "files_before_after": {
+    "src/trader/admin/vault/errors.py": {
+      "bytes": 5012,
+      "sha256": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa"
+    },
+    "src/trader/admin/vault/filevault.py": {
+      "bytes": 61753,
+      "sha256": "108b2fa444eebc3320b9e12138c7286aece46f99f1dc86bc7b457477d066b1de"
+    },
+    "tests/unit/vault/test_file_vault_io.py": {
+      "bytes": 25044,
+      "sha256": "47728cc7fe22bc4798743a9f6ba4e9c32f9cb4e54618aa8d5368ec95b7de3edf"
+    },
+    "tests/unit/vault/test_vault_states.py": {
+      "bytes": 5674,
+      "sha256": "6f14937f55c6f205f895f4f67ed17b9c2f3e7723a9a3df296079415de2eaafdf"
+    }
+  },
+  "findings": [
+    {
+      "authority": "Approved transaction-owner-proposal says new complete index verified with next before commit; Linux report research[1] section8 line174 requires verify it opens with K2.",
+      "evidence": "_prepare_update returns data,generation directly after seal_index_file; _publish only chooses create/replace and applies mechanical outcome. Existing open_index_file uses are in old-current authentication, not the newly sealed candidate.",
+      "function": "_prepare_update / _publish",
+      "id": "L6-WRITER-REVIEW-01",
+      "issue": "Rotation seals and directly publishes the candidate without the documented pre-publication open under NEXT. The sole new-candidate path has no authentication/readback step.",
+      "lines": [
+        1392,
+        1421,
+        1131,
+        1140
+      ],
+      "meaningful_control": "Wrong-key and corrupt candidate returned by the sealer must be rejected before publication; existing rotation success values/generation/old-history proof remains. No fabricated native baseline or tests executed by this reviewer.",
+      "minimal_repair": "Rotation only: authenticate exact candidate bytes with (target,) and namespace, require planned generation and selected genuine target identity before returning for _publish. Keep retained32 untouched.",
+      "path": "src/trader/admin/vault/filevault.py",
+      "priority": "P1",
+      "status": "OPEN_AUTHOR_CONFIRMED"
+    },
+    {
+      "authority": "Approved owner lifecycle requires no path/key/blob/index/callback/foreign-exception retention in own outward error frames. SECURITY/no-input-echo and existing L6 capture_locals controls establish the relevant failure boundary.",
+      "evidence": "store constructs _Operation with validate_entry_name(name) before _run_owner and before del; read methods call validate_entry_name/prefix before _closed_read; create/open invoke cls before their argument cleanup. validate_entry_name raises directly with a live name local. No runtime assertion or exploit claim is donated.",
+      "function": "FileVault.store/fetch/exists/delete/names/create/open",
+      "id": "L6-WRITER-REVIEW-02",
+      "issue": "Public validation runs outside the clearing/rebuild boundary. Invalid raw names/prefixes remain in native validator and FileVault frames; store retains its Secret/self argument references. create/open likewise retain raw args if cls construction fails before their del statements.",
+      "lines": [
+        1582,
+        1603,
+        1627,
+        1651
+      ],
+      "meaningful_control": "Invalid-name/prefix and constructor-context public canaries must not appear in capture_locals traceback; caller Secret remains caller-owned/unwiped. No need to replay old1429.",
+      "minimal_repair": "Route offered names/prefixes through closed capture/validation; preserve InvalidNameError and fixed text, discard native validator exception context, delete public raw/reference-bearing args before outward raise. Ensure create/open constructor-refusal paths also clean their public frame.",
+      "path": "src/trader/admin/vault/filevault.py",
+      "priority": "P2",
+      "status": "OPEN_SENT_TO_AUTHOR_AND_ROOT"
+    }
+  ],
+  "other_bounded_checks": [
+    {
+      "area": "authenticated_generation_and_restore",
+      "evidence": "_scan_managed authenticates each member, checks canonical u64 filename matches authenticated generation, at most11; _prepare_restore takes max only authenticated selected/current/prev/managed generations and checks overflow before nonce; raw corrupt current header is unused. _retain_restore_source preserves valid source before replacing corrupt primary/prev.",
+      "result": "NO_OTHER_SOURCE_FINDING"
+    },
+    {
+      "area": "backup_ten_plus_previous_and_recovery_bound",
+      "evidence": "_link_current_backup prunes existing11 to10 before adding, then prunes again; canonical unknown names refuse, no broad sweep. The only recovery overage is11, not unbounded. Identity checked immediately before unlink; all retained member FDs close with transaction.",
+      "result": "NO_OTHER_SOURCE_FINDING"
+    },
+    {
+      "area": "held_parent_authenticated_fd_and_lock_identity",
+      "evidence": "_owner_parent retains every validated ancestor FD; _lock_owner owns a new independent OFD, validates empty regular0600uid/nlink1, and matches named lock inode after flock. _load_owner_current authenticates exact oldFD under held parent after lock. Original32 kernels unchanged.",
+      "result": "NO_OTHER_SOURCE_FINDING"
+    },
+    {
+      "area": "duration_and_resources",
+      "evidence": "One monotonic5s deadline, exact native nonnegative/nondecreasing clock values, EINTR/wake retries do not reset, Event wait bounded by remaining and25ms. Reverse once-only descriptor closing includes lock release; performed-then-raised close never retried.",
+      "result": "NO_OTHER_SOURCE_FINDING_NATIVE_PENDING"
+    },
+    {
+      "area": "publication_outcomes",
+      "evidence": "_apply_outcome treats attempted publication/final-barrier absence as uncertain; successful primary+barrier plus later history or close failure remains committed-cleanup. No automatic rollback/reapply. Export tracks its own exclusive ciphertext publication. Precommit backup side effects are not falsely described as allnames unchanged.",
+      "result": "NO_OTHER_SOURCE_FINDING_NATIVE_PENDING"
+    },
+    {
+      "area": "secret_lifetimes",
+      "evidence": "Normal operation/read failures clear own config/operation/Secret and opened index references before outward fixed errors; _closed_read(check) and _rotate_index wipe only internally opened temporary Secrets. Caller store Secret is not consumed. No raw master held in FileVault; no SAFE_BOX/AEAD/HKDF imports.",
+      "result": "FINDING_02_OPEN_OTHER_PATHS_REVIEWED"
+    }
+  ],
+  "retained32_AST_exact": [
+    {
+      "ast_exact": true,
+      "name": "_capture_keys",
+      "sha256": "1d05784bdd08b62df073bdbf2cbf6969e962c3d4224c8282bb30acb1523d806b"
+    },
+    {
+      "ast_exact": true,
+      "name": "_capture_namespace",
+      "sha256": "49159ffc3e78e91699ae7bf3006f5d14fe7cdf0b6ecdc16a0d9d2e6ad5f820ad"
+    },
+    {
+      "ast_exact": true,
+      "name": "_components",
+      "sha256": "852079cdb0f18338e7abbfc7d86ed5e3899ee9e07cb0f80fb0a904965f3b5205"
+    },
+    {
+      "ast_exact": true,
+      "name": "_fs_reason",
+      "sha256": "c34d66d762f808361a232cc24c8c2bb03505496898b53176a6d1da588552ea72"
+    },
+    {
+      "ast_exact": true,
+      "name": "_directory_ok",
+      "sha256": "10332901dd7c375be418bbaf2abf8e3bd0c69afd59656c0b376060c19fd6a776"
+    },
+    {
+      "ast_exact": true,
+      "name": "_file_ok",
+      "sha256": "f29b0baae28e4ce2ef40862f330abee2479aafd3831c349eb6451d835495c257"
+    },
+    {
+      "ast_exact": true,
+      "name": "_snapshot",
+      "sha256": "13ae8b851a8acb63bbcdb91c71c07f9d9d7373d1069a9a806fc98509dafd0205"
+    },
+    {
+      "ast_exact": true,
+      "name": "_crypto_reason",
+      "sha256": "378eed872154fc045805fe51076e3079834fbcb2216d6b17ca3ae977a01ecd69"
+    },
+    {
+      "ast_exact": true,
+      "name": "_authenticate",
+      "sha256": "21896736aa92759611f6afdd9c0b43fc4f34d44d5eedf5eba9cb53d241b56627"
+    },
+    {
+      "ast_exact": true,
+      "name": "_acquire",
+      "sha256": "91ff30b1813ace8b48ca9e79facc95eb3171ef7d6ddac2eec303cec364dc83b7"
+    },
+    {
+      "ast_exact": true,
+      "name": "_read_authenticated_fd",
+      "sha256": "9b132e6e4c87ac80d9e43f8408265d3f2f797722e16368180b749e881fdb6774"
+    },
+    {
+      "ast_exact": true,
+      "name": "_open_authenticated_at",
+      "sha256": "fa246dbda1cbfad96aadd6be96f10d28ec5d665cf4fefbfe44959e8676d54dc4"
+    },
+    {
+      "ast_exact": true,
+      "name": "_perform",
+      "sha256": "1a98027104a6bca8a46c1eb1d5aad24e984fa57bc1ef7bb8ec160ba49cc8067e"
+    },
+    {
+      "ast_exact": true,
+      "name": "_close_once",
+      "sha256": "f81f9b5a03e832f761b79abc76dc64c4f7f29467e57ddc68c5631cf19128c1b1"
+    },
+    {
+      "ast_exact": true,
+      "name": "_io_closed",
+      "sha256": "2bd8c0026c3834fa80ec93e82f30f051b51f182162e709c7ee636e071990dfd6"
+    },
+    {
+      "ast_exact": true,
+      "name": "_refuse_read",
+      "sha256": "f072c798e8ab3f1bdc9cd7142f645a4a247f45c1343db1aff7e18345766670eb"
+    },
+    {
+      "ast_exact": true,
+      "name": "read_index",
+      "sha256": "ba28908bead826cefff1e86ac1e9e5574dacff0df6e30bfeb8df8c203473ba62"
+    },
+    {
+      "ast_exact": true,
+      "name": "_ReplaceOutcome",
+      "sha256": "30dca4b3d932c0d6767fe2ca0efd6554434fe8b1303187c7d36aa3e39a952952"
+    },
+    {
+      "ast_exact": true,
+      "name": "_WriteAttempt",
+      "sha256": "aacd91277bd1b8846e1363a637b217c1e9415c57931ca6f5eeb77d5ba76f523d"
+    },
+    {
+      "ast_exact": true,
+      "name": "_write_shape",
+      "sha256": "e4ca57bb969110083b02d518313c2eed77c44e77299a6c45cbda6d42f2f6d2f5"
+    },
+    {
+      "ast_exact": true,
+      "name": "_write_identity",
+      "sha256": "1eb3913052e380251955fdb8ab8c7ed82022c2ea80907cbf34061d6f3dcc0d8b"
+    },
+    {
+      "ast_exact": true,
+      "name": "_write_named_file",
+      "sha256": "f8b60adeb1e0658836cde8a0562032a267ab054ab43880b80e18a70c99aad347"
+    },
+    {
+      "ast_exact": true,
+      "name": "_write_preflight",
+      "sha256": "5f818e7cfecead7aa69b717a7aaa383a65bdff5f4910229d0ef950fb63a3dc27"
+    },
+    {
+      "ast_exact": true,
+      "name": "_register_write_fd",
+      "sha256": "7f9d03d4539215a609324a97ce5eda9d111774fb85de926cc0bf6d3fd41bb624"
+    },
+    {
+      "ast_exact": true,
+      "name": "_create_write_tmp",
+      "sha256": "8ca79f12be33e58e949ef87f10b8d50eb6cab4888be57e858e5563b2aaa43180"
+    },
+    {
+      "ast_exact": true,
+      "name": "_write_all",
+      "sha256": "1755c6a03ef77759fc05743ec5f5c66b350c88e6ad454997ca1688b2295312a6"
+    },
+    {
+      "ast_exact": true,
+      "name": "_close_write_tmp",
+      "sha256": "b3f803152da012570caa4dfa85542872ee11ec088c5e86af08ca7d64d90a7198"
+    },
+    {
+      "ast_exact": true,
+      "name": "_link_write_previous",
+      "sha256": "75d10c7efc34cea6329e9b7185a48e5e44d3d73628cbefaade10e03772a151c5"
+    },
+    {
+      "ast_exact": true,
+      "name": "_perform_write_at",
+      "sha256": "8365270f16592e80aeef720397368425e2555b435e48fa73d11d5a59a5e406c1"
+    },
+    {
+      "ast_exact": true,
+      "name": "_cleanup_write_at",
+      "sha256": "d540dcd7866cee11f707dddfc53ed24d43cfdf1a656cabd3e04780db5be9d060"
+    },
+    {
+      "ast_exact": true,
+      "name": "_write_os_reason",
+      "sha256": "56bdd7a23d26097773c82a5e440bf991dbfbc0f41fee21686fc9d21efc9d529a"
+    },
+    {
+      "ast_exact": true,
+      "name": "_replace_complete_at",
+      "sha256": "9a9a62186ef1ae6805eb9b79b7640f75fb71f1db02ace2b487cc3a183bff685a"
+    }
+  ],
+  "reviewer": "/root/kr4_review",
+  "scope": "Only the53new owner definitions/associated tests and32kernel-preservation seam. Not a fresh review/replay of old1429 or fullL6/SI3/ARM acceptance.",
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate\\proof\\source-ready.json",
+    "sha256": "6ce8641f63f8a66ad81b8cd4b7c62979fdb0dc41259962b38e712a639cb843ac"
+  },
+  "status": "BOUNDED_INDEPENDENT_SOURCE_REVIEW_CHANGES_REQUESTED_2_NO_NATIVE_EXECUTION"
+}

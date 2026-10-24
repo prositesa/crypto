@@ -1,0 +1,135 @@
+{
+  "TRADEFACE_as_packages_false": true,
+  "acceptance_credit": 0,
+  "all27_forbidden_lists_and_indirect_flags_exact": true,
+  "all_existing_exec_rule_functions_AST_exact": true,
+  "all_noncontract_configuration_unchanged_except_custom_type_registration": true,
+  "all_original7_call_assertions_AST_exact": [
+    "test_violating_fixture_breaks_exactly_its_contract",
+    "test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter",
+    "test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole",
+    "test_phase_5_service_can_compose_the_private_face_without_a_global_exemption"
+  ],
+  "baseline": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\baseline-review.json",
+    "sha256": "df4fd80ff78dec285d43475d9019da5c4efc6afc1c2052a1bdd735566763d8ff"
+  },
+  "changed_paths_vs048": [
+    "pyproject.toml",
+    "tests/architecture/rules/exec_static.py",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/rules/linter.py",
+    "tests/architecture/test_import_contracts.py"
+  ],
+  "claim": "E0 original e6fcd33 + seam6eb29d90f/canonical873d13877 sync93679 EXIT0",
+  "custom_contract": "Only six named absent future source literals omitted; present sources and all other required/misspelled sources delegated to ForbiddenContract unchanged. No wildcard root, ignore_imports, empty producer stub or financial change.",
+  "mutants_executed": 0,
+  "mutation_proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\mutation-proposal.json",
+    "sha256": "d84500ee509628888c36cd1cc8c09026e9e5bee7bca986bdb617dfa93ca90a46"
+  },
+  "native_runs_after048": 0,
+  "native_selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\native-selection.json",
+    "sha256": "e7fbe270b323c983f8fa32eba1b629ec14bde7fed56db14d35c32445b6ccbc16"
+  },
+  "no_git_or_native_since_source_fix": true,
+  "old22_contracts_exact_vs048": true,
+  "repair_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\five-path-repair.patch",
+    "sha256": "1de49df0c1b75c537424c4c00748b2a6827c1f26a92bd6c3b5e5d740b127b4f9"
+  },
+  "seam_proof": "fixture/src before PROJECT_ROOT; all eight regular configured project roots must resolve to fixture mirror. Plugin __file__/wholeSHA from the real tested source. Producers remain AST-read, not imported; actual source bytes/path + native graph edge and BROKEN prove the declared fixture. No PROJECT_ROOT/src fallback added.",
+  "source_oracle_compilation_only_no_import": true,
+  "source_pins": {
+    "pyproject.toml": "e6985113e5a6e576304255ae92a0cff06e5c5af2d471c34df308b13ddb691a6e",
+    "tests/architecture/rules/contracts.py": "ba86aa703af0cbd06ce829e0600fe3a3cfdeb35144e51967c316e4daec06e66c",
+    "tests/architecture/rules/exec_static.py": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+    "tests/architecture/rules/linter.py": "301ca91abf2de157421e45f1f637247ca29ddda764eae4082d3cc71cade2aad0",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+    "tests/architecture/test_import_contracts.py": "ffef9fd950d0242fd34ed02c4d06a7901a0747023ee71e0950c13c81836747eb",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "tests/security/test_no_withdraw_path.py": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+    "tests/security/test_write_path_confinement.py": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d"
+  },
+  "static": {
+    "tests/architecture/rules/contracts.py": {
+      "format": {
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\receipt.json",
+        "sha256": "c13c7954bb51ee44d5daed9efbff8bb1f0c71049ed24a6d91aa20b91983c5faa"
+      },
+      "mypy": {
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\receipt.json",
+        "sha256": "c13c7954bb51ee44d5daed9efbff8bb1f0c71049ed24a6d91aa20b91983c5faa"
+      },
+      "ruff": {
+        "command": "python -m ruff check exec_static.py contracts.py test_import_contracts.py linter.py (full relative paths in native tool invocation)",
+        "exit": 0,
+        "not_a_fabricated_raw_log": true,
+        "observed_stdout": "All checks passed!\n",
+        "tool_call_output_chunk": "929437"
+      }
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "format": {
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\receipt.json",
+        "sha256": "c13c7954bb51ee44d5daed9efbff8bb1f0c71049ed24a6d91aa20b91983c5faa"
+      },
+      "mypy": {
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\receipt.json",
+        "sha256": "c13c7954bb51ee44d5daed9efbff8bb1f0c71049ed24a6d91aa20b91983c5faa"
+      },
+      "ruff": {
+        "command": "python -m ruff check exec_static.py contracts.py test_import_contracts.py linter.py (full relative paths in native tool invocation)",
+        "exit": 0,
+        "not_a_fabricated_raw_log": true,
+        "observed_stdout": "All checks passed!\n",
+        "tool_call_output_chunk": "929437"
+      }
+    },
+    "tests/architecture/rules/linter.py": {
+      "format": {
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r3\\receipt.json",
+        "sha256": "be7f3b0e6aca1cc14e2ac3e7747dae1369354fb56575d115b6f2b55e211bb0ef"
+      },
+      "mypy": {
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r3\\receipt.json",
+        "sha256": "be7f3b0e6aca1cc14e2ac3e7747dae1369354fb56575d115b6f2b55e211bb0ef"
+      },
+      "ruff": {
+        "command": "python -m ruff check exec_static.py contracts.py test_import_contracts.py linter.py (full relative paths in native tool invocation)",
+        "exit": 0,
+        "not_a_fabricated_raw_log": true,
+        "observed_stdout": "All checks passed!\n",
+        "tool_call_output_chunk": "929437"
+      }
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "format": {
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\receipt.json",
+        "sha256": "c13c7954bb51ee44d5daed9efbff8bb1f0c71049ed24a6d91aa20b91983c5faa"
+      },
+      "mypy": {
+        "exit": 0,
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r2\\receipt.json",
+        "sha256": "c13c7954bb51ee44d5daed9efbff8bb1f0c71049ed24a6d91aa20b91983c5faa"
+      },
+      "ruff": {
+        "command": "python -m ruff check exec_static.py contracts.py test_import_contracts.py linter.py (full relative paths in native tool invocation)",
+        "exit": 0,
+        "not_a_fabricated_raw_log": true,
+        "observed_stdout": "All checks passed!\n",
+        "tool_call_output_chunk": "929437"
+      }
+    }
+  },
+  "status": "FROZEN_SOURCE_STATIC_GREEN_NATIVE_REPAIR_SELECTION_AND_FIVE_MUTANTS_PENDING"
+}

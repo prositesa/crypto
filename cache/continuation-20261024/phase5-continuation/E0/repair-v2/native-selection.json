@@ -1,0 +1,53 @@
+{
+  "actual_count": null,
+  "count_authority": "future native collection; some selected functions parameterized",
+  "failed_original7": [
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]",
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]",
+    "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency]",
+    "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal]",
+    "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile]",
+    "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode]",
+    "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole"
+  ],
+  "rationale": "Original7 failures + exact-source/registration/parent/provenance/new strict error controls, main-repo load+empty/allowed-service/required-recon controls. No Phase4 replay. Five mutation primaries get fresh current strict-driver metadata baselines only after this functional delta is GREEN.",
+  "selectors": [
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]",
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]",
+    "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency]",
+    "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal]",
+    "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile]",
+    "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode]",
+    "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole",
+    "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-DISPATCH]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-GUARD]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-05-TRADEFACE]",
+    "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_patterns_pin_every_named_future_source",
+    "tests/architecture/test_import_contracts.py::test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs",
+    "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+    "tests/architecture/test_import_contracts.py::test_the_exact_optional_contract_names_only_the_six_owned_future_leaves",
+    "tests/architecture/test_import_contracts.py::test_a_missing_required_or_misspelled_source_still_raises_the_native_error",
+    "tests/architecture/test_import_contracts.py::test_the_optional_source_contract_cannot_accept_a_wildcard",
+    "tests/architecture/test_import_contracts.py::test_phase_5_core_parent_initializers_cannot_import_a_private_face",
+    "tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_import_contracts.py::test_the_empty_mirror_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_phase_5_service_can_compose_the_private_face_without_a_global_exemption",
+    "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P5 recon to risk]"
+  ],
+  "source_pins": {
+    "pyproject.toml": "e6985113e5a6e576304255ae92a0cff06e5c5af2d471c34df308b13ddb691a6e",
+    "tests/architecture/rules/contracts.py": "ba86aa703af0cbd06ce829e0600fe3a3cfdeb35144e51967c316e4daec06e66c",
+    "tests/architecture/rules/exec_static.py": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+    "tests/architecture/rules/linter.py": "301ca91abf2de157421e45f1f637247ca29ddda764eae4082d3cc71cade2aad0",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+    "tests/architecture/test_import_contracts.py": "ffef9fd950d0242fd34ed02c4d06a7901a0747023ee71e0950c13c81836747eb",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "tests/security/test_no_withdraw_path.py": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+    "tests/security/test_write_path_confinement.py": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d"
+  },
+  "status": "SOURCE_READY_ROOT_COMMIT_ARCHIVE_PENDING"
+}

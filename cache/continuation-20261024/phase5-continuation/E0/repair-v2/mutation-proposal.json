@@ -1,0 +1,151 @@
+{
+  "actual_executions": 0,
+  "actual_kill_credit": 0,
+  "existing_validated_driver_rebind_by_root": true,
+  "mutations": [
+    {
+      "acceptance": "Fresh pinned native baseline GREEN, valid exact candidate, actual named call assertion, 0 import/setup/collection errors, byteexact restore GREEN; no kill credit until observed.",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "PHASE_5_GRANTS: tuple[Grant, ...] = (\n    Grant(\"src/trader/execution/dispatch.py\", \"SCOPE-TRADE\", \"calls submit_order\",\n          \"ARCHITECTURE AR-P-05\", \"E0 mutation only\"),\n)",
+        "old": "PHASE_5_GRANTS: tuple[Grant, ...] = ()",
+        "scope": null
+      },
+      "base_sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+      "candidate_mutant_sha256": "abe1bb0b4b6b54392429a16ad08ce4310fae90c5876c7a5538cf1338d45b0f75",
+      "current_primary_baseline": "REQUIRED_FROM_NEW_COMMITTED_SOURCE_BEFORE_ANY_MUTANT",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "P5-E0-M01",
+      "original_plan_payload_mapping": "Exact planned fault: append one actual Grant; the primary asserts empty before file existence/stale-grant checks.",
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_without_a_grant"
+      ],
+      "requirement": "E0/PLAN1030: no SCOPE-TRADE row before the owned write implementation.",
+      "status": "PROPOSED_UNEXECUTED",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_without_a_grant"
+      ]
+    },
+    {
+      "acceptance": "Fresh pinned native baseline GREEN, valid exact candidate, actual named call assertion, 0 import/setup/collection errors, byteexact restore GREEN; no kill credit until observed.",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "\"\"\"SimExchange: deterministic simulated exchange with fault injection.\n\nOwner document: EXECUTION.md and RECONCILIATION.md (fault test catalogue).\nFilled in: Phase 5 (AR-P-05).\nStep 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n\nWRITE_TABLE = (('POST', '/fapi/v1/batchOrders'),)\n",
+        "old": "\"\"\"SimExchange: deterministic simulated exchange with fault injection.\n\nOwner document: EXECUTION.md and RECONCILIATION.md (fault test catalogue).\nFilled in: Phase 5 (AR-P-05).\nStep 1b adds nothing here unless the phase above names Phase 1.\n\"\"\"\n",
+        "scope": null
+      },
+      "base_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+      "candidate_mutant_sha256": "b6f91a4273544bfa2dfac01724c83bdd16245cdccaa0128bc531223bf0075d54",
+      "current_primary_baseline": "REQUIRED_FROM_NEW_COMMITTED_SOURCE_BEFORE_ANY_MUTANT",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "P5-E0-M02",
+      "original_plan_payload_mapping": "Exact planned batchOrders WRITE_TABLE payload, in an existing E0-owned empty package. Source-text oracle reads full mutated file; no fake new producer or import claim.",
+      "path": "src/trader/adapters/sim/__init__.py",
+      "primary_nodes": [
+        "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8"
+      ],
+      "requirement": "E0/AMD5: core builders empty; batchOrders is never an allowed write.",
+      "status": "PROPOSED_UNEXECUTED",
+      "target_kind": "source_text",
+      "tests": [
+        "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8"
+      ]
+    },
+    {
+      "acceptance": "Fresh pinned native baseline GREEN, valid exact candidate, actual named call assertion, 0 import/setup/collection errors, byteexact restore GREEN; no kill credit until observed.",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "[[tool.importlinter.contracts]]\nid = \"AR-P-05-DISPATCH\"\nname = \"AR-P-05: dispatch and emergency never reach durable services or engines\"\ntype = \"exact_optional_forbidden\"\nsource_modules = [\"trader.execution.dispatch\", \"trader.execution.emergency\", \"trader.execution.ejournal\", \"trader.execution.volatile\", \"trader.sys.control.emergency_mode\"]\nforbidden_modules = [\"trader.execution.oms\", \"trader.bus\", \"trader.recon\", \"trader.risk\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.admin.api\", \"trader_dash\", \"trader_ctl\", \"trader_harness\", \"trader_shim\", \"trader_lab\"]\nallow_indirect_imports = false\nbroken_contract_guidance = \"P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejournal, volatile and emergency_mode depend only on injected L0 ports; no durable services, risk, OMS, bus, recon, AI or satellites, even indirectly.\"\n\n",
+        "old": "[[tool.importlinter.contracts]]\nid = \"AR-P-05-DISPATCH\"\nname = \"AR-P-05: dispatch and emergency never reach durable services or engines\"\ntype = \"exact_optional_forbidden\"\nsource_modules = [\"trader.execution.dispatch\", \"trader.execution.emergency\", \"trader.execution.ejournal\", \"trader.execution.volatile\", \"trader.sys.control.emergency_mode\"]\nforbidden_modules = [\"trader.store\", \"trader.execution.oms\", \"trader.bus\", \"trader.recon\", \"trader.risk\", \"trader.agent\", \"trader.tools\", \"trader.learn\", \"trader.admin.api\", \"trader_dash\", \"trader_ctl\", \"trader_harness\", \"trader_shim\", \"trader_lab\"]\nallow_indirect_imports = false\nbroken_contract_guidance = \"P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejournal, volatile and emergency_mode depend only on injected L0 ports; no durable services, risk, OMS, bus, recon, AI or satellites, even indirectly.\"\n\n",
+        "scope": null
+      },
+      "base_sha256": "e6985113e5a6e576304255ae92a0cff06e5c5af2d471c34df308b13ddb691a6e",
+      "candidate_mutant_sha256": "3fd41fd96215a40e073249b39ea47dc4a85c3c0c023e16f6e4c1e250ebe86fe1",
+      "current_primary_baseline": "REQUIRED_FROM_NEW_COMMITTED_SOURCE_BEFORE_ANY_MUTANT",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "P5-E0-M03",
+      "original_plan_payload_mapping": "Guard-removal causal mutation. The unchanged ordinary test injects EXACT planned import in the named future fixture. Only native policy is weakened, making that graph KEPT; primary requires BROKEN. No historical injected-fault kill donated.",
+      "path": "pyproject.toml",
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]"
+      ],
+      "requirement": "E0/PLAN1032-1033: dispatch fixture must refuse trader.store",
+      "status": "PROPOSED_UNEXECUTED",
+      "target_kind": "metadata",
+      "tests": [
+        "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]"
+      ]
+    },
+    {
+      "acceptance": "Fresh pinned native baseline GREEN, valid exact candidate, actual named call assertion, 0 import/setup/collection errors, byteexact restore GREEN; no kill credit until observed.",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "[[tool.importlinter.contracts]]\nid = \"AR-P-05-GUARD\"\nname = \"AR-P-05: protection and reconciliation never call the risk engine\"\ntype = \"exact_optional_forbidden\"\nsource_modules = [\"trader.execution.guard\", \"trader.recon\"]\nforbidden_modules = [\"trader.config\"]\nallow_indirect_imports = false\nbroken_contract_guidance = \"P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate.\"\n\n",
+        "old": "[[tool.importlinter.contracts]]\nid = \"AR-P-05-GUARD\"\nname = \"AR-P-05: protection and reconciliation never call the risk engine\"\ntype = \"exact_optional_forbidden\"\nsource_modules = [\"trader.execution.guard\", \"trader.recon\"]\nforbidden_modules = [\"trader.risk\"]\nallow_indirect_imports = false\nbroken_contract_guidance = \"P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate.\"\n\n",
+        "scope": null
+      },
+      "base_sha256": "e6985113e5a6e576304255ae92a0cff06e5c5af2d471c34df308b13ddb691a6e",
+      "candidate_mutant_sha256": "2c1dd699c19ac2f57f0d0c80ff2effec4cd9d25b56d31dca6f709ecdc3f10af2",
+      "current_primary_baseline": "REQUIRED_FROM_NEW_COMMITTED_SOURCE_BEFORE_ANY_MUTANT",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "P5-E0-M04",
+      "original_plan_payload_mapping": "Guard-removal causal mutation. The unchanged ordinary test injects EXACT planned import in the named future fixture. Only native policy is weakened, making that graph KEPT; primary requires BROKEN. No historical injected-fault kill donated.",
+      "path": "pyproject.toml",
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]"
+      ],
+      "requirement": "E0/PLAN1032-1033: Guard fixture must refuse trader.risk",
+      "status": "PROPOSED_UNEXECUTED",
+      "target_kind": "metadata",
+      "tests": [
+        "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]"
+      ]
+    },
+    {
+      "acceptance": "Fresh pinned native baseline GREEN, valid exact candidate, actual named call assertion, 0 import/setup/collection errors, byteexact restore GREEN; no kill credit until observed.",
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "_BROAD_EXCEPTIONS = frozenset()",
+        "old": "_BROAD_EXCEPTIONS = frozenset({\"BaseException\", \"builtins.BaseException\"})",
+        "scope": null
+      },
+      "base_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+      "candidate_mutant_sha256": "ce1297cdc83e61846930bd9bb30971e1795dea59ee244f93943d43ac322f006b",
+      "current_primary_baseline": "REQUIRED_FROM_NEW_COMMITTED_SOURCE_BEFORE_ANY_MUTANT",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "P5-E0-M05",
+      "original_plan_payload_mapping": "Exact ban removal; bare except remains banned. Baseline has4 cases; direct/aliased BaseException must actually fail the unchanged named call assertion.",
+      "path": "tests/architecture/rules/exec_static.py",
+      "primary_nodes": [
+        "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed"
+      ],
+      "requirement": "E0/PLAN1034: BaseException catch ban may not disappear.",
+      "status": "PROPOSED_UNEXECUTED",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed"
+      ]
+    }
+  ],
+  "source_head": "ROOT_CHECKPOINT_PENDING",
+  "status": "REBOUND_SOURCE_ONLY_NOT_PREPARED_OR_EXECUTED",
+  "strict_classifier_unchanged": true,
+  "unique_planned_faults": 5
+}

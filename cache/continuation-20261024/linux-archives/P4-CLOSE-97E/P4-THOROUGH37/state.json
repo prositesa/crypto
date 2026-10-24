@@ -1087,6 +1087,40 @@
         "raw_text": "\n  - during generate phase (67.14 seconds):\n    - Typical runtimes: ~ 4-8 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 0 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 68.23s (0:01:08)\n\n"
       },
       "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 33,
+      "log_sha256": "3952399806e8a765e6cee69603a6ba0b0577ebdbea0a7bf387931c59a79cf528",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P33\\run-0001\\summary.json",
+      "native_summary_sha256": "1838fdd68b3b4038082f3c08b79147b8edfcca03683a1284a79e1671898fc407",
+      "node": "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          24
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (70.86 seconds):\n    - Typical runtimes: ~ 4-9 ms, of which ~ 0-2 ms in data generation\n    - 10000 passing, 0 failing, and 24 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 72.07s (0:01:12)\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
     }
   ],
   "status": "RUNNING",

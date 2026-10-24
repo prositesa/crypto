@@ -1,0 +1,57 @@
+{
+  "status": "INDEPENDENT_STDLIB_GOLDEN_PROPOSAL_NOT_PROJECT_OR_TEST_EXECUTION",
+  "authority": "P5C01 canonical field names; AMD4 removes dash/segmentvenue; no live/product effect",
+  "method": "stdlib json.dumps sorted compact ASCII, hashlib.sha256, RFC4648 base32 translated to Crockford; no project helper imported",
+  "vectors": [
+    {
+      "role": "ent",
+      "canonical_fields": {
+        "v": 1,
+        "ti": "ti_0123456789ABCDEFGHJKMNPQRS",
+        "revision": 0,
+        "purpose": "PRIMARY",
+        "attempt": 0,
+        "slice": 0,
+        "venue": "USD_M",
+        "book": "L"
+      },
+      "canonical_ascii": "{\"attempt\":0,\"book\":\"L\",\"purpose\":\"PRIMARY\",\"revision\":0,\"slice\":0,\"ti\":\"ti_0123456789ABCDEFGHJKMNPQRS\",\"v\":1,\"venue\":\"USD_M\"}",
+      "sha256": "576a9e188494577813a6fef6a2d92fb51d90b52551bf03db04f0ea9369968d9c",
+      "expected_client_id": "entL00AXN9W644JHBQG4X6ZVVA5P9FPM"
+    },
+    {
+      "role": "drl",
+      "canonical_fields": {
+        "v": 1,
+        "ti": "ti_ZYXWVTSRQPNMKJHGFEDCBA9876",
+        "revision": 1,
+        "purpose": "PRIMARY",
+        "attempt": 3,
+        "slice": 2,
+        "venue": "BYBIT_LINEAR",
+        "book": "P"
+      },
+      "canonical_ascii": "{\"attempt\":3,\"book\":\"P\",\"purpose\":\"PRIMARY\",\"revision\":1,\"slice\":2,\"ti\":\"ti_ZYXWVTSRQPNMKJHGFEDCBA9876\",\"v\":1,\"venue\":\"BYBIT_LINEAR\"}",
+      "sha256": "3a8ef6712c3a79ed2f19ccf60cfcd75b0c24bc9fd691372fd9f287a4322c83f1",
+      "expected_client_id": "drlP037A7FCW9C79WYTBRSSKV0SZ6QBC"
+    },
+    {
+      "role": "lgu",
+      "canonical_fields": {
+        "v": 1,
+        "ti": "ti_00000000000000000000000000",
+        "revision": 5,
+        "purpose": "EXCESS_CLOSE",
+        "attempt": 99,
+        "slice": 7,
+        "venue": "KRAKEN_PF",
+        "book": "S"
+      },
+      "canonical_ascii": "{\"attempt\":99,\"book\":\"S\",\"purpose\":\"EXCESS_CLOSE\",\"revision\":5,\"slice\":7,\"ti\":\"ti_00000000000000000000000000\",\"v\":1,\"venue\":\"KRAKEN_PF\"}",
+      "sha256": "1787d211eac6c55cb8add359ccd3039c93a1cf713c13acce5653693173c3a676",
+      "expected_client_id": "lguS992Y3X44FARV2NSE5DTDCWSMR3KJ"
+    }
+  ],
+  "source_implementation_executions": 0,
+  "test_executions": 0
+}

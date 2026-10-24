@@ -1,0 +1,28 @@
+{
+  "status": "CACHE_ONLY_DESIGN_READY_WAITING_ROOT_CLAIM_SYNC_RELEASE",
+  "scope": ["src/trader_domain/exec_ids.py", "tests/unit/execution/__init__.py", "tests/unit/execution/test_ids.py"],
+  "source_writes": 0,
+  "root_branch_intent": "codex/p5-e1-vocabulary based on PR9 source97e",
+  "public_api": {
+    "ClientIdRole": "StrEnum; prefix-valued members in original15 order then drl,lgu,gps,gfl,gfd; last3 classify-only",
+    "BookLetter": "LIVE=L, PAPER=P, SIMULATION=S, BACKTEST=B; wire letter enum, not a duplicate RiskBook",
+    "DispatchPurpose": ["PRIMARY", "PROTECT_STOP", "PROTECT_TP", "PROTECT_TRAIL", "AMEND", "CANCEL_ENTRY", "CLEANUP", "SETTING_MARGIN", "SETTING_LEVERAGE", "EMERGENCY", "OUTAGE_CLOSE", "KILL_FLATTEN", "LIQ_REDUCE", "EXCESS_CLOSE"],
+    "DispatchKey": "frozen slots dataclass(intent_id:str,purpose:DispatchPurpose,attempt:int,slice:int); strict ti_26Crockford, plain integers, attempt0..99 from physical two-digit form, nonnegative slice",
+    "client_id": "(key:DispatchKey,role:ClientIdRole,book:BookLetter,venue:ContractVenue,revision:int)->str; strict enum/key validation; nonnegative plain revision; reject guard mint roles",
+    "OWN_CLIENT_ID_RE": "exact20role alternatives +[LPSB]+two decimal digits+26 Crockford; no dash, full-match only",
+    "Ownership": "declared OWN,FOREIGN,EXCHANGE_LIQUIDATION,EXCHANGE_ADL,EXCHANGE_SETTLEMENT; no native authority inferred from caller shape",
+    "classify_client_id": "central pure shape recognizer OWN/FOREIGN only under AMD4. Venue adapters own exchange-generated classification from native fields; no universal Binance-prefix inference. Any OWN shape still requires actual journal/guard-SENT checks at E3, not adoption permission."
+  },
+  "mintable_roles": ["ent", "add", "rpl", "red", "cls", "stp", "tkp", "trl", "emg", "bkp", "brc", "lqr", "xsc", "kfl", "man", "drl", "lgu"],
+  "classify_only_roles": ["gps", "gfl", "gfd"],
+  "hash": {
+    "version": 1,
+    "fields": ["v", "ti", "revision", "purpose", "attempt", "slice", "venue", "book"],
+    "venue": "ContractVenue segment value, preserving USD_M/COIN_M distinction; existing VenueId/venue_of reused if needed, no duplicate enum",
+    "codec": "reuse public canonical_json.canonical_sha256 and crockford_base32/CONTENT_ID_CHARS; do not duplicate canonical JSON or base32 implementation",
+    "form": "role3+book1+attempt2+first26Crockford(SHA256)=32, no dash",
+    "goldens": {"path": "golden-proposal.json", "sha256": "7012f43d43a88c5045446a41427d0087d960f7c3530ed6ce848d788599114306", "method": "independent stdlib canonical JSON/SHA256/RFC32 translated alphabet before production implementation"}
+  },
+  "later_meaningful_tests": ["literal golden vectors and32-character exchange shape", "exact role/book/purpose catalogue including guard mint refusal", "every hashed input and visible role changes expected identity", "restart-stable rederivation with no mutable counter", "all existing segments/books stay separated", "strict malformed/foreign ownership and old dashed cid rejection", "invalid ti,boolean/float/negative/out-of-two-digit inputs refuse", "frozen typed key remains source-only identity, not durable reserve/send authorization"],
+  "not_in_this_bundle": ["cross-book property file and OP4", "outcomes/NOT_SENT and gate result mapping", "models/ports/code append/glossary/grants", "exchange ownership adapter producer", "durable execution, E0/E1/full Phase5 gate acceptance", "native execution before root checkpoint"]
+}

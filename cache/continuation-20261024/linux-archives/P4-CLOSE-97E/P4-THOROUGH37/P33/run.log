@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard:
+
+  - during generate phase (70.86 seconds):
+    - Typical runtimes: ~ 4-9 ms, of which ~ 0-2 ms in data generation
+    - 10000 passing, 0 failing, and 24 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+1 passed in 72.07s (0:01:12)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T18:16:56.389926+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 158316, "steps": {"snapshot": {"exit": 0, "seconds": 15.5, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 75.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P4-THOROUGH37-P33: pytest-B

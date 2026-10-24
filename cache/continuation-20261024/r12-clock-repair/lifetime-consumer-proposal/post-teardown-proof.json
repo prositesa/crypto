@@ -1,0 +1,22 @@
+{
+  "actual_control_flow": "async def check(self, request: CheckRequest) -> CheckResult:\n    async with self._resources() as resources:\n        rows = scenario_rows(request, resources.clock.now_utc_ns())\n        settings = build_settings(resources.bootstrap, rows)\n        runtime = await build_virtual_account_runtime(bootstrap=resources.bootstrap, rows=rows, transport=resources.http, clock=resources.clock, budgets=resources.budgets, book=request.intent.book, static_positions=request.static_positions)\n        bundle = runtime.clock_bundle\n        source = build_binance_market_source(bundle)\n        pool = resources.budgets[HostKind.FUTURES]\n        hub = MarketHub(HubParts(transport=resources.streams, catalog=BinanceStreamCatalog(), decoder=BinanceStreamDecoder(), rest=bundle.metered_rest, clock_service=bundle.service, source_writer=source.writer, clock=resources.clock, waiter=resources.waiter, jitter=resources.jitter, rate_sink=BudgetRateSink(pool), rest_pool=rest_pool_probe(pool, resources.clock)), HubConfig(settings=resources.market.settings, policy=resources.market.policy, origins=resources.stream_origins, history=resources.market.history))\n        source.bind(hub)\n        try:\n            await hub.start()\n            inputs = self._inputs(runtime, hub, resources.clock)\n            await _bootstrap_market(request, resources, runtime, hub, inputs)\n            result = await self._preview(request, settings, runtime, pool, source, inputs)\n        finally:\n            await hub.stop()\n    return replace(result, used_request_weight=pool.lifetime_charged_weight)",
+  "budget_native_16_proof": "separate owner; no credit donated by this static receipt",
+  "check_lines": [
+    481,
+    526
+  ],
+  "final_observation_line": 526,
+  "guarantees": [
+    "preview success stores original CheckResult",
+    "hub.stop always awaited in finally",
+    "resources.__aexit__ completes before counter getter",
+    "no CheckResult on preview/stop/resource failure",
+    "original CheckResult fields preserved by dataclasses.replace except truthful final weight"
+  ],
+  "no_native_or_project_import_execution": true,
+  "resource_scope_last_line": 525,
+  "source": "src/trader/admin/ctl/risk_wiring.py",
+  "source_sha256": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+  "status": "STATIC_POST_HUB_AND_RESOURCE_TEARDOWN_OBSERVATION_PROVEN",
+  "whole_weight_before_this_change": "A70 UNKNOWN retained; rolling own_in_window not retroactively a whole-run metric"
+}

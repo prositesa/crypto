@@ -1,0 +1,26 @@
+{
+  "head": "7afc7a91c50e1ea627daf45d49299a7524544617",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R12-LIFETIME\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P4-R12-LIFETIME-16",
+    "--",
+    "tests/unit/binance_read/test_budget.py::test_lifetime_weight_survives_window_expiry_and_refunds_expired_tickets_once",
+    "tests/unit/binance_read/test_budget.py::test_lifetime_weight_does_not_count_refusals_or_adopt_the_ip_header",
+    "tests/unit/binance_read/test_budget.py::test_lifetime_refunds_ignore_foreign_rebuilt_and_altered_receipts",
+    "tests/unit/binance_read/test_budget.py::test_native_ticket_keeps_its_four_argument_repr_equality_and_hash",
+    "tests/unit/binance_read/test_budget.py::test_native_client_lifetime_weight_refunds_only_a_proved_never_sent_request",
+    "tests/unit/binance_read/test_budget.py::test_the_shared_futures_pool_lifetime_counts_both_native_read_owners",
+    "tests/unit/binance_read/test_budget.py::test_weight_leaves_the_window_after_sixty_seconds",
+    "tests/unit/binance_read/test_budget.py::test_a_refund_gives_the_weight_back_and_only_once",
+    "tests/unit/binance_read/test_budget.py::test_a_non_protect_lane_may_fill_the_cap_exactly_and_not_one_more",
+    "tests/unit/binance_read/test_budget.py::test_the_other_half_of_the_pool_is_reserved_for_protect",
+    "tests/unit/binance_read/test_budget.py::test_the_exchange_counter_replaces_the_guess_when_it_is_higher",
+    "tests/unit/binance_read/test_budget.py::test_the_estimate_never_falls_below_what_this_process_charged"
+  ]
+}

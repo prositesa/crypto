@@ -1,0 +1,419 @@
+{
+  "ROOT_owns_docs_and_sharedmemory_followup": true,
+  "Windows_wheel_records": [],
+  "all_before_after_pins_exact": true,
+  "allowed_laptop_development_or_historical_test_mentions": [
+    {
+      "fact": "Docker Desktop/buildx, certutil and .venv/Scripts/python.exe are expressly build/export conversion commands on the development laptop, not image/product runtime.",
+      "lines": [
+        15,
+        19,
+        40
+      ],
+      "path": "deploy/router/README.md"
+    },
+    {
+      "fact": "Windows-only/realCredentialManager pytest marker descriptions are legacy test classification, not a Linux dependency grant. Actual old source import reach is KR4's separate audit.",
+      "lines": [
+        258,
+        259
+      ],
+      "path": "pyproject.toml"
+    },
+    {
+      "fact": "Records Windows removal, historical throwaway test and Linux lock resolution/refusal of Windows-only distributions; not a runtime requirement.",
+      "lines": [
+        8,
+        15,
+        16,
+        24,
+        38,
+        40,
+        79,
+        115
+      ],
+      "path": "deps/README.md"
+    }
+  ],
+  "canonical_head_observed": "44224298d7de4a807327a06796b8d8ac927c800c",
+  "declared_runtime_groups": {
+    "core": [
+      "SQLAlchemy==2.1.3",
+      "alembic==1.20.0",
+      "httpx2==2.13.1",
+      "websockets==17.2",
+      "cryptography==50.0.2"
+    ],
+    "ctl": [],
+    "dash": [
+      "fastapi==0.142.2",
+      "starlette==1.7.0",
+      "uvicorn==0.54.0",
+      "SQLAlchemy==2.1.3"
+    ],
+    "harness": [
+      "httpx2==2.13.1"
+    ],
+    "lab": [
+      "numpy==2.5.3"
+    ],
+    "shim": [
+      "mcp==2.3.0"
+    ]
+  },
+  "deployment_limit": {
+    "fact": "Existing trader-vps base image explicitly does NOT install the trading product/CLI runtime and launches SSH only. Full core/risk/execution/storage/portal/brain/sbox/workshop deployment remains incomplete. That is no evidence they should run on Windows, nor proof all planned containers already exist.",
+    "locations": [
+      {
+        "lines": [
+          7,
+          8,
+          66,
+          77
+        ],
+        "path": "deploy/router/Dockerfile"
+      }
+    ]
+  },
+  "file_count": 28,
+  "file_pins": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_harness\\supervisor\\__init__.py": "47da79ad004a8298abbc4568736a985c290dabf919eb730452069d12312a03d1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_harness\\supervisor\\env.py": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_harness\\supervisor\\runner.py": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_safebox\\attestd\\server.py": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4",
+    "C:\\Users\\NSDAA\\CRYPTO\\bootstrap.example.toml": "b1b91fe4f97e9b0c8e907c5d589fdae1595b75be34452662c66f2b4fb4d07cd9",
+    "C:\\Users\\NSDAA\\CRYPTO\\config\\README.md": "f0354597be7bbf549c6cd1b3bb949e00ffc45c7a3c8181dfb594998756a4067b",
+    "C:\\Users\\NSDAA\\CRYPTO\\config\\settings\\.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "C:\\Users\\NSDAA\\CRYPTO\\config\\settings\\defaults.export.toml": "a710a5e1773e5633a10c357a6814ac804e6f6e4f7a950735e2898adffbdf0d72",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\.dockerignore": "47e853d8b8b6403310f750eee8b196672a281708550eb4157327b1f0701d7d85",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\Dockerfile": "562733066c8147d6c561e1e368166619bd741230b4c33b237aeb10e472af3ae8",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\README.md": "0047a072a0626da2d2740206d3ba98c14650938d1f8a285c0189eac1e6a3ec4c",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\entrypoint.sh": "c1815f73b675632776d717acc49def1beb8b5741077ed2ad005189a3d52d8df9",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\sshd_config": "1e997b22a48b7e6413b7433610e9960381bb5924e7fb4282aaf0c7d4717bb9ab",
+    "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\to_docker_archive.py": "ef79356a1af9d6431f12a508acacc49171ac5a3d18cd0ef5e75f1ac9cb252bc2",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md": "65969f8c9dd0833c1230d3d2ced49b1788bb3b9c6efc87730766da2deb8c0e68",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\lock-manifest.json": "98d04f1b85a53721276516289fec712c6f27758f8768e4875a3458bb70ad7aa9",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\locks\\core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\locks\\ctl.lock": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\locks\\dash.lock": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\locks\\harness.lock": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\locks\\lab.lock": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\locks\\safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "C:\\Users\\NSDAA\\CRYPTO\\deps\\locks\\shim.lock": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+    "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "C:\\Users\\NSDAA\\CRYPTO\\requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_dash\\__init__.py": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4",
+    "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_harness\\supervisor\\__init__.py": "55274a1be99d71f7c78e409745d012280c6cb728c539d3357b3aa267036048fb"
+  },
+  "findings": [
+    {
+      "classification": "CONFIRMED_OUTDATED_WINDOWS_TEXT_NOT_A_DEPENDENCY_DECLARATION",
+      "fact": "Active import-contract names/guidance still describe Vault reading Windows Credential Manager/DPAPI and win32cred. Actual forbidden_modules deny boundaries are not installed runtime dependencies. This text conflicts with the same file's explicit Linux-only port and removed-pywin32 statement.",
+      "id": "STALE-CREDMAN-GUIDANCE",
+      "locations": [
+        {
+          "lines": [
+            350,
+            377,
+            386,
+            459
+          ],
+          "path": "pyproject.toml"
+        }
+      ],
+      "minimal_followup": "ROOT/KR4 coordinate naming/guidance cleanup after actual source reach review; preserve deny boundaries and do not add a Windows runtime dependency or blanket allowance."
+    },
+    {
+      "classification": "CONFIRMED_OUTDATED_CANONICAL_INERT_DOCSTRING_ALREADY_REPLACED_IN_PR13",
+      "fact": "Canonical stub says Job Object supervisor (Windows concept) but contains no implementation. Existing PR13 typed B6 component uses AMEND6 attestd/IMAGE execution ownership and an explicit unavailable-backend refusal. It does not install Windows process machinery.",
+      "id": "STALE-JOB-OBJECT-STUB",
+      "locations": [
+        {
+          "lines": [
+            1
+          ],
+          "path": "src/trader_harness/supervisor/__init__.py"
+        },
+        {
+          "lines": [
+            1,
+            3,
+            6
+          ],
+          "path": ".claude/worktrees/kimi-p6-chatgpt/src/trader_harness/supervisor/__init__.py"
+        },
+        {
+          "lines": [
+            3,
+            62,
+            68,
+            204,
+            206
+          ],
+          "path": ".claude/worktrees/kimi-p6-chatgpt/src/trader_harness/supervisor/runner.py"
+        }
+      ],
+      "minimal_followup": "Reuse the already-written PR13 component through its existing review/integration; do not recreate B6 or treat the old canonical placeholder as the target architecture."
+    },
+    {
+      "classification": "LEGACY_LABEL_NOT_OS_REQUIREMENT",
+      "fact": "Distribution remains trader-desktop; neighboring comment explicitly calls package/distribution names placeholders, while description and classifier say Linux/router. Label is not a Windows runtime requirement.",
+      "id": "LEGACY-DISTRIBUTION-NAME",
+      "locations": [
+        {
+          "lines": [
+            10,
+            11,
+            23,
+            25,
+            32
+          ],
+          "path": "pyproject.toml"
+        }
+      ],
+      "minimal_followup": "Clarify legacy naming if useful; no package rename/dependency change justified by this audit alone."
+    },
+    {
+      "classification": "PLACEMENT_CLARIFICATION_NOT_CONFIRMED_WINDOWS_REQUIREMENT",
+      "fact": "Local web UI/127.0.0.1 wording does not name a Windows host. Bootstrap explicitly belongs inside the Linux router container; the dash package is an inert Phase17 stub. FastAPI/Starlette/Uvicorn are declared, former PySide6 UI shell was removed. Actual portal/forwarding/deployment is not shown here.",
+      "id": "UI-HOST-AMBIGUITY",
+      "locations": [
+        {
+          "lines": [
+            53,
+            58,
+            77,
+            78,
+            79
+          ],
+          "path": "pyproject.toml"
+        },
+        {
+          "lines": [
+            1,
+            3,
+            4,
+            29
+          ],
+          "path": "bootstrap.example.toml"
+        },
+        {
+          "lines": [
+            1,
+            3,
+            4
+          ],
+          "path": "src/trader_dash/__init__.py"
+        }
+      ],
+      "minimal_followup": "Document router/container loopback or the approved service access path when implemented; a laptop browser client must not be described as hosting product runtime. Do not invent an existing portal route."
+    }
+  ],
+  "lock_manifest_targets": {
+    "aarch64": {
+      "glibc": "2.41",
+      "image": "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604",
+      "pip": "26.2.1",
+      "python": "3.14.8"
+    },
+    "x86_64": {
+      "glibc": "2.41",
+      "image": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+      "pip": "26.2.1",
+      "python": "3.14.8"
+    }
+  },
+  "manifest_wheel_records_inspected": 223,
+  "no_blanket_claim": "No Windows requirement found in these deployment/runtime dependency declarations. Confirmed stale Windows language exists. Actual legacy Windows production import reach is assigned to KR4; this audit does not certify the entire source Windows-free or declare full Phase5/6/router deployment complete.",
+  "no_credential_files_product_imports_network_tests_deploy_source_docs_Git_index_mutations": true,
+  "positive_Linux_target_evidence": [
+    {
+      "fact": "Product description/classifier/mypy platform explicitly Linux; pywin32/PySide6 removed.",
+      "lines": [
+        25,
+        28,
+        32,
+        77,
+        78,
+        79,
+        204,
+        205
+      ],
+      "path": "pyproject.toml"
+    },
+    {
+      "fact": "Harness identity/root explicitly Linux trader uid1000 and /home/trader.",
+      "lines": [
+        120,
+        121,
+        122,
+        123
+      ],
+      "path": "config/settings/defaults.export.toml"
+    },
+    {
+      "fact": "Only safe example read; Linux absolute paths and unix_socket/loopback service endpoint, no actual bootstrap/auth files opened.",
+      "lines": [
+        1,
+        3,
+        15,
+        16,
+        17,
+        32
+      ],
+      "path": "bootstrap.example.toml"
+    },
+    {
+      "fact": "Pinned Linux/arm64 Debian image, Linux shell PID1 entrypoint, SSH22. No Windows executable at runtime.",
+      "lines": [
+        1,
+        2,
+        18,
+        58,
+        66,
+        77
+      ],
+      "path": "deploy/router/Dockerfile"
+    },
+    {
+      "fact": "POSIX shell launches Linuxsshd; no Windows host-process launcher.",
+      "lines": [
+        1,
+        407,
+        429
+      ],
+      "path": "deploy/router/entrypoint.sh"
+    },
+    {
+      "fact": "Current component uses Linux SO_PEERCRED/AF_UNIX and start_unix_server; trusted concrete executor still required.",
+      "lines": [
+        74,
+        80,
+        191
+      ],
+      "path": ".claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/server.py"
+    }
+  ],
+  "raw_windows_term_matches": [
+    {
+      "line": 101,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\config\\settings\\defaults.export.toml",
+      "text": "# trigger.session_filter.windows_utc: class H, AI reach NEVER; UD-03, MI-W8, GL 0.5 (UTC only): HH:MM-HH:MM windows, quoted strings"
+    },
+    {
+      "line": 102,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\config\\settings\\defaults.export.toml",
+      "text": "\"trigger.session_filter.windows_utc\" = []"
+    },
+    {
+      "line": 40,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deploy\\router\\README.md",
+      "text": "    .venv\\Scripts\\python.exe -I deploy/router/to_docker_archive.py .cache/router/trader-vps-0.1.2-arm64.tar .cache/router/trader-vps-0.1.2-arm64-docker-archive.tar trader-vps:0.1.2"
+    },
+    {
+      "line": 8,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "**Linux only since 2026-10-15.** The user dropped Windows entirely (readme-answers \"Windows dropped\"):"
+    },
+    {
+      "line": 15,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "`lock-manifest.json`). `pywin32`, `colorama` (pulled in only by a win32 marker of pytest) and the optional"
+    },
+    {
+      "line": 24,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "| `pyside6-throwaway-result.txt` | history only: the result of installing the former `locks/ui-shell.lock` into a throwaway venv on Windows (Step 1b). The `ui-shell` group and its lock left on 2026-10-15 |"
+    },
+    {
+      "line": 32,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "C:/Python314/python.exe -I scripts/linux_gate.py lock --uploaded-prior-to 2026-10-12T00:00:00Z"
+    },
+    {
+      "line": 33,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "C:/Python314/python.exe -I scripts/lock.py verify"
+    },
+    {
+      "line": 38,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "on Windows would evaluate the win32 markers), and `--hold-from` turns the versions of that lock into"
+    },
+    {
+      "line": 40,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "equal the current locks minus the names that exist only on Windows, otherwise `resolve` stops and prints"
+    },
+    {
+      "line": 79,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "an extra, a marker, a URL or a Windows-only distribution (review findings F11 and SWSC-06)."
+    },
+    {
+      "line": 115,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\deps\\README.md",
+      "text": "records of the Windows wheels, `pywin32`, `colorama` and the PySide6 family were dropped; the records of the"
+    },
+    {
+      "line": 77,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "# The ui-shell group (PySide6 tray and toast shell, AR-T-11) and pywin32 (AR-T-08) left on"
+    },
+    {
+      "line": 79,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "# portal (readme-answers \"Windows dropped\"; RULES-PRECEDENCE.md amendment of M\u00a761)."
+    },
+    {
+      "line": 258,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "  \"windows_only: needs Windows APIs; skipped elsewhere\","
+    },
+    {
+      "line": 259,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "  \"windows_credman: touches the real Windows Credential Manager under a random trader-test-<hex> namespace and always cleans up (tests/unit/vault)\","
+    },
+    {
+      "line": 349,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "forbidden_modules = [\"win32cred\", \"win32crypt\", \"keyring\", \"cryptography\"]"
+    },
+    {
+      "line": 350,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "broken_contract_guidance = \"GLOSSARY 1.1 / SECURITY 3-4: exchange keys live in core (Vault) only; harness, shim, ctl, dash and lab hold none and never read the Credential Manager or a DPAPI file. trader_domain is listed too: every process imports it.\""
+    },
+    {
+      "line": 377,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "name = \"AR-B-01: only the admin package may reach the Credential Manager\""
+    },
+    {
+      "line": 384,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "forbidden_modules = [\"win32cred\", \"win32crypt\"]"
+    },
+    {
+      "line": 386,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "broken_contract_guidance = \"GLOSSARY 2.2 / SECURITY 4: Vault (trader.admin) reads the exchange secrets from the Credential Manager or the DPAPI file; no other package imports win32cred or win32crypt.\""
+    },
+    {
+      "line": 459,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\pyproject.toml",
+      "text": "broken_contract_guidance = \"ARCHITECTURE section 7 'Not used': keyring (CRED-04). Credential Manager is called through win32cred in trader.admin only.\""
+    },
+    {
+      "line": 1,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader_harness\\supervisor\\__init__.py",
+      "text": "\"\"\"Job Object supervisor and environment allow-list for provider CLIs."
+    }
+  ],
+  "runtime_lock_count": 7,
+  "runtime_lock_windows_matches": [],
+  "scope": "deploy/, config/, pyproject, requirements and process locks/manifest, safe bootstrap example, canonical UI/supervisor stubs and existing PR13 supervisor/server placement only. Not a whole-src Windows API/import reach audit.",
+  "status": "BOUNDED_DEPLOY_CONFIG_LOCK_PLACEMENT_AUDIT_COMPLETE_WITH_EXACT_STALE_TEXT"
+}

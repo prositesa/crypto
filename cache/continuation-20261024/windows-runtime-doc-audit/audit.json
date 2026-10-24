@@ -1,0 +1,724 @@
+{
+  "status": "READ_ONLY_TARGETED_DOCS_ORIGIN_AUDIT_COMPLETE",
+  "reviewer": "/root/mv14c_review",
+  "canonical_root": "C:\\Users\\NSDAA\\CRYPTO",
+  "source_pins": {
+    "docs/ARCHITECTURE.md": {
+      "sha256": "7b7525653b0a9fd6f38238376212a778ecf98ef325668d93e6a5e8fee3dd322f",
+      "bytes": 110377
+    },
+    "docs/spec/master-prompt.md": {
+      "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1",
+      "bytes": 30020
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "ec190dce128c80e7de65aaf9c355e5bdfef9a6f2bf2f1047075ce3f5be80a562",
+      "bytes": 13084
+    },
+    "docs/spec/readme-answers.md": {
+      "sha256": "47467a6814e6685e579a9efddeaf4654c90ecdb1bb1cf981a3a8a91548f6779a",
+      "bytes": 186236
+    },
+    "AGENTS.md": {
+      "sha256": "a4b13e8f0fd891beb0a84c4c1376632391f6460fa99a4a4b8b293aa5ccdc2517",
+      "bytes": 16368
+    }
+  },
+  "README_request_resolution": {
+    "present": {
+      "README.md": false,
+      "docs/README.md": true,
+      "docs/spec/README.md": false
+    },
+    "finding": "None of these requested README paths is present in canonical checkout; do not invent a current README runtime statement. Existing README question provenance is retained in docs/spec/readme-answers.md, the actual answer authority inspected here."
+  },
+  "controlling_authority": [
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "first_line": 41,
+      "last_line": 49,
+      "lines": [
+        {
+          "line": 41,
+          "text": "The user explicitly changed his own specification on 2026-10-15 (answers recorded in `readme-answers.md`, section \"Linux VPS and added techniques, 2026-10-15\"). Where these amendments and the master prompt differ, the amendment wins."
+        },
+        {
+          "line": 42,
+          "text": ""
+        },
+        {
+          "line": 43,
+          "text": "| Master prompt text (where) | Amendment |"
+        },
+        {
+          "line": 44,
+          "text": "|---|---|"
+        },
+        {
+          "line": 45,
+          "text": "| \"desktop application for Windows ... Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS\" (M\u00a71 preamble) | The program runs on **Linux only**, as an unattended service; the runtime host is the user's MikroTik CCR2116 (a container that works as a private VPS). The laptop is only the screen for development sessions; nothing of the product runs on or depends on Windows. Everything else in that paragraph stays: connection monitoring, crash recovery, automatic restart, exchange reconciliation, persistent state, safe recovery after a restart or an internet interruption |"
+        },
+        {
+          "line": 46,
+          "text": "| \"use Windows Credential Manager, DPAPI, encrypted local vault\" (M\u00a756) | The **encrypted local vault** option of the same sentence is used. Windows is dropped entirely (user, 2026-10-15: \"I do not want Windows at all any more\"): the Windows Credential Manager vault and every other Windows-only part are replaced by Linux ones, not kept beside them. The AI still never receives secrets; withdrawals stay disabled |"
+        },
+        {
+          "line": 47,
+          "text": "| \"Professional Windows dashboard\" (M\u00a762) | A dashboard served by the program on the VPS and reached securely from the user's own devices (not exposed to the internet); same content as M\u00a762 |"
+        },
+        {
+          "line": 48,
+          "text": "| \"Windows installer\" and the first-run wizard (M\u00a779) | A Linux deployment (service, update, first-run wizard with the same ten steps) instead of a Windows installer |"
+        },
+        {
+          "line": 49,
+          "text": "| \"Python 3.12+, ... PySide6 ...\" (M\u00a761) | Python stays; the GUI toolkit follows the dashboard decision above |"
+        }
+      ]
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "first_line": 116,
+      "last_line": 117,
+      "lines": [
+        {
+          "line": 116,
+          "text": "| Windows dropped (2026-10-15) | \"I do not want Windows at all any more\" (Arabic). The product becomes Linux only: Windows-only code (Credential Manager vault, pywin32, the Windows file lock and console guard, the Windows-only lock file) is replaced, not kept as a second platform; tests run on Linux | The laptop stays only as the screen for development sessions. The Binance key that lives in the laptop's Credential Manager will be replaced by a new key made inside the container (never copied) |"
+        },
+        {
+          "line": 117,
+          "text": "| Portal, many AIs, continuous learning (2026-10-15) | The user wants (1) a complete integrated system that feels like a **portal** with many options, not a plain bot; (2) the ability to **add many AI providers** himself, all working together; (3) the system **always learning** from the AI; (4) the techniques adopted earlier must not be forgotten | Mostly already required by the master prompt (M\u00a762 dashboard sections, M\u00a781 configuration of everything, the provider registry with enable/disable and routing, ensemble and evidence weighting, learning engine, Strategy Lab, Champion/Challenger). Made explicit: the dashboard is a web portal served from the router container (Linux only); the provider registry is open-ended (official APIs, official CLIs on his subscriptions, local models, OpenAI-compatible endpoints), each provider added, tested, assigned roles and switched on or off from the portal; learning always goes through backtest, simulation and paper and never changes the hard limits (M\u00a738, M\u00a752) |"
+        }
+      ]
+    },
+    {
+      "path": "AGENTS.md",
+      "first_line": 192,
+      "last_line": 196,
+      "lines": [
+        {
+          "line": 192,
+          "text": "- The router is the server: container `trader-vps` on the user's MikroTik CCR2116,"
+        },
+        {
+          "line": 193,
+          "text": "  `trader@172.31.0.2`, reachable only from the laptop (his home network), never from the cloud."
+        },
+        {
+          "line": 194,
+          "text": "  Router files change ONLY through `python -I scripts/sync_state.py deploy`: it runs each file's"
+        },
+        {
+          "line": 195,
+          "text": "  tests first, copies, runs the file's self-check on the router, and rolls back if that fails."
+        },
+        {
+          "line": 196,
+          "text": "  A new router file gets an entry in `.cache/sync-router/manifest.json`."
+        }
+      ]
+    }
+  ],
+  "actual_present_obsolete_or_ambiguous_current_claims": [
+    {
+      "id": "WD-01",
+      "priority": "HIGH",
+      "kind": "CURRENT_HEADLINE_RUNTIME_CONTRADICTION",
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 7,
+        "last_line": 7,
+        "lines": [
+          {
+            "line": 7,
+            "text": "AR-S-01. An autonomous trading, research, execution and learning desktop on one Windows 11 laptop, no VPS (UD-04). Direction (M\u00a72): long-term risk-adjusted compounded return subject to survival, which wins every conflict (INV-01..INV-10); a direction, not a promise. The human performs GO LIVE and STOP LIVE only; the AI decides everything else inside code-enforced limits that it authors itself (UD-17, D-09; residual risk in 11.3; the risks added by the user's departures of 2026-10-09 are in 11.5)."
+          }
+        ]
+      },
+      "problem": "AR-S-01 still defines the product as a Windows11 laptop desktop/noVPS. It is the first architecture summary and lacks an immediate Linux supersession label.",
+      "minimal_remedy": "Make current summary explicitly all-product-runtime on CCR2116/Linux with laptop only development/tests/sync/browser. Preserve private router VPS meaning and current separate vps/brain/sbox/workshop container boundaries; don't imply deployment is already complete."
+    },
+    {
+      "id": "WD-02",
+      "priority": "HIGH",
+      "kind": "CURRENT_DIAGRAM_OS_AND_CREDENTIAL_LOCATION",
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 17,
+        "last_line": 32,
+        "lines": [
+          {
+            "line": 17,
+            "text": "  subgraph Z0[\"Z0 outside the PC\"]"
+          },
+          {
+            "line": 18,
+            "text": "    EX[\"Binance USD-M\"]"
+          },
+          {
+            "line": 19,
+            "text": "    PB[\"Provider backends\"]"
+          },
+          {
+            "line": 20,
+            "text": "    NW[\"News and data\"]"
+          },
+          {
+            "line": 21,
+            "text": "  end"
+          },
+          {
+            "line": 22,
+            "text": "  subgraph Z1[\"Z1 trusted, Windows user A\"]"
+          },
+          {
+            "line": 23,
+            "text": "    CORE[\"core: engines, services, AdminApi\"]"
+          },
+          {
+            "line": 24,
+            "text": "    DB[(\"core.db, market.db\")]"
+          },
+          {
+            "line": 25,
+            "text": "    VAULT[\"Credential Manager\"]"
+          },
+          {
+            "line": 26,
+            "text": "    DASH[\"dash\"]"
+          },
+          {
+            "line": 27,
+            "text": "    CTL[\"ctl\"]"
+          },
+          {
+            "line": 28,
+            "text": "    LAB[\"lab workers\"]"
+          },
+          {
+            "line": 29,
+            "text": "  end"
+          },
+          {
+            "line": 30,
+            "text": "  subgraph Z2[\"Z2 harness: L1, L2 user B or L3 WSL2\"]"
+          },
+          {
+            "line": 31,
+            "text": "    GW[\"harness: Gateway\"]"
+          },
+          {
+            "line": 32,
+            "text": "    CLI[\"claude or codex CLI\"]"
+          }
+        ]
+      },
+      "problem": "Current process diagram says outside PC / trusted Windows user A / Credential Manager / userB or WSL2. This can send bots back to Windows-hosted engines, storage, credentials and brain coordination.",
+      "minimal_remedy": "Relabel current runtime/trust placement from actual Linux/router container architecture; retain boundary IDs and separate roles. Do not collapse existing isolated containers or invent auth/deployment evidence."
+    },
+    {
+      "id": "WD-03",
+      "priority": "HIGH",
+      "kind": "CURRENT_CONTINUITY_SUPERVISOR_AND_HOST",
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 64,
+        "last_line": 64,
+        "lines": [
+          {
+            "line": 64,
+            "text": "AR-C-01 Continuity without a VPS (M\u00a71, A\u00a72). Three layers, none needs the AI: (1) a stop on the exchange for every verified-protected position (INV-01) survives PC off, crash, sleep and network loss, though it is not a guaranteed exit (BX-DC-07); (2) while `core` runs, `Guard`, `Recon` and Task Scheduler restarts, and while the PC runs but `core` is dead, the sweep of `ctl watch` (EX-66: `core --emergency STOP` when the heartbeat is stale and the last known state was non-flat); (3) every start or resume re-derives state from the exchange and protects first, before any entry, and LIVE is never auto-resumed (D-15). Layer 1 does not cover the entry-to-stop window (EX-60, register EX 9.6): entry and stop are separate exchange calls, so a crash, sleep, lid close, logoff, network loss or exchange outage between the first fill and the accepted, verified stop leaves a real position with no exchange-side stop until `core` runs again (AR-FM-16). `protect.verify_deadline_ms` bounds the window only while `core`, the PC and the network run. Until the armed stop of EX-63 is proven (EX-PRB-01) and enabled, the window is OPEN and the GO LIVE package says so (EX-65); no software path exists while the PC is off, asleep or logged off. A\u00a72's four conditions (PC, internet, AI session, exchange) map to AR-FM-13, 14, 02, 11, 01, and AR-FM-16 for the window. USER DEPARTURE 2026-10-09 (RD-Q-29, RD-Q-33): EX-PRB-01 was written to run on a demo account and the user allows no demo account anywhere, so the armed stop cannot be proven that way; it stays UNPROVEN, disabled and optional (RD-Q-33), and only supervised live use could show it clean (EX-RV-06). The user also allows resting limit entries from the start, which opens window W5 (AR-FM-16). The window is therefore OPEN in the first GO LIVE package, which prints it (EX-65); the new residual risk is stated in 11.5 (AR-UR-03, AR-UR-04)."
+          }
+        ]
+      },
+      "problem": "AR-C-01 requires Task Scheduler and PC sleep/lid/logoff runtime assumptions. Windows development availability is incorrectly coupled to product continuity.",
+      "minimal_remedy": "Bind restart/continuity to the router Linux host and its actual/planned supervision; retain exchange-side protection and fail-closed restart obligations without claiming incomplete deployment complete."
+    },
+    {
+      "id": "WD-04",
+      "priority": "MEDIUM",
+      "kind": "CURRENT_GUI_OPTION_CONTRADICTS_LOCAL_AMENDMENT",
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 250,
+        "last_line": 256,
+        "lines": [
+          {
+            "line": 250,
+            "text": "| AR-T-11 | Local model, tray | Ollama (external); PySide6 optional from Phase 17 | OL-06 VERIFIED; PySide6 classifier and abi3 wheel (D-03 extract), install RV | web dashboard is primary |"
+          },
+          {
+            "line": 251,
+            "text": ""
+          },
+          {
+            "line": 252,
+            "text": "AR-T-08 amendment (2026-10-15): withdrawn. The user dropped Windows entirely (readme-answers \"Windows dropped\"; RULES-PRECEDENCE.md amendments of M\u00a71 and M\u00a756); `pywin32` left `pyproject.toml` and the locks in task L1 of the Linux port, and the Windows-only code it served is replaced by Linux code in tasks L2 to L7."
+          },
+          {
+            "line": 253,
+            "text": ""
+          },
+          {
+            "line": 254,
+            "text": "AR-T-11 amendment (2026-10-15): the PySide6 tray shell is dropped; the GUI toolkit follows the dashboard decision (RULES-PRECEDENCE.md, amendment of M\u00a761), now a web portal served from the router container (readme-answers \"Early portal page\"); the `ui-shell` group and its lock left in task L1 of the Linux port. Ollama is unchanged."
+          },
+          {
+            "line": 255,
+            "text": ""
+          },
+          {
+            "line": 256,
+            "text": "Not used: `keyring` (CRED-04), Redis, Docker as a dependency, PySide6 as primary UI (D-03 deviates from M\u00a760, GL Q-01; the user confirmed this departure 2026-10-09, RD-Q-40, DEP-03: local web UI on 127.0.0.1, English now, Arabic right-to-left later, PySide6 only an optional shell from Phase 17)."
+          }
+        ]
+      },
+      "problem": "Rows250/256 still present optional PySide6/tray as a future option; adjacent amendment254 explicitly drops it for the router-served portal. This is locally inconsistent, although not every PySide mention alone proves a Windows server dependency.",
+      "minimal_remedy": "Mark old optional-tray choice as historical/superseded or update only operative choice sentence; preserve dated wheel/install evidence and keep current web-portal decision."
+    },
+    {
+      "id": "WD-05",
+      "priority": "HIGH",
+      "kind": "CURRENT_FAILURE_MATRIX_WINDOWS_RUNTIME",
+      "evidence": [
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "first_line": 372,
+          "last_line": 372,
+          "lines": [
+            {
+              "line": 372,
+              "text": "Windows-event view (reboot, sleep, internet loss, login expiry): GL 1.9. Effects use GL 2.4 states and GL 2.12 codes."
+            }
+          ]
+        },
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "first_line": 388,
+          "last_line": 393,
+          "lines": [
+            {
+              "line": 388,
+              "text": "| AR-FM-13 | `Power` | sleep, lid close, battery, clock skew; Windows Time was stopped | gap above `runtime.power.gap_detect_s`; offset against exchange time | STALE, RECOVERING; `NTC.POWER_ON_BATTERY`, `NTC.CLOCK_SKEW` | resume protocol (GL 1.9); hold-awake cannot stop lid-close sleep (PWR-01) |"
+            },
+            {
+              "line": 389,
+              "text": "| AR-FM-14 | `core` | crash, kill, reboot | Task Scheduler, `ctl watch` | STOPPED; exchange-side protection only | STARTING, RECOVERING; no LIVE resume (D-15) |"
+            },
+            {
+              "line": 390,
+              "text": "| AR-FM-15 | `Dash` | rebinding, CSRF, XSS from AI or news text | Host and Origin checks, CSP, second typed confirmation for loosening (no second factor, RD-Q-19) | request refused | VP-10; `dash` is keyless and read-only |"
+            },
+            {
+              "line": 391,
+              "text": "| AR-FM-16 | `ExecEngine`, `core`, PC (entry-to-stop window, EX 9.6 W2 to W5) | crash, kill, sleep, lid close, logoff, network loss or exchange outage between the first fill of an entry or ADD and an accepted, verified stop (EX-60, EX-TT-01..03); also a resting entry LIMIT filling while the PC is down (W5). USER DEPARTURE 2026-10-09 (RD-Q-33): resting limit entries are allowed from the start, so `exec.entry.resting_allowed` is set true by the user and W5 is OPEN; the default false written in EX-34 and EX 9.5 is for EX to align | a stale heartbeat while the PC runs but `core` is dead (`ctl watch`); nothing on a stopped PC; after the restart the journal scan (RC-R03) and the three-way join (RC-R08) find a position whose protection is MISSING or UNKNOWN | a real position with no exchange-side stop for the length of the outage; the loss is bounded by the position's isolated margin and the funded capital, not by a stop (GL 1.5 items 3 and 4) | Armed stop when proven (EX-63): it rests on the exchange before the fill and closes W1 to W6. With no demo account (RD-Q-29) it cannot be proven on demo, so it stays UNPROVEN, disabled and optional (RD-Q-33) and the recovery below is the one in force. Otherwise protect-first at the next start (the stop is placed if its trigger is valid, INV-02, else a reduce-only close, INV-01, EX-TT-04) and, while the PC runs, the `ctl watch` sweep (EX-66). The window (first fill to `PROTECTION_VERIFIED`) is measured and reported, and the GO LIVE package carries the entry-protection window line (EX-65). Narrowed only by MARKET or marketable IOC entries when the AI chooses them (no longer enforced since RD-Q-33) and by the `protect.verify_deadline_ms` escalation. Bounded and escalated where software runs, not removed: no cover exists while the PC is off, asleep or logged off, no attach-on-fill facility was found (EX-60, RV), and the dead-man switch is no remedy |"
+            },
+            {
+              "line": 392,
+              "text": ""
+            },
+            {
+              "line": 393,
+              "text": "A `LabWorker` crash fails its job only; `Notify` falls back to a Windows notification plus a local file (D-38)."
+            }
+          ]
+        }
+      ],
+      "problem": "Matrix uses Windows-event view, Windows Time, Task Scheduler, PC-off/lid/logoff execution assumptions, and a Windows notification fallback for product Notify.",
+      "minimal_remedy": "Describe Linux/router time, host/power/network and product notification/recovery paths. Keep development-laptop events separate. Preserve protection-risk semantics; don't alter risk limits or promise an unimplemented notification service."
+    },
+    {
+      "id": "WD-06",
+      "priority": "MEDIUM",
+      "kind": "HISTORICAL_SECURITY_ROW_WITH_CURRENT_OUTPUT_INSTRUCTION",
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 440,
+        "last_line": 440,
+        "lines": [
+          {
+            "line": 440,
+            "text": "| AR-UR-01 | RD-Q-17, RD-Q-18, RD-Q-19, and the resolution row \"GO LIVE gate\" | The second Windows user (L2) or WSL2 (L3) boundary with a passing attestation, TOTP, passkey, and the second factor on loosening | Code running as the user's Windows account can read the exchange trade key held for `core` (no same-user secrecy exists on Windows: CRED-02, CRED-03, CRED-05) and can call the local admin API, including GO LIVE. With no isolation and no second factor nothing separates a malicious local program, or a compromised harness or provider CLI that runs as user A, from GO LIVE and from the exchange keys. GO LIVE is confirmed by the typed phrase LIVE TRADING CONFIRMATION only (M\u00a777). The package prints: \"isolation level L1: code running as your Windows account can read the exchange trade key and can call GO LIVE; no second factor\" |"
+          }
+        ]
+      },
+      "problem": "AR-UR-01 is a dated Windows-era user-departure record but also tells the current GO LIVE package to print Windows-account/CredentialManager risk text. That output directive can be mistaken for current credential/runtime placement.",
+      "minimal_remedy": "Retain old departure/provenance as historical; explicitly distinguish current Linux/safebox authority and current disclosures. Do not use a platform cleanup to waive isolation/security duties or rewrite unrelated accepted risk policy."
+    },
+    {
+      "id": "WD-07",
+      "priority": "HIGH",
+      "kind": "CURRENT_OPEN_PROBE_REQUIRES_WINDOWS_APIS",
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 489,
+        "last_line": 489,
+        "lines": [
+          {
+            "line": 489,
+            "text": "| AR-RV-03 | Suspend/resume notification and Modern Standby on this laptop (G-RV-09); Task Scheduler and Credential Manager under `InteractiveToken` (G-RV-08); `order/test` coverage for SHADOW (G-RV-03; the AR-P-13 test does not depend on it, it only permits the call) | VP-05, VP-12; BX-PROBE-18 is not a gate and is optional (it needs the trade key, earliest Phase 13: AR-DEMO-02), so `order/test` coverage stays unproven until it has run |"
+          }
+        ]
+      },
+      "problem": "AR-RV-03 leaves future ModernStandby/TaskScheduler/CredentialManager/InteractiveToken probes as an unresolved product requirement. Linux-only runtime supersedes that Windows target.",
+      "minimal_remedy": "Label Windows probe target superseded and cite its actual Linux-port successor/remaining native recovery evidence. Do not rerun obsolete Windows checks or label earlier RED as GREEN."
+    }
+  ],
+  "master_prompt_original_source_not_current_Windows_authority": {
+    "original_provenance": {
+      "path": "docs/spec/master-prompt.md",
+      "first_line": 1,
+      "last_line": 6,
+      "lines": [
+        {
+          "line": 1,
+          "text": "# MASTER PROMPT \u2014 AUTONOMOUS MULTI-AI CRYPTO TRADING DESKTOP (supplied by the user on 2026-10-08)"
+        },
+        {
+          "line": 2,
+          "text": ""
+        },
+        {
+          "line": 3,
+          "text": "> Verbatim in substance (formatting condensed: code fences collapsed to inline lists, wording unchanged). Section numbers (\u00a71-\u00a787) are the traceability keys. This prompt extends and partly supersedes ai-native-spec.md; both are inputs; user-decisions.md records how they were reconciled."
+        },
+        {
+          "line": 4,
+          "text": ""
+        },
+        {
+          "line": 5,
+          "text": "## 1. ROLE"
+        },
+        {
+          "line": 6,
+          "text": "Senior software architect, quantitative trading engineer, AI systems engineer, cybersecurity engineer, autonomous-agent engineer. Build a production-grade autonomous AI crypto trading desktop application for Windows. NOT a simple trading bot: an AI-driven autonomous trading, research, execution, learning and strategy-evolution platform. Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS. If the computer is off or offline, autonomous trading cannot continue; therefore include: connection monitoring, crash recovery, automatic restart/recovery, exchange-state reconciliation, persistent state, safe recovery after Windows restart, safe recovery after internet interruption."
+        }
+      ]
+    },
+    "entries": [
+      {
+        "line": 6,
+        "section": "M1",
+        "override": "RULES-PRECEDENCE45",
+        "evidence": {
+          "path": "docs/spec/master-prompt.md",
+          "first_line": 6,
+          "last_line": 6,
+          "lines": [
+            {
+              "line": 6,
+              "text": "Senior software architect, quantitative trading engineer, AI systems engineer, cybersecurity engineer, autonomous-agent engineer. Build a production-grade autonomous AI crypto trading desktop application for Windows. NOT a simple trading bot: an AI-driven autonomous trading, research, execution, learning and strategy-evolution platform. Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS. If the computer is off or offline, autonomous trading cannot continue; therefore include: connection monitoring, crash recovery, automatic restart/recovery, exchange-state reconciliation, persistent state, safe recovery after Windows restart, safe recovery after internet interruption."
+            }
+          ]
+        }
+      },
+      {
+        "line": 172,
+        "section": "M56",
+        "override": "RULES-PRECEDENCE46",
+        "evidence": {
+          "path": "docs/spec/master-prompt.md",
+          "first_line": 172,
+          "last_line": 172,
+          "lines": [
+            {
+              "line": 172,
+              "text": "Never store exchange secrets in plain text; use Windows Credential Manager, DPAPI, encrypted local vault. API keys: trading + read permission; WITHDRAWAL PERMISSION = DISABLED. The AI must NEVER receive raw API secrets."
+            }
+          ]
+        }
+      },
+      {
+        "line": 184,
+        "section": "M61",
+        "override": "RULES-PRECEDENCE49",
+        "evidence": {
+          "path": "docs/spec/master-prompt.md",
+          "first_line": 184,
+          "last_line": 184,
+          "lines": [
+            {
+              "line": 184,
+              "text": "Python 3.12+, FastAPI, SQLAlchemy, Pydantic, asyncio, WebSockets, httpx, PySide6, Cryptography, SQLite. Optional: PostgreSQL, Redis, Docker, Ollama. Do not add unnecessary infrastructure unless justified."
+            }
+          ]
+        }
+      },
+      {
+        "line": 190,
+        "section": "M62",
+        "override": "RULES-PRECEDENCE47",
+        "evidence": {
+          "path": "docs/spec/master-prompt.md",
+          "first_line": 190,
+          "last_line": 190,
+          "lines": [
+            {
+              "line": 190,
+              "text": "Professional Windows dashboard. Overview: account equity, available balance, daily PnL, total PnL, open positions, exposure, drawdown. AI Center: ChatGPT, Claude, Gemini, Local AI with status, model, latency, usage, recent decisions, accuracy. Market Center: BTC, ETH, top opportunities, market regime, volatility, funding, OI, liquidations. Trading Center: open positions, orders, execution, entry, current price, PnL, risk, protection. Learning Center: winning trades, losing trades, loss causes, missed opportunities, patterns, strategy versions, champion, challenger."
+            }
+          ]
+        }
+      },
+      {
+        "line": 241,
+        "section": "M79",
+        "override": "RULES-PRECEDENCE48",
+        "evidence": {
+          "path": "docs/spec/master-prompt.md",
+          "first_line": 241,
+          "last_line": 241,
+          "lines": [
+            {
+              "line": 241,
+              "text": "Windows installer. First-run wizard: 1 create local encryption key; 2 configure exchange; 3 configure AI providers; 4 test ChatGPT; 5 test Claude; 6 test Gemini; 7 configure Local AI if desired; 8 configure risk; 9 select Paper/Live; 10 run system health check."
+            }
+          ]
+        }
+      },
+      {
+        "line": 256,
+        "section": "M84 repeated Phase20 Windows-installer label",
+        "override": "M79 deployment amendment and current AR-P-20 Linux-router row368; no Windows-installer task should be created from the historical repeated label",
+        "evidence": {
+          "path": "docs/spec/master-prompt.md",
+          "first_line": 256,
+          "last_line": 256,
+          "lines": [
+            {
+              "line": 256,
+              "text": "Do NOT build an enormous untested system in one step. PHASE 1 architecture + project skeleton; 2 exchange connectivity; 3 market data; 4 risk engine; 5 order management + reconciliation; 6 ChatGPT provider; 7 Claude provider; 8 Gemini provider; 9 multi-AI routing and ensemble; 10 AI opportunity detection; 11 position management; 12 backtesting; 13 paper trading; 14 learning engine; 15 Strategy Lab; 16 Champion/Challenger; 17 dashboard; 18 security hardening; 19 crash recovery; 20 Windows installer. Do not move to the next phase until the previous phase passes its tests."
+            }
+          ]
+        }
+      }
+    ],
+    "disposition": "Keep supplied original wording/provenance. If bots need an entrypoint guard, add a concise precedence pointer outside the original quotation rather than silently rewriting the user's historical specification. The Linux amendments control current implementation."
+  },
+  "retained_history_or_correct_current_text_not_runtime_defects": [
+    {
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 236,
+        "last_line": 236,
+        "lines": [
+          {
+            "line": 236,
+            "text": "Evidence: PyPI and python.org metadata read 2026-10-08 (RT section 12); \"listed\" = classifier or wheel tag seen. Nothing was installed in this step. Three read-only measurements were added on 2026-10-09: `python -I` printed the stdlib SQLite version of this PC's Python, the `PCbuild/get_externals.bat` of CPython's 3.14 branch and the sqlite.org pages `wal.html` and `download.html` were read, and the PyPI pages of `httpx2` and `apsw` were read. VP-08 installs and imports in Phase 1b. Package versions are pinned in one place only, DEPLOYMENT_DESKTOP.md section 2 (GL 4.1); this table names the choice and the evidence and never repeats a pin, so a bump touches one document. PIN MOVED 2026-10-09 per D2 (the user's release-age cooldown of 3 days): Pydantic, SQLAlchemy Core, FastAPI and PySide6 moved to older releases (7 transitive pins moved with them and 2 left the optional ui-shell lock; 11 moves and 2 departures in all); no pin is named in this table, so no row below changes, and the evidence cells below stay valid for the pinned versions (Pydantic 3.14 support since 2.12 is met by the pin; `docs/evidence/step-1b/pin-moves.md` lists every move). VP-08 passed for the pinned set on 2026-10-09."
+          }
+        ]
+      },
+      "why": "Dated2026-10-08/09 package/research evidence; historic Windows build measurement is not an active Windows runtime requirement."
+    },
+    {
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 243,
+        "last_line": 243,
+        "lines": [
+          {
+            "line": 243,
+            "text": "| AR-T-04 | SQLite release | stdlib engine; the preflight grades the measured release PASS, WARN or BLOCKER (AR-D-07) | This PC reports 3.50.4 (`python -I`, CPython 3.14.6 built 2026-06-10) and CPython's 3.14 branch pins `sqlite-3.50.4.0` in `PCbuild/get_externals.bat`: both VERIFIED, read 2026-10-09. Fixed set: 3.51.3 or later, 3.50.7, 3.44.6 (DB-04, sqlite.org `wal.html` section 11, VERIFIED). Stock CPython 3.14 on Windows is therefore an affected release. RV-13 is closed for this PC and stays open for later 3.14.x builds. AR-VP-02 RAN 2026-10-09 (the one allowed download): a private runtime with the sqlite.org `sqlite3.dll` reports 3.53.4 and the Store grades it PASS; the project `.venv` and `C:/Python314` still report 3.50.4 (WARN); NOT adopted (`docs/evidence/step-1b/ar-vp02-result.md`) | WARN under the single-writer invariants (default); routes to PASS: private runtime with a hash-pinned `sqlite3.dll` (demonstrated on this PC, not adopted), or `apsw` (AR-D-07; measured earlier, not adopted) |"
+          }
+        ]
+      },
+      "why": "Explicit private-runtime/PC SQLite measurement and NOT-adopted evidence; preserve it. The current Linux engine's acceptance must come from its own actual evidence."
+    },
+    {
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 245,
+        "last_line": 245,
+        "lines": [
+          {
+            "line": 245,
+            "text": "| AR-T-06 | Dashboard | FastAPI, Starlette (floor in DP), plain `uvicorn` | PKG-04..06 VERIFIED; uvloop on Windows unverified, no `standard` extra | Starlette alone |"
+          }
+        ]
+      },
+      "why": "Windows uvloop caveat is evidence scope, not by itself a Windows-hosted dashboard instruction."
+    },
+    {
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 247,
+        "last_line": 254,
+        "lines": [
+          {
+            "line": 247,
+            "text": "| AR-T-08 | Windows APIs | `pywin32` | cp314 wheel (PKG-12) VERIFIED | `ctypes` |"
+          },
+          {
+            "line": 248,
+            "text": "| AR-T-09 | Signing | `cryptography`; HMAC is stdlib. Trade key: self-generated Ed25519 with RSA as fallback (user answer RD-Q-28, default adopted 2026-10-09) | abi3 and cp314t wheels listed (PKG-13), install RV; whether `fapi` REST accepts Ed25519 is still to be probed by BX-PROBE-14, now a signed read on the production host with the user's own read-only key (AR-DEMO-02), because no demo host exists (RD-Q-29) | RSA; HMAC trade key needs a fixed IPv4 allowlist (BX finding 8) |"
+          },
+          {
+            "line": 249,
+            "text": "| AR-T-10 | Lab, tests | `numpy`, no pandas in core; `pytest`, `hypothesis` | numpy cp314 wheel (PKG-10) VERIFIED; pandas (PKG-11), pytest, hypothesis RV; DP section 2 held no pin for numpy, pytest, hypothesis or Alembic when this row was written (AR-A-06, CLOSED 2026-10-09: the row \"Step 1b additions\" of DP section 2 holds them) | stdlib `statistics`, `unittest` |"
+          },
+          {
+            "line": 250,
+            "text": "| AR-T-11 | Local model, tray | Ollama (external); PySide6 optional from Phase 17 | OL-06 VERIFIED; PySide6 classifier and abi3 wheel (D-03 extract), install RV | web dashboard is primary |"
+          },
+          {
+            "line": 251,
+            "text": ""
+          },
+          {
+            "line": 252,
+            "text": "AR-T-08 amendment (2026-10-15): withdrawn. The user dropped Windows entirely (readme-answers \"Windows dropped\"; RULES-PRECEDENCE.md amendments of M\u00a71 and M\u00a756); `pywin32` left `pyproject.toml` and the locks in task L1 of the Linux port, and the Windows-only code it served is replaced by Linux code in tasks L2 to L7."
+          },
+          {
+            "line": 253,
+            "text": ""
+          },
+          {
+            "line": 254,
+            "text": "AR-T-11 amendment (2026-10-15): the PySide6 tray shell is dropped; the GUI toolkit follows the dashboard decision (RULES-PRECEDENCE.md, amendment of M\u00a761), now a web portal served from the router container (readme-answers \"Early portal page\"); the `ui-shell` group and its lock left in task L1 of the Linux port. Ollama is unchanged."
+          }
+        ]
+      },
+      "why": "AR-T08/11 are already explicitly withdrawn/amended252/254. Avoid blanket deletion of their research rows; make current/historical interpretation unambiguous."
+    },
+    {
+      "evidence": {
+        "path": "docs/ARCHITECTURE.md",
+        "first_line": 368,
+        "last_line": 368,
+        "lines": [
+          {
+            "line": 368,
+            "text": "| AR-P-20 | 20 Linux router deployment | Linux service deployment and update package, web wizard (M\u00a779 as amended by RULES-PRECEDENCE.md), provider setup (M\u00a780), configuration (M\u00a781), notifications (M\u00a782); all product runtime on CCR2116, no Windows installer | clean Linux deployment, upgrade keeps DB, removal | `clean_installs` = 3; `upgrade_preserves_data` = true |"
+          }
+        ]
+      },
+      "why": "Correct current AR-P20 already says Linux router deployment/all runtime CCR2116/no Windows installer."
+    }
+  ],
+  "minimal_reconciliation_order_for_root": [
+    "Update current global entrypoint/Now/shared memory to point to existing Linux-only precedence, without creating a new architecture lane.",
+    "Repair current AR headline/diagram/continuity/failure/probe wording under explicit doc ownership; preserve historical source/research rows and actual acceptance evidence.",
+    "Keep original master text and link amendments immediately at its entrypoint if useful; resolve repeated Phase20 label explicitly through the same existing amendment.",
+    "Do not infer one-container deployment, install Windows APIs, run Windows services, move credentials or claim full product deployment from a docs-only fix."
+  ],
+  "raw_targeted_reference_inventory": {
+    "docs/ARCHITECTURE.md": [
+      {
+        "line": 7,
+        "text": "AR-S-01. An autonomous trading, research, execution and learning desktop on one Windows 11 laptop, no VPS (UD-04). Direction (M\u00a72): long-term risk-adjusted compounded return subject to survival, which wins every conflict (INV-01..INV-10); a direction, not a promise. The human performs GO LIVE and STOP LIVE only; the AI decides everything else inside code-enforced limits that it authors itself (UD-17, D-09; residual risk in 11.3; the risks added by the user's departures of 2026-10-09 are in 11.5)."
+      },
+      {
+        "line": 22,
+        "text": "  subgraph Z1[\"Z1 trusted, Windows user A\"]"
+      },
+      {
+        "line": 25,
+        "text": "    VAULT[\"Credential Manager\"]"
+      },
+      {
+        "line": 64,
+        "text": "AR-C-01 Continuity without a VPS (M\u00a71, A\u00a72). Three layers, none needs the AI: (1) a stop on the exchange for every verified-protected position (INV-01) survives PC off, crash, sleep and network loss, though it is not a guaranteed exit (BX-DC-07); (2) while `core` runs, `Guard`, `Recon` and Task Scheduler restarts, and while the PC runs but `core` is dead, the sweep of `ctl watch` (EX-66: `core --emergency STOP` when the heartbeat is stale and the last known state was non-flat); (3) every start or resume re-derives state from the exchange and protects first, before any entry, and LIVE is never auto-resumed (D-15). Layer 1 does not cover the entry-to-stop window (EX-60, register EX 9.6): entry and stop are separate exchange calls, so a crash, sleep, lid close, logoff, network loss or exchange outage between the first fill and the accepted, verified stop leaves a real position with no exchange-side stop until `core` runs again (AR-FM-16). `protect.verify_deadline_ms` bounds the window only while `core`, the PC and the network run. Until the armed stop of EX-63 is proven (EX-PRB-01) and enabled, the window is OPEN and the GO LIVE package says so (EX-65); no software path exists while the PC is off, asleep or logged off. A\u00a72's four conditions (PC, internet, AI session, exchange) map to AR-FM-13, 14, 02, 11, 01, and AR-FM-16 for the window. USER DEPARTURE 2026-10-09 (RD-Q-29, RD-Q-33): EX-PRB-01 was written to run on a demo account and the user allows no demo account anywhere, so the armed stop cannot be proven that way; it stays UNPROVEN, disabled and optional (RD-Q-33), and only supervised live use could show it clean (EX-RV-06). The user also allows resting limit entries from the start, which opens window W5 (AR-FM-16). The window is therefore OPEN in the first GO LIVE package, which prints it (EX-65); the new residual risk is stated in 11.5 (AR-UR-03, AR-UR-04)."
+      },
+      {
+        "line": 236,
+        "text": "Evidence: PyPI and python.org metadata read 2026-10-08 (RT section 12); \"listed\" = classifier or wheel tag seen. Nothing was installed in this step. Three read-only measurements were added on 2026-10-09: `python -I` printed the stdlib SQLite version of this PC's Python, the `PCbuild/get_externals.bat` of CPython's 3.14 branch and the sqlite.org pages `wal.html` and `download.html` were read, and the PyPI pages of `httpx2` and `apsw` were read. VP-08 installs and imports in Phase 1b. Package versions are pinned in one place only, DEPLOYMENT_DESKTOP.md section 2 (GL 4.1); this table names the choice and the evidence and never repeats a pin, so a bump touches one document. PIN MOVED 2026-10-09 per D2 (the user's release-age cooldown of 3 days): Pydantic, SQLAlchemy Core, FastAPI and PySide6 moved to older releases (7 transitive pins moved with them and 2 left the optional ui-shell lock; 11 moves and 2 departures in all); no pin is named in this table, so no row below changes, and the evidence cells below stay valid for the pinned versions (Pydantic 3.14 support since 2.12 is met by the pin; `docs/evidence/step-1b/pin-moves.md` lists every move). VP-08 passed for the pinned set on 2026-10-09."
+      },
+      {
+        "line": 243,
+        "text": "| AR-T-04 | SQLite release | stdlib engine; the preflight grades the measured release PASS, WARN or BLOCKER (AR-D-07) | This PC reports 3.50.4 (`python -I`, CPython 3.14.6 built 2026-06-10) and CPython's 3.14 branch pins `sqlite-3.50.4.0` in `PCbuild/get_externals.bat`: both VERIFIED, read 2026-10-09. Fixed set: 3.51.3 or later, 3.50.7, 3.44.6 (DB-04, sqlite.org `wal.html` section 11, VERIFIED). Stock CPython 3.14 on Windows is therefore an affected release. RV-13 is closed for this PC and stays open for later 3.14.x builds. AR-VP-02 RAN 2026-10-09 (the one allowed download): a private runtime with the sqlite.org `sqlite3.dll` reports 3.53.4 and the Store grades it PASS; the project `.venv` and `C:/Python314` still report 3.50.4 (WARN); NOT adopted (`docs/evidence/step-1b/ar-vp02-result.md`) | WARN under the single-writer invariants (default); routes to PASS: private runtime with a hash-pinned `sqlite3.dll` (demonstrated on this PC, not adopted), or `apsw` (AR-D-07; measured earlier, not adopted) |"
+      },
+      {
+        "line": 245,
+        "text": "| AR-T-06 | Dashboard | FastAPI, Starlette (floor in DP), plain `uvicorn` | PKG-04..06 VERIFIED; uvloop on Windows unverified, no `standard` extra | Starlette alone |"
+      },
+      {
+        "line": 247,
+        "text": "| AR-T-08 | Windows APIs | `pywin32` | cp314 wheel (PKG-12) VERIFIED | `ctypes` |"
+      },
+      {
+        "line": 250,
+        "text": "| AR-T-11 | Local model, tray | Ollama (external); PySide6 optional from Phase 17 | OL-06 VERIFIED; PySide6 classifier and abi3 wheel (D-03 extract), install RV | web dashboard is primary |"
+      },
+      {
+        "line": 252,
+        "text": "AR-T-08 amendment (2026-10-15): withdrawn. The user dropped Windows entirely (readme-answers \"Windows dropped\"; RULES-PRECEDENCE.md amendments of M\u00a71 and M\u00a756); `pywin32` left `pyproject.toml` and the locks in task L1 of the Linux port, and the Windows-only code it served is replaced by Linux code in tasks L2 to L7."
+      },
+      {
+        "line": 254,
+        "text": "AR-T-11 amendment (2026-10-15): the PySide6 tray shell is dropped; the GUI toolkit follows the dashboard decision (RULES-PRECEDENCE.md, amendment of M\u00a761), now a web portal served from the router container (readme-answers \"Early portal page\"); the `ui-shell` group and its lock left in task L1 of the Linux port. Ollama is unchanged."
+      },
+      {
+        "line": 256,
+        "text": "Not used: `keyring` (CRED-04), Redis, Docker as a dependency, PySide6 as primary UI (D-03 deviates from M\u00a760, GL Q-01; the user confirmed this departure 2026-10-09, RD-Q-40, DEP-03: local web UI on 127.0.0.1, English now, Arabic right-to-left later, PySide6 only an optional shell from Phase 17)."
+      },
+      {
+        "line": 293,
+        "text": "AR-DB-03 Registry rules (normative; GL 4.1 single-definition rule). (1) The rows below are the only definition of table names, files and their class; other documents define columns and semantics of their entities and cite the name. An entity written in CamelCase elsewhere (`MarketSnapshot`) is the snake_case table on its row; a new table is added here first and used afterwards. (2) Names are singular snake_case; prefixes `prov_` (AP), `cf_` (LR counterfactual ledger), `paper_` (`PaperBroker`). (3) Kinds: [A] insert-only (a correction is a new row or version; `audit_log` is also protected by trigger and authorizer, DB-05..DB-07); [M] mutable current state, each change also recorded in an [A] table or the audit chain; [D] derived and recomputable from [A] rows, not authoritative; [V] view. (4) Retention keys belong to the owner document (`intel.retention_d.<class>` for `market.db`). PROPOSED for `core.db`: only `detector_hit`, `opportunity` and `scan_result` rows are ever pruned, and never one referenced from an `ai_decision_log`, `cf_case`, `audit_log` or `promotion_record` row; every other `core.db` table is kept. (5) REBUILDABLE tables are refilled from REST or dumps and are not backed up; RECORDED tables cannot be rebuilt (sampled streams, rolling windows the exchange does not keep, what the system believed) and are backed up at every backup by an export through `Store` (DP section 9, DP-13)."
+      },
+      {
+        "line": 368,
+        "text": "| AR-P-20 | 20 Linux router deployment | Linux service deployment and update package, web wizard (M\u00a779 as amended by RULES-PRECEDENCE.md), provider setup (M\u00a780), configuration (M\u00a781), notifications (M\u00a782); all product runtime on CCR2116, no Windows installer | clean Linux deployment, upgrade keeps DB, removal | `clean_installs` = 3; `upgrade_preserves_data` = true |"
+      },
+      {
+        "line": 372,
+        "text": "Windows-event view (reboot, sleep, internet loss, login expiry): GL 1.9. Effects use GL 2.4 states and GL 2.12 codes."
+      },
+      {
+        "line": 388,
+        "text": "| AR-FM-13 | `Power` | sleep, lid close, battery, clock skew; Windows Time was stopped | gap above `runtime.power.gap_detect_s`; offset against exchange time | STALE, RECOVERING; `NTC.POWER_ON_BATTERY`, `NTC.CLOCK_SKEW` | resume protocol (GL 1.9); hold-awake cannot stop lid-close sleep (PWR-01) |"
+      },
+      {
+        "line": 389,
+        "text": "| AR-FM-14 | `core` | crash, kill, reboot | Task Scheduler, `ctl watch` | STOPPED; exchange-side protection only | STARTING, RECOVERING; no LIVE resume (D-15) |"
+      },
+      {
+        "line": 393,
+        "text": "A `LabWorker` crash fails its job only; `Notify` falls back to a Windows notification plus a local file (D-38)."
+      },
+      {
+        "line": 440,
+        "text": "| AR-UR-01 | RD-Q-17, RD-Q-18, RD-Q-19, and the resolution row \"GO LIVE gate\" | The second Windows user (L2) or WSL2 (L3) boundary with a passing attestation, TOTP, passkey, and the second factor on loosening | Code running as the user's Windows account can read the exchange trade key held for `core` (no same-user secrecy exists on Windows: CRED-02, CRED-03, CRED-05) and can call the local admin API, including GO LIVE. With no isolation and no second factor nothing separates a malicious local program, or a compromised harness or provider CLI that runs as user A, from GO LIVE and from the exchange keys. GO LIVE is confirmed by the typed phrase LIVE TRADING CONFIRMATION only (M\u00a777). The package prints: \"isolation level L1: code running as your Windows account can read the exchange trade key and can call GO LIVE; no second factor\" |"
+      },
+      {
+        "line": 489,
+        "text": "| AR-RV-03 | Suspend/resume notification and Modern Standby on this laptop (G-RV-09); Task Scheduler and Credential Manager under `InteractiveToken` (G-RV-08); `order/test` coverage for SHADOW (G-RV-03; the AR-P-13 test does not depend on it, it only permits the call) | VP-05, VP-12; BX-PROBE-18 is not a gate and is optional (it needs the trade key, earliest Phase 13: AR-DEMO-02), so `order/test` coverage stays unproven until it has run |"
+      }
+    ],
+    "docs/spec/master-prompt.md": [
+      {
+        "line": 6,
+        "text": "Senior software architect, quantitative trading engineer, AI systems engineer, cybersecurity engineer, autonomous-agent engineer. Build a production-grade autonomous AI crypto trading desktop application for Windows. NOT a simple trading bot: an AI-driven autonomous trading, research, execution, learning and strategy-evolution platform. Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS. If the computer is off or offline, autonomous trading cannot continue; therefore include: connection monitoring, crash recovery, automatic restart/recovery, exchange-state reconciliation, persistent state, safe recovery after Windows restart, safe recovery after internet interruption."
+      },
+      {
+        "line": 172,
+        "text": "Never store exchange secrets in plain text; use Windows Credential Manager, DPAPI, encrypted local vault. API keys: trading + read permission; WITHDRAWAL PERMISSION = DISABLED. The AI must NEVER receive raw API secrets."
+      },
+      {
+        "line": 184,
+        "text": "Python 3.12+, FastAPI, SQLAlchemy, Pydantic, asyncio, WebSockets, httpx, PySide6, Cryptography, SQLite. Optional: PostgreSQL, Redis, Docker, Ollama. Do not add unnecessary infrastructure unless justified."
+      },
+      {
+        "line": 190,
+        "text": "Professional Windows dashboard. Overview: account equity, available balance, daily PnL, total PnL, open positions, exposure, drawdown. AI Center: ChatGPT, Claude, Gemini, Local AI with status, model, latency, usage, recent decisions, accuracy. Market Center: BTC, ETH, top opportunities, market regime, volatility, funding, OI, liquidations. Trading Center: open positions, orders, execution, entry, current price, PnL, risk, protection. Learning Center: winning trades, losing trades, loss causes, missed opportunities, patterns, strategy versions, champion, challenger."
+      },
+      {
+        "line": 241,
+        "text": "Windows installer. First-run wizard: 1 create local encryption key; 2 configure exchange; 3 configure AI providers; 4 test ChatGPT; 5 test Claude; 6 test Gemini; 7 configure Local AI if desired; 8 configure risk; 9 select Paper/Live; 10 run system health check."
+      },
+      {
+        "line": 256,
+        "text": "Do NOT build an enormous untested system in one step. PHASE 1 architecture + project skeleton; 2 exchange connectivity; 3 market data; 4 risk engine; 5 order management + reconciliation; 6 ChatGPT provider; 7 Claude provider; 8 Gemini provider; 9 multi-AI routing and ensemble; 10 AI opportunity detection; 11 position management; 12 backtesting; 13 paper trading; 14 learning engine; 15 Strategy Lab; 16 Champion/Challenger; 17 dashboard; 18 security hardening; 19 crash recovery; 20 Windows installer. Do not move to the next phase until the previous phase passes its tests."
+      }
+    ]
+  },
+  "actions": {
+    "docs_source_edits": 0,
+    "Git": 0,
+    "tests_or_statics": 0,
+    "native": 0,
+    "provider_calls_or_credential_reads": 0,
+    "deployment": 0
+  },
+  "unchanged_other_work": "UserEvent2 c46eb815/a574 and scope/events proposals remain frozen; native133 remains pending ROOT. This audit adds no implementation or gate credit."
+}

@@ -1,0 +1,1474 @@
+{
+  "Git_mutations": 0,
+  "authority": [
+    {
+      "file": ".cache/brain-design/PLAN.md",
+      "lines": [
+        1564,
+        1565
+      ],
+      "purpose": "B5 pinned subset and Codex without-o"
+    },
+    {
+      "file": ".cache/si-design/PLAN.md",
+      "lines": [
+        784,
+        807,
+        1982,
+        2005,
+        2979,
+        2980
+      ],
+      "purpose": "attestd owns actual launch/caps/bytes; no runner execution authority"
+    }
+  ],
+  "authority_file_pins": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+      "sha256": "7dd80579f4d6d50981e9c91d34a91c0c7002010e7c1905bcc8d7fa7533e04b08"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f"
+    }
+  ],
+  "binding_proposal": {
+    "B5_unmirrored_metadata": "Status/login/output parser/evidence tables stay unchanged and are not falsely claimed as fields supplied by deciders.toml.",
+    "DECIDERS_PROFILE_SHA256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "DECIDERS_SUBSET_SHA256": "70c2f09de2a2cffadc893487580b8176322d4689b5cadc03732109a47c3bb88b",
+    "authority_boundary": "Static mirror pins only; do not copy UID/caps/charter/slots/enforcement into L0 or alter ProviderSpec ABI.",
+    "fields": [
+      "binary",
+      "version",
+      "tree_sha256",
+      "argv",
+      "env",
+      "prompt_via",
+      "system_via",
+      "model_pattern"
+    ],
+    "no_runtime_safe_box_import_or_file_read": true,
+    "subset_encoding": "ASCII json.dumps({format:1,profiles:{provider:eight selected fields}},sort_keys=True,ensure_ascii=True,separators=(comma,colon)) plus one LF",
+    "tree_normalization": "TOML empty string -> B5 None, always HELD; never invent a release tree pin."
+  },
+  "consumer_and_reuse_map": {
+    "src/trader_domain/brain_cli.py": "Codex parser/status/version/classifier consumes stream and unchanged spec fields; never last_file. Preserve full source.",
+    "src/trader_harness/providers/chatgpt/prep.py": "lstat-only auth-home/filename/modes, no spec.argv usage. Preserve whole module; no auth file opened.",
+    "src/trader_harness/supervisor/env.py": "Delegates to unchanged render_env; no argv. Preserve whole module.",
+    "src/trader_harness/supervisor/runner.py": "No render_argv invocation; uses tree/model/version/prompt/env fields. Native CallPort sends request only. Preserve whole module.",
+    "src/trader_safebox/attestd/data/deciders.toml": "Already authoritative AMD6 no-file argv. Byte-for-byte preserve data/profile/resource/UID values.",
+    "src/trader_safebox/attestd/protocol.py": "No protocol change; explicit episode/kind/PROBE adapter boundary remains open.",
+    "src/trader_safebox/attestd/spawn_profile.py": "Already forbids Codex -o/--output-last-message/{last_file}; reuse frozen codec/runner/profile facts and native pending scope.",
+    "tests/unit/brain/test_env.py": "Codex required env unchanged; AST/input qualification, no full replay required.",
+    "tests/unit/brain/test_prep_chatgpt.py": "Pre-call mode/path facts unchanged, independent of argv; keep prior evidence.",
+    "tests/unit/brain/test_runner.py": "Current positives use Claude/Grok; Codex argv removal cannot alter any branch they call. Keep all prior70 scoped proof."
+  },
+  "exact_unchanged_AST_preimages": {
+    "src/trader_domain/brain_cli.py": {
+      "AuthStatus": {
+        "ast_sha256": "5a0a1d8f974d3d5a90c598d5fecb68cf6ddd5d48e7a7895bc61b7a847dfb7375",
+        "end_line": 932,
+        "line": 925
+      },
+      "Classification": {
+        "ast_sha256": "d553334d08c85f8474edcec5abe933d8dc9da52e4759cfd9b23bd52de59db6aa",
+        "end_line": 1159,
+        "line": 1154
+      },
+      "LoginView": {
+        "ast_sha256": "ed3fa369314fc716a1ac38ce8bea8d6cafb5a91bebc406b499b065db3c1e3682",
+        "end_line": 1549,
+        "line": 1535
+      },
+      "ParseFault": {
+        "ast_sha256": "24025d1c4ef7896257032a289f7dc9542a3d8a879384483bbc93d6f060646e43",
+        "end_line": 214,
+        "line": 204
+      },
+      "RunnerStop": {
+        "ast_sha256": "d18b2f2b193da9706423d0e9b81ab2d00c134113316c1530ed9802f6ed9edf75",
+        "end_line": 1135,
+        "line": 1121
+      },
+      "StreamParse": {
+        "ast_sha256": "35c91e1324442a4708b217449b12cb72c91331b40afd2580154722523d2bce1a",
+        "end_line": 370,
+        "line": 336
+      },
+      "UrlRefusal": {
+        "ast_sha256": "ff21690340a6f93d845ffaee814b687cfc825c197c2aadf1810aaee04a95cc9b",
+        "end_line": 1505,
+        "line": 1498
+      },
+      "_Reading": {
+        "ast_sha256": "674ff06039b608b501b9f582afc4ab162f7431a0e393dbf7e48bb119dd56538c",
+        "end_line": 442,
+        "line": 383
+      },
+      "_StrictJsonError": {
+        "ast_sha256": "9c071e9886e94335abc081cf97e8d9b2e063d0a5d85f9ace33f71974bf57b2d3",
+        "end_line": 220,
+        "line": 217
+      },
+      "_abstain": {
+        "ast_sha256": "f53fb767c38dc0189be1a0e22a819a1acee7bc37dd4ed68416afcc7ad8a605f2",
+        "end_line": 1166,
+        "line": 1165
+      },
+      "_agy_rest_fault": {
+        "ast_sha256": "1f565e737c6cea5efe07cfa8c0ecb18c14bba6a387e6569df6a882b5560ff472",
+        "end_line": 625,
+        "line": 619
+      },
+      "_agy_usage": {
+        "ast_sha256": "0d9b44bc99d0949ceb983b7f28d7d0f7264dab6c46ebbbaf25240b59de6736ab",
+        "end_line": 616,
+        "line": 608
+      },
+      "_anchored": {
+        "ast_sha256": "7163d8e98e2f210184d2c22ea77a061f0960bd932bfb9f82c0c81bd8953c4863",
+        "end_line": 1235,
+        "line": 1219
+      },
+      "_anchored_lines": {
+        "ast_sha256": "5fc012e8e99fbd138c2101713b652729080c04780b4d9526878e397f81913bf7",
+        "end_line": 1103,
+        "line": 1102
+      },
+      "_answered": {
+        "ast_sha256": "fadb5a40333dcddeddbf305d16a3ac8034c79365443bb400efd447eec1a57909",
+        "end_line": 1195,
+        "line": 1188
+      },
+      "_auth_reason": {
+        "ast_sha256": "97316adafca76589e942d08c2a3d4814d755e269a6c28be39a875af1d54aa790",
+        "end_line": 949,
+        "line": 940
+      },
+      "_check_now": {
+        "ast_sha256": "c22006d16a2368184bae5b904d0ee85f5a31067ecbe1e0e9831d734d2f97e35f",
+        "end_line": 1298,
+        "line": 1296
+      },
+      "_claude_usage": {
+        "ast_sha256": "7ed9afc4314b8f83bfcdbc5261588a0359d17ff82a7b8480fc75026ee49f020e",
+        "end_line": 482,
+        "line": 468
+      },
+      "_codex_usage": {
+        "ast_sha256": "80af407ff03f787cc895e14ef7f00aec05375f3c489c592207379483fa434f77",
+        "end_line": 695,
+        "line": 685
+      },
+      "_cost": {
+        "ast_sha256": "073ee6d6e13529a481459a7e5f1c181c0cd7a57311328dcd700b016fdfe1d38d",
+        "end_line": 322,
+        "line": 314
+      },
+      "_count": {
+        "ast_sha256": "063c36f05546851a5eea250c30eb2dcaef411a990fd71400a882711e023fee6c",
+        "end_line": 291,
+        "line": 287
+      },
+      "_decoder": {
+        "ast_sha256": "9d1e295d3ae212e630991a3c54e0a566aede14d6b36d3f623dff557c84cb6e00",
+        "end_line": 238,
+        "line": 235
+      },
+      "_exit_reason": {
+        "ast_sha256": "7bdc02332e3a3f94ac64bb8a875d72f5c591ec7ff5c9a272e56aec982f8b5562",
+        "end_line": 1272,
+        "line": 1267
+      },
+      "_failure_text": {
+        "ast_sha256": "fe9b41e1bb536031994accbc523c374cdeb5355a30fdee5e715f00fe4a49d327",
+        "end_line": 447,
+        "line": 445
+      },
+      "_final_fault": {
+        "ast_sha256": "9c6646b4c969867ef55f9cdc3ff46f2ded463626734d916b8d848452d9871f60",
+        "end_line": 1264,
+        "line": 1249
+      },
+      "_first_object": {
+        "ast_sha256": "083685a4945757d5e782e9b475e1e7e9fa5ee04f62ecfb86fb6b1a4cef01c38e",
+        "end_line": 257,
+        "line": 241
+      },
+      "_flag": {
+        "ast_sha256": "9779f0740917e4687fbefc99e1c47bbeef39ea69741f45c2475ad3a7734cdbfe",
+        "end_line": 296,
+        "line": 294
+      },
+      "_grok_usage": {
+        "ast_sha256": "e5c6a45167907a3f350f1858456097d6ae5e2c39cc743d00203c6ce48c105da6",
+        "end_line": 828,
+        "line": 818
+      },
+      "_host_of": {
+        "ast_sha256": "393fe45d0ebe3283bcaf5ce531a07b9f7cf0d20dae1e31d228dec858900cac3b",
+        "end_line": 1566,
+        "line": 1561
+      },
+      "_hour_minute": {
+        "ast_sha256": "0e283253ed52b3d1e1482fac973484d574d0c5a855155bb48957b057c07e0495",
+        "end_line": 1403,
+        "line": 1391
+      },
+      "_identity_fault": {
+        "ast_sha256": "46bf6e8998f12c08fd0536a73f7185a3c87f947d0487556627f2c4ef947d0d39",
+        "end_line": 1185,
+        "line": 1177
+      },
+      "_in_delta": {
+        "ast_sha256": "3a0b7466fcabdeb11a3e9a4418d91fe8872a70888840ea2141e37015917f3f10",
+        "end_line": 1388,
+        "line": 1384
+      },
+      "_items": {
+        "ast_sha256": "fac88e8c5033a69e82bceb7cd9e25db77e982b87f29300f338bec8d7777320bf",
+        "end_line": 306,
+        "line": 304
+      },
+      "_json_text": {
+        "ast_sha256": "9cb4d13f01ffcf7de4a79523a417f304f0a8de50664e6df71a20f7fa41fa3be0",
+        "end_line": 279,
+        "line": 268
+      },
+      "_mapping": {
+        "ast_sha256": "6bfd3a4e8771126be751d206a84242e4a37c0c55344d6a8ead04ed0e3097bd7b",
+        "end_line": 301,
+        "line": 299
+      },
+      "_match_row": {
+        "ast_sha256": "c06acd9056ee20f032a99a69569fb6907309e12afd11b11d75113f39ae36fc65",
+        "end_line": 1216,
+        "line": 1212
+      },
+      "_moment_of": {
+        "ast_sha256": "f0f6bdc2ca935e0f8027fb64ee92603b9c3e4a62701bc72c1698437037f0ce38",
+        "end_line": 1447,
+        "line": 1437
+      },
+      "_name": {
+        "ast_sha256": "7b504ab55eb8aede8003e335649e3547f4a51078d44ba3e3b817f1c80b9efe87",
+        "end_line": 311,
+        "line": 309
+      },
+      "_next_clock": {
+        "ast_sha256": "337d0eb5c0bd3ea45d21982c407d2a61fed4d0dd8a86a687c967ba5ff35d3fe8",
+        "end_line": 1434,
+        "line": 1426
+      },
+      "_on_agy_envelope": {
+        "ast_sha256": "25d6d99e10b2e1a4c4858b15a0b8bd23c42ab7bf5f2713e52b600c878e5c40f2",
+        "end_line": 643,
+        "line": 628
+      },
+      "_on_assistant": {
+        "ast_sha256": "413a472816bd1f9e498df391cdecc6ac44384a8106a7de0a378318177c6d5354",
+        "end_line": 525,
+        "line": 515
+      },
+      "_on_claude_event": {
+        "ast_sha256": "ac4d9ceebcdc136ca1152936cd4eb0a1947fd316b9a53fbe2082c1ddf39e6186",
+        "end_line": 568,
+        "line": 557
+      },
+      "_on_codex_event": {
+        "ast_sha256": "8912925a5dcfca7cd5023c88e0ca083f5025a8f8fe9fd067db895000cd2599d3",
+        "end_line": 748,
+        "line": 712
+      },
+      "_on_codex_item": {
+        "ast_sha256": "e8a5689014679581946ccdc9f29773773efaf7c01e958a8d62a1b6680ed1b628",
+        "end_line": 709,
+        "line": 698
+      },
+      "_on_date": {
+        "ast_sha256": "fd629f33179c9e26fab2e6d90e8762df3ec179bd481112be8acac50f9bd676f4",
+        "end_line": 1423,
+        "line": 1411
+      },
+      "_on_grok_envelope": {
+        "ast_sha256": "6f07806db25bea0852949c65878730998c698067530337cf853745afee74698b",
+        "end_line": 859,
+        "line": 831
+      },
+      "_on_init": {
+        "ast_sha256": "04199db7e74d191bd49f1a71c31f5be4e66663b12145cf53ad37e166bdac684b",
+        "end_line": 502,
+        "line": 485
+      },
+      "_on_rate_limit": {
+        "ast_sha256": "5de41f241b6978141efb7ffc9d609c7dd5c8ebbd173dac1a9fadc3fa794f078d",
+        "end_line": 531,
+        "line": 528
+      },
+      "_on_result": {
+        "ast_sha256": "bb70d8f63303c715ae8ecd7e7e83717d43d6cb90a340c5cbb9602d7dbee55a33",
+        "end_line": 554,
+        "line": 534
+      },
+      "_on_system": {
+        "ast_sha256": "984d00cb0e3bf8362446462e55a5a76afd8d212d447a65699c5777139e8e2418",
+        "end_line": 512,
+        "line": 505
+      },
+      "_output_fault": {
+        "ast_sha256": "75d2bf4ebc29893ad533a05f58fd7e811a6a1af346a7a71f995b9f6a75baaf50",
+        "end_line": 1246,
+        "line": 1238
+      },
+      "_process_end": {
+        "ast_sha256": "e7eaf957c978909555f6b2d8d9bbe21b091eb1e33a50af7a7615b1ee6bef1790",
+        "end_line": 1293,
+        "line": 1284
+      },
+      "_refuse_constant": {
+        "ast_sha256": "7bdc48e076a1200b6d6203cc135bcafcf982e1f4f01b91e829e15cd2de783ae1",
+        "end_line": 225,
+        "line": 223
+      },
+      "_starts_line": {
+        "ast_sha256": "62d12cfe00af35a5dcfa6832231fcd4e1175be961e303552f118b4162a0451fc",
+        "end_line": 1570,
+        "line": 1569
+      },
+      "_strict_object": {
+        "ast_sha256": "65583f84b457e1046807344472d1e43c2141f0013eb16aab25e9b87382b84689",
+        "end_line": 265,
+        "line": 260
+      },
+      "_structured_failure": {
+        "ast_sha256": "72ba5f127e20939e8acb2fcb6912b0c58dcd62eb64427f834d86f61a720c9593",
+        "end_line": 1209,
+        "line": 1198
+      },
+      "_take_codex_answer": {
+        "ast_sha256": "71668ff81313724b0b855a4f72caa0a1d2f852651c493169e5a5cf23fc9e43b5",
+        "end_line": 766,
+        "line": 751
+      },
+      "_take_structured": {
+        "ast_sha256": "396974ecceb559e36dfd4db3c428be91cc01fa8538fec4dd649d8884bde1ffb4",
+        "end_line": 462,
+        "line": 450
+      },
+      "_terminal_piece": {
+        "ast_sha256": "7c0cbe5aaad53a01bc3d15dc88f0211cac064f46e13e0373de2d571d0608b0b4",
+        "end_line": 1485,
+        "line": 1479
+      },
+      "_text": {
+        "ast_sha256": "d87c96802bbca7f1f2eb57e220f11c6e5d5dec650b2f3bea9af24e2c4a6c23bb",
+        "end_line": 284,
+        "line": 282
+      },
+      "_token_shaped": {
+        "ast_sha256": "7366b680d37c8d703836b91806f69a617d294ebf81bfd16c604924d0ffef5b7a",
+        "end_line": 1558,
+        "line": 1552
+      },
+      "_unique_pairs": {
+        "ast_sha256": "f8bc9890d522040c03ea93ad89a4cc9a297ca26d6663d8a1722bb3a1534b555e",
+        "end_line": 232,
+        "line": 228
+      },
+      "_utc_ns": {
+        "ast_sha256": "f7a5351679762d16547b304cf187edcb2baed5b47eb7567bfa06fac903cf9a21",
+        "end_line": 1170,
+        "line": 1169
+      },
+      "_utc_zone": {
+        "ast_sha256": "fed5a2f3282f7a89fc98a70dc65b53a1a30b5eb3c79a31d2f0d0d2f0ad8b8120",
+        "end_line": 1408,
+        "line": 1406
+      },
+      "_within_horizon": {
+        "ast_sha256": "5d4f0c046f5232cad0fd8f7a90af55ba037893daf484d443cfd65d02d2a54c49",
+        "end_line": 1174,
+        "line": 1173
+      },
+      "_zero_exit_detail": {
+        "ast_sha256": "593a9a07597288862cef18f5976e89daea9a67f0dd8005a2eb6b9d287e496924",
+        "end_line": 1281,
+        "line": 1275
+      },
+      "check_login_url": {
+        "ast_sha256": "072b455dbc664491c816d94989bd1d516282a264e632a76d81c9672a866fa527",
+        "end_line": 1531,
+        "line": 1508
+      },
+      "classify": {
+        "ast_sha256": "fa69aaf8ecf0befdee6eb050f4670ce47fb17223a786ff8ca34ff735961b91cc",
+        "end_line": 1364,
+        "line": 1301
+      },
+      "code_of": {
+        "ast_sha256": "ac9aaef9b8a5c3e27267c646d5046e9b6af748aae42448e8ddd0902efbea594a",
+        "end_line": 329,
+        "line": 325
+      },
+      "extract_login": {
+        "ast_sha256": "458737ad4c03d94f044dc35ce62a9c119a4c0d35b25a12cde5a5535ff4b88623",
+        "end_line": 1609,
+        "line": 1573
+      },
+      "live_stop_reason": {
+        "ast_sha256": "fe9064a7d5db7c9ea75f266ea6c61969892a180de382ce5cca5ca9603dd7f217",
+        "end_line": 1115,
+        "line": 1106
+      },
+      "lockdown_fault": {
+        "ast_sha256": "2bcbe16f301c9ad39b2e2607f4612f06c8b87b18f2f264da587cde350ea66c59",
+        "end_line": 918,
+        "line": 902
+      },
+      "parse_agy_envelope": {
+        "ast_sha256": "cfe25b4a6e205b85e404e6172b974cb2097e151b3a0b1091a5eb48d106e5c384",
+        "end_line": 670,
+        "line": 646
+      },
+      "parse_claude_auth_status": {
+        "ast_sha256": "2f97dfa057f2901aa960fa2292464b7c056c5355667a35c49bac9e819270b115",
+        "end_line": 980,
+        "line": 952
+      },
+      "parse_claude_stream": {
+        "ast_sha256": "fb15348bcaf0de8347a82aa87b4b9e4baeb073173e4ff7a7c93b41988824d3f6",
+        "end_line": 602,
+        "line": 571
+      },
+      "parse_codex_login_status": {
+        "ast_sha256": "1fe5df1c60279cc22a6506bc57334d8978d1f6462f8e0f4cc83402215c68cad0",
+        "end_line": 1025,
+        "line": 991
+      },
+      "parse_codex_stream": {
+        "ast_sha256": "a1ea9757d92e1599f218f73ff3aa02dfc85cb00ddd6d71979a1d6b25ce19af48",
+        "end_line": 807,
+        "line": 769
+      },
+      "parse_grok_envelope": {
+        "ast_sha256": "7577cac11595af27aa0033a5ddc37b0e70ac16803784725445f7a8eefe79f422",
+        "end_line": 883,
+        "line": 862
+      },
+      "parse_grok_models_status": {
+        "ast_sha256": "c8537064f3e2136fa67a83c6f9bbdd75be5c5a700147ebd964d3c53c96117b48",
+        "end_line": 1069,
+        "line": 1037
+      },
+      "parse_reset": {
+        "ast_sha256": "bde45b7a3966fd4a5c2aca1f7253073b573fb0f4c3a0765c82aaf8a8874dbf83",
+        "end_line": 1473,
+        "line": 1450
+      },
+      "parse_status": {
+        "ast_sha256": "f1b8a812b84b42f3294d5d0610e41f91f6fab53306a20b4aef9d0b4c1d21a84c",
+        "end_line": 1085,
+        "line": 1072
+      },
+      "parse_stdout": {
+        "ast_sha256": "d86f411ec95e867330a4d65ba730910548b977f8583bff49009a55d945037ae0",
+        "end_line": 899,
+        "line": 886
+      },
+      "quota_backoff_s": {
+        "ast_sha256": "3976524b0e8c3eb7112b7243934f405069e774638dacc34fd7c8162747f13918",
+        "end_line": 1381,
+        "line": 1370
+      },
+      "strip_terminal": {
+        "ast_sha256": "174acef3f1b0fdde1dc8fd4406a9d4a65ff3a9be2d2510c8d57853e0a9b76827",
+        "end_line": 1495,
+        "line": 1488
+      },
+      "version_of": {
+        "ast_sha256": "023df794ec620082d27e1f159102d115da99f1797d5539afc7534dbeb64e7788",
+        "end_line": 1091,
+        "line": 1088
+      },
+      "version_reason": {
+        "ast_sha256": "c9771afc22583201701c645068e6eae1dbaf467fe1755816955871f27179334d",
+        "end_line": 1099,
+        "line": 1094
+      }
+    },
+    "src/trader_domain/brain_specs.py": {
+      "ErrorText": {
+        "ast_sha256": "04dd72066bad04cedd1249189627d9f750af245aa9dfa061fb33c8de11bfd08b",
+        "end_line": 170,
+        "line": 157
+      },
+      "IoMode": {
+        "ast_sha256": "8b21bf7cc42e7026cce75a49087bdff9cbaea427b691dcca520ab1904c05194b",
+        "end_line": 113,
+        "line": 109
+      },
+      "LoginKind": {
+        "ast_sha256": "4ac9413f31edf3159ecbf4a0ecfa2f6f29c6cd4b87da4fb22447b259ca1d0794",
+        "end_line": 153,
+        "line": 147
+      },
+      "OutputKind": {
+        "ast_sha256": "d5333f695a491b19ca66534615aca2f46b88969b02b6cba0c267e1b3e595b9f3",
+        "end_line": 130,
+        "line": 116
+      },
+      "PromptVia": {
+        "ast_sha256": "87c0300fec0de0c819aae608461ca020ff6437190b54028e94eab00841d2cab7",
+        "end_line": 97,
+        "line": 93
+      },
+      "Provenance": {
+        "ast_sha256": "39bca5c017763efe37eb8e6b4a714ddc8c1bacc44820b51b5cd093de7660a7ec",
+        "end_line": 90,
+        "line": 82
+      },
+      "ProviderSpec": {
+        "ast_sha256": "45130ad4a43368590cc371e1be15a8490f7d95351896b6ccf86f6a40d4fb9efe",
+        "end_line": 232,
+        "line": 174
+      },
+      "StatusParser": {
+        "ast_sha256": "33c2b2382ae7e398720f7fc66408121f52869a58d9046cecbbf72c77520baa76",
+        "end_line": 144,
+        "line": 133
+      },
+      "SystemVia": {
+        "ast_sha256": "8ee5c2152e4d12dcc535979c3d505e7c68babb181b24a367fa5fabc1207acef0",
+        "end_line": 106,
+        "line": 100
+      },
+      "_checked_value": {
+        "ast_sha256": "3bea4eb3d7349d641a6c73540f78ed318f137a173e527cfacbb9d4fcae3d727d",
+        "end_line": 296,
+        "line": 290
+      },
+      "bin_dir": {
+        "ast_sha256": "916a81a99f208d2722b81b1f93192da7fd67e1a84d18efd86f166135e7fc7207",
+        "end_line": 338,
+        "line": 334
+      },
+      "binary_path": {
+        "ast_sha256": "8acb7219003948caf8b1133945dfb1788313f473744660be374cd870e880a32f",
+        "end_line": 343,
+        "line": 341
+      },
+      "env_name_forbidden": {
+        "ast_sha256": "c683953c422c07801f1e121339735fd6ee3b60aee82a1d537f5b61821ef6cdc9",
+        "end_line": 284,
+        "line": 273
+      },
+      "model_accepted": {
+        "ast_sha256": "0ae909d3d7afd038f243e07493f57bb3e4f1fbf3c8c1b9f0bc3818aca69aea56",
+        "end_line": 380,
+        "line": 373
+      },
+      "paste_code_accepted": {
+        "ast_sha256": "b57278ae95ab59afc973f2e6b1f155654bf9ffbf152478b478c96dc42852df1e",
+        "end_line": 387,
+        "line": 383
+      },
+      "render_argv": {
+        "ast_sha256": "8e9fe2e7688d771c442c701df8d6b98a0f7f7f83b148c9b44d8d0705aa93246b",
+        "end_line": 331,
+        "line": 308
+      },
+      "render_env": {
+        "ast_sha256": "a03eeecf690c3184b6f14d9d82985c7366b0169576a6b7f6223a18462dac17ec",
+        "end_line": 370,
+        "line": 346
+      },
+      "render_template": {
+        "ast_sha256": "9c1b749798c2c618886b8cf5a19f4493d2014721d7f4b2b975119cecbac4b6e9",
+        "end_line": 305,
+        "line": 299
+      },
+      "spec_of": {
+        "ast_sha256": "65fd58784a3686aa79289b3cc0277b128fb6295f3cdb594895b753e0793acdfd",
+        "end_line": 879,
+        "line": 870
+      }
+    },
+    "src/trader_harness/providers/chatgpt/prep.py": {
+      "EntryView": {
+        "ast_sha256": "7e77bb21ed5dd16ecd83c3974c177ac5eed0a4d4db14a5a8931cda1ff910d52b",
+        "end_line": 52,
+        "line": 40
+      },
+      "account_dir_refusal": {
+        "ast_sha256": "6b4a319700686084f26673922bb5cd6b5a48436d3b4c8133e61e239da12c4ae0",
+        "end_line": 91,
+        "line": 79
+      },
+      "auth_file_refusal": {
+        "ast_sha256": "35da9e7ac50b5e49ba8c3778a5d6a7a76932b62f767520e87c4fa38067a29159",
+        "end_line": 107,
+        "line": 94
+      },
+      "call_refusal": {
+        "ast_sha256": "c47379891b9577629db4555d462ecaa25ea802cb3724e369aa6f5964dfab183e",
+        "end_line": 119,
+        "line": 110
+      },
+      "view_of": {
+        "ast_sha256": "6d5915136b5c8f7a92c65f36dda0484d672fbc67c2fa8ee04b1b9bc2ec2c0147",
+        "end_line": 76,
+        "line": 55
+      }
+    },
+    "src/trader_harness/supervisor/env.py": {
+      "_account_path": {
+        "ast_sha256": "1bef176a925ea698c0643613994738309b481aacdfacd5c6455974658e4b62fe",
+        "end_line": 16,
+        "line": 13
+      },
+      "build_env": {
+        "ast_sha256": "c92a7fa7ec106dae4748393df4926cf84fa511b330cf00f6b12f9316ad212891",
+        "end_line": 36,
+        "line": 19
+      }
+    },
+    "src/trader_harness/supervisor/runner.py": {
+      "AdmissionRefusal": {
+        "ast_sha256": "f9fe69b2bf364a582ce3bac8cc9eff4b94b09d8253787c41d1a5722dcdcb3c81",
+        "end_line": 58,
+        "line": 54
+      },
+      "BrainRunner": {
+        "ast_sha256": "edd0adfbf11f9690512ae529b05891599a79673758d83a419517f12e99f1f701",
+        "end_line": 233,
+        "line": 89
+      },
+      "CallPort": {
+        "ast_sha256": "d57bce386d9ddddc2bd3354006cf05c322c1abdb2e8533aaa06e7121feeb5ff0",
+        "end_line": 68,
+        "line": 61
+      },
+      "RunnerScope": {
+        "ast_sha256": "f6bd02c628016a5aaa3df4b7d0d0ad60885d5cf44fa6315d8c37738b78115fc2",
+        "end_line": 50,
+        "line": 40
+      },
+      "_native_request": {
+        "ast_sha256": "f5a8cce05ecb4282558387c44b6f6c1960807e50c4ca9a2290eba97cf777fdc2",
+        "end_line": 77,
+        "line": 71
+      },
+      "_native_result": {
+        "ast_sha256": "b27c79abe970f592a2e63c51a271c53586de8b497db055c55e5cee04764f4ac1",
+        "end_line": 86,
+        "line": 80
+      }
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "BoundCall": {
+        "ast_sha256": "b6b94726c3483c58358dbba596e84695c10cc6e682e02253b971433b4dbd2930",
+        "end_line": 96,
+        "line": 92
+      },
+      "CallBody": {
+        "ast_sha256": "4c5d57aea2ad3a4f2ca69e6256e36694bc741bd0797dd5de4a0b2fd8d55e20d5",
+        "end_line": 63,
+        "line": 55
+      },
+      "CallRun": {
+        "ast_sha256": "6f186fca511dc1f26f59cc9f8c78fff0c47e139ef40397136272eadfb9b97e98",
+        "end_line": 88,
+        "line": 67
+      },
+      "ProtocolError": {
+        "ast_sha256": "dac563c09a820f1f3d29522e4afc22d2c02fd9df15ea18ff54041c58a38b8542",
+        "end_line": 32,
+        "line": 31
+      },
+      "_fields": {
+        "ast_sha256": "4843c5cc2e2b397ce0d4470ceb52840fd4de049bc41f1ce34c1f650baf89fae8",
+        "end_line": 115,
+        "line": 112
+      },
+      "_no_number": {
+        "ast_sha256": "bedf7d98dd0ac9a9d1376542509109a334d3bbc693eeb34842f52ba051ea3542",
+        "end_line": 109,
+        "line": 108
+      },
+      "_pairs": {
+        "ast_sha256": "6de384a6851e38fadbb3a8f113b9cc08ad8e96445b877bde664285bd50192827",
+        "end_line": 105,
+        "line": 99
+      },
+      "_text": {
+        "ast_sha256": "3badced39d3addbdbbb3ca6c794dcf8b3dd6a739603c382b702d343475b2cbb4",
+        "end_line": 44,
+        "line": 35
+      },
+      "_token": {
+        "ast_sha256": "e39c0996d518cc78d7fbfa62ae168cd21c757993aec69b21b4e1938c8bf7a842",
+        "end_line": 51,
+        "line": 47
+      },
+      "bind_call": {
+        "ast_sha256": "3d096ff5e77ee3c0c65b1e421a4e3a96f85472c8737c61ce63eec0d8a02c00cb",
+        "end_line": 180,
+        "line": 175
+      },
+      "decode_call": {
+        "ast_sha256": "0afb3ba817ab51eef50e9b0b33c4e6f052132a51101598a239f637270a142d77",
+        "end_line": 172,
+        "line": 139
+      },
+      "encode_call": {
+        "ast_sha256": "73f877c048ab9d5409e614b79e026a2a437d6c2546f9f0d875433c958a09217d",
+        "end_line": 136,
+        "line": 118
+      }
+    },
+    "src/trader_safebox/attestd/spawn_profile.py": {
+      "LaunchProfile": {
+        "ast_sha256": "b10b49e38ed586db9b4acbebfcd81c4ca6b12339587147cf21ed575da9430952",
+        "end_line": 260,
+        "line": 166
+      },
+      "ProfileError": {
+        "ast_sha256": "0f25a129c310dad432a192895982a51b1d9a9c508a8dca872efbbc5aade4cfa7",
+        "end_line": 88,
+        "line": 87
+      },
+      "ProfileHeldError": {
+        "ast_sha256": "d53594c13f5a53692bf234cf4d1bcecd1b4cef912397606cd87aa5c7e236e3b8",
+        "end_line": 92,
+        "line": 91
+      },
+      "ProfileTable": {
+        "ast_sha256": "bfce99da3df8d00c0d4c02ecd6ab6aa7358dbcd31e9f4a14699d3435c5951914",
+        "end_line": 299,
+        "line": 264
+      },
+      "_check_environment": {
+        "ast_sha256": "ce5a1867167e9bec8f0100863ae69f16a29d694f87f5428b925a57b0bdb9e99d",
+        "end_line": 162,
+        "line": 145
+      },
+      "_environment": {
+        "ast_sha256": "e730dd7d1835afe57fbcfdf3029eff68f203f69c4b5bbed47b9fbf9b7afd250e",
+        "end_line": 142,
+        "line": 134
+      },
+      "_integer": {
+        "ast_sha256": "69207ad79b75e2f5afa97822b656f51c17e6ee5dc387ef8e073a21938896b821",
+        "end_line": 117,
+        "line": 114
+      },
+      "_mapping": {
+        "ast_sha256": "a8bd4771412c86877359f3496e44d7907f3355624ae044eee5c54240d7cbf4dd",
+        "end_line": 125,
+        "line": 120
+      },
+      "_no_float": {
+        "ast_sha256": "248d311c5f73119717d0be0f384ea06f2022a858eda97930d7459ded6dea21e8",
+        "end_line": 323,
+        "line": 322
+      },
+      "_profile": {
+        "ast_sha256": "e3cabecabeb5c2a9fa59f327b925e5afc3bdcaaa466614300f751db7e9a0d3f4",
+        "end_line": 319,
+        "line": 302
+      },
+      "_strings": {
+        "ast_sha256": "60cb35c895da5cb54440daa00356e0b6c3afc50b0ba17287e526300765d44e6e",
+        "end_line": 131,
+        "line": 128
+      },
+      "_text": {
+        "ast_sha256": "e1758488e1047d1b343e9a02b0c5a60cb3a0708fcd80ca0b85a4efc10ab70745",
+        "end_line": 104,
+        "line": 95
+      },
+      "_token": {
+        "ast_sha256": "ba85ccc142c3136bf82f59103816b5df9c247abaaf9d6b5c0c30622682d46b41",
+        "end_line": 111,
+        "line": 107
+      },
+      "load_profiles": {
+        "ast_sha256": "5549bc2320794fda23218a0e29e3874d4f30c7911760eb07bdf98b077aa7bf2d",
+        "end_line": 344,
+        "line": 326
+      }
+    },
+    "tests/safebox/attestd/test_spawn_profile.py": {
+      "data": {
+        "ast_sha256": "570ff32c22dbffc9ab2ece9994a4f8365554899c7b4e2e0f1ceb2b6edbda69a9",
+        "end_line": 46,
+        "line": 45
+      },
+      "profile": {
+        "ast_sha256": "a0135c19a7c669c6e9d642fd258ac22a3c2a98dce124e4688a90c84192ec0c14",
+        "end_line": 42,
+        "line": 27
+      },
+      "test_all_shipped_profiles_are_held_instead_of_inventing_release_facts": {
+        "ast_sha256": "b4bf9507104454393b14c145b46416a8f9a0b508dfc541db7175c5cb9a6e22bf",
+        "end_line": 61,
+        "line": 49
+      },
+      "test_an_exhausted_or_non_native_deadline_budget_is_refused": {
+        "ast_sha256": "4504519846c7f3f212187a5e595e889f35e70d145717f772cf51f030bd37e375",
+        "end_line": 258,
+        "line": 256
+      },
+      "test_bad_utf8_and_mutated_pin_objects_are_revalidated": {
+        "ast_sha256": "e1903403666d832d5ad11020b215ac53772df98a7df94786feb2892de06a5420",
+        "end_line": 231,
+        "line": 225
+      },
+      "test_c9_timeout_is_the_minimum_with_the_two_second_margin": {
+        "ast_sha256": "64dd115aee6874daab899b46095da213fad246dfda054194314a2ecb8a48aaaf",
+        "end_line": 252,
+        "line": 244
+      },
+      "test_categories_without_an_explicit_c9_mapping_stay_held": {
+        "ast_sha256": "00b762681712479fec45a8d6dd9fc6bd6d8696aa7deb0c955ae4b11e18b2edf9",
+        "end_line": 264,
+        "line": 262
+      },
+      "test_codex_can_never_choose_a_provider_writable_answer_file": {
+        "ast_sha256": "4e8e21d6e143df239b9c3e53ad37e8c4df7db6ab9df27edf6801c4eba6a5a2e1",
+        "end_line": 200,
+        "line": 191
+      },
+      "test_duplicate_environment_names_and_provider_rows_are_refused": {
+        "ast_sha256": "fd30d14661dd0cbbfc2fd048613a04b66121260f34272d54650c09776a30dba0",
+        "end_line": 179,
+        "line": 174
+      },
+      "test_each_copied_fact_matches_b5_except_the_explicit_codex_no_file_amendment": {
+        "ast_sha256": "8e59e29a3b864bd4ab19c609adbb5997b81fd6794a2dc670924378164bc274a0",
+        "end_line": 81,
+        "line": 64
+      },
+      "test_environment_credentials_and_parent_injection_names_are_refused": {
+        "ast_sha256": "a4f85af8858c8ea78943db1cc0c8422d6ffe5776619258502c1229e52ec8be60",
+        "end_line": 171,
+        "line": 169
+      },
+      "test_invalid_or_widened_table_values_fail_closed": {
+        "ast_sha256": "371a8b7af85902c60940597a399d5c23325b20e39938dd76df68e82e22e3492a",
+        "end_line": 133,
+        "line": 129
+      },
+      "test_limits_are_exact_immutable_amendment_values_without_claiming_enforcement": {
+        "ast_sha256": "918710777236e24347c11718fa74c07e68298f00f5ecc469d717ff78da8a2327",
+        "end_line": 112,
+        "line": 101
+      },
+      "test_loading_supplied_bytes_never_opens_a_path_or_reads_parent_environment": {
+        "ast_sha256": "30a131bcf7e4008e4432843d41a8ad61dd693465253a803375d76cf57cd991a8",
+        "end_line": 278,
+        "line": 267
+      },
+      "test_malformed_table_bytes_are_refused": {
+        "ast_sha256": "e6cf500d9599d3e63398562032b65912c3e97828993c2de1e26f46f36f044a80",
+        "end_line": 141,
+        "line": 139
+      },
+      "test_native_construction_cannot_bypass_profile_validation": {
+        "ast_sha256": "ee3ff5e0fc9d4a662b65ed1f3cd31a4fae09fef2d1d07ed866a7ca58995b0273",
+        "end_line": 162,
+        "line": 159
+      },
+      "test_pc2_14_counts_the_final_whole_utf8_prompt_at_equality": {
+        "ast_sha256": "d7b9fc3fb926c1f956f9820a9c74e6aa2dbe4e22309cb007923a0ff0ed4f3eed",
+        "end_line": 213,
+        "line": 204
+      },
+      "test_pc2_14_does_not_turn_the_single_argument_limit_into_a_stdin_limit": {
+        "ast_sha256": "95f4304dd9b628fbc51339fd72abd47a94f6a41793b6d6e40b92d60b1f995a93",
+        "end_line": 222,
+        "line": 221
+      },
+      "test_the_exact_32k_system_plus_96k_user_example_is_refused_before_execution": {
+        "ast_sha256": "17a1f31cc4c58bd04c3c37821b9bfdc7cefbdf88cdbaab230023d3d359766bef",
+        "end_line": 218,
+        "line": 216
+      },
+      "test_the_native_uid_split_preserves_provider_identity": {
+        "ast_sha256": "8fadc9c9b73d3ccf87ad950b18cfb3cd97046d33d01841422e86589edc2e720b",
+        "end_line": 98,
+        "line": 93
+      }
+    },
+    "tests/unit/brain/test_env.py": {
+      "test_a_mutated_spec_cannot_smuggle_parent_or_key_names": {
+        "ast_sha256": "d8621fe94524d410d40017d1bab03aa72e81ef1b9f222baec582b4b56b1b576d",
+        "end_line": 54,
+        "line": 51
+      },
+      "test_claude_requires_the_explicit_timeout_value": {
+        "ast_sha256": "fa132bfff490507a59441c1f9e558fadfb4ece52c3344b792430a4bf498b80c2",
+        "end_line": 39,
+        "line": 33
+      },
+      "test_duplicate_environment_names_are_not_silently_overwritten": {
+        "ast_sha256": "85cb574473f874275b4b5a93c84dfe59758a215d64f165fc13a5c08e658515a6",
+        "end_line": 60,
+        "line": 57
+      },
+      "test_each_result_is_a_fresh_dictionary": {
+        "ast_sha256": "e84a3f183802e75ffdebc3af2571dbbd9aae09bea0a4a15d4214963a16264ec4",
+        "end_line": 83,
+        "line": 80
+      },
+      "test_no_path_is_resolved_inspected_or_created": {
+        "ast_sha256": "08a7f87bce521c7cf0c7b3a70b3efc9d3df8e9448b5d78a61f4d994b70c14202",
+        "end_line": 92,
+        "line": 86
+      },
+      "test_paths_are_absolute_values_without_traversal_or_nul": {
+        "ast_sha256": "06b2e31d167f3cc556956e52287d9cc435c89c15047de4a37e91520b5dfe0520",
+        "end_line": 76,
+        "line": 74
+      },
+      "test_the_whole_grok_environment_is_explicit_constants": {
+        "ast_sha256": "e27c6b32abdfdb5666390fab0d173f7506aa346459296c6cae68ef8a25a97bc2",
+        "end_line": 30,
+        "line": 16
+      },
+      "test_timeout_values_are_strict_positive_integers": {
+        "ast_sha256": "28ad1f64fdfd04a1ee97f018b554ee4943b20625816c9120e5aba47784e9aecf",
+        "end_line": 45,
+        "line": 43
+      }
+    },
+    "tests/unit/brain/test_prep_chatgpt.py": {
+      "_auth": {
+        "ast_sha256": "79ab79ce4733ac9f79912ceedb6570d229313a6a545104e109f11b311500a1fb",
+        "end_line": 34,
+        "line": 33
+      },
+      "_dir": {
+        "ast_sha256": "d2f3a752f3c9ddef185bd4c140805ee5f8c725c804e8b80deee48551771c8dc7",
+        "end_line": 30,
+        "line": 29
+      },
+      "_patch": {
+        "ast_sha256": "df1ca9e132fe900807ec4ca18b5fe1b8f766ca9bd066fbdb864a55a9f17da160",
+        "end_line": 38,
+        "line": 37
+      },
+      "test_a_passing_account_directory": {
+        "ast_sha256": "42df2942f3f914a1ce41b1b4ff3701548f46c030fecf3fb8e04ef05c43961568",
+        "end_line": 52,
+        "line": 49
+      },
+      "test_a_passing_auth_file": {
+        "ast_sha256": "3d331f7f37adae9c5f99771690845b251f0f40c40dc2f82a6dc7028ad6b383de",
+        "end_line": 71,
+        "line": 69
+      },
+      "test_one_call_per_auth_file": {
+        "ast_sha256": "f5174147243e407716d994cdf721ab4318e236f0cae64fdaec3ae23b12e0856b",
+        "end_line": 46,
+        "line": 41
+      },
+      "test_the_account_directory_refusals": {
+        "ast_sha256": "bd13f5bba1a21273bc49f77a6d05145497cbcb13aa17bdcad8f975b718c2913a",
+        "end_line": 66,
+        "line": 55
+      },
+      "test_the_auth_file_refusals": {
+        "ast_sha256": "9ad4e18d0ab25a57d3e44f35f179b12461c6249329efa0b4ee610b5212cfb05d",
+        "end_line": 85,
+        "line": 74
+      },
+      "test_the_wrapper_judges_the_directory_before_the_file": {
+        "ast_sha256": "349f8019c520963b0bd6671076436b36352b3cf0fad3c211b86a9814e4f1e4ac",
+        "end_line": 96,
+        "line": 88
+      },
+      "test_view_of_a_missing_path_and_a_real_directory": {
+        "ast_sha256": "85669c2854d07bf8826d75cbdd476def541dec19121e76d5a1ce82c2d52a8561",
+        "end_line": 113,
+        "line": 99
+      }
+    },
+    "tests/unit/brain/test_runner.py": {
+      "FakePort": {
+        "ast_sha256": "4631c2d7a6c373fa8f90c392d2c5a96c9c8404b9995aa11ba1a67db46f2a92d5",
+        "end_line": 47,
+        "line": 28
+      },
+      "_coordinator": {
+        "ast_sha256": "e79575ca650d4e52ad47cf64f89e5174e55b4084416fba1ba180b673ca6e677c",
+        "end_line": 53,
+        "line": 50
+      },
+      "_reason": {
+        "ast_sha256": "c80c5c4f2f10769fe1dceb64b40956fcda3113370d6fbf6f65e358af4f659fef",
+        "end_line": 58,
+        "line": 56
+      },
+      "test_a_valid_wire_result_still_has_to_correlate_to_this_call": {
+        "ast_sha256": "1e32292e28fe6fa76c5bf46fed89027102d051e67b2268c4ffc049bdce2afe77",
+        "end_line": 204,
+        "line": 198
+      },
+      "test_admission_refuses_without_calling_the_port": {
+        "ast_sha256": "0874dd5d4fb40435ed94d1046edddb7862a3cfb6dcb6dac69f64a6a2e797f05d",
+        "end_line": 119,
+        "line": 109
+      },
+      "test_an_invalid_constructed_wire_result_is_revalidated": {
+        "ast_sha256": "393c3a0de6fb8cdedf7dde3a745b084e2385f75bc6fb14c973253782688af0cd",
+        "end_line": 222,
+        "line": 207
+      },
+      "test_argv_preflight_refuses_the_known_lower_bound_at_pc2_limit": {
+        "ast_sha256": "f9a52159d876f464f8be9ba186325321aa1389452bc111c5fa78cbe3326159ad",
+        "end_line": 165,
+        "line": 151
+      },
+      "test_bad_environment_refuses_before_the_port": {
+        "ast_sha256": "b04d6df679cf14824d3ccfbca376992d6e6a97a760cb8c7d942e4385a94450bf",
+        "end_line": 177,
+        "line": 168
+      },
+      "test_foreign_request_objects_are_not_accepted_by_shape": {
+        "ast_sha256": "865812f705ffc0f1a0d186ee5d7ba59464cda87f386f7f041591d53643a2c548",
+        "end_line": 247,
+        "line": 239
+      },
+      "test_invalid_native_request_is_revalidated_before_the_port": {
+        "ast_sha256": "e841f11b40f66f1ec213eb51eea6252792186c9b3e76f4652d16b179bcc9dea7",
+        "end_line": 236,
+        "line": 225
+      },
+      "test_local_in_flight_refusal_does_not_switch_accounts_and_releases_afterwards": {
+        "ast_sha256": "f0cbe7e797c79cd1b0c97f4c47c352cf402c85ebe04cbf7c01b62a66e15d6b94",
+        "end_line": 344,
+        "line": 314
+      },
+      "test_missing_backend_refuses_instead_of_simulating_a_result": {
+        "ast_sha256": "d55dce7e47d4e914f3a12efc5d02ade3ea2aa46c47cb4d5e38778effcdd39a53",
+        "end_line": 79,
+        "line": 73
+      },
+      "test_monotonic_elapsed_time_cannot_be_hidden_by_a_wall_clock_step": {
+        "ast_sha256": "39bf7a2a70f314e0dee71974f606e571342739981ac1ca731c82c0a6aea0569a",
+        "end_line": 311,
+        "line": 296
+      },
+      "test_no_call_without_an_explicit_tree_pin": {
+        "ast_sha256": "c583289fe594316102ab7d9cffc847babe80478f7501d712e6496cdd854fd3cd",
+        "end_line": 92,
+        "line": 83
+      },
+      "test_one_native_request_reaches_the_port_once_without_execution_overrides": {
+        "ast_sha256": "d0cc6724b6d0bef5d639ba0c61b5943c77f0e1d3debf9ed54dd29e319c37afab",
+        "end_line": 70,
+        "line": 61
+      },
+      "test_port_failure_has_no_retry_or_exception_text": {
+        "ast_sha256": "920c7ea20936302aed0e585686e56222512519ea476eb381c5cc8df713a57951",
+        "end_line": 261,
+        "line": 250
+      },
+      "test_preflight_counts_utf8_and_both_known_prompt_operands": {
+        "ast_sha256": "4abc8d66a71ef2b3ce591853c3fec1bc9ee9c17cf02b13a2b6dc3655622f2eb3",
+        "end_line": 147,
+        "line": 137
+      },
+      "test_scope_is_frozen_and_the_component_installs_no_process_or_network_backend": {
+        "ast_sha256": "3e280e639027b9918a484dd35b01fada5537759270ceae6afaca6fd82f3ea45b",
+        "end_line": 361,
+        "line": 347
+      },
+      "test_secret_shaped_prompt_is_never_sent": {
+        "ast_sha256": "49a1985b628fd18aebbed25f2c2496e8874c5ee5f367c1da08f158b6e3dc17f3",
+        "end_line": 134,
+        "line": 126
+      },
+      "test_typed_abstentions_are_preserved_without_retry_or_account_switch": {
+        "ast_sha256": "a9611639b2d688b61c5df28193ef79602af279c47f28d7628f9ecbca2e2ce093",
+        "end_line": 293,
+        "line": 273
+      }
+    },
+    "tests/unit/brain/test_specs.py": {
+      "_rows": {
+        "ast_sha256": "7009b8d7f4f3d9731f6bc3ba754efb3acbfae78c5c4cf0c3419eb134c1af7c84",
+        "end_line": 386,
+        "line": 384
+      },
+      "test_a_model_id_is_matched_whole": {
+        "ast_sha256": "df4382b166cd2e0c858985b2e6e2cc95c6c2507d20c3f1cd135fc58f0b85bdd3",
+        "end_line": 370,
+        "line": 368
+      },
+      "test_a_pasted_code_is_8_to_2048_printable_ascii_characters": {
+        "ast_sha256": "42476eff30da8ac7343c30eb692858b2145010af10a8adc106acc00fecf2811d",
+        "end_line": 381,
+        "line": 373
+      },
+      "test_every_name_of_the_plan_is_forbidden_in_a_child": {
+        "ast_sha256": "f2dd21691d96d0a637c56cf8d2964537d259bda66bf8addd1b8547b16db6075a",
+        "end_line": 281,
+        "line": 280
+      },
+      "test_how_the_prompt_and_the_answer_travel": {
+        "ast_sha256": "2457984f72f274337a14002a276ab953361acd803bafcaa117b73fc0970c3e17",
+        "end_line": 191,
+        "line": 183
+      },
+      "test_no_spec_passes_a_forbidden_flag": {
+        "ast_sha256": "298dd27c6ca6f3af385e124e1ab6d76e903b9e29b5e4bec6a260c28c909f482d",
+        "end_line": 180,
+        "line": 177
+      },
+      "test_no_spec_requires_a_forbidden_name": {
+        "ast_sha256": "9b6b914c3f25e35a4884c6fa03b09adbb581d9aedbfdad5d1e5f02018b695aa6",
+        "end_line": 292,
+        "line": 289
+      },
+      "test_render_argv_refuses_a_missing_an_unused_or_a_nul_value": {
+        "ast_sha256": "185fde0c3e053cfd0f95027e05fc58a554731f924c8d198066b20b19bd56f5af",
+        "end_line": 225,
+        "line": 218
+      },
+      "test_render_argv_replaces_whole_tokens_only": {
+        "ast_sha256": "8c6a36904b3ec7e80ab2238c45fc362aeb3e694e928f07782ef052d28b0db85e",
+        "end_line": 215,
+        "line": 194
+      },
+      "test_render_env_gives_the_whole_claude_environment": {
+        "ast_sha256": "9c6d6a2aeb358cd12765ede3e239537d61b641bd3bb452fe2f930afd03451747",
+        "end_line": 262,
+        "line": 240
+      },
+      "test_render_env_refuses_a_missing_value_an_override_and_a_forbidden_name": {
+        "ast_sha256": "510b9dc99a15e34becaf90524ac9ece1a6ebae3d6fe7a0c35e912238040ea5d0",
+        "end_line": 276,
+        "line": 265
+      },
+      "test_status_sign_in_and_sign_out_commands": {
+        "ast_sha256": "14ad4f80515cae6aaade137856a1f8fed8b913b10870b2e3653555f64020a9af",
+        "end_line": 305,
+        "line": 295
+      },
+      "test_the_agy_argument_template_never_asks_for_a_sandbox": {
+        "ast_sha256": "810140d737dab5331539809df6bcf777fe7f3c562513a36ab088f4f25d6d6da9",
+        "end_line": 173,
+        "line": 172
+      },
+      "test_the_anchored_texts_and_their_reasons": {
+        "ast_sha256": "e87ed6abf42e6004c4fa3027f72c48443f05f57b865b95e7c57265eaaea4e276",
+        "end_line": 408,
+        "line": 394
+      },
+      "test_the_binaries_are_started_by_their_absolute_pinned_path": {
+        "ast_sha256": "01668f28f8e5a6a84e35faf4a3998e660892403e7ed5b56ce95ccd7ed52c1543",
+        "end_line": 161,
+        "line": 158
+      },
+      "test_the_child_environment_is_built_from_constants": {
+        "ast_sha256": "af94b86585385d8920a3e5d64d692444c33de0199921d63a9e79b7ade54ff5ee",
+        "end_line": 237,
+        "line": 228
+      },
+      "test_the_claude_argument_template_is_the_captured_production_flag_set": {
+        "ast_sha256": "fafa3d7cd3ffda1f702979d3b4da6408a169e83cb876d35eae5525660e37e1a6",
+        "end_line": 169,
+        "line": 164
+      },
+      "test_the_lockdown_tools": {
+        "ast_sha256": "74ee92fcdf9a8969ad3fc5c81de1c3a8c85a970c831dd98aa184f30d30ca6f39",
+        "end_line": 415,
+        "line": 411
+      },
+      "test_the_model_grammar_keeps_each_provider_on_its_family": {
+        "ast_sha256": "7ae023cb707790c459dd881aced476e72ef67268e6aeaa194770f95376d76e51",
+        "end_line": 352,
+        "line": 349
+      },
+      "test_the_names_a_child_needs_are_not_forbidden": {
+        "ast_sha256": "fae8ea9279092c84f974cd3f4c59cc172b7c09bb4b811afe65bdb3dc6d6740e6",
+        "end_line": 286,
+        "line": 285
+      },
+      "test_the_pins_are_the_approved_versions_and_no_tree_is_accepted_yet": {
+        "ast_sha256": "23dae7572c8ac08212df718125275037a1b65870f4044571bdf5dd038f326e5a",
+        "end_line": 155,
+        "line": 149
+      },
+      "test_the_runner_can_call_the_delivered_providers_now_and_nothing_else": {
+        "ast_sha256": "10fe40173a9ebdbbd9407b04f9a7617fcef29877459824f2f4da585dc86fca7d",
+        "end_line": 141,
+        "line": 126
+      },
+      "test_the_sign_in_hosts_are_exact_names_that_need_no_scope_grant": {
+        "ast_sha256": "b68a60bc8f51227cd1cf57071331c4080d1483c5f0d28249083ba8d95292a106",
+        "end_line": 318,
+        "line": 308
+      },
+      "test_the_sign_in_prompts_and_the_live_stop": {
+        "ast_sha256": "08234b23d8ad2251d0a6eb1a58ae5d089a3bd93f4129521300066cc5bdcd7ef0",
+        "end_line": 327,
+        "line": 321
+      },
+      "test_the_specs_are_frozen": {
+        "ast_sha256": "e420f0ec359b310d64a8a0601449e1a122b1cc8d368e56b8c490b151f84f5a6c",
+        "end_line": 146,
+        "line": 144
+      },
+      "test_what_is_still_unverified_is_named_with_the_step_that_settles_it": {
+        "ast_sha256": "9fc24a3af0111cdae17debebfad4d353a3b5a63e9059935df1968f48ffd77784",
+        "end_line": 423,
+        "line": 418
+      }
+    },
+    "tests/unit/brain/test_specs_codex.py": {
+      "test_a_forbidden_environment_name_in_the_codex_spec_is_refused": {
+        "ast_sha256": "902a63c57255106c08ad0b90f0d867519a5f68b0c010a387a096d31fa699711b",
+        "end_line": 215,
+        "line": 210
+      },
+      "test_every_sign_in_url_is_refused_until_the_screen_is_captured": {
+        "ast_sha256": "65bcd93906afb328a161a3e934b0439fe67b71006b184b9c59c73c1013ad2fa8",
+        "end_line": 207,
+        "line": 195
+      },
+      "test_how_the_prompt_and_the_answer_travel": {
+        "ast_sha256": "6c0cc7709196010100f103213c4d1ace85ea4c33ec831fb4344f11f74652d326",
+        "end_line": 122,
+        "line": 117
+      },
+      "test_no_codex_token_is_a_never_flag_and_the_sandbox_is_never_widened": {
+        "ast_sha256": "19a0aad6eb7c2e6b7828a3ecae7b2a49e3e5afdc8d93d37a43c38c7b1bd1f280",
+        "end_line": 114,
+        "line": 107
+      },
+      "test_render_argv_replaces_the_three_placeholders": {
+        "ast_sha256": "8392299896c51e8568770e112edec669051c5137f7e06bb77b9db763d463dd7c",
+        "end_line": 140,
+        "line": 125
+      },
+      "test_status_sign_in_and_sign_out_commands": {
+        "ast_sha256": "02005026e264722d31471c59bafe009e12ff726a23e870b66796e2222da4a432",
+        "end_line": 192,
+        "line": 183
+      },
+      "test_the_anchored_texts_and_their_reasons": {
+        "ast_sha256": "56e0bb141a2ae9a49678497de690b4b34921a6bd45fe898a1706f37c1972ef1d",
+        "end_line": 246,
+        "line": 226
+      },
+      "test_the_argument_template_is_the_captured_production_flag_set": {
+        "ast_sha256": "17260930051650990f18e2c4031ad2814b24f1be93e1d38ae3a4cf4a0ae1789b",
+        "end_line": 104,
+        "line": 94
+      },
+      "test_the_child_environment_is_constants_plus_codex_home": {
+        "ast_sha256": "40718c03f7f50cfa24731ae4122b1fb5b5a73f425aa7e7c8b100b0bde89f8887",
+        "end_line": 152,
+        "line": 143
+      },
+      "test_the_lockdown_is_the_item_type_watch": {
+        "ast_sha256": "aa2f575704425d37663745a615a4589f51b1977a61d06fe0846312a0bbd65fc0",
+        "end_line": 253,
+        "line": 249
+      },
+      "test_the_model_grammar_keeps_chatgpt_on_the_gpt_family": {
+        "ast_sha256": "9c12f2f39e2c30bc52c3f3224351bb9626a5b06e9c41f6a8294a8ccb5d1d3e57",
+        "end_line": 223,
+        "line": 218
+      },
+      "test_the_pin_is_the_approved_version_and_no_tree_is_accepted_yet": {
+        "ast_sha256": "52ec737239cd6540bfa91a28f7dab8258e80aecb5fbd45771d6126d26fb06ef2",
+        "end_line": 91,
+        "line": 86
+      },
+      "test_the_spec_is_registered_and_frozen": {
+        "ast_sha256": "b55d16da3e1232ec624c73882d6f068d1c607d3aed7c15fa8546c80798362ace",
+        "end_line": 83,
+        "line": 80
+      },
+      "test_the_status_probe_signed_in_and_signed_out_lines_are_captured": {
+        "ast_sha256": "7a6ed65278d90377843dcdb3868d1728caee3fc3c574f35706d83462e7bd03b7",
+        "end_line": 180,
+        "line": 169
+      },
+      "test_the_update_check_is_an_argv_token_not_an_environment_name": {
+        "ast_sha256": "757a47d3312aebafc8ad9a19f8f2b8038673a1a4975c709f9d7657e2e1b3eba9",
+        "end_line": 158,
+        "line": 155
+      },
+      "test_the_version_text_of_the_capture": {
+        "ast_sha256": "d22d653f05db035ba3b3870ddcc5d99dd370aa80aa39c9deba60d849598bc473",
+        "end_line": 166,
+        "line": 161
+      },
+      "test_what_is_still_unverified_is_named_with_the_step_that_settles_it": {
+        "ast_sha256": "47763605171c39f3e1d49ad4877789427afee22d27c5993fa77ede5304aadde8",
+        "end_line": 261,
+        "line": 256
+      }
+    }
+  },
+  "executions": 0,
+  "existing_SI6A_peer_reused": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-protocol-profile\\kr4-source-review.json",
+    "sha256": "fbc0ac31fb58834d0054526db8f039bbea12f3a226f0bf80f97059dc1f0aba40"
+  },
+  "genuine_open_dependencies": [
+    "Actual attestd server/IMAGE/native IO backend",
+    "Release tree hashes remain HELD",
+    "Explicit BrainCallRequest->CallRun episode/kind/PROBE mapping: no fabricated FINAL",
+    "S09 actual tool watcher/custody/authority remains unimplemented",
+    "SI6A8 native and MANIFEST checkpoint still ROOT-coordinated"
+  ],
+  "meaningful_native_selection_proposal": [
+    "tests/unit/brain/test_specs_codex.py::test_the_argument_template_is_the_captured_production_flag_set",
+    "tests/unit/brain/test_specs_codex.py::test_render_argv_replaces_the_three_placeholders (retitle to two/model+schema, preserve old-to-new node mapping)",
+    "tests/unit/brain/test_specs_codex.py::test_no_codex_token_is_a_never_flag_and_the_sandbox_is_never_widened",
+    "tests/unit/brain/test_specs.py::NEW raw-profile-byte pin / exact eight-field four-provider subset / canonical subset SHA controls",
+    "tests/safebox/attestd/test_spawn_profile.py::replacement direct-facts-equality control only"
+  ],
+  "only_actual_behavior_delta": {
+    "new_argv": [
+      "exec",
+      "-",
+      "--json",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "--sandbox",
+      "read-only",
+      "-c",
+      "features.shell_tool=false",
+      "-c",
+      "features.unified_exec=false",
+      "-c",
+      "web_search=disabled",
+      "-c",
+      "check_for_update_on_startup=false",
+      "-m",
+      "{model}",
+      "--output-schema",
+      "{schema_file}"
+    ],
+    "old_argv": [
+      "exec",
+      "-",
+      "--json",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "--sandbox",
+      "read-only",
+      "-c",
+      "features.shell_tool=false",
+      "-c",
+      "features.unified_exec=false",
+      "-c",
+      "web_search=disabled",
+      "-c",
+      "check_for_update_on_startup=false",
+      "-m",
+      "{model}",
+      "--output-schema",
+      "{schema_file}",
+      "-o",
+      "{last_file}"
+    ],
+    "provider": "codex_cli"
+  },
+  "qualified_without_routine_replay": [
+    "Other providers all fields exact",
+    "CODEX_ENV, version/status/login fields exact",
+    "All old parser/prep/B6/SI6A production functions unchanged",
+    "No2327/145/97/70 or whole128 repeated merely for constants"
+  ],
+  "same_branch": "kimi/p6-chatgpt-provider",
+  "source_pins_before_claim": {
+    "src/trader_domain/brain_cli.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_domain\\brain_cli.py",
+      "sha256": "2626f97851e0169b3ad507df2c17070014c992ff82a1b19829fe6aedc50f6ec5"
+    },
+    "src/trader_domain/brain_specs.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_domain\\brain_specs.py",
+      "sha256": "918ae69dc67a3e4912d24ea0776859a6f4e69ba7361e80e1993588f6ee4461ce"
+    },
+    "src/trader_harness/providers/chatgpt/prep.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_harness\\providers\\chatgpt\\prep.py",
+      "sha256": "b8ed8345628fcaf2ee82722b3d3cefc8a27effdcf9b8a99b62ed8a25100b8f82"
+    },
+    "src/trader_harness/supervisor/env.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_harness\\supervisor\\env.py",
+      "sha256": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316"
+    },
+    "src/trader_harness/supervisor/runner.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_harness\\supervisor\\runner.py",
+      "sha256": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0"
+    },
+    "src/trader_safebox/attestd/data/deciders.toml": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_safebox\\attestd\\data\\deciders.toml",
+      "sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_safebox\\attestd\\protocol.py",
+      "sha256": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502"
+    },
+    "src/trader_safebox/attestd/spawn_profile.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_safebox\\attestd\\spawn_profile.py",
+      "sha256": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b"
+    },
+    "tests/safebox/attestd/test_spawn_profile.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\safebox\\attestd\\test_spawn_profile.py",
+      "sha256": "8cb1f0a07e4bcaef9cc7eb64e1f6b6f911545a766bd155154c800d5c9442ccc7"
+    },
+    "tests/unit/brain/test_env.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\unit\\brain\\test_env.py",
+      "sha256": "40c3fee0802178cfafd37fd8e2c049ed3577cc8fe1872d427378a3991e3427a9"
+    },
+    "tests/unit/brain/test_prep_chatgpt.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\unit\\brain\\test_prep_chatgpt.py",
+      "sha256": "bd982a96dab9a5a4cadf93f14332662264b1a470e7228051028d8a831ca004a0"
+    },
+    "tests/unit/brain/test_runner.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\unit\\brain\\test_runner.py",
+      "sha256": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d"
+    },
+    "tests/unit/brain/test_specs.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\unit\\brain\\test_specs.py",
+      "sha256": "5d857e47d133fd4f489a42374e95a75473b48b0359ee1dd1be663c36179315fa"
+    },
+    "tests/unit/brain/test_specs_codex.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\unit\\brain\\test_specs_codex.py",
+      "sha256": "371aedde5c8c2feb90ca8b9c902d89091188ae69bb4b79c4a2102e8f2abea18e"
+    }
+  },
+  "status": "READONLY_OWNERSHIP_AND_DELTA_PROPOSAL_NO_SOURCE_RELEASE",
+  "tracked_edits": 0,
+  "tracked_ownership_exact4": {
+    "src/trader_domain/brain_specs.py": [
+      "Remove only CODEX_ARGV final -o/{last_file}; retain historical capture provenance and explicitly cite AMD6 as override.",
+      "Add literal DECIDERS_PROFILE_SHA256 and DECIDERS_SUBSET_SHA256 constants: static provenance pins, not runtime authority or accepted binary-tree hashes.",
+      "Document the exact eight-field projection below; ProviderSpec ABI and all helper/function ASTs stay unchanged."
+    ],
+    "tests/safebox/attestd/test_spawn_profile.py": [
+      "Replace only test_each_copied_fact_matches_b5_except_the_explicit_codex_no_file_amendment temporary subtraction with direct equality.",
+      "Retain all profile loader, no-output-file, UNKNOWN tree-held, time/resource/UID/model/env/codec controls."
+    ],
+    "tests/unit/brain/test_specs.py": [
+      "Append independent raw profile SHA/canonical projected subset SHA/exact four-provider facts tests using stdlib TOML and existing SPECS/BASE_ENV.",
+      "Only tests may read the fixed repository TOML path. L0 does not import/read SAFE_BOX.",
+      "Keep existing test function ASTs exact; make source/pinned projection drift fail a direct assertion."
+    ],
+    "tests/unit/brain/test_specs_codex.py": [
+      "Update independent CODEX_ARGV literal and expected placeholder pair to model/schema_file only.",
+      "Update the argv renderer case; require supplying obsolete last_file to fail as an unused placeholder.",
+      "Preserve model, sandbox, update-check, environment, version/status/login/parser/error oracles."
+    ]
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt"
+}

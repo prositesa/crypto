@@ -1,0 +1,61 @@
+{
+ "label": "SHARED-GATE-REPAIRS",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_market_scope.py::test_another_stream_origin_in_bybit_settings_is_not_covered[wss://stream.bybit.com/private]"
+ ],
+ "started_utc": "2026-10-24T01:01:22.968736+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122112,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 34.8,
+   "tail": "{\"files\": 1185, \"directories\": 129, \"skipped\": 0}",
+   "files": 1185,
+   "directories": 129,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 47.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 48
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_market_scope.py::test_another_stream_origin_in_bybit_settings_is_not_covered[wss://stream.bybit.com/private]",
+      "kind": "failed",
+      "fingerprint": "f7f53d1112bc60d5eb5eeb8aae9089ebd5b615ae09914a047e3c3dd55cb55a94",
+      "lines": [
+       "E       AssertionError: assert ['SCOPE-STREAM', 'SCOPE-URL'] == ['SCOPE-URL']",
+       "E",
+       "E         At index 0 diff: 'SCOPE-STREAM' != 'SCOPE-URL'",
+       "E         Left contains one more item: 'SCOPE-URL'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         +     'SCOPE-STREAM',",
+       "E               'SCOPE-URL',",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,293 @@
+{
+  "status": "READ_ONLY_CAUSAL_SELECTION_NOT_EXECUTED",
+  "retained_H1_case_count": 59,
+  "state_compatibility_cases": 5,
+  "entry_pool_affected_cases": 20,
+  "management_exemption_controls": 2,
+  "recommended_targeted_cases": 22,
+  "unchanged_cases_reused": 42,
+  "selected": [
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_control_an_add_fills_exactly_the_whole_trade_budget",
+      "category": "native entry pool",
+      "reason": "positive ADD approval"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[working]",
+      "category": "native entry pool",
+      "reason": "deliberately bypassed target gate reaches sizing, then independent and bypassed verifier controls"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_split_add_on_its_own[reserved]",
+      "category": "native entry pool",
+      "reason": "deliberately bypassed target gate reaches sizing, then independent and bypassed verifier controls"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_control_a_replacement_of_an_unfilled_entry_is_sized_as_the_whole_trade",
+      "category": "native entry pool",
+      "reason": "positive replacement approval"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_replacement_on_a_held_trade_on_its_own",
+      "category": "native entry pool",
+      "reason": "bypassed target/verifier controls reach sizing"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_control_a_widening_of_a_lone_position_is_judged_and_approved",
+      "category": "management exemption",
+      "reason": "management compatibility: caps run but exact=None and unit_pool_cost=0 must retain no new entry charge"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_verifier_refuses_a_widening_beside_a_pending_leg_on_its_own",
+      "category": "management exemption",
+      "reason": "bypassed target positive protection control; retain management exemption"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_concurrent_add_legs_and_an_interleaved_recheck_never_jointly_breach",
+      "category": "native entry pool",
+      "reason": "first actual approval, reservation and subsequent replay/recheck"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_replayed_add_answers_its_record_and_a_new_trigger_is_a_conflict",
+      "category": "native entry pool",
+      "reason": "initial actual approval and stored replay"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_dry_run_leaks_no_reservation_and_counts_the_stored_one",
+      "category": "native entry pool",
+      "reason": "positive dry-run sizing then actual reservation"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_provider_that_leaves_a_reservation_uncounted_is_refused",
+      "category": "native entry pool",
+      "reason": "first actual approval establishes reservation"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_live_needs_his_consent_to_the_ceiling_set_in_force[no-consent]",
+      "category": "native entry pool",
+      "reason": "each parameter first approves an authorized LIVE control"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_live_needs_his_consent_to_the_ceiling_set_in_force[consent-to-another-ceiling-set]",
+      "category": "native entry pool",
+      "reason": "each parameter first approves an authorized LIVE control"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_live_needs_his_consent_to_the_ceiling_set_in_force[live-lock-not-passed]",
+      "category": "native entry pool",
+      "reason": "each parameter first approves an authorized LIVE control"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_leverage_request_above_the_cap_is_only_a_request",
+      "category": "native entry pool",
+      "reason": "positive leverage-clipped approval"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_same_underlying_on_another_family_shares_one_underlying_cap[USDC]",
+      "category": "native entry pool",
+      "reason": "positive capped approvals acrossUSDC/quarterly/COIN-M"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_same_underlying_on_another_family_shares_one_underlying_cap[QUARTERLY_DELIVERY]",
+      "category": "native entry pool",
+      "reason": "positive capped approvals acrossUSDC/quarterly/COIN-M"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_same_underlying_on_another_family_shares_one_underlying_cap[COIN_M_PERPETUAL]",
+      "category": "native entry pool",
+      "reason": "positive capped approvals acrossUSDC/quarterly/COIN-M"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_same_underlying_on_another_family_shares_one_underlying_cap[COIN_M_DELIVERY]",
+      "category": "native entry pool",
+      "reason": "positive capped approvals acrossUSDC/quarterly/COIN-M"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_an_assumed_usdc_pool_pays_nothing",
+      "category": "native entry pool",
+      "reason": "missing pool refusal and positive explicitly funded USDC control"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_an_omitted_coin_m_collateral_pool_fails_closed",
+      "category": "native entry pool",
+      "reason": "first positive account with genuine COIN-M collateral"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_bet_split_across_two_venues_meets_the_one_bet_rule_and_the_aggregate_cap",
+      "category": "native entry pool",
+      "reason": "positive venue and aggregate capped approvals after disabling one-bet rule"
+    }
+  ],
+  "reused": [
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[working]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_add_split_into_a_second_leg_while_the_first_is_pending_is_refused[reserved]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[held-trade]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[a-second-replacement-reserved]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_larger_replace_entry_cannot_add_to_a_trade[another-resting-entry]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_widening_while_another_leg_is_pending_is_refused[working]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_widening_while_another_leg_is_pending_is_refused[reserved]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_stop_one_tick_looser_than_the_held_stop_is_never_protective[one-tick-looser]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_stop_one_tick_looser_than_the_held_stop_is_never_protective[equal]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_stop_one_tick_looser_than_the_held_stop_is_never_protective[one-tick-tighter]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_move_on_a_position_without_a_known_stop_is_a_widening",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_cancel_entry_aimed_at_the_protective_stop_is_refused",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_an_unrestored_durable_book_is_never_treated_as_fresh",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_durable_state_restored_after_a_midnight_spanning_outage_waits_for_its_baseline",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_control_a_same_day_restore_stays_restored",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_no_system_or_core_resume_releases_a_human_only_stop[SYSTEM-USER_STOP]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_no_system_or_core_resume_releases_a_human_only_stop[SYSTEM-TOTAL_LOSS]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_no_system_or_core_resume_releases_a_human_only_stop[HUMAN-USER_STOP]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_no_system_or_core_resume_releases_a_human_only_stop[HUMAN-TOTAL_LOSS]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_the_daily_latch_ignores_every_resume_and_an_unusable_clock",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_live_with_another_ceiling_view_than_his_consent_is_refused",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_bad_limits_file_never_builds_a_set[nan]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_bad_limits_file_never_builds_a_set[negative]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_bad_limits_file_never_builds_a_set[zero-leverage]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_bad_limits_file_never_builds_a_set[contradictory-daily-above-drawdown]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_partial_limits_file_names_its_missing_key_and_defaults_nothing",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_system_config_row_cannot_loosen_a_hard_limit",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[hedge-mode]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[hedge-unknown]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[multi-assets]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[api-lock]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_an_account_mode_the_engine_cannot_trade_under_refuses_entries[api-lock-unknown]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_a_crossed_preference_is_refused",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_no_benchmark_or_display_field_enters_the_risk_inputs[bench]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_no_benchmark_or_display_field_enters_the_risk_inputs[benchmark]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_no_benchmark_or_display_field_enters_the_risk_inputs[target]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_h1_no_benchmark_or_display_field_enters_the_risk_inputs[daily_pnl_display_usd]",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_durable_books_fail_closed_until_a_verified_restore",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_state_record_round_trip_keeps_every_counter_and_scope",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_tampering_and_foreign_scope_cannot_restore",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_unknown_or_malformed_saved_fields_fail_closed_even_with_recomputed_hash",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    },
+    {
+      "node": "tests/unit/risk/test_hardening_bypass.py::test_future_outcomes_and_state_snapshots_are_refused",
+      "reason": "state/schema/early gate/reducing path does not reach the changed entry pool sizing; reuse64pass snapshot for unchanged behavior"
+    }
+  ],
+  "selection_basis": "Read exact test bodies and native evaluate entry/management paths; approval controls inside nominal refusal tests included. No all-src-hash blanket invalidation.",
+  "source_snapshot": "H1/final-windows/result.json:64PASS; new H2 PoolCost change not yet executed"
+}

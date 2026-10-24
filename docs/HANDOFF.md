@@ -167,6 +167,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT + kr4_review / win-naji: coherent R12 clock/lifetime delivery candidate.
+  R12 successful result now samples native lifetime_charged_weight AFTER both hub.stop and the
+  resource async-with have completed; preview retains its real verdict, no injected/fake metric.
+  Failed required clock/other errors still propagate to nativeCLI4. Native meter sourcefa677
+  stays exact, quota/admission policy unchanged. Source8cd551c7, test43662bd0/support7e9edbee.
+  New clock fixture uses native owned repository.invalidate() and the exact supported SystemClock;
+  real service.refresh_once must recover before a real computed preview, or unavailable endpoint
+  stays4. It does not prove literal elapsed expiry or explain the original A70 clockNone cause.
+  Historical unsupported custom-clock trial0f0c3de9 remains3PASS/1RED, no false product failure.
+  Scoped Ruff/format/mypy3 GREEN. NEXT ONLY corrected clock2 native cases on this committed tree.
+  Separate meter16 running from immutable7afc snapshot/P4-R12-LIFETIME; do not restart it.
+  Current40-property thorough and A70fullV1 still running; ARM1102 GREEN retained source-bound.
+  Root cache-only lifetime public runner preserves original runner/results and requires sealed
+  real native meter/clock receipts before one actual public command. No new network run yet.
+  Final same-tree gate pair, source rebind, final batch, report and formal phase close remain OPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT + handoff_audit / win-naji: native lifetime-weight source checkpoint.
   Claimed two files after successful sync51677 at canonical7bd17d76 (state1255up/0conflicts).
   WeightBudget adds readonly lifetime_charged_weight: native admitted weights minus once-only

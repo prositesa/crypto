@@ -1753,7 +1753,7 @@ def test_r12_required_clock_and_unexpected_errors_remain_not_run(
 @pytest.mark.parametrize(
     "clock_endpoint_fails", [False, True], ids=["native-refresh", "unavailable"]
 )
-def test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time(
+def test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time(
     tmp_path: Path, clock_endpoint_fails: bool
 ) -> None:
     from tests.unit.ctl.risk_support import (  # noqa: PLC0415
@@ -1765,13 +1765,15 @@ def test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time(
     path = tmp_path / "intent.json"
     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
     wiring = ScenarioRiskWiring(
-        expire_clock_after_schedule=True, fail_clock_after_expiry=clock_endpoint_fails
+        invalidate_clock_after_schedule=True,
+        fail_clock_after_invalidation=clock_endpoint_fails,
     )
     code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
-    assert wiring.clock_expired
-    assert wiring.clock_was_unavailable_after_expiry
+    assert wiring.clock_invalidated
+    assert wiring.clock_was_unavailable_after_invalidation
     assert wiring.http is not None
-    assert wiring.http.time_requests_after_expiry >= 1
+    assert type(wiring.http.clock) is SystemClock
+    assert wiring.http.time_requests_after_invalidation >= 1
     if clock_endpoint_fails:
         assert code == EXIT_NOT_RUN
         assert wiring.results == []
@@ -1785,8 +1787,11 @@ def test_r12_expired_clock_uses_a_fresh_native_probe_before_corrected_time(
         assert verdict.dry_run
         assert verdict.reservation_id is None
         assert "request weight used:" in stdout
-        # Advancing the real test clock can expire the intent; this does not force approval.
+        # Native invalidation and refresh do not grant any approval or refresh other facts.
         assert wiring.runtime is not None
+        configuration = wiring.runtime.configuration_view
+        assert configuration is not None
+        assert configuration.availability.value == "ACTIVE"
         repository = wiring.runtime.clock_bundle.repository
         snapshot = repository.read(RiskBook.PAPER)
         assert snapshot is not None

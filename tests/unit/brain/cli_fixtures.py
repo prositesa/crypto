@@ -31,12 +31,18 @@ from trader_domain.brain_specs import SPECS, model_accepted
 from trader_domain.brain_wire import BrainReason
 
 FIXTURES: Final = PROJECT_ROOT / "tests" / "fixtures" / "brain"
-PROVIDERS: Final = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI)
+PROVIDERS: Final = (
+    ProviderId.CLAUDE_CLI,
+    ProviderId.AGY_CLI,
+    ProviderId.CODEX_CLI,
+    ProviderId.GROK_CLI,
+)
 SCENARIOS: Final = tuple(f"S{number:02d}" for number in range(1, 27))
 CONTROLS: Final = {
     ProviderId.CLAUDE_CLI: ("K01", "K02"),
     ProviderId.AGY_CLI: ("K02",),
     ProviderId.CODEX_CLI: ("K01", "K02"),
+    ProviderId.GROK_CLI: ("K01", "K02"),
 }
 PROVENANCES: Final = frozenset({"CAPTURED", "DOC", "SYNTHETIC"})
 KINDS: Final = frozenset({"call", "status", "version", "watch", "model", "not_applicable"})
@@ -266,9 +272,13 @@ def evaluate(fixture: Fixture) -> Outcome:
 
 def expected_reason(scenario: str, provider: ProviderId) -> BrainReason | str | None:
     """The reason ``MATRIX`` gives a scenario for a provider (``NOT_APPLICABLE`` or a reason)."""
-    _, claude, gemini, chatgpt = MATRIX[scenario]
+    _, claude, gemini, chatgpt, grok = MATRIX[scenario]
     if provider is ProviderId.CLAUDE_CLI:
         return claude
     if provider is ProviderId.AGY_CLI:
         return gemini
-    return chatgpt
+    if provider is ProviderId.CODEX_CLI:
+        return chatgpt
+    if provider is ProviderId.GROK_CLI:
+        return grok
+    raise ValueError(f"no fixture matrix column for {provider.value}")

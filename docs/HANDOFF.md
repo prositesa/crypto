@@ -167,6 +167,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: SAME PR15 E1 models/ports4 CLAIM.
+  Exact4NEW agentpaths src/trader_domain/{venue_models.py,venue_ports.py};
+  tests/unit/execution/{test_venue_models.py,test_venue_ports.py}. DisjointfromMVoutcomes6paths
+  andROOTGlossary. Reuse H5-01/ContractVenue/VenueId/InstrumentKey/guard_wire byidentity, no
+  duplicatedFAPI/DAPIenum/signing/runtime/grant. Complete18reads/7token-firstwriteprotocols,
+  frozenDecimal strictscopedmodels. VenueResult.exch_code is readonlystableEXCH reasonview of
+  owner's writeoutcome, not another mutableclassifier; rawinteger stays outcome.exchange_code,
+  separatelynamednative_code preserves nativeint|string withoutcoercion/contradiction. Do not
+  import unfinishednewwrite subtype; requests/models first, finalresultbinding afterMVfreeze.
+  ONLYVenueEvents/UserEvent member deferred toactualE3types; noAny/emptyProtocol/absentimport.
+  ROOTdecision isroutine ABIimplementation of O8/AMD5, not a newuserdecision. Source after
+  claimcommit+successfulsync. IDs94retained; formalE1/fullPhase5 acceptance stillOPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT / mv14c_review / win-naji: SAME PR15 E1 write-vocabulary CLAIM.
   Accepted Phase4 mainbcdf167c2 integrated ordinarily; Phase4 CLOSED/MERGED, no replay. Preserve
   all3 IDs sourceblobs from actual94native/independentpeer; no IDs replay. Exact6 agentpaths:
@@ -8355,6 +8368,7 @@ also answers U-KR-4 and half of U-KR-1).
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT; PR9 | Original1031 dispositions CLOSED source-bound7a64518b99;1015causal+14equiv+2supersessions/1005distinct; no proof replay. Final97e pair75901/property94629 and phase acceptance OPEN. |
 | P5 E1 deterministic IDs foundation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR15 | Exact3paths source74c0b891 actual94LinuxPASS/1282unchanged; static and independentpeer closed. E0integration/restE1/fullgate remain OPEN. |
 | P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | Exact6paths CLAIMED; ROOT Glossary separate. IDs94 retained; source aftersync; models/ports/E2-E19/fullPhase5 OPEN. |
+| P5 E1 models and ports | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR15 | Exact4newpaths CLAIMED, disjointMV6. 18reads/7writes/models; nativeonlyafterfreeze. ActualE3UserEvent/events member deferred explicitly; no formalE1 acceptance. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | Focused repairedsource6d8 native53 GREEN incl typed optionalsettlement operands/import inventories. Final97e whole pair/property acceptance pending. |
 | P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED actual40x10000passing/0failing;37new97e+3qualifiedR14, seal2cafb852; no replay. |
 | P4 whole-gate guard package/import metadata | win-naji; Codex01a16a93 / mv14c_review; PR9 | Focused4native controls GREEN; pureSettlementPool type/inertpackage/MANIFEST exact allowlist. Finalwhole-phase acceptance pending. |

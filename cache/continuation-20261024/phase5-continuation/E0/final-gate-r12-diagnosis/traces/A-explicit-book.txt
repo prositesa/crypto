@@ -1,0 +1,39 @@
+_ test_r12_check_native_calculation_reads_every_position_of_the_explicit_book __
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_check_native_calculat0')
+
+    def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
+        tmp_path: Path,
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            DATA,
+            MeasuredScenarioInputs,
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring()
+        code, _stdout, stderr = run_risk_check(
+            wiring,
+            [
+                "check",
+                "--intent",
+                str(path),
+                "--book",
+                str(DATA / "book_four_longs.json"),
+                "--wait-s",
+                "1",
+            ],
+        )
+        assert stderr == ""
+        assert wiring.results
+        assert code == exit_code_for_verdict(wiring.results[0].verdict)
+        assert wiring.runtime is not None
+        account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+>       assert account is not None
+E       assert None is not None
+
+tests/unit/ctl/test_risk_command.py:1899: AssertionError

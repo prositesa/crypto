@@ -1,0 +1,30 @@
+class MeasuredScenarioInputs(HubRiskInputs):
+    """Explicit fresh observed market facts; actual bars/specs/account and Stage A are retained."""
+
+    public_data_gaps = ()
+
+    def __init__(self, runtime: VirtualAccountRuntime, hub: MarketHub, clock: Clock) -> None:
+        super().__init__(runtime, hub, clock)
+        self.quoted_keys: list[InstrumentKey] = []
+
+    def quote(self, key: InstrumentKey) -> MarketQuote | None:
+        self.quoted_keys.append(key)
+        observed = super().quote(key)
+        if observed is None:
+            return None
+        now = self.now()
+        snapshot = self.hub.view.symbol(key.symbol)
+        assert snapshot is not None
+        quality = symbol_verdict(snapshot.record, global_verdict=make_global())
+        return replace(
+            observed,
+            last_price=Decimal(1000),
+            last_price_as_of_utc_ns=now,
+            quality=SymbolQuality.of(quality, venue=key.segment, as_of_utc_ns=now),
+            volume=VolumeSample(quote_volume_24h=Decimal(1000000000), as_of_utc_ns=now),
+        )
+
+    def funding(self, key: InstrumentKey) -> FundingSample:
+        return FundingSample(
+            symbol=key.symbol,
+            venue=key.segment,

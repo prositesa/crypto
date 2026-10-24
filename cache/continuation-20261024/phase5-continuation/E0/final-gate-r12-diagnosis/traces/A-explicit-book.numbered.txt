@@ -1,0 +1,39 @@
+671: _ test_r12_check_native_calculation_reads_every_position_of_the_explicit_book __
+672: 
+673: tmp_path = PosixPath('/scratch/basetemp/test_r12_check_native_calculat0')
+674: 
+675:     def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
+676:         tmp_path: Path,
+677:     ) -> None:
+678:         from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+679:             DATA,
+680:             MeasuredScenarioInputs,
+681:             ScenarioRiskWiring,
+682:             run_risk_check,
+683:             scenario_intent,
+684:         )
+685:     
+686:         path = tmp_path / "intent.json"
+687:         path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+688:         wiring = ScenarioRiskWiring()
+689:         code, _stdout, stderr = run_risk_check(
+690:             wiring,
+691:             [
+692:                 "check",
+693:                 "--intent",
+694:                 str(path),
+695:                 "--book",
+696:                 str(DATA / "book_four_longs.json"),
+697:                 "--wait-s",
+698:                 "1",
+699:             ],
+700:         )
+701:         assert stderr == ""
+702:         assert wiring.results
+703:         assert code == exit_code_for_verdict(wiring.results[0].verdict)
+704:         assert wiring.runtime is not None
+705:         account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+706: >       assert account is not None
+707: E       assert None is not None
+708: 
+709: tests/unit/ctl/test_risk_command.py:1899: AssertionError

@@ -1,0 +1,27 @@
+        # wallet that is not unified and a symbol whose PnL currency is USD (Kraken task KR1)
+        self.require(
+            account.modes_supported(
+                self.intent.instrument_key, entry=self.intent.action in ENTRY_ACTIONS
+            ),
+            RiskCode.ACCOUNT_MODE_UNSUPPORTED,
+        )
+        self.require(account.modes.trading_locked is False, RiskCode.EXCHANGE_DEGRADED)
+        self.require(account.reconciled, RiskCode.RECONCILIATION_PENDING)
+        self.require(
+            self.fresh(account.as_of_utc_ns, self.policy.book_terms.max_account_age_ns),
+            RiskCode.CALC_FAILURE,
+        )
+        facts = self.inputs.operating_of(self.venue)
+        if facts is None:
+            self.codes.add(RiskCode.VENUE_STATE_UNKNOWN)
+            return
+        self.require(
+            self.fresh(facts.as_of_utc_ns, self.settings.operating_max_age_ns),
+            RiskCode.CALC_FAILURE,
+        )
+        for allowed, code in (
+            (facts.network_down is False, RiskCode.NETWORK_DOWN),
+            (facts.exchange_degraded is False, RiskCode.EXCHANGE_DEGRADED),
+            (facts.exchange_inconsistent is False, RiskCode.EXCHANGE_INCONSISTENT),
+            (facts.clock_usable is True, RiskCode.CLOCK_SKEW),
+            (

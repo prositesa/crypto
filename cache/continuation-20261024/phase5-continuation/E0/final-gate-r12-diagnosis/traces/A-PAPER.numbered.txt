@@ -1,0 +1,51 @@
+620: _____ test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER] ______
+621: 
+622: tmp_path = PosixPath('/scratch/basetemp/test_r12_check_computes_a_prev0')
+623: book = <RiskBook.PAPER: 'PAPER'>
+624: 
+625:     @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+626:     def test_r12_check_computes_a_preview_on_one_native_public_graph(
+627:         tmp_path: Path, book: RiskBook
+628:     ) -> None:
+629:         from tests.unit.ctl.risk_support import (  # noqa: PLC0415 - command's public fake seam
+630:             ScenarioRiskWiring,
+631:             run_risk_check,
+632:             scenario_intent,
+633:         )
+634:     
+635:         path = tmp_path / "intent.json"
+636:         path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+637:         wiring = ScenarioRiskWiring()
+638:         code, stdout, stderr = run_risk_check(
+639:             wiring,
+640:             [
+641:                 "check",
+642:                 "--intent",
+643:                 str(path),
+644:                 "--mode",
+645:                 book.value,
+646:                 "--wait-s",
+647:                 "10",
+648:                 "--equity",
+649:                 "10000",
+650:             ],
+651:         )
+652: >       assert code == EXIT_OK, (stdout, stderr, wiring.results)
+653: E       AssertionError: ('RISK CHECK (dry run; nothing sent or stored)
+654: E         guard facts: OFFLINE (dry run)
+655: E         book: PAPER
+656: E         decision: REJECTED
+657: E         codes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN
+658: E         binding constraint: none
+659: E           quantity                    unknown
+660: E           notional USD                unknown
+661: E           effective leverage          unknown
+662: E           margin                      unknown
+663: E           liquidation price estimate  unknown
+664: E           liquidation distance        unknown
+665: E           required liquidation distance unknown
+666: E         request weight used: 125
+667: E         ', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='e99186ef69fc4baf9af3d902da7665c0be29bcd50a0ff6723a8d83dddebbf65a', derived_hash='126bbaa321cb254e54c2cdfe809069f2af1dbe3a5dcb857767c4461286d52cfc', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='141d46590c98342f2b47e8fba69bab55297a5438643196d4649d709e77e0e90d', gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), used_request_weight=125, public_data_gaps=(), guard_note='guard facts: OFFLINE (dry run)')])
+668: E       assert 1 == 0
+669: 
+670: tests/unit/ctl/test_risk_command.py:1540: AssertionError

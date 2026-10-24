@@ -1,0 +1,38 @@
+            return
+        facts, spec = self.market.liquidity, self.spec
+        self.require(
+            liquidity_input_admissible(self.intent.book, facts.source), RiskCode.LIQUIDITY_UNKNOWN
+        )
+        volume, top, depth = facts.volume, facts.top, facts.depth
+        self.require(
+            volume is not None
+            and self.fresh(volume.as_of_utc_ns, self.policy.book_terms.max_price_age_ns),
+            RiskCode.LIQUIDITY_UNKNOWN,
+        )
+        if volume is not None:
+            self.require(
+                volume.quote_volume_24h >= self.limits.min_quote_volume_24h, RiskCode.VOLUME_TOO_LOW
+            )
+        self.require(
+            top is not None
+            and self.fresh(top.as_of_utc_ns, self.policy.book_terms.max_price_age_ns),
+            RiskCode.LIQUIDITY_UNKNOWN,
+        )
+        if top is not None and spec.family is not ContractFamily.UNKNOWN:
+            self.require(
+                not top.spread_above(self.limits.family_limits(spec.family).max_spread_bps),
+                RiskCode.SPREAD_TOO_WIDE,
+            )
+        self.require(
+            depth is not None
+            and self.fresh(depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns)
+            and depth.band_fraction <= Decimal("0.005"),
+            RiskCode.LIQUIDITY_UNKNOWN,
+        )
+        self.require(spec.onboard_ms is not None, RiskCode.LIQUIDITY_UNKNOWN)
+        if spec.onboard_ms is not None:
+            self.require(
+                self.inputs.now_utc_ns - spec.onboard_ms * 1_000_000
+                >= self.limits.new_listing_cooldown_hours * 3_600_000_000_000,
+                RiskCode.LISTING_COOLDOWN,
+            )

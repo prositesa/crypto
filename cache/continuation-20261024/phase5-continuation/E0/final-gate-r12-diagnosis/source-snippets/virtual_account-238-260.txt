@@ -1,0 +1,23 @@
+    def account(self, book: RiskBook, venue: VenueId) -> AccountState | None:
+        """This actual book's Binance account now, or unavailable (None).
+
+        The ephemeral account is its own truth, so the read is current and
+        reconciled at the owned clock's exchange-corrected time (DECISION D3).
+        A pending genesis or an unusable clock gives None, never a past or host time.
+        """
+        if type(book) is not RiskBook or type(venue) is not VenueId:
+            raise TypeError("account identities require native book and venue values")
+        if book is not self._book or venue is not VenueId.BINANCE:
+            return None
+        base = self._repository._capture_root()  # noqa: SLF001 - same-root owner
+        virtual = base.books[self._book].virtual
+        if type(virtual) is not _OwnedVirtual:
+            return None
+        genesis = virtual.receipt.genesis
+        try:
+            now = _owned_reading(base, self._clock)[3]
+        except VirtualGenesisUnavailable:
+            return None
+        if now < genesis.as_of_utc_ns:
+            return None
+        return virtual_account_state(genesis, self._config.static_positions, now)

@@ -1,0 +1,52 @@
+def _project(snapshot: ClockOffsetSnapshot, reading: ClockBracketRead) -> OffsetBracketObservation:
+    observed = snapshot.project_bracket(
+        host_utc_ns=reading.host_utc_ns,
+        monotonic_before_ns=reading.monotonic_before_ns,
+        monotonic_after_ns=reading.monotonic_after_ns,
+    )
+    if (
+        observed.selected_sample_index is None
+        or not observed.selection_stable
+        or not observed.state_reasons_stable
+        or not observed.before.estimate.usable_for_signing
+        or not observed.after.estimate.usable_for_signing
+    ):
+        raise VirtualGenesisUnavailable("no stable original corrected observation")
+    return observed
+
+
+def _corrected_point(
+    base: _Root, original: ClockBracketRead
+) -> tuple[ClockOffsetSnapshot, ClockBracketRead, OffsetBracketObservation, int]:
+    """Project one bracket read through the root's own Binance offsets.
+
+    Raises VirtualGenesisUnavailable without any host-time fallback.
+    """
+    if base.clock.source is not VenueId.BINANCE:
+        raise VirtualGenesisUnavailable("virtual time needs its actual Binance clock")
+    snapshot = _copy_clock_snapshot(base.clock.snapshot)
+    reading = _copy_read(original)
+    observed = _project(snapshot, reading)
+    selected = observed.selected_sample_index
+    if selected is None:
+        raise VirtualGenesisUnavailable("no selected original offset")
+    return snapshot, reading, observed, reading.host_utc_ns + snapshot.samples[selected].offset_ns
+
+
+def _owned_reading(
+    base: _Root, clock: Clock
+) -> tuple[ClockOffsetSnapshot, ClockBracketRead, OffsetBracketObservation, int]:
+    """One owned exchange-corrected point: one bracket read of the repository clock."""
+    if base.clock.source is not VenueId.BINANCE:
+        raise VirtualGenesisUnavailable("virtual time needs its actual Binance clock")
+    native_read = getattr(clock, "read_bracket", None)
+    return _corrected_point(
+        base,
+        native_read()
+        if callable(native_read)
+        else ClockBracketRead(
+            monotonic_before_ns=clock.monotonic_ns(),
+            host_utc_ns=clock.now_utc_ns(),
+            monotonic_after_ns=clock.monotonic_ns(),
+        ),
+    )

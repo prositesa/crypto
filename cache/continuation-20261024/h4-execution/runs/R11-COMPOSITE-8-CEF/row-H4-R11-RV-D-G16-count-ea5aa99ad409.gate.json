@@ -1,0 +1,63 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+   "kind": "failed",
+   "fingerprint": "5b544032e790e8e7757c8f79108b5ff4a54c8ae92bf46d99750a5cc9e8381256",
+   "lines": [
+    "E       AssertionError: {'G6': True, 'G7': True, 'G15': True, 'G9g': True, ...}",
+    "E       assert False",
+    "E        +  where False = all(dict_values([True, True, True, True, True, True, True, False, True]))",
+    "E        +    where dict_values([True, True, True, True, True, True, True, False, True]) = <built-in method values of dict object at 0x?>()",
+    "E        +      where <built-in method values of dict object at 0x?> = {'G6': True, 'G7': True, 'G15': True, 'G9g': True, 'G8': True, 'G9': True, 'G10': True, 'G16': False, 'G16p': True}.values",
+    "E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(",
+    "E           draw=FenceDraw(book=<RiskBook.PAPER: 'PAPER'>,",
+    "E            entry=EntryDraw(family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,",
+    "E             side=<PositionDirection.LONG: 'LONG'>,",
+    "E             price=Decimal('100'),",
+    "E             offset_bp=0,",
+    "E             stop=Decimal('0.01'),",
+    "E             notional=Decimal('0.09'),",
+    "E             predicted_rate=Decimal('0'),",
+    "E             last_rate=Decimal('0')),",
+    "E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),",
+    "E             leverage=50,",
+    "E             buffer=Decimal('3'),",
+    "E             open_positions=10,",
+    "E             fee=Decimal('0.0006'),",
+    "E             slippage=Decimal('0.002'),",
+    "E             m_min=Decimal('0.005'),",
+    "E             gap_budget_on=True,",
+    "E             max_slippage_bps=Decimal('20')),",
+    "E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),",
+    "E             daily=Decimal('0.2'),",
+    "E             day_used=0,",
+    "E             drawdown=Decimal('0.25'),",
+    "E             peak_used=0,",
+    "E             reference=50,",
+    "E             fast=Decimal('0.1'),",
+    "E             fast_used=0,",
+    "E             step=Decimal('0.1'),",
+    "E             pending=(PendingDraw(quantity=Decimal('1'), leverage=2),),",
+    "E             canary=CanaryDraw(risk_cap=Decimal('0.1'),",
+    "E              max_positions=1,",
+    "E              evidence_venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E              other_venues=<CanaryOtherVenues.PAUSE: 'PAUSE'>)),",
+    "E            fence_margin=Decimal('0.02'),",
+    "E            m_eff_over_floor=Decimal('0'),",
+    "E            guard_l_max=50,",
+    "E            leverage_cap=50,",
+    "E            fast=False,",
+    "E            reservation=None,",
+    "E            held=None),",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

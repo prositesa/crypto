@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.678" timestamp="2026-10-24T09:21:07.777871+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_cum_of_unknown_unit_is_never_used" time="0.003"><failure message="AssertionError: assert Decimal('-4.99980000') is None&#10; +  where Decimal('-4.99980000') = maintenance_margin(BracketTable(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, basis=&lt;BracketBasis.NOTIONAL: 'NOTIONAL'&gt;, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('5'), max_leverage=20),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Decimal('50000'), contract_size=Decimal('100'))&#10; +    where Decimal('10') = Decimal(10)&#10; +    and   Decimal('50000') = Decimal(50000)&#10; +    and   Decimal('100') = Decimal(100)">def test_a_cum_of_unknown_unit_is_never_used() -&gt; None:
+        # COIN-M on a USD (notional) basis: the synthetic table's cum is 0, which is usable; a non-zero
+        # cum on that basis has no known unit, so there is no maintenance margin and no estimate.
+        usd_basis = make_table([("0", "50000", "0.01", "5", 20)], basis=BracketBasis.NOTIONAL)
+&gt;       assert (
+            maintenance_margin(
+                usd_basis, quantity=Decimal(10), price=Decimal(50_000), contract_size=Decimal(100)
+            )
+            is None
+        )
+E       AssertionError: assert Decimal('-4.99980000') is None
+E        +  where Decimal('-4.99980000') = maintenance_margin(BracketTable(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, basis=&lt;BracketBasis.NOTIONAL: 'NOTIONAL'&gt;, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('5'), max_leverage=20),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Decimal('50000'), contract_size=Decimal('100'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('50000') = Decimal(50000)
+E        +    and   Decimal('100') = Decimal(100)
+
+tests/unit/risk/test_risk_math_golden.py:420: AssertionError</failure></testcase></testsuite></testsuites>

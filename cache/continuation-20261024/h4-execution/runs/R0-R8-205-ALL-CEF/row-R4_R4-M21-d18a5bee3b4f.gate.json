@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_doc_coin_m_fee_faq_example_in_the_coin",
+   "kind": "failed",
+   "fingerprint": "31519a98f1a9e72a79af2b91c39b0bf93bb61e614ec48d999cce3b91b6e40d4f",
+   "lines": [
+    "E       AssertionError: assert Decimal('50.52000000') == Decimal('0.00004949')",
+    "E        +  where Decimal('0.00004949') = Decimal('0.00004949')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin",
+   "kind": "failed",
+   "fingerprint": "ef5cac10c55f087a324b8f60635f90eb6b708fbce3bcba26b65ae100b5e42ee8",
+   "lines": [
+    "E       AssertionError: assert Decimal('10000.00000000') == Decimal('0.0016')",
+    "E        +  where Decimal('0.0016') = Decimal('0.0016')"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values",
+   "kind": "failed",
+   "fingerprint": "17dc79855cd172aa3abb2451658af213732f2bb4b09c057ead016955542f24ed",
+   "lines": [
+    "E       AssertionError: assert Decimal('0.00004089') == Decimal('0.00004090')",
+    "E        +  where Decimal('0.00004089') = maintenance_margin(BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000000000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000),",
+    "E        +    where Decimal('10') = Decimal(10)",
+    "E        +    and   Decimal('97800') = Decimal(97800)",
+    "E        +  and   Decimal('0.00004090') = Decimal('0.00004090')"
+   ]
+  }
+ ],
+ "skips": {}
+}

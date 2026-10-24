@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="0.767" timestamp="2026-10-24T09:20:50.657946+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_only_adverse_funding_adds_to_the_loss[LONG-0.0001-24.828]" time="0.002" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_only_adverse_funding_adds_to_the_loss[LONG--0.0001-0]" time="0.002"><failure message="AssertionError: assert (Decimal('2735.172') - Decimal('2760')) == Decimal('0')&#10; +  where Decimal('2735.172') = &lt;function test_only_adverse_funding_adds_to_the_loss.&lt;locals&gt;.loss at 0x79a6a4f24460&gt;('-0.0001')&#10; +  and   Decimal('2760') = &lt;function test_only_adverse_funding_adds_to_the_loss.&lt;locals&gt;.loss at 0x79a6a4f24460&gt;('0')&#10; +  and   Decimal('0') = Decimal('0')">side = &lt;PositionDirection.LONG: 'LONG'&gt;, rate = '-0.0001', added = '0'
+
+    @pytest.mark.parametrize(
+        ("side", "rate", "added"),
+        [
+            (LONG, "0.0001", "24.828"),  # a long pays a positive rate: 82,760 x 0.01% x 3
+            (LONG, "-0.0001", "0"),  # a long receives a negative rate: no credit
+            (SHORT, "-0.0001", "24.828"),
+            (SHORT, "0.0001", "0"),
+        ],
+    )
+    def test_only_adverse_funding_adds_to_the_loss(
+        side: PositionDirection, rate: str, added: str
+    ) -&gt; None:
+        stop = Decimal(80_000) if side is LONG else Decimal(85_000)
+    
+        def loss(funding: str) -&gt; Decimal:
+            return loss_per_unit(
+                side=side,
+                entry_price=Decimal(82_760),
+                stop_price=stop,
+                stop_slippage=Decimal(0),
+                costs=costs(funding=funding, intervals=3),
+                contract_size=None,
+            )
+    
+&gt;       assert loss(rate) - loss("0") == Decimal(added)
+E       AssertionError: assert (Decimal('2735.172') - Decimal('2760')) == Decimal('0')
+E        +  where Decimal('2735.172') = &lt;function test_only_adverse_funding_adds_to_the_loss.&lt;locals&gt;.loss at 0x79a6a4f24460&gt;('-0.0001')
+E        +  and   Decimal('2760') = &lt;function test_only_adverse_funding_adds_to_the_loss.&lt;locals&gt;.loss at 0x79a6a4f24460&gt;('0')
+E        +  and   Decimal('0') = Decimal('0')
+
+tests/unit/risk/test_risk_math_golden.py:1235: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_only_adverse_funding_adds_to_the_loss[SHORT--0.0001-24.828]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_only_adverse_funding_adds_to_the_loss[SHORT-0.0001-0]" time="0.001"><failure message="AssertionError: assert (Decimal('2215.172') - Decimal('2240')) == Decimal('0')&#10; +  where Decimal('2215.172') = &lt;function test_only_adverse_funding_adds_to_the_loss.&lt;locals&gt;.loss at 0x79a6a4f24d50&gt;('0.0001')&#10; +  and   Decimal('2240') = &lt;function test_only_adverse_funding_adds_to_the_loss.&lt;locals&gt;.loss at 0x79a6a4f24d50&gt;('0')&#10; +  and   Decimal('0') = Decimal('0')">side = &lt;PositionDirection.SHORT: 'SHORT'&gt;, rate = '0.0001', added = '0'
+
+    @pytest.mark.parametrize(
+        ("side", "rate", "added"),
+        [
+            (LONG, "0.0001", "24.828"),  # a long pays a positive rate: 82,760 x 0.01% x 3
+            (LONG, "-0.0001", "0"),  # a long receives a negative rate: no credit
+            (SHORT, "-0.0001", "24.828"),
+            (SHORT, "0.0001", "0"),
+        ],
+    )
+    def test_only_adverse_funding_adds_to_the_loss(
+        side: PositionDirection, rate: str, added: str
+    ) -&gt; None:
+        stop = Decimal(80_000) if side is LONG else Decimal(85_000)
+    
+        def loss(funding: str) -&gt; Decimal:
+            return loss_per_unit(
+                side=side,
+                entry_price=Decimal(82_760),
+                stop_price=stop,
+                stop_slippage=Decimal(0),
+                costs=costs(funding=funding, intervals=3),
+                contract_size=None,
+            )
+    
+&gt;       assert loss(rate) - loss("0") == Decimal(added)
+E       AssertionError: assert (Decimal('2215.172') - Decimal('2240')) == Decimal('0')
+E        +  where Decimal('2215.172') = &lt;function test_only_adverse_funding_adds_to_the_loss.&lt;locals&gt;.loss at 0x79a6a4f24d50&gt;('0.0001')
+E        +  and   Decimal('2240') = &lt;function test_only_adverse_funding_adds_to_the_loss.&lt;locals&gt;.loss at 0x79a6a4f24d50&gt;('0')
+E        +  and   Decimal('0') = Decimal('0')
+
+tests/unit/risk/test_risk_math_golden.py:1235: AssertionError</failure></testcase></testsuite></testsuites>

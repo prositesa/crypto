@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="8" time="0.725" timestamp="2026-10-24T09:19:21.552108+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_no_tier_holds_a_size_at_or_above_the_last_cap" time="0.001"><failure message="AssertionError: assert BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) is None&#10; +  where BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) = bracket_for(BracketTable(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, basis=&lt;BracketBasis.NOTIONAL: 'NOTIONAL'&gt;, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.005'), cum=Decimal('50'), max_leverage=100), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('1300'), max_leverage=50), BracketTier(floor=Decimal('1000000'), cap=Decimal('10000000'), maint_margin_ratio=Decimal('0.025'), cum=Decimal('16300'), max_leverage=20), BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10)), as_of_utc_ns=1792040598000000000), Decimal('20000000'))&#10; +    where Decimal('20000000') = Decimal(20000000)">def test_no_tier_holds_a_size_at_or_above_the_last_cap() -&gt; None:
+&gt;       assert bracket_for(FAQ_BTC_TABLE, Decimal(20_000_000)) is None
+E       AssertionError: assert BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) is None
+E        +  where BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) = bracket_for(BracketTable(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, basis=&lt;BracketBasis.NOTIONAL: 'NOTIONAL'&gt;, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125), BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.005'), cum=Decimal('50'), max_leverage=100), BracketTier(floor=Decimal('250000'), cap=Decimal('1000000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('1300'), max_leverage=50), BracketTier(floor=Decimal('1000000'), cap=Decimal('10000000'), maint_margin_ratio=Decimal('0.025'), cum=Decimal('16300'), max_leverage=20), BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10)), as_of_utc_ns=1792040598000000000), Decimal('20000000'))
+E        +    where Decimal('20000000') = Decimal(20000000)
+
+tests/unit/risk/test_risk_math_golden.py:394: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_tier_holds_its_floor_and_not_its_cap[0-0]" time="0.001"><failure message="assert None is not None">size = '0', expected_floor = '0'
+
+    @pytest.mark.parametrize(
+        ("size", "expected_floor"),
+        [
+            ("0", "0"),
+            ("49999.99", "0"),
+            ("50000", "50000"),
+            ("50000.01", "50000"),
+            ("249999.99", "50000"),
+            ("250000", "250000"),
+            ("19999999.99", "10000000"),
+        ],
+    )
+    def test_the_tier_holds_its_floor_and_not_its_cap(size: str, expected_floor: str) -&gt; None:
+        tier = bracket_for(FAQ_BTC_TABLE, Decimal(size))
+&gt;       assert tier is not None
+E       assert None is not None
+
+tests/unit/risk/test_risk_math_golden.py:389: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_tier_holds_its_floor_and_not_its_cap[49999.99-0]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_tier_holds_its_floor_and_not_its_cap[50000-50000]" time="0.001"><failure message="AssertionError: assert Decimal('0') == Decimal('50000')&#10; +  where Decimal('0') = BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125).floor&#10; +  and   Decimal('50000') = Decimal('50000')">size = '50000', expected_floor = '50000'
+
+    @pytest.mark.parametrize(
+        ("size", "expected_floor"),
+        [
+            ("0", "0"),
+            ("49999.99", "0"),
+            ("50000", "50000"),
+            ("50000.01", "50000"),
+            ("249999.99", "50000"),
+            ("250000", "250000"),
+            ("19999999.99", "10000000"),
+        ],
+    )
+    def test_the_tier_holds_its_floor_and_not_its_cap(size: str, expected_floor: str) -&gt; None:
+        tier = bracket_for(FAQ_BTC_TABLE, Decimal(size))
+        assert tier is not None
+&gt;       assert tier.floor == Decimal(expected_floor)
+E       AssertionError: assert Decimal('0') == Decimal('50000')
+E        +  where Decimal('0') = BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125).floor
+E        +  and   Decimal('50000') = Decimal('50000')
+
+tests/unit/risk/test_risk_math_golden.py:390: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_tier_holds_its_floor_and_not_its_cap[50000.01-50000]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_tier_holds_its_floor_and_not_its_cap[249999.99-50000]" time="0.001" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_tier_holds_its_floor_and_not_its_cap[250000-250000]" time="0.001"><failure message="AssertionError: assert Decimal('50000') == Decimal('250000')&#10; +  where Decimal('50000') = BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.005'), cum=Decimal('50'), max_leverage=100).floor&#10; +  and   Decimal('250000') = Decimal('250000')">size = '250000', expected_floor = '250000'
+
+    @pytest.mark.parametrize(
+        ("size", "expected_floor"),
+        [
+            ("0", "0"),
+            ("49999.99", "0"),
+            ("50000", "50000"),
+            ("50000.01", "50000"),
+            ("249999.99", "50000"),
+            ("250000", "250000"),
+            ("19999999.99", "10000000"),
+        ],
+    )
+    def test_the_tier_holds_its_floor_and_not_its_cap(size: str, expected_floor: str) -&gt; None:
+        tier = bracket_for(FAQ_BTC_TABLE, Decimal(size))
+        assert tier is not None
+&gt;       assert tier.floor == Decimal(expected_floor)
+E       AssertionError: assert Decimal('50000') == Decimal('250000')
+E        +  where Decimal('50000') = BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.005'), cum=Decimal('50'), max_leverage=100).floor
+E        +  and   Decimal('250000') = Decimal('250000')
+
+tests/unit/risk/test_risk_math_golden.py:390: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_tier_holds_its_floor_and_not_its_cap[19999999.99-10000000]" time="0.001" /></testsuite></testsuites>

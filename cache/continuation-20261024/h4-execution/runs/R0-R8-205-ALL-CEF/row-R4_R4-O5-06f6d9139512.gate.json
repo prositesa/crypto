@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_long_uses_the_order_price_and_has_no_open_loss",
+   "kind": "failed",
+   "fingerprint": "473df047cc304917c3087d731a396c44698398e638a58c28fb3f3dff24155b02",
+   "lines": [
+    "E       AssertionError: assert Decimal('469.20500000') == Decimal('462.665')",
+    "E        +  where Decimal('462.665') = Decimal('462.665')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss",
+   "kind": "failed",
+   "fingerprint": "9461ffc0816983f79ebd3c69b89fbaee0f698c361e4d7a4bb5372d158a0a11e8",
+   "lines": [
+    "E       AssertionError: assert Decimal('463.64392425') == Decimal('470.18392425')",
+    "E        +  where Decimal('470.18392425') = Decimal('470.18392425')"
+   ]
+  }
+ ],
+ "skips": {}
+}

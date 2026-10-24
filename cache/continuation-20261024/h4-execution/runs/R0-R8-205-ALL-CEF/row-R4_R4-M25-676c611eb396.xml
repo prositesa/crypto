@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="5" time="0.920" timestamp="2026-10-24T09:20:03.465424+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-55000-exact0-0.01818181]" time="0.005"><failure message="AssertionError: assert Decimal('0.01818182') == Decimal('0.01818181')&#10; +  where Decimal('0.01818181') = Decimal('0.01818181')">side = &lt;PositionDirection.LONG: 'LONG'&gt;, exit_price = '55000'
+exact = Fraction(1, 55), expected = '0.01818181'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -&gt; 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -&gt; 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -&gt; None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+&gt;       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.01818182') == Decimal('0.01818181')
+E        +  where Decimal('0.01818181') = Decimal('0.01818181')
+
+tests/unit/risk/test_risk_math_golden.py:267: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-45500-exact1-0.01978021]" time="0.003"><failure message="AssertionError: assert Decimal('0.01978022') == Decimal('0.01978021')&#10; +  where Decimal('0.01978021') = Decimal('0.01978021')">side = &lt;PositionDirection.SHORT: 'SHORT'&gt;, exit_price = '45500'
+exact = Fraction(9, 455), expected = '0.01978021'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -&gt; 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -&gt; 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -&gt; None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+&gt;       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.01978022') == Decimal('0.01978021')
+E        +  where Decimal('0.01978021') = Decimal('0.01978021')
+
+tests/unit/risk/test_risk_math_golden.py:267: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[SHORT-55000-exact2--0.01818182]" time="0.001"><failure message="AssertionError: assert Decimal('-0.01818181') == Decimal('-0.01818182')&#10; +  where Decimal('-0.01818182') = Decimal('-0.01818182')">side = &lt;PositionDirection.SHORT: 'SHORT'&gt;, exit_price = '55000'
+exact = Fraction(-1, 55), expected = '-0.01818182'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -&gt; 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -&gt; 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -&gt; None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+&gt;       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('-0.01818181') == Decimal('-0.01818182')
+E        +  where Decimal('-0.01818182') = Decimal('-0.01818182')
+
+tests/unit/risk/test_risk_math_golden.py:267: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account[LONG-45500-exact3--0.01978022]" time="0.001"><failure message="AssertionError: assert Decimal('-0.01978021') == Decimal('-0.01978022')&#10; +  where Decimal('-0.01978022') = Decimal('-0.01978022')">side = &lt;PositionDirection.LONG: 'LONG'&gt;, exit_price = '45500'
+exact = Fraction(-9, 455), expected = '-0.01978022'
+
+    @pytest.mark.parametrize(
+        ("side", "exit_price", "exact", "expected"),
+        [
+            # G9 (DOC FAQ 3a55a237): long 100 x 100 USD, 50,000 -&gt; 55,000 is 1/55 BTC, cut 0.01818181
+            (LONG, "55000", Fraction(1, 55), "0.01818181"),
+            # G10 (DOC FAQ 3a55a237): short 100 x 100 USD, 50,000 -&gt; 45,500 is 9/455 BTC
+            (SHORT, "45500", Fraction(9, 455), "0.01978021"),
+            # the same moves against the position: a loss is rounded AWAY from zero
+            (SHORT, "55000", -Fraction(1, 55), "-0.01818182"),
+            (LONG, "45500", -Fraction(9, 455), "-0.01978022"),
+        ],
+    )
+    def test_g9_g10_doc_faq_3a55a237_coin_m_pnl_cut_toward_the_account(
+        side: PositionDirection, exit_price: str, exact: Fraction, expected: str
+    ) -&gt; None:
+        result = inverse_pnl(side, Decimal(100), Decimal(100), Decimal(50_000), Decimal(exit_price))
+&gt;       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('-0.01978021') == Decimal('-0.01978022')
+E        +  where Decimal('-0.01978022') = Decimal('-0.01978022')
+
+tests/unit/risk/test_risk_math_golden.py:267: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_coin_m_cross_rests_are_the_engines_own_rounded_values" time="0.001"><failure message="AssertionError: assert Decimal('0.00042103') == Decimal('0.00042102')&#10; +  where Decimal('0.00042103') = inverse_pnl(&lt;PositionDirection.SHORT: 'SHORT'&gt;, Decimal('10'), Decimal('100'), Decimal('102000'), Decimal('97800'))&#10; +    where Decimal('10') = Decimal(10)&#10; +    and   Decimal('102000') = Decimal(102000)&#10; +    and   Decimal('97800') = Decimal(97800)&#10; +  and   Decimal('0.00042102') = Decimal('0.00042102')">def test_the_coin_m_cross_rests_are_the_engines_own_rounded_values() -&gt; None:
+        # X2: each leg's MM is rounded UP and its uPnL DOWN to 1E-8 BTC (the safe side of the pool)
+        cs = Decimal(100)
+        assert maintenance_margin(
+            COIN_M_ONE_TIER, quantity=Decimal(10), price=Decimal(97_800), contract_size=cs
+        ) == Decimal("0.00004090")  # exact 0.0000408997955...
+&gt;       assert inverse_pnl(SHORT, Decimal(10), cs, Decimal(102_000), Decimal(97_800)) == Decimal(
+            "0.00042102"
+        )
+E       AssertionError: assert Decimal('0.00042103') == Decimal('0.00042102')
+E        +  where Decimal('0.00042103') = inverse_pnl(&lt;PositionDirection.SHORT: 'SHORT'&gt;, Decimal('10'), Decimal('100'), Decimal('102000'), Decimal('97800'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('102000') = Decimal(102000)
+E        +    and   Decimal('97800') = Decimal(97800)
+E        +  and   Decimal('0.00042102') = Decimal('0.00042102')
+
+tests/unit/risk/test_risk_math_golden.py:767: AssertionError</failure></testcase></testsuite></testsuites>

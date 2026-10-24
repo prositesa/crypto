@@ -1,0 +1,55 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_doc_cost_faq_example_1_long_uses_the_order_price_and_has_no_open_loss __
+
+    def test_doc_cost_faq_example_1_long_uses_the_order_price_and_has_no_open_loss() -> None:
+        assumed = assumed_price(
+            OrderKind.LIMIT, LONG, order_price=FAQ_ORDER, last_price=FAQ_LAST, mark_price=FAQ_MARK
+        )
+        assert assumed == FAQ_ORDER
+        cost = cost_to_open(
+            OrderKind.LIMIT,
+            LONG,
+            model=USDM,
+            quantity=Decimal(1),
+            order_price=FAQ_ORDER,
+            last_price=FAQ_LAST,
+            mark_price=FAQ_MARK,
+            leverage=20,
+            contract_size=None,
+        )
+>       assert cost == Decimal("462.665")  # the FAQ prints 462.66
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert Decimal('469.20500000') == Decimal('462.665')
+E        +  where Decimal('462.665') = Decimal('462.665')
+
+tests/unit/risk/test_risk_math_golden.py:1035: AssertionError
+_ test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss _
+
+    def test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss() -> None:
+        # assumed max(9258.99 x 1.0015, 9259.84, 9253.30) = 9272.878485; IM at 20x 463.64392425;
+        # open loss 1 x |min(0, -1 x (9259.84 - 9253.30))| = 6.54; the FAQ prints 463.64 + 6.54 = 470.18
+        assumed = assumed_price(
+            OrderKind.LIMIT, SHORT, order_price=FAQ_ORDER, last_price=FAQ_LAST, mark_price=FAQ_MARK
+        )
+        assert assumed == Decimal("9272.878485")
+        cost = cost_to_open(
+            OrderKind.LIMIT,
+            SHORT,
+            model=USDM,
+            quantity=Decimal(1),
+            order_price=FAQ_ORDER,
+            last_price=FAQ_LAST,
+            mark_price=FAQ_MARK,
+            leverage=20,
+            contract_size=None,
+        )
+>       assert cost == Decimal("470.18392425")
+E       AssertionError: assert Decimal('463.64392425') == Decimal('470.18392425')
+E        +  where Decimal('470.18392425') = Decimal('470.18392425')
+
+tests/unit/risk/test_risk_math_golden.py:1015: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_long_uses_the_order_price_and_has_no_open_loss
+FAILED tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss
+2 failed in 0.75s

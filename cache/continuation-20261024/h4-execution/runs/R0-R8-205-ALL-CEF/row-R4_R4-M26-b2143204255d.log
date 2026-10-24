@@ -1,0 +1,244 @@
+.F..F.FF.F..F.FF                                                         [100%]
+=================================== FAILURES ===================================
+_ test_a_price_moves_to_the_tick_in_the_named_direction[81518.65-DOWN-81518.6] _
+
+price = '81518.65', rounding = <TickRounding.DOWN: 'DOWN'>, expected = '81518.6'
+
+    @pytest.mark.parametrize(
+        ("price", "rounding", "expected"),
+        [
+            ("81518.65", TickRounding.UP, "81518.7"),
+            ("81518.65", TickRounding.DOWN, "81518.6"),
+            ("81518.60", TickRounding.UP, "81518.6"),
+            ("81518.60", TickRounding.DOWN, "81518.6"),
+            ("0.05", TickRounding.DOWN, "0"),
+            ("0.05", TickRounding.UP, "0.1"),
+        ],
+    )
+    def test_a_price_moves_to_the_tick_in_the_named_direction(
+        price: str, rounding: TickRounding, expected: str
+    ) -> None:
+>       assert price_on_tick(Decimal(price), captured_spec("BTCUSDT").tick, rounding) == Decimal(
+            expected
+        )
+E       AssertionError: assert Decimal('81518.70') == Decimal('81518.6')
+E        +  where Decimal('81518.70') = price_on_tick(Decimal('81518.65'), Decimal('0.10'), <TickRounding.DOWN: 'DOWN'>)
+E        +    where Decimal('81518.65') = Decimal('81518.65')
+E        +    and   Decimal('0.10') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=0).tick
+E        +      where InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=0) = captured_spec('BTCUSDT')
+E        +  and   Decimal('81518.6') = Decimal('81518.6')
+
+tests/unit/risk/test_risk_math_golden.py:215: AssertionError
+______ test_a_price_moves_to_the_tick_in_the_named_direction[0.05-DOWN-0] ______
+
+price = '0.05', rounding = <TickRounding.DOWN: 'DOWN'>, expected = '0'
+
+    @pytest.mark.parametrize(
+        ("price", "rounding", "expected"),
+        [
+            ("81518.65", TickRounding.UP, "81518.7"),
+            ("81518.65", TickRounding.DOWN, "81518.6"),
+            ("81518.60", TickRounding.UP, "81518.6"),
+            ("81518.60", TickRounding.DOWN, "81518.6"),
+            ("0.05", TickRounding.DOWN, "0"),
+            ("0.05", TickRounding.UP, "0.1"),
+        ],
+    )
+    def test_a_price_moves_to_the_tick_in_the_named_direction(
+        price: str, rounding: TickRounding, expected: str
+    ) -> None:
+>       assert price_on_tick(Decimal(price), captured_spec("BTCUSDT").tick, rounding) == Decimal(
+            expected
+        )
+E       AssertionError: assert Decimal('0.10') == Decimal('0')
+E        +  where Decimal('0.10') = price_on_tick(Decimal('0.05'), Decimal('0.10'), <TickRounding.DOWN: 'DOWN'>)
+E        +    where Decimal('0.05') = Decimal('0.05')
+E        +    and   Decimal('0.10') = InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=0).tick
+E        +      where InstrumentRiskSpec(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, quantity_unit=<QuantityUnit.BASE: 'BASE'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, base_asset='BTC', quote_asset='USDT', margin_asset='USDT', contract_size=None, contract_value=None, tick=Decimal('0.10'), step=Decimal('0.001'), min_qty=Decimal('0.001'), max_qty=Decimal('1000'), market_step=Decimal('0.001'), market_min_qty=Decimal('0.001'), market_max_qty=Decimal('120'), min_notional=Decimal('50'), percent_price_up=Decimal('1.0500'), percent_price_down=Decimal('0.9500'), market_take_bound=Decimal('0.05'), trigger_protect=Decimal('0.0500'), liquidation_fee=Decimal('0.012500'), underlying_type=<UnderlyingKind.COIN: 'COIN'>, underlying_sub_types=('PoW', 'Crypto'), delivery_ms=4133404800000, onboard_ms=1567965300000, position_control_side='NONE', status_raw='TRADING', as_of_utc_ns=0) = captured_spec('BTCUSDT')
+E        +  and   Decimal('0') = Decimal('0')
+
+tests/unit/risk/test_risk_math_golden.py:215: AssertionError
+_ test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037] __
+
+value = '0.0377766', step = '0.001', expected = '0.037'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.038') == Decimal('0.037')
+E        +  where Decimal('0.037') = Decimal('0.037')
+
+tests/unit/risk/test_risk_math_golden.py:196: AssertionError
+_ test_a_quantity_is_rounded_down_to_its_step_never_up[0.0379999-0.001-0.037] __
+
+value = '0.0379999', step = '0.001', expected = '0.037'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.038') == Decimal('0.037')
+E        +  where Decimal('0.037') = Decimal('0.037')
+
+tests/unit/risk/test_risk_math_golden.py:196: AssertionError
+___ test_a_quantity_is_rounded_down_to_its_step_never_up[0.0009999-0.001-0] ____
+
+value = '0.0009999', step = '0.001', expected = '0'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('0.001') == Decimal('0')
+E        +  where Decimal('0') = Decimal('0')
+
+tests/unit/risk/test_risk_math_golden.py:196: AssertionError
+_____ test_a_quantity_is_rounded_down_to_its_step_never_up[12.99-0.5-12.5] _____
+
+value = '12.99', step = '0.5', expected = '12.5'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('13.0') == Decimal('12.5')
+E        +  where Decimal('12.5') = Decimal('12.5')
+
+tests/unit/risk/test_risk_math_golden.py:196: AssertionError
+_ test_a_quantity_is_rounded_down_to_its_step_never_up[0.00000001999-0.00000001-0.00000001] _
+
+value = '0.00000001999', step = '0.00000001', expected = '0.00000001'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('2E-8') == Decimal('1E-8')
+E        +  where Decimal('1E-8') = Decimal('0.00000001')
+
+tests/unit/risk/test_risk_math_golden.py:196: AssertionError
+________ test_a_quantity_is_rounded_down_to_its_step_never_up[7.9-1-7] _________
+
+value = '7.9', step = '1', expected = '7'
+
+    @pytest.mark.parametrize(
+        ("value", "step", "expected"),
+        [
+            # G15 (DERIVED, plan test list): q_risk 0.037777... BTC is 0.037 on the BTCUSDT step
+            ("0.0377766", "0.001", "0.037"),
+            ("0.0379999", "0.001", "0.037"),
+            ("0.037", "0.001", "0.037"),
+            ("0.0009999", "0.001", "0"),
+            ("0", "0.001", "0"),
+            ("12.5", "0.5", "12.5"),
+            ("12.99", "0.5", "12.5"),
+            ("123456.789", "1000", "123000"),
+            ("0.00000001999", "0.00000001", "0.00000001"),
+            ("7.9", "1", "7"),
+        ],
+    )
+    def test_a_quantity_is_rounded_down_to_its_step_never_up(
+        value: str, step: str, expected: str
+    ) -> None:
+        result = floor_to_step(Decimal(value), Decimal(step))
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('8') == Decimal('7')
+E        +  where Decimal('7') = Decimal('7')
+
+tests/unit/risk/test_risk_math_golden.py:196: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[81518.65-DOWN-81518.6]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_price_moves_to_the_tick_in_the_named_direction[0.05-DOWN-0]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0377766-0.001-0.037]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0379999-0.001-0.037]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.0009999-0.001-0]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[12.99-0.5-12.5]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[0.00000001999-0.00000001-0.00000001]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_quantity_is_rounded_down_to_its_step_never_up[7.9-1-7]
+8 failed, 8 passed in 1.23s

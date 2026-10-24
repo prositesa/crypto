@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="6.117" timestamp="2026-10-24T09:18:56.273736+00:00" hostname="1bf386d28c09"><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_every_approval_lies_inside_the_guard_fence" time="5.321"><failure message="AssertionError: {'G6': True, 'G7': True, 'G15': True, 'G9g': True, ...}&#10;assert False&#10; +  where False = all(dict_values([True, True, True, True, True, True, True, True, False]))&#10; +    where dict_values([True, True, True, True, True, True, True, True, False]) = &lt;built-in method values of dict object at 0x7d7c7ac616c0&gt;()&#10; +      where &lt;built-in method values of dict object at 0x7d7c7ac616c0&gt; = {'G6': True, 'G7': True, 'G15': True, 'G9g': True, 'G8': True, 'G9': True, 'G10': True, 'G16': True, 'G16p': False}.values&#10;Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(&#10;    draw=FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;     entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,&#10;      side=&lt;PositionDirection.LONG: 'LONG'&gt;,&#10;      price=Decimal('100'),&#10;      offset_bp=0,&#10;      stop=Decimal('0.01'),&#10;      notional=Decimal('0.09'),&#10;      predicted_rate=Decimal('0'),&#10;      last_rate=Decimal('0')),&#10;     ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),&#10;      leverage=50,&#10;      buffer=Decimal('3'),&#10;      open_positions=10,&#10;      fee=Decimal('0.0006'),&#10;      slippage=Decimal('0.002'),&#10;      m_min=Decimal('0.005'),&#10;      gap_budget_on=True,&#10;      max_slippage_bps=Decimal('20')),&#10;     guard=PaperGuardDraw(day_start_usd=Decimal('10000'),&#10;      daily=Decimal('0.2'),&#10;      day_used=0,&#10;      drawdown=Decimal('0.25'),&#10;      peak_used=0,&#10;      reference=50,&#10;      fast=Decimal('0.1'),&#10;      fast_used=0,&#10;      step=Decimal('0.1'),&#10;      pending=(),&#10;      canary=CanaryDraw(risk_cap=Decimal('0.1'),&#10;       max_positions=1,&#10;       evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,&#10;       other_venues=&lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;)),&#10;     fence_margin=Decimal('0.02'),&#10;     m_eff_over_floor=Decimal('0'),&#10;     guard_l_max=50,&#10;     leverage_cap=50,&#10;     fast=False,&#10;     reservation=None,&#10;     held=None),&#10;)">@given(draw=fence_draws())
+&gt;   @example(draw=_P9_QUIET)
+                   ^^^
+
+tests/unit/risk/test_engine_limit_properties.py:1662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+tests/unit/risk/test_engine_limit_properties.py:1692: in test_p9_every_approval_lies_inside_the_guard_fence
+    _assert_inside_the_guard_fence(answer, case)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='5c92fff5b318bdd06fe3958f79d2bf0e66fd93cb1a7f5a304df5724ec69e0b74'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...canary_other_venues=&lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_inside_the_guard_fence(answer: GateAnswer, case: _Case) -&gt; None:
+        """AMENDMENT 8 section 3 over one approval and the snapshot it cites, in Fraction."""
+        p, s = _assert_the_form(answer, case)
+        approval = answer.approval
+        assert approval is not None
+        terms = _fence_terms(
+            case,
+            quantity=Fraction(approval.quantity),
+            leverage=approval.target_leverage,
+            entry=p,
+            stop=s,
+        )
+&gt;       assert all(terms.values()), terms
+E       AssertionError: {'G6': True, 'G7': True, 'G15': True, 'G9g': True, ...}
+E       assert False
+E        +  where False = all(dict_values([True, True, True, True, True, True, True, True, False]))
+E        +    where dict_values([True, True, True, True, True, True, True, True, False]) = &lt;built-in method values of dict object at 0x7d7c7ac616c0&gt;()
+E        +      where &lt;built-in method values of dict object at 0x7d7c7ac616c0&gt; = {'G6': True, 'G7': True, 'G15': True, 'G9g': True, 'G8': True, 'G9': True, 'G10': True, 'G16': True, 'G16p': False}.values
+E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(
+E           draw=FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E            entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,
+E             side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+E             price=Decimal('100'),
+E             offset_bp=0,
+E             stop=Decimal('0.01'),
+E             notional=Decimal('0.09'),
+E             predicted_rate=Decimal('0'),
+E             last_rate=Decimal('0')),
+E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),
+E             leverage=50,
+E             buffer=Decimal('3'),
+E             open_positions=10,
+E             fee=Decimal('0.0006'),
+E             slippage=Decimal('0.002'),
+E             m_min=Decimal('0.005'),
+E             gap_budget_on=True,
+E             max_slippage_bps=Decimal('20')),
+E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),
+E             daily=Decimal('0.2'),
+E             day_used=0,
+E             drawdown=Decimal('0.25'),
+E             peak_used=0,
+E             reference=50,
+E             fast=Decimal('0.1'),
+E             fast_used=0,
+E             step=Decimal('0.1'),
+E             pending=(),
+E             canary=CanaryDraw(risk_cap=Decimal('0.1'),
+E              max_positions=1,
+E              evidence_venue=&lt;VenueId.BYBIT: 'BYBIT'&gt;,
+E              other_venues=&lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;)),
+E            fence_margin=Decimal('0.02'),
+E            m_eff_over_floor=Decimal('0'),
+E            guard_l_max=50,
+E            leverage_cap=50,
+E            fast=False,
+E            reservation=None,
+E            held=None),
+E       )
+
+tests/unit/risk/test_engine_limit_properties.py:1393: AssertionError</failure></testcase></testsuite></testsuites>

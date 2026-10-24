@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_initial_margin_of_an_inverse_position_is_in_the_coin",
+   "kind": "failed",
+   "fingerprint": "0f64f3c38131af8048e3019d37a2a6fa1e743a698ab9dadc217af01c2b6ab8b1",
+   "lines": [
+    "E       AssertionError: assert Decimal('2766.66666666') == Decimal('2766.66666667')",
+    "E        +  where Decimal('2766.66666667') = Decimal('2766.66666667')"
+   ]
+  }
+ ],
+ "skips": {}
+}

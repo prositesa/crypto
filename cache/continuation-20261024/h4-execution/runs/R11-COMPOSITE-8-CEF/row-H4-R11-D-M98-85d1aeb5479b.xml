@@ -1,0 +1,864 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="17" skipped="0" tests="17" time="11.623" timestamp="2026-10-24T09:19:07.092870+00:00" hostname="1bf386d28c09"><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-funding]" time="0.332"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;...cimal('0.05'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G6', code = &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='3379dea71bc36356935684c2d004411c71ef2e61d676ca91b4b9754c518275fc'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g7-gap]" time="0.285"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;...cimal('0.02'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G7', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='93c5315661dfd5d634052d1ae0fa44bd4a45aa95af59d1435d8910bb8da006e9'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g9-daily]" time="0.347"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;...ecimal('0.1'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G9', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='890a5db39a39f446a62b272b5e9d7fc07adba9ed3e65baee1ca7392b3ebbab92'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g9-reserved]" time="0.392"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;..., reservation=ReservationDraw(quantity=Decimal('2'), stop=Decimal('0.01'), margin_pct=25, dispatched=False), held=None)
+term = 'G9', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='84623e4956de2745daa487491a95bdd142d879e091a368984dcad47d991c04d7'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-margin]" time="0.046"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;...Decimal('0.1'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=3, fast=False, reservation=None, held=None)
+term = 'G9g', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='05830dc954b347c352a04748fc571b06d6d00f922578923f750edce56795a131'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g10-fast]" time="0.336"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;...ecimal('0.02'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=True, reservation=None, held=None)
+term = 'G10', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='ba88545f1e60d3d6b491e034f19710c45b39e0683beb5d4fea6cb5070360cc21'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g16-canary]" time="0.316"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;...cimal('0.02'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G6', code = &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='4ad49258cad99717d55b87d42260a70958e0e8d27da02fd6f771dbc82dfbaf40'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...canary_other_venues=&lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[live-step]" time="0.329"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, ...cimal('0.02'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G6', code = &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;Contrac...1139966'), approval_hash='01863cfb4684456718feb6517df6fbbe3f194d335ef49dd15cf57dd480e86278'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#9...urce.SBOX_LAST: 'SBOX_LAST'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[live-total]" time="0.374"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, ...ecimal('0.1'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G9', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;Contrac...1139966'), approval_hash='1b71dd24caae5879acbb2a2d92e51b090808ab56494eeba58948ea9cac0c1514'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#9...urce.SBOX_LAST: 'SBOX_LAST'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-reserved]" time="0.370"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;..., reservation=ReservationDraw(quantity=Decimal('2'), stop=Decimal('0.01'), margin_pct=25, dispatched=False), held=None)
+term = 'G6', code = &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='ca7d7ec15a188be6c27c8f3bc0e30fcb9a65ab9db5faac262f158a556cc4ba5e'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g6-dispatched]" time="0.357"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;...e, reservation=ReservationDraw(quantity=Decimal('2'), stop=Decimal('0.01'), margin_pct=25, dispatched=True), held=None)
+term = 'G6', code = &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='7a5f4c3a0d70915315988b3077b3369797f1e1a527cb088a88952704107021fe'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[g9g-reserved]" time="0.052"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;..., reservation=ReservationDraw(quantity=Decimal('2'), stop=Decimal('0.01'), margin_pct=25, dispatched=False), held=None)
+term = 'G9g', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='365d50e34532d55f0c7663e1ddfc06c03a0b0385fe36e3ee0c00bf1f0b9055eb'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-short]" time="0.158"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, entry=EntryDraw(family=&lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_P...cimal('0.02'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G6', code = &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_NN84GNRK7J1R3Y9NTF38JXMAY9', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, ve...551da18'), approval_hash='7c88f58b73f0d785611f4c59007f5fbf2e92a1db2695341b8a2ab088835d0050'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='br....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[inverse-long-coin-pool]" time="0.175"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'&gt;...cimal('0.02'), m_eff_over_floor=Decimal('0'), guard_l_max=50, leverage_cap=50, fast=False, reservation=None, held=None)
+term = 'G9', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...551da18'), approval_hash='0449e77ee6e50e3f69550f94ec86244177899839ec8ab9648e7534240a3e8d49'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[add-held-leg]" time="0.035"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;...leverage_cap=50, fast=False, reservation=None, held=HeldDraw(notional_pct=20, profit_pct=0, leverage=1, x_pos_bp=-132))
+term = 'G6', code = &lt;RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_9N90SA49XJ58AB1J5EQGPQJCRK', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='4740c53129043b4f62bcb99f9531de57764777aef359123c0d466fa3d0859f66'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_each_fence_term_binds_an_approval_at_its_edge[add-live-increment]" time="0.037"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000">draw = FenceDraw(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, ...leverage_cap=50, fast=False, reservation=None, held=HeldDraw(notional_pct=20, profit_pct=0, leverage=1, x_pos_bp=-132))
+term = 'G9', code = &lt;RiskCode.CEILING_HEADROOM: 'RISK.CEILING_HEADROOM'&gt;
+
+    @pytest.mark.parametrize(("draw", "term", "code"), _P9_BINDING.values(), ids=_P9_BINDING.keys())
+    def test_p9_each_fence_term_binds_an_approval_at_its_edge(
+        draw: FenceDraw, term: str, code: RiskCode
+    ) -&gt; None:
+        """P9 is not vacuous: each term of the fence decides an approval, which R9 sizes up to that
+        term exactly (one quantity step more leaves it) and names with the term's code. For G7 the
+        gap headroom decides the size at the highest leverage G7 allows."""
+        case = _fence_case(draw)
+        answer = evaluate(*case)
+        approval = answer.approval
+        assert approval is not None
+        assert answer.verdict.binding_constraint is code
+&gt;       _assert_inside_the_guard_fence(answer, case)
+
+tests/unit/risk/test_engine_limit_properties.py:1707: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_EAJ2QQY8NVQKXA1KP3V5EK52DB', book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue=&lt;Contrac...1139966'), approval_hash='0142fed04569c96ef2f30b5c937f7db074e401cc89fc276d305cae440216d99d'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2#9...urce.SBOX_LAST: 'SBOX_LAST'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_limit_properties" name="test_p9_every_approval_lies_inside_the_guard_fence" time="5.211"><failure message="AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'&#10;  &#10;  - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&#10;  + 0000000000000000000000000000000000000000000000000000000000000000&#10;(note: 16 other explicit examples also failed with this error; use Verbosity.verbose to view)&#10;Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(&#10;    draw=FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;     entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,&#10;      side=&lt;PositionDirection.LONG: 'LONG'&gt;,&#10;      price=Decimal('100'),&#10;      offset_bp=0,&#10;      stop=Decimal('0.01'),&#10;      notional=Decimal('0.09'),&#10;      predicted_rate=Decimal('0'),&#10;      last_rate=Decimal('0')),&#10;     ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),&#10;      leverage=50,&#10;      buffer=Decimal('3'),&#10;      open_positions=10,&#10;      fee=Decimal('0.0006'),&#10;      slippage=Decimal('0.002'),&#10;      m_min=Decimal('0.005'),&#10;      gap_budget_on=True,&#10;      max_slippage_bps=Decimal('20')),&#10;     guard=PaperGuardDraw(day_start_usd=Decimal('10000'),&#10;      daily=Decimal('0.2'),&#10;      day_used=0,&#10;      drawdown=Decimal('0.25'),&#10;      peak_used=0,&#10;      reference=165,&#10;      fast=Decimal('0.1'),&#10;      fast_used=0,&#10;      step=Decimal('0.1'),&#10;      pending=(),&#10;      canary=None),&#10;     fence_margin=Decimal('0.1'),&#10;     m_eff_over_floor=Decimal('0'),&#10;     guard_l_max=50,&#10;     leverage_cap=3,&#10;     fast=False,&#10;     reservation=None,&#10;     held=None),&#10;)">@given(draw=fence_draws())
+&gt;   @example(draw=_P9_QUIET)
+                   ^^^
+
+tests/unit/risk/test_engine_limit_properties.py:1662: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+tests/unit/risk/test_engine_limit_properties.py:1692: in test_p9_every_approval_lies_inside_the_guard_fence
+    _assert_inside_the_guard_fence(answer, case)
+tests/unit/risk/test_engine_limit_properties.py:1383: in _assert_inside_the_guard_fence
+    p, s = _assert_the_form(answer, case)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;Contr...a9f1033'), approval_hash='05830dc954b347c352a04748fc571b06d6d00f922578923f750edce56795a131'), protection_approval=None)
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+
+    def _assert_the_form(answer: GateAnswer, case: _Case) -&gt; tuple[Fraction, Fraction]:
+        """G4 over one approval, and the snapshot it cites; the entry P and the declared stop S."""
+        intent, guard, ceiling, bound, sign = _guarded(case)
+        inputs, policy = case[1], case[5]
+        approval = answer.approval
+        assert approval is not None
+        assert approval.provenance is not None
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        spec = next(row for row in inputs.instruments if row.symbol == intent.symbol)
+        market = next(row for row in inputs.markets if row.symbol == intent.symbol)
+        assert market.mark is not None
+        mark = Fraction(market.mark.mark_price)
+        # The approval names the snapshot the fence is judged against (P4:1682, 1745): his ceilings,
+        # these GuardFacts (their wire hash and sequence), the bracket table and the mark it read.
+        cited = approval.provenance
+&gt;       assert cited.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256
+E       AssertionError: assert '0000000000000000000000000000000000000000000000000000000000000000' == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E         
+E         - aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+E         + 0000000000000000000000000000000000000000000000000000000000000000
+E       (note: 16 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E       Failing explicit example: test_p9_every_approval_lies_inside_the_guard_fence(
+E           draw=FenceDraw(book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E            entry=EntryDraw(family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;,
+E             side=&lt;PositionDirection.LONG: 'LONG'&gt;,
+E             price=Decimal('100'),
+E             offset_bp=0,
+E             stop=Decimal('0.01'),
+E             notional=Decimal('0.09'),
+E             predicted_rate=Decimal('0'),
+E             last_rate=Decimal('0')),
+E            ceiling=CeilingDraw(risk_per_trade=Decimal('0.1'),
+E             leverage=50,
+E             buffer=Decimal('3'),
+E             open_positions=10,
+E             fee=Decimal('0.0006'),
+E             slippage=Decimal('0.002'),
+E             m_min=Decimal('0.005'),
+E             gap_budget_on=True,
+E             max_slippage_bps=Decimal('20')),
+E            guard=PaperGuardDraw(day_start_usd=Decimal('10000'),
+E             daily=Decimal('0.2'),
+E             day_used=0,
+E             drawdown=Decimal('0.25'),
+E             peak_used=0,
+E             reference=165,
+E             fast=Decimal('0.1'),
+E             fast_used=0,
+E             step=Decimal('0.1'),
+E             pending=(),
+E             canary=None),
+E            fence_margin=Decimal('0.1'),
+E            m_eff_over_floor=Decimal('0'),
+E            guard_l_max=50,
+E            leverage_cap=3,
+E            fast=False,
+E            reservation=None,
+E            held=None),
+E       )
+
+tests/unit/risk/test_engine_limit_properties.py:1147: AssertionError</failure></testcase></testsuite></testsuites>

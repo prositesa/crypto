@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.699" timestamp="2026-10-24T09:19:32.302867+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_doc_coin_m_fee_faq_example_in_the_coin" time="0.003"><failure message="AssertionError: assert Decimal('0.09897071') == Decimal('0.09897070')&#10; +  where Decimal('0.09897071') = coin_value(Decimal('10'), Decimal('100'), Decimal('10104'))&#10; +    where Decimal('10') = Decimal(10)&#10; +    and   Decimal('10104') = Decimal(10104)&#10; +  and   Decimal('0.09897070') = Decimal('0.09897070')">def test_doc_coin_m_fee_faq_example_in_the_coin() -&gt; None:
+        # 10 x 100 / 10104 = 0.09897070 BTC (cut); 0.05% of it is 0.000049485 BTC (DOC fee FAQ)
+        cs = captured_spec("BTCUSD_PERP").contract_size
+        assert cs is not None
+&gt;       assert coin_value(Decimal(10), cs, Decimal(10_104)) == Decimal("0.09897070")
+E       AssertionError: assert Decimal('0.09897071') == Decimal('0.09897070')
+E        +  where Decimal('0.09897071') = coin_value(Decimal('10'), Decimal('100'), Decimal('10104'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('10104') = Decimal(10104)
+E        +  and   Decimal('0.09897070') = Decimal('0.09897070')
+
+tests/unit/risk/test_risk_math_golden.py:293: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_g11_live_2026_10_10_coin_value_is_cut_not_rounded" time="0.002"><failure message="AssertionError: assert Decimal('0.31070769') == Decimal('0.31070768')&#10; +  where Decimal('0.31070769') = coin_value(Decimal('257'), Decimal('100'), Decimal('82714.4'))&#10; +    where Decimal('257') = Decimal(257)&#10; +    and   Decimal('82714.4') = Decimal('82714.4')&#10; +  and   Decimal('0.31070768') = Decimal('0.31070768')">def test_g11_live_2026_10_10_coin_value_is_cut_not_rounded() -&gt; None:
+        cs = captured_spec("BTCUSD_PERP").contract_size
+        assert cs is not None
+        assert cs == Decimal(100)
+        # exact 0.3107076881...: the exchange's baseQty was 0.31070768
+&gt;       assert coin_value(Decimal(257), cs, Decimal("82714.4")) == Decimal("0.31070768")
+E       AssertionError: assert Decimal('0.31070769') == Decimal('0.31070768')
+E        +  where Decimal('0.31070769') = coin_value(Decimal('257'), Decimal('100'), Decimal('82714.4'))
+E        +    where Decimal('257') = Decimal(257)
+E        +    and   Decimal('82714.4') = Decimal('82714.4')
+E        +  and   Decimal('0.31070768') = Decimal('0.31070768')
+
+tests/unit/risk/test_risk_math_golden.py:276: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,24 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_a_cum_of_unknown_unit_is_never_used ___________________
+
+    def test_a_cum_of_unknown_unit_is_never_used() -> None:
+        # COIN-M on a USD (notional) basis: the synthetic table's cum is 0, which is usable; a non-zero
+        # cum on that basis has no known unit, so there is no maintenance margin and no estimate.
+        usd_basis = make_table([("0", "50000", "0.01", "5", 20)], basis=BracketBasis.NOTIONAL)
+>       assert (
+            maintenance_margin(
+                usd_basis, quantity=Decimal(10), price=Decimal(50_000), contract_size=Decimal(100)
+            )
+            is None
+        )
+E       AssertionError: assert Decimal('-4.99980000') is None
+E        +  where Decimal('-4.99980000') = maintenance_margin(BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('5'), max_leverage=20),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Decimal('50000'), contract_size=Decimal('100'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('50000') = Decimal(50000)
+E        +    and   Decimal('100') = Decimal(100)
+
+tests/unit/risk/test_risk_math_golden.py:420: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_cum_of_unknown_unit_is_never_used
+1 failed in 0.78s

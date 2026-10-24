@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.633" timestamp="2026-10-24T09:19:56.722394+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position" time="0.002"><failure message="AssertionError: assert Decimal('47500') == Decimal('47368.42105263157894736842105263157894737')&#10; +  where Decimal('47368.42105263157894736842105263157894737') = Decimal('47368.42105263157894736842105263157894737')">def test_an_inverse_combined_entry_is_the_harmonic_mean_rounded_against_the_position() -&gt; None:
+        legs = [(Decimal(10), Decimal(50_000)), (Decimal(10), Decimal(45_000))]
+        exact = Fraction(20) / (Fraction(10, 50_000) + Fraction(10, 45_000))
+        assert exact == Fraction(900_000, 19)
+        long_entry = combined_entry(legs, side=LONG, contract_size=Decimal(100))
+        short_entry = combined_entry(legs, side=SHORT, contract_size=Decimal(100))
+&gt;       assert long_entry == Decimal("47368.42105263157894736842105263157894737")
+E       AssertionError: assert Decimal('47500') == Decimal('47368.42105263157894736842105263157894737')
+E        +  where Decimal('47368.42105263157894736842105263157894737') = Decimal('47368.42105263157894736842105263157894737')
+
+tests/unit/risk/test_risk_math_golden.py:1318: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_properties" name="test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too" time="0.084"><failure message="assert Fraction(3255143165365859674994000119997600047999, 3255143230469374987500249995000099998) &lt; Fraction(1, 10000000000000000000000000)&#10; +  where Fraction(3255143165365859674994000119997600047999, 3255143230469374987500249995000099998) = abs((Fraction(81380207519531249999999999999999999999999000, 1627571615234687493750124997500049999) - Fraction(99999999, 2)))&#10;(note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)&#10;Failing explicit example: test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too(&#10;    legs=[(1, 1), (50000, 100000000)],&#10;    side=&lt;PositionDirection.SHORT: 'SHORT'&gt;,&#10;    exit_ticks=1,&#10;    contract_size=Decimal('10'),&#10;)">@given(legs=LEGS, side=SIDES, exit_ticks=PRICE_TICKS, contract_size=st.sampled_from(CONTRACT_SIZES))
+&gt;   @example(
+              
+        legs=[(10, 5_000_000), (10, 4_500_000)],
+        side=LONG,
+        exit_ticks=4_800_000,
+        contract_size=Decimal(100),
+    )
+
+tests/unit/risk/test_risk_math_properties.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+legs = [(1, 1), (50000, 100000000)], side = &lt;PositionDirection.SHORT: 'SHORT'&gt;
+exit_ticks = 1, contract_size = Decimal('10')
+
+    @given(legs=LEGS, side=SIDES, exit_ticks=PRICE_TICKS, contract_size=st.sampled_from(CONTRACT_SIZES))
+    @example(
+        legs=[(10, 5_000_000), (10, 4_500_000)],
+        side=LONG,
+        exit_ticks=4_800_000,
+        contract_size=Decimal(100),
+    )
+    @example(legs=[(1, 1), (50_000, 10**8)], side=SHORT, exit_ticks=1, contract_size=Decimal(10))
+    def test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too(
+        legs: list[tuple[int, int]], side: PositionDirection, exit_ticks: int, contract_size: Decimal
+    ) -&gt; None:
+        sign = SIGN[side]
+        tick = Decimal("0.01")
+        pairs = [(Decimal(size), _price(ticks, tick)) for size, ticks in legs]
+        exit_price = Fraction(_price(exit_ticks, tick))
+        total = sum(Fraction(size) for size, _ in pairs)
+        cs = Fraction(contract_size)
+        tolerance = Fraction(1, 10**25)
+    
+        inverse_entry = Fraction(combined_entry(pairs, side=side, contract_size=contract_size))
+        harmonic = total / sum(Fraction(size) / Fraction(price) for size, price in pairs)
+        legs_inverse = sum(
+            sign * Fraction(size) * cs * (1 / Fraction(price) - 1 / exit_price) for size, price in pairs
+        )
+        combined_inverse = sign * total * cs * (1 / inverse_entry - 1 / exit_price)
+&gt;       assert abs(combined_inverse - legs_inverse) &lt; tolerance
+E       assert Fraction(3255143165365859674994000119997600047999, 3255143230469374987500249995000099998) &lt; Fraction(1, 10000000000000000000000000)
+E        +  where Fraction(3255143165365859674994000119997600047999, 3255143230469374987500249995000099998) = abs((Fraction(81380207519531249999999999999999999999999000, 1627571615234687493750124997500049999) - Fraction(99999999, 2)))
+E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E       Failing explicit example: test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too(
+E           legs=[(1, 1), (50000, 100000000)],
+E           side=&lt;PositionDirection.SHORT: 'SHORT'&gt;,
+E           exit_ticks=1,
+E           contract_size=Decimal('10'),
+E       )
+
+tests/unit/risk/test_risk_math_properties.py:268: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,33 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_a_cum_that_jumps_at_a_floor_is_reported_with_the_value_it_should_have __
+
+    def test_a_cum_that_jumps_at_a_floor_is_reported_with_the_value_it_should_have() -> None:
+        broken = make_table(
+            [
+                ("0", "50000", "0.004", "0", 125),
+                ("50000", "250000", "0.005", "50", 100),
+                ("250000", "1000000", "0.01", "1301", 50),
+            ]
+        )
+        report = cum_continuity_report(broken)
+>       assert not report.continuous
+E       AssertionError: assert not True
+E        +  where True = CumContinuity(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, gaps=()).continuous
+
+tests/unit/risk/test_risk_math_golden.py:365: AssertionError
+_ test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure __
+
+    def test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure() -> None:
+        # cum jumps by 1 at 90.5: tier 2's price (89.90) lies in tier 1 and tier 1's (90.91) in tier 2
+        swinging = make_table([("0", "90.5", "0.01", "0", 20), ("90.5", "1000", "0.01", "1", 20)])
+>       assert not cum_continuity_report(swinging).continuous
+E       AssertionError: assert not True
+E        +  where True = CumContinuity(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, gaps=()).continuous
+E        +    where CumContinuity(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, gaps=()) = cum_continuity_report(BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('90.5'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('0'), max_leverage=20), BracketTier(floor=Decimal('90.5'), cap=Decimal('1000'), maint_margin_ratio=Decimal('0.01'), cum=Decimal('1'), max_leverage=20)), as_of_utc_ns=1792040598000000000))
+
+tests/unit/risk/test_risk_math_golden.py:960: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_cum_that_jumps_at_a_floor_is_reported_with_the_value_it_should_have
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_table_whose_tiers_send_the_estimate_back_and_forth_is_a_calc_failure
+2 failed in 0.78s

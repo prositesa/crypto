@@ -1,0 +1,32 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 54
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_liquidation_goldens_and_worked_examples[C4-WORKED-ethusd-perp-long-5x]",
+   "kind": "failed",
+   "fingerprint": "b2a84f27a49b24ea09fbfb71a460d5ce9ab5aa7bef621b01358db22e86384950",
+   "lines": [
+    "E       AssertionError: assert Decimal('3941.18') == Decimal('3350.00')",
+    "E        +  where Decimal('3941.18') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('3941.18'), tier_index=0, iterations=1).price"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_plan_formula_puts_the_balance_on_the_maintenance_margin[C4-WORKED-ethusd-perp-long-5x]",
+   "kind": "failed",
+   "fingerprint": "b79d70cc68fc8a829cd2b67a3b1908a3344b8f8ae79d6e1b9652a5651281cd9a",
+   "lines": [
+    "E       AssertionError: assert Fraction(197059, 50) == Fraction(3350, 1)",
+    "E        +  where Fraction(197059, 50) = Fraction(Decimal('3941.18'))",
+    "E        +    where Decimal('3941.18') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('3941.18'), tier_index=0, iterations=1).price",
+    "E        +  and   Fraction(3350, 1) = toward_entry(Fraction(3350, 1), Fraction(1, 100), 1)",
+    "E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))"
+   ]
+  }
+ ],
+ "skips": {}
+}

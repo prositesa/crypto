@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="0.741" timestamp="2026-10-24T09:20:19.769627+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_stop_is_rounded_toward_the_entry[LONG-81518.61-81518.7]" time="0.004"><failure message="AssertionError: assert Decimal('81518.60') == Decimal('81518.7')&#10; +  where Decimal('81518.60') = stop_toward_entry(Decimal('81518.61'), side=&lt;PositionDirection.LONG: 'LONG'&gt;, tick=Decimal('0.10'))&#10; +    where Decimal('81518.61') = Decimal('81518.61')&#10; +  and   Decimal('81518.7') = Decimal('81518.7')">side = &lt;PositionDirection.LONG: 'LONG'&gt;, stop = '81518.61', expected = '81518.7'
+
+    @pytest.mark.parametrize(
+        ("side", "stop", "expected"),
+        [
+            (LONG, "81518.61", "81518.7"),
+            (LONG, "81518.60", "81518.6"),
+            (SHORT, "83999.99", "83999.9"),
+            (SHORT, "84000.00", "84000.0"),
+        ],
+    )
+    def test_a_stop_is_rounded_toward_the_entry(
+        side: PositionDirection, stop: str, expected: str
+    ) -&gt; None:
+        tick = captured_spec("BTCUSDT").tick
+&gt;       assert stop_toward_entry(Decimal(stop), side=side, tick=tick) == Decimal(expected)
+E       AssertionError: assert Decimal('81518.60') == Decimal('81518.7')
+E        +  where Decimal('81518.60') = stop_toward_entry(Decimal('81518.61'), side=&lt;PositionDirection.LONG: 'LONG'&gt;, tick=Decimal('0.10'))
+E        +    where Decimal('81518.61') = Decimal('81518.61')
+E        +  and   Decimal('81518.7') = Decimal('81518.7')
+
+tests/unit/risk/test_risk_math_golden.py:233: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_stop_is_rounded_toward_the_entry[LONG-81518.60-81518.6]" time="0.003" /><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_stop_is_rounded_toward_the_entry[SHORT-83999.99-83999.9]" time="0.003"><failure message="AssertionError: assert Decimal('84000.00') == Decimal('83999.9')&#10; +  where Decimal('84000.00') = stop_toward_entry(Decimal('83999.99'), side=&lt;PositionDirection.SHORT: 'SHORT'&gt;, tick=Decimal('0.10'))&#10; +    where Decimal('83999.99') = Decimal('83999.99')&#10; +  and   Decimal('83999.9') = Decimal('83999.9')">side = &lt;PositionDirection.SHORT: 'SHORT'&gt;, stop = '83999.99'
+expected = '83999.9'
+
+    @pytest.mark.parametrize(
+        ("side", "stop", "expected"),
+        [
+            (LONG, "81518.61", "81518.7"),
+            (LONG, "81518.60", "81518.6"),
+            (SHORT, "83999.99", "83999.9"),
+            (SHORT, "84000.00", "84000.0"),
+        ],
+    )
+    def test_a_stop_is_rounded_toward_the_entry(
+        side: PositionDirection, stop: str, expected: str
+    ) -&gt; None:
+        tick = captured_spec("BTCUSDT").tick
+&gt;       assert stop_toward_entry(Decimal(stop), side=side, tick=tick) == Decimal(expected)
+E       AssertionError: assert Decimal('84000.00') == Decimal('83999.9')
+E        +  where Decimal('84000.00') = stop_toward_entry(Decimal('83999.99'), side=&lt;PositionDirection.SHORT: 'SHORT'&gt;, tick=Decimal('0.10'))
+E        +    where Decimal('83999.99') = Decimal('83999.99')
+E        +  and   Decimal('83999.9') = Decimal('83999.9')
+
+tests/unit/risk/test_risk_math_golden.py:233: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_stop_is_rounded_toward_the_entry[SHORT-84000.00-84000.0]" time="0.002" /></testsuite></testsuites>

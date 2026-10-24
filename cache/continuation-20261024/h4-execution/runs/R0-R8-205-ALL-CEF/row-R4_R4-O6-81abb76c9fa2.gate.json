@@ -1,0 +1,33 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_only_adverse_funding_adds_to_the_loss[LONG--0.0001-0]",
+   "kind": "failed",
+   "fingerprint": "c22bf7122c7967b1a095545b58a67c501414c91e9c8a7583b2a25e3eaf97d4fd",
+   "lines": [
+    "E       AssertionError: assert (Decimal('2735.172') - Decimal('2760')) == Decimal('0')",
+    "E        +  where Decimal('2735.172') = <function test_only_adverse_funding_adds_to_the_loss.<locals>.loss at 0x?>('-0.0001')",
+    "E        +  and   Decimal('2760') = <function test_only_adverse_funding_adds_to_the_loss.<locals>.loss at 0x?>('0')",
+    "E        +  and   Decimal('0') = Decimal('0')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_only_adverse_funding_adds_to_the_loss[SHORT-0.0001-0]",
+   "kind": "failed",
+   "fingerprint": "4a93ac0ace7217fbdd219dcbf9d68fd0bdf7c7ff723e440ce1e240fb09d00d15",
+   "lines": [
+    "E       AssertionError: assert (Decimal('2215.172') - Decimal('2240')) == Decimal('0')",
+    "E        +  where Decimal('2215.172') = <function test_only_adverse_funding_adds_to_the_loss.<locals>.loss at 0x?>('0.0001')",
+    "E        +  and   Decimal('2240') = <function test_only_adverse_funding_adds_to_the_loss.<locals>.loss at 0x?>('0')",
+    "E        +  and   Decimal('0') = Decimal('0')"
+   ]
+  }
+ ],
+ "skips": {}
+}

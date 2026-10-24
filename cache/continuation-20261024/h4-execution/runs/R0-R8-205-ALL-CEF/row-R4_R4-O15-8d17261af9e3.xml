@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.619" timestamp="2026-10-24T09:21:30.946623+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_tier_that_never_liquidates_defers_to_the_lowest_tier" time="0.003"><failure message="AssertionError: assert (&lt;LiquidationStatus.NONE: 'NONE'&gt;, 1, 1) == (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, 0, 2)&#10;  &#10;  At index 0 diff: &lt;LiquidationStatus.NONE: 'NONE'&gt; != &lt;LiquidationStatus.PRICE: 'PRICE'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;LiquidationStatus.PRICE: 'PRICE'&gt;,&#10;  ?                        ^^^^    ^^^^&#10;  +     &lt;LiquidationStatus.NONE: 'NONE'&gt;,&#10;  ?                        ^^^    ^^^&#10;  -     0,&#10;  ?     ^&#10;  +     1,&#10;  ?     ^&#10;  -     2,&#10;  ?     ^&#10;  +     1,&#10;  ?     ^&#10;    )">def test_a_tier_that_never_liquidates_defers_to_the_lowest_tier() -&gt; None:
+        # Long 1 at 2,000 (notional 2,000 in tier 2) at 2x, WB 1,000. Tier 2 (55%, cum 1,026 by the
+        # recursion) never meets the balance: 1,000 + 1,026 - 2,000 &gt; 0. But the notional falls with
+        # the price, and on tier 1 (1%, cum 0) the balance meets the margin at 1,010.10...: at 1,010
+        # the balance is 10 and the maintenance margin 10.10. Reading tier 2's "never" as the answer
+        # would call a liquidating position safe.
+        table = make_table([("0", "1900", "0.01", "0", 20), ("1900", "1000000", "0.55", "1026", 1)])
+        assert cum_continuity_report(table).continuous
+        estimate = liquidation_price(
+            table,
+            model=USDM,
+            side=LONG,
+            quantity=Decimal(1),
+            entry_price=Decimal(2_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=None,
+            tick=CENT,
+            cross=None,
+            venue_terms=None,
+        )
+&gt;       assert (estimate.status, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            0,
+            2,
+        )
+E       AssertionError: assert (&lt;LiquidationStatus.NONE: 'NONE'&gt;, 1, 1) == (&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, 0, 2)
+E         
+E         At index 0 diff: &lt;LiquidationStatus.NONE: 'NONE'&gt; != &lt;LiquidationStatus.PRICE: 'PRICE'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;LiquidationStatus.PRICE: 'PRICE'&gt;,
+E         ?                        ^^^^    ^^^^
+E         +     &lt;LiquidationStatus.NONE: 'NONE'&gt;,
+E         ?                        ^^^    ^^^
+E         -     0,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E         -     2,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:799: AssertionError</failure></testcase></testsuite></testsuites>

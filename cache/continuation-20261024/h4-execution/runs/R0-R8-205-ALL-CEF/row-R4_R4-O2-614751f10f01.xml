@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.626" timestamp="2026-10-24T09:20:25.331823+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_pool_under_maintenance_at_every_price_is_immediate_never_none[linear-short]" time="0.003"><failure message="AssertionError: assert (&lt;LiquidationStatus.NONE: 'NONE'&gt;, None) == (&lt;LiquidationStatus.IMMEDIATE: 'IMMEDIATE'&gt;, None)&#10;  &#10;  At index 0 diff: &lt;LiquidationStatus.NONE: 'NONE'&gt; != &lt;LiquidationStatus.IMMEDIATE: 'IMMEDIATE'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;LiquidationStatus.IMMEDIATE: 'IMMEDIATE'&gt;,&#10;  +     &lt;LiquidationStatus.NONE: 'NONE'&gt;,&#10;        None,&#10;    )">table = BracketTable(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;...0000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10)), as_of_utc_ns=1792040598000000000)
+side = &lt;PositionDirection.SHORT: 'SHORT'&gt;
+rest = CrossPool(other_maintenance=Decimal('0'), other_upnl=Decimal('-2001'))
+cs = None
+
+    @pytest.mark.parametrize(
+        ("table", "side", "rest", "cs"),
+        [
+            # a linear short whose pool is under water: WB + cum + |Q| EP &lt;= 0
+            (FAQ_BTC_TABLE, SHORT, _pool("0", "-2001"), None),
+            # an inverse long whose pool is under water: (WB + cum) + N CS / EP &lt;= 0
+            (COIN_M_ONE_TIER, LONG, _pool("0.0001", "-0.03"), "100"),
+        ],
+        ids=["linear-short", "inverse-long"],
+    )
+    def test_a_pool_under_maintenance_at_every_price_is_immediate_never_none(
+        table: BracketTable, side: PositionDirection, rest: CrossPool, cs: str | None
+    ) -&gt; None:
+        quantity, entry, wallet = (
+            (Decimal("0.02"), Decimal(50_000), Decimal(1_000))
+            if cs is None
+            else (Decimal(10), Decimal(50_000), Decimal("0.01"))
+        )
+        estimate = liquidation_price(
+            table,
+            model=binance_model(cs),
+            side=side,
+            quantity=quantity,
+            entry_price=entry,
+            wallet=wallet,
+            contract_size=None if cs is None else Decimal(cs),
+            contract_value=None,
+            tick=CENT,
+            cross=rest,
+            venue_terms=None,
+        )
+&gt;       assert (estimate.status, estimate.price) == (LiquidationStatus.IMMEDIATE, None)
+E       AssertionError: assert (&lt;LiquidationStatus.NONE: 'NONE'&gt;, None) == (&lt;LiquidationStatus.IMMEDIATE: 'IMMEDIATE'&gt;, None)
+E         
+E         At index 0 diff: &lt;LiquidationStatus.NONE: 'NONE'&gt; != &lt;LiquidationStatus.IMMEDIATE: 'IMMEDIATE'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;LiquidationStatus.IMMEDIATE: 'IMMEDIATE'&gt;,
+E         +     &lt;LiquidationStatus.NONE: 'NONE'&gt;,
+E               None,
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:868: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_pool_under_maintenance_at_every_price_is_immediate_never_none[inverse-long]" time="0.002" /></testsuite></testsuites>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.662" timestamp="2026-10-24T09:19:37.106555+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_doc_coin_m_fee_faq_example_in_the_coin" time="0.003"><failure message="AssertionError: assert Decimal('50.52000000') == Decimal('0.00004949')&#10; +  where Decimal('0.00004949') = Decimal('0.00004949')">def test_doc_coin_m_fee_faq_example_in_the_coin() -&gt; None:
+        # 10 x 100 / 10104 = 0.09897070 BTC (cut); 0.05% of it is 0.000049485 BTC (DOC fee FAQ)
+        cs = captured_spec("BTCUSD_PERP").contract_size
+        assert cs is not None
+        assert coin_value(Decimal(10), cs, Decimal(10_104)) == Decimal("0.09897070")
+        fee = fee_estimate(quantity=Decimal(10), price=Decimal(10_104), rate=TAKER, contract_size=cs)
+&gt;       assert fee == Decimal("0.00004949")
+E       AssertionError: assert Decimal('50.52000000') == Decimal('0.00004949')
+E        +  where Decimal('0.00004949') = Decimal('0.00004949')
+
+tests/unit/risk/test_risk_math_golden.py:295: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin" time="0.001"><failure message="AssertionError: assert Decimal('10000.00000000') == Decimal('0.0016')&#10; +  where Decimal('0.0016') = Decimal('0.0016')">def test_g12_doc_faq_ceccfcfb_coin_m_maintenance_margin_in_the_coin() -&gt; None:
+        # 100 contracts x 100 / 25,000 = 0.4 BTC of notional, 0.4%, cum 0 -&gt; 0.0016 BTC
+        margin = maintenance_margin(
+            COIN_M_ONE_TIER, quantity=Decimal(100), price=Decimal(25_000), contract_size=Decimal(100)
+        )
+&gt;       assert margin == Decimal("0.0016")
+E       AssertionError: assert Decimal('10000.00000000') == Decimal('0.0016')
+E        +  where Decimal('0.0016') = Decimal('0.0016')
+
+tests/unit/risk/test_risk_math_golden.py:328: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.662" timestamp="2026-10-24T09:21:25.355653+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_the_initial_margin_of_an_inverse_position_is_in_the_coin" time="0.002"><failure message="AssertionError: assert Decimal('2766.66666666') == Decimal('2766.66666667')&#10; +  where Decimal('2766.66666667') = Decimal('2766.66666667')">def test_the_initial_margin_of_an_inverse_position_is_in_the_coin() -&gt; None:
+        # C1: 10 contracts of 100 USD at 100,000 and 10x hold 0.001 BTC
+        margin = initial_margin(
+            quantity=Decimal(10), price=Decimal(100_000), leverage=10, contract_size=Decimal(100)
+        )
+        assert margin == Decimal("0.001")
+        # 3x does not divide evenly: the requirement is rounded up
+        third = initial_margin(
+            quantity=Decimal(2), price=Decimal(4_150), leverage=3, contract_size=None
+        )
+&gt;       assert third == Decimal("2766.66666667")
+E       AssertionError: assert Decimal('2766.66666666') == Decimal('2766.66666667')
+E        +  where Decimal('2766.66666667') = Decimal('2766.66666667')
+
+tests/unit/risk/test_risk_math_golden.py:1117: AssertionError</failure></testcase></testsuite></testsuites>

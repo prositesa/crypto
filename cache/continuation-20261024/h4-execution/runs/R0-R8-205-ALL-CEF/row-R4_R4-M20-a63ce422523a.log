@@ -1,0 +1,35 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_doc_coin_m_fee_faq_example_in_the_coin __________________
+
+    def test_doc_coin_m_fee_faq_example_in_the_coin() -> None:
+        # 10 x 100 / 10104 = 0.09897070 BTC (cut); 0.05% of it is 0.000049485 BTC (DOC fee FAQ)
+        cs = captured_spec("BTCUSD_PERP").contract_size
+        assert cs is not None
+>       assert coin_value(Decimal(10), cs, Decimal(10_104)) == Decimal("0.09897070")
+E       AssertionError: assert Decimal('0.09897071') == Decimal('0.09897070')
+E        +  where Decimal('0.09897071') = coin_value(Decimal('10'), Decimal('100'), Decimal('10104'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('10104') = Decimal(10104)
+E        +  and   Decimal('0.09897070') = Decimal('0.09897070')
+
+tests/unit/risk/test_risk_math_golden.py:293: AssertionError
+____________ test_g11_live_2026_10_10_coin_value_is_cut_not_rounded ____________
+
+    def test_g11_live_2026_10_10_coin_value_is_cut_not_rounded() -> None:
+        cs = captured_spec("BTCUSD_PERP").contract_size
+        assert cs is not None
+        assert cs == Decimal(100)
+        # exact 0.3107076881...: the exchange's baseQty was 0.31070768
+>       assert coin_value(Decimal(257), cs, Decimal("82714.4")) == Decimal("0.31070768")
+E       AssertionError: assert Decimal('0.31070769') == Decimal('0.31070768')
+E        +  where Decimal('0.31070769') = coin_value(Decimal('257'), Decimal('100'), Decimal('82714.4'))
+E        +    where Decimal('257') = Decimal(257)
+E        +    and   Decimal('82714.4') = Decimal('82714.4')
+E        +  and   Decimal('0.31070768') = Decimal('0.31070768')
+
+tests/unit/risk/test_risk_math_golden.py:276: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_doc_coin_m_fee_faq_example_in_the_coin
+FAILED tests/unit/risk/test_risk_math_golden.py::test_g11_live_2026_10_10_coin_value_is_cut_not_rounded
+2 failed in 0.78s

@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_a_pool_under_maintenance_at_every_price_is_immediate_never_none[linear-short]",
+   "kind": "failed",
+   "fingerprint": "471f6fbae7d518717eedc1861d6480395fcd93a917e3565c2f0cfb6fd8169968",
+   "lines": [
+    "E       AssertionError: assert (<LiquidationStatus.NONE: 'NONE'>, None) == (<LiquidationStatus.IMMEDIATE: 'IMMEDIATE'>, None)",
+    "E",
+    "E         At index 0 diff: <LiquidationStatus.NONE: 'NONE'> != <LiquidationStatus.IMMEDIATE: 'IMMEDIATE'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <LiquidationStatus.IMMEDIATE: 'IMMEDIATE'>,",
+    "E         +     <LiquidationStatus.NONE: 'NONE'>,",
+    "E               None,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

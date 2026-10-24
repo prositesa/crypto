@@ -1,0 +1,54 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_a_tier_that_never_liquidates_defers_to_the_lowest_tier __________
+
+    def test_a_tier_that_never_liquidates_defers_to_the_lowest_tier() -> None:
+        # Long 1 at 2,000 (notional 2,000 in tier 2) at 2x, WB 1,000. Tier 2 (55%, cum 1,026 by the
+        # recursion) never meets the balance: 1,000 + 1,026 - 2,000 > 0. But the notional falls with
+        # the price, and on tier 1 (1%, cum 0) the balance meets the margin at 1,010.10...: at 1,010
+        # the balance is 10 and the maintenance margin 10.10. Reading tier 2's "never" as the answer
+        # would call a liquidating position safe.
+        table = make_table([("0", "1900", "0.01", "0", 20), ("1900", "1000000", "0.55", "1026", 1)])
+        assert cum_continuity_report(table).continuous
+        estimate = liquidation_price(
+            table,
+            model=USDM,
+            side=LONG,
+            quantity=Decimal(1),
+            entry_price=Decimal(2_000),
+            wallet=Decimal(1_000),
+            contract_size=None,
+            contract_value=None,
+            tick=CENT,
+            cross=None,
+            venue_terms=None,
+        )
+>       assert (estimate.status, estimate.tier_index, estimate.iterations) == (
+            LiquidationStatus.PRICE,
+            0,
+            2,
+        )
+E       AssertionError: assert (<LiquidationStatus.NONE: 'NONE'>, 1, 1) == (<LiquidationStatus.PRICE: 'PRICE'>, 0, 2)
+E         
+E         At index 0 diff: <LiquidationStatus.NONE: 'NONE'> != <LiquidationStatus.PRICE: 'PRICE'>
+E         
+E         Full diff:
+E           (
+E         -     <LiquidationStatus.PRICE: 'PRICE'>,
+E         ?                        ^^^^    ^^^^
+E         +     <LiquidationStatus.NONE: 'NONE'>,
+E         ?                        ^^^    ^^^
+E         -     0,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E         -     2,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E           )
+
+tests/unit/risk/test_risk_math_golden.py:799: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_tier_that_never_liquidates_defers_to_the_lowest_tier
+1 failed in 0.73s

@@ -1,0 +1,38 @@
+{
+  "bundle_sha256": "311d8562b8af8a854fa23138c5d224611a7aa0cc8ce32ba491df1b335c8e4cfc",
+  "complete_payload_sha256": "94a1d5af48ecd05b7274455538d8d52539fa3a6118ba32c4d891911d3b71a871",
+  "id": "H4-R11-RV-D-G8-reserved-pairs",
+  "restored": true,
+  "schema": "h4-composite-journal-v1",
+  "target_restores": [
+    {
+      "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "byte_exact_restored": true,
+      "path": "src/trader_domain/risk_ceilings.py",
+      "restored_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    {
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "byte_exact_restored": true,
+      "path": "src/trader_domain/risk_verify.py",
+      "restored_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
+    }
+  ],
+  "targets": [
+    {
+      "backup": "backups/ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253.bin",
+      "base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+      "mutant_sha256": "6af1c20886d80e41426cdc2b852dfdda474a50251e63b81d95e3c86d4c369b63",
+      "path": "src/trader_domain/risk_ceilings.py",
+      "target_kind": "python_module"
+    },
+    {
+      "backup": "backups/b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309.bin",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "cd64febc227cf6e24cb32954723f6932cafa9f4c76170be126c356c73a73537b",
+      "path": "src/trader_domain/risk_verify.py",
+      "target_kind": "python_module"
+    }
+  ],
+  "whole_inventory_restored": true
+}

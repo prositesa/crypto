@@ -1,0 +1,55 @@
+F.F.                                                                     [100%]
+=================================== FAILURES ===================================
+________ test_a_stop_is_rounded_toward_the_entry[LONG-81518.61-81518.7] ________
+
+side = <PositionDirection.LONG: 'LONG'>, stop = '81518.61', expected = '81518.7'
+
+    @pytest.mark.parametrize(
+        ("side", "stop", "expected"),
+        [
+            (LONG, "81518.61", "81518.7"),
+            (LONG, "81518.60", "81518.6"),
+            (SHORT, "83999.99", "83999.9"),
+            (SHORT, "84000.00", "84000.0"),
+        ],
+    )
+    def test_a_stop_is_rounded_toward_the_entry(
+        side: PositionDirection, stop: str, expected: str
+    ) -> None:
+        tick = captured_spec("BTCUSDT").tick
+>       assert stop_toward_entry(Decimal(stop), side=side, tick=tick) == Decimal(expected)
+E       AssertionError: assert Decimal('81518.60') == Decimal('81518.7')
+E        +  where Decimal('81518.60') = stop_toward_entry(Decimal('81518.61'), side=<PositionDirection.LONG: 'LONG'>, tick=Decimal('0.10'))
+E        +    where Decimal('81518.61') = Decimal('81518.61')
+E        +  and   Decimal('81518.7') = Decimal('81518.7')
+
+tests/unit/risk/test_risk_math_golden.py:233: AssertionError
+_______ test_a_stop_is_rounded_toward_the_entry[SHORT-83999.99-83999.9] ________
+
+side = <PositionDirection.SHORT: 'SHORT'>, stop = '83999.99'
+expected = '83999.9'
+
+    @pytest.mark.parametrize(
+        ("side", "stop", "expected"),
+        [
+            (LONG, "81518.61", "81518.7"),
+            (LONG, "81518.60", "81518.6"),
+            (SHORT, "83999.99", "83999.9"),
+            (SHORT, "84000.00", "84000.0"),
+        ],
+    )
+    def test_a_stop_is_rounded_toward_the_entry(
+        side: PositionDirection, stop: str, expected: str
+    ) -> None:
+        tick = captured_spec("BTCUSDT").tick
+>       assert stop_toward_entry(Decimal(stop), side=side, tick=tick) == Decimal(expected)
+E       AssertionError: assert Decimal('84000.00') == Decimal('83999.9')
+E        +  where Decimal('84000.00') = stop_toward_entry(Decimal('83999.99'), side=<PositionDirection.SHORT: 'SHORT'>, tick=Decimal('0.10'))
+E        +    where Decimal('83999.99') = Decimal('83999.99')
+E        +  and   Decimal('83999.9') = Decimal('83999.9')
+
+tests/unit/risk/test_risk_math_golden.py:233: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_stop_is_rounded_toward_the_entry[LONG-81518.61-81518.7]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_stop_is_rounded_toward_the_entry[SHORT-83999.99-83999.9]
+2 failed, 2 passed in 0.82s

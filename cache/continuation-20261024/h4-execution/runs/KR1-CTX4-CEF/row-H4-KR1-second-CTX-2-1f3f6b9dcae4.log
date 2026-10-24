@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context __
+
+    def test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context() -> None:
+        observed = funding("-0.000123456789", None)
+        detailed_caps = FundingCaps(max_rate=D("0.00123456789"), min_rate=None)
+        caps = PositionCaps(
+            max_position_size=None,
+            max_open_interest_usd=None,
+            max_open_interest_share=D("0.123456789"),
+            open_interest=D("987.654321"),
+        )
+        with localcontext() as context:
+            context.prec = 2
+            context.traps[Inexact] = True
+>           assert adverse_hourly_rate(SHORT, observed, CAPS) == D("0.000123456789")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_kraken_rows.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_money.py:1121: in adverse_hourly_rate
+    adverse = max(_ZERO, *(sign * capped_hourly_rate(rate, caps) for rate in rates))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7f7be3ef89a0>
+
+>   adverse = max(_ZERO, *(sign * capped_hourly_rate(rate, caps) for rate in rates))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   decimal.Inexact: [<class 'decimal.Inexact'>]
+
+src/trader_domain/risk_money.py:1121: Inexact
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context
+1 failed in 0.80s

@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_the_coin_m_cross_rests_are_the_engines_own_rounded_values ________
+
+    def test_the_coin_m_cross_rests_are_the_engines_own_rounded_values() -> None:
+        # X2: each leg's MM is rounded UP and its uPnL DOWN to 1E-8 BTC (the safe side of the pool)
+        cs = Decimal(100)
+>       assert maintenance_margin(
+            COIN_M_ONE_TIER, quantity=Decimal(10), price=Decimal(97_800), contract_size=cs
+        ) == Decimal("0.00004090")  # exact 0.0000408997955...
+E       AssertionError: assert Decimal('0.00004089') == Decimal('0.00004090')
+E        +  where Decimal('0.00004089') = maintenance_margin(BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.QUANTITY: 'QUANTITY'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('1000000000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125),), as_of_utc_ns=1792040598000000000), quantity=Decimal('10'), price=Decimal('97800'), contract_size=Decimal('100'))
+E        +    where Decimal('10') = Decimal(10)
+E        +    and   Decimal('97800') = Decimal(97800)
+E        +  and   Decimal('0.00004090') = Decimal('0.00004090')
+
+tests/unit/risk/test_risk_math_golden.py:764: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_the_coin_m_cross_rests_are_the_engines_own_rounded_values
+1 failed in 0.78s

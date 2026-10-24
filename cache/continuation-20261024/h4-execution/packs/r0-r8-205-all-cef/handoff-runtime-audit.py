@@ -37,6 +37,13 @@ def xml_identity(node):
 
 
 def audit():
+    terminal_path = H4 / "launchers/R0-R8-205-ALL-CEF-result.json"
+    if not terminal_path.exists():
+        raise SystemExit("Await root terminal notification; frozen38 child/170 baseline receipt remains unchanged.")
+    prior_raw = (PACK / "handoff-incremental-review.json").read_bytes()
+    assert sha(prior_raw) == "e797e6d8aea39fe6bd32a85e5c9954b0a781f74cc41b35182b970e261fd1501a"
+    prior = json.loads(prior_raw)
+    assert prior["completed_mutants_audited"] == 38 and prior["baseline_groups_audited"] == 170
     raw = (RUN / "results.json").read_bytes()
     result = json.loads(raw)
     cat_raw = (PACK / "catalogue.json").read_bytes()
@@ -66,9 +73,24 @@ def audit():
     assert len(ready) == len(cat["mutations"]) == len(result["selected_ids"]) == 205
     assert set(ready) == set(result["selected_ids"])
     profile = {"database_is_none": True, "deadline_is_none": True, "derandomize": True, "max_examples": 500, "name": "gate"}
-    pins, baselines, rows, process_keys = {}, {}, [], []
-    executions, reuse_executions, distinct = Counter(), Counter(), set()
-    reused_groups = []
+    pins, baselines, rows = dict(prior["raw_artifact_sha256"]), dict(prior["baselines"]), list(prior["rows"])
+    process_keys = [tuple(item) for item in prior["process_identity_keys"]]
+    executions, reuse_executions = Counter(prior["fresh_execution_counts"]), Counter(prior["reused_baseline_logical_counts_zero_fresh_credit"])
+    distinct = {node for base in baselines.values() for node in base["nodes"]}
+    distinct.update(node for row in rows for node in row["collection_difference"]["mutant_only"])
+    reused_groups = list(prior["reused_group_ids"])
+    prior_ids = {row["id"] for row in rows}
+    for name, expected in pins.items():
+        assert sha((H4 / name).read_bytes()) == expected, ("Previously reviewed raw bytes changed", name)
+    assert set(baselines) == set(result["baselines"])
+    for key, base in result["baselines"].items():
+        assert base["status"] == "BASELINE_PASS" and base["pid"] == baselines[key]["pid"]
+        assert base["proof"]["collected_nodeids"] == baselines[key]["nodes"]
+    for item in result["results"]:
+        if item["id"] in prior_ids:
+            before = next(row for row in rows if row["id"] == item["id"])
+            assert all(before[key] == item[key] for key in ("id", "status", "pid", "baseline", "path", "mutant_sha256"))
+            assert before["all_failures"] == item["proof"]["failures"]
 
     def pinned(path):
         data = path.read_bytes()
@@ -122,11 +144,9 @@ def audit():
         count.update(cases=xml["cases"], passed=xml["cases"] - xml["failures"], failed=xml["failures"], errors=xml["errors"], skips=xml["skips"])
         return proof, xml, req, origin
 
-    for key, item in result["baselines"].items():
-        proof, xml, req, origin = child(item, inv, inv[item["proof"]["source_target"]["path"]], key)
-        assert item["status"] == "BASELINE_PASS" and item["exit"] == 0 and not proof["failures"]
-        baselines[key] = {"pid": item["pid"], "cases": xml["cases"], "nodes": proof["collected_nodeids"], "selectors": req["targets"], "reused": origin is not None, "reuse_origin": origin}
     for item in result["results"]:
+        if item["id"] in prior_ids:
+            continue
         row = ready[item["id"]]
         prepared = bundle["prepared_ready_rows"][item["id"]]
         assert row["path"] == item["path"] and row["base_sha256"] == item["base_sha256"] == prepared["original_sha256"] == inv[item["path"]]
@@ -163,7 +183,6 @@ def audit():
                 failed = [] if actual is None else [f for f in actual["all_failures"] if f["when"] == "call" and f["actual_assertion"] and match(f["nodeid"], primary)]
                 witnesses.append({"primary": primary, "actual_collected_children": collected, "actual_named_call_failures": failed, "status": "PENDING_TRIAL" if actual is None else "DIRECT_CALL_FAILURE" if failed else "COLLECTED_POSITIVE_CONTROL_STILL_PASSING" if collected else "MISSING_WITNESS"})
             aliases.append({"canonical": group["canonical"], "original_alias": alias["id"], "witnesses": witnesses, "original_alias_has_actual_named_failure": any(w["actual_named_call_failures"] for w in witnesses), "extra_distinct_credit": 0})
-    terminal_path = H4 / "launchers/R0-R8-205-ALL-CEF-result.json"
     terminal = terminal_path.exists() and result.get("completed_selected_rows") is True and result.get("source_unchanged") is True and result.get("private_fully_restored") is True
     final = None
     if terminal:
@@ -174,7 +193,9 @@ def audit():
         assert launched["source_unchanged"] and launched["private_fully_restored"] and launched["completed_selected_rows"]
         final = {"host_exit": host["exit"], "launcher": launched, "all1257_source_private_restored": True, "host_inner_equals_raw": True, "no_active_journal": True}
     output = {"status": "RAW_TERMINAL205_REVIEW_MANUAL_CAUSAL_CLOSURE_PENDING" if terminal else "INCREMENTAL_SAVED_R0_R8_REVIEW_TERMINAL_AND_WHOLE_RESTORE_PENDING", "source_head": manifest["head"], "source_files": 1257, "bundle_sha256": result["bundle_sha256"], "catalogue_sha256": result["catalogue_sha256"], "result_snapshot_sha256": sha(raw), "original_rows": 206, "selected_payload_trials": 205, "baseline_groups_audited": len(baselines), "reused_baseline_groups": len(reused_groups), "fresh_baseline_groups": len(baselines) - len(reused_groups), "reused_group_ids": reused_groups, "fresh_execution_counts": dict(executions), "reused_baseline_logical_counts_zero_fresh_credit": dict(reuse_executions), "distinct_case_count_including_reused_evidence": len(distinct), "process_identity_keys": process_keys, "completed_mutants_audited": len(rows), "pending_ids": sorted(set(ready) - set(by_id)), "summary": dict(Counter(row["status"] for row in rows)), "baselines": baselines, "rows": rows, "canonical_json_original_witnesses": aliases, "source_sensitive_actual_failures": [row for row in rows if row["target_kind"] != "python_module"], "semantic_exception_holds_zero_automatic_credit": [row for row in rows if row["status"] == "INFRA"], "terminal_proof": final, "raw_artifact_sha256": pins, "helper_sha256": sha(Path(__file__).read_bytes()), "H4_credit": 0, "phase_acceptance": False, "limits": "Raw saved child evidence only;33 exact old GREEN baseline groups remain reused/not fresh execution. No prior mutants rerun. Source-text candidates need actual named scanner/graph assertions, not arbitrary compile/import failure. Original canonical_json aliases require their own named failures; passing controls remain explicitly passing. Semantic call exceptions remain raw INFRA/zero automatic credit pending narrow manual cause review. No source/static review replay, tests, process polling, project imports, Git or shared docs edits."}
-    name = "handoff-runtime-review.json" if terminal else "handoff-incremental-review.json"
+    assert terminal, "Final receipt requires host terminal/full source/private restore"
+    output["reused_frozen_review"] = {"path": "handoff-incremental-review.json", "sha256": sha(prior_raw), "children": 38, "baseline_groups": 170, "raw_pins_unchanged": True, "new_children_audited_here": len(rows) - 38}
+    name = "handoff-runtime-review.json"
     (PACK / name).write_bytes((json.dumps(output, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     print(json.dumps({"receipt": name, "sha256": sha((PACK / name).read_bytes()), "status": output["status"], "baselines": len(baselines), "reused": len(reused_groups), "mutants": len(rows), "summary": output["summary"]}))
 

@@ -1,0 +1,49 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_no_tier_holds_a_size_at_or_above_the_last_cap",
+   "kind": "failed",
+   "fingerprint": "6da0402b9a30c77fa10fcf7ea5631d184dd1fbaf92a7c87208b358fc3996b254",
+   "lines": [
+    "E       AssertionError: assert BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) is None",
+    "E        +  where BracketTier(floor=Decimal('10000000'), cap=Decimal('20000000'), maint_margin_ratio=Decimal('0.05'), cum=Decimal('266300'), max_leverage=10) = bracket_for(BracketTable(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, source=<BracketSource.SIGNED_READ: 'SIGNED_READ'>, basis=<BracketBasis.NOTIONAL: 'NOTIONAL'>, tiers=(BracketTier(floor=Decimal('0'), cap=Decimal('50000'), main",
+    "E        +    where Decimal('20000000') = Decimal(20000000)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[0-0]",
+   "kind": "failed",
+   "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+   "lines": [
+    "E       assert None is not None"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[50000-50000]",
+   "kind": "failed",
+   "fingerprint": "1a707920da2afb5652264275dfc38c2d45ff5c31412972dd96d92d507ec1bdd1",
+   "lines": [
+    "E       AssertionError: assert Decimal('0') == Decimal('50000')",
+    "E        +  where Decimal('0') = BracketTier(floor=Decimal('0'), cap=Decimal('50000'), maint_margin_ratio=Decimal('0.004'), cum=Decimal('0'), max_leverage=125).floor",
+    "E        +  and   Decimal('50000') = Decimal('50000')"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_risk_math_golden.py::test_the_tier_holds_its_floor_and_not_its_cap[250000-250000]",
+   "kind": "failed",
+   "fingerprint": "bc69c6dcf19952dc4e2a45fbd51eadd8aeb526ea772b3e1cb5d150c91539c1c9",
+   "lines": [
+    "E       AssertionError: assert Decimal('50000') == Decimal('250000')",
+    "E        +  where Decimal('50000') = BracketTier(floor=Decimal('50000'), cap=Decimal('250000'), maint_margin_ratio=Decimal('0.005'), cum=Decimal('50'), max_leverage=100).floor",
+    "E        +  and   Decimal('250000') = Decimal('250000')"
+   ]
+  }
+ ],
+ "skips": {}
+}

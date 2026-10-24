@@ -1,0 +1,74 @@
+FF.F                                                                     [100%]
+=================================== FAILURES ===================================
+____ test_a_limit_short_assumes_the_highest_of_three_prices[100-90-100.15] _____
+
+order = '100', mark = '90', expected = '100.15'
+
+    @pytest.mark.parametrize(
+        ("order", "mark", "expected"),
+        [
+            ("100", "90", "100.15"),  # last x 1.0015 is the highest
+            ("100", "101", "101"),  # the mark is the highest
+            ("102", "90", "102"),  # the order price is the highest
+        ],
+    )
+    def test_a_limit_short_assumes_the_highest_of_three_prices(
+        order: str, mark: str, expected: str
+    ) -> None:
+        result = assumed_price(
+            OrderKind.LIMIT,
+            SHORT,
+            order_price=Decimal(order),
+            last_price=Decimal(100),
+            mark_price=Decimal(mark),
+        )
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('100') == Decimal('100.15')
+E        +  where Decimal('100.15') = Decimal('100.15')
+
+tests/unit/risk/test_risk_math_golden.py:1056: AssertionError
+_____ test_a_limit_short_assumes_the_highest_of_three_prices[100-101-101] ______
+
+order = '100', mark = '101', expected = '101'
+
+    @pytest.mark.parametrize(
+        ("order", "mark", "expected"),
+        [
+            ("100", "90", "100.15"),  # last x 1.0015 is the highest
+            ("100", "101", "101"),  # the mark is the highest
+            ("102", "90", "102"),  # the order price is the highest
+        ],
+    )
+    def test_a_limit_short_assumes_the_highest_of_three_prices(
+        order: str, mark: str, expected: str
+    ) -> None:
+        result = assumed_price(
+            OrderKind.LIMIT,
+            SHORT,
+            order_price=Decimal(order),
+            last_price=Decimal(100),
+            mark_price=Decimal(mark),
+        )
+>       assert result == Decimal(expected)
+E       AssertionError: assert Decimal('100') == Decimal('101')
+E        +  where Decimal('101') = Decimal('101')
+
+tests/unit/risk/test_risk_math_golden.py:1056: AssertionError
+_ test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss _
+
+    def test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss() -> None:
+        # assumed max(9258.99 x 1.0015, 9259.84, 9253.30) = 9272.878485; IM at 20x 463.64392425;
+        # open loss 1 x |min(0, -1 x (9259.84 - 9253.30))| = 6.54; the FAQ prints 463.64 + 6.54 = 470.18
+        assumed = assumed_price(
+            OrderKind.LIMIT, SHORT, order_price=FAQ_ORDER, last_price=FAQ_LAST, mark_price=FAQ_MARK
+        )
+>       assert assumed == Decimal("9272.878485")
+E       AssertionError: assert Decimal('9253.3') == Decimal('9272.878485')
+E        +  where Decimal('9272.878485') = Decimal('9272.878485')
+
+tests/unit/risk/test_risk_math_golden.py:1003: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_limit_short_assumes_the_highest_of_three_prices[100-90-100.15]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_a_limit_short_assumes_the_highest_of_three_prices[100-101-101]
+FAILED tests/unit/risk/test_risk_math_golden.py::test_doc_cost_faq_example_1_short_assumes_the_highest_price_and_adds_the_open_loss
+3 failed, 1 passed in 0.86s

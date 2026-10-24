@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.607" timestamp="2026-10-24T09:19:42.034357+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_risk_math_golden" name="test_a_hostile_global_decimal_context_changes_nothing" time="0.007"><failure message="assert [&quot;Decimal('123.456')&quot;, &quot;Decimal('81518.68')&quot;, &quot;Decimal('81518.67')&quot;, &quot;Decimal('1.0218E+5')&quot;, &quot;Decimal('1.2346E+7')&quot;, &quot;Decimal('0.31070768')&quot;, &quot;Decimal('448.56')&quot;, &quot;Decimal('0.05141825')&quot;, &quot;Decimal('80913.35302540830034646586873391212421682')&quot;, &quot;Decimal('81675.73139607032210995048100476567500134')&quot;, &quot;Decimal('3.5652E+5')&quot;, &quot;Decimal('0.00596423')&quot;, &quot;CumContinuity(symbol='ETHUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, gaps=())&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('1153.26'), tier_index=5, iterations=2)&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('37471.96'), tier_index=0, iterations=1)&quot;, &quot;Decimal('14596.13043830')&quot;, &quot;Decimal('82885')&quot;, &quot;Decimal('1643.50497308')&quot;, &quot;Decimal('51.08645654')&quot;, &quot;Decimal('5.6E-7')&quot;, &quot;Decimal('1354.9')&quot;, &quot;Decimal('2.26267024')&quot;, &quot;Decimal('845.02')&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('110136.2'), tier_index=0, iterations=1)&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('50228.0'), tier_index=1, iterations=2)&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('4779.32'), tier_index=0, iterations=1)&quot;, &quot;Decimal('87.96610397')&quot;, '6'] == [&quot;Decimal('123.456')&quot;, &quot;Decimal('81518.68')&quot;, &quot;Decimal('81518.67')&quot;, &quot;Decimal('102172.91306804')&quot;, &quot;Decimal('12345700')&quot;, &quot;Decimal('0.31070768')&quot;, &quot;Decimal('448.55522811')&quot;, &quot;Decimal('0.05141825')&quot;, &quot;Decimal('80913.35302540830034646586873391212421682')&quot;, &quot;Decimal('81675.73139607032210995048100476567500134')&quot;, &quot;Decimal('356512.508122')&quot;, &quot;Decimal('0.00596423')&quot;, &quot;CumContinuity(symbol='ETHUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, gaps=())&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('1153.26'), tier_index=5, iterations=2)&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('37471.96'), tier_index=0, iterations=1)&quot;, &quot;Decimal('14596.13043830')&quot;, &quot;Decimal('82884.26018')&quot;, &quot;Decimal('1643.50117856')&quot;, &quot;Decimal('51.08645654')&quot;, &quot;Decimal('5.6E-7')&quot;, &quot;Decimal('1354.86750928')&quot;, &quot;Decimal('2.26267024')&quot;, &quot;Decimal('845.014359')&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('110136.2'), tier_index=0, iterations=1)&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('50228.0'), tier_index=1, iterations=2)&quot;, &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('4779.32'), tier_index=0, iterations=1)&quot;, &quot;Decimal('87.96610397')&quot;, '6']&#10;  &#10;  At index 3 diff: &quot;Decimal('1.0218E+5')&quot; != &quot;Decimal('102172.91306804')&quot;&#10;  &#10;  Full diff:&#10;    [&#10;        &quot;Decimal('123.456')&quot;,&#10;        &quot;Decimal('81518.68')&quot;,&#10;        &quot;Decimal('81518.67')&quot;,&#10;  -     &quot;Decimal('102172.91306804')&quot;,&#10;  -     &quot;Decimal('12345700')&quot;,&#10;  ?                 ^^ ---&#10;  +     &quot;Decimal('1.0218E+5')&quot;,&#10;  ?                ++ ^^^^&#10;  +     &quot;Decimal('1.2346E+7')&quot;,&#10;        &quot;Decimal('0.31070768')&quot;,&#10;  -     &quot;Decimal('448.55522811')&quot;,&#10;  ?                    ^^^^^^^&#10;  +     &quot;Decimal('448.56')&quot;,&#10;  ?                    ^&#10;        &quot;Decimal('0.05141825')&quot;,&#10;        &quot;Decimal('80913.35302540830034646586873391212421682')&quot;,&#10;        &quot;Decimal('81675.73139607032210995048100476567500134')&quot;,&#10;  -     &quot;Decimal('356512.508122')&quot;,&#10;  ?                   - ^ -----&#10;  +     &quot;Decimal('3.5652E+5')&quot;,&#10;  ?                +    ^^&#10;        &quot;Decimal('0.00596423')&quot;,&#10;        &quot;CumContinuity(symbol='ETHUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, &quot;&#10;        &quot;source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, gaps=())&quot;,&#10;        &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, &quot;&#10;        &quot;price=Decimal('1153.26'), tier_index=5, iterations=2)&quot;,&#10;        &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, &quot;&#10;        &quot;price=Decimal('37471.96'), tier_index=0, iterations=1)&quot;,&#10;        &quot;Decimal('14596.13043830')&quot;,&#10;  -     &quot;Decimal('82884.26018')&quot;,&#10;  ?                   ^^^^^^^&#10;  +     &quot;Decimal('82885')&quot;,&#10;  ?                   ^&#10;  -     &quot;Decimal('1643.50117856')&quot;,&#10;  ?                      ^^  --&#10;  +     &quot;Decimal('1643.50497308')&quot;,&#10;  ?                      ^^ ++&#10;        &quot;Decimal('51.08645654')&quot;,&#10;        &quot;Decimal('5.6E-7')&quot;,&#10;  -     &quot;Decimal('1354.86750928')&quot;,&#10;  ?                    ----- --&#10;  +     &quot;Decimal('1354.9')&quot;,&#10;        &quot;Decimal('2.26267024')&quot;,&#10;  -     &quot;Decimal('845.014359')&quot;,&#10;  ?                    ^^^^^&#10;  +     &quot;Decimal('845.02')&quot;,&#10;  ?                    ^&#10;        &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, &quot;&#10;        &quot;price=Decimal('110136.2'), tier_index=0, iterations=1)&quot;,&#10;        &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, &quot;&#10;        &quot;price=Decimal('50228.0'), tier_index=1, iterations=2)&quot;,&#10;        &quot;LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, &quot;&#10;        &quot;price=Decimal('4779.32'), tier_index=0, iterations=1)&quot;,&#10;        &quot;Decimal('87.96610397')&quot;,&#10;        '6',&#10;    ]">def test_a_hostile_global_decimal_context_changes_nothing() -&gt; None:
+        expected = [repr(item) for item in _battery()]
+        with localcontext(Context(prec=5, rounding=ROUND_UP)):
+            hostile = [repr(item) for item in _battery()]
+&gt;       assert hostile == expected
+E       assert ["Decimal('123.456')", "Decimal('81518.68')", "Decimal('81518.67')", "Decimal('1.0218E+5')", "Decimal('1.2346E+7')", "Decimal('0.31070768')", "Decimal('448.56')", "Decimal('0.05141825')", "Decimal('80913.35302540830034646586873391212421682')", "Decimal('81675.73139607032210995048100476567500134')", "Decimal('3.5652E+5')", "Decimal('0.00596423')", "CumContinuity(symbol='ETHUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, gaps=())", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('1153.26'), tier_index=5, iterations=2)", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('37471.96'), tier_index=0, iterations=1)", "Decimal('14596.13043830')", "Decimal('82885')", "Decimal('1643.50497308')", "Decimal('51.08645654')", "Decimal('5.6E-7')", "Decimal('1354.9')", "Decimal('2.26267024')", "Decimal('845.02')", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('110136.2'), tier_index=0, iterations=1)", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('50228.0'), tier_index=1, iterations=2)", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('4779.32'), tier_index=0, iterations=1)", "Decimal('87.96610397')", '6'] == ["Decimal('123.456')", "Decimal('81518.68')", "Decimal('81518.67')", "Decimal('102172.91306804')", "Decimal('12345700')", "Decimal('0.31070768')", "Decimal('448.55522811')", "Decimal('0.05141825')", "Decimal('80913.35302540830034646586873391212421682')", "Decimal('81675.73139607032210995048100476567500134')", "Decimal('356512.508122')", "Decimal('0.00596423')", "CumContinuity(symbol='ETHUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, gaps=())", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('1153.26'), tier_index=5, iterations=2)", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('37471.96'), tier_index=0, iterations=1)", "Decimal('14596.13043830')", "Decimal('82884.26018')", "Decimal('1643.50117856')", "Decimal('51.08645654')", "Decimal('5.6E-7')", "Decimal('1354.86750928')", "Decimal('2.26267024')", "Decimal('845.014359')", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('110136.2'), tier_index=0, iterations=1)", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('50228.0'), tier_index=1, iterations=2)", "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, price=Decimal('4779.32'), tier_index=0, iterations=1)", "Decimal('87.96610397')", '6']
+E         
+E         At index 3 diff: "Decimal('1.0218E+5')" != "Decimal('102172.91306804')"
+E         
+E         Full diff:
+E           [
+E               "Decimal('123.456')",
+E               "Decimal('81518.68')",
+E               "Decimal('81518.67')",
+E         -     "Decimal('102172.91306804')",
+E         -     "Decimal('12345700')",
+E         ?                 ^^ ---
+E         +     "Decimal('1.0218E+5')",
+E         ?                ++ ^^^^
+E         +     "Decimal('1.2346E+7')",
+E               "Decimal('0.31070768')",
+E         -     "Decimal('448.55522811')",
+E         ?                    ^^^^^^^
+E         +     "Decimal('448.56')",
+E         ?                    ^
+E               "Decimal('0.05141825')",
+E               "Decimal('80913.35302540830034646586873391212421682')",
+E               "Decimal('81675.73139607032210995048100476567500134')",
+E         -     "Decimal('356512.508122')",
+E         ?                   - ^ -----
+E         +     "Decimal('3.5652E+5')",
+E         ?                +    ^^
+E               "Decimal('0.00596423')",
+E               "CumContinuity(symbol='ETHUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, "
+E               "source=&lt;BracketSource.SIGNED_READ: 'SIGNED_READ'&gt;, gaps=())",
+E               "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, "
+E               "price=Decimal('1153.26'), tier_index=5, iterations=2)",
+E               "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, "
+E               "price=Decimal('37471.96'), tier_index=0, iterations=1)",
+E               "Decimal('14596.13043830')",
+E         -     "Decimal('82884.26018')",
+E         ?                   ^^^^^^^
+E         +     "Decimal('82885')",
+E         ?                   ^
+E         -     "Decimal('1643.50117856')",
+E         ?                      ^^  --
+E         +     "Decimal('1643.50497308')",
+E         ?                      ^^ ++
+E               "Decimal('51.08645654')",
+E               "Decimal('5.6E-7')",
+E         -     "Decimal('1354.86750928')",
+E         ?                    ----- --
+E         +     "Decimal('1354.9')",
+E               "Decimal('2.26267024')",
+E         -     "Decimal('845.014359')",
+E         ?                    ^^^^^
+E         +     "Decimal('845.02')",
+E         ?                    ^
+E               "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, "
+E               "price=Decimal('110136.2'), tier_index=0, iterations=1)",
+E               "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, "
+E               "price=Decimal('50228.0'), tier_index=1, iterations=2)",
+E               "LiquidationEstimate(status=&lt;LiquidationStatus.PRICE: 'PRICE'&gt;, "
+E               "price=Decimal('4779.32'), tier_index=0, iterations=1)",
+E               "Decimal('87.96610397')",
+E               '6',
+E           ]
+
+tests/unit/risk/test_risk_math_golden.py:1875: AssertionError</failure></testcase></testsuite></testsuites>

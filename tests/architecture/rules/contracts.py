@@ -97,14 +97,14 @@ SB03_SOURCES = (
     }
 )  # fmt: skip
 
-# P5 E0: import-linter 2.15 rejects a missing literal SOURCE. Recursive, whole-segment
-# patterns match the named future leaf from the moment it exists, while keeping the empty
-# skeleton valid. Native breaking fixtures create the real named leaf, never a donor producer.
+# P5 E0: exact_optional_forbidden delegates to the native forbidden contract, omitting only
+# its six explicitly named, absent future source leaves. Grimp ** needs one or more segments
+# and cannot encode the zero-segment/direct-leaf alternative. No producer stub is created.
 P5_DISPATCH_SOURCES = frozenset(
     {
-        "trader.execution.**.dispatch", "trader.execution.**.emergency",
-        "trader.execution.**.ejournal", "trader.execution.**.volatile",
-        "trader.sys.control.**.emergency_mode",
+        "trader.execution.dispatch", "trader.execution.emergency",
+        "trader.execution.ejournal", "trader.execution.volatile",
+        "trader.sys.control.emergency_mode",
     }
 )  # fmt: skip
 P5_DISPATCH_FORBIDDEN = frozenset(
@@ -124,7 +124,10 @@ P5_TRADE_FACE_MODULES = frozenset(
 # With as_packages=false, trader.sys covers its __init__ only. Its explicit package frontier
 # excludes ONLY the service. A coverage assertion fails if a new non-service Sys module is not
 # covered; widening trader.sys itself would also forbid the service's legitimate composition.
-P5_TRADE_FACE_SOURCES = frozenset(f"{name}.**" for name in CORE_PACKAGES - {"trader.sys"}) | {
+P5_TRADE_FACE_SOURCES = (
+    (CORE_PACKAGES - {"trader.sys"})
+    | frozenset(f"{name}.**" for name in CORE_PACKAGES - {"trader.sys"})
+) | {
     "trader",
     "trader.sys",
     "trader.sys.preflight.**",
@@ -416,7 +419,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
     ContractSpec(
         contract_id="AR-P-05-DISPATCH",
         name="AR-P-05: dispatch and emergency never reach durable services or engines",
-        kind="forbidden",
+        kind="exact_optional_forbidden",
         document="P5 PLAN 4.1(c), E0; EX-T06 / RC-14",
         options={"source_modules": P5_DISPATCH_SOURCES, "forbidden_modules": P5_DISPATCH_FORBIDDEN},
         fixture={"trader/execution/dispatch.py": "import trader.store\n"},
@@ -425,10 +428,10 @@ CONTRACTS: tuple[ContractSpec, ...] = (
     ContractSpec(
         contract_id="AR-P-05-GUARD",
         name="AR-P-05: protection and reconciliation never call the risk engine",
-        kind="forbidden",
+        kind="exact_optional_forbidden",
         document="P5 PLAN 4.1(c), E0; P4 H5-06 / RK-17",
         options={
-            "source_modules": frozenset({"trader.execution.**.guard", "trader.recon"}),
+            "source_modules": frozenset({"trader.execution.guard", "trader.recon"}),
             "forbidden_modules": frozenset({"trader.risk"}),
         },
         fixture={"trader/execution/guard.py": "import trader.risk\n"},

@@ -298,6 +298,7 @@ root_packages = [
   "trader_lab", "trader_safebox",
 ]
 include_external_packages = true
+contract_types = ["exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"]
 
 # BEGIN IMPORT-LINTER CONTRACTS (owner: boundary agent)
 # Every contract below is a rule that a document states, and holds on the Step 1b skeleton.
@@ -596,13 +597,13 @@ forbidden_modules = ["cryptography", "smtplib"]
 # package, so the whole of cryptography is forbidden (a superset of its signing and AEAD parts).
 allow_indirect_imports = true
 broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them."
-# P5 E0: absent future source leaves use native whole-segment patterns. Independent tests pin
-# the exact intended leaves, the Sys frontier and actual breaking fixtures. No imports ignored.
+# P5 E0: only six exact absent future source leaves may be omitted by the custom contract;
+# present sources use ForbiddenContract unchanged. Independent pins/fixtures reject vacuity.
 [[tool.importlinter.contracts]]
 id = "AR-P-05-DISPATCH"
 name = "AR-P-05: dispatch and emergency never reach durable services or engines"
-type = "forbidden"
-source_modules = ["trader.execution.**.dispatch", "trader.execution.**.emergency", "trader.execution.**.ejournal", "trader.execution.**.volatile", "trader.sys.control.**.emergency_mode"]
+type = "exact_optional_forbidden"
+source_modules = ["trader.execution.dispatch", "trader.execution.emergency", "trader.execution.ejournal", "trader.execution.volatile", "trader.sys.control.emergency_mode"]
 forbidden_modules = ["trader.store", "trader.execution.oms", "trader.bus", "trader.recon", "trader.risk", "trader.agent", "trader.tools", "trader.learn", "trader.admin.api", "trader_dash", "trader_ctl", "trader_harness", "trader_shim", "trader_lab"]
 allow_indirect_imports = false
 broken_contract_guidance = "P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejournal, volatile and emergency_mode depend only on injected L0 ports; no durable services, risk, OMS, bus, recon, AI or satellites, even indirectly."
@@ -610,8 +611,8 @@ broken_contract_guidance = "P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejourna
 [[tool.importlinter.contracts]]
 id = "AR-P-05-GUARD"
 name = "AR-P-05: protection and reconciliation never call the risk engine"
-type = "forbidden"
-source_modules = ["trader.execution.**.guard", "trader.recon"]
+type = "exact_optional_forbidden"
+source_modules = ["trader.execution.guard", "trader.recon"]
 forbidden_modules = ["trader.risk"]
 allow_indirect_imports = false
 broken_contract_guidance = "P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate."
@@ -620,7 +621,7 @@ broken_contract_guidance = "P5 E0 / P4 H5-06: protective Guard and Recon use the
 id = "AR-P-05-TRADEFACE"
 name = "AR-P-05: only the service composes the private Binance faces"
 type = "forbidden"
-source_modules = ["trader", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**"]
+source_modules = ["trader", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**"]
 forbidden_modules = ["trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints", "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads", "trader.adapters.binance.license"]
 allow_indirect_imports = false
 as_packages = false

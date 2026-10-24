@@ -1,0 +1,10 @@
+{
+  "status": "CACHE_ONLY_EXACT_SUBSET_BOUNDARY_PROPOSAL_NOT_EXECUTED",
+  "tests_sha256": "d41c783ed94c16aec7ad9b11b9bd033c3b84b2aace1e91a4be1ea34b65f973e7",
+  "native_cases_proposed": 2,
+  "producer": "rules._pool_terms1026 down(Fraction(margin)-Fraction(wallet)) -> accounting.at_risk",
+  "source_fields": "Consistent wallet1, longentry2/qty1/wholeacknowledgedstop1, mark1.1+1e-35, margin.1+1e-35, real shippedfee/slip, zero funding",
+  "expected": "Exact worst E fall=.1026+1e-35; old down(U)=-.9 givesA.1026. No unsafe approval inferred solely from this; fails raw published upper bound. Normal35/40digit ABI retained.",
+  "minimum_repair": "Keep exact terminating wallet-margin Decimal before outer A rounding (preferred), or round negative U upward, never down, so A cannot shrink. Exact conversion helper must not use ambient context or reject valid40digit prices.",
+  "project_imports_tests": 0
+}

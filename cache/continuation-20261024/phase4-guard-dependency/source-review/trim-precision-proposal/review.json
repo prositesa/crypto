@@ -1,0 +1,9 @@
+{
+  "status": "CACHE_ONLY_TRIM_QUANTITY_BOUNDARY_PROPOSAL_NOT_EXECUTED",
+  "tests_sha256": "e30639ff9a35da94ef2139fc87f14be54152e67cf6653369becb57d60703dded",
+  "native_cases_proposed": 2,
+  "producer": "accounting.b3_trim802 computes book/_excess at exactchosen; appendTrim.qty=down(chosen) can lower that chosen.",
+  "expected": "Exactallowedstep=.1+1e-35, Fnext1, realFEE.0006/slip.002. budget=1-(1-.0026)*step. Old outputcut.1 off-step and actualremainingfunding+trimcost=.90026>budget although fitsTrue. Normalstep.1 positivecontrol unchanged.",
+  "minimum_repair": "Return chosen terminating quantity exactly (it is selected from Decimal step multiples or whole Decimal heldqty), while monetary fit retains exactFraction/outward currency rounding. Use a same-package exact terminating-Fraction conversion helper, never ambient-context division/down quantity or new34digitinput rejection.",
+  "project_imports_tests": 0
+}

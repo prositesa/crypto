@@ -1,0 +1,301 @@
+{
+ "label": "P4-GUARD-ORIGINAL-REGRESSION",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-False]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-True]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-False]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-True]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[False]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[True]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-False]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-True]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-False]",
+  "failed: test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-True]",
+  "failed: test_guard_rules.py::test_kraken_venue_max_uses_the_applicable_usd_notional_tier[1-GUARD.LEVERAGE_RACE]",
+  "failed: test_guard_rules.py::test_kraken_venue_max_refuses_a_missing_applicable_initial_margin",
+  "failed: test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[35]",
+  "failed: test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[40]",
+  "failed: test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[35]",
+  "failed: test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[40]",
+  "failed: test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[35]",
+  "failed: test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[40]",
+  "failed: test_guard_rules.py::test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary[True]",
+  "failed: test_guard_rules.py::test_a_v_never_understates_the_exact_pool_pnl_fall[True]",
+  "failed: test_guard_rules.py::test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with[True]",
+  "failed: test_guard_rules.py::test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry[True]",
+  "failed: test_guard_rules.py::test_whole_short_cover_uses_its_actual_accepted_trigger_precision[True]"
+ ],
+ "started_utc": "2026-10-24T11:14:32.502423+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75852,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.0,
+   "tail": "{\"files\": 1272, \"directories\": 134, \"skipped\": 0}",
+   "files": 1272,
+   "directories": 134,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 23,
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-False]",
+      "kind": "failed",
+      "fingerprint": "d757dc542937b459a0f52726ffaf8573ad890cc53eb3e26726d13f166f9daf6e",
+      "lines": [
+       "E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>",
+       "E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x?>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=None, price=None, size=None, reduce_only=False, attached_stop=None, conditional=Conditional(client_id=",
+       "E        +    where <function classify_effect at 0x?> = rules.classify_effect",
+       "E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-True]",
+      "kind": "failed",
+      "fingerprint": "ea20680d2fcd2214f2f08b34b5678680a95eb09358b9042a427e9a00f607938a",
+      "lines": [
+       "E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>",
+       "E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x?>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=None, price=None, size=None, reduce_only=False, attached_stop=None, conditional=Conditional(client_id=",
+       "E        +    where <function classify_effect at 0x?> = rules.classify_effect",
+       "E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-False]",
+      "kind": "failed",
+      "fingerprint": "24b9ab92502db77ab53ba972f276675d2e619380a83170c69f955ade335321ed",
+      "lines": [
+       "E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>",
+       "E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x?>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=<OrderType.LIMIT: 'LIMIT'>, price=Decimal('100'), size=Decimal('1'), reduce_only=False, attached_stop=",
+       "E        +    where <function classify_effect at 0x?> = rules.classify_effect",
+       "E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-True]",
+      "kind": "failed",
+      "fingerprint": "6456dca544bcab3824395d44c15ac7d8138dd5f3caaffedabf680b195da6844f",
+      "lines": [
+       "E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>",
+       "E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x?>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=<OrderType.LIMIT: 'LIMIT'>, price=Decimal('100'), size=Decimal('1'), reduce_only=False, attached_stop=",
+       "E        +    where <function classify_effect at 0x?> = rules.classify_effect",
+       "E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[False]",
+      "kind": "failed",
+      "fingerprint": "80d6b03ae6ececdec9a9a350165b9120a913712ec7fa3519aebed5e3c538faf0",
+      "lines": [
+       "E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>",
+       "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).verdict",
+       "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED",
+       "E        +    where <enum 'Verdict'> = rules.Verdict"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[True]",
+      "kind": "failed",
+      "fingerprint": "80d6b03ae6ececdec9a9a350165b9120a913712ec7fa3519aebed5e3c538faf0",
+      "lines": [
+       "E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>",
+       "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).verdict",
+       "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED",
+       "E        +    where <enum 'Verdict'> = rules.Verdict"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-False]",
+      "kind": "failed",
+      "fingerprint": "d419865d125bb3700e64fa5c054a925f6f59efb6f6949bcf3a9aad53c6864551",
+      "lines": [
+       "E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>",
+       "E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code",
+       "E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-True]",
+      "kind": "failed",
+      "fingerprint": "d419865d125bb3700e64fa5c054a925f6f59efb6f6949bcf3a9aad53c6864551",
+      "lines": [
+       "E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>",
+       "E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code",
+       "E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-False]",
+      "kind": "failed",
+      "fingerprint": "d419865d125bb3700e64fa5c054a925f6f59efb6f6949bcf3a9aad53c6864551",
+      "lines": [
+       "E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>",
+       "E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code",
+       "E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-True]",
+      "kind": "failed",
+      "fingerprint": "d419865d125bb3700e64fa5c054a925f6f59efb6f6949bcf3a9aad53c6864551",
+      "lines": [
+       "E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>",
+       "E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code",
+       "E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_kraken_venue_max_uses_the_applicable_usd_notional_tier[1-GUARD.LEVERAGE_RACE]",
+      "kind": "failed",
+      "fingerprint": "f8679123f86718287a8b1bb230804cc9c3c5488d03da176241a376419e415cf2",
+      "lines": [
+       "E       AssertionError: assert None is <GuardCode.LEVERAGE_RACE: 'GUARD.LEVERAGE_RACE'>",
+       "E        +  where None = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).code"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_kraken_venue_max_refuses_a_missing_applicable_initial_margin",
+      "kind": "failed",
+      "fingerprint": "9d221b02e81b2129214bb443ffa79471d90712ae8de06a5056c1f7d0cd875d4e",
+      "lines": [
+       "E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>",
+       "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict",
+       "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED",
+       "E        +    where <enum 'Verdict'> = rules.Verdict"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[35]",
+      "kind": "failed",
+      "fingerprint": "1b4561535d17d9996412495907250c617c56fea796c84185bed5aaf1a0407910",
+      "lines": [
+       "E       AssertionError: assert Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) == Fraction(10000000000000000000000000000000001, 10000000000000000000000000000000000)",
+       "E        +  where Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000001'))",
+       "E        +  and   Fraction(10000000000000000000000000000000001, 10000000000000000000000000000000000) = F(Decimal('1.0000000000000000000000000000000001'))"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[40]",
+      "kind": "failed",
+      "fingerprint": "e7e68e477392e1353bf742c966d93c4329b5684c57917f5ab1159326da8aab5b",
+      "lines": [
+       "E       AssertionError: assert Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) == Fraction(1000000000000000000000000000000000000001, 1000000000000000000000000000000000000000)",
+       "E        +  where Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000001'))",
+       "E        +  and   Fraction(1000000000000000000000000000000000000001, 1000000000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000000000001'))"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[35]",
+      "kind": "failed",
+      "fingerprint": "93b64fff97f28ee19acdab7350897eb278fcd569fe65aeddd796f5da6ad3cf6d",
+      "lines": [
+       "E       AssertionError: assert Fraction(0, 1) >= Fraction(501, 5000000000000000000000000000000000000)",
+       "E        +  where Fraction(0, 1) = F(Decimal('0'))"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[40]",
+      "kind": "failed",
+      "fingerprint": "37e8090ce0929da3c887131732cc68267ae1f868cba91377b99eccff98145ab5",
+      "lines": [
+       "E       AssertionError: assert Fraction(0, 1) >= Fraction(501, 500000000000000000000000000000000000000000)",
+       "E        +  where Fraction(0, 1) = F(Decimal('0'))"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[35]",
+      "kind": "failed",
+      "fingerprint": "9d221b02e81b2129214bb443ffa79471d90712ae8de06a5056c1f7d0cd875d4e",
+      "lines": [
+       "E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>",
+       "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict",
+       "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED",
+       "E        +    where <enum 'Verdict'> = rules.Verdict"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[40]",
+      "kind": "failed",
+      "fingerprint": "9d221b02e81b2129214bb443ffa79471d90712ae8de06a5056c1f7d0cd875d4e",
+      "lines": [
+       "E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>",
+       "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict",
+       "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED",
+       "E        +    where <enum 'Verdict'> = rules.Verdict"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary[True]",
+      "kind": "failed",
+      "fingerprint": "73459c9bb527eddb99c46f87125e50de697e2d6117a66543997ea46cdb15cfc7",
+      "lines": [
+       "E       AssertionError: assert None is <GuardCode.LIQUIDATION_BUFFER: 'GUARD.LIQUIDATION_BUFFER'>",
+       "E        +  where None = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).code"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_a_v_never_understates_the_exact_pool_pnl_fall[True]",
+      "kind": "failed",
+      "fingerprint": "8832df5a3e065be99da7f748625de36aa3363cd5df8bda3fd3c0431f4f887909",
+      "lines": [
+       "E       AssertionError: assert Fraction(513, 5000) >= Fraction(10260000000000000000000000000000001, 100000000000000000000000000000000000)",
+       "E        +  where Fraction(513, 5000) = F(Decimal('0.1026'))"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with[True]",
+      "kind": "failed",
+      "fingerprint": "286639ba6c2c4bbe3993e74812cb649ace20a30a28e28473eeb63604b17d28d9",
+      "lines": [
+       "E       AssertionError: assert Fraction(1, 10) == Fraction(10000000000000000000000000000000001, 100000000000000000000000000000000000)",
+       "E        +  where Fraction(10000000000000000000000000000000001, 100000000000000000000000000000000000) = F(Decimal('0.10000000000000000000000000000000001'))"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry[True]",
+      "kind": "failed",
+      "fingerprint": "1776e5cb21e0501e73725137be292707ac40c8f951f8f288f4f74a797acf32e3",
+      "lines": [
+       "E       AssertionError: assert Fraction(7, 4) == Fraction(70000000000000000000000000000000007, 40000000000000000000000000000000000)",
+       "E        +  where Fraction(7, 4) = F(Decimal('1.750000000000000000000000000000000'))"
+      ]
+     },
+     {
+      "id": "test_guard_rules.py::test_whole_short_cover_uses_its_actual_accepted_trigger_precision[True]",
+      "kind": "failed",
+      "fingerprint": "ddd268e5e030c243b648b45568c884b6d86cf8f613e964c30c654c439c77b6c6",
+      "lines": [
+       "E       AssertionError: assert Fraction(6, 5) == Fraction(11000000000000000000000000000000001, 10000000000000000000000000000000000)",
+       "E        +  where Fraction(6, 5) = F(Decimal('1.2'))",
+       "E        +    where Decimal('1.2') = <function s_star at 0x?>(HeldPosition(symbol='BTCUSDT', side=<Side.SHORT: 'SHORT'>, qty=Decimal('1'), entry=Decimal('1'), contract_size=None, declared_stop=Decimal('1.2'), s_star=Decimal('1.2'), stops=(Conditional(client_id='stop-1', closes=<Side.SHORT: 'SHORT'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSo",
+       "E        +      where <function s_star at 0x?> = cover.s_star",
+       "E        +  and   Fraction(11000000000000000000000000000000001, 10000000000000000000000000000000000) = F(Decimal('1.1000000000000000000000000000000001'))",
+       "E        +    where Decimal('1.1000000000000000000000000000000001') = D('1.1000000000000000000000000000000001')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

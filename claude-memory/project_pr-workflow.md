@@ -346,3 +346,8 @@ NamedFakeGuard3newpathsCLAIMEDbeforecode; kr4cacheproposal,ROOTonlysourcewrites.
 publisher/socket/deploy notpulledin. FutureSAFEBOXvendorapprovals notclaimed; mainusermerge.
 NEXT finish47currentobligations+nativeguardregression/repairs/independence->H4gate/VtwiceARMthorough
 scope/report/publicexits. No router/LIVE. P5WIP preserved/deferred. Continueuntilformalclose/publish.
+
+2026-10-24 KR12 missingintegration CLAIMED exact12paths by handoff_audit / Codex01a16a93 / win-naji
+on temporary codex/p4-kr12-aggregate from7c821ff47 afterPR9guarddraftb630 preserved. Canonical.cache
+and sameClaude memory only. No newduplicatePR; deliverreviewedbranch intoPR9. claim-before-code
+and publication in h4-execution/packs/kr12-proposal; sourcewriter waitsforactualsync.

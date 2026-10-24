@@ -1,0 +1,30 @@
+{
+  "head": "b63060b6a90f759ccb50986e6adf37170179871c",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-GUARD-REGRESSION-RED\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P4-GUARD-ORIGINAL-REGRESSION",
+    "--",
+    "tests/safebox/test_guard_rules.py::test_the_shipped_kraken_fee_cap_fits_the_independent_guard_ceiling",
+    "tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_increasing",
+    "tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane",
+    "tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form",
+    "tests/safebox/test_guard_rules.py::test_a_noncover_reduce_only_conditional_amend_remains_reducing",
+    "tests/safebox/test_guard_rules.py::test_kraken_venue_max_uses_the_applicable_usd_notional_tier",
+    "tests/safebox/test_guard_rules.py::test_kraken_venue_max_refuses_a_missing_applicable_initial_margin",
+    "tests/safebox/test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop",
+    "tests/safebox/test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index",
+    "tests/safebox/test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop",
+    "tests/safebox/test_guard_rules.py::test_a_precise_short_stop_still_allows_an_order_with_room",
+    "tests/safebox/test_guard_rules.py::test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary",
+    "tests/safebox/test_guard_rules.py::test_a_v_never_understates_the_exact_pool_pnl_fall",
+    "tests/safebox/test_guard_rules.py::test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with",
+    "tests/safebox/test_guard_rules.py::test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry",
+    "tests/safebox/test_guard_rules.py::test_whole_short_cover_uses_its_actual_accepted_trigger_precision"
+  ]
+}

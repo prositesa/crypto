@@ -1,0 +1,600 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/test_guard_rules.py::test_the_shipped_kraken_fee_cap_fits_the_independent_guard_ceiling tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_increasing tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form tests/safebox/test_guard_rules.py::test_a_noncover_reduce_only_conditional_amend_remains_reducing tests/safebox/test_guard_rules.py::test_kraken_venue_max_uses_the_applicable_usd_notional_tier tests/safebox/test_guard_rules.py::test_kraken_venue_max_refuses_a_missing_applicable_initial_margin tests/safebox/test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop tests/safebox/test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index tests/safebox/test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop tests/safebox/test_guard_rules.py::test_a_precise_short_stop_still_allows_an_order_with_room tests/safebox/test_guard_rules.py::test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary tests/safebox/test_guard_rules.py::test_a_v_never_understates_the_exact_pool_pnl_fall tests/safebox/test_guard_rules.py::test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with tests/safebox/test_guard_rules.py::test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry tests/safebox/test_guard_rules.py::test_whole_short_cover_uses_its_actual_accepted_trigger_precision
+.FFFFFFFFFF..FFFFFFFF...F.F.F.F.F                                        [100%]
+=================================== FAILURES ===================================
+__________ test_a_conditional_entry_amend_is_increasing[False-False] ___________
+
+has_holding = False, with_limit_fields = False
+
+    @pytest.mark.parametrize("has_holding", [False, True])
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_is_increasing(
+        has_holding: bool, with_limit_fields: bool
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        guard_view = with_holding(g.held()) if has_holding else g.view()
+>       assert rules.classify_effect(request, guard_view) is GateEffect.RISK_INCREASING
+E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>
+E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x7abaec8b5d20>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=None, price=None, size=None, reduce_only=False, attached_stop=None, conditional=Conditional(client_id='pending-entry', closes=<Side.LONG: 'LONG'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSource.MARK: 'MARK'>, trigger=Decimal('99'), quantity=Decimal('1'), whole=False, reduce_only=False, price_protect=False, activation=False, expires=False, one_way=True, acknowledged=True), target='pending-entry', leverage=None, margin_mode=None, mode_target=None, pnl_currency=None, weight=1), GuardView(venues=mappingproxy({<Venue.BINANCE: 'BINANCE'>: VenueView(venue=<Venue.BINANCE: 'BINANCE'>, switch=<VenueSwitchState.STARTED: 'STARTED'>, permission=<PermissionState.OFF: 'OFF'>, fingerprint_approved=True, freshness=VenueFreshness(equity_age_ms=0, positions_age_ms=0, protect_age_ms=0, exposed=False, mark=MarkAge(age_ms=0, healthy=True), funding_age_ms=0, needs_funding=True, unrestored=False, journal_writable=True, kraken_margin_view_age_ms=0), pools=(PoolBalance(pool_id='BINANCE.USDT', wallet_usd=Decimal('200'), margin_balance_usd=Decimal('200')),), coin_pools=mappingproxy({}), kraken=None, equity_adjustment_usd=Decimal('0'), estimated=False, day_start_usd=Decimal('200'), nav=NavLedger(units=Decimal('200'), hwm_nav=Decimal('1')), reference_usd=Decimal('200'), arming_day=ArmingDay(realized_pnl_usd=Decimal('0'), fees_usd=Decimal('0'), funding_usd=Decimal('0')), holdings=(), pending=(), markets=mappingproxy({'BTCUSDT': Market(mark=Decimal('100'), mark_event_ms=1791999999900, ask=Decimal('100.0100'), ask_age_ms=0, bid=Decimal('99.9900'), bid_age_ms=0, predicted_rate=Decimal('0'), last_rate=Decimal('0'))}), instruments=mappingproxy({'BTCUSDT': Instrument(contract_size=None, tick=Decimal('0.01'), step=Decimal('0.001'), min_size=Decimal('0.001'), tiers=TierTable(basis=<TierBasis.USD_NOTIONAL: 'USD_NOTIONAL'>, tiers=(Tier(floor=Decimal('0'), maintenance_rate=Decimal('0.004'), initial_rate=None),), sha256='1111111111111111111111111111111111111111111111111111111111111111'), tiers_age_ms=0, listed_at_ns=0, quote_volume_24h=Decimal('1000000000'), kraken_im_multiplier=None)}), leverage=mappingproxy({'BTCUSDT': LeverageInForce(value=10, source=<LeverageSource.SBOX_WRITE: 'SBOX_WRITE'>)}), margin_modes=mappingproxy({'BTCUSDT': <MarginMode.ISOLATED: 'ISOLATED'>}), resting=frozenset(), unresolved=frozenset(), own_orders=mappingproxy({}), fresh=True, snapshot=None, since=SignedSince(w_usd=Decimal('0'), arming_w_usd=Decimal('0'), new_pairs=0), gap_snapshot_usd=None, journal_pairs=0)}), live_on=True, halt=False, clock=CorrectedClock(local_ns=1792000000000000000, exchange_ns=1792000000000000000), fx_basis=Decimal('0.02'), q24_usd=False, human_resumes=(), authorities=mappingproxy({'auth-plan': RegisteredAuthority(kind=<AuthorityKind.PLAN: 'PLAN'>, symbols=('BTC', 'ETH', 'XRP'), families=(), excluded_symbols=(), exclude_venues=(), sides=(<AuthoritySide.LONG: 'LONG'>, <AuthoritySide.SHORT: 'SHORT'>), size_factor=Decimal('1'), valid_until_utc_ns=1792086400000000000)})))
+E        +    where <function classify_effect at 0x7abaec8b5d20> = rules.classify_effect
+E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING
+
+tests/safebox/test_guard_rules.py:1884: AssertionError
+___________ test_a_conditional_entry_amend_is_increasing[False-True] ___________
+
+has_holding = True, with_limit_fields = False
+
+    @pytest.mark.parametrize("has_holding", [False, True])
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_is_increasing(
+        has_holding: bool, with_limit_fields: bool
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        guard_view = with_holding(g.held()) if has_holding else g.view()
+>       assert rules.classify_effect(request, guard_view) is GateEffect.RISK_INCREASING
+E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>
+E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x7abaec8b5d20>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=None, price=None, size=None, reduce_only=False, attached_stop=None, conditional=Conditional(client_id='pending-entry', closes=<Side.LONG: 'LONG'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSource.MARK: 'MARK'>, trigger=Decimal('99'), quantity=Decimal('1'), whole=False, reduce_only=False, price_protect=False, activation=False, expires=False, one_way=True, acknowledged=True), target='pending-entry', leverage=None, margin_mode=None, mode_target=None, pnl_currency=None, weight=1), GuardView(venues=mappingproxy({<Venue.BINANCE: 'BINANCE'>: VenueView(venue=<Venue.BINANCE: 'BINANCE'>, switch=<VenueSwitchState.STARTED: 'STARTED'>, permission=<PermissionState.OFF: 'OFF'>, fingerprint_approved=True, freshness=VenueFreshness(equity_age_ms=0, positions_age_ms=0, protect_age_ms=0, exposed=False, mark=MarkAge(age_ms=0, healthy=True), funding_age_ms=0, needs_funding=True, unrestored=False, journal_writable=True, kraken_margin_view_age_ms=0), pools=(PoolBalance(pool_id='BINANCE.USDT', wallet_usd=Decimal('200'), margin_balance_usd=Decimal('200')),), coin_pools=mappingproxy({}), kraken=None, equity_adjustment_usd=Decimal('0'), estimated=False, day_start_usd=Decimal('200'), nav=NavLedger(units=Decimal('200'), hwm_nav=Decimal('1')), reference_usd=Decimal('200'), arming_day=ArmingDay(realized_pnl_usd=Decimal('0'), fees_usd=Decimal('0'), funding_usd=Decimal('0')), holdings=(Holding(position=HeldPosition(symbol='BTCUSDT', side=<Side.LONG: 'LONG'>, qty=Decimal('1'), entry=Decimal('100'), contract_size=None, declared_stop=Decimal('99'), s_star=Decimal('99'), stops=(Conditional(client_id='stop-1', closes=<Side.LONG: 'LONG'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSource.MARK: 'MARK'>, trigger=Decimal('99'), quantity=None, whole=True, reduce_only=True, price_protect=False, activation=False, expires=False, one_way=True, acknowledged=True),), mark=Decimal('100'), isolated_margin_usd=Decimal('10'), liquidation_fee_usd=Decimal('0.06'), grew_at_ns=1791999940000000000, whole_close_in_flight=False), pool_id='BINANCE.USDT', arming=False, liquidation_price=None, entry_fee_usd=Decimal('0'), funding_reserve_usd=Decimal('0')),), pending=(), markets=mappingproxy({'BTCUSDT': Market(mark=Decimal('100'), mark_event_ms=1791999999900, ask=Decimal('100.0100'), ask_age_ms=0, bid=Decimal('99.9900'), bid_age_ms=0, predicted_rate=Decimal('0'), last_rate=Decimal('0'))}), instruments=mappingproxy({'BTCUSDT': Instrument(contract_size=None, tick=Decimal('0.01'), step=Decimal('0.001'), min_size=Decimal('0.001'), tiers=TierTable(basis=<TierBasis.USD_NOTIONAL: 'USD_NOTIONAL'>, tiers=(Tier(floor=Decimal('0'), maintenance_rate=Decimal('0.004'), initial_rate=None),), sha256='1111111111111111111111111111111111111111111111111111111111111111'), tiers_age_ms=0, listed_at_ns=0, quote_volume_24h=Decimal('1000000000'), kraken_im_multiplier=None)}), leverage=mappingproxy({'BTCUSDT': LeverageInForce(value=10, source=<LeverageSource.SBOX_WRITE: 'SBOX_WRITE'>)}), margin_modes=mappingproxy({'BTCUSDT': <MarginMode.ISOLATED: 'ISOLATED'>}), resting=frozenset(), unresolved=frozenset(), own_orders=mappingproxy({}), fresh=True, snapshot=None, since=SignedSince(w_usd=Decimal('0'), arming_w_usd=Decimal('0'), new_pairs=0), gap_snapshot_usd=None, journal_pairs=0)}), live_on=True, halt=False, clock=CorrectedClock(local_ns=1792000000000000000, exchange_ns=1792000000000000000), fx_basis=Decimal('0.02'), q24_usd=False, human_resumes=(), authorities=mappingproxy({'auth-plan': RegisteredAuthority(kind=<AuthorityKind.PLAN: 'PLAN'>, symbols=('BTC', 'ETH', 'XRP'), families=(), excluded_symbols=(), exclude_venues=(), sides=(<AuthoritySide.LONG: 'LONG'>, <AuthoritySide.SHORT: 'SHORT'>), size_factor=Decimal('1'), valid_until_utc_ns=1792086400000000000)})))
+E        +    where <function classify_effect at 0x7abaec8b5d20> = rules.classify_effect
+E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING
+
+tests/safebox/test_guard_rules.py:1884: AssertionError
+___________ test_a_conditional_entry_amend_is_increasing[True-False] ___________
+
+has_holding = False, with_limit_fields = True
+
+    @pytest.mark.parametrize("has_holding", [False, True])
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_is_increasing(
+        has_holding: bool, with_limit_fields: bool
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        guard_view = with_holding(g.held()) if has_holding else g.view()
+>       assert rules.classify_effect(request, guard_view) is GateEffect.RISK_INCREASING
+E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>
+E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x7abaec8b5d20>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=<OrderType.LIMIT: 'LIMIT'>, price=Decimal('100'), size=Decimal('1'), reduce_only=False, attached_stop=None, conditional=Conditional(client_id='pending-entry', closes=<Side.LONG: 'LONG'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSource.MARK: 'MARK'>, trigger=Decimal('99'), quantity=Decimal('1'), whole=False, reduce_only=False, price_protect=False, activation=False, expires=False, one_way=True, acknowledged=True), target='pending-entry', leverage=None, margin_mode=None, mode_target=None, pnl_currency=None, weight=1), GuardView(venues=mappingproxy({<Venue.BINANCE: 'BINANCE'>: VenueView(venue=<Venue.BINANCE: 'BINANCE'>, switch=<VenueSwitchState.STARTED: 'STARTED'>, permission=<PermissionState.OFF: 'OFF'>, fingerprint_approved=True, freshness=VenueFreshness(equity_age_ms=0, positions_age_ms=0, protect_age_ms=0, exposed=False, mark=MarkAge(age_ms=0, healthy=True), funding_age_ms=0, needs_funding=True, unrestored=False, journal_writable=True, kraken_margin_view_age_ms=0), pools=(PoolBalance(pool_id='BINANCE.USDT', wallet_usd=Decimal('200'), margin_balance_usd=Decimal('200')),), coin_pools=mappingproxy({}), kraken=None, equity_adjustment_usd=Decimal('0'), estimated=False, day_start_usd=Decimal('200'), nav=NavLedger(units=Decimal('200'), hwm_nav=Decimal('1')), reference_usd=Decimal('200'), arming_day=ArmingDay(realized_pnl_usd=Decimal('0'), fees_usd=Decimal('0'), funding_usd=Decimal('0')), holdings=(), pending=(), markets=mappingproxy({'BTCUSDT': Market(mark=Decimal('100'), mark_event_ms=1791999999900, ask=Decimal('100.0100'), ask_age_ms=0, bid=Decimal('99.9900'), bid_age_ms=0, predicted_rate=Decimal('0'), last_rate=Decimal('0'))}), instruments=mappingproxy({'BTCUSDT': Instrument(contract_size=None, tick=Decimal('0.01'), step=Decimal('0.001'), min_size=Decimal('0.001'), tiers=TierTable(basis=<TierBasis.USD_NOTIONAL: 'USD_NOTIONAL'>, tiers=(Tier(floor=Decimal('0'), maintenance_rate=Decimal('0.004'), initial_rate=None),), sha256='1111111111111111111111111111111111111111111111111111111111111111'), tiers_age_ms=0, listed_at_ns=0, quote_volume_24h=Decimal('1000000000'), kraken_im_multiplier=None)}), leverage=mappingproxy({'BTCUSDT': LeverageInForce(value=10, source=<LeverageSource.SBOX_WRITE: 'SBOX_WRITE'>)}), margin_modes=mappingproxy({'BTCUSDT': <MarginMode.ISOLATED: 'ISOLATED'>}), resting=frozenset(), unresolved=frozenset(), own_orders=mappingproxy({}), fresh=True, snapshot=None, since=SignedSince(w_usd=Decimal('0'), arming_w_usd=Decimal('0'), new_pairs=0), gap_snapshot_usd=None, journal_pairs=0)}), live_on=True, halt=False, clock=CorrectedClock(local_ns=1792000000000000000, exchange_ns=1792000000000000000), fx_basis=Decimal('0.02'), q24_usd=False, human_resumes=(), authorities=mappingproxy({'auth-plan': RegisteredAuthority(kind=<AuthorityKind.PLAN: 'PLAN'>, symbols=('BTC', 'ETH', 'XRP'), families=(), excluded_symbols=(), exclude_venues=(), sides=(<AuthoritySide.LONG: 'LONG'>, <AuthoritySide.SHORT: 'SHORT'>), size_factor=Decimal('1'), valid_until_utc_ns=1792086400000000000)})))
+E        +    where <function classify_effect at 0x7abaec8b5d20> = rules.classify_effect
+E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING
+
+tests/safebox/test_guard_rules.py:1884: AssertionError
+___________ test_a_conditional_entry_amend_is_increasing[True-True] ____________
+
+has_holding = True, with_limit_fields = True
+
+    @pytest.mark.parametrize("has_holding", [False, True])
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_is_increasing(
+        has_holding: bool, with_limit_fields: bool
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        guard_view = with_holding(g.held()) if has_holding else g.view()
+>       assert rules.classify_effect(request, guard_view) is GateEffect.RISK_INCREASING
+E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>
+E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x7abaec8b5d20>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=<OrderType.LIMIT: 'LIMIT'>, price=Decimal('100'), size=Decimal('1'), reduce_only=False, attached_stop=None, conditional=Conditional(client_id='pending-entry', closes=<Side.LONG: 'LONG'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSource.MARK: 'MARK'>, trigger=Decimal('99'), quantity=Decimal('1'), whole=False, reduce_only=False, price_protect=False, activation=False, expires=False, one_way=True, acknowledged=True), target='pending-entry', leverage=None, margin_mode=None, mode_target=None, pnl_currency=None, weight=1), GuardView(venues=mappingproxy({<Venue.BINANCE: 'BINANCE'>: VenueView(venue=<Venue.BINANCE: 'BINANCE'>, switch=<VenueSwitchState.STARTED: 'STARTED'>, permission=<PermissionState.OFF: 'OFF'>, fingerprint_approved=True, freshness=VenueFreshness(equity_age_ms=0, positions_age_ms=0, protect_age_ms=0, exposed=False, mark=MarkAge(age_ms=0, healthy=True), funding_age_ms=0, needs_funding=True, unrestored=False, journal_writable=True, kraken_margin_view_age_ms=0), pools=(PoolBalance(pool_id='BINANCE.USDT', wallet_usd=Decimal('200'), margin_balance_usd=Decimal('200')),), coin_pools=mappingproxy({}), kraken=None, equity_adjustment_usd=Decimal('0'), estimated=False, day_start_usd=Decimal('200'), nav=NavLedger(units=Decimal('200'), hwm_nav=Decimal('1')), reference_usd=Decimal('200'), arming_day=ArmingDay(realized_pnl_usd=Decimal('0'), fees_usd=Decimal('0'), funding_usd=Decimal('0')), holdings=(Holding(position=HeldPosition(symbol='BTCUSDT', side=<Side.LONG: 'LONG'>, qty=Decimal('1'), entry=Decimal('100'), contract_size=None, declared_stop=Decimal('99'), s_star=Decimal('99'), stops=(Conditional(client_id='stop-1', closes=<Side.LONG: 'LONG'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSource.MARK: 'MARK'>, trigger=Decimal('99'), quantity=None, whole=True, reduce_only=True, price_protect=False, activation=False, expires=False, one_way=True, acknowledged=True),), mark=Decimal('100'), isolated_margin_usd=Decimal('10'), liquidation_fee_usd=Decimal('0.06'), grew_at_ns=1791999940000000000, whole_close_in_flight=False), pool_id='BINANCE.USDT', arming=False, liquidation_price=None, entry_fee_usd=Decimal('0'), funding_reserve_usd=Decimal('0')),), pending=(), markets=mappingproxy({'BTCUSDT': Market(mark=Decimal('100'), mark_event_ms=1791999999900, ask=Decimal('100.0100'), ask_age_ms=0, bid=Decimal('99.9900'), bid_age_ms=0, predicted_rate=Decimal('0'), last_rate=Decimal('0'))}), instruments=mappingproxy({'BTCUSDT': Instrument(contract_size=None, tick=Decimal('0.01'), step=Decimal('0.001'), min_size=Decimal('0.001'), tiers=TierTable(basis=<TierBasis.USD_NOTIONAL: 'USD_NOTIONAL'>, tiers=(Tier(floor=Decimal('0'), maintenance_rate=Decimal('0.004'), initial_rate=None),), sha256='1111111111111111111111111111111111111111111111111111111111111111'), tiers_age_ms=0, listed_at_ns=0, quote_volume_24h=Decimal('1000000000'), kraken_im_multiplier=None)}), leverage=mappingproxy({'BTCUSDT': LeverageInForce(value=10, source=<LeverageSource.SBOX_WRITE: 'SBOX_WRITE'>)}), margin_modes=mappingproxy({'BTCUSDT': <MarginMode.ISOLATED: 'ISOLATED'>}), resting=frozenset(), unresolved=frozenset(), own_orders=mappingproxy({}), fresh=True, snapshot=None, since=SignedSince(w_usd=Decimal('0'), arming_w_usd=Decimal('0'), new_pairs=0), gap_snapshot_usd=None, journal_pairs=0)}), live_on=True, halt=False, clock=CorrectedClock(local_ns=1792000000000000000, exchange_ns=1792000000000000000), fx_basis=Decimal('0.02'), q24_usd=False, human_resumes=(), authorities=mappingproxy({'auth-plan': RegisteredAuthority(kind=<AuthorityKind.PLAN: 'PLAN'>, symbols=('BTC', 'ETH', 'XRP'), families=(), excluded_symbols=(), exclude_venues=(), sides=(<AuthoritySide.LONG: 'LONG'>, <AuthoritySide.SHORT: 'SHORT'>), size_factor=Decimal('1'), valid_until_utc_ns=1792086400000000000)})))
+E        +    where <function classify_effect at 0x7abaec8b5d20> = rules.classify_effect
+E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING
+
+tests/safebox/test_guard_rules.py:1884: AssertionError
+_ test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[False] _
+
+with_limit_fields = False
+
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane(
+        with_limit_fields: bool,
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        answer = g.run(request, with_envelope=False)
+>       assert answer.verdict is rules.Verdict.REFUSED
+E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>
+E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).verdict
+E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED
+E        +    where <enum 'Verdict'> = rules.Verdict
+
+tests/safebox/test_guard_rules.py:1896: AssertionError
+_ test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[True] _
+
+with_limit_fields = True
+
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane(
+        with_limit_fields: bool,
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        answer = g.run(request, with_envelope=False)
+>       assert answer.verdict is rules.Verdict.REFUSED
+E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>
+E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).verdict
+E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED
+E        +    where <enum 'Verdict'> = rules.Verdict
+
+tests/safebox/test_guard_rules.py:1896: AssertionError
+________ test_a_conditional_entry_amend_is_refused_by_form[False-False] ________
+
+has_holding = False, with_limit_fields = False
+
+    @pytest.mark.parametrize("has_holding", [False, True])
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_is_refused_by_form(
+        has_holding: bool, with_limit_fields: bool
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        guard_view = with_holding(g.held()) if has_holding else g.view()
+        answer = g.run(request, guard_view)
+        assert answer.verdict is rules.Verdict.REFUSED
+>       assert answer.code is GuardCode.FORM
+E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>
+E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code
+E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM
+
+tests/safebox/test_guard_rules.py:1912: AssertionError
+________ test_a_conditional_entry_amend_is_refused_by_form[False-True] _________
+
+has_holding = True, with_limit_fields = False
+
+    @pytest.mark.parametrize("has_holding", [False, True])
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_is_refused_by_form(
+        has_holding: bool, with_limit_fields: bool
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        guard_view = with_holding(g.held()) if has_holding else g.view()
+        answer = g.run(request, guard_view)
+        assert answer.verdict is rules.Verdict.REFUSED
+>       assert answer.code is GuardCode.FORM
+E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>
+E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code
+E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM
+
+tests/safebox/test_guard_rules.py:1912: AssertionError
+________ test_a_conditional_entry_amend_is_refused_by_form[True-False] _________
+
+has_holding = False, with_limit_fields = True
+
+    @pytest.mark.parametrize("has_holding", [False, True])
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_is_refused_by_form(
+        has_holding: bool, with_limit_fields: bool
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        guard_view = with_holding(g.held()) if has_holding else g.view()
+        answer = g.run(request, guard_view)
+        assert answer.verdict is rules.Verdict.REFUSED
+>       assert answer.code is GuardCode.FORM
+E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>
+E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code
+E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM
+
+tests/safebox/test_guard_rules.py:1912: AssertionError
+_________ test_a_conditional_entry_amend_is_refused_by_form[True-True] _________
+
+has_holding = True, with_limit_fields = True
+
+    @pytest.mark.parametrize("has_holding", [False, True])
+    @pytest.mark.parametrize("with_limit_fields", [False, True])
+    def test_a_conditional_entry_amend_is_refused_by_form(
+        has_holding: bool, with_limit_fields: bool
+    ) -> None:
+        order = g.stop_order(client_id="pending-entry", reduce_only=False, quantity="1")
+        request = amend("pending-entry", order)
+        if with_limit_fields:
+            request = replace(request, order_type=rules.OrderType.LIMIT, price=D(100), size=D(1))
+        guard_view = with_holding(g.held()) if has_holding else g.view()
+        answer = g.run(request, guard_view)
+        assert answer.verdict is rules.Verdict.REFUSED
+>       assert answer.code is GuardCode.FORM
+E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>
+E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code
+E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM
+
+tests/safebox/test_guard_rules.py:1912: AssertionError
+_ test_kraken_venue_max_uses_the_applicable_usd_notional_tier[1-GUARD.LEVERAGE_RACE] _
+
+size = '1', expected = <GuardCode.LEVERAGE_RACE: 'GUARD.LEVERAGE_RACE'>
+
+    @pytest.mark.parametrize(("size", "expected"), [("0.9", None), ("1", GuardCode.LEVERAGE_RACE)])
+    def test_kraken_venue_max_uses_the_applicable_usd_notional_tier(
+        size: str, expected: GuardCode | None
+    ) -> None:
+        table = accounting.TierTable(
+            basis=accounting.TierBasis.USD_NOTIONAL,
+            tiers=(
+                accounting.Tier(floor=D(0), maintenance_rate=D("0.004"), initial_rate=D("0.02")),
+                accounting.Tier(floor=D(100), maintenance_rate=D("0.025"), initial_rate=D("0.05")),
+            ),
+            sha256=g.TIERS_SHA,
+        )
+        item = replace(
+            g.venue(Venue.KRAKEN, leverage=30),
+            instruments=MappingProxyType({g.SYMBOL: g.instrument(table=table, kraken_multiplier="1")}),
+        )
+        bound_notional = F(D(size)) * 100 * (1 + F(1, 30))
+        im = F(5, 100) if bound_notional >= 100 else F(2, 100)
+        venue_max = (1 / im).__floor__()
+        assert (venue_max < 30) is (expected is GuardCode.LEVERAGE_RACE)
+        answer = g.run(
+            g.entry(v=Venue.KRAKEN, size=size),
+            g.view(item),
+            env=g.envelope(stop="99.99", leverage=30),
+        )
+>       assert answer.code is expected
+E       AssertionError: assert None is <GuardCode.LEVERAGE_RACE: 'GUARD.LEVERAGE_RACE'>
+E        +  where None = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).code
+
+tests/safebox/test_guard_rules.py:1948: AssertionError
+______ test_kraken_venue_max_refuses_a_missing_applicable_initial_margin _______
+
+    def test_kraken_venue_max_refuses_a_missing_applicable_initial_margin() -> None:
+        table = accounting.TierTable(
+            basis=accounting.TierBasis.USD_NOTIONAL,
+            tiers=(
+                accounting.Tier(floor=D(0), maintenance_rate=D("0.004"), initial_rate=D("0.02")),
+                accounting.Tier(floor=D(100), maintenance_rate=D("0.025"), initial_rate=None),
+            ),
+            sha256=g.TIERS_SHA,
+        )
+        item = replace(
+            g.venue(Venue.KRAKEN, leverage=30),
+            instruments=MappingProxyType({g.SYMBOL: g.instrument(table=table, kraken_multiplier="1")}),
+        )
+        answer = g.run(
+            g.entry(v=Venue.KRAKEN, size="1"),
+            g.view(item),
+            env=g.envelope(stop="99.99", leverage=30),
+        )
+>       assert answer.verdict is rules.Verdict.REFUSED
+E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>
+E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict
+E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED
+E        +    where <enum 'Verdict'> = rules.Verdict
+
+tests/safebox/test_guard_rules.py:1970: AssertionError
+________ test_coin_pool_low_preserves_a_wire_accepted_precise_stop[35] _________
+
+digits = 35
+
+    @pytest.mark.parametrize("digits", [35, 40])
+    def test_coin_pool_low_preserves_a_wire_accepted_precise_stop(digits: int) -> None:
+        stop = D("1." + "0" * (digits - 2) + "1")
+        assert wire.encode(g.envelope(stop=str(stop)))
+        inverse = accounting.InverseLong(
+            stop=stop, pending=True, whole_cover=True, liquidation_price=None
+        )
+        low = accounting.coin_pool_low((inverse,))
+        assert low is not None
+>       assert F(low) == F(stop)
+E       AssertionError: assert Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) == Fraction(10000000000000000000000000000000001, 10000000000000000000000000000000000)
+E        +  where Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000001'))
+E        +  and   Fraction(10000000000000000000000000000000001, 10000000000000000000000000000000000) = F(Decimal('1.0000000000000000000000000000000001'))
+
+tests/safebox/test_guard_rules.py:1983: AssertionError
+________ test_coin_pool_low_preserves_a_wire_accepted_precise_stop[40] _________
+
+digits = 40
+
+    @pytest.mark.parametrize("digits", [35, 40])
+    def test_coin_pool_low_preserves_a_wire_accepted_precise_stop(digits: int) -> None:
+        stop = D("1." + "0" * (digits - 2) + "1")
+        assert wire.encode(g.envelope(stop=str(stop)))
+        inverse = accounting.InverseLong(
+            stop=stop, pending=True, whole_cover=True, liquidation_price=None
+        )
+        low = accounting.coin_pool_low((inverse,))
+        assert low is not None
+>       assert F(low) == F(stop)
+E       AssertionError: assert Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) == Fraction(1000000000000000000000000000000000000001, 1000000000000000000000000000000000000000)
+E        +  where Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000001'))
+E        +  and   Fraction(1000000000000000000000000000000000000001, 1000000000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000000000001'))
+
+tests/safebox/test_guard_rules.py:1983: AssertionError
+_____ test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[35] ______
+
+digits = 35
+
+    @pytest.mark.parametrize("digits", [35, 40])
+    def test_coin_pool_reserve_does_not_round_its_low_up_past_the_index(digits: int) -> None:
+        stop = D("1." + "0" * (digits - 2) + "1")
+        index = D("1." + "0" * (digits - 2) + "2")
+        assert wire.encode(g.envelope(stop=str(stop)))
+        inverse = accounting.InverseLong(
+            stop=stop, pending=True, whole_cover=True, liquidation_price=None
+        )
+        low = accounting.coin_pool_low((inverse,))
+        got = accounting.coin_pool_k(collateral_coin=D(1), index_usd=index, low=low, a=A)
+        expected = (F(index) - F(stop)) * (1 + F(A))
+        assert expected > 0
+>       assert F(got) >= expected
+E       AssertionError: assert Fraction(0, 1) >= Fraction(501, 5000000000000000000000000000000000000)
+E        +  where Fraction(0, 1) = F(Decimal('0'))
+
+tests/safebox/test_guard_rules.py:1998: AssertionError
+_____ test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[40] ______
+
+digits = 40
+
+    @pytest.mark.parametrize("digits", [35, 40])
+    def test_coin_pool_reserve_does_not_round_its_low_up_past_the_index(digits: int) -> None:
+        stop = D("1." + "0" * (digits - 2) + "1")
+        index = D("1." + "0" * (digits - 2) + "2")
+        assert wire.encode(g.envelope(stop=str(stop)))
+        inverse = accounting.InverseLong(
+            stop=stop, pending=True, whole_cover=True, liquidation_price=None
+        )
+        low = accounting.coin_pool_low((inverse,))
+        got = accounting.coin_pool_k(collateral_coin=D(1), index_usd=index, low=low, a=A)
+        expected = (F(index) - F(stop)) * (1 + F(A))
+        assert expected > 0
+>       assert F(got) >= expected
+E       AssertionError: assert Fraction(0, 1) >= Fraction(501, 500000000000000000000000000000000000000000)
+E        +  where Fraction(0, 1) = F(Decimal('0'))
+
+tests/safebox/test_guard_rules.py:1998: AssertionError
+_____ test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[35] _____
+
+digits = 35
+
+    @pytest.mark.parametrize("digits", [35, 40])
+    def test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop(digits: int) -> None:
+        stop = D("1." + "0" * (digits - 2) + "1")
+        env = g.envelope(stop=str(stop))
+        assert wire.encode(env)
+        exact_w = F(stop) - 1 + F(FEE) * (1 + F(stop)) + F(A) * F(stop)
+        exact_cap = F(5, 1000) * F(D("0.64"))
+        assert exact_w > exact_cap
+        guard_view = g.view(g.venue(equity="0.64", mark="1"))
+        answer = g.run(g.entry(price="1", size="1", side=Side.SHORT), guard_view, env=env)
+>       assert answer.verdict is rules.Verdict.REFUSED
+E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>
+E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict
+E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED
+E        +    where <enum 'Verdict'> = rules.Verdict
+
+tests/safebox/test_guard_rules.py:2013: AssertionError
+_____ test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[40] _____
+
+digits = 40
+
+    @pytest.mark.parametrize("digits", [35, 40])
+    def test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop(digits: int) -> None:
+        stop = D("1." + "0" * (digits - 2) + "1")
+        env = g.envelope(stop=str(stop))
+        assert wire.encode(env)
+        exact_w = F(stop) - 1 + F(FEE) * (1 + F(stop)) + F(A) * F(stop)
+        exact_cap = F(5, 1000) * F(D("0.64"))
+        assert exact_w > exact_cap
+        guard_view = g.view(g.venue(equity="0.64", mark="1"))
+        answer = g.run(g.entry(price="1", size="1", side=Side.SHORT), guard_view, env=env)
+>       assert answer.verdict is rules.Verdict.REFUSED
+E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>
+E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict
+E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED
+E        +    where <enum 'Verdict'> = rules.Verdict
+
+tests/safebox/test_guard_rules.py:2013: AssertionError
+__ test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary[True] ___
+
+above = True
+
+    @pytest.mark.parametrize("above", [False, True])
+    def test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary(above: bool) -> None:
+        quantity = "1.00000000000000000000000000000000001" if above else "1"
+        threshold = D("105.000000000000000000000000000000001")
+        table = accounting.TierTable(
+            basis=accounting.TierBasis.USD_NOTIONAL,
+            tiers=(
+                accounting.Tier(floor=D(0), maintenance_rate=D("0.004"), initial_rate=None),
+                accounting.Tier(floor=threshold, maintenance_rate=D("0.05"), initial_rate=None),
+            ),
+            sha256=g.TIERS_SHA,
+        )
+        item = replace(
+            g.venue(leverage=20),
+            instruments=MappingProxyType({g.SYMBOL: g.instrument(table=table)}),
+        )
+        # Independent GR1 oracle on exact accepted Decimal inputs, not a rounded tier probe.
+        bound_notional = F(D(quantity)) * 100 * (1 + F(1, 20))
+        assert (bound_notional >= F(threshold)) is above
+        d = F(1, 100)
+        mmr = F(5, 100) if above else F(4, 1000)
+        m = max(F(5, 1000), mmr)
+        limit = ((1 - 4 * d) / (4 * d + m)).__floor__()
+        assert (limit < 20) is above
+        answer = g.run(
+            g.entry(size=quantity),
+            g.view(item),
+            env=g.envelope(leverage=20),
+            guard_steps=top(),
+        )
+>       assert answer.code is (GuardCode.LIQUIDATION_BUFFER if above else None)
+E       AssertionError: assert None is <GuardCode.LIQUIDATION_BUFFER: 'GUARD.LIQUIDATION_BUFFER'>
+E        +  where None = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).code
+
+tests/safebox/test_guard_rules.py:2057: AssertionError
+___________ test_a_v_never_understates_the_exact_pool_pnl_fall[True] ___________
+
+precise = True
+
+    @pytest.mark.parametrize("precise", [False, True])
+    def test_a_v_never_understates_the_exact_pool_pnl_fall(precise: bool) -> None:
+        mark = "1.10000000000000000000000000000000001" if precise else "1.1"
+        margin = "0.10000000000000000000000000000000001" if precise else "0.1"
+        position = g.held(entry_price="2", stop="1", mark=mark)
+        item = replace(
+            g.venue(equity="1", mark=mark),
+            pools=(
+                accounting.PoolBalance(
+                    pool_id="BINANCE.USDT", wallet_usd=D(1), margin_balance_usd=D(margin)
+                ),
+            ),
+            holdings=(g.holding(position),),
+        )
+        # Independent one-position subset oracle: execute the acknowledged whole stop1.
+        u = F(D(mark)) - 2
+        assert 1 + u == F(D(margin))
+        x = 1 - 2 - (F(FEE) + F(A))
+        before = min(F(1), 1 + u)
+        after = 1 + x
+        exact_fall = before - after
+        got = rules.venue_at_risk(item, f_v=FEE, a=A, now_ns=g.NOW_NS, q24_usd=False)
+>       assert F(got) >= exact_fall
+E       AssertionError: assert Fraction(513, 5000) >= Fraction(10260000000000000000000000000000001, 100000000000000000000000000000000000)
+E        +  where Fraction(513, 5000) = F(Decimal('0.1026'))
+
+tests/safebox/test_guard_rules.py:2083: AssertionError
+_ test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with[True] _
+
+precise = True
+
+    @pytest.mark.parametrize("precise", [False, True])
+    def test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with(precise: bool) -> None:
+        step = D("0.10000000000000000000000000000000001") if precise else D("0.1")
+        budget = D("0.900259999999999999999999999999999990026") if precise else D("0.90026")
+        candidate = accounting.TrimCandidate(
+            key="payer",
+            pool_id="p",
+            qty=D(1),
+            step=step,
+            min_qty=step,
+            unit_cost_usd=D(1),
+            x_pos_usd=D(0),
+            unrealized_usd=D(0),
+            f_next_usd=D(1),
+        )
+        got = accounting.b3_trim(
+            candidates=(candidate,),
+            pools=(accounting.PoolTerms(pool_id="p", unrealized_usd=D(0), k_usd=D(0)),),
+            other_held=(),
+            budget=budget,
+            f_v=FEE,
+            a=A,
+        )
+        assert got.fits
+        assert len(got.trims) == 1
+        cut = F(got.trims[0].qty)
+        # Exact allowed step and actual returned quantity, not the producer's internal fit flag.
+>       assert cut == F(step)
+E       AssertionError: assert Fraction(1, 10) == Fraction(10000000000000000000000000000000001, 100000000000000000000000000000000000)
+E        +  where Fraction(10000000000000000000000000000000001, 100000000000000000000000000000000000) = F(Decimal('0.10000000000000000000000000000000001'))
+
+tests/safebox/test_guard_rules.py:2113: AssertionError
+____ test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry[True] _____
+
+precise = True
+
+    @pytest.mark.parametrize("precise", [False, True])
+    def test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry(precise: bool) -> None:
+        tick = D("0.010000000000000000000000000000000001") if precise else D("0.01")
+        lp = D("1.0000000000000000000000000000000001") if precise else D(1)
+        position = g.held(entry_price="2", stop="1", mark="2")
+        price = cover.b4_stop(position, liquidation_price=lp, buffer_mult=3, tick=tick)
+        assert price is not None
+        raw = F(2) - (2 - F(lp)) / 4
+        exact_tick_price = (raw / F(tick)).__ceil__() * F(tick)
+>       assert F(price) == exact_tick_price
+E       AssertionError: assert Fraction(7, 4) == Fraction(70000000000000000000000000000000007, 40000000000000000000000000000000000)
+E        +  where Fraction(7, 4) = F(Decimal('1.750000000000000000000000000000000'))
+
+tests/safebox/test_guard_rules.py:2128: AssertionError
+___ test_whole_short_cover_uses_its_actual_accepted_trigger_precision[True] ____
+
+precise = True
+
+    @pytest.mark.parametrize("precise", [False, True])
+    def test_whole_short_cover_uses_its_actual_accepted_trigger_precision(precise: bool) -> None:
+        trigger = "1.1000000000000000000000000000000001" if precise else "1.1"
+        position = g.held(
+            side=Side.SHORT,
+            entry_price="1",
+            stop="1.2",
+            mark="1",
+            stops=(g.stop_order(closes=Side.SHORT, trigger=trigger),),
+        )
+        assert cover.has_whole_cover(position, D(trigger))
+>       assert F(cover.s_star(position)) == F(D(trigger))
+E       AssertionError: assert Fraction(6, 5) == Fraction(11000000000000000000000000000000001, 10000000000000000000000000000000000)
+E        +  where Fraction(6, 5) = F(Decimal('1.2'))
+E        +    where Decimal('1.2') = <function s_star at 0x7abaee7e90c0>(HeldPosition(symbol='BTCUSDT', side=<Side.SHORT: 'SHORT'>, qty=Decimal('1'), entry=Decimal('1'), contract_size=None, declared_stop=Decimal('1.2'), s_star=Decimal('1.2'), stops=(Conditional(client_id='stop-1', closes=<Side.SHORT: 'SHORT'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSource.MARK: 'MARK'>, trigger=Decimal('1.1000000000000000000000000000000001'), quantity=None, whole=True, reduce_only=True, price_protect=False, activation=False, expires=False, one_way=True, acknowledged=True),), mark=Decimal('1'), isolated_margin_usd=Decimal('10'), liquidation_fee_usd=Decimal('0.06'), grew_at_ns=1791999940000000000, whole_close_in_flight=False))
+E        +      where <function s_star at 0x7abaee7e90c0> = cover.s_star
+E        +  and   Fraction(11000000000000000000000000000000001, 10000000000000000000000000000000000) = F(Decimal('1.1000000000000000000000000000000001'))
+E        +    where Decimal('1.1000000000000000000000000000000001') = D('1.1000000000000000000000000000000001')
+
+tests/safebox/test_guard_rules.py:2144: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-False]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-True]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-False]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-True]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[False]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[True]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-False]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-True]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-False]
+FAILED tests/safebox/test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-True]
+FAILED tests/safebox/test_guard_rules.py::test_kraken_venue_max_uses_the_applicable_usd_notional_tier[1-GUARD.LEVERAGE_RACE]
+FAILED tests/safebox/test_guard_rules.py::test_kraken_venue_max_refuses_a_missing_applicable_initial_margin
+FAILED tests/safebox/test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[35]
+FAILED tests/safebox/test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[40]
+FAILED tests/safebox/test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[35]
+FAILED tests/safebox/test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[40]
+FAILED tests/safebox/test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[35]
+FAILED tests/safebox/test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[40]
+FAILED tests/safebox/test_guard_rules.py::test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary[True]
+FAILED tests/safebox/test_guard_rules.py::test_a_v_never_understates_the_exact_pool_pnl_fall[True]
+FAILED tests/safebox/test_guard_rules.py::test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with[True]
+FAILED tests/safebox/test_guard_rules.py::test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry[True]
+FAILED tests/safebox/test_guard_rules.py::test_whole_short_cover_uses_its_actual_accepted_trigger_precision[True]
+23 failed, 10 passed in 2.30s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T11:14:32.502423+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 75852, "steps": {"snapshot": {"exit": 0, "seconds": 15.0, "tail": "{\"files\": 1272, \"directories\": 134, \"skipped\": 0}", "files": 1272, "directories": 134, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 23, "passed": 10}, "deselected": 0, "failures": [{"id": "test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-False]", "kind": "failed", "fingerprint": "d757dc542937b459a0f52726ffaf8573ad890cc53eb3e26726d13f166f9daf6e", "lines": ["E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>", "E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x?>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=None, price=None, size=None, reduce_only=False, attached_stop=None, conditional=Conditional(client_id=", "E        +    where <function classify_effect at 0x?> = rules.classify_effect", "E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-True]", "kind": "failed", "fingerprint": "ea20680d2fcd2214f2f08b34b5678680a95eb09358b9042a427e9a00f607938a", "lines": ["E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>", "E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x?>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=None, price=None, size=None, reduce_only=False, attached_stop=None, conditional=Conditional(client_id=", "E        +    where <function classify_effect at 0x?> = rules.classify_effect", "E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-False]", "kind": "failed", "fingerprint": "24b9ab92502db77ab53ba972f276675d2e619380a83170c69f955ade335321ed", "lines": ["E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>", "E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x?>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=<OrderType.LIMIT: 'LIMIT'>, price=Decimal('100'), size=Decimal('1'), reduce_only=False, attached_stop=", "E        +    where <function classify_effect at 0x?> = rules.classify_effect", "E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-True]", "kind": "failed", "fingerprint": "6456dca544bcab3824395d44c15ac7d8138dd5f3caaffedabf680b195da6844f", "lines": ["E       AssertionError: assert <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> is <GateEffect.RISK_INCREASING: 'RISK_INCREASING'>", "E        +  where <GateEffect.RISK_REDUCING: 'RISK_REDUCING'> = <function classify_effect at 0x?>(GuardRequest(venue=<Venue.BINANCE: 'BINANCE'>, symbol='BTCUSDT', coin='BTC', product='CRYPTO_PERPETUAL', action=<Action.AMEND: 'AMEND'>, role=<Role.CORE: 'CORE'>, side=<Side.LONG: 'LONG'>, order_type=<OrderType.LIMIT: 'LIMIT'>, price=Decimal('100'), size=Decimal('1'), reduce_only=False, attached_stop=", "E        +    where <function classify_effect at 0x?> = rules.classify_effect", "E        +  and   <GateEffect.RISK_INCREASING: 'RISK_INCREASING'> = GateEffect.RISK_INCREASING"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[False]", "kind": "failed", "fingerprint": "80d6b03ae6ececdec9a9a350165b9120a913712ec7fa3519aebed5e3c538faf0", "lines": ["E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>", "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).verdict", "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED", "E        +    where <enum 'Verdict'> = rules.Verdict"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[True]", "kind": "failed", "fingerprint": "80d6b03ae6ececdec9a9a350165b9120a913712ec7fa3519aebed5e3c538faf0", "lines": ["E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>", "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).verdict", "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED", "E        +    where <enum 'Verdict'> = rules.Verdict"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-False]", "kind": "failed", "fingerprint": "d419865d125bb3700e64fa5c054a925f6f59efb6f6949bcf3a9aad53c6864551", "lines": ["E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>", "E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code", "E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-True]", "kind": "failed", "fingerprint": "d419865d125bb3700e64fa5c054a925f6f59efb6f6949bcf3a9aad53c6864551", "lines": ["E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>", "E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code", "E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-False]", "kind": "failed", "fingerprint": "d419865d125bb3700e64fa5c054a925f6f59efb6f6949bcf3a9aad53c6864551", "lines": ["E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>", "E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code", "E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM"]}, {"id": "test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-True]", "kind": "failed", "fingerprint": "d419865d125bb3700e64fa5c054a925f6f59efb6f6949bcf3a9aad53c6864551", "lines": ["E       AssertionError: assert <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> is <GuardCode.FORM: 'GUARD.FORM'>", "E        +  where <GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'> = GuardDecision(verdict=<Verdict.REFUSED: 'REFUSED'>, code=<GuardCode.ENVELOPE_MISMATCH: 'GUARD.ENVELOPE_MISMATCH'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, retry_after_ms=None).code", "E        +  and   <GuardCode.FORM: 'GUARD.FORM'> = GuardCode.FORM"]}, {"id": "test_guard_rules.py::test_kraken_venue_max_uses_the_applicable_usd_notional_tier[1-GUARD.LEVERAGE_RACE]", "kind": "failed", "fingerprint": "f8679123f86718287a8b1bb230804cc9c3c5488d03da176241a376419e415cf2", "lines": ["E       AssertionError: assert None is <GuardCode.LEVERAGE_RACE: 'GUARD.LEVERAGE_RACE'>", "E        +  where None = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).code"]}, {"id": "test_guard_rules.py::test_kraken_venue_max_refuses_a_missing_applicable_initial_margin", "kind": "failed", "fingerprint": "9d221b02e81b2129214bb443ffa79471d90712ae8de06a5056c1f7d0cd875d4e", "lines": ["E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>", "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict", "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED", "E        +    where <enum 'Verdict'> = rules.Verdict"]}, {"id": "test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[35]", "kind": "failed", "fingerprint": "1b4561535d17d9996412495907250c617c56fea796c84185bed5aaf1a0407910", "lines": ["E       AssertionError: assert Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) == Fraction(10000000000000000000000000000000001, 10000000000000000000000000000000000)", "E        +  where Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000001'))", "E        +  and   Fraction(10000000000000000000000000000000001, 10000000000000000000000000000000000) = F(Decimal('1.0000000000000000000000000000000001'))"]}, {"id": "test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[40]", "kind": "failed", "fingerprint": "e7e68e477392e1353bf742c966d93c4329b5684c57917f5ab1159326da8aab5b", "lines": ["E       AssertionError: assert Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) == Fraction(1000000000000000000000000000000000000001, 1000000000000000000000000000000000000000)", "E        +  where Fraction(1000000000000000000000000000000001, 1000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000001'))", "E        +  and   Fraction(1000000000000000000000000000000000000001, 1000000000000000000000000000000000000000) = F(Decimal('1.000000000000000000000000000000000000001'))"]}, {"id": "test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[35]", "kind": "failed", "fingerprint": "93b64fff97f28ee19acdab7350897eb278fcd569fe65aeddd796f5da6ad3cf6d", "lines": ["E       AssertionError: assert Fraction(0, 1) >= Fraction(501, 5000000000000000000000000000000000000)", "E        +  where Fraction(0, 1) = F(Decimal('0'))"]}, {"id": "test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[40]", "kind": "failed", "fingerprint": "37e8090ce0929da3c887131732cc68267ae1f868cba91377b99eccff98145ab5", "lines": ["E       AssertionError: assert Fraction(0, 1) >= Fraction(501, 500000000000000000000000000000000000000000)", "E        +  where Fraction(0, 1) = F(Decimal('0'))"]}, {"id": "test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[35]", "kind": "failed", "fingerprint": "9d221b02e81b2129214bb443ffa79471d90712ae8de06a5056c1f7d0cd875d4e", "lines": ["E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>", "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict", "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED", "E        +    where <enum 'Verdict'> = rules.Verdict"]}, {"id": "test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[40]", "kind": "failed", "fingerprint": "9d221b02e81b2129214bb443ffa79471d90712ae8de06a5056c1f7d0cd875d4e", "lines": ["E       AssertionError: assert <Verdict.PASS: 'PASS'> is <Verdict.REFUSED: 'REFUSED'>", "E        +  where <Verdict.PASS: 'PASS'> = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).verdict", "E        +  and   <Verdict.REFUSED: 'REFUSED'> = <enum 'Verdict'>.REFUSED", "E        +    where <enum 'Verdict'> = rules.Verdict"]}, {"id": "test_guard_rules.py::test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary[True]", "kind": "failed", "fingerprint": "73459c9bb527eddb99c46f87125e50de697e2d6117a66543997ea46cdb15cfc7", "lines": ["E       AssertionError: assert None is <GuardCode.LIQUIDATION_BUFFER: 'GUARD.LIQUIDATION_BUFFER'>", "E        +  where None = GuardDecision(verdict=<Verdict.PASS: 'PASS'>, code=None, kind=None, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, retry_after_ms=None).code"]}, {"id": "test_guard_rules.py::test_a_v_never_understates_the_exact_pool_pnl_fall[True]", "kind": "failed", "fingerprint": "8832df5a3e065be99da7f748625de36aa3363cd5df8bda3fd3c0431f4f887909", "lines": ["E       AssertionError: assert Fraction(513, 5000) >= Fraction(10260000000000000000000000000000001, 100000000000000000000000000000000000)", "E        +  where Fraction(513, 5000) = F(Decimal('0.1026'))"]}, {"id": "test_guard_rules.py::test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with[True]", "kind": "failed", "fingerprint": "286639ba6c2c4bbe3993e74812cb649ace20a30a28e28473eeb63604b17d28d9", "lines": ["E       AssertionError: assert Fraction(1, 10) == Fraction(10000000000000000000000000000000001, 100000000000000000000000000000000000)", "E        +  where Fraction(10000000000000000000000000000000001, 100000000000000000000000000000000000) = F(Decimal('0.10000000000000000000000000000000001'))"]}, {"id": "test_guard_rules.py::test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry[True]", "kind": "failed", "fingerprint": "1776e5cb21e0501e73725137be292707ac40c8f951f8f288f4f74a797acf32e3", "lines": ["E       AssertionError: assert Fraction(7, 4) == Fraction(70000000000000000000000000000000007, 40000000000000000000000000000000000)", "E        +  where Fraction(7, 4) = F(Decimal('1.750000000000000000000000000000000'))"]}, {"id": "test_guard_rules.py::test_whole_short_cover_uses_its_actual_accepted_trigger_precision[True]", "kind": "failed", "fingerprint": "ddd268e5e030c243b648b45568c884b6d86cf8f613e964c30c654c439c77b6c6", "lines": ["E       AssertionError: assert Fraction(6, 5) == Fraction(11000000000000000000000000000000001, 10000000000000000000000000000000000)", "E        +  where Fraction(6, 5) = F(Decimal('1.2'))", "E        +    where Decimal('1.2') = <function s_star at 0x?>(HeldPosition(symbol='BTCUSDT', side=<Side.SHORT: 'SHORT'>, qty=Decimal('1'), entry=Decimal('1'), contract_size=None, declared_stop=Decimal('1.2'), s_star=Decimal('1.2'), stops=(Conditional(client_id='stop-1', closes=<Side.SHORT: 'SHORT'>, kind=<StopKind.STOP: 'STOP'>, execution=<StopExecution.MARKET: 'MARKET'>, trigger_source=<TriggerSo", "E        +      where <function s_star at 0x?> = cover.s_star", "E        +  and   Fraction(11000000000000000000000000000000001, 10000000000000000000000000000000000) = F(Decimal('1.1000000000000000000000000000000001'))", "E        +    where Decimal('1.1000000000000000000000000000000001') = D('1.1000000000000000000000000000000001')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-False]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[False-True]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-False]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_is_increasing[True-True]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[False]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_cannot_use_the_no_envelope_reducing_lane[True]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-False]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[False-True]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-False]
+  - failed: test_guard_rules.py::test_a_conditional_entry_amend_is_refused_by_form[True-True]
+  - failed: test_guard_rules.py::test_kraken_venue_max_uses_the_applicable_usd_notional_tier[1-GUARD.LEVERAGE_RACE]
+  - failed: test_guard_rules.py::test_kraken_venue_max_refuses_a_missing_applicable_initial_margin
+  - failed: test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[35]
+  - failed: test_guard_rules.py::test_coin_pool_low_preserves_a_wire_accepted_precise_stop[40]
+  - failed: test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[35]
+  - failed: test_guard_rules.py::test_coin_pool_reserve_does_not_round_its_low_up_past_the_index[40]
+  - failed: test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[35]
+  - failed: test_guard_rules.py::test_short_entry_risk_keeps_the_full_wire_accepted_declared_stop[40]
+  - failed: test_guard_rules.py::test_g7_uses_the_full_accepted_position_quantity_at_a_tier_boundary[True]
+  - failed: test_guard_rules.py::test_a_v_never_understates_the_exact_pool_pnl_fall[True]
+  - failed: test_guard_rules.py::test_b3_returns_the_actual_allowed_trim_that_its_fit_was_computed_with[True]
+  - failed: test_guard_rules.py::test_b4_keeps_the_exact_tick_price_it_selected_toward_the_entry[True]
+  - failed: test_guard_rules.py::test_whole_short_cover_uses_its_actual_accepted_trigger_precision[True]
+RED P4-GUARD-ORIGINAL-REGRESSION: pytest-B: 24 finding(s)

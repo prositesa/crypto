@@ -1,0 +1,160 @@
+{
+  "status": "THREE_OWNED_FILES_SOURCE_COMPLETE_STATIC_GREEN_NATIVE_PENDING_ROOT_CHECKPOINT",
+  "claim": "4ffa940be88abe3d653ff120e866dedfa7139cce",
+  "sync_release": "ROOT confirmed sync47403 EXIT0/no conflicts before all source edits.",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+  "branch": "kimi/p6-chatgpt-provider",
+  "PR": 13,
+  "owned_paths": [
+    "src/trader_domain/brain_cli.py",
+    "tests/unit/brain/test_cli_parsers_grok.py",
+    "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "before_pins": {
+    "src/trader_domain/brain_cli.py": "86047e82472174ef632be48479741afb8d0dd1077006b3b47bd2bc31274e5f69",
+    "tests/unit/brain/test_cli_parsers_grok.py": "832b2fbd7bd6b8b24c93e335b80483dcc6543fd55f17896564c069bd0d404469",
+    "tests/unit/brain/test_cli_parsers.py": "83676039e3e6628b91713a1315077685f90bac451c12f768fb7efae537b14912"
+  },
+  "after_pins": {
+    "src/trader_domain/brain_cli.py": "2626f97851e0169b3ad507df2c17070014c992ff82a1b19829fe6aedc50f6ec5",
+    "tests/unit/brain/test_cli_parsers_grok.py": "8a3aaef6ebc7c244e363334bc27601565e0549eaa8bf6986d13568d0032267c3",
+    "tests/unit/brain/test_cli_parsers.py": "147ecc33270b6035e1252bddbdbc593865d735d38c7da5c388d0eac0e7c008e9"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase6-grok-continuation\\parser\\owned-three.patch",
+    "sha256": "99b89823ed1169cb13c1b519d096db8c5d11c722a4a7bf24121b0c9eb846615c"
+  },
+  "preserved_original_draft": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase6-grok-continuation\\successor-preimages\\receipt.json",
+    "sha256": "4a17aa27498a5419ebb0a1901e63c643497570fbe4eb9b40fe5e1fe8a457160a"
+  },
+  "production_changes": [
+    {
+      "function": "_on_grok_envelope",
+      "defect": "modelUsage with more than one model arbitrarily picked the first key as the actual model.",
+      "repair": "Mark BAD_EVENT and keep model_reported None; both key orders have independent negative controls; original single-model capture remains positive."
+    },
+    {
+      "function": "parse_grok_models_status",
+      "defect": "A text containing both captured state lines returned signed_in=True because the success branch won.",
+      "repair": "Accept only one nonconflicting state; both contradictory orders remain unknown with CLI_ERROR, not signed-in."
+    }
+  ],
+  "old_boundary_test": "Registered Grok now asserts parse-provider mismatch; the no-spec refusal remains independently asserted using unregistered Copilot. All previous wrong-exit/clock/agy mismatch controls remain.",
+  "new_controls": {
+    "all_original_Grok_test_function_ASTs_preserved": 13,
+    "new_test_functions": [
+      "test_a_deep_answer_is_refused_before_recursive_json_parsing",
+      "test_a_missing_stop_reason_is_not_reconstructed_from_the_answer",
+      "test_an_oversized_structured_answer_is_not_hidden_by_a_valid_outer_envelope",
+      "test_an_unknown_or_mistyped_stop_reason_never_counts_as_success",
+      "test_contradictory_status_lines_never_claim_a_signed_in_account",
+      "test_fractional_answer_numbers_keep_the_original_precision_without_a_float",
+      "test_invalid_json_cannot_turn_a_success_marker_into_an_answer",
+      "test_invalid_usage_numbers_are_unknown_instead_of_invented_counts",
+      "test_status_dispatch_keeps_the_captured_whole_line_contract",
+      "test_stdout_cap_keeps_the_exact_boundary_and_refuses_one_more_character",
+      "test_text_and_thought_cannot_replace_the_structured_answer",
+      "test_two_model_attributions_are_refused_instead_of_picking_the_first",
+      "test_uncaptured_call_failure_text_does_not_borrow_a_status_or_quota_reason"
+    ],
+    "original_sample_metadata": "Original captured session/request UUIDs and actual cost literals replaced with explicitly synthetic values. Captured field shape, token counts and expected structured answer stay; no transcript identities or actual cost figures newly shipped.",
+    "coverage": [
+      "nested duplicate keys",
+      "NaN/Infinity",
+      "trailing junk",
+      "nesting cap",
+      "exact stdout bound+one character",
+      "structured answer size",
+      "Decimal answer precision",
+      "text/thought cannot replace structured answer",
+      "missing/mistyped/unknown stopReason",
+      "invalid counts stay unknown",
+      "ambiguous models",
+      "contradictory status lines",
+      "captured whole-line status positives",
+      "unknown quota and call-signout text"
+    ]
+  },
+  "AST_preservation": {
+    "only_changed_existing_production_functions": [
+      "_on_grok_envelope",
+      "parse_grok_models_status"
+    ],
+    "all_other_existing_production_definitions_exact": 87,
+    "Codex_definitions_all_exact": [
+      "_codex_usage",
+      "_on_codex_event",
+      "_on_codex_item",
+      "_take_codex_answer",
+      "parse_codex_login_status",
+      "parse_codex_stream"
+    ],
+    "only_changed_original_test_function": [
+      "test_classify_refuses_a_wrong_call"
+    ],
+    "all_other_original_test_definitions_exact": 79
+  },
+  "static_checks": {
+    "ruff_final": {
+      "exit": 0,
+      "log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase6-grok-continuation\\parser\\ruff-final.log",
+        "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+      }
+    },
+    "format_final": {
+      "exit": 0,
+      "log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase6-grok-continuation\\parser\\format-final.log",
+        "sha256": "4a6ccf42c41f0ddce553aae02fdd6ecd7fbde75237b00eaca1031646d01b62ce"
+      },
+      "result": "3 files left unchanged"
+    },
+    "mypy_strict_final": {
+      "exit": 0,
+      "log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase6-grok-continuation\\parser\\mypy-final.log",
+        "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+      },
+      "result": "3 source files checked",
+      "PYTHONPATH_and_MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src"
+    },
+    "initial_ruff_diagnostics_preserved": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase6-grok-continuation\\parser\\ruff-initial.log",
+      "sha256": "1c942c2b5a448d0159adedde66079d045069b07764a84c4d9429a448ebac23f7"
+    }
+  },
+  "native_plan": {
+    "selection": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase6-grok-continuation\\parser\\native-selection.json",
+      "sha256": "ed48b619d3d072856705a34f3951f814a572135f28250cd0b2e8122fd7472e2f"
+    },
+    "selectors": [
+      "tests/unit/brain/test_cli_parsers_grok.py",
+      "tests/unit/brain/test_cli_parsers.py::test_classify_refuses_a_wrong_call",
+      "tests/unit/brain/test_cli_parsers.py::test_the_captured_claude_answer_is_read_field_by_field",
+      "tests/unit/brain/test_cli_parsers.py::test_the_captured_agy_envelopes",
+      "tests/unit/brain/test_cli_parsers.py::test_agy_has_no_status_command_so_its_status_is_unknown"
+    ],
+    "projected_from_literal_parametrize_AST_only": {
+      "Grok_cases": 48,
+      "old_direct_boundary_controls": 4,
+      "expected_union": 52,
+      "not_actual_collection_or_pass_credit": true
+    },
+    "reason": "Only first execution of preserved+new Grok tests plus the changed registered/no-spec boundary and direct old Claude/agy output/status dispatcher controls. No full2327 replay; Codex parser AST is exact.",
+    "release": "Root commits/checkpoints/freezes coherent source first, then owns native run allocation/release."
+  },
+  "remaining_honest_limits": [
+    "No Grok quota/failure-call sign-out strings were captured; unknown calls remain CLI_ERROR without reset or fabricated auth reason.",
+    "Grok captured JSON envelope has no actual tool-event surface. No guessed field or fictional actual tool-event mutation proof added; argv restriction/prep and later runtime observation remain separate.",
+    "Source and static checks alone are not native acceptance/full Phase6 gate or account readiness."
+  ],
+  "tests_or_native_executed_by_agent": 0,
+  "Git_actions": 0,
+  "provider_calls": 0,
+  "credential_or_auth_file_reads": 0,
+  "other_owner_files_edited": 0,
+  "phase6_acceptance": false
+}

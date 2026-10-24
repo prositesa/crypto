@@ -1,0 +1,33 @@
+{
+  "actual_pytest_cases_executed": 0,
+  "affected_existing_selectors": [
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses",
+    "tests/architecture/test_tripwires.py::test_the_early_brain_grants_name_a_file_that_exists_and_the_plan",
+    "tests/architecture/test_tripwires.py::test_the_early_brain_adds_exactly_its_pinned_restricted_grants",
+    "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+    "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty"
+  ],
+  "expected_new_cases_static_count": 58,
+  "new_file_selectors": [
+    "tests/unit/brain/test_prep_grok.py"
+  ],
+  "purpose": "new lstat-only prep and exact one-package scope extension; no old Codex cohort replay",
+  "status": "PROPOSED_NOT_EXECUTED",
+  "test_case_counts": {
+    "test_auth_kind_and_owner": 9,
+    "test_auth_refuses_broader_and_special_permissions": 9,
+    "test_call_uses_only_two_exact_lstats_and_never_opens": 2,
+    "test_captured_path_and_memory_contract": 1,
+    "test_directory_kind_and_owner": 8,
+    "test_directory_mode_must_be_exactly_private": 10,
+    "test_directory_refusal_never_inspects_auth": 2,
+    "test_inaccessible_lstat_refuses_without_echoing_os_error": 4,
+    "test_invalid_identity_refuses_without_filesystem_access": 2,
+    "test_lstat_metadata_preserves_kind_mode_and_owner": 4,
+    "test_memory_must_be_explicitly_disabled": 4,
+    "test_missing_memory_refuses_before_lstat": 1,
+    "test_prep_has_no_environment_process_or_content_read_dependency": 1,
+    "test_scope_adds_only_grok_and_keeps_existing_grants_empty": 1
+  }
+}

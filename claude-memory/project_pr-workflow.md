@@ -385,3 +385,25 @@ underlinux-archives/P4-INTEGRATED-A70 exactprocessfile. OnecurrentpublicCHECKrel
 actualexit/weightpending. Original59ac4notattributed; no exit/clock/limitsrelaxation.
 Rootreportclaimed; aftersyncadoptcacheproposalonlyaccuratefacts. FinalV2/ARM/thorough/scope/report
 stillOPEN, no mainmergeorphaseacceptance. Allpriorpassedproofsreusedunlessspecificsourceimpact.
+
+
+2026-10-24 LATEST ROOT: PR9 frozen finaldddaf3b50576d68acd9c160b73c90c92e42835b2,
+P4-R12-FINAL1278files manifest3a0e759c/ZIPfeaeb1b0. KR12source0691 integrateda70,
+native84+original14causalmutants acceptedfirst1005/08504c29 (bounded, not phaseacceptance).
+Guard174/INDEP02 realnativeq15/FakeGuardG6 proofs retained. Finalcore13/18guardpins unchangedA70;
+source/runtimebatchreviewsab1ccea0/1b803b61 support sourceboundA70ARM1102GREEN reuse.
+Clockfix genuineowned refresh_once whenNone; corrected supportednativeinvalidate2PASS64b33abec,
+not literalexpiry/unknownactualA70initialcause. Originalunsupportedcustomclocktrials retained0.
+Native lifetimebudget16PASSca99b3257 on7afc, byteexactfa677 final; no quota/window/Snapshotchange.
+Actual final public nativeCHECK CLI1 realREJECTED/ASCII147.2s/lifetime56 AFTER teardown,
+resultcce277ac; expectedbelow40 NOTmet, neverclaimbelow40orproductionready. Threeproduction
+gaps+listing/schedule/klines/depthTIMEOUTs printed. OriginalA70CLI4/UNKNOWN unchanged.
+RUNNING final SAMEddd gateP4-V1-FINAL74198 +P4-V2-FINAL88293; process/result/log inarchive.
+A70oldgate52697 and40propertythorough23033 continue: readterminalbeforeanyrestart.
+Final sourcebatchno newcodeblocker; fulloriginal1031obligation disposition/rebind stillpublishing,
+not1005+26 arithmetic. Finalpair/thoroughactual10000each/batch/report/formalexit+mergeOPEN.
+NEW USER REVIEWPOLICYreadme895: cancel per-slice review blocking; ONE final integratedreview
+beforemerge, continue fromexistingwork withoutnewpeerwait/oldpassedcampaignreplays.
+Userauthorizes VERIFIEDassistantmerge withoutnewpermission; permanentAllowauto-merge readback
+false/privateplan, so directverifiedmergewhenGREEN. PR9DRAFT; main270653e7; duplicate5/6/7/8/11/12
+closedpreserved; PR10partialKR6/PR13KimiPhase6 independentopen. No router/LIVE. See newestHANDOFF.

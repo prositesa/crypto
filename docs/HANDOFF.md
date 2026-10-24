@@ -147,6 +147,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: KR6 offline foundation source FROZEN for review.
+  Added only outcomes.py/budget.py and new nativefixture tests:117distinct WindowsPASS by
+  causalunion (initial117, affected82 replacesaffectedresults,35unaffectedbudget reused).
+  ScopedRuff/format/strictmypy5PASS. K6-5 removes429stop: baselineGREEN->actual1FAIL(DIDNOTRAISE)
+  ->byteexactrestored1PASS; rechecks not newcases.5fixtures12309bytes exactcopies, originaltrim
+  labels retained. No URLgrant, network, signing/write/privatecall, runtime/configadoption.
+  Productionmodulepins outcomes23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e,
+  budgetc8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce.
+  Sourceandunitbehavior reviewed, independentfinalreceipt completing XML/fixtureaudit; Windows
+  runner usesfreshprocess+explicitWT paths/causalmutant proof, not fabricated module.__file__logs.
+  NEXT ordinarymerge published correctedintegration180/61 (avoids inheritedstaledeterminism),
+  preservebothHANDOFFupdates; require finalreview then nativeLinuxONLYnew117, draftPR into main.
+  FullKR6clients/parsers/prerequisitegates/ARM/runtimeandpublic_rpsregistry remainPENDING;
+  this is an offlinepreparatoryslice, no task/phaseacceptanceclaim or mainmerge.
+
 - 2026-10-24, Codex01a16a93 / win-naji: CLAIM KR6 public-read foundation BEFORE source edits,
   codex/kr6-public-foundation inside .claude/worktrees/codex-kr6-public-foundation, base5c3b877fb
   (same source1f9706). Genuinely absent modules, confirmed no separate active KR6 owner; existing

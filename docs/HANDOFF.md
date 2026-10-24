@@ -167,6 +167,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / mv14c_review / win-naji: SAME PR15 E1 write-vocabulary CLAIM.
+  Accepted Phase4 mainbcdf167c2 integrated ordinarily; Phase4 CLOSED/MERGED, no replay. Preserve
+  all3 IDs sourceblobs from actual94native/independentpeer; no IDs replay. Exact6 agentpaths:
+  src/trader_domain/{outcomes.py,risk_codes.py}; tests/unit/execution/{test_write_outcome.py,
+  test_oms_properties.py}; tests/unit/exchange_core/test_outcomes.py (catalogue append only);
+  tests/unit/risk/test_reason_codes.py. ROOT separately owns docs/GLOSSARY.md for24 E1 codes.
+  Append NOT_SENT last, preserve existing read classifier/helpers/oracles; OP4 conservative.
+  PinnedP2 correction: DAPI-4188 clock/INDETERMINATE, DAPI-4087/-4088 invalidpair/time,
+  permissions DAPI-4089/-4090; USD_M semantics not broadcast across segments. Historical
+  inventory22484 retained with correction. HTTP200+negativeREJECTED unverified => INDETERMINATE.
+  Pure vocabulary/classification only; no transport/send/signing/journal/retry implementation.
+  Source release only after claimcommit+sync. ROOT Git/shared docs; E1/fullPhase5 still OPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: Phase4 CLOSED, PUBLISHED AND MERGED.
   GitHub PR9 merged19:14:34UTC, expectedreviewedheadc7533427e verified;
   mainbcdf167c247d69bc2fe3efba9015a9eb42b021dc, literalphaseAPIactualpassedTRUE
@@ -8358,6 +8371,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT; PR9 | Original1031 dispositions CLOSED source-bound7a64518b99;1015causal+14equiv+2supersessions/1005distinct; no proof replay. Final97e pair75901/property94629 and phase acceptance OPEN. |
 | P5 E1 deterministic IDs foundation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR15 | Exact3paths source74c0b891 actual94LinuxPASS/1282unchanged; static and independentpeer closed. E0integration/restE1/fullgate remain OPEN. |
+| P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | Exact6paths CLAIMED; ROOT Glossary separate. IDs94 retained; source aftersync; models/ports/E2-E19/fullPhase5 OPEN. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | Focused repairedsource6d8 native53 GREEN incl typed optionalsettlement operands/import inventories. Final97e whole pair/property acceptance pending. |
 | P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED actual40x10000passing/0failing;37new97e+3qualifiedR14, seal2cafb852; no replay. |
 | P4 whole-gate guard package/import metadata | win-naji; Codex01a16a93 / mv14c_review; PR9 | Focused4native controls GREEN; pureSettlementPool type/inertpackage/MANIFEST exact allowlist. Finalwhole-phase acceptance pending. |

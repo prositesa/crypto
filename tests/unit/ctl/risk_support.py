@@ -100,9 +100,10 @@ class PublicScenarioHttp:
         label = "dapi" if path.startswith("/dapi/") else "fapi"
         if path.endswith("/exchangeInfo"):
             self.catalog_reads += 1
-            if self.catalog_reads > 2 and (
-                failed := self.optional_response("risk_listing")
-            ) is not None:
+            if (
+                self.catalog_reads > 2
+                and (failed := self.optional_response("risk_listing")) is not None
+            ):
                 return failed
             if self.catalog_boundary is not None:
                 await self.catalog_boundary()

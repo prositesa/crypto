@@ -145,3 +145,16 @@ proofknown-linux-ledger/accepted-proof.json; no vaultfix/ledgerrelaxation. OldAR
 NEXT readcurrentgate/ARM/P5+oldthoroughresults/rawstats, repaironlynewfailed/affected, keepallRED/INFRA.
 Userconcern: oldphase2statuswasstale, somebranchduplicationrootcauseswerenowfixed; noETA/%invented.
 Allreviewersread-onlyuntilnewdisjointclaim; fullphaseacceptance remainsOPEN.
+
+
+2026-10-24 LATEST integrated1f ARM RED851/75/0skip, all75determinism pinbytes. Native x64 first
+node alsoFAIL samehashes. Inputs/policy/derived unchanged; qty15/decision/reasons/verifyTRUE.
+Read-only old0525 oracle matches oldPINNED; ONLY semanticnumeric deltaVENUE openpositions used17->3,
+headroom-11->3 atlimit6. RK-S4b distinctsymbols and existingH2countoracle require3; hashcascadefollows.
+Rootclaimed integration test_determinism.py ONLY justified10literalpins+explicit3/6/3numericoracle,
+independentstrictleafreview beforeedit/acceptance. NO blindregeneration, no production/policypatch.
+Currentwhole34204 cancelled deliberately after x64sharedproof/freshPIDargv+exactA/Bids+sourcepinproof;
+95644 terminal4294967295/sourceunchanged/0acceptance, receipts P4-INTEGRATED/whole-cancellation-*.
+OldR14thorough22320stillrunning, P5native10kpassesproofreused. KR6offlinefoundation claimed/synced
+a559branch, assignedkr4 onlynew2modules/tests, nofinancialfiles. NEXT justifiedpins+failedaffected
+native/ARM thenoneauthoritativefullgate, followHANDOFF and allrawRED; currentphaseNOTaccepted.

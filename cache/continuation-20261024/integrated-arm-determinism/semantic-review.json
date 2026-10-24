@@ -1,0 +1,216 @@
+{
+  "status": "SEMANTIC_GOLDEN_UPDATE_JUSTIFIED_BY_H2_COUNT_FIX_READ_ONLY_REVIEW_CLOSED",
+  "created_utc": "2026-10-24T01:50:49.176784+00:00",
+  "finding": "ARM pinned hashes obsolete after intentional H2 utilization-report correction; no financial quantity, margin, pool cash or approval-decision delta.",
+  "causal_source": {
+    "original_reporting": "P4-R14/source/src/trader_domain/risk_evaluate.py3555-3560: cap.used + cap.unit_use*quantity universally",
+    "saved_h2_repair": ".cache/continuation-20261024/hardening-recovery/shared/H2-shared.patch23-31+294-301",
+    "current_reporting": "P4-INTEGRATED/source/src/trader_domain/risk_evaluate.py1878-1887 _cap_use: LIMIT_OPEN_POSITIONS uses0or1 instrument count; othercaps numerical/pool paths unchanged by proposed golden change"
+  },
+  "authority": {
+    "master": "docs/spec/master-prompt.md79 (M25 simultaneouspositions)",
+    "p4_plan": ".cache/p4-design/PLAN.md864 RK-S4b distinctsymbols withposition/working/UNKNOWNentry/reservation",
+    "existing_h2_oracle": "tests/unit/risk/test_hardening_arithmetic.py167 test_the_open_position_row_counts_instruments_not_quantity; explicitgolden ETH/XRP+BTC=3",
+    "literal_oracle": "For bothcases venueBinance holdsETH+XRP; ownreservations/workingentries useexistingETH/XRP; newBTC counts once.3positions, not2+15contracts."
+  },
+  "probe": {
+    "fresh_interpreters": 2,
+    "native_cases_evaluated": 4,
+    "test_runner_executions": 0,
+    "old_head": "0525a5d58c96d1daa97ba9b26aceec191d2fb4e8",
+    "new_head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+    "isolated_venv_with_explicit_sys_path": true,
+    "disable_bytecode": true,
+    "all_imports_archived_source_pinned": true,
+    "post_probe_imported_file_hashes_unchanged": true,
+    "old_and_new_test_source_byte_identical": true
+  },
+  "cases": {
+    "golden": {
+      "old_matches_retained_pins": true,
+      "old_row": {
+        "binding_scope": "VENUE",
+        "code": "RISK.LIMIT_OPEN_POSITIONS",
+        "headroom_after": "-11",
+        "limit": "6",
+        "used": "17"
+      },
+      "new_row": {
+        "binding_scope": "VENUE",
+        "code": "RISK.LIMIT_OPEN_POSITIONS",
+        "headroom_after": "3",
+        "limit": "6",
+        "used": "3"
+      },
+      "approved_quantity_native_text": "15.000",
+      "decision_unchanged": true,
+      "independent_verifier_old_and_new": true,
+      "strict_leaf_whitelist_pass": true
+    },
+    "two_venues": {
+      "old_matches_retained_pins": true,
+      "old_row": {
+        "binding_scope": "VENUE",
+        "code": "RISK.LIMIT_OPEN_POSITIONS",
+        "headroom_after": "-11",
+        "limit": "6",
+        "used": "17"
+      },
+      "new_row": {
+        "binding_scope": "VENUE",
+        "code": "RISK.LIMIT_OPEN_POSITIONS",
+        "headroom_after": "3",
+        "limit": "6",
+        "used": "3"
+      },
+      "approved_quantity_native_text": "15.000",
+      "decision_unchanged": true,
+      "independent_verifier_old_and_new": true,
+      "strict_leaf_whitelist_pass": true
+    }
+  },
+  "allowed_leaf_deltas": {
+    "answer": [
+      "/approval/approval_hash",
+      "/approval/verdict_hash",
+      "/verdict/utilization/11/headroom_after",
+      "/verdict/utilization/11/used"
+    ],
+    "record": [
+      "/record_hash",
+      "/verdict/utilization/11/headroom_after",
+      "/verdict/utilization/11/used"
+    ]
+  },
+  "whitelist_complete": true,
+  "candidate_literal_count": 10,
+  "candidate_hash_literals_only": [
+    {
+      "case": "golden",
+      "field": "answer",
+      "old_literal": "02058141aa516ec8c5e5d41462f7c8b0431c5f01b75bc2d2e1ce7ee2889a0a21",
+      "candidate_literal": "5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b"
+    },
+    {
+      "case": "golden",
+      "field": "record",
+      "old_literal": "6b909b273c5ce1bb009b7fb0ff4b6fcbff1d6b58aec866a0fcff82efa3813fce",
+      "candidate_literal": "f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f"
+    },
+    {
+      "case": "golden",
+      "field": "verdict_hash",
+      "old_literal": "e6bde2726ff0afc4dca14839124bb10de7fea80e18b99e2a02b4e8266f5f7542",
+      "candidate_literal": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7"
+    },
+    {
+      "case": "golden",
+      "field": "approval_hash",
+      "old_literal": "9286b47a9d5c30e76085d6ce1eae116de419bb1d66489cafea9be17c56d7b820",
+      "candidate_literal": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13"
+    },
+    {
+      "case": "golden",
+      "field": "record_hash",
+      "old_literal": "9be49f9c5f9e9b078bf11cb6ca62497e7ba74e12b356ddea35fec53e9fb7c6cb",
+      "candidate_literal": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4"
+    },
+    {
+      "case": "two_venues",
+      "field": "answer",
+      "old_literal": "d40cc769e8ae0312f461c4e60e2411300facb75e6f08aac53005d4adb62fe326",
+      "candidate_literal": "226357e08e8367c8cb3fd56f4c1df9f44af46126939232d98c38c50e115eff40"
+    },
+    {
+      "case": "two_venues",
+      "field": "record",
+      "old_literal": "64871ea1d87a02d82ebbc70e7b02c504fac9e8dca06dcb595f02452a00c0897f",
+      "candidate_literal": "63c1081c001a95b6fb8ad946e9f862da17b4d4b7824414a7437348c12d48b156"
+    },
+    {
+      "case": "two_venues",
+      "field": "verdict_hash",
+      "old_literal": "ead0b66ce21ffc483ae8200f5458e0e164b8ec209c6c56e9e2fc22c684575ba2",
+      "candidate_literal": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d"
+    },
+    {
+      "case": "two_venues",
+      "field": "approval_hash",
+      "old_literal": "ffa9d6a27282f8f1b30660837d55b76b578848d0aef33ba0e6d3bc0b84f94383",
+      "candidate_literal": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58"
+    },
+    {
+      "case": "two_venues",
+      "field": "record_hash",
+      "old_literal": "e4638e1d16ca9c69ce36736984ebac8113484b17d542f7a57886c2c3c3424b65",
+      "candidate_literal": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9"
+    }
+  ],
+  "must_preserve_pins": {
+    "golden": {
+      "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+      "policy_hash": "f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3",
+      "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870"
+    },
+    "two_venues": {
+      "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+      "policy_hash": "2110ad03b4fdaf2bbb19144ecc7a3f6a2c25e44e4f13d414075c576920cd3467",
+      "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06"
+    }
+  },
+  "row_selection": {
+    "unique_selector": {
+      "code": "RISK.LIMIT_OPEN_POSITIONS",
+      "binding_scope": "VENUE"
+    },
+    "explicit_expected": {
+      "used": "3",
+      "headroom_after": "3",
+      "limit": "6"
+    },
+    "other_row_keys": "None; JSONrow fields are binding_scope/code/headroom_after/limit/used",
+    "do_not_use": "An unqualified index11 in final test; select exactly one row bycode+scope."
+  },
+  "next_owner_action": "Root exclusively may update justified10hashliterals and add explicit uniqueVENUE open-count3/headroom3/limit6 oracle to firstpinnednode. No inputs/policy/derived pins or production source changes. Then selectedfailed/affected native controls and currentARM; no whole gate before those aregreen.",
+  "audit_only_representation_correction": "First cached-data audit asserted quantity string15; native Decimal serialization is15.000 in bothversions. Corrected assertion only, no product/test evaluation repeated.",
+  "source_or_golden_edits": false,
+  "issues": [],
+  "input_sha256": {
+    "p4_plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164"
+    },
+    "master": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\master-prompt.md",
+      "sha256": "6b4109f8ebd9d0e4cf66d5af4a0144da4968d1328bb91760cb26c0e36e94e5b1"
+    },
+    "h2_patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\hardening-recovery\\shared\\H2-shared.patch",
+      "sha256": "b10fc1a87867442d5ea928767b0b1b53c590813414b7d82ea377242b2ecaaaeb"
+    },
+    "h2_existing_regression": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\tests\\unit\\risk\\test_hardening_arithmetic.py",
+      "sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+    },
+    "old_test": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\source\\tests\\unit\\risk\\test_determinism.py",
+      "sha256": "7b76da71342aa7e54665f21f038db8b9c0c0bbcc81071bddd8ddfb2b68addfd2"
+    },
+    "new_test": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\risk\\test_determinism.py",
+      "sha256": "7b76da71342aa7e54665f21f038db8b9c0c0bbcc81071bddd8ddfb2b68addfd2"
+    },
+    "old_risk_evaluate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\source\\src\\trader_domain\\risk_evaluate.py",
+      "sha256": "240e32d136c75089b1cf0d696a539deed5d6a603453a09f294d5bd4e7ea4d16e"
+    },
+    "new_risk_evaluate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_evaluate.py",
+      "sha256": "6acb6508b06bd227d8397ffb0d99db995813127fe597b1301e2ecb6f7c395191"
+    },
+    "leaf_diff": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\leaf-diff.json",
+      "sha256": "0d87cbcf6c90164eef2086f449b4a4927f174b230311ebb17f4d8e6b0488256e"
+    }
+  }
+}

@@ -1,0 +1,172 @@
+--- a/tests/unit/ctl/test_risk_command.py
++++ b/tests/unit/ctl/test_risk_command.py
+@@ -1589,25 +1589,41 @@
+     ("conflicts", "missing", "approved"), [(1, False, True), (3, False, False), (0, True, False)]
+ )
+ def test_r12_catalog_read_recovery_requires_a_fresh_native_publication(
+-    tmp_path: Path, conflicts: int, missing: bool, approved: bool
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    conflicts: int,
++    missing: bool,
++    approved: bool,
+ ) -> None:
+     from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+         ScenarioRiskWiring,
+         run_risk_check,
+         scenario_intent,
+     )
++    from trader.admin.ctl import risk_wiring  # noqa: PLC0415 - observe only this command's helper
+ 
+     path = tmp_path / "intent.json"
+     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+     wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
++    monkeypatch.setattr(
++        risk_wiring,
++        "_bootstrap_risk_listings",
++        wiring.observe_catalog_bootstrap(risk_wiring._bootstrap_risk_listings),
++    )
+     code, _stdout, stderr = run_risk_check(
+         wiring, ["check", "--intent", str(path), "--wait-s", "10"]
+     )
+     assert stderr == ""
+     assert wiring.http is not None
+     reads = wiring.http.catalog_reads - 2
++    evidence = {
++        "window": wiring.catalog_window,
++        "reads": wiring.http.catalog_events,
++        "publications": wiring.catalog_publications,
++        "interleavings": wiring.catalog_interleavings,
++    }
+     if approved:
+-        assert code == EXIT_OK, (code, _stdout, stderr, wiring.results)
++        assert code == EXIT_OK, (code, _stdout, stderr, wiring.results, evidence)
+         assert reads == 2
+         assert wiring.catalog_interleavings == [True]
+     else:
+--- a/tests/unit/ctl/risk_support.py
++++ b/tests/unit/ctl/risk_support.py
+@@ -36,7 +36,7 @@
+ from trader.admin.ctl.risk_wiring import CheckResources, CheckResult, HubRiskInputs, R12CheckWiring
+ from trader.admin.ctl.virtual_account import VirtualAccountRuntime
+ from trader.marketdata.session import MarketHub
+-from trader.risk.inputs import MarketQuote
++from trader.risk.inputs import MarketQuote, OwnedInstruments
+ from trader_domain.candles import Timeframe
+ from trader_domain.clock import NS_PER_MS, Clock, SystemClock
+ from trader_domain.market_models import StreamHost
+@@ -51,6 +51,10 @@
+ from trader_domain.risk_intent import TradeIntent, parse_intent_json
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
++type RiskListingBootstrap = Callable[
++    [set[InstrumentKey], int, CheckResources, VirtualAccountRuntime, HubRiskInputs], Awaitable[None]
++]
++
+ DATA = Path(__file__).resolve().parents[2] / "integration" / "risk" / "data"
+ _REST_DATA = Path(__file__).resolve().parents[1] / "binance_market" / "rest_data"
+ 
+@@ -70,6 +74,8 @@
+     depth_snapshots: list[tuple[str, int]] = field(default_factory=list)
+     catalog_boundary: Callable[[], Awaitable[None]] | None = None
+     catalog_reads: int = 0
++    catalog_deadline_ns: int | None = None
++    catalog_events: list[dict[str, object]] = field(default_factory=list)
+     missing_risk_symbol: bool = False
+     optional_failure: str | None = None
+     failure_status: int = 503
+@@ -133,6 +139,21 @@
+         if self.schedule_boundary is not None:
+             self.schedule_boundary()
+         return response(_raw_body("trading_schedule.json"))
++
++    async def observed_catalog_response(self, label: str) -> HttpResponse:
++        event: dict[str, object] = {
++            "ordinal": self.catalog_reads,
++            "host": label,
++            "opened_mono_ns": self.clock.monotonic_ns(),
++            "risk_bootstrap_deadline_ns": self.catalog_deadline_ns,
++        }
++        self.catalog_events.append(event)
++        try:
++            if self.catalog_boundary is not None:
++                await self.catalog_boundary()
++            return self.catalog_response(label)
++        finally:
++            event["returned_mono_ns"] = self.clock.monotonic_ns()
+ 
+     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
+         del deadlines
+@@ -148,9 +169,7 @@
+             return self.time_response(now_ms)
+         label = "dapi" if path.startswith("/dapi/") else "fapi"
+         if path.endswith("/exchangeInfo"):
+-            if self.catalog_boundary is not None:
+-                await self.catalog_boundary()
+-            return self.catalog_response(label)
++            return await self.observed_catalog_response(label)
+         if path.endswith("/tradingSchedule"):
+             return self.schedule_response()
+         symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
+@@ -331,6 +350,41 @@
+     results: list[CheckResult] = field(default_factory=list)
+     depth_emissions: list[tuple[str, str, str, int, int]] = field(default_factory=list)
+     catalog_interleavings: list[bool] = field(default_factory=list)
++    catalog_publications: list[dict[str, object]] = field(default_factory=list)
++    catalog_window: dict[str, object] = field(default_factory=dict)
++
++    def observe_catalog_bootstrap(self, original: RiskListingBootstrap) -> RiskListingBootstrap:
++        """Observe the exact native helper inputs/results without changing its deadline or calls."""
++
++        async def observed(
++            keys: set[InstrumentKey],
++            deadline: int,
++            resources: CheckResources,
++            runtime: VirtualAccountRuntime,
++            inputs: HubRiskInputs,
++        ) -> None:
++            assert self.http is not None
++            repository = runtime.clock_bundle.repository
++            before = repository._capture_root()
++            self.catalog_window = {
++                "deadline_ns": deadline,
++                "started_mono_ns": resources.clock.monotonic_ns(),
++                "root_before": id(before),
++            }
++            self.http.catalog_deadline_ns = deadline
++            try:
++                await original(keys, deadline, resources, runtime, inputs)
++            finally:
++                self.catalog_window["finished_mono_ns"] = resources.clock.monotonic_ns()
++                self.catalog_window["root_after"] = id(repository._capture_root())
++                owned = OwnedInstruments(repository.market_source())
++                self.catalog_window["owned_rows_after"] = {
++                    f"{key.segment.value}:{key.symbol}": owned.instrument(key) is not None
++                    for key in sorted(keys)
++                }
++                self.http.catalog_deadline_ns = None
++
++        return observed
+ 
+     def invalidate_clock_once(self) -> None:
+         if self.clock_invalidated or self.projections is None:
+@@ -446,8 +500,18 @@
+                 assert self.runtime is not None
+                 repository = self.runtime.clock_bundle.repository
+                 before = repository._capture_root()
++                started = clock.monotonic_ns()
+                 await self.runtime.clock_bundle.service.refresh_once()
+-                self.catalog_interleavings.append(repository._capture_root() is not before)
++                after = repository._capture_root()
++                self.catalog_interleavings.append(after is not before)
++                self.catalog_publications.append(
++                    {
++                        "started_mono_ns": started,
++                        "finished_mono_ns": clock.monotonic_ns(),
++                        "root_before": id(before),
++                        "root_after": id(after),
++                    }
++                )
+                 released.set()
+ 
+         catalog_task = None

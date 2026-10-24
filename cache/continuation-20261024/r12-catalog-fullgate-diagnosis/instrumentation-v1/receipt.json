@@ -1,0 +1,35 @@
+{
+  "all_numeric_verdict_and_effect_predicates_preserved": true,
+  "baseline_source_head": "dddaf3b50576d68acd9c160b73c90c92e42835b2",
+  "clock_deadline_gate_or_numeric_limits_changed": false,
+  "fullgate_old_cause_not_claimed_proven_or_fixed": true,
+  "future_fix_conditional": "Only implement a deterministic fixture after actual evidence identifies deadline/race; never enlarge product deadline or accept refusal as the positive oracle.",
+  "native_or_network_execution": 0,
+  "native_required_selector": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]",
+  "no_new_awaited_work_or_sleep_besides_original_native_calls": true,
+  "observation": [
+    "exact unchanged helper deadline argument and monotonic entry/exit",
+    "real HTTP catalog ordinal/host/start/return timestamps",
+    "genuine clock publication root_before/root_after and timestamps",
+    "actual OwnedInstruments row availability after original native helper returns"
+  ],
+  "pins": {
+    "tests/unit/ctl/risk_support.py": {
+      "after_sha256": "22c35d6868995514c640c56b6336788f5592ea1e81df0461bc68cba28a039d8a",
+      "before_sha256": "7e9edbee1a446f95c12c9713229dbf2473ed5e9ca61133ea627d44853a4afd8f"
+    },
+    "tests/unit/ctl/test_risk_command.py": {
+      "after_sha256": "92f01d32bcb5c23c8f1f755ba246d150180e1132f71c08d3f965ebcc804df48e",
+      "before_sha256": "43662bd04a4923277e8932feca6dcfc75e3191059fc30df42ce31d0b7b137fb6"
+    }
+  },
+  "scope": [
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/unit/ctl/risk_support.py"
+  ],
+  "static_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-clock-repair\\catalog-observation-static\\receipt.json",
+  "status": "TWO_TESTPATH_OBSERVATION_FROZEN_NATIVE_PENDING_ROOT_CHECKPOINT",
+  "unchanged_assertion_predicates": 17,
+  "unchanged_native_risk_wiring_sha256": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+  "wrapper_calls_original_once_with_all_five_arguments_unchanged": true
+}

@@ -499,7 +499,10 @@ def test_phase_5_core_parent_initializers_cannot_import_a_private_face(
         "trader/adapters/binance/license.py": "",
     }
     run = run_import_linter(build_fixture_project(tmp_path, files))
-    assert run.broken() == {_contract_name("AR-P-05-TRADEFACE")}, run.output
+    expected = {_contract_name("AR-P-05-TRADEFACE")}
+    if package == "execution":
+        expected.add(_contract_name("AR-R-01-ENG"))
+    assert run.broken() == expected, run.output
     assert run.returncode == 1
 
 

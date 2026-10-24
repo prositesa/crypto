@@ -1,0 +1,82 @@
+{
+  "parts": {
+    "composition": {
+      "module_aliases": {
+        "_codec": "index_codec",
+        "_entry": "entry_payload",
+        "_envelope": "envelope"
+      },
+      "source_sha256": "b0f6b910d44c6a8d5b5796dc650b8ae71f8afc3f12987b91fbe5f46dc150660a",
+      "symbol_map": {
+        "Subkeys": "Subkeys",
+        "VaultHeader": "VaultHeader",
+        "_EntryRecord": "_EntryRecord",
+        "_VaultIndex": "_VaultIndex",
+        "_callable": "_callable",
+        "_capture_index": "_capture_index",
+        "_capture_record": "_capture_record",
+        "_entry_name": "_entry_name",
+        "_namespace": "_namespace",
+        "_uint64": "_uint64",
+        "_valid_subkeys": "_valid_subkeys"
+      }
+    },
+    "entry_payload": {
+      "module_aliases": {},
+      "source_sha256": "1e4cebfc2fff2d00b84ca18da30ce8e0726b82406071aabea38b9ca35836176e",
+      "symbol_map": {
+        "Subkeys": "Subkeys",
+        "_MAX_SEALED_BYTES": "_VALUE_MAX_SEALED_BYTES",
+        "_NONCE_BYTES": "_VALUE_NONCE_BYTES",
+        "_TAG_BYTES": "_VALUE_TAG_BYTES",
+        "_callable": "_value_callable",
+        "_refuse": "_value_refuse",
+        "_valid_subkeys": "_valid_subkeys"
+      }
+    },
+    "envelope": {
+      "module_aliases": {},
+      "source_sha256": "32f1a87a4b3c07462907b8f48b0855dc3b283507a940f7fac6998bbfe108f63d",
+      "symbol_map": {
+        "AEAD_AES_256_GCM": "AEAD_AES_256_GCM",
+        "FORMAT_VERSION": "FORMAT_VERSION",
+        "HEADER_BYTES": "HEADER_BYTES",
+        "KDF_HKDF_SHA256": "KDF_HKDF_SHA256",
+        "MAGIC": "MAGIC",
+        "MAX_FILE_BYTES": "MAX_FILE_BYTES",
+        "Subkeys": "Subkeys",
+        "VaultHeader": "VaultHeader",
+        "_HEADER": "_HEADER",
+        "_KEY_ID_BYTES": "_PAYLOAD_KEY_ID_BYTES",
+        "_NONCE_BYTES": "_PAYLOAD_NONCE_BYTES",
+        "_TAG_BYTES": "_PAYLOAD_TAG_BYTES",
+        "_UINT64_MAX": "_PAYLOAD_UINT64_MAX",
+        "_uint64": "_payload_uint64",
+        "read_header": "read_header"
+      }
+    },
+    "fileformat": {
+      "module_aliases": {},
+      "source_sha256": "fe040d14f52f8afbd85cd132c5e23e3e328d4562505c1d83088d7250b2ca5454",
+      "symbol_map": {}
+    },
+    "index_codec": {
+      "module_aliases": {},
+      "source_sha256": "24c47ac3aadab1de438ba984a36d4ed7cf93abf783a03df3249733d23174785e",
+      "symbol_map": {
+        "HEADER_BYTES": "HEADER_BYTES",
+        "MAX_FILE_BYTES": "MAX_FILE_BYTES"
+      }
+    },
+    "subkeys": {
+      "module_aliases": {},
+      "source_sha256": "bf2399072e619876de32a59ffc1deb76edbfe9345b2520a483a299cf7461f0ed",
+      "symbol_map": {
+        "_KEY_ID_BYTES": "_SUBKEY_ID_BYTES"
+      }
+    }
+  },
+  "proposal_sha256": "ec2701f6cdeba87f52928c0ff4f041681c2bb206a3b2188564369e9f5c4c22e9",
+  "vaultkey_ast_except_module_doc_and_namespace_exact": true,
+  "vaultkey_source_sha256": "22f2c4e0937f440a5e20e496b0866a60ebc7495a1245193552618b1d2b858102"
+}

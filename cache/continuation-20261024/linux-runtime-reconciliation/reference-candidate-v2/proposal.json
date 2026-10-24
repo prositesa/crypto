@@ -1,0 +1,398 @@
+{
+  "status": "CACHE_ONLY_CANDIDATE_ROOT_REVIEW_AND_SUCCESSFUL_CLAIM_SYNC_REQUIRED",
+  "records": [
+    {
+      "path": "docs/README.md",
+      "before_sha256": "e84211bdc36c3947c11991b5e3917656eb71652d1b4941de89475ae186f4be56",
+      "after_sha256": "c22aa9c56103bbb1fc70e6c6e4de95f79348bd5c446bb8b098ca33755e2fa2fd",
+      "changes": [
+        {
+          "before": "An autonomous trading, research, execution and learning desktop on the user's own Windows 11 laptop, no VPS (UD-04).",
+          "after": "An autonomous trading, research, execution and learning platform on Linux in the user's CCR2116 router containers. The Windows/no-VPS placement in the original UD-04 is superseded by the Linux/router amendment.",
+          "count": 1
+        },
+        {
+          "before": "Install on Windows 11 and run the 10-step wizard",
+          "after": "Deploy on the Linux router containers and run the 10-step wizard",
+          "count": 1
+        },
+        {
+          "before": "After RUN: autonomous, on the user's PC",
+          "after": "After RUN: autonomous, on the Linux router",
+          "count": 1
+        },
+        {
+          "before": "Windows recovery",
+          "after": "Linux service and router recovery",
+          "count": 1
+        },
+        {
+          "before": "running on a laptop (power, lid, time, health checks)",
+          "after": "running on the Linux router (service lifecycle, time, health checks)",
+          "count": 1
+        },
+        {
+          "before": "Load exchange keys from Credential Manager into `core` memory only",
+          "after": "Load exchange keys through the encrypted Linux CORE vault into `core` memory only until the accepted SI9 custody migration (Q-SI3-1/A3)",
+          "count": 1
+        },
+        {
+          "before": "Windows Job Object kill of the provider process tree with a sleeping stub tool",
+          "after": "Linux IMAGE/supervisor termination of the provider process tree with a sleeping stub tool; prove no surviving children before releasing the slot",
+          "count": 1
+        },
+        {
+          "before": "your Windows account",
+          "after": "a Linux identity with CORE-vault/admin permissions",
+          "count": 3
+        },
+        {
+          "before": "the same Windows account",
+          "after": "the same authorized Linux runtime identity",
+          "count": 1
+        },
+        {
+          "before": "the PC is offline",
+          "after": "the Linux product runtime is offline",
+          "count": 5
+        },
+        {
+          "before": "the PC runs",
+          "after": "the Linux product runtime runs",
+          "count": 1
+        },
+        {
+          "before": "`core`, the PC and the network run",
+          "after": "`core`, the Linux router runtime and the network run",
+          "count": 1
+        },
+        {
+          "row": "RD-L-05",
+          "before": "| RD-L-05 | A laptop is not an always-on host | Sleep, lid close, battery, a Windows Update restart, logoff, a crash or a network loss mean no decisions and no management; only exchange-side protection remains. There is no auto-logon (it stores a password), so after a Windows restart nothing runs, including `ctl watch` and every notifier, until you log on (Q-DP-09, RD-Q-43). Hold-awake cannot block lid-close or power-button sleep [V PWR-01]; on battery Modern Standby can delay entries by minutes [V PWR-04]. There is no off-PC watchdog and the exchange dead-man switch stays off until BX-PROBE-05 passes; USER DEPARTURE 2026-10-09 (RD-Q-29): BX-PROBE-05 places orders and no demo account exists, so it is NOT_APPLICABLE (ARCHITECTURE AR-DEMO-02) and the switch stays off (BX-DC-15; RD-Q-53 accepted 2026-10-09). USER DEPARTURE 2026-10-09 (RD-Q-44): there are NO off-PC alerts and the user records that acceptance: alerts (toast, dashboard) reach the user only at the PC, the optional \"status line\" mitigation of RD-Q-43 does not exist because it needs an off-PC channel, and silence is never evidence of health; the GO LIVE package prints this line. STOP LIVE and the emergency controls exist only at this PC; remotely you have the exchange app | Resume protocol: mark cached state STALE, resync the clock, reconnect streams, full REST resync, verify protection, re-check providers, then reopen the entry gate. LIVE never auto-resumes; ANSWERED 2026-10-09 (RD-Q-42): real entries need AC power, a closed lid or sleep counts as an outage, and the PC is kept awake on AC in the non-live modes; Task Scheduler restarts `core` after a crash and at logon, not at boot; `ctl watch` sweeps while the Linux product runtime runs but `core` is dead; a hold-awake request is active while a real position exists | GL 1.9, D-24, DP 8 and 12, AR-C-01 |",
+          "after": "| RD-L-05 | Linux runtime continuity | Router power, container/service failure or network loss can stop product decisions and management; laptop sleep, logoff and shutdown must not stop the product. During a complete runtime outage only exchange-side protection and human exchange access remain; a resting entry may fill before a stop exists, and silence is never evidence of health. | Linux supervised restart and protect-first recovery: mark cached state STALE, resync clock, reconnect streams, full REST reconciliation, verify protection and provider readiness before reopening the entry gate. Current authorization follows RULES-PRECEDENCE and P5, not the old laptop-logon rule. Notification delivery follows the Linux deployment/required-email amendment; historical off-PC-alert wording is superseded. These are requirements, not completed-deployment evidence. | GL 1.9, DP, current Linux amendments |"
+        }
+      ]
+    },
+    {
+      "path": "docs/AI_AGENT.md",
+      "before_sha256": "8287c2cf246463119786c9eb612a4a6d3ca07fd98c2fcd65d9f9429c56da5c82",
+      "after_sha256": "862bd7768b011c711ad89327c31fbbffdf1f664bc2972060af4cd88b9bd5a2e8",
+      "changes": [
+        {
+          "before": "overruns end in a Job Object kill (PRV-06)",
+          "after": "overruns require termination through the Linux IMAGE/supervisor lifecycle (PRV-06), including confirmed process-tree closure",
+          "count": 1
+        },
+        {
+          "before": "the user's Windows account",
+          "after": "a Linux identity with CORE-vault/admin permissions",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/AI_PROVIDERS.md",
+      "before_sha256": "97fbeeaed6d2c6a19d4d23270120bb476a63eefa3d29ee758026f6715ef9e711",
+      "after_sha256": "bc8f5e3323682d81968a6b15d49603eeb5f5d7bfb7ee5238b758eb6c69e81666",
+      "changes": [
+        {
+          "before": "(Job Object, wall-clock limit, tree kill)",
+          "after": "(Linux IMAGE/supervisor lifecycle, wall-clock limit, confirmed tree termination)",
+          "count": 1
+        },
+        {
+          "before": "no native-Windows sandbox, so tool removal is the boundary [V RT CLI-11]",
+          "after": "the original native-Windows sandbox observation [V RT CLI-11] is historical; current Linux execution requires the reviewed IMAGE boundary as well as tool restrictions",
+          "count": 1
+        },
+        {
+          "before": "`-c` precedence and the Windows default store are R, SC-RV-16",
+          "after": "`-c` precedence remains R, SC-RV-16; the Windows-default-store question is historical and does not select a Linux credential backend",
+          "count": 1
+        },
+        {
+          "before": "a laptop asleep longer may drop to NEEDS_LOGIN",
+          "after": "a runtime host or provider session unavailable longer may drop to NEEDS_LOGIN",
+          "count": 1
+        },
+        {
+          "before": "| Provider | Windows [V] | Readable by the app |",
+          "after": "| Provider | Historical quota windows [V] | Readable by the app |",
+          "count": 1
+        },
+        {
+          "before": "the slot is free when the Job Object exit is observed",
+          "after": "the slot is free only when the Linux supervisor confirms that the owned process tree has exited",
+          "count": 1
+        },
+        {
+          "before": "The kill depends on Job Object semantics on native Windows [R PRB-06].",
+          "after": "The kill requires native Linux process-tree and resource-limit evidence [R PRB-06]; old Job Object observations do not prove it.",
+          "count": 1
+        },
+        {
+          "before": "Job Object kill semantics (also for preemption, AP-38)",
+          "after": "Linux supervisor process-tree termination semantics (also for preemption, AP-38)",
+          "count": 1
+        },
+        {
+          "before": "Personal use: one user, one PC, own accounts",
+          "after": "Personal use: one user, the Linux router deployment, own accounts",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/EXECUTION.md",
+      "before_sha256": "39ede700c4b5bd678bab68833b0d6e1b282b0ebb9a26b533b928118e8630e01e",
+      "after_sha256": "ac7b86a618303f4eb39ea4af21942dbdd83cb5e84bb9032150c0706c48158e22",
+      "changes": [
+        {
+          "before": "Task Scheduler restarts",
+          "after": "Linux service-supervisor restarts",
+          "count": 2
+        },
+        {
+          "before": "Task Scheduler restart",
+          "after": "Linux service-supervisor restart",
+          "count": 1
+        },
+        {
+          "before": "W1 with sleep, lid close, Windows restart or logoff | PC stops | until resume or the next logon; unbounded if nobody logs on (no auto-logon, GL 1.9)",
+          "after": "W1 with router/container shutdown, reboot or service outage | product runtime stops | until the Linux runtime and required dependencies recover; no laptop logon is involved",
+          "count": 1
+        },
+        {
+          "before": "so a laptop that just woke is not swept while `core` runs its own resume protocol",
+          "after": "so a recovering Linux runtime is not swept while `core` runs its own recovery protocol",
+          "count": 1
+        },
+        {
+          "before": "`ctl watch` can start `core --emergency STOP` from Task Scheduler under `InteractiveToken` with keys from Credential Manager",
+          "after": "`ctl watch` must be able to start `core --emergency STOP` through the Linux service supervisor with the authorized Linux vault/key intake",
+          "count": 1
+        },
+        {
+          "before": "the user's Windows account",
+          "after": "a Linux identity with CORE-vault/admin permissions",
+          "count": 4
+        },
+        {
+          "before": "your Windows account",
+          "after": "a Linux identity with CORE-vault/admin permissions",
+          "count": 1
+        },
+        {
+          "before": "the PC is offline",
+          "after": "the Linux product runtime is offline",
+          "count": 8
+        },
+        {
+          "before": "the PC is off",
+          "after": "the Linux product runtime is down",
+          "count": 8
+        },
+        {
+          "before": "the PC runs",
+          "after": "the Linux product runtime runs",
+          "count": 1
+        },
+        {
+          "before": "`core`, the PC and the network run",
+          "after": "`core`, the Linux router runtime and the network run",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "path": "docs/RECONCILIATION.md",
+      "before_sha256": "bc1bf3f04e1dffd0fec2e5f482c7d33795631d7b3567f31209eacbe99f6b0c4e",
+      "after_sha256": "ecb59663b14b86cb122977e8211d671cf624d302f8ba9143de06e1ad562b5a57",
+      "changes": [
+        {
+          "before": "where a private key lives in a DPAPI file, that file's path",
+          "after": "where a private key lives in the encrypted Linux vault, that vault's configured path",
+          "count": 1
+        },
+        {
+          "before": "Task Scheduler restarts `core` (`runtime.restart.*`); mutex and lock file allow one instance",
+          "after": "the Linux service supervisor restarts `core` (`runtime.restart.*`); the native single-writer lock allows one instance",
+          "count": 1
+        },
+        {
+          "before": "### 8.2 Reboot, Windows Update, logoff",
+          "after": "### 8.2 Linux router/container reboot and service interruption",
+          "count": 1
+        },
+        {
+          "before": "Nothing runs until logon (no auto-logon by default, RT-D12); only exchange-side protection acts. At logon 8.1 runs.",
+          "after": "During the product-runtime outage only exchange-side protection acts. Linux service startup invokes 8.1 after a router/container restart without waiting for laptop logon; its current authorization and entry-gate rules still apply.",
+          "count": 1
+        },
+        {
+          "before": "8.1 at logon; gap classified",
+          "after": "8.1 at Linux service startup; gap classified",
+          "count": 1
+        },
+        {
+          "before": "the Windows Update restart; the PC wakes from sleep after the order was accepted",
+          "after": "a router/container restart; the Linux runtime recovers after the order was accepted",
+          "count": 1
+        },
+        {
+          "before": "Killing the CLI process tree on native Windows leaves no orphan; emergency-boot task works under `InteractiveToken` with Credential Manager (RV-18)",
+          "after": "Killing the CLI process tree through the native Linux IMAGE/supervisor leaves no orphan; the Linux emergency-service path works with its authorized vault/key intake (RV-18). Historical Windows observations do not discharge this Linux requirement",
+          "count": 1
+        },
+        {
+          "before": "the AdminApi secret sits in the Credential Manager store",
+          "after": "the AdminApi secret sits in the encrypted Linux vault",
+          "count": 1
+        },
+        {
+          "before": "the user's Windows account",
+          "after": "a Linux identity with CORE-vault/admin permissions",
+          "count": 5
+        },
+        {
+          "before": "the PC is off",
+          "after": "the Linux product runtime is down",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/RISK_PORTFOLIO.md",
+      "before_sha256": "653cb929474220951819fd19332cbc6c53c69c90b70fbaeea9aa2f42cbbb2617",
+      "after_sha256": "8149f28876436290e9653178f67476001d9ae89d3d84faaed3c5f3f001f2338d",
+      "changes": [
+        {
+          "before": "the user's Windows account",
+          "after": "a Linux identity with CORE-vault/admin permissions",
+          "count": 1
+        },
+        {
+          "before": "your Windows account",
+          "after": "a Linux identity with CORE-vault/admin permissions",
+          "count": 1
+        },
+        {
+          "before": "the PC is off",
+          "after": "the Linux product runtime is down",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "path": "docs/MARKET_INTELLIGENCE.md",
+      "before_sha256": "24f25e07689a00be4e2f95464676c4416010fb4525ecc3e5b12ace457dba9dea",
+      "after_sha256": "81365288d6ae4967f0aa358d55d324cb808732eae0508316b707777b1ece7f57",
+      "changes": [
+        {
+          "before": "under Python asyncio on this laptop are RV",
+          "after": "under Python asyncio on the deployed Linux router runtime are RV",
+          "count": 1
+        },
+        {
+          "before": "for N_A + Held on this laptop.",
+          "after": "for N_A + Held on the deployed Linux router runtime.",
+          "count": 1
+        },
+        {
+          "before": "25 monitored and 5 active symbols fit this laptop.",
+          "after": "25 monitored and 5 active symbols fit the original measured development laptop (historical, not a Linux-runtime capacity claim).",
+          "count": 1
+        },
+        {
+          "before": "its fit on this laptop is unmeasured",
+          "after": "its fit on the deployed Linux router runtime is unmeasured",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/TOOLS.md",
+      "before_sha256": "61daed23b082baf9727acb833b642043c7cd59bed18fc5012a8205faa83e45d5",
+      "after_sha256": "fbf8871637879f9ded02d664cb1d001ceb270f00b64d2cf663b7d39e2874c2c9",
+      "changes": [
+        {
+          "before": "The context an 8 GiB laptop GPU can hold is small:",
+          "after": "Historical development-hardware comparison only, not a runtime placement or capacity claim: the context an 8 GiB laptop GPU can hold is small:",
+          "count": 1
+        },
+        {
+          "before": "whether 8,000 to 12,000 tokens stay fully on the GPU of this laptop",
+          "after": "whether 8,000 to 12,000 tokens stayed fully on the original development-laptop GPU (historical); Linux runtime capacity requires its own evidence",
+          "count": 1
+        },
+        {
+          "before": "the PC is offline",
+          "after": "the Linux product runtime is offline",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/research/binance.md",
+      "before_sha256": "55f7020a8819dfda2d9a93f08a2e7a84334cb8a5669ecf58bbf0d446466d45b5",
+      "after_sha256": "07e03509de495882cfe7a436fc4bf6a1f6b5c7b2809d71207cc90d0b6166074c",
+      "changes": []
+    },
+    {
+      "path": "docs/research/providers.md",
+      "before_sha256": "6f6ee063357b6882c88bbd63d5768aca8ff4316abe2d158e155dd86426281d8b",
+      "after_sha256": "3f4b8afc719890b3a400d0e95cf89305810c481122d8cf4e601cb140df541f89",
+      "changes": []
+    },
+    {
+      "path": "docs/research/runtime.md",
+      "before_sha256": "5a3d96aba1560ce7a477c4e0ca5b347ea721ec9c714fc413f3bb6b809a34d117",
+      "after_sha256": "5cde7dad308ed2f2a5e69bb5bdd11acc54570c142810749473cd13574a6e8855",
+      "changes": []
+    },
+    {
+      "path": "docs/spec/ai-native-spec.md",
+      "before_sha256": "c737a33a9c5561cc192933e5a829117867593961ef34613aa0938407846e4b83",
+      "after_sha256": "00a7c79d71a894506571c1093f7cfc7583dc51606af014d338870612f6829eaa",
+      "changes": [
+        {
+          "before": "The first deployment target is Windows / Linux desktop with Docker Desktop or native runtime.",
+          "after": "The deployment target is Linux in the user's MikroTik CCR2116 router containers. All product runtime, including core, risk, execution, storage, portal and brain coordination, belongs there; the laptop is used only for development, builds, Linux tests, synchronization and browser access. Docker Desktop is development tooling and is not the product runtime. This target does not assert that the full deployment is already complete.",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/spec/user-decisions.md",
+      "before_sha256": "3a60cb4a466a8f3a525985214ea7ae6fe54529afcace10d6c02296f830a8401c",
+      "after_sha256": "c7c02e350ec8c35bd512246ebd1d14d7a846ac9f654c9440e21df85c3f3a48fc",
+      "changes": [
+        {
+          "before": "| UD-01 | The user flow to support: install on Windows,",
+          "after": "| UD-01 | Current platform amendment: deploy on Linux in the CCR2116 router containers. The original 2026-10-08 Windows-install wording is superseded; the retained flow is to",
+          "count": 1
+        },
+        {
+          "before": "| UD-04 | Runs on the user's own Windows PC; no VPS (spec §2, §22). Docker Desktop is installed (29.8.1) and may be used; native runtime is also allowed |",
+          "after": "| UD-04 | SUPERSEDED for runtime placement by the user's 2026-10-15 amendment: all product runtime is Linux in the CCR2116 router containers (a private VPS); the laptop is development/test/sync/browser only. Original Windows/no-VPS choice and local Docker observation are historical, not current deployment permission |",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "before_sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5",
+      "after_sha256": "1c3af5f88c74d259678c3dad2e7a63f25d12161c24eaaa0419e1f155d83c864b",
+      "changes": [
+        {
+          "before": "AR-B-01: only the admin package may reach the Credential Manager",
+          "after": "AR-B-01: credential backends stay within the admin package",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "patch_sha256": "75c411c82d2fc0ca5cd4ea5b5bb26884dd1a044556708dd2534e6885dc3a0c06",
+  "source_imports_or_tests": 0,
+  "preserved": "No financial defaults, risk limits, authorization decisions or actual import-contract semantics changed; original source bytes are saved. Whole-file diff must be reviewed before application."
+}

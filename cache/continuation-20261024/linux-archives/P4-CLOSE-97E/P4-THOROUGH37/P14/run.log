@@ -1,0 +1,18 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum
+.                                                                        [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum:
+
+  - during generate phase (10.94 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 598 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+1 passed in 11.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T16:30:55.564861+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 165988, "steps": {"snapshot": {"exit": 0, "seconds": 10.7, "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}", "files": 1279, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 13.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P4-THOROUGH37-P14: pytest-B

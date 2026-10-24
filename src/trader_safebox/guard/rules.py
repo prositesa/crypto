@@ -66,6 +66,7 @@ from trader_safebox.guard.accounting import (
     PoolBalance,
     PoolTerms,
     TierTable,
+    _guard_leverage_bound_exact,
     adverse_rate_exact,
     at_risk,
     coin_pool_k,
@@ -74,11 +75,12 @@ from trader_safebox.guard.accounting import (
     drawdown_headroom,
     fast_used,
     gap_terms,
-    guard_leverage_bound,
     kraken_equity,
     kraken_pool,
     kraken_venue_max,
     leg_notional,
+    tier_at,
+    tier_size,
     venue_equity,
     w_exact_legs,
 )
@@ -102,6 +104,7 @@ from trader_safebox.guard.money import (
     UsdFactors,
     at_or_tighter,
     down,
+    exact_decimal,
     nonnegative,
     on_loss_side,
     positive,
@@ -673,6 +676,9 @@ def _amend_effect(request: GuardRequest, holding: Holding | None) -> GateEffect:
         if request.reduce_only:
             return GateEffect.RISK_REDUCING
         return GateEffect.RISK_INCREASING
+    order = request.conditional
+    if not is_cancel_sentinel(order) and not (order.reduce_only or order.whole):
+        return GateEffect.RISK_INCREASING
     if holding is None or not _is_cover_order(holding, request.target):
         return GateEffect.RISK_REDUCING
     rest = _stops_without(holding.position, request.target)
@@ -972,18 +978,18 @@ def _new_leg(ctx: _Ctx) -> Leg:
 
 
 def _w_position(ctx: _Ctx) -> Fraction:
-    stop = _declared_stop(ctx)
+    stop = None if ctx.envelope is None else ctx.envelope.declared_stop
     if stop is None:
         raise GuardInputError("W needs the declared stop")
-    return w_exact_legs(_legs(ctx), stop=down(stop), f_v=_f_v(ctx), a=_a(ctx))
+    return w_exact_legs(_legs(ctx), stop=stop, f_v=_f_v(ctx), a=_a(ctx))
 
 
 def _w_order(ctx: _Ctx) -> Fraction:
     """W of the new order alone (G9, G9g, G10 add it to A_v, which holds the held legs)."""
-    stop = _declared_stop(ctx)
+    stop = None if ctx.envelope is None else ctx.envelope.declared_stop
     if stop is None:
         raise GuardInputError("W needs the declared stop")
-    return w_exact_legs((_new_leg(ctx),), stop=down(stop), f_v=_f_v(ctx), a=_a(ctx))
+    return w_exact_legs((_new_leg(ctx),), stop=stop, f_v=_f_v(ctx), a=_a(ctx))
 
 
 def _market(ctx: _Ctx) -> Market:
@@ -1023,7 +1029,7 @@ def _pool_terms(
     terms: list[PoolTerms] = []
     pools = venue.pools if venue.kraken is None else (kraken_pool(venue.kraken.flex),)
     for pool in pools:
-        unrealized = down(Fraction(pool.margin_balance_usd) - Fraction(pool.wallet_usd))
+        unrealized = exact_decimal(Fraction(pool.margin_balance_usd) - Fraction(pool.wallet_usd))
         k = Decimal(0)
         coin = venue.coin_pools.get(pool.pool_id)
         if coin is not None and q24_usd:
@@ -1100,7 +1106,9 @@ def _delta_k(ctx: _Ctx) -> Fraction:
         return ZERO
     if stop is None or not ctx.view.q24_usd:
         return ZERO
-    extra = InverseLong(stop=down(stop), pending=True, whole_cover=True, liquidation_price=None)
+    extra = InverseLong(
+        stop=exact_decimal(stop), pending=True, whole_cover=True, liquidation_price=None
+    )
     before = _pool_terms(venue, q24_usd=True, extra_long=None, a=_a(ctx))
     after = _pool_terms(venue, q24_usd=True, extra_long=extra, a=_a(ctx))
     return sum((Fraction(b.k_usd) for b in after), ZERO) - sum(
@@ -1311,6 +1319,7 @@ def _g4_shape(ctx: _Ctx) -> GuardCode | None:
     holding = _holding(ctx.venue, request.symbol)
     wrong = (
         request.action is Action.CONDITIONAL
+        or (request.action is Action.AMEND and request.conditional is not None)
         or request.order_type is not OrderType.LIMIT
         or request.price is None
         or request.size is None
@@ -1517,12 +1526,12 @@ def _g7_line(ctx: _Ctx, basis: _Basis) -> GuardCode | None:
     if held.value > cap:
         return GuardCode.LEVERAGE
     legs = _legs(ctx)
-    bound = guard_leverage_bound(
+    bound = _guard_leverage_bound_exact(
         venue=request.venue,
-        entry=down(_average_entry(legs)),
-        stop=down(stop),
-        position_qty=down(sum((Fraction(leg.size) for leg in legs), ZERO)),
-        contract_size=legs[0].contract_size,
+        entry=_average_entry(legs),
+        stop=stop,
+        position_qty=sum((Fraction(leg.size) for leg in legs), ZERO),
+        contract_size=None if legs[0].contract_size is None else Fraction(legs[0].contract_size),
         leverage=held.value,
         table=instrument.tiers,
         f_v=_f_v(ctx),
@@ -1542,7 +1551,21 @@ def _kraken_venue_max(ctx: _Ctx, leverage: int | None) -> GuardCode | None:
     instrument = ctx.venue.instruments.get(ctx.request.symbol)
     if instrument is None or instrument.tiers is None or instrument.kraken_im_multiplier is None:
         return GuardCode.VIEW_STALE
-    initial = instrument.tiers.tiers[0].initial_rate
+    table = instrument.tiers
+    applicable = table.tiers[0]
+    if ctx.effect is GateEffect.RISK_INCREASING:
+        legs = _legs(ctx)
+        size = tier_size(
+            table,
+            qty=sum((Fraction(leg.size) for leg in legs), ZERO),
+            price=_average_entry(legs),
+            contract_size=(
+                None if legs[0].contract_size is None else Fraction(legs[0].contract_size)
+            ),
+            leverage=leverage,
+        )
+        applicable = tier_at(table, size)
+    initial = applicable.initial_rate
     if initial is None:
         return GuardCode.VIEW_STALE
     maximum = kraken_venue_max(
@@ -2078,7 +2101,14 @@ def check(  # noqa: PLR0913 - the plan's signature (si-design SI1 public names)
         code = _setting_checks(ctx)
     elif code is None and effect is GateEffect.RISK_INCREASING:
         entry = request.action in {Action.ENTRY, Action.CONDITIONAL} or (
-            request.action is Action.AMEND and request.conditional is None
+            request.action is Action.AMEND
+            and (
+                request.conditional is None
+                or (
+                    not is_cancel_sentinel(request.conditional)
+                    and not (request.conditional.reduce_only or request.conditional.whole)
+                )
+            )
         )
         code = _entry_checks(ctx) if entry else _loosening_checks(ctx)
     if code is not None:

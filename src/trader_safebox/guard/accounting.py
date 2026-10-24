@@ -33,6 +33,7 @@ from trader_safebox.guard.money import (
     Side,
     UsdFactors,
     down,
+    exact_decimal,
     nonnegative,
     positive,
     rational,
@@ -287,21 +288,57 @@ def guard_leverage_bound(  # noqa: PLR0913 - the G7 inputs of the verb, each nam
     """
     if table.basis is not TIER_BASIS[venue]:
         raise GuardInputError("the tier table is not on the venue's tier basis")
-    p, s = positive(entry, "entry"), positive(stop, "stop")
+    return _guard_leverage_bound_exact(
+        venue=venue,
+        entry=positive(entry, "entry"),
+        stop=positive(stop, "stop"),
+        position_qty=positive(position_qty, "position_qty"),
+        contract_size=None if contract_size is None else positive(contract_size, "contract_size"),
+        leverage=leverage,
+        table=table,
+        f_v=f_v,
+        m_min=m_min,
+        buffer_mult=buffer_mult,
+        cap=cap,
+    )
+
+
+def _guard_leverage_bound_exact(  # noqa: PLR0913 - exact internal inputs of the same G7 line
+    *,
+    venue: Venue,
+    entry: Fraction,
+    stop: Fraction,
+    position_qty: Fraction,
+    contract_size: Fraction | None,
+    leverage: int,
+    table: TierTable,
+    f_v: Decimal,
+    m_min: Decimal,
+    buffer_mult: int,
+    cap: int,
+) -> LeverageBound:
+    """G7 on already validated exact terms, including an ADD's rational average entry.
+
+    The public Decimal-only wrapper above validates external inputs. The gate supplies
+    Fractions derived from its validated legs and stop; never rounded prices or quantities.
+    """
+    if table.basis is not TIER_BASIS[venue]:
+        raise GuardInputError("the tier table is not on the venue's tier basis")
+    if min(entry, stop, position_qty) <= 0 or (contract_size is not None and contract_size <= 0):
+        raise GuardInputError("the exact G7 prices and quantity must be positive")
     size = tier_size(
         table,
-        qty=positive(position_qty, "position_qty"),
-        price=p,
-        contract_size=None if contract_size is None else positive(contract_size, "contract_size"),
+        qty=position_qty,
+        price=entry,
+        contract_size=contract_size,
         leverage=leverage,
     )
     c_v = f_v if venue in CLOSE_FEE_VENUES else Decimal(0)
     m_eff = maintenance_eff(mmr=tier_at(table, size).maintenance_rate, c_v=c_v, m_min=m_min)
-    d = up(stop_distance(p, s))
+    d = up(stop_distance(entry, stop))
     l_max = leverage_bound(d, m_eff, buffer_mult=buffer_mult, cap=cap)
     within = (buffer_mult + 1) * Fraction(d) < 1
     return LeverageBound(l_max=l_max, m_eff=m_eff, tier_sha256=table.sha256, within_buffer=within)
-
 
 # ---------------------------------------------------------------------------------------------
 # E_v, A_v and the coin pool (GR-1 Notation; QR-11, QR2-02, QR2-15)
@@ -453,14 +490,16 @@ class InverseLong:
 def coin_pool_low(longs: tuple[InverseLong, ...]) -> Decimal | None:
     """S_low,p: the lowest S*_pos of the open inverse longs, declared S of the pending ones and
     liquidation price of every open long without whole cover; None while the pool has no long."""
-    prices: list[Fraction] = []
+    prices: list[Decimal] = []
     for item in longs:
-        prices.append(positive(item.stop, "inverse long stop"))
+        positive(item.stop, "inverse long stop")
+        prices.append(item.stop)
         if not item.pending and not item.whole_cover:
             if item.liquidation_price is None:
                 raise GuardInputError("an uncovered inverse long needs its liquidation price")
-            prices.append(positive(item.liquidation_price, "liquidation_price"))
-    return None if not prices else up(min(prices))
+            positive(item.liquidation_price, "liquidation_price")
+            prices.append(item.liquidation_price)
+    return None if not prices else min(prices)
 
 
 def coin_pool_k(
@@ -800,7 +839,7 @@ def b3_trim(
         restores = cut is not None
         chosen = held if cut is None else cut
         book = _after(fit, book, item, chosen)
-        trims.append(Trim(key=item.key, qty=down(chosen), whole=chosen == held))
+        trims.append(Trim(key=item.key, qty=exact_decimal(chosen), whole=chosen == held))
         if restores:
             break
     return TrimResult(trims=tuple(trims), fits=_excess(fit, book) <= 0)

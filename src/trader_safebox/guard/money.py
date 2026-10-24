@@ -86,6 +86,32 @@ def whole(value: object, name: str, minimum: int = 0) -> int:
     return value
 
 
+def exact_decimal(value: Fraction) -> Decimal:
+    """An exact terminating rational as a Decimal, without the ambient Decimal context.
+
+    This is for input prices, lot quantities and exact intermediate pool PnL, not for a
+    rounded monetary answer. Money answers still use up/down at precision 34. Only factors
+    two and five may occur in the denominator of a terminating decimal.
+    """
+    if type(value) is not Fraction:
+        raise GuardInputError("exact_decimal needs a Fraction")
+    remaining = value.denominator
+    twos = 0
+    while remaining % 2 == 0:
+        remaining //= 2
+        twos += 1
+    fives = 0
+    while remaining % 5 == 0:
+        remaining //= 5
+        fives += 1
+    if remaining != 1:
+        raise GuardInputError("the Fraction does not have a terminating decimal")
+    places = max(twos, fives)
+    coefficient = abs(value.numerator) * 2 ** (places - twos) * 5 ** (places - fives)
+    digits = tuple(int(character) for character in str(coefficient))
+    return Decimal((int(value.numerator < 0), digits, -places))
+
+
 def up(value: Fraction) -> Decimal:
     """``value`` rounded toward +infinity to 34 significant digits (a loss or a reserve)."""
     return LOSS_CONTEXT.divide(Decimal(value.numerator), Decimal(value.denominator))

@@ -1,3 +1,5 @@
+from decimal import Inexact, localcontext
+from trader_safebox.guard.money import exact_decimal
 """The guard kernel (GR-1, task SI1): every golden of the plan and the rule-by-rule behaviour.
 
 Owner document: .cache/si-design/PLAN.md task SI1 ("Goldens at every boundary" and the listed
@@ -2145,3 +2147,58 @@ def test_whole_short_cover_uses_its_actual_accepted_trigger_precision(precise: b
     price = cover.whole_cover_price(position, position.stops)
     assert price is not None
     assert F(price) == F(D(trigger))
+
+
+# Add AFTER original-source RED only: new helper does not exist on original kernel.
+# Additional imports: from decimal import Inexact, localcontext
+# Additional import: from trader_safebox.guard.money import exact_decimal
+
+@pytest.mark.parametrize("value", [F(0), F(1), F(-3, 20), F(7, 8), F(1, 5**40), F(12345, 10**39)])
+def test_exact_terminating_values_ignore_the_ambient_context(value: F) -> None:
+    with localcontext() as context:
+        context.prec = 3
+        context.traps[Inexact] = True
+        assert F(exact_decimal(value)) == value
+
+
+@pytest.mark.parametrize("value", [F(1, 3), F(2, 7)])
+def test_exact_decimal_refuses_nonterminating_denominators(value: F) -> None:
+    with pytest.raises(GuardInputError, match="terminating"):
+        exact_decimal(value)
+
+
+@pytest.mark.parametrize("value", [D("0.1"), 1, True, 0.1])
+def test_exact_decimal_requires_an_exact_fraction(value: object) -> None:
+    with pytest.raises(GuardInputError, match="Fraction"):
+        exact_decimal(value)  # type: ignore[arg-type]  # exact runtime type boundary
+
+
+# Cache-only additive ordinary test proposal; no execution/source application by reviewer.
+# Reuses existing imports/builders of tests/safebox/test_guard_rules.py.
+
+@pytest.mark.parametrize("trigger", [D(0), None], ids=["zero", "empty"])
+def test_cancel_sentinel_amend_keeps_the_original_cover_loss_g14_route(
+    trigger: D | None,
+) -> None:
+    position = g.held(stops=(g.stop_order(client_id="cover"),))
+    guard_view = with_holding(position)
+    # Zero/empty means CANCEL even when flags of a resulting entry are absent/false.
+    order = replace(
+        g.stop_order(client_id="cover", reduce_only=False, quantity="1"),
+        trigger=trigger,
+    )
+    request = amend("cover", order)
+    assert cover.is_cancel_sentinel(order)
+    assert rules.classify_effect(request, guard_view) is GateEffect.RISK_INCREASING
+    # Independent native fixture arithmetic: removing its only cover increases A to
+    # isolated margin10 + liquidation fee.06, still below daily20/drawdown30/total80.
+    before = F(1) + (F(FEE) + F(A)) * 99
+    after = F(10) + F("0.06")
+    assert before < after <= min(F("0.1") * 200, F("0.15") * 200, F("0.4") * 200)
+    normal_cancel = g.run(cancel("cover"), guard_view)
+    assert normal_cancel.verdict is rules.Verdict.PASS
+    assert normal_cancel.code is None
+    answer = g.run(request, guard_view)
+    assert answer.effect is GateEffect.RISK_INCREASING
+    assert answer.verdict is rules.Verdict.PASS
+    assert answer.code is None

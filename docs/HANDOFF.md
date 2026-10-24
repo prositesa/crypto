@@ -5,22 +5,38 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- 2026-10-24، المرحلة الرابعة مغلقة رسميًا ومنشورة ومدمجة فيmain عبرPR9. النسخة المحلية استقبلتها؛ لا عمل قبول متبقٍ فيالرابعة ولا إعادة لفحوصها. المتابعة الحاليةPR10 ثم تكملةالخامسة والسادسة بالأدلة المحفوظة.
-
-- 2026-10-25، آخر نتائج المتابعة: مكوّن الخادم فيPR13 نجح في65اختبار Linux (53جديدة و12متأثرة). بوابةPR10 انتهت RED بست حالات جديدة قيد التشخيص؛ PR14 جارٍ بلا إعادة. الخامسة والسادسة غير مكتملتين.
-
-دليل الإغلاق: [تقرير المرحلة الرابعة](evidence/phase-4/report.md)، [PR9 المدموج](https://github.com/prositesa/crypto/pull/9). KR12:84اختبار Linux و14طفرة؛ بوابتا الإغلاق GREEN؛ نتيجة phase-exit الفعلية passed=true. نتيجة CHECK الحية REJECTED بسبب البيانات/الزمن محفوظة في التقرير، ولا تمنح تشغيلًا حيًا.
-
-الحالة الحالية الوحيدة في Now ولوحة العمل أدناه؛ الملخصات الأقدم في قسم التاريخ بعدهما.
+- التشغيل المعتمد كله على Linux داخل الراوتر؛ اللابتوب للتطوير والفحوص والمزامنة والتصفح فقط.
+- تدقيق فعلي كشف اعتماد WindowsVault/Win32 في مداخل CLI ووصفًا قديمًا في المواصفة والمعمارية. تصحيح الوثائق ونقل المسار الفعلي إلى Linux عمل تقني مفتوح وأولوية المستخدم الآن؛ لم يُعلن حله.
+- الرابعة مكتملة في نطاقها المعتمد وPR9 مدموج. الخامسة والسادسة مستمرتان: خادم65حالة، ونماذج148حالة مؤهلة محفوظة؛ UserEvent مجمد ومراجع ولم ينفذ فحص133بعد.
+- PR10 وPR14 يبقيان RED؛ تشخيص6حالاتPR10 نجح مركزًا ولم يُعد ظهور الخلل، ولا يثبت إصلاح البوابة. كل الأدلة محفوظة، وقاعدة تحديث HANDOFF مع كل خطوة مدمجة عبرPR16.
 
 ## Now (single current state; 2026-10-24; owners remain on the work board)
 
-- **HANDOFF update is part of finishing each step (user 2026-10-24).** AGENTS section3 requires
-  updating this one current Now, the exact board row and current summary in the same commit
-  as each meaningful repair/result/review/merge. Record source/evidence/status/owner/NEXT,
-  replace superseded current claims, and keep old evidence explicitly historical.
-  No invented CLOSED-versus-complete phase distinction or old proof replay from stale prose.
+- **USER PRIORITY: Linux-only runtime reconciliation (2026-10-25).** All product runtime
+  belongs on routerLinux, Windowsdev/test/sync/browser only; RULES-PRECEDENCE45-49 already
+  adopts this. Actual src audit a4761f4a confirms reachable WindowsVault imports/construction
+  in ctl/entry.py and vault/__main__.py; windows.py hard-imports Win32/DPAPI. This is OPEN
+  technical migration debt, not merely an archival sentence. Docs audit55b363b7 finds7stale
+  ARCHclusters and originalmaster OSclauses; deploy/locks auditc6d46092 confirmsLinux target
+  but does not remove the real CLI defect. No credentials read or Windows packages installed.
+  New claimed review branch codex/linux-runtime-reconciliation at managed worktree
+  C:/Users/NSDAA/.codex/worktrees/linux-runtime-reconciliation/CRYPTO; originalCRYPTO alone
+  owns coordination/cache/existingmemory. MV owns ONLY master-prompt.md+ARCHITECTURE.md after
+  successful claim sync. KR4 recovers authoritative existingSI3Linuxvault/pending evidence;
+  no new crypto implementation. handoff_audit prepares secondarydoc/CLI seam proposals only.
+  ROOT owns Git/shareddocs/metadata and will claim actual source paths before editing.
+  ExistingP5/P6source/proofs/frozenUserEvent/scope proposals and E0diagnostic proposaleb93
+  remain preserved; no repeated gates or source work. NEXT syncclaim, correct operative
+  OSdocs, then finish real Linux CLI/safe-box integration under disjoint explicit claims.
 
+- **Current source ownership:** PR10 StageA diagnostic-only source5c918ba6 completed
+  actual6LinuxPASS/all1291pins unchanged/rawda5b9e7a. The original full-gate6failures did
+  NOT reproduce in this focused run; no failure-only context fired, no product fix or
+  full-gate GREEN claimed. OriginalRED/source/trace preserved; no further replay launched.
+  ROOT owns unresolved causal diagnosis. PR14 originalRED2under handoff_audit diagnosis.
+  PR15 UserEvent2files frozen9c0276d9 (133static expected/native0), kr4_review peer reading;
+  MV proposes exact type-only scope/events ABI, ROOT owns metadata/Git/shared docs.
+  Models/ports qualified148case union CLOSED; events/mutations/finalE1/fullPhase5 remain OPEN.
 - **Phase4 CLOSED / published / merged.** PR9 merged at19:14:34UTC into
   `bcdf167c247d69bc2fe3efba9015a9eb42b021dc`; canonical received it.
   [Published report](evidence/phase-4/report.md) and [merged PR9](https://github.com/prositesa/crypto/pull/9)
@@ -33,21 +49,26 @@ commit. History stays in git; this file says only what is true now.
   A33608PASS/7FAIL, B33606PASS/9FAIL, each3known collection entries/115known skips.
   Six NEW unique stage_a_wiring findings remain OPEN; kr4_review reads their actual traces.
   Raw02377b77; no cause or repair success is claimed. PR10 is not merge-ready; no rerun.
-- **PR14 E0 original full gate53913 continues.** Frozenhead1b1de34c preserves11owned pins;
-  actual5mutants/restored8 and independent review CLOSED. Latest observed containers active;
-  no terminal result claimed, no restart. Formal LX-V/B12/fullPhase5 remain separate OPEN.
+- **PR14 E0 original full gate is terminal RED.** Source1b1de34c/all1283pins unchanged,
+  raw4b1b5beb; A33673PASS/7FAIL, B33674PASS/6FAIL, each3knowncollect/115knownskip.
+  TwoNEW unique R12 failures (3leg findings) OPEN: PAPER publicgraph A+B and explicitbook
+  every-position A. Real traces show REJECTED CALC_FAILURE/LIQUIDITY_UNKNOWN and missing
+  account after a native result; exact underlying cause not yet proved. handoff_audit owns
+  read-only diagnosis. No merge, restart, broad retry or product-limit change.
+  Focused guardrail/mutation success remains retained; full E0 task acceptance stays OPEN.
 - **PR13 / Phase6 active:** sourcehead`7083411d10ebddb87d3f0c1284237104bc56bdb0`.
   Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 bounded deliveries retained.
   Server/slots v2 component CLOSED: actual65LinuxPASS (53new+12affected),1360pins unchanged,
   raw7d379cc0, independent ROOTpeer39d5c4c8. Exactly4FILE rows+2localNET grants verified.
   Synthetic positives stay synthetic; actual kernel uid1000 is a refusal proof only.
   S09/realtoolwatcher/backend/IMAGE/custody/attestation/release/ledger/fullPhase6 remain OPEN.
-- **PR15 / Phase5 active:** currentcommittedhead`7a163`; IDs94 and write vocabulary426,
-  with2NEW OP4x10000, CLOSED bounded components. Four model/port paths frozenv2/9c14832e;
-  typed-copy concern repaired before first native, exact132 assertions retained.
-  ROOT2scope metadata implemented/staticGREEN/peer3d065af4; copy peerbe7daf5a CLOSED.
-  Coherent model/scope checkpoint and native132+affected controls NEXT. UserEvent/events
-  member/finalE1/fullPhase5 remain OPEN; Protocols grant no network/signing/write authority.
+- **PR15 / Phase5 active:** IDs94/write426+2OP4x10000 retained. Models/ports and
+  exact declaration controls CLOSED boundedly:143actualPASS retained on3be56eda plus
+  fresh5PASS on4dc89dddd/raw6d85e34d; qualified148case union (132new+16affected), not148
+  fresh executions. Only5fixture path inputs/message corrected; all other source/AST bound.
+  Both archives1292pins unchanged; original5FAIL raw9dfddd79 retained, no143case replay.
+  UserEvent2files active with mv14c_review aftersync68147; actualevents port follows frozen
+  types. Required E1mutations/final gate/fullPhase5 remain OPEN; no runtime write authority.
 - **Other ownership preserved.** Kimi's existing FV verification, router/recorder and unknown
   SI/provider claims below are not taken over or silently completed. Accounts/subscriptions are
   user-deferred; no sign-in/paid call/capture/deploy is required or authorized by this checkpoint.
@@ -61,16 +82,19 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | OPEN actualCLI WindowsVault/Win32 defect and7current ARCH clusters/originalmasterOS. CLAIMED MV ONLY docs/spec/master-prompt.md+docs/ARCHITECTURE.md after successful sync; ROOTGit/docs/metadata; KR4existingSI3recovery read-only; handoffsecondarydoc/CLI proposals read-only. No credential access/duplicatevault/placeholder completion; exactsource claims follow recovery. |
+| KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only5c918ba6 actual6LinuxPASS/1291pins unchanged/rawda5b9e7a; original whole-gate6failures NOT REPRODUCED. Failure-only context did not fire; cause/product fix/fullgateGREEN NOT proved. OriginalRED/raw02377b77 retained. ROOT causal-diagnosis next; no extra replay. |
+| P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | ACTIVE mv14c_review ONLY2claimed paths afterda812/successsync68147 EXIT0; proposal133fcb39. Eight strict frozen scoped projections, honest native nullable timestamps/receiverstamp. Source/static/freeze NEXT; no normalizer/runtime authority. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |
 | B13 Grok (grok_cli) slice: spec, parsers, corpus | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME PR13 | Bounded source/corpus delivery native145+97 GREEN. S09 explicitly110/111; no fakecapture/waiver. Real attestd/IMAGE/toolobserver/fullacceptance remain OPEN. |
-| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; PR14 | Actual5causal mutants/restored8 and independent ee1ec823 CLOSED; accepted-main integration1b1de34c preserves11owned pins. ONE official full gate53913 P5-E0-FINAL RUNNING; no321/29/8 replay. Bounded E0 guardrail acceptance waits actual gate; formal LX-V/B12/fullPhase5 separate OPEN. |
+| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; PR14 | TERMINAL RED original53913/source1b1de34c/all1283pins unchanged/raw4b1b5beb. A33673P/7F,B33674P/6F;2NEWuniqueR12 failures/3leg findings; handoff_audit actual-trace diagnosis OPEN. Focused29/fivecausalmutants/restored8/peer retained. No merge/restart/replay or fullE0 acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). Exact3 native baseline/causal kill/restored3 retained; source applicability qualified, no replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). Native234/1257 pins and126 repaired original new failures retained; original180RED stays historical, no fresh execution. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). 1031 original obligations resolved:1015causal+14equiv+2supersessions,1005distinct complete payloads; source binding7a64518b99. Required final97e pair and phase API already passed; no mutation replay/new credit. |
 | P5 E1 deterministic IDs foundation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR15 | CLOSED bounded IDs foundation: actual94LinuxPASS/source74c0b891/static/independentpeer retained. Reviewed E0 source integrated into SAME PR15; IDs not replayed. Remaining E1 models/events/full gate OPEN. |
 | P5 E1 write outcomes/codes/OP4 | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | CLOSED bounded vocabulary: native426PASS,2NEW OP4 each10000valid,1288pins unchanged/static/ROOTpeer clean. SAME PR15 currenthead7a163 (ROOT current checkpoint); old read/92codeprefix retained. No sum/replay; models/events/fullE1 gate OPEN. |
-| P5 E1 models and ports | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR15 | ACTIVE SAME PR15 head7a163; exact4source v2 frozen9c14832e (strict typed-copy repair before first native),18reads/7token-first write Protocols. ROOT2scope metadata implemented. Native132+affected controls pending coherent checkpoint; actual UserEvent/events/fullE1 remain OPEN. |
-| P5 E1 pure-protocol scope metadata | win-naji; Codex01a16a93 ROOT; SAME PR15 | ACTIVE ROOT ONLY exact2metadata paths: actual5L0abstract declaration findings, independent type/body/pin controls. No NET/CRED/PROC/URL/STREAM/call grants or runtime authority. Coordinate coherent models repair checkpoint/native; do not reopen E0 stage-bound empty-table proof. |
+| P5 E1 models and ports | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR15 | CLOSED bounded models/ports component: qualified148cases (132new+16affected),143actualPASS3be retained+fresh5PASS4dc/raw6d85e34d, both1292pins unchanged. One fixture filepath API correction only; originalRED retained, no143replay. UserEvent/events/E1mutations/finalgate/fullPhase5 remain OPEN. |
+| P5 E1 pure-protocol scope metadata | win-naji; Codex01a16a93 ROOT; SAME PR15 | All16selected architecture controls actually PASS on3be56eda,1292pins unchanged/raw9dfddd79. Exact5declaration grants/independent pins/7method AST guard and5negative controls; peer3d065af4/staticGREEN. Whole E1 selection remainsRED due separate5test-fixture API mismatches; no runtime grants. |
 | P4 whole-gate KR12 replay/schema repair | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). Focused native53 on6d8 retained; V2 typed optional settlement operands and exact legacy None bytes covered. Final97e pair/property/API no longer pending. |
 | P4 actual property-count completion | win-naji; Codex01a16a93 / handoff_audit; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). Actual40unique properties each10000passing/0failing:37new97e+3qualifiedR14, seal2cafb852. Worker94629 terminal, no replay. |
 | P4 whole-gate guard package/import metadata | win-naji; Codex01a16a93 / mv14c_review; PR9 | CLOSED in accepted Phase4 scope; PR9 MERGED mainbcdf167c2; see [Phase4 report](evidence/phase-4/report.md). Focused4native controls retained; pure SettlementPool type/inert package/MANIFEST exact allowlist. Final phase verification passed. |

@@ -1,0 +1,28 @@
+{
+  "stage": "before",
+  "pytest_exit": 1,
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--hypothesis-profile=dev",
+    "--hypothesis-seed=2026102403",
+    "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\failed-only-repair\\before-temp",
+    "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\failed-only-repair\\before.xml",
+    "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+    "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+    "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price"
+  ],
+  "imported_source": {
+    "inputs": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr1-risk\\src\\trader_domain\\risk_inputs.py",
+    "money": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr1-risk\\src\\trader_domain\\risk_money.py"
+  },
+  "test_sha256": {
+    "tests/unit/risk/test_inputs.py": "fa6e188a7f250548d03995e4d06fbf46ccda89edcfcd86b37447633be360f03b",
+    "tests/unit/risk/test_risk_math_properties.py": "e78f6651cc673b6eca0f1ce9fefd98fb5ee2022f30e967219d403b5fd5684105"
+  }
+}

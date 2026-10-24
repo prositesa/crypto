@@ -1,0 +1,13 @@
+{
+  "expected_cases": 10,
+  "nodes": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+    "tests/unit/ctl/test_public_composition.py::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter",
+    "tests/unit/ctl/test_public_composition.py::test_signing_exports_remain_lazy_and_keep_the_original_class_identity",
+    "tests/unit/ctl/test_public_composition.py::test_late_public_signer_replacement_never_receives_native_client_trust",
+    "tests/unit/ctl/test_public_composition.py::test_signed_factory_holds_original_constructor_before_a_key_callback_replaces_exports"
+  ],
+  "basis": "Three saved actual static failures, four parameterized fresh public zero-module cases and three cold lazy/native identity/callback controls affected by the resolver import route. No broad transport, clock, financial or whole gate replay."
+}

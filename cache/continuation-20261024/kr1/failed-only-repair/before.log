@@ -1,0 +1,182 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+________________ test_no_input_field_has_a_default_or_a_float _________________
+
+    def test_no_input_field_has_a_default_or_a_float() -> None:
+        assert len(INPUT_MODELS) >= 25
+        for model in INPUT_MODELS:
+            for name, info in model.model_fields.items():
+>               assert info.is_required(), f"{model.__name__}.{name}"
+E               AssertionError: AccountModes.unified_wallet
+E               assert False
+E                +  where False = is_required()
+E                +    where is_required = FieldInfo(annotation=Union[Annotated[bool, Strict(strict=True)], NoneType], required=False, default=None, exclude_if=<function _absent at 0x0000017BF4898300>).is_required
+
+tests\unit\risk\test_inputs.py:1030: AssertionError
+____ test_the_input_fields_of_the_example_cover_every_field_of_the_inputs _____
+
+    def test_the_input_fields_of_the_example_cover_every_field_of_the_inputs() -> None:
+>       assert set(input_fields()) == set(risk_inputs.RiskInputs.model_fields)
+E       AssertionError: assert {'accounts', ...quality', ...} == {'accounts', ..., 'fees', ...}
+E         
+E         Extra items in the right set:
+E         'settlement'
+E         'basis'
+E         Use -v to get more diff
+
+tests\unit\risk\test_inputs.py:1037: AssertionError
+___ test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price ____
+
+    @given(
+>       model=st.sampled_from(sorted(VENUE_ROWS)),
+                   ^^^
+        side=SIDES,
+        units=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        fee_bp=st.integers(min_value=0, max_value=100),
+        extra_cents=st.integers(min_value=0, max_value=10**6),
+        deduction=st.integers(min_value=0, max_value=1_000),
+        tick=st.sampled_from(TICKS),
+    )
+
+tests\unit\risk\test_risk_math_properties.py:366: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\.venv\Lib\site-packages\hypothesis\core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model = <MarginModel.KRAKEN_PF: 'KRAKEN_PF'>
+side = <PositionDirection.LONG: 'LONG'>, units = 1, entry_ticks = 11805
+leverage = 125, rate_bp = 1, fee_bp = 60, extra_cents = 17, deduction = 0
+tick = Decimal('0.01')
+
+    @given(
+        model=st.sampled_from(sorted(VENUE_ROWS)),
+        side=SIDES,
+        units=st.integers(min_value=1, max_value=10**6),
+        entry_ticks=st.integers(min_value=100, max_value=10**7),
+        leverage=st.integers(min_value=1, max_value=125),
+        rate_bp=st.integers(min_value=1, max_value=2_500),
+        fee_bp=st.integers(min_value=0, max_value=100),
+        extra_cents=st.integers(min_value=0, max_value=10**6),
+        deduction=st.integers(min_value=0, max_value=1_000),
+        tick=st.sampled_from(TICKS),
+    )
+    # a 1x long on either venue is never liquidated: the margin is the whole position
+    @example(
+        model=MarginModel.OKX_SWAP, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.BYBIT_LINEAR, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=33, fee_bp=6, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.BYBIT_LINEAR, side=SHORT, units=10**6, entry_ticks=10**7, leverage=125,
+        rate_bp=2_500, fee_bp=100, extra_cents=10**6, deduction=1_000, tick=Decimal(1),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.KRAKEN_PF, side=LONG, units=1, entry_ticks=11_805, leverage=125,
+        rate_bp=1, fee_bp=60, extra_cents=17, deduction=0, tick=Decimal("0.01"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.KRAKEN_PF, side=SHORT, units=13, entry_ticks=500_000, leverage=50,
+        rate_bp=40, fee_bp=6, extra_cents=19, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    @example(
+        model=MarginModel.KRAKEN_PF, side=LONG, units=100, entry_ticks=500_000, leverage=1,
+        rate_bp=40, fee_bp=5, extra_cents=0, deduction=0, tick=Decimal("0.1"),
+    )  # fmt: skip
+    def test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(  # noqa: PLR0913
+        *,
+        model: MarginModel,
+        side: PositionDirection,
+        units: int,
+        entry_ticks: int,
+        leverage: int,
+        rate_bp: int,
+        fee_bp: int,
+        extra_cents: int,
+        deduction: int,
+        tick: Decimal,
+    ) -> None:
+        sign = SIGN[side]
+        rate, fee = Fraction(rate_bp, BP), Fraction(fee_bp, BP)
+        extra = Fraction(extra_cents, 100)
+        okx = model is MarginModel.OKX_SWAP
+        # OKX: units / 100 contracts (lot 0.01) of 0.01 coin, tiers in contracts, no deduction;
+        # Bybit: units / 1,000 coin (step 0.001), tiers on the notional, with a deduction
+        quantity = Fraction(units, 100) if okx else Fraction(units, 1_000)
+        value = Fraction(1, 100) if okx else None
+        base = quantity * value if value is not None else quantity
+        cum = Fraction(0) if okx else Fraction(deduction)
+        table = make_table(
+            [("0", "1E+30", _text(rate), _text(cum), 125)],
+            basis=BracketBasis.QUANTITY if okx else BracketBasis.NOTIONAL,
+        )
+        entry = Fraction(_price(entry_ticks, Decimal("0.1")))
+        margin = _wallet(base * entry, leverage)
+        estimate = liquidation_price(
+            table,
+            model=model,
+            side=side,
+            quantity=Decimal(_text(quantity)),
+            entry_price=Decimal(_text(entry)),
+            wallet=margin,
+            contract_size=None,
+            contract_value=None if value is None else Decimal(_text(value)),
+            tick=tick,
+            cross=None,
+            venue_terms=VenueMarginTerms(
+                taker_fee_rate=Decimal(_text(fee)), extra_margin=Decimal(_text(extra))
+            ),
+        )
+        im = Fraction(margin)
+        if okx:
+            assert value is not None
+            root = okx_plan_root(sign, quantity, value, entry, im + extra, fee, rate)
+            assert root is not None  # mmr + f stays below 1 here
+            due = base * root * (rate + fee)  # maintenance plus the closing fee
+            held = im + extra
+        else:
+            root = bybit_plan_root(
+                sign, base, entry, initial_margin=im, extra=extra, fee=fee, rate=rate, deduction=cum
+            )
+            due = base * root * rate - cum
+            held = im + extra / (1 - sign * fee)
+        if root <= 0:
+            # an isolated margin is never under water: no price means never liquidated (a long)
+            assert sign > 0
+            assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)
+            return
+        assert held + sign * base * (root - entry) == due
+        assert estimate.status is LiquidationStatus.PRICE
+        assert estimate.price is not None
+>       assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)
+E       AssertionError: assert Fraction(5036, 5) == Fraction(100013, 100)
+E        +  where Fraction(5036, 5) = Fraction(Decimal('1007.20'))
+E        +    where Decimal('1007.20') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1007.20'), tier_index=0, iterations=1).price
+E        +  and   Fraction(100013, 100) = toward_entry(Fraction(4970148320, 4969503), Fraction(1, 100), 1)
+E        +    where Fraction(1, 100) = Fraction(Decimal('0.01'))
+E       (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E       Failing explicit example: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(
+E           model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,
+E           side=<PositionDirection.LONG: 'LONG'>,
+E           units=1,
+E           entry_ticks=11805,
+E           leverage=125,
+E           rate_bp=1,
+E           fee_bp=60,
+E           extra_cents=17,
+E           deduction=0,
+E           tick=Decimal('0.01'),
+E       )
+
+tests\unit\risk\test_risk_math_properties.py:467: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float
+FAILED tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs
+FAILED tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price
+3 failed in 6.21s

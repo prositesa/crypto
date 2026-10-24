@@ -1,0 +1,23 @@
+{
+  "targets": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+    "tests/unit/ctl/test_public_composition.py::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.public_settings]",
+    "tests/unit/ctl/test_public_composition.py::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.market_wiring]",
+    "tests/unit/ctl/test_public_composition.py::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.market_real_wiring]",
+    "tests/unit/ctl/test_public_composition.py::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.clock_service]",
+    "tests/unit/ctl/test_public_composition.py::test_signing_exports_remain_lazy_and_keep_the_original_class_identity",
+    "tests/unit/ctl/test_public_composition.py::test_late_public_signer_replacement_never_receives_native_client_trust",
+    "tests/unit/ctl/test_public_composition.py::test_signed_factory_holds_original_constructor_before_a_key_callback_replaces_exports",
+    "tests/unit/ctl/test_market_scope.py::test_phase_3_grants_are_exactly_the_websocket_module_and_the_two_stream_hosts",
+    "tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+    "tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+    "tests/unit/ctl/test_market_scope.py::test_a_copy_of_a_stream_host_in_another_ctl_module_is_a_finding_no_grant_covers",
+    "tests/unit/ctl/test_market_scope.py::test_the_literal_in_the_composition_root_is_covered_and_a_third_host_is_not",
+    "tests/unit/ctl/test_market_scope.py::test_a_copy_of_the_bybit_stream_origin_outside_its_exact_grant_is_refused",
+    "tests/unit/ctl/test_market_scope.py::test_another_stream_origin_in_bybit_settings_is_not_covered"
+  ],
+  "expected_expanded_cases": 49,
+  "reason": "First native Linux on new shared repair;49failed/affected cold/static/host tests only."
+}

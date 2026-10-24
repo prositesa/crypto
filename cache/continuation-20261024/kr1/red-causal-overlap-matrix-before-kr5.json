@@ -1,0 +1,1077 @@
+{
+  "status": "READ_ONLY_CAUSAL_ANALYSIS_NO_TEST_EXECUTION_NO_SOURCE_OR_DOC_EDIT",
+  "heads": {
+    "KR1": "336f8432f63bfbf1e94616de4fec399db051876a",
+    "MV8": "c41430baf15ee643f0516770597e8f04fb3e3cf8",
+    "canonical": "0525a5d58"
+  },
+  "saved_gates": {
+    "KR1": {
+      "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\gate-336f8432f\\source\\.cache\\linux-gate\\KR1\\run-0001\\summary.json",
+      "summary_sha256": "b018fd62eb828f1a195b010c468644e3004e6b26929bce041597594eeab9b52c",
+      "verdict": "RED",
+      "counts": {
+        "pytest-B": {
+          "collect": 3,
+          "failed": 15,
+          "passed": 32568,
+          "skipped": 115
+        },
+        "pytest-A": {
+          "collect": 3,
+          "failed": 15,
+          "passed": 32568,
+          "skipped": 115
+        }
+      },
+      "ledger_findings": 20
+    },
+    "MV8": {
+      "summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\MV8-REPAIRED\\source\\.cache\\linux-gate\\MV8\\run-0001\\summary.json",
+      "summary_sha256": "8d8a926a3d3f1177dc876847c90d54cea6e773a01d0244e751103f48ce619cb7",
+      "verdict": "RED",
+      "counts": {
+        "pytest-A": {
+          "collect": 3,
+          "failed": 12,
+          "passed": 32366,
+          "skipped": 115
+        },
+        "pytest-B": {
+          "collect": 3,
+          "failed": 12,
+          "passed": 32366,
+          "skipped": 115
+        }
+      },
+      "ledger_findings": 14
+    }
+  },
+  "task_node_findings": 17,
+  "distinct_node_ids": 13,
+  "per_leg_ledger_findings": 34,
+  "cause_clusters": [
+    "KR1-LEGACY-METADATA",
+    "KR1-P5-ORACLE",
+    "KR4-PING-COVERAGE",
+    "MARKET-HOST-SCOPE",
+    "PUBLIC-LAZY-IMPORT",
+    "PUBLIC-UTF8"
+  ],
+  "warning": "Identical seed node IDs have different causes in KR1 versus MV8; do not modify scaffold or conflate them.",
+  "source_blob_sha256": {
+    "tests/unit/ctl/test_public_composition.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b"
+      },
+      "MV8": {
+        "exists": false,
+        "sha256": null
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b"
+      }
+    },
+    "src/trader/adapters/base/transport/__init__.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "8b616baaf9d88cd089e9e1793cc7becd40fc39a219a39bf23081eb781d0c28b4"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661"
+      }
+    },
+    "src/trader/adapters/bybit/settings.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "5927dcf0c7302b5897caff60453aba14a447f50fe00502fb240bb8da16d85591"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "5927dcf0c7302b5897caff60453aba14a447f50fe00502fb240bb8da16d85591"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "5927dcf0c7302b5897caff60453aba14a447f50fe00502fb240bb8da16d85591"
+      }
+    },
+    "tests/unit/ctl/test_market_scope.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "addca9afca148469ba904b5f5b4ea1b6527364a6f97eb66b4702b0bed2478ea9"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "9188eb2e3f4bcbab0c21bb18fd4e2751f8eb7abe0e6b2e9af24f9d101d395f4a"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "addca9afca148469ba904b5f5b4ea1b6527364a6f97eb66b4702b0bed2478ea9"
+      }
+    },
+    "tests/unit/transport/test_surface.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9"
+      }
+    },
+    "tests/architecture/rules/scope.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "d4a47345c5315455a7c6755594843ce28efb4b9670aa913f811c5d96b2ae51e1"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+      }
+    },
+    "tests/unit/risk/test_inputs.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "fa6e188a7f250548d03995e4d06fbf46ccda89edcfcd86b37447633be360f03b"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "fa6e188a7f250548d03995e4d06fbf46ccda89edcfcd86b37447633be360f03b"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "fa6e188a7f250548d03995e4d06fbf46ccda89edcfcd86b37447633be360f03b"
+      }
+    },
+    "tests/unit/risk/test_risk_math_properties.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "187e39b9eb4c7f1116fdb645e909b8587c4e924c3e3dfc76ae8faad879ac1564"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "187e39b9eb4c7f1116fdb645e909b8587c4e924c3e3dfc76ae8faad879ac1564"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "187e39b9eb4c7f1116fdb645e909b8587c4e924c3e3dfc76ae8faad879ac1564"
+      }
+    },
+    "tests/unit/scaffold/test_hypothesis.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "c12727087251d2ff04c1451409307737d2a11f80faac2731afa15b9a816d200a"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "c12727087251d2ff04c1451409307737d2a11f80faac2731afa15b9a816d200a"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "c12727087251d2ff04c1451409307737d2a11f80faac2731afa15b9a816d200a"
+      }
+    },
+    "tests/unit/config/test_defaults.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "f8d1e28dfe8a07a8d2a1ee952236cb2d75693661de38d45a76f9f4bddf300970"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "5c6bab60ca57f104ed20edae1106588461a09275af3932bfc18783fada0f83a4"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "bee998184d07dd5c9a66548ec1bfea55715dd3f091a522d1a588af0978fc0e3b"
+      }
+    },
+    "tests/unit/config/test_properties.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "e90b90706591d8f4cae1ac5abbe25d1c7c37d04b7c607ff20d8a49e2be75f628"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "5dcb2c836879d78f0c9798a98fe6da0206eb71912356cdcab4834c0c966d0aba"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "56e9e4dc6e9f10b45b4118c854ac6a19034f4ef1e0dd5b6d624783ac21daf348"
+      }
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "3883c8c696d6e15b739664e500c7e0e586d4cc391dbfd3951bf690c00a1f3cb2"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "bddf72052a8e2e0fb1952898acd9649a6b5d8db7e90977f1104020ef0b0cdc51"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "898a305eaf43cfa5ca7b72bd2b1eeb5fd06f3841632703a05c649a3a36d5a6c4"
+      }
+    },
+    "src/trader_domain/risk_money.py": {
+      "KR1": {
+        "exists": true,
+        "sha256": "b9cf368ac0fdadc6a250ff76401845e46a36fbb108698121e514eb023dc78665"
+      },
+      "MV8": {
+        "exists": true,
+        "sha256": "839eb860083b5470595e3f03a0df08a7f68c8c21c6430d518a9ebbffe96b49b2"
+      },
+      "canonical": {
+        "exists": true,
+        "sha256": "839eb860083b5470595e3f03a0df08a7f68c8c21c6430d518a9ebbffe96b49b2"
+      }
+    }
+  },
+  "rows": [
+    {
+      "task": "KR1",
+      "node": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "cause": "PUBLIC-UTF8",
+      "diagnosis": "Inherited PR4 public test: text=True lacks explicit encoding.",
+      "canonical_0525_status": "NOT_FIXED: inherited byte-identical relevant source/test in 0525a5d58",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       AssertionError: assert ['tests/unit/ctl/test_public_composition.py:N [ENC-4] subprocess.run(text=True) without encoding'] == []",
+        "E",
+        "E         Left contains one more item: 'tests/unit/ctl/test_public_composition.py:N [ENC-4] subprocess.run(text=True) without encoding'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'tests/unit/ctl/test_public_composition.py:N [ENC-4] '",
+        "E         +     'subprocess.run(text=True) without encoding',",
+        "E         + ]"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "cause": "PUBLIC-LAZY-IMPORT",
+      "diagnosis": "Inherited PR4 dynamic signing import is disallowed.",
+      "canonical_0525_status": "NOT_FIXED: inherited byte-identical relevant source/test in 0525a5d58",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       assert [\"src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] imports 'trader.adapters.base.transport.signing' by name\"] == []",
+        "E",
+        "E         Left contains one more item: \"src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] imports 'trader.adapters.base.transport.signing' by name\"",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] '",
+        "E         +     \"imports 'trader.adapters.base.transport.signing' by name\",",
+        "E         + ]"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+      "cause": "MARKET-HOST-SCOPE",
+      "diagnosis": "Legacy global two-Binance-host assumption rejects granted Bybit.",
+      "canonical_0525_status": "NOT_FIXED: inherited byte-identical relevant source/test in 0525a5d58",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E               AssertionError: PosixPath('/work/src/trader/adapters/bybit/settings.py')",
+        "E               assert '\"wss://' not in 'PRODUCTION_STREAM_ORIGIN: Final = \"wss://stream.bybit.com\"'",
+        "E",
+        "E                 '\"wss://' is contained here:",
+        "E                   PRODUCTION_STREAM_ORIGIN: Final = \"wss://stream.bybit.com\"",
+        "E                 ?                                   +++++++"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+      "cause": "MARKET-HOST-SCOPE",
+      "diagnosis": "Legacy global two-Binance-host assumption rejects granted Bybit.",
+      "canonical_0525_status": "NOT_FIXED: inherited byte-identical relevant source/test in 0525a5d58",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       assert [('src/trader/adapters/bybit/settings.py', \"literal 'wss://stream.bybit.com'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")] == [('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wirin",
+        "E",
+        "E         At index 0 diff: ('src/trader/adapters/bybit/settings.py', \"literal 'wss://stream.bybit.com'\") != ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\")",
+        "E         Left contains one more item: ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")",
+        "E",
+        "E         Full diff:",
+        "E           [",
+        "E         +     (",
+        "E         +         'src/trader/adapters/bybit/settings.py',",
+        "E         +         \"literal 'wss://stream.bybit.com'\",",
+        "E         +     ),",
+        "E               (",
+        "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+        "E                   \"literal 'wss://dstream.binance.com'\",",
+        "E               ),",
+        "E               (",
+        "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+        "E                   \"literal 'wss://fstream.binance.com'\",",
+        "E               ),",
+        "E           ]"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+      "cause": "KR1-LEGACY-METADATA",
+      "diagnosis": "KR1's four explicit omitted-None legacy fields need exact guard coverage.",
+      "canonical_0525_status": "KR1 feature absent from canonical; unchanged generic tests still need KR1-specific integration",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E               AssertionError: AccountModes.unified_wallet",
+        "E               assert False",
+        "E                +  where False = is_required()",
+        "E                +    where is_required = FieldInfo(annotation=Union[Annotated[bool, Strict(strict=True)], NoneType], required=False, default=None, exclude_if=<function _absent at 0x?>).is_required"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+      "cause": "KR1-LEGACY-METADATA",
+      "diagnosis": "KR1's four explicit omitted-None legacy fields need exact guard coverage.",
+      "canonical_0525_status": "KR1 feature absent from canonical; unchanged generic tests still need KR1-specific integration",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       AssertionError: assert {'venue_operating', 'venue_activations', 'coin_mappings', 'global_quality', 'fees', 'book', 'now_utc_ns', 'brackets', 'accounts', 'live_authorization', 'instruments', 'reservations', 'markets', 'operating', 'venue_authorizations', 'outcomes'} == {'venue_operating', 'venue_activations', 'coin_mappings', 'basis', 'global_quality', 'settlement', 'fees', 'book', 'now_utc",
+        "E",
+        "E         Extra items in the right set:",
+        "E         'basis'",
+        "E         'settlement'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               'accounts',",
+        "E         -     'basis',",
+        "E               'book',",
+        "E               'brackets',",
+        "E               'coin_mappings',",
+        "E               'fees',",
+        "E               'global_quality',",
+        "E               'instruments',",
+        "E               'live_authorization',",
+        "E               'markets',",
+        "E               'now_utc_ns',",
+        "E               'operating',",
+        "E               'outcomes',",
+        "E               'reservations',",
+        "E         -     'settlement',",
+        "E               'venue_activations',",
+        "E               'venue_authorizations',",
+        "E               'venue_operating',",
+        "E           }"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+      "cause": "KR1-P5-ORACLE",
+      "diagnosis": "P5 draws Kraken but still uses Bybit equation and maintenance deduction.",
+      "canonical_0525_status": "KR1 feature absent from canonical; unchanged generic tests still need KR1-specific integration",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "+ Exception Group Traceback (most recent call last):",
+        "  |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "  |     model=st.sampled_from(sorted(VENUE_ROWS)),",
+        "  |                ^^^",
+        "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test",
+        "  |     raise the_error_hypothesis_found",
+        "  | ExceptionGroup: Hypothesis found 3 distinct failures. (3 sub-exceptions)",
+        "  +-+---------------- 1 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "    |     assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)",
+        "    | AssertionError: assert Fraction(5036, 5) == Fraction(100013, 100)",
+        "    |  +  where Fraction(5036, 5) = Fraction(Decimal('1007.20'))",
+        "    |  +    where Decimal('1007.20') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1007.20'), tier_index=0, iterations=1).price",
+        "    |  +  and   Fraction(100013, 100) = toward_entry(Fraction(4970148320, 4969503), Fraction(1, 100), 1)",
+        "    |  +    where Fraction(1, 100) = Fraction(Decimal('0.01'))",
+        "    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "    |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "    |     side=<PositionDirection.LONG: 'LONG'>,",
+        "    |     units=1,",
+        "    |     entry_ticks=11805,",
+        "    |     leverage=125,",
+        "    |     rate_bp=1,",
+        "    |     fee_bp=60,",
+        "    |     extra_cents=17,",
+        "    |     deduction=0,",
+        "    |     tick=Decimal('0.01'),",
+        "    | )",
+        "    +---------------- 2 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "    |     assert estimate.status is LiquidationStatus.PRICE",
+        "    | AssertionError: assert <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> is <LiquidationStatus.PRICE: 'PRICE'>",
+        "    |  +  where <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> = LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=0, iterations=1).status",
+        "    |  +  and   <LiquidationStatus.PRICE: 'PRICE'> = LiquidationStatus.PRICE",
+        "    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "    |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "    |     side=<PositionDirection.LONG: 'LONG'>,",
+        "    |     units=1,",
+        "    |     entry_ticks=11498,",
+        "    |     leverage=125,",
+        "    |     rate_bp=1,",
+        "    |     fee_bp=37,",
+        "    |     extra_cents=14,",
+        "    |     deduction=1,",
+        "    |     tick=Decimal('0.1'),",
+        "    | )",
+        "    | Explanation:",
+        "    |     These lines were always and only run by failing test cases:",
+        "    |         /work/src/trader_domain/venue_liquidation.py:N",
+        "    +---------------- 3 ----------------",
+        "    | Traceback (most recent call last):",
+        "    |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "    |     assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)",
+        "    | AssertionError: assert (<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, None) == (<LiquidationStatus.NONE: 'NONE'>, None)",
+        "    |",
+        "    |   At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.NONE: 'NONE'>",
+        "    |",
+        "    |   Full diff:",
+        "    |     (",
+        "    |   -     <LiquidationStatus.NONE: 'NONE'>,",
+        "    |   +     <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>,",
+        "    |         None,",
+        "    |     )",
+        "    | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "    |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "    |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value",
+        "    |     units=1,  # or any other generated value",
+        "    |     entry_ticks=100,  # or any other generated value",
+        "    |     leverage=1,  # or any other generated value",
+        "    |     rate_bp=1,  # or any other generated value",
+        "    |     fee_bp=0,  # or any other generated value",
+        "    |     extra_cents=0,  # or any other generated value",
+        "    |     deduction=1,",
+        "    |     tick=Decimal('0.1'),  # or any other generated value",
+        "    | )",
+        "    | Explanation:",
+        "    |     These lines were always and only run by failing test cases:",
+        "    |         /work/src/trader_domain/venue_liquidation.py:N",
+        "    +------------------------------------"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+      "cause": "KR1-P5-ORACLE",
+      "diagnosis": "Nested seed run fails only the same P5 Kraken oracle.",
+      "canonical_0525_status": "KR1 feature absent from canonical; unchanged generic tests still need KR1-specific integration",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       AssertionError: seed 1:",
+        "E         ....................................................... [ 66%]",
+        "E         ........................................................................ [ 68%]",
+        "E         ........................................................................ [ 71%]",
+        "E         ........................................................................ [ 73%]",
+        "E         ........................................................................ [ 75%]",
+        "E         ............F........................................................... [ 77%]",
+        "E         ........................................................................ [ 80%]",
+        "E         ........................................................................ [ 82%]",
+        "E         ........................................................................ [ 84%]",
+        "E         ........................................................................ [ 86%]",
+        "E         ........................................................................ [ 88%]",
+        "E         ........................................................................ [ 91%]",
+        "E         ........................................................................ [ 93%]",
+        "E         ........................................................................ [ 95%]",
+        "E         ........................................................................ [ 97%]",
+        "E         ........................................................................ [100%]",
+        "E         =================================== FAILURES ===================================",
+        "E         ____ test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price ____",
+        "E           + Exception Group Traceback (most recent call last):",
+        "E           |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "E           |     model=st.sampled_from(sorted(VENUE_ROWS)),",
+        "E           |                ^^^",
+        "E           |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test",
+        "E           |     raise the_error_hypothesis_found",
+        "E           | ExceptionGroup: Hypothesis found 3 distinct failures. (3 sub-exceptions)",
+        "E           +-+---------------- 1 ----------------",
+        "E             | Traceback (most recent call last):",
+        "E             |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "E             |     assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)",
+        "E             | AssertionError: assert Fraction(50221, 50) == Fraction(100019, 100)",
+        "E             |  +  where Fraction(50221, 50) = Fraction(Decimal('1004.42'))",
+        "E             |  +    where Decimal('1004.42') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1004.42'), tier_index=0, iterations=1).price",
+        "E             |  +  and   Fraction(100019, 100) = toward_entry(Fraction(99638137408, 99620037), Fraction(1, 100), 1)",
+        "E             |  +    where Fraction(1, 100) = Fraction(Decimal('0.01'))",
+        "E             | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "E             |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "E             |     side=<PositionDirection.LONG: 'LONG'>,",
+        "E             |     units=1,",
+        "E             |     entry_ticks=11498,",
+        "E             |     leverage=125,",
+        "E             |     rate_bp=1,",
+        "E             |     fee_bp=37,",
+        "E             |     extra_cents=14,",
+        "E             |     deduction=0,",
+        "E             |     tick=Decimal('0.01'),",
+        "E             | )",
+        "E             +---------------- 2 ----------------",
+        "E             | Traceback (most recent call last):",
+        "E             |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "E             |     assert estimate.status is LiquidationStatus.PRICE",
+        "E             | AssertionError: assert <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> is <LiquidationStatus.PRICE: 'PRICE'>",
+        "E             |  +  where <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> = LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=0, iterations=1).status",
+        "E             |  +  and   <LiquidationStatus.PRICE: 'PRICE'> = LiquidationStatus.PRICE",
+        "E             | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "E             |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "E             |     side=<PositionDirection.LONG: 'LONG'>,",
+        "E             |     units=1,",
+        "E             |     entry_ticks=11498,",
+        "E             |     leverage=114,",
+        "E             |     rate_bp=1,",
+        "E             |     fee_bp=36,",
+        "E             |     extra_cents=4,",
+        "E             |     deduction=1,",
+        "E             |     tick=Decimal('1'),",
+        "E             | )",
+        "E             | Explanation:",
+        "E             |     These lines were always and only run by failing test cases:",
+        "E             |         /work/src/trader_domain/venue_liquidation.py:N",
+        "E             +---------------- 3 ----------------",
+        "E             | Traceback (most recent call last):",
+        "E             |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "E             |     assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)",
+        "E             | AssertionError: assert (<Liquidation...ILURE'>, None) == (<Liquidation...'NONE'>, None)",
+        "E             |",
+        "E             |   At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.NONE: 'NONE'>",
+        "E             |   Use -v to get more diff",
+        "E             | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "E             |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "E             |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+      "cause": "KR1-P5-ORACLE",
+      "diagnosis": "Nested seed run fails only the same P5 Kraken oracle.",
+      "canonical_0525_status": "KR1 feature absent from canonical; unchanged generic tests still need KR1-specific integration",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       AssertionError: seed 2:",
+        "E         ....................................................... [ 66%]",
+        "E         ........................................................................ [ 68%]",
+        "E         ........................................................................ [ 71%]",
+        "E         ........................................................................ [ 73%]",
+        "E         ........................................................................ [ 75%]",
+        "E         ............F........................................................... [ 77%]",
+        "E         ........................................................................ [ 80%]",
+        "E         ........................................................................ [ 82%]",
+        "E         ........................................................................ [ 84%]",
+        "E         ........................................................................ [ 86%]",
+        "E         ........................................................................ [ 88%]",
+        "E         ........................................................................ [ 91%]",
+        "E         ........................................................................ [ 93%]",
+        "E         ........................................................................ [ 95%]",
+        "E         ........................................................................ [ 97%]",
+        "E         ........................................................................ [100%]",
+        "E         =================================== FAILURES ===================================",
+        "E         ____ test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price ____",
+        "E           + Exception Group Traceback (most recent call last):",
+        "E           |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "E           |     model=st.sampled_from(sorted(VENUE_ROWS)),",
+        "E           |                ^^^",
+        "E           |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test",
+        "E           |     raise the_error_hypothesis_found",
+        "E           | ExceptionGroup: Hypothesis found 3 distinct failures. (3 sub-exceptions)",
+        "E           +-+---------------- 1 ----------------",
+        "E             | Traceback (most recent call last):",
+        "E             |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "E             |     assert Fraction(estimate.price) == toward_entry(root, Fraction(tick), sign)",
+        "E             | AssertionError: assert Fraction(50221, 50) == Fraction(100019, 100)",
+        "E             |  +  where Fraction(50221, 50) = Fraction(Decimal('1004.42'))",
+        "E             |  +    where Decimal('1004.42') = LiquidationEstimate(status=<LiquidationStatus.PRICE: 'PRICE'>, price=Decimal('1004.42'), tier_index=0, iterations=1).price",
+        "E             |  +  and   Fraction(100019, 100) = toward_entry(Fraction(99638137408, 99620037), Fraction(1, 100), 1)",
+        "E             |  +    where Fraction(1, 100) = Fraction(Decimal('0.01'))",
+        "E             | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "E             |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "E             |     side=<PositionDirection.LONG: 'LONG'>,",
+        "E             |     units=1,",
+        "E             |     entry_ticks=11498,",
+        "E             |     leverage=125,",
+        "E             |     rate_bp=1,",
+        "E             |     fee_bp=37,",
+        "E             |     extra_cents=14,",
+        "E             |     deduction=0,",
+        "E             |     tick=Decimal('0.01'),",
+        "E             | )",
+        "E             +---------------- 2 ----------------",
+        "E             | Traceback (most recent call last):",
+        "E             |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "E             |     assert estimate.status is LiquidationStatus.PRICE",
+        "E             | AssertionError: assert <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> is <LiquidationStatus.PRICE: 'PRICE'>",
+        "E             |  +  where <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> = LiquidationEstimate(status=<LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'>, price=None, tier_index=0, iterations=1).status",
+        "E             |  +  and   <LiquidationStatus.PRICE: 'PRICE'> = LiquidationStatus.PRICE",
+        "E             | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "E             |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "E             |     side=<PositionDirection.LONG: 'LONG'>,",
+        "E             |     units=1,",
+        "E             |     entry_ticks=11498,",
+        "E             |     leverage=109,",
+        "E             |     rate_bp=1,",
+        "E             |     fee_bp=35,",
+        "E             |     extra_cents=0,",
+        "E             |     deduction=1,",
+        "E             |     tick=Decimal('1'),",
+        "E             | )",
+        "E             | Explanation:",
+        "E             |     These lines were always and only run by failing test cases:",
+        "E             |         /work/src/trader_domain/venue_liquidation.py:N",
+        "E             +---------------- 3 ----------------",
+        "E             | Traceback (most recent call last):",
+        "E             |   File \"/work/tests/unit/risk/test_risk_math_properties.py\", line N, in test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+        "E             |     assert (estimate.status, estimate.price) == (LiquidationStatus.NONE, None)",
+        "E             | AssertionError: assert (<Liquidation...ILURE'>, None) == (<Liquidation...'NONE'>, None)",
+        "E             |",
+        "E             |   At index 0 diff: <LiquidationStatus.CALC_FAILURE: 'CALC_FAILURE'> != <LiquidationStatus.NONE: 'NONE'>",
+        "E             |   Use -v to get more diff",
+        "E             | Failing test case: test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price(",
+        "E             |     model=<MarginModel.KRAKEN_PF: 'KRAKEN_PF'>,",
+        "E             |     side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value"
+      ]
+    },
+    {
+      "task": "KR1",
+      "node": "tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+      "cause": "PUBLIC-LAZY-IMPORT",
+      "diagnosis": "Inherited PR4 dynamic signing import is disallowed.",
+      "canonical_0525_status": "NOT_FIXED: inherited byte-identical relevant source/test in 0525a5d58",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E           AssertionError: __init__.py imports importlib",
+        "E           assert 'importlib' in frozenset({'urllib', 'enum', 'base64', 'types', 'collections', 'sys', 'trader', 'http', 'dataclasses', 'contextlib', 'ssl', 'pathlib', 'select', 'cryptography', 'concurrent', 'asyncio', 'threading', 'socket', 're', 'logging', 'ipaddress', 'pydantic', 'httpx2', 'trader_domain', 'hmac', 'typing'})"
+      ]
+    },
+    {
+      "task": "MV8",
+      "node": "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+      "cause": "KR4-PING-COVERAGE",
+      "diagnosis": "Existing Kraken ping key absent from explicit default/type tables.",
+      "canonical_0525_status": "ALREADY_FIXED by adf1c6eb6: exact separately cited KR4 default/int rows; reuse, no new repair",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       AssertionError: assert {'venue.kraken.ws_ping_s'} == set()",
+        "E",
+        "E         Extra items in the left set:",
+        "E         'venue.kraken.ws_ping_s'",
+        "E",
+        "E         Full diff:",
+        "E         - set()",
+        "E         + {",
+        "E         +     'venue.kraken.ws_ping_s',",
+        "E         + }"
+      ]
+    },
+    {
+      "task": "MV8",
+      "node": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]",
+      "cause": "KR4-PING-COVERAGE",
+      "diagnosis": "Existing Kraken ping key absent from explicit default/type tables.",
+      "canonical_0525_status": "ALREADY_FIXED by adf1c6eb6: exact separately cited KR4 default/int rows; reuse, no new repair",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       KeyError: 'venue.kraken.ws_ping_s'"
+      ]
+    },
+    {
+      "task": "MV8",
+      "node": "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+      "cause": "KR4-PING-COVERAGE",
+      "diagnosis": "Existing Kraken ping key absent from explicit default/type tables.",
+      "canonical_0525_status": "ALREADY_FIXED by adf1c6eb6: exact separately cited KR4 default/int rows; reuse, no new repair",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       AssertionError: assert {'risk.limits.min_liq_distance_fraction', 'data.enter_hold_ms.lag', 'risk.limits.family.coin_m_perpetual.max_spread_bps', 'risk.inv.cvar_alpha', 'risk.limits.family.coin_m_perpetual.max_risk_fraction', 'risk.inv.vol_reference_days', 'risk.inv.cluster_rho', 'data.reconnect_storm_n', 'stream.markprice_speed_s', 'risk.limits.family.coin_m_delivery.max_risk_fraction', 'r",
+        "E",
+        "E         Extra items in the right set:",
+        "E         'venue.kraken.ws_ping_s'",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E               'ai.plan_class.agy_cli',",
+        "E               'ai.plan_class.claude_cli',",
+        "E               'ai.plan_class.codex_cli',",
+        "E               'ai_outage.flatten_after_s',",
+        "E               'ai_outage.position_policy',",
+        "E               'book.align_deadline_s',",
+        "E               'book.max_resyncs_per_hour',",
+        "E               'book.max_symbols',",
+        "E               'book.min_levels',",
+        "E               'book.resync_cooloff_s',",
+        "E               'book.snapshot_limit',",
+        "E               'book.verify_max_age_s',",
+        "E               'book.watch_symbols',",
+        "E               'data.activity_window_s',",
+        "E               'data.backfill_deadline_s',",
+        "E               'data.candle_vol_tol_frac',",
+        "E               'data.clear_hold_s',",
+        "E               'data.conn_silence_ms',",
+        "E               'data.enter_hold_ms.dev',",
+        "E               'data.enter_hold_ms.lag',",
+        "E               'data.exchange_info.refresh_s',",
+        "E               'data.first_msg_deadline_ms',",
+        "E               'data.global_stale_frac',",
+        "E               'data.global_warn_frac',",
+        "E               'data.lag_baseline_s',",
+        "E               'data.lag_excess_fail_ms',",
+        "E               'data.lag_excess_warn_ms',",
+        "E               'data.lag_warn_ms',",
+        "E               'data.lag_window_s',",
+        "E               'data.loop_lag_fail_ms',",
+        "E               'data.loop_lag_warn_ms',",
+        "E               'data.max_age_ms.bar_close',",
+        "E               'data.max_age_ms.book_top',",
+        "E               'data.max_age_ms.book_top_throttled',",
+        "E               'data.max_age_ms.depth_snapshot',",
+        "E               'data.max_age_ms.instrument_spec',",
+        "E               'data.max_age_ms.mark',",
+        "E               'data.max_age_ms.mark_rest',",
+        "E               'data.max_dev_bps',",
+        "E               'data.max_lag_ms',",
+        "E               'data.max_msg_age_ms',",
+        "E               'data.reconnect_storm_n',",
+        "E               'data.reconnect_storm_window_s',",
+        "E               'data.rest_rtt_fail_ms',",
+        "E               'data.rest_rtt_warn_ms',",
+        "E               'data.silence_cap_s',",
+        "E               'data.silence_k',",
+        "E               'data.verify_grace_ms',",
+        "E               'data.verify_grace_throttled_ms',",
+        "E               'data.verify_interval_s',",
+        "E               'data.verify_max_age_s',",
+        "E               'data.warn_dev_bps',",
+        "E               'exchange.env',",
+        "E               'exec.intent.ttl_s',",
+        "E               'exec.manual.lock_scope',",
+        "E               'exec.recv_window_ms',",
+        "E               'exec.risk.max_verdict_age_ms',",
+        "E               'intel.history.concurrency',",
+        "E               'intel.history.min_days',",
+        "E               'intel.history.weight_per_min',",
+        "E               'map.alias_rho',",
+        "E               'map.confirm_gap_s',",
+        "E               'map.confirm_reads',",
+        "E               'map.max_price_dev',",
+        "E               'notify.email.enabled',",
+        "E               'notify.offpc.accepted',",
+        "E               'notify.telegram.enabled',",
+        "E               'notify.toast.enabled',",
+        "E               'paper.fee.maker_rate',",
+        "E               'paper.fee.taker_rate',",
+        "E               'paper.starting_equity_usd',",
+        "E               'phase.live_requires',",
+        "E               'privacy.external_absolute_values',"
+      ]
+    },
+    {
+      "task": "MV8",
+      "node": "tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+      "cause": "MARKET-HOST-SCOPE",
+      "diagnosis": "Legacy global two-Binance-host assumption rejects granted Bybit.",
+      "canonical_0525_status": "NOT_FIXED: inherited byte-identical relevant source/test in 0525a5d58",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E               AssertionError: PosixPath('/work/src/trader/adapters/bybit/settings.py')",
+        "E               assert '\"wss://' not in 'PRODUCTION_STREAM_ORIGIN: Final = \"wss://stream.bybit.com\"'",
+        "E",
+        "E                 '\"wss://' is contained here:",
+        "E                   PRODUCTION_STREAM_ORIGIN: Final = \"wss://stream.bybit.com\"",
+        "E                 ?                                   +++++++"
+      ]
+    },
+    {
+      "task": "MV8",
+      "node": "tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file",
+      "cause": "MARKET-HOST-SCOPE",
+      "diagnosis": "Legacy global two-Binance-host assumption rejects granted Bybit.",
+      "canonical_0525_status": "NOT_FIXED: inherited byte-identical relevant source/test in 0525a5d58",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       assert [('src/trader/adapters/bybit/settings.py', \"literal 'wss://stream.bybit.com'\"), ('src/trader/adapters/okx/settings.py', \"literal 'wss://ws.okx.com:443'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\"), ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://fstream.binance.com'\")] == [('src/trader/admin/ctl/market_real_wiring.py', \"lite",
+        "E",
+        "E         At index 0 diff: ('src/trader/adapters/bybit/settings.py', \"literal 'wss://stream.bybit.com'\") != ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\")",
+        "E         Left contains 2 more items, first extra item: ('src/trader/admin/ctl/market_real_wiring.py', \"literal 'wss://dstream.binance.com'\")",
+        "E",
+        "E         Full diff:",
+        "E           [",
+        "E         +     (",
+        "E         +         'src/trader/adapters/bybit/settings.py',",
+        "E         +         \"literal 'wss://stream.bybit.com'\",",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         'src/trader/adapters/okx/settings.py',",
+        "E         +         \"literal 'wss://ws.okx.com:443'\",",
+        "E         +     ),",
+        "E               (",
+        "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+        "E                   \"literal 'wss://dstream.binance.com'\",",
+        "E               ),",
+        "E               (",
+        "E                   'src/trader/admin/ctl/market_real_wiring.py',",
+        "E                   \"literal 'wss://fstream.binance.com'\",",
+        "E               ),",
+        "E           ]"
+      ]
+    },
+    {
+      "task": "MV8",
+      "node": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+      "cause": "KR4-PING-COVERAGE",
+      "diagnosis": "Nested seed run fails the two missing ws_ping_s type-table cases.",
+      "canonical_0525_status": "ALREADY_FIXED by adf1c6eb6: exact separately cited KR4 default/int rows; reuse, no new repair",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       AssertionError: seed 1:",
+        "E         ..................................... [ 15%]",
+        "E         ........................................................................ [ 17%]",
+        "E         ........................................................................ [ 20%]",
+        "E         ........................................................................ [ 22%]",
+        "E         ........................................................................ [ 24%]",
+        "E         ........................................................................ [ 26%]",
+        "E         ........................................................................ [ 29%]",
+        "E         ........................................................................ [ 31%]",
+        "E         ........................................................................ [ 33%]",
+        "E         ........................................................................ [ 35%]",
+        "E         ........................................................................ [ 38%]",
+        "E         ........................................................................ [ 40%]",
+        "E         .............F.......................................................... [ 42%]",
+        "E         ........................................................................ [ 44%]",
+        "E         ........................................................................ [ 47%]",
+        "E         ................................F....................................... [ 49%]",
+        "E         ........................................................................ [ 51%]",
+        "E         ........................................................................ [ 53%]",
+        "E         ........................................................................ [ 56%]",
+        "E         ........................................................................ [ 58%]",
+        "E         ........................................................................ [ 60%]",
+        "E         ........................................................................ [ 62%]",
+        "E         ........................................................................ [ 65%]",
+        "E         ........................................................................ [ 67%]",
+        "E         ........................................................................ [ 69%]",
+        "E         ........................................................................ [ 71%]",
+        "E         ........................................................................ [ 74%]",
+        "E         ........................................................................ [ 76%]",
+        "E         ........................................................................ [ 78%]",
+        "E         ........................................................................ [ 80%]",
+        "E         ........................................................................ [ 83%]",
+        "E         ........................................................................ [ 85%]",
+        "E         ........................................................................ [ 87%]",
+        "E         ........................................................................ [ 89%]",
+        "E         ........................................................................ [ 92%]",
+        "E         ........................................................................ [ 94%]",
+        "E         ........................................................................ [ 96%]",
+        "E         ........................................................................ [ 98%]",
+        "E         ..................................                                       [100%]",
+        "E         =================================== FAILURES ===================================",
+        "E         ____________ test_the_type_table_names_exactly_the_registered_keys _____________",
+        "E",
+        "E             def test_the_type_table_names_exactly_the_registered_keys() -> None:",
+        "E                 \"\"\"A key without a typing decision, or a stale row, fails here instead of passing unchecked.\"\"\"",
+        "E                 typed = {*EXPECTED_TYPES, OFF_OR_POSITIVE_NUMBER_KEY}",
+        "E                 assert len(typed) == len(EXPECTED_TYPES) + 1  # the union key is not also in the table",
+        "E         >       assert typed == {key.name for key in KEYS}",
+        "E         E       AssertionError: assert {'ai.plan_cla...dline_s', ...} == {'ai.plan_cla...dline_s', ...}",
+        "E         E",
+        "E         E         Extra items in the right set:",
+        "E         E         'venue.kraken.ws_ping_s'",
+        "E         E         Use -v to get more diff",
+        "E",
+        "E         tests/unit/config/test_properties.py:N: AssertionError",
+        "E         _ test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s] _",
+        "E",
+        "E         key = Key(name='venue.kraken.ws_ping_s', cls=<KeyClass.C: 'C'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...a 10-second margin before Kraken's 60-second disconnect limit\", check=None, restrictable=False, secret_reference=False)",
+        "E",
+        "E             @pytest.mark.parametrize(",
+        "E                 \"key\", [key for key in KEYS if key.default.kind is DefaultKind.VALUE], ids=lambda key: key.name",
+        "E             )",
+        "E             def test_the_default_of_every_key_has_the_documented_type(key: AnyKey) -> None:",
+        "E                 \"\"\"Covers the keys that random JSON seldom gets accepted by (a bool key, an enum key).\"\"\"",
+        "E         >       assert has_the_documented_type(key.name, key.default.value), key.name",
+        "E                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E",
+        "E         tests/unit/config/test_properties.py:N:",
+        "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _",
+        "E",
+        "E         name = 'venue.kraken.ws_ping_s', value = 30",
+        "E",
+        "E             def has_the_documented_type(name: str, value: object) -> bool:",
+        "E                 \"\"\"True when ``value`` is the Python type the documents give the key ``name``.",
+        "E",
+        "E                 ``sec.gov.max_loosen_step_fraction`` is the one union: the string \"OFF\" or a finite float",
+        "E                 greater than zero. Every other key has exactly one type in ``EXPECTED_TYPES``.",
+        "E                 \"\"\"",
+        "E                 if name == OFF_OR_POSITIVE_NUMBER_KEY:",
+        "E                     if isinstance(value, str):"
+      ]
+    },
+    {
+      "task": "MV8",
+      "node": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+      "cause": "KR4-PING-COVERAGE",
+      "diagnosis": "Nested seed run fails the two missing ws_ping_s type-table cases.",
+      "canonical_0525_status": "ALREADY_FIXED by adf1c6eb6: exact separately cited KR4 default/int rows; reuse, no new repair",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "raw_leg_A_assertions": [
+        "E       AssertionError: seed 2:",
+        "E         ..................................... [ 15%]",
+        "E         ........................................................................ [ 17%]",
+        "E         ........................................................................ [ 20%]",
+        "E         ........................................................................ [ 22%]",
+        "E         ........................................................................ [ 24%]",
+        "E         ........................................................................ [ 26%]",
+        "E         ........................................................................ [ 29%]",
+        "E         ........................................................................ [ 31%]",
+        "E         ........................................................................ [ 33%]",
+        "E         ........................................................................ [ 35%]",
+        "E         ........................................................................ [ 38%]",
+        "E         ........................................................................ [ 40%]",
+        "E         .............F.......................................................... [ 42%]",
+        "E         ........................................................................ [ 44%]",
+        "E         ........................................................................ [ 47%]",
+        "E         ................................F....................................... [ 49%]",
+        "E         ........................................................................ [ 51%]",
+        "E         ........................................................................ [ 53%]",
+        "E         ........................................................................ [ 56%]",
+        "E         ........................................................................ [ 58%]",
+        "E         ........................................................................ [ 60%]",
+        "E         ........................................................................ [ 62%]",
+        "E         ........................................................................ [ 65%]",
+        "E         ........................................................................ [ 67%]",
+        "E         ........................................................................ [ 69%]",
+        "E         ........................................................................ [ 71%]",
+        "E         ........................................................................ [ 74%]",
+        "E         ........................................................................ [ 76%]",
+        "E         ........................................................................ [ 78%]",
+        "E         ........................................................................ [ 80%]",
+        "E         ........................................................................ [ 83%]",
+        "E         ........................................................................ [ 85%]",
+        "E         ........................................................................ [ 87%]",
+        "E         ........................................................................ [ 89%]",
+        "E         ........................................................................ [ 92%]",
+        "E         ........................................................................ [ 94%]",
+        "E         ........................................................................ [ 96%]",
+        "E         ........................................................................ [ 98%]",
+        "E         ..................................                                       [100%]",
+        "E         =================================== FAILURES ===================================",
+        "E         ____________ test_the_type_table_names_exactly_the_registered_keys _____________",
+        "E",
+        "E             def test_the_type_table_names_exactly_the_registered_keys() -> None:",
+        "E                 \"\"\"A key without a typing decision, or a stale row, fails here instead of passing unchecked.\"\"\"",
+        "E                 typed = {*EXPECTED_TYPES, OFF_OR_POSITIVE_NUMBER_KEY}",
+        "E                 assert len(typed) == len(EXPECTED_TYPES) + 1  # the union key is not also in the table",
+        "E         >       assert typed == {key.name for key in KEYS}",
+        "E         E       AssertionError: assert {'ai.plan_cla...dline_s', ...} == {'ai.plan_cla...dline_s', ...}",
+        "E         E",
+        "E         E         Extra items in the right set:",
+        "E         E         'venue.kraken.ws_ping_s'",
+        "E         E         Use -v to get more diff",
+        "E",
+        "E         tests/unit/config/test_properties.py:N: AssertionError",
+        "E         _ test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s] _",
+        "E",
+        "E         key = Key(name='venue.kraken.ws_ping_s', cls=<KeyClass.C: 'C'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneTy...a 10-second margin before Kraken's 60-second disconnect limit\", check=None, restrictable=False, secret_reference=False)",
+        "E",
+        "E             @pytest.mark.parametrize(",
+        "E                 \"key\", [key for key in KEYS if key.default.kind is DefaultKind.VALUE], ids=lambda key: key.name",
+        "E             )",
+        "E             def test_the_default_of_every_key_has_the_documented_type(key: AnyKey) -> None:",
+        "E                 \"\"\"Covers the keys that random JSON seldom gets accepted by (a bool key, an enum key).\"\"\"",
+        "E         >       assert has_the_documented_type(key.name, key.default.value), key.name",
+        "E                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "E",
+        "E         tests/unit/config/test_properties.py:N:",
+        "E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _",
+        "E",
+        "E         name = 'venue.kraken.ws_ping_s', value = 30",
+        "E",
+        "E             def has_the_documented_type(name: str, value: object) -> bool:",
+        "E                 \"\"\"True when ``value`` is the Python type the documents give the key ``name``.",
+        "E",
+        "E                 ``sec.gov.max_loosen_step_fraction`` is the one union: the string \"OFF\" or a finite float",
+        "E                 greater than zero. Every other key has exactly one type in ``EXPECTED_TYPES``.",
+        "E                 \"\"\"",
+        "E                 if name == OFF_OR_POSITIVE_NUMBER_KEY:",
+        "E                     if isinstance(value, str):"
+      ]
+    }
+  ],
+  "minimal_repairs_for_root_claim": {
+    "MARKET-HOST-SCOPE": "Update only exact granted path/literal expectations; retain exact Binance hosts and copied-host/third-host negative controls; no directory wildcard exemptions.",
+    "KR1-LEGACY-METADATA": "Pin precisely the four optional None/exclude-if fields; assert all other fields remain required/no-float; preserve pristine input bytes/hash and strict default validation.",
+    "KR1-P5-ORACLE": "Keep every venue sampled; give Kraken its independent Fraction maintenance equation, valid zero-cum NOTIONAL input, and explicit long/short/fee/extra cases; preserve rejection controls for nonzero cum.",
+    "KR4-PING-COVERAGE": "Reuse existing adf1c6eb6 two-row repair; no fresh config/scaffold implementation.",
+    "PUBLIC-UTF8": "Peer handoff_audit diagnosis owns this inherited public file.",
+    "PUBLIC-LAZY-IMPORT": "Peer handoff_audit diagnosis owns this inherited lazy-export seam; prefer normal local import, no new grant or allowlist widening."
+  }
+}

@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 root=Path('C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/h4-execution')
-d=json.loads((root/'runs/INDEP02-NATIVE-59AC/results.json').read_bytes())
+d=json.loads((root/'runs/INDEP02-NATIVE-MAPPING-V2/results.json').read_bytes())
 row=d['results'][0];print(json.dumps({'row_keys':list(row),'id':row.get('id'),'status':row.get('status')}),flush=True)
 def walk(value,path=''):
     if isinstance(value,dict):

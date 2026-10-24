@@ -12,12 +12,12 @@ if sys.argv[1] == 'rows':
     low, high = map(int, sys.argv[2:4])
     for r in rows:
         if low <= r['origin']['row_index'] <= high:
-            print(r['origin']['row_index'], r['origin']['id'], r['target'], json.dumps(r['application']))
+            print(r['origin']['row_index'], r['origin']['id'], r['path'], json.dumps(r['application']))
             print('TESTS',json.dumps(r['tests']))
             if r.get('review_notes'): print('NOTES',r['review_notes'])
 elif sys.argv[1] == 'list':
     for r in rows:
-        print(r['origin']['row_index'],r['origin']['id'],r['target'],r['application'].get('scope'))
+        print(r['origin']['row_index'],r['origin']['id'],r['path'],r['application'].get('scope'))
     print('TEST MODULES', sorted({s.split('::')[0] for r in rows for s in r['tests']}))
 elif sys.argv[1] == 'defs':
     path = sys.argv[2]

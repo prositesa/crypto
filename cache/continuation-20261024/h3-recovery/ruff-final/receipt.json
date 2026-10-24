@@ -1,0 +1,26 @@
+{
+  "job": "ruff-final",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "ruff",
+    "check",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h3-recovery\\ruff-final\\cache",
+    "src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_verify.py",
+    "tests/unit/risk/test_hardening_gates.py"
+  ],
+  "returncode": 0,
+  "before": {
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "tests/unit/risk/test_hardening_gates.py": "5547800c7311e0af75ac9547e24cbd10d1eea43c3798ea2091a6f4c19466f522"
+  },
+  "after": {
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+    "tests/unit/risk/test_hardening_gates.py": "5547800c7311e0af75ac9547e24cbd10d1eea43c3798ea2091a6f4c19466f522"
+  },
+  "owned_unchanged": true
+}

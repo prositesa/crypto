@@ -1,5 +1,8 @@
 # Provider research: AI subscriptions, agent harnesses and the local model
 
+> **Historical platform research:** Windows-specific findings and commands below describe the original 2026-10-08/09 investigation. They are not current runtime or deployment instructions, and their probe results are not Linux evidence. All product runtime belongs on Linux in the CCR2116 router containers; the laptop is a development, test, sync and browser client. [Rules precedence](../spec/RULES-PRECEDENCE.md) and [current architecture](../ARCHITECTURE.md) govern current platform work. This annotation makes no new claim about provider capabilities or completed deployment.
+
+
 Status: research input for the architecture documents (not a design). Date of research: 2026-10-08. Project root C:/Users/NSDAA/CRYPTO. Author role: research analyst, AI providers and agent harnesses.
 
 Inputs read first: docs/spec/ai-native-spec.md (section numbers below are spec keys), docs/spec/user-decisions.md (UD-01..UD-07).

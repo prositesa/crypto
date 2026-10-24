@@ -1,0 +1,106 @@
+{
+  "schema": "r11-v4b-continuation-no-repeat-v1",
+  "status": "EXISTING_FROZEN100_VERIFIED_REUSED_NO_ORACLE_REVIEW_REPEATED",
+  "owner_of_completed_overlay": "mv14c_review",
+  "continuation_reader": "kr4_review",
+  "range": [
+    167,
+    266
+  ],
+  "decisions": 100,
+  "metadata_eligibility_only": {
+    "READY": 89,
+    "BLOCKED": 11
+  },
+  "fresh_runtime_or_kill_credit": 0,
+  "acceptance_complete": false,
+  "frozen_source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "catalogue_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v4b\\catalogue.json",
+  "catalogue_sha256": "c72d8e908ebf6c2ba7198c3a66af3bb7b6cb4c2d975d8969540ac91278c4ace5",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v4b\\review.json",
+  "review_sha256": "a6677fadb0706d978e45bdd4d28f534c7bdf55cbe7f0166bb3fb1b28ecf41a7d",
+  "finalization_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v4b\\pack-finalization.json",
+  "finalization_sha256": "e75e48903f60030737686a0cbd263d301bb9851eee490409fcbbbd59bf3b5bb8",
+  "all_eight_saved_artifact_pins_match_finalization": true,
+  "artifacts": {
+    "blockers.json": "626c02ce252fc63d96cb74fe3a25775173c3f3bb0c30fdf1922e8a7fad0a4ced",
+    "build_review.py": "a7a7114b59b219eb1cc60a3330c2d9fac9db00546080805dd37271df8990d72e",
+    "catalogue.json": "c72d8e908ebf6c2ba7198c3a66af3bb7b6cb4c2d975d8969540ac91278c4ace5",
+    "lineages.json": "223b2d23530e4254c7913109d6ac7fe96a4345e6ff91c0b192143f3f740b025f",
+    "manual-notes.json": "2324cc36fd3a8937108f4ab8673c9c276dc3dc9ba686c396b9cb665ed0fec1d6",
+    "review.json": "a6677fadb0706d978e45bdd4d28f534c7bdf55cbe7f0166bb3fb1b28ecf41a7d",
+    "reviewed-functions.json": "7c8ddfdaff4fa9bd4a8b2ba9c9e7f3573a09ff27e18644b38e7ca84e55ddced8",
+    "selection.json": "09a1be944ae203b7455ce5bc7f817fae07b19adb806d3fcb513446f444a31d4c"
+  },
+  "handoff_path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+  "handoff_sha256": "2c6434f5140bf11061fa8f0a0c9cafb2ec2fe84931d66558df9f7cf3d8449d4e",
+  "handoff_state_mismatch": "Line175 says v4b in progress, but frozen original peer receipts prove all100 static decisions complete. Line176 already allocates next disjoint v5a267-366/v5b367-467. No shared documentation changed.",
+  "scope": "Only existing v4b status/index/hash inspection performed. No repeat producer/oracle campaign; existing review preserved byte-exact.",
+  "holds": [
+    {
+      "id": "H4-R11-C6-M34",
+      "original_row_index": 172,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. Native _risk_selection independently builds configured limits from the actual0.004 row. Mutated _offline_limits pins0.005; valid same-rows _engine composition reaches _configured_model content-hash mismatch and raises ValueError(the runtime was built from other settings) before the positive limit assertions."
+    },
+    {
+      "id": "H4-R11-C5-M06",
+      "original_row_index": 193,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. The retained tests list includes absent test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits. The other named key-union oracle is real, but no original selector may be silently removed or renamed; keep inherited mapping debt blocked."
+    },
+    {
+      "id": "H4-R11-C5-M23",
+      "original_row_index": 206,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. FixedStageA(unavailable=True) intentionally raises NativeStageAUnavailable(the fixture producer is unavailable). The original own-clock case expects collector to return stage_a=None and pin once. Re-raising escapes RiskCollector.collect/_collect through asyncio.run before log/packet assertions."
+    },
+    {
+      "id": "H4-R11-C6-M12",
+      "original_row_index": 230,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. Runtime _risk_selection independently builds USER_SET from its HUMAN limit rows. Returning REGISTRY_DEFAULT only from _offline_limits causes _configured_model status mismatch and raw ValueError(the runtime was built from other settings) on valid same-rows composition before positive limit assertions."
+    },
+    {
+      "id": "H4-R11-C6-M19",
+      "original_row_index": 236,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. The designated preview asserts approval/hash labels but never directly compares the injected listing identity or read counter. Ignoring it substitutes native owned filters, whose exact differing field must be proven to govern this case. No source inspection here establishes a unique deciding difference; do not infer a fresh kill or invent another selector."
+    },
+    {
+      "id": "H4-R11-C6-M20",
+      "original_row_index": 237,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. The own-sources positive deliberately omits instruments so the root must build OwnedInstruments. Setting owned=instruments leaves None and SyntheticBrackets.__init__ raises TypeError(an InstrumentSource names each instrument's family) before port/preview assertions."
+    },
+    {
+      "id": "H4-R11-C6-M22",
+      "original_row_index": 239,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. Omitting trader/risk from RISK_RELEASE_SOURCES fails the independent running-tree hash assertion. Its other retained selector uses mutated RISK_RELEASE_SOURCES in _copy_sources, creates no trader/risk directory, then writes trader/risk/notes.txt and raises FileNotFoundError(errno2) before its later assertion. Preserve this mixed source/fixture lineage under current driver, not import credit."
+    },
+    {
+      "id": "H4-R11-R11-DRYRUN-RESERVES",
+      "original_row_index": 245,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. The original entire-file anchor return await self._preview(intent) occurs0 in current unchanged CEF engine; dry_run now has the offline_guard seam. Preserve original payload/selectors and inherited static blocker, invent no adapted call."
+    },
+    {
+      "id": "H4-R11-C7-M06",
+      "original_row_index": 247,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. A real entry holds admission while StalledDepth waits on release. The same-loop CLOSE must finish before releasing it. Adding admission to the reduction deadlocks that valid close and asyncio.wait_for(engine.evaluate(close),timeout=10) raises call-phase builtins.TimeoutError(empty message); this is the existing semantic INV20 witness, not a driver/resource timeout."
+    },
+    {
+      "id": "H4-R11-C7-M09",
+      "original_row_index": 249,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. The original whole-file verifier condition occurs0 in current engine; verification is now delegated through the current view-aware helper. Retain the original exact mutation and selector; no invented verifier reanchor or bypass proof."
+    },
+    {
+      "id": "H4-R11-C7-M15",
+      "original_row_index": 255,
+      "disposition": "BLOCKED under current review/driver; no permanent product-gate exclusion. The original other parameter raises OSError(disk full) at the second tap callback and expects AuditWriteError wrapping. Re-raising escapes the pytest.raises(AuditWriteError) context as raw OSError before root assertions. Keep this exact semantic wrapper contract for future row-specific policy review."
+    }
+  ],
+  "next": "Root should reuse frozen v4b and retain eleven explicit holds for policy/mapping resolution. Original next267-366 assignment remains separate; no claim of Phase4 completion.",
+  "activity": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "Docker": 0,
+    "Git": 0,
+    "source_or_shared_docs_edits": 0,
+    "existing_cache_edits": 0
+  }
+}

@@ -456,3 +456,33 @@ def test_quantity_search_never_revisits_a_candidate_at_one_leverage(
     assert answer.approval.quantity == D(1)
     assert answer.approval.target_leverage == 1
     assert visited
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+def test_economic_depth_age_includes_equality_when_the_gate_also_allows_it(
+    offset: int,
+) -> None:
+    intent, inputs, limits, state, derived, policy = _case()
+    assert policy.gate_policy is not None
+    maximum = min(
+        policy.book_terms.max_price_age_ns, policy.gate_policy.depth_snapshot_max_age_ns
+    )
+    assert maximum > 0
+    # Tighten the economic age to meet the unchanged external gate, so neither masks equality.
+    policy = replace(policy, book_terms=replace(policy.book_terms, max_price_age_ns=maximum))
+    market = inputs.markets[0]
+    assert market.liquidity.depth is not None
+    depth = market.liquidity.depth.model_copy(
+        update={"ask_notional": D(750), "as_of_utc_ns": NOW_UTC_NS - maximum - offset}
+    )
+    market = market.model_copy(
+        update={"liquidity": market.liquidity.model_copy(update={"depth": depth})}
+    )
+    inputs = inputs.model_copy(update={"markets": (market,)})
+    answer = evaluate(intent, inputs, limits, state, derived, policy)
+    if offset > 0:
+        assert answer.verdict.reason_codes == (RiskCode.LIQUIDITY_UNKNOWN,)
+        assert answer.approval is None
+    else:
+        assert answer.approval is not None, answer.verdict.reason_codes
+        assert answer.approval.quantity == D(".750")

@@ -19,6 +19,9 @@ from tests.architecture.rules.scope import (
     PHASE_3_PACKAGES,
     PHASE_4_GRANTS,
     PHASE_4_PACKAGES,
+    PHASE_5_GRANTS,
+    PHASE_5_PACKAGES,
+    Grant,
     apply_grants,
     names_phase,
     new_restricted_grants,
@@ -92,6 +95,26 @@ ALL_GRANTS += SB_GRANTS
 BEFORE_KRAKEN_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= KR_PACKAGES
 ALL_GRANTS += KR_GRANTS
+# E0 has no grant. Later tasks change the exact identity pin below alongside their rows.
+BEFORE_PHASE_5_PACKAGES = CODE_PACKAGES
+BEFORE_PHASE_5_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= PHASE_5_PACKAGES
+ALL_GRANTS += PHASE_5_GRANTS
+PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
+PHASE_5_LATER_ROWS = frozenset(
+    {
+        ("src/trader/execution/engine.py", "class ExecEngine"),
+        ("src/trader/execution/oms.py", "class OMS"),
+        ("src/trader/execution/guard.py", "class Guard"),
+        ("src/trader/execution/ejournal.py", "class EmergencyJournal"),
+        ("src/trader/recon/recon.py", "class Recon"),
+        ("src/trader/adapters/sim/exchange.py", "class SimExchange"),
+        ("src/trader/bus/outbox.py", "class Bus"),
+        ("src/trader/bus/timers.py", "class Timers"),
+        ("src/trader/admin/api/api.py", "class AdminApi"),
+        ("src/trader/admin/audit/audit.py", "class Audit"),
+    }
+)
 # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
 ROOT_PACKAGE = "trader"
 
@@ -195,7 +218,13 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
-    assert _render(apply_grants(stream, pinned_kraken_stream_grants())) == []
+    allowed = pinned_kraken_stream_grants() + tuple(
+        grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM"
+    )
+    assert _render(apply_grants(stream, allowed)) == []
+    actual = {(finding.path, finding.detail) for finding in stream}
+    expected = {(grant.path, grant.detail) for grant in allowed}
+    assert actual == expected
 
 
 def test_phase_3_grants_name_a_file_that_exists_and_a_document() -> None:
@@ -253,6 +282,10 @@ def test_nothing_that_trades_is_granted() -> None:
         if grant.rule == "SCOPE-TRADE"
     }
     assert granted_trade == allowed
+    # E0 opens no write name; later tasks pin their full path/detail pairs explicitly.
+    assert {
+        (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
+    } == set()
 
 
 def _may_hold_code(name: str) -> bool:
@@ -333,9 +366,90 @@ def test_phase_4_packages_are_new_and_the_risk_package_exists() -> None:
     assert set(_packages()) >= PHASE_4_PACKAGES
     assert not PHASE_4_PACKAGES & (STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES)
     assert _may_hold_code("trader.risk")
-    # the engines of later phases stay docstring-only
-    assert not _may_hold_code("trader.execution")
-    assert not _may_hold_code("trader.recon")
+    # E0 opens these homes with no grant; only their owned later tasks add implementation.
+    assert _may_hold_code("trader.execution")
+    assert _may_hold_code("trader.recon")
+
+
+def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
+    assert {
+        "trader.execution",
+        "trader.recon",
+        "trader.bus",
+        "trader.adapters.sim",
+        "trader.adapters.paper",
+        "trader.admin.api",
+        "trader.admin.audit",
+        "trader.sys.control",
+    } == PHASE_5_PACKAGES
+    assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
+    assert PHASE_5_GRANTS == ()
+    assert all(_may_hold_code(name) for name in PHASE_5_PACKAGES)
+
+
+def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
+    added = new_restricted_grants(BEFORE_PHASE_5_GRANTS, PHASE_5_GRANTS)
+    assert sorted((grant.path, grant.rule, grant.detail) for grant in added) == list(
+        PINNED_PHASE_5_RESTRICTED
+    )
+    assert PINNED_PHASE_5_RESTRICTED == ()
+    for grant in PHASE_5_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert "AR-P-05" in grant.document
+        assert grant.reason.strip()
+        if grant.rule == "SCOPE-LATER":
+            assert (grant.path, grant.detail) in PHASE_5_LATER_ROWS
+
+
+def test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields() -> None:
+    original = next(grant for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-TRADE")
+    copied = Grant(
+        original.path, original.rule, original.detail, original.document, original.reason
+    )
+    assert copied is not original
+    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (original,)) == []
+    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (copied,)) == [copied]
+    seeded = Grant(
+        "src/trader/execution/dispatch.py",
+        "SCOPE-TRADE",
+        "calls submit_order",
+        "ARCHITECTURE AR-P-05",
+        "E0 negative fixture only",
+    )
+    assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (seeded,)) == [seeded]
+
+
+def test_phase_5_later_class_homes_are_closed() -> None:
+    assert {
+        ("src/trader/execution/engine.py", "class ExecEngine"),
+        ("src/trader/execution/oms.py", "class OMS"),
+        ("src/trader/execution/guard.py", "class Guard"),
+        ("src/trader/execution/ejournal.py", "class EmergencyJournal"),
+        ("src/trader/recon/recon.py", "class Recon"),
+        ("src/trader/adapters/sim/exchange.py", "class SimExchange"),
+        ("src/trader/bus/outbox.py", "class Bus"),
+        ("src/trader/bus/timers.py", "class Timers"),
+        ("src/trader/admin/api/api.py", "class AdminApi"),
+        ("src/trader/admin/audit/audit.py", "class Audit"),
+    } == PHASE_5_LATER_ROWS
+    assert all("PaperBroker" not in detail for _, detail in PHASE_5_LATER_ROWS)
+
+
+def test_present_phase_5_packages_name_phase_5_before_holding_code() -> None:
+    packages = _packages()
+    assert {"trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim"} <= set(
+        packages
+    )
+    for name in PHASE_5_PACKAGES & set(packages):
+        source = (packages[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 5), name
+    paper = (packages["trader.adapters.paper"] / "__init__.py").read_text(encoding="utf-8")
+    assert "PaperVenue v1" in paper
+    assert "AR-P-05" in paper
+    assert "AR-P-13" in paper
+    assert "calibrated realism" in paper
+    assert "PaperBroker stays reserved for Phase 13" in paper
+    assert "SHADOW" not in paper
 
 
 # --- the multi-venue build (.cache/mv-design/PLAN.md, task MV0): its packages and grants ------
@@ -363,7 +477,7 @@ def test_the_multi_venue_packages_are_new_and_exist() -> None:
     assert all(_may_hold_code(name) for name in MV_PACKAGES)
     # the parent package and the two engines of later phases stay docstring-only
     assert not _may_hold_code("trader.adapters")
-    assert not _may_hold_code("trader.execution")
+    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
 
 
 def test_the_multi_venue_package_docstrings_name_the_plan() -> None:
@@ -401,7 +515,7 @@ def test_the_safe_box_package_is_new_exists_and_names_the_plan() -> None:
         assert SB_PLAN in text, name
         assert not names_phase(text, 1), name
     # opening the safe box opens no engine of a later phase
-    assert not _may_hold_code("trader.execution")
+    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
     assert not _may_hold_code("trader.adapters")
 
 
@@ -471,7 +585,7 @@ def test_the_kraken_package_is_new_exists_and_names_the_plan() -> None:
         assert not names_phase(text, 1), name
     # opening the Kraken adapter opens neither its parent package nor an engine of a later phase
     assert not _may_hold_code("trader.adapters")
-    assert not _may_hold_code("trader.execution")
+    assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

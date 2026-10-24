@@ -6,6 +6,9 @@ LiveAuthorization records remain valid; the superseded blanket persistence ban i
 """
 
 import ast
+import hashlib
+import re
+from urllib.parse import unquote
 
 from tests.architecture.rules.clock import scan_host_clock
 from tests.architecture.rules.sources import Resolver, Violation
@@ -50,6 +53,62 @@ VENUE_WRITES = frozenset(
 _SERVICE_CONSTRUCTORS = frozenset({"BinanceTradeFace", "BinanceReconReads", "BinanceUserStream"})
 _BROAD_EXCEPTIONS = frozenset({"BaseException", "builtins.BaseException"})
 _POSTURE_FIELDS = frozenset({"margin_type", "ceiling_at_start"})
+READ_ENDPOINTS_FILE = "src/trader/adapters/binance/endpoints.py"
+READ_ONLY_PATHS = {
+    "POSITION_MODE": ("position_mode", "/fapi/v1/positionSide/dual"),
+    "MULTI_ASSETS_MODE": ("multi_assets_mode", "/fapi/v1/multiAssetsMargin"),
+    "API_RESTRICTIONS": ("api_restrictions", "/sapi/v1/account/apiRestrictions"),
+}
+REFUSED_ENDPOINT_NAMES = frozenset(
+    {
+        "batchorders",
+        "allopenorders",
+        "algoopenorders",
+        "countdowncancelall",
+        "positionmargin",
+        "mass-cancel",
+        "cancel-all",
+        "cancel-all-after",
+        "cancelallorders",
+        "cancelallordersafter",
+        "cancel-batch",
+        "create-batch",
+        "amend-batch",
+        "close-position",
+    }
+)
+_FORBIDDEN_FINANCIAL_PART = re.compile(
+    r"(?:^|[/_-])(?:withdraw(?:al)?|transfer|convert|sub-?account|asset|earn|lending|loan)(?:[/_-]|$)"
+)
+# Exact inherited READ-side debt, not a package exemption. No new or changed holder is
+# accepted. P5 E7 / LX L6 / SI9 remove these original signing paths; E0 does not migrate keys.
+LEGACY_SIGNING_AST = {
+    "src/trader/adapters/base/transport/signing.py": (
+        "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f"
+    ),
+    "src/trader/adapters/base/transport/hmac_key.py": (
+        "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
+    ),
+    "src/trader/admin/vault/keypairs.py": (
+        "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d"
+    ),
+    "src/trader/adapters/binance/client.py": (
+        "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
+    ),
+}
+_SECRET_HEADER_KEYS = frozenset(
+    {
+        "apikey",
+        "authent",
+        "signature",
+        "x-mbx-apikey",
+        "x-bapi-api-key",
+        "x-bapi-sign",
+        "ok-access-key",
+        "ok-access-sign",
+        "ok-access-passphrase",
+    }
+)
 
 
 def is_execution_source(label: str) -> bool:
@@ -124,9 +183,12 @@ def _import_findings(node: ast.Import | ast.ImportFrom, label: str) -> list[Viol
             findings.append(Violation(label, node.lineno, "EXC-2", f"entropy import {module}"))
         if module == "bench" or module.startswith("bench."):
             findings.append(Violation(label, node.lineno, "EXC-4", f"bench import {module}"))
-    if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.posture":
-        if any(item.name == "Rung" for item in node.names):
-            findings.append(Violation(label, node.lineno, "EXC-3", "void Rung import"))
+    if (
+        isinstance(node, ast.ImportFrom)
+        and node.module == "trader_domain.posture"
+        and any(item.name == "Rung" for item in node.names)
+    ):
+        findings.append(Violation(label, node.lineno, "EXC-3", "void Rung import"))
     return findings
 
 
@@ -166,9 +228,12 @@ def scan_exec_controls(tree: ast.Module, label: str) -> list[Violation]:
             findings.update(_import_findings(node, label))
         elif isinstance(node, ast.Name | ast.Attribute):
             findings.update(_reference_findings(node, label, resolver, aliases))
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-            if node.value == "bench" or "bench." in node.value:
-                findings.add(Violation(label, node.lineno, "EXC-4", "bench string"))
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and (node.value == "bench" or "bench." in node.value)
+        ):
+            findings.add(Violation(label, node.lineno, "EXC-4", "bench string"))
     return sorted(findings)
 
 
@@ -178,6 +243,14 @@ def scan_exec_boundaries(tree: ast.Module, label: str) -> list[Violation]:
     aliases = _aliases(tree, resolver)
     findings: list[Violation] = []
     for node in ast.walk(tree):
+        if (
+            label != AUTHORITY
+            and isinstance(node, ast.Assign | ast.AnnAssign | ast.NamedExpr | ast.Call)
+            and _sets_live_authorized(node)
+        ):
+            findings.append(
+                Violation(label, node.lineno, "EXC-6", "live_authorized is set only by authority")
+            )
         if not isinstance(node, ast.Call):
             continue
         name = _terminal(_qualified(node.func, resolver, aliases))
@@ -190,8 +263,205 @@ def scan_exec_boundaries(tree: ast.Module, label: str) -> list[Violation]:
             detail = f"{name} is constructed only by the service"
         elif name == "LiveLockOpen" and label != LICENSE:
             detail = f"LiveLockOpen belongs to {LICENSE}"
+        elif name == "LiveLockOpen" and not _live_lock_from_gate(node, resolver, aliases):
+            detail = "LiveLockOpen needs the native phase_gate.live_lock_open result"
         elif name == "LiveAuthorization" and label != AUTHORITY:
             detail = f"LiveAuthorization belongs to {AUTHORITY}"
         if detail is not None:
             findings.append(Violation(label, node.lineno, "EXC-6", detail))
     return sorted(findings)
+
+
+def _sets_live_authorized(node: ast.AST) -> bool:
+    if isinstance(node, ast.Call):
+        return any(
+            key.arg == "live_authorized"
+            and isinstance(key.value, ast.Constant)
+            and key.value.value is True
+            for key in node.keywords
+        )
+    if not isinstance(node, ast.Assign | ast.AnnAssign | ast.NamedExpr):
+        return False
+    if not isinstance(node.value, ast.Constant) or node.value.value is not True:
+        return False
+    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+    return any(
+        (isinstance(target, ast.Name) and target.id == "live_authorized")
+        or (isinstance(target, ast.Attribute) and target.attr == "live_authorized")
+        for target in targets
+    )
+
+
+def _live_lock_from_gate(call: ast.Call, resolver: Resolver, aliases: dict[str, str]) -> bool:
+    if len(call.args) != 1 or call.keywords:
+        return False
+    gate = call.args[0]
+    return (
+        isinstance(gate, ast.Call)
+        and _qualified(gate.func, resolver, aliases) == "trader_domain.phase_gate.live_lock_open"
+        and len(gate.args) == 2
+        and not gate.keywords
+        and any(
+            isinstance(node, ast.Name | ast.Attribute)
+            and _qualified(node, resolver, aliases) == "trader.config.keys.PHASE_LIVE_REQUIRES"
+            for node in ast.walk(gate.args[1])
+        )
+    )
+
+
+def literal_text(node: ast.AST) -> str | None:
+    """Read a literal or literal concatenation; never evaluate source code."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = literal_text(node.left), literal_text(node.right)
+        return None if left is None or right is None else left + right
+    if isinstance(node, ast.JoinedStr):
+        return "".join(literal_text(part) or "{value}" for part in node.values)
+    return None
+
+
+def _legacy_read_nodes(tree: ast.Module, label: str) -> set[int]:
+    if label != READ_ENDPOINTS_FILE:
+        return set()
+    accepted = set()
+    for node in tree.body:
+        if not isinstance(node, ast.AnnAssign) or not isinstance(node.target, ast.Name):
+            continue
+        expected = READ_ONLY_PATHS.get(node.target.id)
+        call = node.value
+        if expected is None or not isinstance(call, ast.Call):
+            continue
+        if (
+            not isinstance(call.func, ast.Name)
+            or call.func.id != "_endpoint"
+            or len(call.args) != 2
+        ):
+            continue
+        allowed_keywords = {
+            "host",
+            "signed",
+            "weight",
+            "weight_without_symbol",
+            "lane",
+            "cap",
+            "source",
+            "evidence",
+            "weight_header_reliable",
+        }
+        if any(keyword.arg not in allowed_keywords for keyword in call.keywords):
+            continue
+        if tuple(literal_text(arg) for arg in call.args) == expected:
+            accepted.add(id(call.args[1]))
+    return accepted
+
+
+def forbidden_path(path: str, *, method: str | None = None) -> bool:
+    """AMD5 forbids financial escape paths and /sapi WRITES; one permission GET is retained."""
+    text = unquote(path).split("?", 1)[0].split("#", 1)[0].lower()
+    if "://" in text:
+        text = "/" + text.split("://", 1)[1].partition("/")[2]
+    if text == "/sapi" or text.startswith("/sapi/"):
+        return not (method == "GET" and text == "/sapi/v1/account/apirestrictions")
+    if text.startswith(("/api/v3/", "/api/v5/users/", "/api/v5/finance/", "/users/", "/finance/")):
+        return True
+    if text.startswith("/v5/user/"):
+        return not (method == "GET" and text == "/v5/user/query-api")
+    if _FORBIDDEN_FINANCIAL_PART.search(text) or any(
+        name in text for name in REFUSED_ENDPOINT_NAMES
+    ):
+        return True
+    if text.endswith(("/positionside/dual", "/multiassetsmargin")):
+        return method != "GET"
+    return text.endswith("/order/test") or "/listenkey" in text
+
+
+def scan_forbidden_endpoints(tree: ast.Module, label: str) -> list[Violation]:
+    """Refuse executable path literals, including folded and percent-encoded forms."""
+    owners = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef)
+    ]
+    docstrings = {
+        id(node.body[0].value)
+        for node in owners
+        if node.body
+        and isinstance(node.body[0], ast.Expr)
+        and isinstance(node.body[0].value, ast.Constant)
+        and isinstance(node.body[0].value.value, str)
+    }
+    legacy = _legacy_read_nodes(tree, label)
+    findings = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.Constant, ast.BinOp, ast.JoinedStr)):
+            continue
+        text = literal_text(node)
+        if text is None or id(node) in docstrings or id(node) in legacy:
+            continue
+        # Prose/diagnostic strings do not select an endpoint. Actual paths and bare endpoint
+        # ids do; the scope scanner separately catches dynamic request names and imports.
+        if (
+            not text.startswith(("/", "http://", "https://"))
+            and text.lower() not in REFUSED_ENDPOINT_NAMES
+        ):
+            continue
+        if forbidden_path(text):
+            findings.add(Violation(label, node.lineno, "EXC-7", f"refused endpoint {text}"))
+    return sorted(findings)
+
+
+def _header_key(node: ast.AST | None) -> bool:
+    if node is None:
+        return False
+    value = literal_text(node)
+    return value is not None and value.casefold() in _SECRET_HEADER_KEYS
+
+
+def signing_findings(tree: ast.Module, label: str) -> list[Violation]:
+    """Raw signing/header-construction findings; no legacy exception is applied here."""
+    resolver = Resolver(tree)
+    aliases = _aliases(tree, resolver)
+    findings = set()
+    for node in ast.walk(tree):
+        detail = None
+        if isinstance(node, ast.Import | ast.ImportFrom):
+            modules = (
+                [part.name for part in node.names]
+                if isinstance(node, ast.Import)
+                else [node.module or ""]
+            )
+            if any(
+                module == "cryptography" or module.startswith("cryptography.") for module in modules
+            ):
+                detail = "signing/AEAD library outside the safe box"
+        elif isinstance(node, ast.Call):
+            name = _qualified(node.func, resolver, aliases) or ""
+            if name in {"hmac.new", "hmac.digest"} or _terminal(name) == "sign":
+                detail = "signature construction outside the safe box"
+        elif isinstance(node, ast.Dict) and any(_header_key(key) for key in node.keys):
+            detail = "secret header construction outside the safe box"
+        elif isinstance(node, ast.Tuple) and len(node.elts) == 2 and _header_key(node.elts[0]):
+            detail = "secret header pair outside the safe box"
+        elif isinstance(node, ast.Constant) and node.value == "listenKey":
+            detail = "core holds a listenKey instead of stream.attach"
+        if detail is not None and isinstance(node, ast.stmt | ast.expr):
+            findings.add(Violation(label, node.lineno, "EXC-8", detail))
+    return sorted(findings)
+
+
+def scan_signing_boundary(tree: ast.Module, label: str) -> list[Violation]:
+    """Only sbox signs. Explicit immutable pre-E7 read holders remain migration debt."""
+    if label.startswith("src/trader_safebox/"):
+        return []
+    findings = signing_findings(tree, label)
+    expected = LEGACY_SIGNING_AST.get(label)
+    if expected is None:
+        return findings
+    actual = hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()
+    if actual == expected:
+        return []
+    return [
+        *findings,
+        Violation(label, 1, "EXC-8", "inherited signing holder changed before migration"),
+    ]

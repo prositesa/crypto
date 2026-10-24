@@ -5,6 +5,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24، تقدمH4 فعلي:اعتمدت مراجعة مستقلة كشف20تحويرًا جديدًا و56من تحويراتR10 المطلوبة بالخطة، مع استعادة الملفات كاملة.إصلاحات التكامل السابقة234نجاحًا محفوظة ولا تُعاد.حزمةR9 جارية؛بقيةH4والقبول النهائي للمرحلة4مفتوحان.
+
 - 2026-10-24، أُغلق إصلاح التكامل المحدد:234نجاحًا على Linux بلا فشل أو تخطٍّ، تغطي كل126إخفاقًا جديدًا سابقًا وضوابطها. حُفظت النتائج الحمراء الأصلية؛ المرحلة الحالية4وتوسعات المنصات، وليست المرحلة2. التالي تحقق أداةH4 ثم تنفيذ المتبقي؛ لا قبول كامل ولا موعد أو نسبة مختلقة.
 
 ملخصات المتابعة الأقدم أدناه تاريخية؛ حالة العمليات الحالية في أول Now ولوحة العمل.
@@ -154,6 +156,37 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 / win-naji: H4 FIRST76 BOUNDED KILLS ACCEPTED, no whole acceptance.
+  Own20 exec35314/PID28460 TERMINAL EXIT0; independent runtime013d7949 CLOSED:20 genuine
+  designated call kills (18 AssertionError+2 DIDNOTRAISE),14 green baseline groups,34 fresh PIDs,
+  exact native origins/profile/JUnit/collection/mutant hashes and full1257 source/private restores.
+  Novelty/source reviewc1dbf507 closed: the >=20 new risk-critical H4 obligation has concrete
+  evidence, not donated old KR1/H3 credit. Five evaluator code-boundary kills retain safe
+  verifier refusal; do not describe them as unsafe approvals. Four unexecuted candidates stay0.
+  R10 exec64762/PID14236 TERMINAL EXIT0; independent runtime61da8454 CLOSED:56 actual causal
+  reapplications,115 primary call failures(106AssertionError+9DIDNOTRAISE),48 green baseline
+  groups/169distinct baseline cases/215executions,104 fresh PIDs. Original2SESSION-NS
+  equivalents unexecuted0credit. BRAKE-TIE is normal-form-only; approvals/quantity.576/verifier
+  controls reached before tuple-spelling mismatch, later fingerprint assertions not reached.
+  Root bounded kill table h4-execution/acceptance/first76.json SHA2e2d3ca3 contains exact IDs,
+  source/mutant hashes, actual log references, independent receipt pins and scope limits.
+  Source0431127/1257 remains unchanged; no runtime/product/grant/profile/ledger/limit edit.
+
+  ACTUAL remaining native job: R9-0431127 PID23456/exec66056, bundle5b9ede4f,
+ 130eligible rows,10equivalents0credit,071/076BLOCKED for H2 per_unit native-domain proof.
+  Read terminal launchers/R9-0431127-result.json before launching anything; handoff_audit owns
+  read-only raw audit. Old OWN20/R10 running checkpoints are superseded; never relaunch them.
+  Remaining-reviewed bundle1640eb01 is PREPARED NOT RUN:110 originals preserved,94unique
+  eligible full-byte edits,4shared-payload aliases with union oracles0extra count,8exact MV14c
+  report duplicates0credit,4CTX semantic-call exception-policy debt BLOCKED. kr4 independently
+  reviews dedup/union only. R0-R8 normalized174eligible/32BLOCKED, no native execution yet.
+  R11 original468+41 exclusions preserved:11C2 eligible; remaining457 actual-oracle review
+  continues in a new frozen extension. Two C3 valid-input ValueError regressions are semantic
+  call-exception policy concerns, not import faults; no new tests to satisfy tool wording.
+  NEXT finish R9 raw result/audit, release reviewed unique remaining packs, close genuine
+  unresolved semantics without repeated successful tests. H4 other rows/full table/gate and
+  final V twice/ARM/thorough/scope, SI1/production3facts/user commands remain OPEN.
 
 - 2026-10-24, Codex01a16a93 / win-naji: H4 FIRST TWO NATIVE PACKS RELEASED AND RUNNING.
   Cache-only driver source/root review closed; bounded runtime validation independently closed
@@ -6828,7 +6861,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Task | Machine | State |
 |---|---|---|
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | ACTIVE actual native own20 PID28460/exec35314 and R10 PID14236/exec64762 on immutable0431127, driver validation independently closed. Read terminal results before starting anything; fresh kills/remaining tables/H4 gate and V still pending. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Bounded76 accepted (20new+56R10), independent runtime reviews/source1257 unchanged. Own20/R10 terminalclosed; R9 PID23456/exec66056 active130rows. Other reviewed packs notrun; blockers/full kill table/H4 gate/V pending. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation PR10 | Published5ad6572;117Windows+117Linux same117unique cases,static5PASS,1causalmutantkill,independentreviewsCLOSED,5Gitfixturesbyteexact. FullKR6/runtime/dependencies/ARM pending; no duplicatefullgate. |

@@ -1,0 +1,42 @@
+{
+  "status": "SELECTIVE_SAVED_H3_PORT_APPLIED_AFTER_REAL_BASELINE",
+  "baseline_counts": {
+    "PASS": 159,
+    "FAIL": 6,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "baseline_module_origins": 97,
+  "changed_function_asts": {
+    "risk_evaluate.py": [
+      "_GateRun.held_instruments",
+      "_GateRun.run",
+      "_GateRun.sessions",
+      "_scheduled"
+    ],
+    "risk_verify.py": [
+      "_RawGates._instrument",
+      "_RawGates._quality"
+    ]
+  },
+  "all_other_native_function_asts_unchanged": true,
+  "changed_production_paths_only": [
+    "src/trader_domain/risk_evaluate.py",
+    "src/trader_domain/risk_verify.py"
+  ],
+  "current_owned_pins": {
+    "src/trader_domain/risk_evaluate.py": "d8f16964a01fb7542e1abf6175bfe5fda0071c28b3fc504be79feed1d871b90a",
+    "src/trader_domain/risk_verify.py": "a977754fc206932ab5a3a1963f9a6c2bfa63d920f77ed64cf7d4c940afda0352",
+    "tests/unit/risk/test_hardening_gates.py": "d7ef0e9bcec48105c61e46d6aef11ea2ad9fbf51078632cddf7ce1c3be4ea8a3"
+  },
+  "test_original_byte_exact": true,
+  "preserved": "PUBLICrank/nativeauthority/H1pendingrecheck/H2exactpool+count/KR1account/settlementcaps/refusals untouched outside precise6functions/imports/onehelperconstant.",
+  "baseline_failed_nodeids": [
+    "tests/unit/risk/test_hardening_gates.py::test_an_unjudged_book_needs_its_own_fresh_measured_depth[proxy-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[aged-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_stale_or_future_spec_refuses[future-held]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[EQUITY-True]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[COMMODITY-True]",
+    "tests/unit/risk/test_hardening_gates.py::test_a_scheduled_underlying_is_session_gated_whatever_its_family_says[UNKNOWN-True]"
+  ]
+}

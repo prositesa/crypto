@@ -5,7 +5,7 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
-- 2026-10-24، نجحت بوابة الإغلاق الأولى للرابعة على المصدر97e بلا إخفاق جديد خارج الديون المعروفة؛ الثانية والخصائص المتبقية جارية. الخامسة: حواجزE0 مجمدة للفحص والمراجعة. السادسة:145حالة Linux لتكملةGrok و97لـcorpus ناجحة؛ مشغّلB6 وبقية القبول مفتوحة. لا إعادة للأدلة المكتملة ولا اعتماد نهائي للمراحل بعد.
+- 2026-10-24، بوابة إغلاق الرابعة الأولى GREEN والثانية والخصائص المتبقية جارية. الخامسة: فحصE0 كشف321نجاحًا و7إخفاقات في مطابقة قواعد الاستيراد؛ إصلاحها جارٍ دون تغيير اختبارات الرفض. السادسة: تكملةGrok اجتازت145و97حالة Linux؛ مكوّنB6 الجديد مجمّد لفحص70حالة. المراحل4و5و6 غير معتمدة نهائيًا بعد.
 
 - 2026-10-24: المتبقي لإغلاق المرحلة4: ربطKR12 واختباراته المتأثرة، إصلاح فشلrisk check الفعلي، ثم بوابات الإغلاق والدمج. الحارس174اختباراً واستقلاله الفعلي نجحا؛ المنجز محفوظ ولا يعاد دون سبب.
 
@@ -166,6 +166,25 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: B6 component8 source checkpoint.
+  BrainRunner now implements fixed-provider/account admission, constant-only env preflight,
+  native request/result JSON revalidation and exact correlation/version/model/deadline checks,
+  one call through request-only CallPort, localbusy and finallycleanup with no retry/accountchoice.
+  Missing backend/tree pin refuses. No concrete backend/socket/spawn/authfileaccess/attestflag;
+  limits/bytecustody/actualtreecheck/peertrust remain attestd/IMAGE, not botrunner authority.
+  Source8 Ruff/format/mypy PASS, source-ready04ce1587; selected new63+affected7 native PENDING.
+  Old43tripwire/15prepGrok function ASTs exact; emptygrants unchanged; package-opening control
+  alone updates for actual supervisor component. No wholesale replay of145+97passed cohorts.
+  S09 remains OPEN110/111; no tool observation or fullB6/Phase6acceptance claimed.
+  Existing B2/cohort accepts received==deadline, so component preserves that exactboundary;
+  zero-budget admission refuses; monotonic elapsed also guards wallrollback. No arbitrarytightening.
+  E0 PR14 source048cef actualnative321PASS/7callASSERTIONFAIL/0errors/0skip,1261files unchanged;
+  raw9a329d144ae600ea1a6328bb889445cb3cb950f96a6a034783bd4a46816d90c6.
+  Grimp**one-or-more leaves directfuture DISPATCH/GUARD unmatched; exact optional-source custom
+  policy repair in kr4owned9paths ongoing, seven BROKEN oracles unchanged, mutants0executions.
+  PR9/source97e firstfullgateGREEN33493PASS/leg and knownledgerexactdebt; V2/37propertyjobs75901/
+  94629 continue. FormalPhase4close/PR9+PR10merge awaitactualremainingevidence, no repeatedH4/R9.
 
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: E0 coherent source checkpoint.
   Exact9owned guardrail paths + ROOT PaperVenue docstring C07 frozen; scoped source-matched
@@ -7666,7 +7685,7 @@ also answers U-KR-4 and half of U-KR-1).
 |---|---|---|
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | Grok13paths checkpoint staticPASS; new/affected native pending. Codex2327 retained; corpus/S09/B6/attestd and full Phase6 acceptance OPEN; accounts deferred by user. |
 | B13 Grok (grok_cli) slice: spec, parsers, corpus | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME PR13 | SUCCESSOR CLAIMED; scopes/preservedWIP in latestNow.  CLAIMED 2026-10-24 (B13 continuation after the codex slice). Captures/grok hold status/success/schema/invalid-flag/version transcripts. Copilot captures missing (README only) — capture rerun noted for the next router session. |
-| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/p5-e0-guardrails | Exact9guardrail paths+PaperC07 checkpoint staticPASS; native5modules/5mutants/finalpeer pending. P1/P2 retained; no productfinancialwrites/fullPhase5acceptance. |
+| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT / kr4_review; PR14 | Source048cef native321PASS/7FAIL from exactfutureleaf matching; targeted policy repair ongoing, mutants0. No productwrites or E0/Phase5 acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT; PR9 | Original1031 dispositions CLOSED source-bound7a64518b99;1015causal+14equiv+2supersessions/1005distinct; no proof replay. Final97e pair75901/property94629 and phase acceptance OPEN. |

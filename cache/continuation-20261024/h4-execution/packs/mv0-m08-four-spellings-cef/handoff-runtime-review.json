@@ -1,0 +1,238 @@
+{
+  "active_journal_absent": true,
+  "all_source_private_full_inventory_and_absence_restored": true,
+  "amended_fault_spellings": 4,
+  "bundle_sha256": "0434e3f01ee0147d4bf8fc8c27b38f0d2a386de341ad2394b8a4b2882b695626",
+  "catalogue_sha256": "6eedea737b17a046ad6fe1be7d9a6323ce214cb67f2e1e596e332a3439f87bd9",
+  "distinct_test_nodes": 1,
+  "issues": [],
+  "limits": [
+    "Four fresh actual call AssertionErrors from the original named scanner oracle; not compile/import/construction errors.",
+    "One original M0-8 obligation with four amendment-required spellings, not four independent original plan obligations.",
+    "No status rewriting, runtime rerun, tests, Docker, source edits or project imports by reviewer."
+  ],
+  "native_test_executions": 9,
+  "original_obligations": 1,
+  "payloads": [
+    {
+      "actual_primary_failure": {
+        "actual_assertion": true,
+        "exception_type": "AssertionError",
+        "longrepr": "def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:\n>       assert _render(scan_files(scan_branches, SRC_CODE)) == []\nE       AssertionError: assert ['src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'] == []\nE         \nE         Left contains one more item: 'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'\nE         \nE         Full diff:\nE         - []\nE         + [\nE         +     'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host',\nE         + ]\n\ntests/architecture/test_venue_static.py:1046: AssertionError",
+        "message": "assert ['src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'] == []\n  \n  Left contains one more item: 'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'\n  \n  Full diff:\n  - []\n  + [\n  +     'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host',\n  + ]",
+        "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "when": "call"
+      },
+      "candidate_AST_sha256": "734570b74749ee12d4adcf6130f2dd32eebf996f568a16552ffec4895af03309",
+      "candidate_sha256": "b01e5dcf11d7db7da882984a785af052b5c08411ef94f80a7407474acc55f1aa",
+      "id": "H4-MV0-M0-8-enum-member",
+      "original": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      }
+    },
+    {
+      "actual_primary_failure": {
+        "actual_assertion": true,
+        "exception_type": "AssertionError",
+        "longrepr": "def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:\n>       assert _render(scan_files(scan_branches, SRC_CODE)) == []\nE       AssertionError: assert ['src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'] == []\nE         \nE         Left contains one more item: 'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'\nE         \nE         Full diff:\nE         - []\nE         + [\nE         +     'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host',\nE         + ]\n\ntests/architecture/test_venue_static.py:1046: AssertionError",
+        "message": "assert ['src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'] == []\n  \n  Left contains one more item: 'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host'\n  \n  Full diff:\n  - []\n  + [\n  +     'src/trader_domain/scratch_mv0.py:8 [VEN-1] unlisted branch in host',\n  + ]",
+        "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "when": "call"
+      },
+      "candidate_AST_sha256": "c9eb4fbd5d43614c6525e6472e48b0c2b52613894ca68ea28a0f585037667d15",
+      "candidate_sha256": "4186f7454283ee61d7a0f5bd24cb68ba54119b9eaf6b022cc436727ece9925c5",
+      "id": "H4-MV0-M0-8-value-string",
+      "original": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      }
+    },
+    {
+      "actual_primary_failure": {
+        "actual_assertion": true,
+        "exception_type": "AssertionError",
+        "longrepr": "def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:\n>       assert _render(scan_files(scan_branches, SRC_CODE)) == []\nE       AssertionError: assert ['src/trader_domain/scratch_mv0.py:10 [VEN-1] unlisted branch in host'] == []\nE         \nE         Left contains one more item: 'src/trader_domain/scratch_mv0.py:10 [VEN-1] unlisted branch in host'\nE         \nE         Full diff:\nE         - []\nE         + [\nE         +     'src/trader_domain/scratch_mv0.py:10 [VEN-1] unlisted branch in host',\nE         + ]\n\ntests/architecture/test_venue_static.py:1046: AssertionError",
+        "message": "assert ['src/trader_domain/scratch_mv0.py:10 [VEN-1] unlisted branch in host'] == []\n  \n  Left contains one more item: 'src/trader_domain/scratch_mv0.py:10 [VEN-1] unlisted branch in host'\n  \n  Full diff:\n  - []\n  + [\n  +     'src/trader_domain/scratch_mv0.py:10 [VEN-1] unlisted branch in host',\n  + ]",
+        "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "when": "call"
+      },
+      "candidate_AST_sha256": "f9c030029a995a6d1d7ba05345fb8cae63b7ac00e68d2ab0f4262b5bb2c94f90",
+      "candidate_sha256": "b5b2c55062941ad1ebcab2726f81e60808ebd2d5cbb1cdd160375961626c62f2",
+      "id": "H4-MV0-M0-8-enum-alias",
+      "original": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      }
+    },
+    {
+      "actual_primary_failure": {
+        "actual_assertion": true,
+        "exception_type": "AssertionError",
+        "longrepr": "def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:\n>       assert _render(scan_files(scan_branches, SRC_CODE)) == []\nE       AssertionError: assert ['src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host'] == []\nE         \nE         Left contains one more item: 'src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host'\nE         \nE         Full diff:\nE         - []\nE         + [\nE         +     'src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host',\nE         + ]\n\ntests/architecture/test_venue_static.py:1046: AssertionError",
+        "message": "assert ['src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host'] == []\n  \n  Left contains one more item: 'src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host'\n  \n  Full diff:\n  - []\n  + [\n  +     'src/trader_domain/scratch_mv0.py:9 [VEN-1] unlisted branch in host',\n  + ]",
+        "nodeid": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "when": "call"
+      },
+      "candidate_AST_sha256": "e99be3a0db850c36fa71d28e53fd025d98af9dafd408c14f9f7bee1e8580d143",
+      "candidate_sha256": "fe623c6c4342d9a946d331a1c11684bb6e0b79185691d0448ab1bb287aab27b2",
+      "id": "H4-MV0-M0-8-match-value",
+      "original": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-impl\\MV0\\mutate.py",
+        "id": "M0-8",
+        "row_index": 7,
+        "sha256": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba",
+        "task": "MV0"
+      }
+    }
+  ],
+  "phases": [
+    {
+      "cases": 1,
+      "failures": 0,
+      "native_SRC_CODE_count": 304,
+      "native_SRC_CODE_sha256": "3724c8a2b3dc932d3c8b24126417b0993d5283ad8bbba0a416a0bb3820bbebba",
+      "phase": "baseline",
+      "pid": 17
+    },
+    {
+      "cases": 1,
+      "failures": 1,
+      "native_SRC_CODE_count": 305,
+      "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+      "phase": "H4-MV0-M0-8-enum-member",
+      "pid": 19
+    },
+    {
+      "cases": 1,
+      "failures": 0,
+      "native_SRC_CODE_count": 304,
+      "native_SRC_CODE_sha256": "3724c8a2b3dc932d3c8b24126417b0993d5283ad8bbba0a416a0bb3820bbebba",
+      "phase": "H4-MV0-M0-8-enum-member-restored",
+      "pid": 21
+    },
+    {
+      "cases": 1,
+      "failures": 1,
+      "native_SRC_CODE_count": 305,
+      "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+      "phase": "H4-MV0-M0-8-value-string",
+      "pid": 23
+    },
+    {
+      "cases": 1,
+      "failures": 0,
+      "native_SRC_CODE_count": 304,
+      "native_SRC_CODE_sha256": "3724c8a2b3dc932d3c8b24126417b0993d5283ad8bbba0a416a0bb3820bbebba",
+      "phase": "H4-MV0-M0-8-value-string-restored",
+      "pid": 25
+    },
+    {
+      "cases": 1,
+      "failures": 1,
+      "native_SRC_CODE_count": 305,
+      "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+      "phase": "H4-MV0-M0-8-enum-alias",
+      "pid": 27
+    },
+    {
+      "cases": 1,
+      "failures": 0,
+      "native_SRC_CODE_count": 304,
+      "native_SRC_CODE_sha256": "3724c8a2b3dc932d3c8b24126417b0993d5283ad8bbba0a416a0bb3820bbebba",
+      "phase": "H4-MV0-M0-8-enum-alias-restored",
+      "pid": 29
+    },
+    {
+      "cases": 1,
+      "failures": 1,
+      "native_SRC_CODE_count": 305,
+      "native_SRC_CODE_sha256": "f36416228a485d71e4b6344b2dcd90c091b290e161e8cd78bd62cfa607c3982b",
+      "phase": "H4-MV0-M0-8-match-value",
+      "pid": 31
+    },
+    {
+      "cases": 1,
+      "failures": 0,
+      "native_SRC_CODE_count": 304,
+      "native_SRC_CODE_sha256": "3724c8a2b3dc932d3c8b24126417b0993d5283ad8bbba0a416a0bb3820bbebba",
+      "phase": "H4-MV0-M0-8-match-value-restored",
+      "pid": 33
+    }
+  ],
+  "raw_sha256": {
+    ".cache/continuation-20261024/h4-execution/launchers/MV0-M08-FOUR-SPELLINGS-CEF-result.json": "871e4b15a3bfabab6720d886d0164a3ddb1829ee9839d8b80247853c331b5170",
+    ".cache/continuation-20261024/h4-execution/packs/mv0-m08-four-spellings-cef/catalogue.json": "6eedea737b17a046ad6fe1be7d9a6323ce214cb67f2e1e596e332a3439f87bd9",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/backups/933bde11fb46350413fb035722c56a0cfe3656aa184ff4658154ffad379a0208.absence.json": "933bde11fb46350413fb035722c56a0cfe3656aa184ff4658154ffad379a0208",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/baseline-9b747242c9ecf4ff6e11825d.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/baseline-9b747242c9ecf4ff6e11825d.imports.json": "aa6937fa0a201d070ac7fe5a2d1c8a3cb39acfc0d45540f986298020eed8437a",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/baseline-9b747242c9ecf4ff6e11825d.log": "338743c28809a8ea1a6b553211dd350d95af4e29c4f6afcb90584a4fabe5ef98",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/baseline-9b747242c9ecf4ff6e11825d.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/baseline-9b747242c9ecf4ff6e11825d.xml": "3fbbb87576bd4a15ecf776b0981ebe722d51551118c9dc59cbcb0da3ea2b3414",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/host-request.json": "30b25c7537a00336a6fa849e1cfeb4fe3430d6b0ac0d9ddeca4f75ea7971edd8",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/host-result.json": "eddabab69fa70c81e0794a07a37278fb037db8f58bd2d8d8280ab818b0821d17",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/results.json": "3825f543cf4083d2c341d027d77394366f973f5a45e494028a1b6032caba3bbc",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.imports.json": "0eea99306dbb5261aa7c0cdf9f186e2c87a3147736b2f310d83013582c2f6bd0",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.log": "d008c937657ca233aa7f8362477e98ebbae7c36b088e698e49730b1c88db0708",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f-restored.xml": "e0f46f074a302f860e383e5992149cc9289234c9771d52871c579030471ee763",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f.gate.json": "042a7725c4b701a446e5d33273661ed33bde2ddbb2a41f113f547aa5ea6c1cf1",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f.imports.json": "e7fefc903e431056d9f6d5c535fa2191ae6bbb5061030f560af03baf92a3b50a",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f.log": "94ff23f1b9e6d95cbf4d2e8f8e3f75cfc15c18e9f21210f5129e9dc545f24e02",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f.recovery.json": "efd500f8b07bb07e06e17f3f4ebe53d84a4935fd3f72070cc0598fbaa50c74f8",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f.request.json": "7d98c91a5936d95e57f6594725c002a03257a78936d590d830de8b8f957aea05",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-alias-b5caef43345f.xml": "afc644e2da55f89412324c974e647b43ca83b48de3fc6e36e02e566244db6971",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.imports.json": "b218c2753d45cf0e9736146d67875fada76776316281b8eb4f577ec7e1982f7c",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.log": "c67fe30f8f8f8ae09ea15e10be47e3e23e52194c8cca774be49fc984c6c2c5d9",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c-restored.xml": "9b0d3d63da14be50748b75aa76496210720641ebd590abd55e14ab85e06cfed0",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c.gate.json": "042a7725c4b701a446e5d33273661ed33bde2ddbb2a41f113f547aa5ea6c1cf1",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c.imports.json": "a4c0e71c62e64b9209ec3e69bf5844eed874ce7005c9147a8c7399d433374f9d",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c.log": "b3a092953f176ff370d122fb9d7d77dc18d33bf4a50b23c3f16e913fa3c9431d",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c.recovery.json": "9e9fbbc20edad5f5b2ec2f3dc9361bbbf1f3b7f6b11117959037f902512a1811",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c.request.json": "2a1a33fb47dc6cffcadc09b5442133e6fd766b168f202ef5dc921dc94c7d8efa",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-enum-member-f6c10539cf3c.xml": "ef9673ac661f38e9e0087cf9210d96ffd76fe1a7b786a4d15bbcc0140c7784cc",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921-restored.imports.json": "68db73daf2326bc7b8c717f6690a59448a0ca15cd62d0d48468b768a2b1c0e0e",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921-restored.log": "c67fe30f8f8f8ae09ea15e10be47e3e23e52194c8cca774be49fc984c6c2c5d9",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921-restored.xml": "70b6f4e846c7e8a3b37de9534b5657a7f51c53981671985d58a29baf91a02e10",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921.gate.json": "042a7725c4b701a446e5d33273661ed33bde2ddbb2a41f113f547aa5ea6c1cf1",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921.imports.json": "356f92b056b57bb20a9cab585bf102f1845722262ef27965ab3a6fc6ed9f9a4a",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921.log": "9fbc917de3570b6324c5b204fd9ec4d85dcfe40da302398e8ad545cb4064ec75",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921.recovery.json": "23cdf0c48ffb61a8f6ac901e5428c3f9c0937f7c85e712cf5782e594c3ff42a1",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921.request.json": "31f0f9e7538d20be07f9cc2351d0bf51388837c1da46c097b9b5f5bdda9fe6d6",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-match-value-74eeadb74921.xml": "84b739aa0f2b85a5fdd887a2a326b6619fa3c10454691d9c33033c043faa5c33",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.imports.json": "b291bf9e59fc1c443b5f8793c9dcbf6cfaa56d41eeb196be446066467939c578",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.log": "2d44ec222af3536449ccbad4439ca0e6fb4a22c900af8b2454e70f4a50a6e38b",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.request.json": "646c4d130fe6087ee37c66a7b8545483b46f2e2f6d3df37587e3960097504fb6",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e-restored.xml": "f7f1d4121082192080825bc8e4bab72669158925076082f88abc9aef1f8a4e3c",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e.gate.json": "042a7725c4b701a446e5d33273661ed33bde2ddbb2a41f113f547aa5ea6c1cf1",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e.imports.json": "7cfcd239021c7fd2fb6862980abfc0eece3ed5345615c0b278395ab22ff2bc19",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e.log": "32a9d7032eb30ffbcf49e2ee71befc05714884c8e41a8c7687fd02ecf5b70fb3",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e.recovery.json": "3a4ca9c7fadea75def6d1e082ea1b48c85eda84be6f79d090260938ecb24c496",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e.request.json": "e0790a41dc98cfb691d68fdc998cc2f1da58285c27631f1fc3435c2a7a79f18c",
+    ".cache/continuation-20261024/h4-execution/runs/MV0-M08-FOUR-SPELLINGS-CEF/row-H4-MV0-M0-8-value-string-251ef9e28d4e.xml": "fe094eac0ba5c7a09320a614efbd3d9a0aa854825f28b54819bff848df3368db",
+    ".cache/continuation-20261024/linux-archives/P4-H4-041-BOUNDARY/manifest.json": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+    ".cache/mv-impl/MV0/mutate.py": "99e2ffb4db92b8074ff7d9e9511ee0a302c79425309a67978d58f2a74ab6d3ba"
+  },
+  "raw_summary": {
+    "KILLED_CANDIDATE": 4
+  },
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_scope": "Native SRC_CODE complete304 before,305 with exactly the current candidate scratch file, identical304 after each removal. Each full membership hash recomputed independently against request/manifest; scanner/module/helper origins pinned to /work frozen files. Created file is parsed/scanned as source, never imported.",
+  "status": "CLOSED_INDEPENDENT_MV0_M08_FOUR_SPELLINGS_NATIVE_REVIEW"
+}

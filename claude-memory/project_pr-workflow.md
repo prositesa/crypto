@@ -421,3 +421,25 @@ Preservebothdocs histories/Phase6Kimi onpublication, prove non-docsource exactdd
 Heartbeatstaysquiet unchanged, finishesfinalpair/thorough40x10000/report/formalexit/verifiedPR9merge,
 syncscanonical+sharedmemory, disablesitself oncomplete, startsnonewphase. Actualpublic56>expected40
 remainsreported. Lastmanualsync51597 EXIT0/state2up0conflict, massdeletionsrefused, noallow-deletions.
+
+## Frozen A70 repair13 checkpoint (Codex01a16a93)
+
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: frozen A70 repair13 checkpoint; NATIVE ACCEPTANCE PENDING.
+  Static Ruff/format/strict-mypy PASS for all13 claimed paths. True replay producer gap repaired:
+  V2 stores/restores independently optional typed settlement operands; V1 rejects unsupported
+  configured operands while exact legacy None byte/hash controls and the other19 V1 ASTs remain.
+  R8 narrow pre-flow ledger helper preserves all existing61 definitions and working-limit custody;
+  exact SettlementPool type inventory, inert allowlist package/MANIFEST row, and explicit two
+  None inventory/import controls repaired. R12 two test files add observations ONLY: original
+  17 assertion predicates/product wiring/deadline unchanged, original failure remains unresolved
+  until actual deadline/root evidence. 53 replay/schema/import native cases, 4 metadata cases,
+  targeted R8 scanner/flow cases, and ONE old catalog param next on ONE committed source archive.
+  HUMAN explicitly says leave P4-V1-FINAL74198 and P4-V2-FINAL88293 finish naturally; neverstop.
+  THOROUGH23033 unchanged. Existing DDD full gates do NOT exercise these13 new repairs.
+  A70 RED17distinct failures/raw logs preserved; no claim of fixed/green/native acceptance yet.
+  Existing1005/1031 source-bound proofs preserved; affected applicability/final batch reopened,
+  no repeated whole mutation campaign. Phase4 OPEN; PR9 draft remains until actual gates pass.
+  PR10 has12 unique files, native117 retained; after PR9 merge, ordinarymain->PR10, resolve
+  HANDOFF, final-source gate/review then agent merge. Full KR6 is not a foundation-scope blocker.
+
+PR9 committed source 6d8ed76a85e13ef929e2555a122c38b305b0094e; canonical pointer 352dcd0c9161e1e40c272928c9a7c7c2608b0e10. Native checks pending; no phase close or router publication yet.

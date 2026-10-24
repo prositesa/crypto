@@ -242,3 +242,86 @@ Thread 0x00007d9f53ec5380 [python] (most recent call first):
   File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
   File "<frozen runpy>", line 88 in _run_code
   File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x00007d9f53ec5380 [python] (most recent call first):
+  <invalid frame>
+.Timeout (0:02:00)!
+Thread 0x00007d9f53ec5380 [python] (most recent call first):
+  File "<string>", line 5 in __init__
+  <invalid frame>
+.............Timeout (0:02:00)!
+Thread 0x00007d9f53ec5380 [python] (most recent call first):
+  File "/work/src/trader_domain/risk_book.py", line 1260 in use
+  File "/work/src/trader_domain/risk_book.py", line 1594 in _pool_room
+  File "/work/src/trader_domain/risk_book.py", line 1746 in cap_headroom
+  File "/work/src/trader_domain/risk_evaluate.py", line 3042 in _caps
+  File "/work/src/trader_domain/risk_evaluate.py", line 3698 in _sized_at
+  File "/work/src/trader_domain/risk_evaluate.py", line 3683 in search
+  File "/work/src/trader_domain/risk_evaluate.py", line 4075 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1196 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 1002 in evaluate
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 1685 in test_p9_every_approval_lies_inside_the_guard_fence
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1013 in test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 1662 in test_p9_every_approval_lies_inside_the_guard_fence
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1118 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 828 in default_executor
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1161 in execute_once
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1223 in _execute_once_for_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 448 in __stoppable_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 599 in test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 552 in cached_test_function
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1510 in generate_mutations_from
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1370 in generate_new_test_cases
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1649 in _run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/internal/conjecture/engine.py", line 1019 in run
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 1426 in run_engine
+  File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2243 in wrapped_test
+  File "/work/tests/unit/risk/test_engine_limit_properties.py", line 1662 in test_p9_every_approval_lies_inside_the_guard_fence
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.................Timeout (0:02:00)!
+Thread 0x00007d9f53ec5380 [python] (most recent call first):
+  File "/work/src/trader_domain/venues.py", line 200 in __post_init__
+  File "<string>", line 5 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+.Timeout (0:02:00)!
+Thread 0x00007d9f53ec5380 [python] (most recent call first):
+  File "/work/src/trader_domain/risk_records.py", line 118 in _plain_object
+  File "/work/src/trader_domain/risk_records.py", line 107 in plain
+  <invalid frame>
+.Timeout (0:02:00)!
+Thread 0x00007d9f53ec5380 [python] (most recent call first):
+  File "/work/src/trader_domain/contract_family.py", line ??? in _consistent
+  <invalid frame>
+RED P4-V-THOROUGH: pytest-B: timed out and was killed (C:\Users\NSDAA\CRYPTO\.cache\continuation-20261024\linux-archives\P4-INTEGRATED-A70\source\.cache\linux-gate\P4-V-THOROUGH\run-0001\pytest-B.log)

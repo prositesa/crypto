@@ -2,7 +2,9 @@ from pathlib import Path
 import subprocess
 root=Path('C:/Users/NSDAA/CRYPTO');p=root/'docs/HANDOFF.md'
 def git(*args):return subprocess.check_output(['git','-c','core.fsmonitor=false',*args],cwd=root,text=True,encoding='utf-8').strip()
-assert git('branch','--show-current')=='claude/project-status-remaining-dd262f' and not git('status','--porcelain=v1')
+assert git('branch','--show-current')=='claude/project-status-remaining-dd262f'
+assert not git('diff','--cached','--name-only')
+assert set(git('diff','--name-only').splitlines())<={'docs/spec/readme-answers.md'},'unexpected concurrent owned file changes'
 text=p.read_text(encoding='utf-8');marker=next(l for l in text.splitlines() if l.startswith('## Now ('))+'\n'
 block='''
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CURRENT PR9 integrateda70bb5ec, phase4 stillOPEN.
@@ -27,7 +29,7 @@ new='| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_au
 text=text.replace(old,new+'\n| P4 final phase report | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED docs/evidence/phase-4/report.md; current source/evidence update aftersync, no acceptance before actual exits. |',1)
 p.write_text(text,encoding='utf-8',newline='\n')
 subprocess.run(['git','-c','core.fsmonitor=false','add','--','docs/HANDOFF.md'],cwd=root,check=True)
-subprocess.run(['git','-c','core.fsmonitor=false','commit','-m','docs: point canonical coordination at integrated phase4 verification'],cwd=root,check=True)
+subprocess.run(['git','-c','core.fsmonitor=false','commit','--only','docs/HANDOFF.md','-m','docs: point canonical coordination at integrated phase4 verification'],cwd=root,check=True)
 subprocess.run(['git','-c','core.fsmonitor=false','push','origin','claude/project-status-remaining-dd262f'],cwd=root,check=True)
 memory=Path('C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_pr-workflow.md');old=memory.read_text(encoding='utf-8')
 memory.write_text(old+'\n2026-10-24 CURRENTPR9a70bb5ec integratesKR12source0691(13pinsr5) withR12repair7098.\nNativeKR1284PASS/fd8faa10/full1260; R12native13PASS/87d53260/full1275. Pureguard/FakeGuard\nunchanged. ImmutableA70archive1278, manifested41db42/ZIP7b925bd0. KR1214terminalallKILLED_CANDIDATE\n/fullrestore/log80214ce1 peeractualcausepending; doNOTclaim1005untilrootaccept. first99167e66c4\nretainedoldboundedsource, explicitAST/dependencyimpactpending. NativeV1officialgateinprogress\nunderlinux-archives/P4-INTEGRATED-A70 exactprocessfile. OnecurrentpublicCHECKreleasedplan76d98560,\nactualexit/weightpending. Original59ac4notattributed; no exit/clock/limitsrelaxation.\nRootreportclaimed; aftersyncadoptcacheproposalonlyaccuratefacts. FinalV2/ARM/thorough/scope/report\nstillOPEN, no mainmergeorphaseacceptance. Allpriorpassedproofsreusedunlessspecificsourceimpact.\n',encoding='utf-8',newline='\n')

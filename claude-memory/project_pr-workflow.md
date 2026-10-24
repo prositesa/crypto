@@ -375,3 +375,13 @@ publiccheckEXIT4ValueError/8283436c weightUNKNOWN. One diagnosticinsteadMarketRe
 notrootcauseprooforacceptance. PR9docsmerge779d38e3preservescanonical/main,sourceunchanged.
 OpenPR9/10plusindependentKimiPhase6PR13; duplicated5/6/7/8/11/12closedpreserved; PR4externalmerge.
 Phase4acceptanceFALSE. NEXTKR12/publiccheckthenH4/Vtwice/ARM/thorough/scope/report/verifiedmerge.
+
+2026-10-24 CURRENTPR9a70bb5ec integratesKR12source0691(13pinsr5) withR12repair7098.
+NativeKR1284PASS/fd8faa10/full1260; R12native13PASS/87d53260/full1275. Pureguard/FakeGuard
+unchanged. ImmutableA70archive1278, manifested41db42/ZIP7b925bd0. KR1214terminalallKILLED_CANDIDATE
+/fullrestore/log80214ce1 peeractualcausepending; doNOTclaim1005untilrootaccept. first99167e66c4
+retainedoldboundedsource, explicitAST/dependencyimpactpending. NativeV1officialgateinprogress
+underlinux-archives/P4-INTEGRATED-A70 exactprocessfile. OnecurrentpublicCHECKreleasedplan76d98560,
+actualexit/weightpending. Original59ac4notattributed; no exit/clock/limitsrelaxation.
+Rootreportclaimed; aftersyncadoptcacheproposalonlyaccuratefacts. FinalV2/ARM/thorough/scope/report
+stillOPEN, no mainmergeorphaseacceptance. Allpriorpassedproofsreusedunlessspecificsourceimpact.

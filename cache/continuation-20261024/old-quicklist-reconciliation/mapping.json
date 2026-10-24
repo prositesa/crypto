@@ -1,0 +1,186 @@
+{
+  "status": "OLD_QUICKLIST_RECONCILED_TO_CURRENT_EVIDENCE_NO_NEW_WORK_OR_CREDIT",
+  "current_phase4_source_binding": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\source-bound-obligations-final-97e.json",
+    "sha256": "7a64518b99e48d14aadf35b97f63f62a1729914cb3883802af428122a4d96814"
+  },
+  "rows": [
+    {
+      "old_item": "H4 remainder/MV01 controls/47 original obligations afterfirst956",
+      "current_status": "CLOSED_SOURCE_BOUND_OBLIGATIONS_NOT_FULL_H4_GATE",
+      "what_is_proved": "All1031 original rows dispositioned:1015 causal+14 documented equivalents+2 approved supersessions;1005 distinct accepted full payloads. The old47 rows are13 MV0/MV1+20KR0+14KR12, now covered/dispositioned. first956\u2192972(+16 MV01 payloads)\u2192990(+18KR0)\u2192991(+1literalINDEP02)\u21921005(+14KR12). Extra M0-8 spellings/aliases are not extra original obligations or own20 credit.",
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\source-bound-obligations-final-97e.json",
+          "sha256": "7a64518b99e48d14aadf35b97f63f62a1729914cb3883802af428122a4d96814"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\first1005.json",
+          "sha256": "08504c291856909b146217f0ed161202fc059021c637bf12c1deb097aebaad7f"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\original1031-disposition-review.json",
+          "sha256": "8cc999848a23552346fb8c2c83351c854cff1c5504d82262afadac5d9cb9e4ee"
+        }
+      ],
+      "do_not_repeat": "No replay of old956, actual complete controls or1005 mutation campaigns. Existing raw INFRA/UNRELATED and bounded qualifications stay unchanged."
+    },
+    {
+      "old_item": "R9 economic-depth equality3 tests",
+      "current_status": "ALREADY_IMPLEMENTED_NATIVE_VERIFIED_AND_ACCEPTED_ONCE",
+      "nodeids": [
+        "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[-1]",
+        "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[0]",
+        "tests/unit/risk/test_engine_boundaries.py::test_economic_depth_age_includes_equality_when_the_gate_also_allows_it[1]"
+      ],
+      "what_is_proved": "At max age\u22121ns and equality, actual evaluate approves literal quantity.750; at max age+1ns it refuses exactly LIQUIDITY_UNKNOWN/noapproval. The fixture tightens economic age to meet the unchanged external gate, so that gate cannot mask the economic equality.",
+      "causal_trace": "Pristine3PASS; same original041 strict< mutant2PASS/1actual call AssertionError at offset0; restored3PASS. Three distinct cases/nine executions/one accepted fault, not nine new tests or faults. Original04315PASS survivor remains0credit.",
+      "source_binding": {
+        "native_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "current97e_test_whole_bytes_exact": true,
+        "test": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\tests\\unit\\risk\\test_engine_boundaries.py",
+          "sha256": "8d0e252bc5f8a67a35727127d8f06370f8b2c6bddf693f788b1ce0b0520e5186"
+        },
+        "accepted_mutant_scope": "_EntryCase._liquidity_quantity",
+        "current97e_accepted_producer_scope_AST_exact": true,
+        "producer": "src/trader_domain/risk_evaluate.py",
+        "qualification": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\source-bound-obligations-final-97e.json",
+          "sha256": "7a64518b99e48d14aadf35b97f63f62a1729914cb3883802af428122a4d96814"
+        }
+      },
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r9-041-boundary\\handoff-runtime-review.json",
+          "sha256": "dbd2009a9ab8aa309680c378b624b0c1d8ac34e929b9c6a33a6f8c67f5eb64ad"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-041-BOUNDARY\\results.json",
+          "sha256": "b1ff2e194c3f23f969196df640ff74dc9e95d0d403a26445e9450425235b5b10"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-041-BOUNDARY\\baseline-213f67d9b80e94a7526177d7.log",
+          "sha256": "f5aab43e509b7fff016e95e624da6235a18ad1fa37a90094151935748355af71"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-041-BOUNDARY\\row-H4-R9-R9-M02-041-52e0e1f6dfd7.log",
+          "sha256": "d8d953802efd7d38d6b0d46e5783a58aa4c0f597607f39a46c5978903c105692"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R9-041-BOUNDARY\\row-H4-R9-R9-M02-041-52e0e1f6dfd7-restored.log",
+          "sha256": "36628d9288a7053a36fef344f7d77295a6fb21e8ab5726fbbb262ff5e21f2dc0"
+        }
+      ],
+      "do_not_repeat": "Do not add or rerun these3. Already accepted as H4-R9-R9-M02-041 in first1005."
+    },
+    {
+      "old_item": "Residual180 /126 original new failures after234",
+      "current_status": "FOCUSED_CAUSAL_CLOSURE_COMPLETE",
+      "what_is_proved": "Actual234 nativePASS/0fail/skip on0431127 source1257, covering all126 old unique failures:122glossary+2OKXhost+1golden+1venue registry. Exact146 unique selector targets,234 cases; not estimated147. Original180 fullRED remains preserved.",
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-180\\native-independent-review.json",
+          "sha256": "9566072d7dbe54b6ad5799d9c5ac1928e8bd7db60f9a05b73e3a8bc9b1a059bb"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\P4-RESIDUAL-CLOSURE-FOCUSED\\result.json",
+          "sha256": "a03f40051c2cd9869d898108e22bcce4be09f7b6f0d0929643eda5c7053e7a9e"
+        }
+      ],
+      "do_not_repeat": "No replay of234 or oldobsolete wholegate. Final current-source gate requirement is separate and not satisfied by this focus."
+    },
+    {
+      "old_item": "R14 three formerly finite properties",
+      "current_status": "ACTUAL_THREE_TIMES10000_COMPLETE_QUALIFIED_AND_EXCLUDED_FROM_CURRENT37",
+      "what_is_proved": "Native3PASS on ceee55; each property actually generated10000passing/0failing/0invalid and stopped at max_examples. Raw log SHAedd504ab. Exact original function/local helper ASTs and non-Kraken USD-M/USDT domain requalified to current97e; these3 are excluded from the continuing37.",
+      "nodes": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity",
+        "tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles",
+        "tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate"
+      ],
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\R14-PROPERTY-DOMAINS\\thorough3-result.json",
+          "sha256": "aa543c6e8b847391e36f175487cde5ff484a2b69a0877e972e0a315484ec2474"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\thorough-A70-diagnosis\\diagnosis.json",
+          "sha256": "f4d1a0d9d913cf7206ca9c8b8c6128400317a1e8764467aad760f4a82dbebf34"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\P4-THOROUGH37\\launch-spec.json",
+          "sha256": "cb52469df109164fdf6b903528be8dbc96bbf0e08aa7f68f08189e69c1c9757e"
+        }
+      ],
+      "do_not_repeat": "No rerun of these3 or original33 campaigns. Pending remaining37 actual statistics are separate; old wall-timeout dots earn0numeric credit."
+    },
+    {
+      "old_item": "H3 recovery/hardening177",
+      "current_status": "NATIVE_FOCUSED177_AND_CAUSAL_CONTROLS_COMPLETE",
+      "what_is_proved": "Actual177 nativePASS/0fail/skip on eddc7c586/1256pins unchanged. Seven scoped reverse controls and independent reviews retained, including original survivor history. Current97e H3 test file bytes are exact; later producer changes are covered only by existing source-bound impact qualifications and required final gate, not relabeled as a fresh177 execution.",
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H3-RECOVERY\\P4-H3-NATIVE177\\result.json",
+          "sha256": "965f6b66def3d49c2e16cb5905daf7e28c544c2dc07a3bc7c661f3758f9a83c2"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H3-RECOVERY\\P4-H3-NATIVE177\\run.log",
+          "sha256": "1ab2d232a4aff22fe55bc8e5c1af8b414d9256ab2a935a3f4cb7c4e851ae0a50"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h3-recovery\\final-verification.json",
+          "sha256": "e7828c4bf3fb3124e24358748beb2e6bc2f4bf295f5c8a18c03e65da7289c3b6"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h3-recovery\\kr4-independent-review.json",
+          "sha256": "13c906d29e75bdc1347eacdb11f2dbc625bbb296cb33b5713bd797637cafae36"
+        }
+      ],
+      "do_not_repeat": "No repeat177 or seven existing control campaigns."
+    },
+    {
+      "old_item": "KR6 foundation117 GREEN partial",
+      "current_status": "OFFLINE_FOUNDATION_FOCUS_COMPLETE_FULL_KR6_AND_PR10_FINAL_GATE_OPEN",
+      "what_is_proved": "Actual117 nativePASS/0fail/skip on5ad6572/1267pins unchanged, two offline classifier/governor modules, retained fixtures, K6-5 actual kill/restored and independent semantic/byte reviews. Twelve foundation paths remain on PR10; this is not full KR6 public-client/runtime/config/parser/ARM delivery or a final authoritative merge-source gate.",
+      "evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION\\result.json",
+          "sha256": "c4a91c91de14e220576cdeaca15747fcba5748020eccdf0349280a0d8c6cd149"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION\\run.log",
+          "sha256": "3d9f3c832bef865d81cdf1741591f5bf93e84c62b457677905f2f78a1c432c8e"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\pr10-foundation-audit\\conclusion.json",
+          "sha256": "98ddd93191ae3c1c7c50d8c7eeb2b8f5398c16ec51055c5758e9c1ac0ea7d018"
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\independent-review.json",
+          "sha256": "814b854e023e52f418cf8c2d175a4bdb02ec34220e372c73fda954fb65396fb2"
+        }
+      ],
+      "do_not_repeat": "Retain117 focused proof. Follow existing PR10-after-PR9 integration/gate plan; no foundation rewrite or full-KR6 scope creep."
+    }
+  ],
+  "R9_specific_missing_work": 0,
+  "current_open_not_reopened_old_items": [
+    "Actual final same-coherent-source authoritative pair and remaining required property statistics.",
+    "Final integrated batch/report/formal exit/verified publication, plus the separately planned PR10 integration.",
+    "Full KR6 broader implementation remains separate; focused foundation completion is not a full KR6 acceptance claim."
+  ],
+  "no_extra_gate_requirement_invented": true,
+  "no_old_full_gate_REDs_relabeled": true,
+  "frozen_Grok_parser3_untouched": true,
+  "actions": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "Docker_or_Git": 0,
+    "source_edits": 0,
+    "provider_calls": 0,
+    "new_campaign": 0
+  },
+  "phase4_acceptance": false
+}

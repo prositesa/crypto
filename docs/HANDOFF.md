@@ -161,6 +161,30 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: SAME Phase6 B6/SI6A protocol-profile CLAIM.
+  Existing B6component8paths sourcea81 native70GREEN retained; no repeated145/97/70 cohorts.
+  Readonly inventory51926731 plus qualifiedsync missingcache ownershipproposala7406f92 found
+  reusable SAFE_BOX wire.AttestFrame/AuthorityStatementV1 and peers.toml attest.sock1120,
+  not local attestd/server/spawn_profile/IMAGE. Existing SI3candidate/work/review paths are
+  separatevault/clock/closure work, not rebuilt/restored or called absent globally.
+  Continue SAME PR13 .claude/worktrees/kimi-p6-chatgpt, exact8NEW agent paths:
+  src/trader_safebox/attestd/{__init__.py,protocol.py,spawn_profile.py,data/__init__.py,data/deciders.toml};
+  tests/safebox/attestd/{__init__.py,test_protocol.py,test_spawn_profile.py}.
+  ROOT exclusively owns src/trader_safebox/data/MANIFEST.toml FILE rows for these8 only; no
+  frozenkind/oracle/grant/scope suppression. SB_PACKAGES already contains whole SAFE_BOX;
+  import-stdlib/manifest-exact/scope/census controls remain required, native after coherentpins.
+  Implement pure stdlib strict call.run {call_id,episode_id,kind,role,model,body}, peer-bound;
+  provider/UID/argv/env/home/limits belong trusted pinnedprofile, never supplied by body.
+  Parse trustedprofile bytes and retain unknownrelease/tree hashes as HELD, no fabricatedpin.
+  Body system_text/user_text remain untrustedcoreinput, never authoritativecharter_core;
+  later attestd fetches charter and hashes exact written/read bytes before any answer.
+  No socket/exec/SCM_RIGHTS/processauthority/CallPortadapter in this8path slice. Existing
+  BrainCallRequest lacks episode_id/kind: cycle_id is not episode_id, PROBE is not FINAL;
+  later adapter requires trustedowner context, not guessedmapping or runner-sentAttestFrame.
+  SI6/B10 prerequisites/server/IMAGE/slots/FDcustody/RSS/caps/timeout/authority.register remain
+  explicit before fullSI6A/B6/S09/Phase6 acceptance. AMD6/PC2-14 and Codexwithout-o govern.
+  Source only afterclaimcommit+sync; ROOT Git/docs/index. No account/capture/paidmodel/deploy.
+
 - 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: B6 component8 source checkpoint.
   BrainRunner now implements fixed-provider/account admission, constant-only env preflight,
   native request/result JSON revalidation and exact correlation/version/model/deadline checks,
@@ -7248,6 +7272,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Official provider account/subscription login and future-brain audit (2026-10-21 user requests) | laptop win-naji, Codex successor 01a16039-a535-7ca0-9f5f-3036fa31388a to interrupted 01a15df5-6257-7fc3-afe6-b80353d44d12 | ACTIVE SAME. All8 formalplan B13/B14/B15. CACHE dispatch87/root7a67c7aa+B2grounding75/roota317525b+precall63x4/root87e6bae2 accepted boundedly; actual adapters/READY/account/deliveredbytes/journal pending. v6FAILED/15s/noinstall/causeUNKNOWN; no retry/deploy/tuning/account/model. |
 | Decision-quality uplift (existing B2/B3/B6/B8/LE owners) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
 | Linux SAFE BOX foundation (existing SI3/SI7) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
+| Phase6 B6/SI6A protocol/profile preparation | win-naji; Codex01a16a93 ROOT / handoff_audit; SAME PR13 | Exact8newpaths CLAIMED; ROOT MANIFEST rows only. Pure peer-bound protocol/trustedprofiles; source release aftersync, actualserver/IMAGE/SI6/B10/fullacceptance OPEN. |
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |

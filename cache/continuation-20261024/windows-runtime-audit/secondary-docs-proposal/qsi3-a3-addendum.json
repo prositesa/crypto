@@ -1,0 +1,45 @@
+{
+  "DEPLOYMENT_required_vault_note": "The planned Linux VPS/brain/sbox/workshop layout must coexist with the accepted interim A3 custody law. Do not require a Windows credential store or assert completed SI9 migration. Linux core vault and separate SI3 vault each need their own valid implementation/native evidence; public CLI portability does not prove secret-backend completion.",
+  "E0_diagnostic_eb93_still_frozen_unapplied_native0": true,
+  "SECURITY_required_current_text": "Current product runtime is Linux on the router. Q-SI3-1/A3 intentionally retains the program-side Linux vault and current core KeyManager/raw-key custody until SI9; SAFE_BOX-only custody is a later migration, not current truth. The separately built SAFE_BOX vault shares format/KAT data, never a cross-process package import. Historical Windows credential stores, SID/DACL/named pipes, Job Objects and WSL mechanisms confer no current implementation permission. Preserve all non-platform financial/security requirements and the 5second vault budget.",
+  "base_proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\secondary-docs-proposal\\proposal.json",
+    "sha256": "418dcea01d7f3245330ce0d75effa0ac16ee94b9a0eef5ef8939360674ef24b5"
+  },
+  "controlling_user_decision": {
+    "exact_excerpt": "## 2026-10-23 \u2014 Q-SI3-1: the program keeps its own vault until SI9 (no lock opened)\n\nAsked (.cache/si-impl/SI3/decisions.md section 7) which vault the program uses before SI9 moves the\nsafe box into its own container: 1 = its own vault, no lock opened (data moved to the safe-box vault\nat SI9; the vault code exists twice until then), or 2 = open his lock once so the program uses the\nsafe-box vault directly. The user chose 1 (\u00ab1: the program uses its own vault until SI9, without\nopening any lock\u00bb). So: no TMP-SB-L6 shim, no ignore_imports on AR-SB-02, the LOCKED INVARIANT\nassertion and test_boundary.py stay untouched; L6 builds a program-side vault until SI9 and SI9\nmigrates its data; no risk limit or the 5-second vault budget changes.\n",
+    "inclusive_lines": [
+      800,
+      809
+    ],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md",
+    "sha256": "4aec988f4cf8c8e4f41f95c7eda593785817ecc9041fe365097db53e86495772"
+  },
+  "exact_Glossary_Vault_candidate_not_applied": {
+    "after": "| `Vault` | core | Program-side secret-storage boundary targeting the native Linux L6 backend. Under Q-SI3-1/A3, the program retains its own vault and current KeyManager/raw-key custody until SI9; the separate SI3 SAFE_BOX copy shares the pinned format/KAT data without cross-imports. SI9 owns migration/removal. Windows Credential Manager/DPAPI is historical, not a production backend; implementation/readiness requires its actual native evidence | SECURITY; Q-SI3-1 |",
+    "before": "| `Vault` | core | Reads exchange secrets from Credential Manager or the DPAPI file; used by `core` only | SECURITY |",
+    "line_observed": 507,
+    "path": "docs/GLOSSARY.md",
+    "preserved": "Canonical component name and core owner, interim custody, approved dual-code/shared-data boundary; no claim backend is already deployed/accepted."
+  },
+  "pyproject_rule": "Textual guidance must describe this interim Linux core-vault boundary truthfully while retaining actual forbidden_modules/import fences. Do not replace a Windows hard import with a fake LinuxVault or a cross-import to trader_safebox.vault.",
+  "required_core_vs_safebox_semantics": [
+    "Until SI9, native Linux program-side CORE vault is authorized, with current KeyManager/keypairs and interim core tvk1/raw-secret custody; do not falsely claim every exchange key is already SAFE_BOX-only.",
+    "A separate SAFE_BOX SI3 vault implementation is also authorized. Both use the same L6 format and one shared known-answer DATA file; there is no code import across the boundary and no runtime use of the SAFE_BOX vault by the program before SI9.",
+    "SI9 owns import-legacy/data migration and later removal of the program-side copy, exactly under the existing plan. Target multiple containers remain Linux on router, not Windows runtime.",
+    "No TMP-SB-L6 shim, AR-SB-02 ignore_imports, cross-import, locked INVARIANT/test_boundary edit, risk-limit change or 5second flock-budget change.",
+    "Recover and continue existing L6/L7/SI3 artifacts with KR4. 'Avoid duplicate work' means do not recreate saved code; it must not be misread as banning the explicitly authorized dual CORE+SAFE_BOX implementations."
+  ],
+  "retained_A3_rationale": {
+    "exact_excerpt": "**A3. The program keeps its own vault until SI9 (RECOMMENDED DEFAULT).** L6 is built as\nlinux:302-356 wrote it, in src/trader/admin/vault (CORE): vaultkey, fileformat, filevault,\nvault_commands, process_guard, with its one SCOPE-CRED row (linux:325). The box vault (SI3: the 13\ncache parts as trader_safebox/vault) is built and tested in tests/safebox but no trader* module\nimports it and it runs nowhere before SI9. Both read and write the one L6 file format, pinned by one\nknown-answer file that both suites read (a data file, not an import). At SI9 `trader-vault\nimport-legacy` (a20) moves the data into sbox's vault, and the core vault is deleted where si:2120\nremoves the shim. SI4's box parts are built for SI9 as planned; until SI9 the program keeps its\ncurrent KeyManager (keypairs.py, b7).\n- Class: CORE (the core vault, L6 as designed) and SAFE_BOX (the box vault, SI3), plus lead plan\n  amendments (section 9). Not LOCKED: no INVARIANT node, no box socket, verb or peer, no contract\n  exception.\n- For: AR-SB-01, AR-SB-02 and AR-SB-03 hold with no exception (the P5-E0 vault clause names\n  trader_safebox.vault, which nothing outside the box imports); C28, TW1 and TW4 (a19) hold from the\n  start; test_boundary.py, a14 and a15 stay as they are; at run time it equals A1 until SI9 (core\n  holds tvk1 and the secrets, as C29 and L6 already accept, si:263, linux:448); dumpable 0 through\n  core's in-process process_guard (linux:305, :346).\n- Against: the vault code exists twice until SI9 (a CORE copy for the program and a SAFE_BOX copy\n  for the box, each reviewed in its class); format drift is guarded only by the shared known-answer\n  file; more work than A1; the lead reverses the SI design's resolution C29 and LX AMENDMENT 6; the\n  L6 tests stay in tests/unit instead of moving to tests/safebox/vault (si:1845).",
+    "historical_status_qualification": "Old paper header said nothing adopted at authorship; the later recorded user choice Q-SI3-1 explicitly adopts A3 and controls this proposal.",
+    "inclusive_lines": [
+      179,
+      199
+    ],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-impl\\SI3\\decisions.md",
+    "sha256": "c04e4b01875be629f1498ad7b4cc866c16fe9f8ab0c9cf88f24f0601c523e533"
+  },
+  "status": "QSI3_A3_AUTHORITY_ADDED_TO_UNAPPLIED_SECONDARY_DOCS_PROPOSAL",
+  "tracked_edits_source_imports_tests_Git_or_deploy": 0
+}

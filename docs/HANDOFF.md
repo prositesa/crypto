@@ -167,6 +167,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: P6 existing claim delegated, no new lane.
+  mv14c_review owns ONLY cli_fixtures.py/test_fixture_conformance.py and
+  tests/fixtures/brain/README.md + new tests/fixtures/brain/grok_cli/**; grok/** in earlier
+  claim was a directory-spelling error (the loader uses provider.value). ROOT keeps spec/config.
+  Parser three paths and prep four paths are FROZEN/staticGREEN, awaiting coherent native run.
+  Preserve old providers' matrix expectations and fixture bytes; Grok derives only from saved
+  sanitized captures, with independent reasons and honest synthetic negatives. No service calls.
+  Phase5 full E0 source release delivered after sync43211 EXIT0; same nine owned paths.
+  Latest user's proposed R9 equality-three work is already implemented and accepted; no replay.
+  P4 immutable97e sequential pair75901 and property shards94629 continue, phase acceptance OPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: RESUME existing Phase5 E0 by latest direct user request.
   SAME codex/p5-e0-guardrails/.claude/worktrees/codex-p5-e0-guardrails from committedeb2501614;
   originaltwofiles pinnedb358d0bd/a818e330 and recoveryZIP saved; no new worktree or memory.
@@ -204,7 +215,7 @@ commit. History stays in git; this file says only what is true now.
   ROOT brain_specs.py/keys.py/test_specs.py/test_specs_grok.py +config test_defaults.py/
   test_loader_fail_closed.py; exactGrokcase updates only, otherdisabledproviders remainheld.
   handoff_audit new trader_harness/providers/grok/__init__.py+prep.py, test_prep_grok.py,
-  architecture/rules/scope_brain.py. ROOT corpus tests/fixtures/brain/grok/**+brainREADME,
+  architecture/rules/scope_brain.py. mv14c_review corpus tests/fixtures/brain/grok_cli/**+brainREADME,
   cli_fixtures.py/test_fixture_conformance.py. Complete prep/capturedrequiredfixtures before
   accepting Grok own-never_true removal. Label captured vsderivedARGV precisely; no newcall.
   No source edits untilclaimcommit+sync success. ExistingCodex bytes/tests preserved where

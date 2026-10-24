@@ -1,0 +1,104 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_pool_cost.py:359:5
+    |
+357 |     assert inputs.fees[0].as_of_utc_ns == inputs.now_utc_ns
+358 |     market = inputs.market(spec.key)
+359 |     assert market is not None and market.mark is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |     assert market.mark.as_of_utc_ns == inputs.now_utc_ns
+361 |     assert market.last_price_as_of_utc_ns == inputs.now_utc_ns
+    |
+help: Break down assertion into multiple parts
+    |
+358 |     market = inputs.market(spec.key)
+    -     assert market is not None and market.mark is not None
+359 +     assert market is not None
+360 +     assert market.mark is not None
+361 |     assert market.mark.as_of_utc_ns == inputs.now_utc_ns
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_pool_cost.py:381:5
+    |
+379 |     assert refusal is not None, "KRAKEN_PF was given an undocumented opening pool cost"
+380 |     assert refusal.code is RiskCode.CALC_FAILURE
+381 |     assert "KRAKEN_PF" in str(refusal) and "pool cost" in str(refusal)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+380 |     assert refusal.code is RiskCode.CALC_FAILURE
+    -     assert "KRAKEN_PF" in str(refusal) and "pool cost" in str(refusal)
+381 +     assert "KRAKEN_PF" in str(refusal)
+382 +     assert "pool cost" in str(refusal)
+383 |
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\risk\test_cash_pool_cost.py:388:38
+    |
+386 |     refusal = None
+387 |     try:
+388 |         risk_book._pool_cost_exact(  # noqa: SLF001 - pin its independent unsupported-model branch
+    |                                      ^^^^^^^^^^^^^^
+389 |             inputs,
+390 |             spec,
+    |
+help: Remove unused `noqa` directive
+    |
+387 |     try:
+    -         risk_book._pool_cost_exact(  # noqa: SLF001 - pin its independent unsupported-model branch
+388 +         risk_book._pool_cost_exact(
+389 |             inputs,
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_pool_cost.py:400:5
+    |
+398 |     assert refusal is not None, "KRAKEN_PF was given an undocumented raw opening pool cost"
+399 |     assert refusal.code is RiskCode.CALC_FAILURE
+400 |     assert "KRAKEN_PF" in str(refusal) and "pool cost" in str(refusal)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+399 |     assert refusal.code is RiskCode.CALC_FAILURE
+    -     assert "KRAKEN_PF" in str(refusal) and "pool cost" in str(refusal)
+400 +     assert "KRAKEN_PF" in str(refusal)
+401 +     assert "pool cost" in str(refusal)
+402 |
+    |
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\risk\test_cash_pool_cost.py:408:40
+    |
+406 |     inputs = book_inputs((spec,), accounts=(), taker=Decimal(".0005"))
+407 |     terms = make_terms()
+408 |     raw = risk_book._pool_cost_exact(  # noqa: SLF001 - pin both admitted model-budget rows
+    |                                        ^^^^^^^^^^^^^^
+409 |         inputs,
+410 |         spec,
+    |
+help: Remove unused `noqa` directive
+    |
+407 |     terms = make_terms()
+    -     raw = risk_book._pool_cost_exact(  # noqa: SLF001 - pin both admitted model-budget rows
+408 +     raw = risk_book._pool_cost_exact(
+409 |         inputs,
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_cash_verifier_cost.py:217:5
+    |
+215 |     assert refusal is not None, "KRAKEN_PF was given an undocumented independent opening budget"
+216 |     assert type(refusal) is ValueError
+217 |     assert "KRAKEN_PF" in str(refusal) and "pool cost" in str(refusal)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+216 |     assert type(refusal) is ValueError
+    -     assert "KRAKEN_PF" in str(refusal) and "pool cost" in str(refusal)
+217 +     assert "KRAKEN_PF" in str(refusal)
+218 +     assert "pool cost" in str(refusal)
+    |
+
+Found 6 errors.
+[*] 6 fixable with the `--fix` option.

@@ -167,6 +167,12 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: P6-CHATGPT-CORPUS focused Linux leg B GREEN:
+  2327 PASS/0 fail/0 skip on the router's environment (Python 3.14.8 x86_64), branch snapshot 1219
+  files incl. the codex corpus (run of 15:09Z). The codex slice's buildable work is DONE; only the
+  full gate (3 slots, queued behind H4) and a future real codex quota capture remain before B13
+  Codex acceptance. Grok slice starts now (same claim family, B13 continuation).
+
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: PHASE 6 CODEX CORPUS DELIVERED (9fb874d37 on
   PR #13). codex_cli joined the S01-S26 fixture matrix + K01/K02 controls: CAPTURED S01 (success,
   n=5840), S02 (schema-constrained n=0 — semantic mismatch is B2 grounding's, expectation honestly

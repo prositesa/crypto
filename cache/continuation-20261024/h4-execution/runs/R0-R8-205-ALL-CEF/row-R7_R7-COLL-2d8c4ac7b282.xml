@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.635" timestamp="2026-10-24T09:29:01.260244+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_book" name="test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress" time="0.007"><failure message="ValueError: not enough values to unpack (expected 1, got 0)">def test_a_coin_wallet_is_long_exposure_in_net_underlying_cluster_and_stress() -&gt; None:
+        account = make_account(pools=(make_pool(), coin_pool("0.05")))
+        metrics = metrics_of(btc_inputs(accounts=(account,)))
+&gt;       (row,) = metrics.collateral_coins()
+        ^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/unit/risk/test_book.py:438: ValueError</failure></testcase><testcase classname="tests.unit.risk.test_book" name="test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta" time="0.007"><failure message="ValueError: not enough values to unpack (expected 1, got 0)">def test_a_partial_short_leaves_the_rest_of_the_wallet_as_delta() -&gt; None:
+        account = make_account(pools=(make_pool(), coin_pool("0.05")), positions=(coin_short(20),))
+        metrics = metrics_of(btc_inputs(accounts=(account,)))
+&gt;       (row,) = metrics.collateral_coins()
+        ^^^^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+tests/unit/risk/test_book.py:471: ValueError</failure></testcase></testsuite></testsuites>

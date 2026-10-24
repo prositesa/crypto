@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_no_aggregate_market_loss_trip_and_no_other_venue_reset __________
+
+    def test_no_aggregate_market_loss_trip_and_no_other_venue_reset() -> None:
+        aggregate = state(scope=RiskScope.aggregate())
+        result = evaluate_trips(aggregate, observation(equity=D(130)), POLICY)
+        assert result.state.trips == ()
+        other = state(scope=RiskScope.of_venue(VenueId.BYBIT))
+        first = state().model_copy(
+            update={"working": WorkingLimits(daily_loss=D(".20"), drawdown=D(".25"))}
+        )
+        stopped = evaluate_trips(first, observation(equity=D(149)), POLICY)
+>       assert stopped.step_resets == (RiskScope.of_venue(VenueId.BINANCE),)
+E       AssertionError: assert (RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None),) == (RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),)
+E         
+E         At index 0 diff: RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None) != RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)
+E         
+E         Full diff:
+E           (
+E               RiskScope(
+E         -         kind=<ScopeKind.VENUE: 'VENUE'>,
+E         ?                         ^ ^^    ^ ^^
+E         +         kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>,
+E         ?                         ^^^^ ^^^    ^^^^ ^^^
+E         -         venue=<VenueId.BINANCE: 'BINANCE'>,
+E         +         venue=None,
+E               ),
+E           )
+
+tests/unit/risk/test_state.py:252: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_no_aggregate_market_loss_trip_and_no_other_venue_reset
+1 failed in 0.47s

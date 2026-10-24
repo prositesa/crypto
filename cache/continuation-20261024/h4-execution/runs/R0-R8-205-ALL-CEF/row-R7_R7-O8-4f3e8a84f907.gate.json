@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero",
+   "kind": "failed",
+   "fingerprint": "6da267f6987d374bd93d556e6ceb345f442c2d0921baef0792567630f7122f84",
+   "lines": [
+    "E       AssertionError: assert Decimal('-5000.00000000') == 0",
+    "E        +  where Decimal('-5000.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('15000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', side=<PositionDirection.SHORT: 'SHORT'>, underlying='BTC', c"
+   ]
+  }
+ ],
+ "skips": {}
+}

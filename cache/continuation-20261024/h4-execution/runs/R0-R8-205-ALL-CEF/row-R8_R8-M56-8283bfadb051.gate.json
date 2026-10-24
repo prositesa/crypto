@@ -1,0 +1,58 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[ENGINE_FAULT-ENGINE_FAULT]",
+   "kind": "failed",
+   "fingerprint": "c4302ec90fd59d1c10b899dc1440e5be121262b86215a0b50e24908287a5f398",
+   "lines": [
+    "E           Failed: DID NOT RAISE ResumeRefusedError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[USER_STOP-STOP_LIVE]",
+   "kind": "failed",
+   "fingerprint": "c4302ec90fd59d1c10b899dc1440e5be121262b86215a0b50e24908287a5f398",
+   "lines": [
+    "E           Failed: DID NOT RAISE ResumeRefusedError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[RECON_UNRESOLVED-RECON_UNRESOLVED]",
+   "kind": "failed",
+   "fingerprint": "c4302ec90fd59d1c10b899dc1440e5be121262b86215a0b50e24908287a5f398",
+   "lines": [
+    "E           Failed: DID NOT RAISE ResumeRefusedError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[LIQUIDATION-LIQUIDATION]",
+   "kind": "failed",
+   "fingerprint": "c4302ec90fd59d1c10b899dc1440e5be121262b86215a0b50e24908287a5f398",
+   "lines": [
+    "E           Failed: DID NOT RAISE ResumeRefusedError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]",
+   "kind": "failed",
+   "fingerprint": "c4302ec90fd59d1c10b899dc1440e5be121262b86215a0b50e24908287a5f398",
+   "lines": [
+    "E           Failed: DID NOT RAISE ResumeRefusedError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]",
+   "kind": "failed",
+   "fingerprint": "c4302ec90fd59d1c10b899dc1440e5be121262b86215a0b50e24908287a5f398",
+   "lines": [
+    "E           Failed: DID NOT RAISE ResumeRefusedError"
+   ]
+  }
+ ],
+ "skips": {}
+}

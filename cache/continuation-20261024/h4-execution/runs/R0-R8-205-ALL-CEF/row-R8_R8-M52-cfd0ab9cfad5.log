@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak __
+
+    def test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak() -> None:
+        original = state()
+        rows = (outcome(1, "-1"), outcome(2, "0"), outcome(3, "-1", venue=ContractVenue.BYBIT_LINEAR))
+        observed = evaluate_trips(original, observation(now_ns=NOW + 10, outcomes=rows), POLICY).state
+>       assert observed.consecutive_losses == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False), day=DayLedger(day_key=0, start_nav=Rational(numerator=1, denominator=1), latched=False), working=WorkingLimits(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.10'), drawdown=Decimal('0.15'), fast=Decimal('0.02'), daily_pending=None, drawdown_pending=None), trips=(), consecutive_losses=0, malformed_streak=0, outcomes_seen=('trd_00000000000000000000000001', 'trd_00000000000000000000000002'), last_outcome_key=(10000000002, 'trd_00000000000000000000000002'), last_losses=(), kelly=(), served_intent_ids=(), faults=(), incident_ids=(), equity_points=(EquityPoint(at_ns=10000000000, nav=Rational(numerator=1, denominator=1)), EquityPoint(at_ns=10000000010, nav=Rational(numerator=1, denominator=1))), guard_disagreements=(), headroom_refusals=(), consumed_resumes=(), resume_authorizations=(), trip_sequence=0, flow_ids=(), outage_started_ns=None, resume_remaining=0, resume_multiplier=Decimal('0.5'), last_observed_ns=10000000010, last_guard_seq=None, last_guard_as_of_ns=None, last_guard_sha256=None, equity_estimated=False, working_reset_pending=False).consecutive_losses
+
+tests/unit/risk/test_state.py:171: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_state.py::test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak
+1 failed in 0.54s

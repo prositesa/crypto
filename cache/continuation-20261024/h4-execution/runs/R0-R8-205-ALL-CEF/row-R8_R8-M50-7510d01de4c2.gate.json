@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_state.py::test_day_latch_releases_at_exact_corrected_midnight",
+   "kind": "failed",
+   "fingerprint": "aa6b3596ea2a81f1aead44ba3cf06b8d14b96af435f3dc76bd26e83d4686460a",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = DayLedger(day_key=1, start_nav=Rational(numerator=1, denominator=1), latched=True).latched",
+    "E        +    where DayLedger(day_key=1, start_nav=Rational(numerator=1, denominator=1), latched=True) = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('179'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('179'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=179, denominator=200), hwm_nav=Rational(numerator=1, de"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool",
+   "kind": "failed",
+   "fingerprint": "33b5e86396d9d7d49f2496da3b05f092e7afb553ad9e724587af08ae643cbada",
+   "lines": [
+    "E       AssertionError: assert Decimal('10600.00000000') == Decimal('10300')",
+    "E        +  where Decimal('10600.00000000') = equity_for_sizing(RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('9800'",
+    "E        +  and   Decimal('10300') = Decimal(10300)"
+   ]
+  }
+ ],
+ "skips": {}
+}

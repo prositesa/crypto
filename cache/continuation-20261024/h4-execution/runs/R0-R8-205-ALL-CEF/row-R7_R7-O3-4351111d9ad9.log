@@ -1,0 +1,56 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol _________
+
+    def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
+        coins = ("BTC", "ETH", "SOL", "AVAX", "XRP")
+        specs = [coin_spec(coin) for coin in coins]
+        gold = coin_spec("XAU")
+        reservation = make_reservation(
+            reservation_id="rsv-xau",
+            symbol="XAUUSDT",
+            trade_ref=None,
+            quantity=Decimal(5),
+            entry_price=PRICE,
+            stop_price=Decimal(95),
+            margin=Decimal(100),
+        )
+        inputs = book_inputs(
+            [*specs, gold, coin_spec("DOGE")],
+            positions=[held(spec, stop_price=Decimal("99.9")) for spec in specs],
+            reservations=(reservation,),
+        )
+        terms = make_terms(
+            stress_moves={(c, s): STRESS for c in (*coins, "XAU", "DOGE") for s in (LONG, SHORT)},
+            clusters=(("AVAX", "BTC", "DOGE", "ETH", "SOL", "XRP"), ("XAU",)),
+        )
+        equity = equity_for_sizing(inputs, BINANCE, terms)
+        metrics = book_metrics(scope=BINANCE, equity=equity, exposures=book_exposures(inputs, terms))
+        assert metrics.position_count == LIMITS.max_open_positions
+        for spec, expected in ((specs[0], None), (gold, None), (coin_spec("DOGE"), Decimal(0))):
+            rows = cap_headroom(
+                metrics,
+                cap_candidate(
+                    inputs,
+                    spec,
+                    terms,
+                    side=LONG,
+                    order_kind=OrderKind.LIMIT,
+                    entry_price=PRICE,
+                    unit_loss=Decimal("0.1"),
+                    margin_type=MarginType.ISOLATED,
+                    leverage=5,
+                ),
+                LIMITS,
+                base_equity=equity,
+            )
+            count = cap_of(rows, "max_open_positions")
+            assert count.code is RiskCode.LIMIT_OPEN_POSITIONS
+>           assert count.max_quantity == expected
+E           AssertionError: assert None == Decimal('0')
+E            +  where None = CapHeadroom(code=<RiskCode.LIMIT_OPEN_POSITIONS: 'RISK.LIMIT_OPEN_POSITIONS'>, key='risk.limits.max_open_positions', used=Decimal('6'), limit=Decimal('6'), unit_use=Decimal('0'), max_quantity=None, exact_unit_use=None, pool_cost=None).max_quantity
+
+tests/unit/risk/test_book.py:725: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol
+1 failed in 0.59s

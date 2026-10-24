@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero ______
+
+    def test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero() -> None:
+        account = make_account(pools=(make_pool(), coin_pool("0.05")), positions=(coin_short(50),))
+        metrics = metrics_of(btc_inputs(accounts=(account,)))
+        assert metrics.collateral_coins() == ()
+>       assert metrics.net == 0
+E       AssertionError: assert Decimal('-5000.00000000') == 0
+E        +  where Decimal('-5000.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('15000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', side=<PositionDirection.SHORT: 'SHORT'>, underlying='BTC', cluster='AVAX', family=<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, sectors=(), margin_asset='BTC', notional=Decimal('-5000.00000000'), delta=Decimal('-5000.00000000'), risk=Decimal('250.00000000'), stress=Decimal('1500.00000000'), margin=Decimal('1000.00000000')),), gross=Decimal('5000.00000000'), net=Decimal('-5000.00000000'), long_side=Decimal('0'), short_side=Decimal('5000.00000000'), open_risk=Decimal('250.00000000'), stress=Decimal('1500.00000000'), margin=Decimal('1000.00000000'), underlyings=mappingproxy({'BTC': CoinUse(gross=Decimal('5000.00000000'), delta=Decimal('-5000.00000000'), risk=Decimal('250.00000000'))}), clusters=mappingproxy({'AVAX': Decimal('250.00000000')}), families=mappingproxy({<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('250.00000000')}), sectors=mappingproxy({}), instruments=mappingproxy({InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP'): InstrumentUse(notional=Decimal('5000.00000000'), risk=Decimal('250.00000000'), stress=Decimal('1500.00000000'))}), counted=frozenset({InstrumentKey(segment=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP')})).net
+
+tests/unit/risk/test_book.py:460: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero
+1 failed in 0.59s

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.394" timestamp="2026-10-24T09:30:32.139024+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_state" name="test_no_aggregate_market_loss_trip_and_no_other_venue_reset" time="0.007"><failure message="AssertionError: assert (RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None),) == (RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;),)&#10;  &#10;  At index 0 diff: RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None) != RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)&#10;  &#10;  Full diff:&#10;    (&#10;        RiskScope(&#10;  -         kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,&#10;  ?                         ^ ^^    ^ ^^&#10;  +         kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;,&#10;  ?                         ^^^^ ^^^    ^^^^ ^^^&#10;  -         venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,&#10;  +         venue=None,&#10;        ),&#10;    )">def test_no_aggregate_market_loss_trip_and_no_other_venue_reset() -&gt; None:
+        aggregate = state(scope=RiskScope.aggregate())
+        result = evaluate_trips(aggregate, observation(equity=D(130)), POLICY)
+        assert result.state.trips == ()
+        other = state(scope=RiskScope.of_venue(VenueId.BYBIT))
+        first = state().model_copy(
+            update={"working": WorkingLimits(daily_loss=D(".20"), drawdown=D(".25"))}
+        )
+        stopped = evaluate_trips(first, observation(equity=D(149)), POLICY)
+&gt;       assert stopped.step_resets == (RiskScope.of_venue(VenueId.BINANCE),)
+E       AssertionError: assert (RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None),) == (RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;),)
+E         
+E         At index 0 diff: RiskScope(kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;, venue=None) != RiskScope(kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;, venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;)
+E         
+E         Full diff:
+E           (
+E               RiskScope(
+E         -         kind=&lt;ScopeKind.VENUE: 'VENUE'&gt;,
+E         ?                         ^ ^^    ^ ^^
+E         +         kind=&lt;ScopeKind.AGGREGATE: 'AGGREGATE'&gt;,
+E         ?                         ^^^^ ^^^    ^^^^ ^^^
+E         -         venue=&lt;VenueId.BINANCE: 'BINANCE'&gt;,
+E         +         venue=None,
+E               ),
+E           )
+
+tests/unit/risk/test_state.py:252: AssertionError</failure></testcase></testsuite></testsuites>

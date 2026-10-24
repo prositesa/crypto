@@ -1,0 +1,35 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected ______
+
+    def test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected() -> None:
+        metrics = metrics_of(four_longs())
+        # 4 x 5 units x (100 - 95) = 100 USD = 1% of 10,000: the cap, exactly.
+>       assert metrics.clusters == {"AVAX": Decimal(100)}
+E       AssertionError: assert mappingproxy({'AVAXUSDT': Decimal('25.00000000'), 'BTCUSDT': Decimal('25.00000000'), 'ETHUSDT': Decimal('25.00000000'), 'SOLUSDT': Decimal('25.00000000')}) == {'AVAX': Decimal('100')}
+E         
+E         Left contains 4 more items:
+E         {'AVAXUSDT': Decimal('25.00000000'),
+E          'BTCUSDT': Decimal('25.00000000'),
+E          'ETHUSDT': Decimal('25.00000000'),
+E          'SOLUSDT': Decimal('25.00000000')}
+E         Right contains 1 more item:
+E         {'AVAX': Decimal('100')}
+E         
+E         Full diff:
+E         - {
+E         + mappingproxy({
+E         -     'AVAX': Decimal('100'),
+E         ?                      ^
+E         +     'AVAXUSDT': Decimal('25.00000000'),
+E         ?          ++++            ^^^^^^^^^
+E         - }
+E         +     'BTCUSDT': Decimal('25.00000000'),
+E         +     'ETHUSDT': Decimal('25.00000000'),
+E         +     'SOLUSDT': Decimal('25.00000000'),
+E         + })
+
+tests/unit/risk/test_portfolio_correlation.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_portfolio_correlation.py::test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected
+1 failed in 0.46s

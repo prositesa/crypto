@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_book.py::test_the_position_notional_cap_is_on_the_base_equity",
+   "kind": "failed",
+   "fingerprint": "92d130a25de6e34a53f645769982c4470a67b67875cd56c88aa2f721bd139e62",
+   "lines": [
+    "E       AssertionError: assert Fraction(15, 1) == (Fraction(250, 1) / 100)",
+    "E        +  where Fraction(15, 1) = Fraction((Decimal('15.000')))",
+    "E        +    where Decimal('15.000') = CapHeadroom(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, key='risk.limits.max_position_notional_fraction', used=Decimal('1000.00000000'), limit=Decimal('2500.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('15.000'), exact_unit_use=Fraction(100, 1), pool_cost=None).max_quantity",
+    "E        +      where CapHeadroom(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RISK.LIMIT_POSITION_NOTIONAL'>, key='risk.limits.max_position_notional_fraction', used=Decimal('1000.00000000'), limit=Decimal('2500.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('15.000'), exact_unit_use=Fraction(100, 1), pool_cost=None) = cap_of((CapHeadroom(code=<RiskCode.LIMIT_POSITION_NOTIONAL: 'RI"
+   ]
+  }
+ ],
+ "skips": {}
+}

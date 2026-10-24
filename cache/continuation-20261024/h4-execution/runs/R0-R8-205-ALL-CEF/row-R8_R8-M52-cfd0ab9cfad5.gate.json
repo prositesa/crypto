@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_state.py::test_loss_counters_are_per_venue_idempotent_and_breakeven_keeps_the_streak",
+   "kind": "failed",
+   "fingerprint": "97eae655f02fff8b9fcfa13dfecca7f2d176ddee720b505d0754ec2392cb22c4",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi"
+   ]
+  }
+ ],
+ "skips": {}
+}

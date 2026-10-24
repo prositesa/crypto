@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.607" timestamp="2026-10-24T09:29:34.586390+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_book" name="test_the_net_cap_gives_more_room_against_the_net_than_with_it" time="0.007"><failure message="AssertionError: assert Fraction(106, 1) == (Fraction(9400, 1) / 100)&#10; +  where Fraction(106, 1) = Fraction((Decimal('106.000')))&#10; +    where Decimal('106.000') = CapHeadroom(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, key='risk.limits.max_net_exposure_fraction', used=Decimal('600.00000000'), limit=Decimal('10000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('106.000'), exact_unit_use=Fraction(100, 1), pool_cost=None).max_quantity">def test_the_net_cap_gives_more_room_against_the_net_than_with_it() -&gt; None:
+        inputs = long_and_short()
+        metrics = metrics_of(inputs)
+        limit = Fraction(LIMITS.max_net_exposure_fraction) * Fraction(EQUITY)
+        for side, room in ((LONG, limit - 600), (SHORT, limit + 600)):
+            rows = cap_headroom(metrics, candidate(inputs, SOL, side), LIMITS, base_equity=EQUITY)
+            net = cap_of(rows, "max_net_exposure_fraction")
+            assert net.code is RiskCode.LIMIT_ACCOUNT_EXPOSURE
+&gt;           assert Fraction(net.max_quantity or 0) == room / 100
+E           AssertionError: assert Fraction(106, 1) == (Fraction(9400, 1) / 100)
+E            +  where Fraction(106, 1) = Fraction((Decimal('106.000')))
+E            +    where Decimal('106.000') = CapHeadroom(code=&lt;RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'&gt;, key='risk.limits.max_net_exposure_fraction', used=Decimal('600.00000000'), limit=Decimal('10000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('106.000'), exact_unit_use=Fraction(100, 1), pool_cost=None).max_quantity
+
+tests/unit/risk/test_book.py:798: AssertionError</failure></testcase></testsuite></testsuites>

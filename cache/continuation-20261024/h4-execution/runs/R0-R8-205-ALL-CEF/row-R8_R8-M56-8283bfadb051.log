@@ -1,0 +1,184 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_human_only_stops_require_the_matching_safe_box_act[ENGINE_FAULT-ENGINE_FAULT] _
+
+kind = <TripKind.ENGINE_FAULT: 'ENGINE_FAULT'>
+human_kind = <HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'>
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -> None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+>           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:160: Failed
+_ test_human_only_stops_require_the_matching_safe_box_act[USER_STOP-STOP_LIVE] _
+
+kind = <TripKind.USER_STOP: 'USER_STOP'>
+human_kind = <HumanResumeKind.STOP_LIVE: 'STOP_LIVE'>
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -> None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+>           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:160: Failed
+_ test_human_only_stops_require_the_matching_safe_box_act[RECON_UNRESOLVED-RECON_UNRESOLVED] _
+
+kind = <TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'>
+human_kind = <HumanResumeKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'>
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -> None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+>           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:160: Failed
+_ test_human_only_stops_require_the_matching_safe_box_act[LIQUIDATION-LIQUIDATION] _
+
+kind = <TripKind.LIQUIDATION: 'LIQUIDATION'>
+human_kind = <HumanResumeKind.LIQUIDATION: 'LIQUIDATION'>
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -> None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+>           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:160: Failed
+_ test_human_only_stops_require_the_matching_safe_box_act[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED] _
+
+kind = <TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'>
+human_kind = <HumanResumeKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'>
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -> None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+>           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:160: Failed
+_ test_human_only_stops_require_the_matching_safe_box_act[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE] _
+
+kind = <TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'>
+human_kind = <HumanResumeKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'>
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -> None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+>           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:160: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[ENGINE_FAULT-ENGINE_FAULT]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[USER_STOP-STOP_LIVE]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[RECON_UNRESOLVED-RECON_UNRESOLVED]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[LIQUIDATION-LIQUIDATION]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]
+FAILED tests/unit/risk/test_kill_switch.py::test_human_only_stops_require_the_matching_safe_box_act[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]
+6 failed in 0.70s

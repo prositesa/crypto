@@ -1,0 +1,39 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_portfolio_correlation.py::test_cr03_four_longs_fill_the_cluster_and_a_fifth_long_is_rejected",
+   "kind": "failed",
+   "fingerprint": "04d6a905156c50cb8e0f4e5acec3a06c6862e0dc41b9dfffdad97a5ae0ddf3b9",
+   "lines": [
+    "E       AssertionError: assert mappingproxy({'AVAXUSDT': Decimal('25.00000000'), 'BTCUSDT': Decimal('25.00000000'), 'ETHUSDT': Decimal('25.00000000'), 'SOLUSDT': Decimal('25.00000000')}) == {'AVAX': Decimal('100')}",
+    "E",
+    "E         Left contains 4 more items:",
+    "E         {'AVAXUSDT': Decimal('25.00000000'),",
+    "E          'BTCUSDT': Decimal('25.00000000'),",
+    "E          'ETHUSDT': Decimal('25.00000000'),",
+    "E          'SOLUSDT': Decimal('25.00000000')}",
+    "E         Right contains 1 more item:",
+    "E         {'AVAX': Decimal('100')}",
+    "E",
+    "E         Full diff:",
+    "E         - {",
+    "E         + mappingproxy({",
+    "E         -     'AVAX': Decimal('100'),",
+    "E         ?                      ^",
+    "E         +     'AVAXUSDT': Decimal('25.00000000'),",
+    "E         ?          ++++            ^^^^^^^^^",
+    "E         - }",
+    "E         +     'BTCUSDT': Decimal('25.00000000'),",
+    "E         +     'ETHUSDT': Decimal('25.00000000'),",
+    "E         +     'SOLUSDT': Decimal('25.00000000'),",
+    "E         + })"
+   ]
+  }
+ ],
+ "skips": {}
+}

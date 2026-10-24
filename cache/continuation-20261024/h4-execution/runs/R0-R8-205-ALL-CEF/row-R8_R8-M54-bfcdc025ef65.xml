@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.456" timestamp="2026-10-24T09:30:14.722881+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_kill_switch" name="test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts" time="0.018"><failure message="Failed: DID NOT RAISE ResumeRefusedError">def test_guard_mirrors_cannot_be_resumed_through_core_and_clear_only_with_new_facts() -&gt; None:
+        live = state(book=RiskBook.LIVE)
+        facts = guard()
+        venue = replace(
+            facts.venues[VenueId.BINANCE], daily_latch=True, drawdown_rest_until_ns=NOW + NS_PER_S
+        )
+        active = replace(facts, venues={**facts.venues, VenueId.BINANCE: venue})
+        mirrored = mirror_guard(live, active, now_ns=NOW).state
+        for trip in mirrored.trips:
+&gt;           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:284: Failed</failure></testcase></testsuite></testsuites>

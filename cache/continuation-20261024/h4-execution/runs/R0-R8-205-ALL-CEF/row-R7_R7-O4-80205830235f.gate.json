@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_book.py::test_a_dispatched_reservation_and_its_working_order_count_once",
+   "kind": "failed",
+   "fingerprint": "19d2e458385d989fd237919239e8bf1357a8226c306415b638084f985ab48d03",
+   "lines": [
+    "E       AssertionError: assert Decimal('125.00000000') == Decimal('100')",
+    "E        +  where Decimal('125.00000000') = BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('10000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='BTC', cluster='AV",
+    "E        +  and   Decimal('100') = Decimal(100)"
+   ]
+  }
+ ],
+ "skips": {}
+}

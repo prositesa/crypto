@@ -1,0 +1,95 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.RISK_PER_TRADE_RACE]",
+   "kind": "failed",
+   "fingerprint": "3a57ba1c4478f56a99f26f995ffb05fc50bba4586f581381a97a834345b96d4d",
+   "lines": [
+    "E       AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None",
+    "E        +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, d",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi",
+    "E        +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.STOP_SIDE_RACE]",
+   "kind": "failed",
+   "fingerprint": "3a57ba1c4478f56a99f26f995ffb05fc50bba4586f581381a97a834345b96d4d",
+   "lines": [
+    "E       AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None",
+    "E        +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, d",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi",
+    "E        +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.AUTHORITY_EXPIRED]",
+   "kind": "failed",
+   "fingerprint": "3a57ba1c4478f56a99f26f995ffb05fc50bba4586f581381a97a834345b96d4d",
+   "lines": [
+    "E       AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None",
+    "E        +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, d",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi",
+    "E        +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.FUNDING_RESERVE]",
+   "kind": "failed",
+   "fingerprint": "3a57ba1c4478f56a99f26f995ffb05fc50bba4586f581381a97a834345b96d4d",
+   "lines": [
+    "E       AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None",
+    "E        +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, d",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi",
+    "E        +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.CANCEL_TERMINAL]",
+   "kind": "failed",
+   "fingerprint": "3a57ba1c4478f56a99f26f995ffb05fc50bba4586f581381a97a834345b96d4d",
+   "lines": [
+    "E       AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None",
+    "E        +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, d",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi",
+    "E        +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.FEE_ABOVE_CEILING]",
+   "kind": "failed",
+   "fingerprint": "3a57ba1c4478f56a99f26f995ffb05fc50bba4586f581381a97a834345b96d4d",
+   "lines": [
+    "E       AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None",
+    "E        +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, d",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi",
+    "E        +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kill_switch.py::test_races_and_registration_refusals_do_not_count_as_disagreement[GUARD.AUTHORITY_REUSED]",
+   "kind": "failed",
+   "fingerprint": "3a57ba1c4478f56a99f26f995ffb05fc50bba4586f581381a97a834345b96d4d",
+   "lines": [
+    "E       AssertionError: assert Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) is None",
+    "E        +  where Trip(trip_id='trip_632d676ebb7662aa23cc90b37bdadafa0c1884ab445cf2a2776ac20bbe9f256c', kind=<TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'>, source=<TripSource.ENGINE: 'ENGINE'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), started_ns=10000000000, clean_since_ns=None, condition_holds=True, flatten=False) = trip(<TripKind.GUARD_DISAGREE: 'GUARD_",
+    "E        +    where trip = RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, d",
+    "E        +      where RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('200'), reference_capital=Decimal('200'), units=Rational(numerator=200, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denomi",
+    "E        +    and   <TripKind.GUARD_DISAGREE: 'GUARD_DISAGREE'> = TripKind.GUARD_DISAGREE"
+   ]
+  }
+ ],
+ "skips": {}
+}

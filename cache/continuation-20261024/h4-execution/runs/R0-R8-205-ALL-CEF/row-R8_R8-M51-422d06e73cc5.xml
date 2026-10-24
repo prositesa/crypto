@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="6" time="0.582" timestamp="2026-10-24T09:29:57.203260+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[ENGINE_FAULT-ENGINE_FAULT]" time="0.011"><failure message="Failed: DID NOT RAISE ResumeRefusedError">kind = &lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;
+human_kind = &lt;HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+            with pytest.raises(ResumeRefusedError):
+                resume(stopped, actor, trip.trip_id, "request", facts)
+        record = HumanResume(resume_id="human_1", kind=human_kind, scope=tuple(VenueId), at_ns=NOW + 1)
+        authorized = facts.model_copy(update={"guard": guard(human_resumes=(record,))})
+        for actor in (ResumeActor.HUMAN, ResumeActor.SYSTEM):
+&gt;           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:165: Failed</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[USER_STOP-STOP_LIVE]" time="0.005"><failure message="Failed: DID NOT RAISE ResumeRefusedError">kind = &lt;TripKind.USER_STOP: 'USER_STOP'&gt;
+human_kind = &lt;HumanResumeKind.STOP_LIVE: 'STOP_LIVE'&gt;
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+            with pytest.raises(ResumeRefusedError):
+                resume(stopped, actor, trip.trip_id, "request", facts)
+        record = HumanResume(resume_id="human_1", kind=human_kind, scope=tuple(VenueId), at_ns=NOW + 1)
+        authorized = facts.model_copy(update={"guard": guard(human_resumes=(record,))})
+        for actor in (ResumeActor.HUMAN, ResumeActor.SYSTEM):
+&gt;           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:165: Failed</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[RECON_UNRESOLVED-RECON_UNRESOLVED]" time="0.005"><failure message="Failed: DID NOT RAISE ResumeRefusedError">kind = &lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;
+human_kind = &lt;HumanResumeKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+            with pytest.raises(ResumeRefusedError):
+                resume(stopped, actor, trip.trip_id, "request", facts)
+        record = HumanResume(resume_id="human_1", kind=human_kind, scope=tuple(VenueId), at_ns=NOW + 1)
+        authorized = facts.model_copy(update={"guard": guard(human_resumes=(record,))})
+        for actor in (ResumeActor.HUMAN, ResumeActor.SYSTEM):
+&gt;           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:165: Failed</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[LIQUIDATION-LIQUIDATION]" time="0.005"><failure message="Failed: DID NOT RAISE ResumeRefusedError">kind = &lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;
+human_kind = &lt;HumanResumeKind.LIQUIDATION: 'LIQUIDATION'&gt;
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+            with pytest.raises(ResumeRefusedError):
+                resume(stopped, actor, trip.trip_id, "request", facts)
+        record = HumanResume(resume_id="human_1", kind=human_kind, scope=tuple(VenueId), at_ns=NOW + 1)
+        authorized = facts.model_copy(update={"guard": guard(human_resumes=(record,))})
+        for actor in (ResumeActor.HUMAN, ResumeActor.SYSTEM):
+&gt;           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:165: Failed</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]" time="0.005"><failure message="Failed: DID NOT RAISE ResumeRefusedError">kind = &lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;
+human_kind = &lt;HumanResumeKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+            with pytest.raises(ResumeRefusedError):
+                resume(stopped, actor, trip.trip_id, "request", facts)
+        record = HumanResume(resume_id="human_1", kind=human_kind, scope=tuple(VenueId), at_ns=NOW + 1)
+        authorized = facts.model_copy(update={"guard": guard(human_resumes=(record,))})
+        for actor in (ResumeActor.HUMAN, ResumeActor.SYSTEM):
+&gt;           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:165: Failed</failure></testcase><testcase classname="tests.unit.risk.test_kill_switch" name="test_human_only_stops_require_the_matching_safe_box_act[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]" time="0.007"><failure message="Failed: DID NOT RAISE ResumeRefusedError">kind = &lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;
+human_kind = &lt;HumanResumeKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;
+
+    @pytest.mark.parametrize(
+        ("kind", "human_kind"),
+        [
+            (TripKind.ENGINE_FAULT, HumanResumeKind.ENGINE_FAULT),
+            (TripKind.USER_STOP, HumanResumeKind.STOP_LIVE),
+            (TripKind.RECON_UNRESOLVED, HumanResumeKind.RECON_UNRESOLVED),
+            (TripKind.LIQUIDATION, HumanResumeKind.LIQUIDATION),
+            (TripKind.WITHDRAWALS_ENABLED, HumanResumeKind.WITHDRAWALS_ENABLED),
+            (TripKind.KEY_OR_ACCOUNT_CHANGE, HumanResumeKind.KEY_OR_ACCOUNT_CHANGE),
+        ],
+    )
+    def test_human_only_stops_require_the_matching_safe_box_act(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        stopped = evaluate_trips(state(), observation(active_conditions=(kind,)), POLICY).state
+        trip = stopped.trip(kind)
+        assert trip is not None
+        facts = ResumeFacts(now_ns=NOW + 1, condition_holds=False, reconciled=True)
+        for actor in ResumeActor:
+            with pytest.raises(ResumeRefusedError):
+                resume(stopped, actor, trip.trip_id, "request", facts)
+        record = HumanResume(resume_id="human_1", kind=human_kind, scope=tuple(VenueId), at_ns=NOW + 1)
+        authorized = facts.model_copy(update={"guard": guard(human_resumes=(record,))})
+        for actor in (ResumeActor.HUMAN, ResumeActor.SYSTEM):
+&gt;           with pytest.raises(ResumeRefusedError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_kill_switch.py:165: Failed</failure></testcase></testsuite></testsuites>

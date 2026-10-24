@@ -1,0 +1,32 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_state.py::test_no_aggregate_market_loss_trip_and_no_other_venue_reset",
+   "kind": "failed",
+   "fingerprint": "fd6b758101c0b9c3e8e42e4af8e6fcf28ebd7acdfd477fd70b86da2b0cf7b78b",
+   "lines": [
+    "E       AssertionError: assert (RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None),) == (RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>),)",
+    "E",
+    "E         At index 0 diff: RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>, venue=None) != RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               RiskScope(",
+    "E         -         kind=<ScopeKind.VENUE: 'VENUE'>,",
+    "E         ?                         ^ ^^    ^ ^^",
+    "E         +         kind=<ScopeKind.AGGREGATE: 'AGGREGATE'>,",
+    "E         ?                         ^^^^ ^^^    ^^^^ ^^^",
+    "E         -         venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E         +         venue=None,",
+    "E               ),",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

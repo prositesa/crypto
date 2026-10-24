@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_the_net_cap_gives_more_room_against_the_net_than_with_it _________
+
+    def test_the_net_cap_gives_more_room_against_the_net_than_with_it() -> None:
+        inputs = long_and_short()
+        metrics = metrics_of(inputs)
+        limit = Fraction(LIMITS.max_net_exposure_fraction) * Fraction(EQUITY)
+        for side, room in ((LONG, limit - 600), (SHORT, limit + 600)):
+            rows = cap_headroom(metrics, candidate(inputs, SOL, side), LIMITS, base_equity=EQUITY)
+            net = cap_of(rows, "max_net_exposure_fraction")
+            assert net.code is RiskCode.LIMIT_ACCOUNT_EXPOSURE
+>           assert Fraction(net.max_quantity or 0) == room / 100
+E           AssertionError: assert Fraction(106, 1) == (Fraction(9400, 1) / 100)
+E            +  where Fraction(106, 1) = Fraction((Decimal('106.000')))
+E            +    where Decimal('106.000') = CapHeadroom(code=<RiskCode.LIMIT_ACCOUNT_EXPOSURE: 'RISK.LIMIT_ACCOUNT_EXPOSURE'>, key='risk.limits.max_net_exposure_fraction', used=Decimal('600.00000000'), limit=Decimal('10000.00000000'), unit_use=Decimal('100.00000000'), max_quantity=Decimal('106.000'), exact_unit_use=Fraction(100, 1), pool_cost=None).max_quantity
+
+tests/unit/risk/test_book.py:798: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_book.py::test_the_net_cap_gives_more_room_against_the_net_than_with_it
+1 failed in 0.69s

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.442" timestamp="2026-10-24T09:30:43.121197+00:00" hostname="16d4b761bf4f"><testcase classname="tests.unit.risk.test_state" name="test_tampering_and_foreign_scope_cannot_restore" time="0.005"><failure message="Failed: DID NOT RAISE RecordIntegrityError">def test_tampering_and_foreign_scope_cannot_restore() -&gt; None:
+        original = state(durable=True)
+        record = to_record(original, at_utc_ns=NOW)
+        tampered = record.model_copy(update={"state": {**record.state, "consecutive_losses": 0}})
+        # Change an actual byte even when the original counter is zero.
+        tampered = tampered.model_copy(update={"state": {**tampered.state, "served_intent_ids": ["x"]}})
+&gt;       with pytest.raises(RecordIntegrityError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE RecordIntegrityError
+
+tests/unit/risk/test_state.py:112: Failed</failure></testcase></testsuite></testsuites>

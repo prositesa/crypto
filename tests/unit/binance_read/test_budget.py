@@ -10,11 +10,17 @@ from the module under test: a test that waits ``BAN_MINIMUM_S - 1`` seconds pass
 constant is, so a shortened default ban would go unseen.
 """
 
+import asyncio
+from dataclasses import replace
+
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests.unit.binance_market.rest_support import raw_body, scripted_market
+from tests.unit.binance_read.scripted import fault, response
 from trader.adapters.base.transport import (
+    FaultPhase,
     HttpResponse,
     RateLimitHeaders,
     extract_rate_limit_headers,
@@ -24,10 +30,14 @@ from trader.adapters.binance.budget import (
     BudgetRefusal,
     Lane,
     RefusalReason,
+    Ticket,
     WeightBudget,
     lane_cap,
 )
+from trader.adapters.binance.endpoints import HostKind
 from trader_domain.clock import NS_PER_S, ManualClock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.outcomes import ExchangeReadError
 
 POOL = 2400
 FRACTION = 0.5
@@ -396,3 +406,97 @@ def test_a_refusal_for_the_cap_names_a_wait_after_which_it_fits(
             # waiting a full window always makes room for any single request within the cap
             clock.advance_ns(WINDOW_S * NS_PER_S)
             budget.admit(lane, min(weight, CAP))
+
+
+# Lifetime telemetry observes the existing native admissions/refunds; it never sets a quota.
+def test_lifetime_weight_survives_window_expiry_and_refunds_expired_tickets_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    budget, clock = new_budget()
+    kept = budget.admit(Lane.DATA, 10)
+    never_sent = budget.admit(Lane.DATA, 30)
+    clock.advance_ns(120 * NS_PER_S)
+    assert budget.snapshot().own_in_window == 0
+    assert budget.lifetime_charged_weight == 40
+    budget.refund(never_sent)
+    budget.refund(never_sent)
+    assert budget.lifetime_charged_weight == 10
+    budget.refund(kept)
+    assert budget.lifetime_charged_weight == 0
+
+    def forbid_clock(_clock: ManualClock) -> int:
+        pytest.fail("lifetime telemetry must not read the source clock")
+
+    monkeypatch.setattr(ManualClock, "monotonic_ns", forbid_clock)
+    assert budget.lifetime_charged_weight == 0
+
+
+def test_lifetime_weight_does_not_count_refusals_or_adopt_the_ip_header() -> None:
+    budget, _ = new_budget()
+    admitted = budget.admit(Lane.DATA, CAP)
+    with pytest.raises(BudgetRefusal):
+        budget.admit(Lane.DATA, 1)
+    with pytest.raises(ValueError, match="weighs"):
+        budget.admit(Lane.DATA, 0)
+    budget.record_response(admitted, headers(x_mbx_used_weight_1m=9000))
+    budget.adopt_limit(20_000)
+    assert budget.snapshot().used_estimate == 9000
+    assert budget.lifetime_charged_weight == 1200
+
+
+def test_lifetime_refunds_ignore_foreign_rebuilt_and_altered_receipts() -> None:
+    own, _ = new_budget()
+    foreign, _ = new_budget()
+    original = own.admit(Lane.DATA, 10)
+    other = foreign.admit(Lane.DATA, 30)
+    own.refund(other)
+    own.refund(Ticket(original.number, original.lane, original.weight, original.admitted_mono_ns))
+    own.refund(replace(original, number=original.number + 1))
+    own.refund(replace(original, weight=original.weight + 1))
+    assert own.lifetime_charged_weight == 10
+    assert foreign.lifetime_charged_weight == 30
+    own.refund(original)
+    own.refund(original)
+    assert own.lifetime_charged_weight == 0
+
+
+def test_native_ticket_keeps_its_four_argument_repr_equality_and_hash() -> None:
+    budget, _ = new_budget()
+    ticket = budget.admit(Lane.DATA, 5)
+    old_shape = Ticket(ticket.number, ticket.lane, ticket.weight, ticket.admitted_mono_ns)
+    assert Ticket.__match_args__ == ("number", "lane", "weight", "admitted_mono_ns")
+    assert ticket == old_shape
+    assert repr(ticket) == repr(old_shape)
+    assert hash(ticket) == hash(old_shape)
+
+
+@pytest.mark.parametrize(
+    ("phase", "charged"),
+    [(FaultPhase.CONNECT, 0), (FaultPhase.WRITE, 1), (FaultPhase.READ, 1)],
+)
+def test_native_client_lifetime_weight_refunds_only_a_proved_never_sent_request(
+    phase: FaultPhase,
+    charged: int,
+) -> None:
+    rig = scripted_market()
+    pool = rig.budgets[HostKind.FUTURES]
+    rig.scripted.on("/fapi/v1/time", fault(phase))
+    with pytest.raises(ExchangeReadError):
+        asyncio.run(rig.adapter.server_time_ms())
+    assert pool.lifetime_charged_weight == charged
+    rig.clock.advance_ns(120 * NS_PER_S)
+    assert pool.snapshot().own_in_window == 0
+    assert pool.lifetime_charged_weight == charged
+
+
+def test_the_shared_futures_pool_lifetime_counts_both_native_read_owners() -> None:
+    rig = scripted_market()
+    pool = rig.budgets[HostKind.FUTURES]
+    assert rig.budgets[HostKind.COIN_M] is pool
+    rig.scripted.on("/fapi/v1/ticker/bookTicker", response(raw_body("book_tickers_fapi.json")))
+    asyncio.run(rig.adapter.book_tickers())
+    rig.clock.advance_ns(120 * NS_PER_S)
+    rig.scripted.on("/dapi/v1/ticker/bookTicker", response(raw_body("book_tickers_dapi.json")))
+    asyncio.run(rig.client.fetch_book_tickers(ContractVenue.COIN_M))
+    assert pool.snapshot().own_in_window == 5
+    assert pool.lifetime_charged_weight == 10

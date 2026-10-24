@@ -1,0 +1,160 @@
+_________________ test_no_input_field_has_a_default_or_a_float _________________
+
+    def test_no_input_field_has_a_default_or_a_float() -> None:
+        assert len(INPUT_MODELS) >= 25
+        seen_legacy: set[tuple[str, str]] = set()
+        for model in INPUT_MODELS:
+            for name, info in model.model_fields.items():
+                field = (model.__name__, name)
+                if field in LEGACY_NONE_FIELDS:
+                    seen_legacy.add(field)
+                    assert not info.is_required(), field
+                    assert info.default is None, field
+                    assert info.exclude_if is not None, field
+                    assert info.exclude_if(None) is True, field
+                    for present in (False, (), object()):
+                        assert info.exclude_if(present) is False, field
+                else:
+>                   assert info.is_required(), f"{model.__name__}.{name}"
+E                   AssertionError: AccountState.settlement_pool
+E                   assert False
+E                    +  where False = is_required()
+E                    +    where is_required = FieldInfo(annotation=Union[SettlementPool, NoneType], required=False, default=None, exclude_if=<function _absent at 0x7c6b75f7cca0>).is_required
+
+tests/unit/risk/test_inputs.py:1050: AssertionError
+_____ test_the_input_fields_of_the_example_cover_every_field_of_the_inputs _____
+
+    def test_the_input_fields_of_the_example_cover_every_field_of_the_inputs() -> None:
+        legacy = {name for model, name in LEGACY_NONE_FIELDS if model == "RiskInputs"}
+>       assert set(input_fields()) == set(risk_inputs.RiskInputs.model_fields) - legacy
+E       AssertionError: assert {'fees', 'operating', 'venue_operating', 'outcomes', 'instruments', 'markets', 'live_authorization', 'now_utc_ns', 'brackets', 'venue_authorizations', 'coin_mappings', 'book', 'accounts', 'venue_activations', 'global_quality', 'reservations'} == {'fees', 'operating', 'venue_operating', 'outcomes', 'instruments', 'markets', 'live_authorization', 'now_utc_ns', 'brackets', 'venue_authorizations', 'coin_mappings', 'book', 'accounts', 'settlement_history', 'venue_activations', 'global_quality', 'reservations'}
+E         
+E         Extra items in the right set:
+E         'settlement_history'
+E         
+E         Full diff:
+E           {
+E               'accounts',
+E               'book',
+E               'brackets',
+E               'coin_mappings',
+E               'fees',
+E               'global_quality',
+E               'instruments',
+E               'live_authorization',
+E               'markets',
+E               'now_utc_ns',
+E               'operating',
+E               'outcomes',
+E               'reservations',
+E         -     'settlement_history',
+E               'venue_activations',
+E               'venue_authorizations',
+E               'venue_operating',
+E           }
+
+tests/unit/risk/test_inputs.py:1059: AssertionError
+__ test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction ___
+
+    def test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction() -> None:
+        case = _case()
+        context = _capture(case)
+        stored = DecisionContext.from_bytes(
+            context.to_bytes(), expected_context_hash=context.context_hash
+        )
+        policy, derived = stored.payload.policy.restore(), stored.payload.derived.restore()
+        assert policy.policy_hash == case[5].policy_hash
+        assert derived.derived_hash == case[4].derived_hash
+        aliases = {"ceiling_wire": "ceiling", "guard_wire": "guard"}
+        stored_policy_fields = {
+            aliases.get(name, name) for name in type(stored.payload.policy).model_fields
+        }
+        # Configured fee metadata belongs only to V2's outer payload; V1 stays frozen.
+        v2_only_fields = {"paper_fee_selection", "paper_fee_effective_at_utc_ns"}
+        assert stored_policy_fields.isdisjoint(v2_only_fields)
+>       assert stored_policy_fields | v2_only_fields == {
+            field.name for field in fields(EvaluationPolicy)
+        }
+E       AssertionError: assert {'fast', 'downward_multipliers', 'method', 'authority_margin_ns', 'guard', 'paper_fee_effective_at_utc_ns', 'intent_ttl_ns', 'gate_policy', 'reference_equity', 'entry_slippage_bps', 'gate_codes', 'funding', 'funding_intervals', 'open_move', 'reservation_id', 'live_stage', 'stop_slippage_bps', 'ceiling', 'guard_leverage', 'venue_terms', 'engine_version', 'paper_fee_selection', 'fence_margin', 'verdict_max_age_ns', 'dry_run', 'swing_price', 'book_terms', 'guard_origin', 'max_guard_age_ns'} == {'method', 'authority_margin_ns', 'paper_fee_effective_at_utc_ns', 'intent_ttl_ns', 'funding', 'reservation_id', 'live_stage', 'ceiling', 'guard_leverage', 'venue_terms', 'engine_version', 'dry_run', 'book_terms', 'max_guard_age_ns', 'fast', 'downward_multipliers', 'guard', 'gate_policy', 'settlement_limits', 'reference_equity', 'entry_slippage_bps', 'settlement_total_loss_fraction', 'gate_codes', 'funding_intervals', 'open_move', 'stop_slippage_bps', 'paper_fee_selection', 'fence_margin', 'verdict_max_age_ns', 'swing_price', 'guard_origin'}
+E         
+E         Extra items in the right set:
+E         'settlement_total_loss_fraction'
+E         'settlement_limits'
+E         
+E         Full diff:
+E           {
+E               'authority_margin_ns',
+E               'book_terms',
+E               'ceiling',
+E               'downward_multipliers',
+E               'dry_run',
+E               'engine_version',
+E               'entry_slippage_bps',
+E               'fast',
+E               'fence_margin',
+E               'funding',
+E               'funding_intervals',
+E               'gate_codes',
+E               'gate_policy',
+E               'guard',
+E               'guard_leverage',
+E               'guard_origin',
+E               'intent_ttl_ns',
+E               'live_stage',
+E               'max_guard_age_ns',
+E               'method',
+E               'open_move',
+E               'paper_fee_effective_at_utc_ns',
+E               'paper_fee_selection',
+E               'reference_equity',
+E               'reservation_id',
+E         -     'settlement_limits',
+E         -     'settlement_total_loss_fraction',
+E               'stop_slippage_bps',
+E               'swing_price',
+E               'venue_terms',
+E               'verdict_max_age_ns',
+E           }
+
+tests/unit/risk/test_r10_replay_context.py:111: AssertionError
+______________ test_the_layer_never_sizes_on_the_aggregate_equity ______________
+
+    def test_the_layer_never_sizes_on_the_aggregate_equity() -> None:
+        """No sizing on E_agg: the module imports only the allowed project modules (none of the
+        sizing, cash, money or decision modules, in any import spelling) and exposes no size or
+        quantity; E_agg is a value for the aggregate caps (MV14b)."""
+>       assert _forbidden_imports(MODULE.read_text(encoding="utf-8")) == set()
+E       AssertionError: assert {'trader_domain.settlement.FxRole', 'trader_domain.settlement.basis_state', 'trader_domain.settlement.to_aggregate_unit', 'trader_domain.settlement.fx_factor', 'trader_domain.settlement.quote_is_fresh', 'trader_domain.settlement.BasisReading', 'trader_domain.risk_money', 'trader_domain.risk_money.MONEY_QUANTUM', 'trader_domain.settlement.SettlementLimits', 'trader_domain.settlement.SettlementAsset', 'trader_domain.settlement', 'trader_domain.settlement.SettlementQuote'} == set()
+E         
+E         Extra items in the left set:
+E         'trader_domain.settlement.FxRole'
+E         'trader_domain.settlement.basis_state'
+E         'trader_domain.settlement.to_aggregate_unit'
+E         'trader_domain.settlement.fx_factor'
+E         'trader_domain.settlement.quote_is_fresh'
+E         'trader_domain.settlement.BasisReading'
+E         'trader_domain.risk_money'
+E         'trader_domain.risk_money.MONEY_QUANTUM'
+E         'trader_domain.settlement.SettlementLimits'
+E         'trader_domain.settlement.SettlementAsset'
+E         'trader_domain.settlement'
+E         'trader_domain.settlement.SettlementQuote'
+E         
+E         Full diff:
+E         - set()
+E         + {
+E         +     'trader_domain.risk_money',
+E         +     'trader_domain.risk_money.MONEY_QUANTUM',
+E         +     'trader_domain.settlement',
+E         +     'trader_domain.settlement.BasisReading',
+E         +     'trader_domain.settlement.FxRole',
+E         +     'trader_domain.settlement.SettlementAsset',
+E         +     'trader_domain.settlement.SettlementLimits',
+E         +     'trader_domain.settlement.SettlementQuote',
+E         +     'trader_domain.settlement.basis_state',
+E         +     'trader_domain.settlement.fx_factor',
+E         +     'trader_domain.settlement.quote_is_fresh',
+E         +     'trader_domain.settlement.to_aggregate_unit',
+E         + }
+
+tests/unit/risk/test_risk_aggregate.py:1151: AssertionError

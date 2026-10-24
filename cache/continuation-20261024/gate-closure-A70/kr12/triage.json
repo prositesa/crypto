@@ -1,0 +1,103 @@
+{
+  "status": "READ_ONLY_FOUR_KR12_FAILURES_TRIAGED_SOURCE_CLAIM_REQUIRED",
+  "applicability": "All eight inspected source/test files byte-identical A70 to finalddd; both native legs contain the same four failed nodes. No import/fixture error donated as a finding.",
+  "source_test_pins_equal_A70_and_FINAL": {
+    "src/trader_domain/risk_replay.py": "03bd62e805ceecf5043041db883f493cf303b26ee3873020071b6978d9285518",
+    "tests/unit/risk/test_r10_replay_context.py": "0d1cff5aa08c8bdecc49cfcb52bf2a685a6c632953fdd7ab5d19746dedfc63e0",
+    "tests/unit/risk/test_r11_context_v2.py": "0e46924d07ad4571fe93b19812214a2d4075e4840e7231141a09e2a3336e04a1",
+    "tests/unit/risk/test_inputs.py": "2caf36c12484045780b4567e407a8fb156e96a3abaef0dd20f5be3efe4ebcf87",
+    "tests/unit/risk/test_risk_aggregate.py": "c09d92baaee93466cf7e6d1f7914a8ecf46b9c62dd73edfbf0a7640d0b1d5c8b",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "src/trader_domain/risk_aggregate.py": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+    "src/trader/risk/engine.py": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2"
+  },
+  "failures": [
+    {
+      "node": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+      "native_B_trace_lines": [
+        1259,
+        1282
+      ],
+      "actual": "AssertionError AccountState.settlement_pool; info.required=False, defaultNone, exclude_if=_absent.",
+      "classification": "EXACT_OPTIONAL_NONE_INVENTORY_EXCEPTION_MISSING",
+      "repair": "Add only (AccountState,settlement_pool) and (RiskInputs,settlement_history) to exact LEGACY_NONE_FIELDS; existing assert defaultNone/exclude_if(None)=True/presentFalse/tuple/object=False and strict frozen/no-float checks stay unchanged.",
+      "product_basis": "KR12 MVP7/KR plan1563 and P4AMEND10:1907 require noUSD legacy bytes unchanged; absence is not a safe synthesized component/history. Existing KR12 incomplete-component/history controls refuse actualUSD cases."
+    },
+    {
+      "node": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+      "native_B_trace_lines": [
+        1283,
+        1314
+      ],
+      "actual": "Field census includes settlement_history on the RHS but the explicit legacy input_fields fixture omits the None-excluded extension.",
+      "classification": "SAME_EXACT_OPTIONAL_NONE_INVENTORY_EXCEPTION_MISSING",
+      "repair": "The same named two-field exception repair makes the default-field census honest without dropping any original required field or weakening present-value validation."
+    },
+    {
+      "node": "tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+      "native_B_trace_lines": [
+        1315,
+        1377
+      ],
+      "actual": "Policy-field census missing settlement_limits and settlement_total_loss_fraction. Default fixture hashes/reconstruction already passed before the census assertion.",
+      "classification": "GENUINE_PRODUCTION_CONTEXT_INTEGRATION_GAP_NOT_TEST_ONLY",
+      "source_cause": "risk_replay._Policy.of/restore178-274 omit both fields. V2.capture721 invokes V1.capture; evaluation_policy777-787 restores only paper fees. A configured KR12 policy therefore loses operands/hash at storage. V2._checked_answer795-809 recomputes with the wrong policy; engine._record1355-1392 cannot publish executable answers without complete matching V2 context.",
+      "minimal_repair": "Keep V1 _Policy/of/restore and serialized None schema exact. Direct V1.capture explicitly refuses any nonNone KR12 policy metadata. Add two optionalNone-excluded typed V2 outer fields (SettlementLimits and ExactDecimal total-loss fraction). V2.capture passes a metadata-stripped policy to frozen V1 originals and stores original operands; evaluation_policy independently restores both before _checked_answer, including when paper fees are absent.",
+      "controls_required": [
+        "Genuine before/after configured-policy V2 capture/replay/hash roundtrip (legacy fixture with nonNone metadata isolates this dependency).",
+        "Real Kraken/USD mixed-aggregate context roundtrip using existing settlement_case and native expected answer.",
+        "Direct V1 nonNone-policy capture refusal and unchangedNone legacy canonical bytes.",
+        "Removed/changed/resealed metadata cannot preserve an original expected answer; no weakening of external hashes or actual _checked_answer equality."
+      ],
+      "do_not": "Do not merely expand v2_only_fields in the census and leave production context loss. Do not add a new mandatory both-or-neither operand rule unless the existing EvaluationPolicy contract actually requires it."
+    },
+    {
+      "node": "tests/unit/risk/test_risk_aggregate.py::test_the_layer_never_sizes_on_the_aggregate_equity",
+      "native_B_trace_lines": [
+        1378,
+        1418
+      ],
+      "actual": "Static scanner flags settlement module/9 exact members and risk_money.MONEY_QUANTUM; no numerical sizing assertion failed.",
+      "classification": "AMENDMENT_AUTHORIZED_DEPENDENCY_REQUIRES_NARROW_STATIC_POLICY",
+      "product_basis": "P4AMEND10:1866 and KR12:1553 explicitly require trader_domain.settlement.to_aggregate_unit for aggregate sums. MONEY_QUANTUM only supports representational flow-value rounding at risk_aggregate183/187; no sizing/cash/decision function is imported.",
+      "minimal_repair": "Permit exact absolute ImportFrom settlement members already used and exact MONEY_QUANTUM constant only, with matching static source purity proof and negative wrong-member/module/wildcard/relative spellings. Keep risk_sizing, risk_cash, risk_money computational functions and risk_evaluate forbidden, and preserve no exported size/quantity checks.",
+      "exact_settlement_members": [
+        "BasisReading",
+        "FxRole",
+        "SettlementAsset",
+        "SettlementLimits",
+        "SettlementQuote",
+        "basis_state",
+        "fx_factor",
+        "quote_is_fresh",
+        "to_aggregate_unit"
+      ],
+      "do_not": "Do not blanket-add trader_domain.risk_money or every child of that module to ALLOWED_DOMAIN_IMPORTS."
+    }
+  ],
+  "proposed_claim_paths": [
+    "src/trader_domain/risk_replay.py",
+    "tests/unit/risk/test_r10_replay_context.py",
+    "tests/unit/risk/test_r11_context_v2.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_risk_aggregate.py"
+  ],
+  "no_engine_store_or_financial_kernel_edit_required_by_minimal_proposal": true,
+  "raw_pins": {
+    ".cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\pytest-A.log": "38c2eed481d152cdc2129c7c520a45c59d4826b5d79c2a848247d7e4f929df81",
+    ".cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\pytest-B.log": "98a826e8f1f8e89d144f735f3d4bb1d51927f899e4941456c0fd40219624a6c0",
+    ".cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\failures.json": "41dd0df1c43edc71ec75145751dfa3b375b94538768d639a44c45958f60d5f77",
+    ".cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\observed-ledger.json": "b3e2c1ea1a91b1e777cae1153188e5ce03bdf22410b68470f6d0f435ea0baad2",
+    ".cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source\\.cache\\linux-gate\\P4-H4-V1\\run-0001\\summary.json": "a977342b0bde188d905db670925742b2ac5b2af26a2f52e3b249a462c628de93",
+    ".cache\\continuation-20261024\\gate-closure-A70\\kr12\\four-native-B-traces.txt": "81b3dd6077ccf55f0fae4744e261b4b741b810bf660a5a84966b62978aba9dae"
+  },
+  "execution": {
+    "tests": 0,
+    "project_imports": 0,
+    "network": 0,
+    "Git": 0,
+    "tracked_writes": 0
+  },
+  "remaining": "Root claim+sync before any tracked edits or genuine new configured-policy regression baseline. No completed1005 or whole financial cohort replay implied.",
+  "helper_sha256": "717e43f8d15f5a49754b31fbf03e14138b1c89e68953c8cade867527b533f2fd"
+}

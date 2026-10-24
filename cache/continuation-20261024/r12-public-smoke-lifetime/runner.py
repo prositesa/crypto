@@ -132,6 +132,8 @@ def lifetime_metric_source_proof(source):
     proof = read(proof_path)
     assert proof['status'] == 'ROOT_BOUND_NATIVE_LIFETIME_METRIC_AFTER_TEARDOWN'
     assert proof['post_teardown_lifetime_metric'] is True
+    assert proof['source_head'] == read(source.parent / 'manifest.json')['head']
+    assert proof['native_focused_evidence']
     for rel, digest in proof['source_file_pins'].items():
         assert pin(source / rel)['sha256'] == digest
     for entry in proof['native_focused_evidence']:

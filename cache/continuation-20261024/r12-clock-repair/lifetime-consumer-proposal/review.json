@@ -1,0 +1,13 @@
+{
+  "before_sha256": "a4891dd0e55029bf90e6a87742f46c6e1aea03a85ac047d52daad845c672eb6b",
+  "capture": "after successful preview, hub.stop finally, and resources async context exit",
+  "failure_behavior": "no result if preview, stop or resource teardown raises; original CLI4 behavior retained",
+  "patch_sha256": "aa3034e7eef7240a5e39180f97d0017251cede3cf1ef90719f9c5c4fe9fc306d",
+  "path": "src/trader/admin/ctl/risk_wiring.py",
+  "property_source_sha256": "fa6773b0d5305a6834f6ec080871bcb4fffac68e4983ccd4fc8f9c369478c864",
+  "proposed_sha256": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+  "quota_clock_or_Snapshot_changes": false,
+  "reason": "native stop waits for stream close before cancelling REST child tasks; pre-stop capture cannot cover all admissions",
+  "status": "CACHE_ONLY_PENDING_TRACKED_APPLICATION",
+  "test_network_or_project_import_execution": 0
+}

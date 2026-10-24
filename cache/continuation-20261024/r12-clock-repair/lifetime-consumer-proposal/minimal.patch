@@ -1,0 +1,32 @@
+--- a/src/trader/admin/ctl/risk_wiring.py
++++ b/src/trader/admin/ctl/risk_wiring.py
+@@ -11,7 +11,7 @@
+ 
+ from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+ from contextlib import AbstractAsyncContextManager, asynccontextmanager
+-from dataclasses import dataclass
++from dataclasses import dataclass, replace
+ from pathlib import Path
+ from typing import overload
+ 
+@@ -520,9 +520,10 @@
+                 await hub.start()
+                 inputs = self._inputs(runtime, hub, resources.clock)
+                 await _bootstrap_market(request, resources, runtime, hub, inputs)
+-                return await self._preview(request, settings, runtime, pool, source, inputs)
++                result = await self._preview(request, settings, runtime, pool, source, inputs)
+             finally:
+                 await hub.stop()
++        return replace(result, used_request_weight=pool.lifetime_charged_weight)
+ 
+     async def _preview(
+         self,
+@@ -590,7 +591,7 @@
+             raise RuntimeError("a diagnostic preview cannot have financial effects")
+         return CheckResult(
+             verdict=answer.verdict,
+-            used_request_weight=pool.snapshot().own_in_window,
++            used_request_weight=pool.lifetime_charged_weight,
+             public_data_gaps=(*inputs.public_data_gaps, *inputs.public_read_gaps),
+         )
+ 

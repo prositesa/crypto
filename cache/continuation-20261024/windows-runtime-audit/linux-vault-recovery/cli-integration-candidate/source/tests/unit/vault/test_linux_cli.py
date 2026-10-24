@@ -18,6 +18,7 @@ import pytest
 from tests.unit.vault.support import FakeConsole
 from trader.admin.ctl import entry
 from trader.admin.vault import __main__ as vault_entry
+from trader.admin.vault import process_guard as guard_owner
 from trader.admin.vault import production
 from trader.admin.vault.commands import CommandContext, run_command
 from trader.admin.vault.errors import VaultUnavailableError
@@ -204,7 +205,7 @@ def test_guard_refusal_prevents_all_actual_custody_operations(
         raise AssertionError("custody operation ran after rejected guard")
 
     root = entry if root_name == "ctl" else vault_entry
-    monkeypatch.setattr(root, "guard_process", guard)
+    monkeypatch.setattr(guard_owner, "guard_process", guard)
     monkeypatch.setattr(root, "production_vault", forbidden)
     monkeypatch.setattr(production, "read_key_intake", forbidden)
     monkeypatch.setattr(production, "derive_intake", forbidden)
@@ -217,6 +218,52 @@ def test_guard_refusal_prevents_all_actual_custody_operations(
     )
     assert calls == ["guard"]
     assert capsys.readouterr().out == ""
+
+
+def test_actual_ctl_factory_routes_guard_then_fifo_then_native_initialization(
+    directory: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    order: list[str] = []
+    master = VaultKey(bytes(range(32)))
+    try:
+        text = master.render_text()
+    finally:
+        master.wipe()
+    actual_intake = production.read_key_intake
+    actual_derive = production.derive_intake
+    actual_init = FileVault.__init__
+
+    def guarded() -> None:
+        order.append("guard")
+
+    def intake(fd: int) -> KeyIntake:
+        order.append("intake")
+        return actual_intake(fd)
+
+    def derive_keys(value: KeyIntake) -> FileKeys:
+        order.append("derive")
+        return actual_derive(value)
+
+    def initialized(self: FileVault, *args: Any, **kwargs: Any) -> None:
+        order.append("vault")
+        actual_init(self, *args, **kwargs)
+
+    monkeypatch.setattr(guard_owner, "guard_process", guarded)
+    monkeypatch.setattr(production, "read_key_intake", intake)
+    monkeypatch.setattr(production, "derive_intake", derive_keys)
+    monkeypatch.setattr(FileVault, "__init__", initialized)
+    descriptor = _pipe(text)
+    assert entry.main(["--vault-key-fd", str(descriptor), "vault", "init"]) == 0
+    assert (directory / "vault.tv1").is_file()
+    assert order[0] == "guard"
+    assert order.count("intake") == order.count("derive") == 1
+    assert (
+        order.index("guard") < order.index("intake") < order.index("derive") < order.index("vault")
+    )
+    captured = capsys.readouterr()
+    assert captured.out == "vault initialized\n"
+    assert captured.err == ""
+    assert text not in captured.out + captured.err
 
 
 @pytest.mark.parametrize("group", ["market", "risk"])

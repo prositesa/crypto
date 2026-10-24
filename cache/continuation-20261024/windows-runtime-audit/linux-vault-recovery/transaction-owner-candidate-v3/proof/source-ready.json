@@ -1,0 +1,47 @@
+{
+  "status": "FROZEN_TWO_FILE_TYPE_ONLY_DELTA_PEER_PENDING",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v3\\source",
+  "v2_source_ready_sha256": "e4567a8e891632722228958eb5ece5255fa0b7b8e2d87c454c79f9bebd9a454b",
+  "ROOT_actual_WT_diagnostics": {
+    "source": "2e89d041",
+    "raw_sha256": "430e65bb4934eaaba40bac25648bcf8d2d061d9a7e553f795c381b2a3bb2432b",
+    "new_errors": 3,
+    "console78_79": "Separate existing baseline, not modified here"
+  },
+  "files": [
+    {
+      "path": "src/trader/admin/vault/filevault.py",
+      "v2_sha256": "f63c0ef039e1dce8672eb0dca763001f895fef64b51d14a410ea94c1c61cf2ff",
+      "sha256": "410ba32fbfbe8c8c0380f67964afb5adf939933fc4b3c21430922b9be40d180e",
+      "bytes": 64690,
+      "declared_AST_changes": 2,
+      "all_other_AST_exact": true,
+      "ruff_check": "PASS",
+      "ruff_format": "PASS",
+      "ast_compile_only": "PASS"
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "v2_sha256": "4373ab4ee8e2ebed6e4ef961241114d91d04991302506d3cbab6980bc14d855f",
+      "sha256": "c5668e625c349d8b9760f62c18ddead8a636489726bbfbe32917ab6feef851f8",
+      "bytes": 31434,
+      "declared_AST_changes": 1,
+      "all_other_AST_exact": true,
+      "ruff_check": "PASS",
+      "ruff_format": "PASS",
+      "ast_compile_only": "PASS"
+    }
+  ],
+  "patch_sha256": "31b52b94a35a85586121897c70ad7c4d512ffadce1c937ab4ba10d797678fbfa",
+  "semantics": "Only remove2 redundant cast(Self,vault) wrappers; bind existing imported native seal_index_file in test instead of non-exported owner alias. Keep monkeypatch(owner,seal_index_file) exact. Construction/results/cleanup/assertions/fixtures unchanged.",
+  "unchanged_other_two": {
+    "errors.py": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
+    "test_vault_states.py": "624fa8d69796017fbbf0265f0f629d740ca33ed42b06f182c27371d2e0fb24eb"
+  },
+  "actions": {
+    "product_imports": 0,
+    "tests_native_mypy_mirror": 0,
+    "tracked_Git_docs": 0
+  },
+  "functional_recheck": "No execution claimed; pure cast wrappers and equivalent original callable binding do not change functional bodies. ROOT actualWT typecheck and native adoption remain pending."
+}

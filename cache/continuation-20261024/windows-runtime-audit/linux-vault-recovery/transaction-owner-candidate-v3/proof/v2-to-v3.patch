@@ -1,0 +1,31 @@
+--- v2/src/trader/admin/vault/filevault.py
++++ v3/src/trader/admin/vault/filevault.py
+@@ -1660,7 +1660,7 @@
+         if result.reason != "OK":
+             del vault
+         _finish_owner(result)
+-        return cast("Self", vault)
++        return vault
+ 
+     @classmethod
+     def open(
+@@ -1681,7 +1681,7 @@
+         if result.reason != "OK":
+             del vault
+         _finish_read(result)
+-        return cast("Self", vault)
++        return vault
+ 
+     @property
+     def namespace(self) -> str:
+--- v2/tests/unit/vault/test_file_vault_io.py
++++ v3/tests/unit/vault/test_file_vault_io.py
+@@ -714,7 +714,7 @@
+     primary = world.directory / "vault.tv1"
+     before = primary.read_bytes()
+     backups = {path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()}
+-    original = owner.seal_index_file
++    original = seal_index_file
+     foreign = synthetic_keys(3).current
+     assert foreign is not None
+     sealed = 0

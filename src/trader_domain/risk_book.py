@@ -113,7 +113,7 @@ from trader_domain.risk_inputs import (
 )
 from trader_domain.risk_intent import LiveStage, OrderKind, RiskBook
 from trader_domain.risk_limits import RiskLimitSet
-from trader_domain.risk_money import MONEY_QUANTUM, assumed_price, cost_to_open
+from trader_domain.risk_money import MONEY_QUANTUM, assumed_price, cost_to_open, opening_cost
 from trader_domain.risk_stats import RATIO_QUANTUM, StressPosition, position_stress_loss
 from trader_domain.venues import (
     CoinKey,
@@ -971,20 +971,14 @@ def candidate_unit(  # noqa: PLR0913 - the instrument, the order and how its mar
         BookError: as ``book_exposures``; CALC_FAILURE for a non-positive price or loss, a leverage
             below 1 or a margin type that is not ISOLATED or CROSSED.
     """
-    if margin_type not in {MarginType.ISOLATED, MarginType.CROSSED}:
-        raise _failure("a candidate is ISOLATED or CROSSED")
     price = Fraction(_positive(entry_price, "the entry price"))
     loss = Fraction(_positive(unit_loss, "the loss per unit"))
-    lever = _whole(leverage, 1, "the leverage")
     sign = _sign(side)
     coin = instrument_coin(inputs, spec)
-    taker = _taker(inputs, spec.key)
     size = _size_usd(spec, Fraction(1), price)
-    move = Fraction(terms.stress_move(coin, side))
-    if margin_type is MarginType.ISOLATED:
-        stress = min(size * move, size / lever) + taker * size
-    else:
-        stress = size * move + taker * size
+    stress, margin = _unit_stress_and_margin(
+        inputs, spec, terms, side=side, price=price, margin_type=margin_type, leverage=leverage
+    )
     delta = size
     if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
         delta = size * _coin_price(inputs, spec.margin_asset, terms) / price
@@ -1003,8 +997,33 @@ def candidate_unit(  # noqa: PLR0913 - the instrument, the order and how its mar
         delta=_away(sign * delta),
         risk=_away(loss),
         stress=_away(stress),
-        margin=_away(size / lever),
+        margin=_away(margin),
     )
+
+
+def _unit_stress_and_margin(  # noqa: PLR0913 - the instrument, the order and its margin
+    inputs: RiskInputs,
+    spec: InstrumentRiskSpec,
+    terms: BookTerms,
+    *,
+    side: PositionDirection,
+    price: Fraction,
+    margin_type: MarginType,
+    leverage: int,
+) -> tuple[Fraction, Fraction]:
+    """The exact stress loss and initial margin of ONE unit at ``leverage``: ISOLATED ``min(|N| s,
+    |N| / L) + taker |N|``, CROSSED ``|N| s + taker |N|``, and ``|N| / L``."""
+    if margin_type not in {MarginType.ISOLATED, MarginType.CROSSED}:
+        raise _failure("a candidate is ISOLATED or CROSSED")
+    lever = _whole(leverage, 1, "the leverage")
+    taker = _taker(inputs, spec.key)
+    size = _size_usd(spec, Fraction(1), price)
+    move = Fraction(terms.stress_move(instrument_coin(inputs, spec), side))
+    if margin_type is MarginType.ISOLATED:
+        stress = min(size * move, size / lever) + taker * size
+    else:
+        stress = size * move + taker * size
+    return stress, size / lever
 
 
 def pool_available_usd(
@@ -1191,6 +1210,46 @@ def book_metrics(
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class UnitUses:
+    """The uses of ONE candidate unit before any rounding (``cap_candidate``), in USD: the absolute
+    notional, the signed delta, the risk at the stop, the stress loss and the initial margin at
+    the leverage, the leverage-independent stress bound, and the pool cost at leverage 1 with
+    ``pool_slack``, the one money quantum of the pool's asset (in USD) that rounding the WHOLE
+    quantity's cost up adds (``cost_to_open`` and the verifier round the whole order once).
+
+    ``cap_headroom`` sizes every cap on these, so a cap allows exactly the quantity its inequality
+    allows: the row amounts rounded away from zero to ``MONEY_QUANTUM`` per unit overstate a use
+    many times over when one unit is worth less than a cent (a price of 1E-8 with a step of 1:
+    a 1E-10 USD risk read as 1E-8), and at a lower leverage they cut a cap a step short and push
+    the leverage choice up (P4 R6 D-04: L* is the smallest feasible leverage)."""
+
+    notional: Fraction
+    delta: Fraction
+    risk: Fraction
+    stress: Fraction
+    margin: Fraction
+    stress_bound: Fraction
+    pool_cost: Fraction
+    pool_slack: Fraction
+
+    def __post_init__(self) -> None:
+        """Check the uses."""
+        for name in (
+            "notional",
+            "delta",
+            "risk",
+            "stress",
+            "margin",
+            "stress_bound",
+            "pool_cost",
+            "pool_slack",
+        ):
+            value = getattr(self, name)
+            if type(value) is not Fraction or (name != "delta" and value < 0):
+                raise _failure("an exact unit use is a Fraction, nonnegative but the delta")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class CapCandidate:
     """What ``cap_headroom`` sizes: the CANDIDATE row of one unit of quantity
     (``candidate_unit``), the quantity step, the entry fee rate, the available USD of its pool
@@ -1198,7 +1257,8 @@ class CapCandidate:
     unit that do not depend on the leverage task R6 chooses after the caps: ``unit_stress_bound``,
     the unit's stress loss at its largest (``|N| x min(s, 1) + taker x |N|``: the ISOLATED loss at
     leverage 1, and the CROSSED loss), and ``unit_pool_cost``, what one unit takes from the pool
-    at leverage 1 (``cost_to_open`` plus the entry fee, USD).
+    at leverage 1 (``cost_to_open`` plus the entry fee, USD). ``exact`` holds the same uses before
+    rounding (``UnitUses``; None: the rounded amounts size the caps).
 
     Raises (on construction):
         BookError: CALC_FAILURE for a row that is not a CANDIDATE, a step not above zero or a
@@ -1211,6 +1271,7 @@ class CapCandidate:
     pool_available: Decimal | None
     unit_stress_bound: Decimal
     unit_pool_cost: Decimal
+    exact: UnitUses | None = None
 
     def __post_init__(self) -> None:
         """Check the candidate."""
@@ -1222,6 +1283,8 @@ class CapCandidate:
         _not_negative(self.unit_pool_cost, "the pool cost")
         if self.pool_available is not None:
             _decimal(self.pool_available, "the available balance")
+        if self.exact is not None and type(self.exact) is not UnitUses:
+            raise _failure("the exact uses are UnitUses")
 
 
 def cap_candidate(  # noqa: PLR0913 - the instrument, the order and how its margin is posted
@@ -1239,7 +1302,8 @@ def cap_candidate(  # noqa: PLR0913 - the instrument, the order and how its marg
     """The ``CapCandidate`` of an entry on ``spec``: its unit row (``candidate_unit``), the LOT
     step of a LIMIT order or the MARKET_LOT step of a MARKET order, the taker rate as the entry fee
     (the larger of the two rates a LIMIT order may pay), its pool's available balance, and the
-    unit's leverage-independent stress bound and pool cost (``CapCandidate``).
+    unit's leverage-independent stress bound and pool cost (``CapCandidate``), with every use of
+    the unit also before rounding (``UnitUses``).
 
     The pool cost is task R4's ``cost_to_open`` of one unit at leverage 1 (Binance's assumed price:
     a MARKET order ``last x 1.0015``, a LIMIT short ``max(last x 1.0015, mark, price)``, plus the
@@ -1265,16 +1329,37 @@ def cap_candidate(  # noqa: PLR0913 - the instrument, the order and how its marg
     rates = inputs.fee_rates(spec.key)
     if rates is None:
         raise _failure(f"no fee rates for {spec.key}")
-    size = abs(Fraction(unit.notional))
+    price = Fraction(entry_price)
+    size = _size_usd(spec, Fraction(1), price)
     move = min(Fraction(terms.stress_move(unit.underlying, side)), Fraction(1))
+    taker = _taker(inputs, spec.key)
+    stress, margin = _unit_stress_and_margin(
+        inputs, spec, terms, side=side, price=price, margin_type=margin_type, leverage=leverage
+    )
+    delta = size
+    if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
+        delta = size * _coin_price(inputs, spec.margin_asset, terms) / price
+    pool_cost, pool_slack = _pool_cost_exact(
+        inputs, spec, terms, side=side, order_kind=order_kind, entry_price=entry_price
+    )
     return CapCandidate(
         unit=unit,
         step=step,
         entry_fee_rate=max(rates.taker_rate, Decimal(0)),
         pool_available=pool_available_usd(inputs, spec, terms),
-        unit_stress_bound=_away(size * move + _taker(inputs, spec.key) * size),
+        unit_stress_bound=_away(size * move + taker * size),
         unit_pool_cost=pool_cost_per_unit_usd(
             inputs, spec, terms, side=side, order_kind=order_kind, entry_price=entry_price
+        ),
+        exact=UnitUses(
+            notional=size,
+            delta=_sign(side) * delta,
+            risk=Fraction(_positive(unit_loss, "the loss per unit")),
+            stress=stress,
+            margin=margin,
+            stress_bound=size * move + taker * size,
+            pool_cost=pool_cost,
+            pool_slack=pool_slack,
         ),
     )
 
@@ -1332,12 +1417,59 @@ def pool_cost_per_unit_usd(
     return _away(_asset_usd(inputs, spec.margin_asset, cost, terms) + fee)
 
 
+def _pool_cost_exact(  # noqa: PLR0913 - the instrument and the order
+    inputs: RiskInputs,
+    spec: InstrumentRiskSpec,
+    terms: BookTerms,
+    *,
+    side: PositionDirection,
+    order_kind: OrderKind,
+    entry_price: Decimal,
+) -> tuple[Fraction, Fraction]:
+    """``pool_cost_per_unit_usd`` before rounding (``opening_cost`` of one unit at leverage 1 in
+    USD plus the entry fee), and the USD value of one money quantum of the pool's asset, which
+    the whole order's ``cost_to_open`` adds at most when it rounds up once."""
+    fee_rate = _taker(inputs, spec.key)
+    if spec.margin_model not in _COST_ROWS:
+        size = _size_usd(spec, Fraction(1), Fraction(entry_price))
+        return size + fee_rate * size, _ZERO
+    market = inputs.market(spec.key)
+    _mark_of(inputs, spec.key, terms)  # a missing or stale mark is CALC_FAILURE
+    if market is None or market.mark is None:
+        raise _failure(f"no mark price for {spec.key}")
+    mark = market.mark.mark_price
+    last = _last_of(inputs, spec.key, terms)
+    order_price = None if order_kind is OrderKind.MARKET else entry_price
+    inverse = spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE
+    try:
+        cost = opening_cost(
+            order_kind,
+            side,
+            model=spec.margin_model,
+            quantity=Decimal(1),
+            order_price=order_price,
+            last_price=last,
+            mark_price=mark,
+            leverage=1,
+            contract_size=spec.contract_size if inverse else None,
+        )
+        price = assumed_price(
+            order_kind, side, order_price=order_price, last_price=last, mark_price=mark
+        )
+    except ValueError as error:
+        raise _failure(f"no cost to open on {spec.key}: {error}") from None
+    index = _asset_usd(inputs, spec.margin_asset, Decimal(1), terms)
+    fee = fee_rate * _size_usd(spec, Fraction(1), Fraction(price))
+    return cost * index + fee, Fraction(MONEY_QUANTUM) * index
+
+
 @dataclass(frozen=True, slots=True)
 class CapHeadroom:
     """One cap against a candidate (plan task R7): its code, the key of its limit, what the book
     uses and what the cap allows (USD; the count rule counts instruments), what one unit of the
     candidate uses, and the largest candidate quantity the cap allows on the step (0 when none;
-    None when the cap does not bound this candidate)."""
+    None when the cap does not bound this candidate). ``exact_unit_use`` is the unit's use
+    before rounding where the cap sizes on it (``_room``), else None."""
 
     code: RiskCode
     key: str
@@ -1345,18 +1477,27 @@ class CapHeadroom:
     limit: Decimal
     unit_use: Decimal
     max_quantity: Decimal | None
+    exact_unit_use: Fraction | None = None
 
 
-def _room(
-    code: RiskCode, key: str, used: Decimal, limit: Fraction, unit_use: Decimal, step: Decimal
+def _room(  # noqa: PLR0913 - the cap, its use, its limit, the unit's use and the step
+    code: RiskCode,
+    key: str,
+    used: Decimal,
+    limit: Fraction,
+    unit_use: Decimal,
+    step: Decimal,
+    exact: Fraction | None = None,
 ) -> CapHeadroom:
     """The largest multiple of ``step`` whose use ``q x unit_use`` keeps ``used`` within
-    ``limit``."""
+    ``limit``. ``exact`` is the unit's use before rounding (``UnitUses``): when given, the
+    quantity is judged on it (``q x exact``) and ``unit_use`` is only reported."""
     if unit_use <= 0:
         return CapHeadroom(code, key, used, _away(limit), unit_use, None)
+    per_unit = Fraction(unit_use) if exact is None else exact
     room = limit - Fraction(used)
-    count = math.floor(room / Fraction(unit_use) / Fraction(step)) if room > 0 else 0
-    return CapHeadroom(code, key, used, _away(limit), unit_use, _grid(count, step))
+    count = math.floor(room / per_unit / Fraction(step)) if room > 0 else 0
+    return CapHeadroom(code, key, used, _away(limit), unit_use, _grid(count, step), exact)
 
 
 def _net_room(
@@ -1365,14 +1506,16 @@ def _net_room(
     """``|net + q x unit delta| <= limit``: with the candidate on the side of the net (or a flat
     net) the room is ``limit - |net|``; against it, ``limit + |net|``."""
     unit = candidate.unit.delta.copy_abs()
+    exact = None if candidate.exact is None else abs(candidate.exact.delta)
     net = metrics.net
     code = RiskCode.LIMIT_ACCOUNT_EXPOSURE
     if unit == 0:
         return CapHeadroom(code, key, net, _away(limit), unit, None)
     against = (net > 0 > candidate.unit.delta) or (net < 0 < candidate.unit.delta)
     room = limit + abs(Fraction(net)) if against else limit - abs(Fraction(net))
-    count = math.floor(room / Fraction(unit) / Fraction(candidate.step)) if room > 0 else 0
-    return CapHeadroom(code, key, net, _away(limit), unit, _grid(count, candidate.step))
+    per_unit = Fraction(unit) if exact is None else exact
+    count = math.floor(room / per_unit / Fraction(candidate.step)) if room > 0 else 0
+    return CapHeadroom(code, key, net, _away(limit), unit, _grid(count, candidate.step), exact)
 
 
 def cap_headroom(
@@ -1408,6 +1551,11 @@ def cap_headroom(
     held = metrics.instruments.get(key) if key is not None else None
     zero = Decimal(0)
     coin = metrics.underlyings.get(unit.underlying)
+    exact = candidate.exact
+    pool_limit = _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available)
+    if exact is not None:
+        # the whole order's cost is rounded up once (cost_to_open, the verifier): keep its quantum
+        pool_limit -= exact.pool_slack
     caps = [
         _room(
             RiskCode.LIMIT_POSITION_NOTIONAL,
@@ -1416,6 +1564,7 @@ def cap_headroom(
             Fraction(limits.max_position_notional_fraction) * base,
             unit.notional.copy_abs(),
             step,
+            None if exact is None else exact.notional,
         ),
         _room(
             RiskCode.LIMIT_UNDERLYING,
@@ -1424,6 +1573,7 @@ def cap_headroom(
             Fraction(limits.max_underlying_notional_fraction) * equity,
             unit.notional.copy_abs(),
             step,
+            None if exact is None else exact.notional,
         ),
         _room(
             RiskCode.LIMIT_FAMILY,
@@ -1432,6 +1582,7 @@ def cap_headroom(
             Fraction(limits.family_limits(unit.family).max_risk_fraction) * equity,
             unit.risk,
             step,
+            None if exact is None else exact.risk,
         ),
         _room(
             RiskCode.LIMIT_ACCOUNT_EXPOSURE,
@@ -1440,6 +1591,7 @@ def cap_headroom(
             Fraction(limits.max_gross_exposure_fraction) * equity,
             unit.notional.copy_abs(),
             step,
+            None if exact is None else exact.notional,
         ),
         _net_room(
             metrics,
@@ -1454,6 +1606,7 @@ def cap_headroom(
             Fraction(limits.max_open_risk_fraction) * equity,
             unit.risk,
             step,
+            None if exact is None else exact.risk,
         ),
         _room(
             RiskCode.LIMIT_CORRELATION,
@@ -1462,6 +1615,7 @@ def cap_headroom(
             Fraction(limits.max_cluster_risk_fraction) * equity,
             unit.risk,
             step,
+            None if exact is None else exact.risk,
         ),
         *(
             _room(
@@ -1471,6 +1625,7 @@ def cap_headroom(
                 Fraction(limits.max_sector_risk_fraction) * equity,
                 unit.risk,
                 step,
+                None if exact is None else exact.risk,
             )
             for sector in unit.sectors
         ),
@@ -1481,6 +1636,7 @@ def cap_headroom(
             Fraction(limits.max_position_stress_fraction) * equity,
             unit.stress,
             step,
+            None if exact is None else exact.stress,
         ),
         _room(
             RiskCode.LIMIT_STRESS_LOSS,
@@ -1489,6 +1645,7 @@ def cap_headroom(
             Fraction(limits.max_stress_loss_fraction) * equity,
             candidate.unit_stress_bound,
             step,
+            None if exact is None else exact.stress_bound,
         ),
         _room(
             RiskCode.LIMIT_MARGIN_BUDGET,
@@ -1497,14 +1654,16 @@ def cap_headroom(
             Fraction(limits.max_margin_fraction) * equity,
             unit.margin,
             step,
+            None if exact is None else exact.margin,
         ),
         _room(
             RiskCode.INSUFFICIENT_MARGIN,
             POOL_AVAILABLE_KEY,
             zero,
-            _ZERO if candidate.pool_available is None else Fraction(candidate.pool_available),
+            pool_limit,
             candidate.unit_pool_cost,
             step,
+            None if exact is None else exact.pool_cost,
         ),
     ]
     count = metrics.position_count

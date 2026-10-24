@@ -1802,7 +1802,13 @@ class _Check:
         if intent.order_kind is OrderKind.MARKET:
             _require(_f(spec.market_min_qty) <= self.q <= _f(spec.market_max_qty))
             _require(self.q / _f(spec.market_step) == floor(self.q / _f(spec.market_step)))
-            bound = self.mark * (1 + self.side * _f(self.policy.entry_slippage_bps) / 10000)
+            # entry_cap_bps: the policy's entry slippage and his class-H
+            # exec.entry.max_slippage_bps of the family (P4 AMENDMENT 8, R9), whichever is lower.
+            cap = _f(self.policy.entry_slippage_bps)
+            ceiling = self.policy.ceiling
+            if ceiling is not None:
+                cap = min(cap, _f(ceiling.max_slippage_bps[spec.family]))
+            bound = self.mark * (1 + self.side * cap / 10000)
             _require(self.side * (self.price - bound) <= 0)
         else:
             _require(intent.entry_price is not None and self.price == _f(intent.entry_price))
@@ -1852,8 +1858,22 @@ class _Check:
             lower = max(lower, _f(spec.min_notional) / unit)
         _require(self.q == max(1, ceil(lower / step)) * step)
 
+    def _sole_pending(self) -> None:
+        """RK-46 with RK-S4a, independently (H1): an ADD or a widening is judged as the held
+        position plus itself, so nothing else of the symbol may be working or reserved; a
+        replacement adds to no position and its target is the symbol's one working entry."""
+        key, action = self.intent.instrument_key, self.intent.action
+        account = next(item for item in self.inputs.accounts if item.venue_id is self.venue)
+        working = [entry.client_order_id for entry in account.working_entries if entry.key == key]
+        _require(not any(item.key == key for item in self.inputs.reservations))
+        if action is IntentAction.REPLACE_ENTRY:
+            _require(self.held is None and working == [self.intent.target_ref])
+        elif self.management or action is IntentAction.ADD:
+            _require(not working)
+
     def run(self) -> None:
         self._shape()
+        self._sole_pending()
         if self.minimum_query:
             self._minimum_quantity()
         intent, approval, verdict, spec = self.intent, self.approval, self.answer.verdict, self.spec
@@ -2244,13 +2264,15 @@ class _Check:
         reserved = self.reserved
         factor = 1 - _f(policy.fence_margin)
         _require(w + next_payment <= _down(r * _f(facts.equity_guard_usd) * factor - reserved))
-        increment = w + next_payment
+        increment = fast = w + next_payment
         if self.intent.action is IntentAction.ADD:
             existing = next(p for p in facts.positions if p.symbol == self.spec.symbol)
             old_loss = max(_ZERO, -_f(existing.x_pos_usd))
-            increment = max(_ZERO, w - old_loss) + max(
-                _ZERO, next_payment - _f(existing.f_next_usd)
-            )
+            funding = max(_ZERO, next_payment - _f(existing.f_next_usd))
+            increment = max(_ZERO, w - old_loss) + funding
+            # G10 counts the X_pos of fast positions only, which these facts do not name: no
+            # credit of the held loss against the fast budget.
+            fast = w + funding
         _require(
             increment + self._coin_reserve(slip)
             <= _down(
@@ -2265,7 +2287,7 @@ class _Check:
         )
         if policy.fast:
             _require(
-                increment
+                fast
                 <= _down(
                     min(_f(facts.headroom_fast_usd), _f(guard.headroom_fast_total_usd)) * factor
                     - reserved
@@ -2507,7 +2529,8 @@ class _ProtectionCheck(_Check):
         _require(w + next_payment <= _down(r * _f(facts.equity_guard_usd) * factor - self.reserved))
         old = next(item for item in facts.positions if item.symbol == self.spec.symbol)
         old_loss = max(_ZERO, -_f(old.x_pos_usd))
-        increase = max(_ZERO, w - old_loss) + max(_ZERO, next_payment - _f(old.f_next_usd))
+        funding = max(_ZERO, next_payment - _f(old.f_next_usd))
+        increase = max(_ZERO, w - old_loss) + funding
         headroom = min(
             _f(facts.headroom_daily_usd),
             _f(facts.headroom_drawdown_usd),
@@ -2516,7 +2539,7 @@ class _ProtectionCheck(_Check):
         _require(increase + self._coin_reserve(slip) <= _down(headroom * factor - self.reserved))
         if self.policy.fast:
             _require(
-                increase
+                w + funding
                 <= _down(
                     min(_f(facts.headroom_fast_usd), _f(guard.headroom_fast_total_usd)) * factor
                     - self.reserved
@@ -2526,6 +2549,7 @@ class _ProtectionCheck(_Check):
 
     def run(self) -> None:
         self._management_shape()
+        self._sole_pending()
         held = _known(self.held)
         loss, phi, next_payment = self._management_loss()
         _require(loss <= self._budget(loss / self.q))

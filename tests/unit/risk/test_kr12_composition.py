@@ -582,12 +582,22 @@ def test_independent_stale_threshold_excludes_unknown_other_venue_equity(activat
         _RawGates(case[0], inputs, case[2], case[5], scope)._settlement()
 
 
-def test_missing_other_connected_account_is_estimated_and_never_proves_total_loss() -> None:
+@pytest.mark.parametrize("ownership", ["both", "configured_only", "stored_only"])
+def test_missing_other_connected_account_is_estimated_and_never_proves_total_loss(
+    ownership: str,
+) -> None:
     case, scope = settlement_case(price="1", usd="200")
+    if ownership == "configured_only":
+        scope = replace(
+            scope, states=tuple(s for s in scope.states if s.scope.venue is not VenueId.BINANCE)
+        )
+    elif ownership == "stored_only":
+        scope = replace(scope, venues=(VenueId.KRAKEN,))
     driver, repository, collector, mail, _ = native_driver(case, scope)
-    reader = collector._venues[VenueId.BINANCE].account
-    assert isinstance(reader, FakeAccountReader)
-    reader.accounts = {}
+    if VenueId.BINANCE in collector._venues:
+        reader = collector._venues[VenueId.BINANCE].account
+        assert isinstance(reader, FakeAccountReader)
+        reader.accounts = {}
     publication = asyncio.run(driver.observe(case[1].book))
     aggregate = next(s for s in publication.committed.states_after if s.scope.venue is None)
     assert aggregate.ledger.estimated is True
@@ -631,3 +641,92 @@ def test_no_kraken_collection_never_calls_an_irrelevant_unavailable_fx_port(
     assert calls == []
     assert observed == original
     assert observed.inputs.model_dump_json() == original.inputs.model_dump_json()
+
+
+def test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity() -> None:
+    case, scope = settlement_case()
+    bare = case[1].model_copy(update={"accounts": (case[1].accounts[0],)})
+    inputs = with_settlement(bare, component_pool(quantity="400"))
+    before_pool = component_pool(quantity="200")
+    after_pool = inputs.accounts[1].settlement_pool
+    assert after_pool is not None
+    flow = SettlementFlow(inputs.book, "recorded-usdt-deposit", before_pool, after_pool)
+    amounts = flow_amounts(flow, inputs, LIMITS)
+    assert amounts.venue_usd == D("198.72936")
+    assert amounts.reference_flow == amounts.unit_flow == D(199)
+    assert amounts.venue_usd != D(200)
+    total = next(s for s in scope.states if s.scope.venue is None)
+    kraken = next(s for s in scope.states if s.scope.venue is VenueId.KRAKEN)
+    total = RiskState.model_validate({**total.model_dump(), "ledger": NavLedger.start(D(10_199))})
+    kraken = RiskState.model_validate(
+        {**kraken.model_dump(), "ledger": NavLedger.start(D("198.72936"))}
+    )
+    scope = replace(
+        scope,
+        states=tuple(
+            total if s.scope.venue is None else kraken if s.scope.venue is VenueId.KRAKEN else s
+            for s in scope.states
+        ),
+    )
+    driver, _, _, _, _ = native_driver((case[0], inputs, *case[2:]), scope)
+    publication = asyncio.run(driver.observe(inputs.book, flow=flow))
+    aggregate_after = next(s for s in publication.committed.states_after if s.scope.venue is None)
+    kraken_after = next(
+        s for s in publication.committed.states_after if s.scope.venue is VenueId.KRAKEN
+    )
+    assert aggregate_after.ledger.reference_capital == D(10_398)
+    assert aggregate_after.ledger.nav.fraction == 1
+    assert kraken_after.ledger.reference_capital == D("397.45872")
+    assert kraken_after.ledger.nav.fraction == 1
+
+
+@pytest.mark.parametrize("price", [".95", "1.05"])
+def test_quote_move_never_revalues_previously_booked_reference_capital(price: str) -> None:
+    case, scope = settlement_case(price=price)
+    original = next(s for s in scope.states if s.scope.venue is None)
+    driver, _, _, _, _ = native_driver(case, scope)
+    publication = asyncio.run(driver.observe(case[1].book))
+    aggregate = next(s for s in publication.committed.states_after if s.scope.venue is None)
+    assert aggregate.ledger.reference_capital == original.ledger.reference_capital == D(10_200)
+    assert aggregate.flow_ids == original.flow_ids == ()
+
+
+@pytest.mark.parametrize("price", [".95", "1.05"])
+def test_usd_flow_uses_equity_conversion_without_borrowing_the_inverse_upside(price: str) -> None:
+    case, _ = settlement_case(price=price, usd="200")
+    before = component_pool(quantity="0", usd="100")
+    after = case[1].accounts[1].settlement_pool
+    assert after is not None
+    amounts = flow_amounts(
+        SettlementFlow(case[1].book, "usd-equity-flow", before, after), case[1], LIMITS
+    )
+    factor = min(Fraction(1), 1 / Fraction(price))
+    expected_after = (Fraction(200) * factor * 100_000_000).__floor__()
+    expected_before = (Fraction(100) * factor * 100_000_000).__floor__()
+    expected = Fraction(expected_after - expected_before, 100_000_000)
+    assert Fraction(amounts.reference_flow) == expected
+    assert amounts.venue_usd == D(100)
+    assert Fraction(amounts.unit_flow) == expected
+
+
+def test_empty_kraken_account_without_usd_exposure_keeps_the_native_other_venue_entry() -> None:
+    case, scope = settlement_case()
+    empty = case[1].accounts[1].model_copy(update={"pools": (), "settlement_pool": None})
+    inputs = type(case[1]).model_validate(
+        {
+            **case[1].model_dump(),
+            "accounts": (case[1].accounts[0], empty),
+            "settlement": None,
+            "settlement_history": None,
+            "basis": None,
+        }
+    )
+    policy = replace(case[5], settlement_limits=None, settlement_total_loss_fraction=None)
+    control = evaluate(*entry_case())
+    answer = evaluate(case[0], inputs, case[2], case[3], case[4], policy, aggregate=scope)
+    assert control.approval is not None
+    assert answer.approval is not None, answer.verdict.reason_codes
+    assert answer.approval.quantity == control.approval.quantity
+    assert verify_approval(
+        case[0], inputs, case[2], case[3], case[4], policy, answer, aggregate=scope
+    )

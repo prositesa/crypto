@@ -436,11 +436,18 @@ def _coin_price(inputs: RiskInputs, asset: str, terms: BookTerms) -> Fraction:
     return Fraction(price.index_price)
 
 
-def _asset_usd(inputs: RiskInputs, asset: str, amount: Decimal, terms: BookTerms) -> Fraction:
+def _asset_usd(
+    inputs: RiskInputs, asset: str, amount: Decimal, terms: BookTerms, *, venue: ContractVenue
+) -> Fraction:
     """``amount`` of ``asset`` in USD: 1:1 for a stable USD asset, else at the coin's index."""
     value = Fraction(_decimal(amount, f"an amount of {asset}"))
     account = inputs.account(VenueId.KRAKEN)
-    if asset == "USD" and account is not None and account.settlement_pool is not None:
+    if (
+        asset == "USD"
+        and venue_of(venue) is VenueId.KRAKEN
+        and account is not None
+        and account.settlement_pool is not None
+    ):
         # Native USD venue units only. KR12 converts this account separately at AGGREGATE.
         return value
     if asset in STABLE_USD_ASSETS:
@@ -481,7 +488,9 @@ def _pools_usd(
     total = _ZERO
     for account in accounts:
         for pool in account.pools:
-            total += Fraction(_down(_asset_usd(inputs, pool.asset, amount_of(pool), terms)))
+            total += Fraction(
+                _down(_asset_usd(inputs, pool.asset, amount_of(pool), terms, venue=pool.venue))
+            )
     return total
 
 
@@ -803,7 +812,7 @@ def _position_row(inputs: RiskInputs, position: HeldPosition, terms: BookTerms) 
     wallet = position.isolated_wallet
     margin = None
     if wallet is not None:
-        margin = _asset_usd(inputs, position.margin_asset, wallet, terms)
+        margin = _asset_usd(inputs, position.margin_asset, wallet, terms, venue=position.venue)
     return _Row(
         kind=ExposureKind.POSITION,
         spec=spec,
@@ -845,7 +854,7 @@ def _reservation_row(inputs: RiskInputs, item: ReservationView, terms: BookTerms
         stop=item.stop_price,
         margin_type=MarginType.CROSSED,
         leverage=1,
-        margin=_asset_usd(inputs, item.margin_asset, item.margin, terms),
+        margin=_asset_usd(inputs, item.margin_asset, item.margin, terms, venue=item.venue),
         delta_carried=False,
     )
 
@@ -1055,7 +1064,7 @@ def pool_available_usd(
     pool = account.pool(spec.venue, spec.margin_asset)
     if pool is None:
         return None
-    return _down(_asset_usd(inputs, pool.asset, pool.available_balance, terms))
+    return _down(_asset_usd(inputs, pool.asset, pool.available_balance, terms, venue=pool.venue))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1456,7 +1465,7 @@ def pool_cost_per_unit_usd(
     except ValueError as error:
         raise _failure(f"no cost to open on {spec.key}: {error}") from None
     fee = fee_rate * _size_usd(spec, Fraction(1), Fraction(price))
-    return _away(_asset_usd(inputs, spec.margin_asset, cost, terms) + fee)
+    return _away(_asset_usd(inputs, spec.margin_asset, cost, terms, venue=spec.venue) + fee)
 
 
 def _pool_cost_exact(
@@ -1500,7 +1509,7 @@ def _pool_cost_exact(
         )
     except ValueError as error:
         raise _failure(f"no cost to open on {spec.key}: {error}") from None
-    index = _asset_usd(inputs, spec.margin_asset, Decimal(1), terms)
+    index = _asset_usd(inputs, spec.margin_asset, Decimal(1), terms, venue=spec.venue)
     fee = fee_rate * _size_usd(spec, Fraction(1), Fraction(price))
     return PoolCost(margin=cost * index, fee=fee, quantum=Fraction(MONEY_QUANTUM) * index)
 

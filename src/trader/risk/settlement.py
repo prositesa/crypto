@@ -39,6 +39,7 @@ from trader_domain.risk_state import (
     StateTransition,
     TripKind,
     evaluate_trips,
+    mark_pre_flow_equity,
     to_record,
 )
 from trader_domain.settlement import BasisState, SettlementLimits, basis_state, quote_is_fresh
@@ -364,9 +365,7 @@ class SettlementDriver:
                 before = max(Decimal(0), Context(prec=400).subtract(equity, unit))
                 # First mark pre-flow equity at the current valuation. Then native flow changes
                 # only the units/reference specified, so a quote move is never a capital flow.
-                state = RiskState.model_validate(
-                    {**state.model_dump(), "ledger": state.ledger.mark(before, estimated=estimated)}
-                )
+                state = mark_pre_flow_equity(state, before, estimated=estimated)
             observation = self._observation(
                 state,
                 inputs,

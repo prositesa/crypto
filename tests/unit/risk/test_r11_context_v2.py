@@ -15,6 +15,8 @@ from pydantic import ValidationError
 
 from tests.unit.risk.engine_support import management_case
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
+from tests.unit.risk.test_kr12_aggregate import LIMITS
+from tests.unit.risk.test_kr12_composition import settlement_case
 from trader_domain import risk_replay
 from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
 from trader_domain.contract_family import ContractFamily
@@ -28,7 +30,7 @@ from trader_domain.risk_records import (
     content_hash,
     plain_object,
 )
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import DecisionContext, DecisionContextV2
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.risk_verify import verify_approval
 
@@ -123,6 +125,22 @@ def test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline() -> N
             name = node.targets[0].id
         else:
             continue
+        if name == "DecisionContext":
+            assert isinstance(node, ast.ClassDef)
+            capture = next(
+                item
+                for item in node.body
+                if isinstance(item, ast.FunctionDef) and item.name == "capture"
+            )
+            # The only V1 change is explicit refusal of policy the frozen schema cannot retain.
+            guard = ast.parse(
+                'if policy.settlement_limits is not None '
+                'or policy.settlement_total_loss_fraction is not None:\n'
+                '    raise ValueError("v1 cannot store configured settlement policy; use v2")'
+            ).body[0]
+            assert ast.get_docstring(capture) is not None
+            assert ast.dump(capture.body[1]) == ast.dump(guard)
+            del capture.body[1]
         if name in _V1_NAMES:
             nodes[name] = hashlib.sha256(ast.dump(node).encode()).hexdigest()
     assert set(nodes) == set(_V1_NAMES)

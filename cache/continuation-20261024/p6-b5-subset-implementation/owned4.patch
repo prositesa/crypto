@@ -1,0 +1,247 @@
+--- a/src/trader_domain/brain_specs.py
++++ b/src/trader_domain/brain_specs.py
+@@ -2,10 +2,10 @@
+ 
+ "With which exact binary, arguments and environment is a provider's CLI run, how does its answer
+ come back, and what may its sign-in screen show?" One frozen ``ProviderSpec`` per provider holds
+-the answer as data. The runner in the trader-brain container (task B6) builds every command line
+-and every child environment from it; core never sends a command line (brain plan section 5.2).
+-``SPECS`` holds Claude, Gemini and ChatGPT now (brain plan wave 1, readme row "start with Claude
+-and Gemini", plus wave 2.1 by task B13's Codex slice); tasks B14 and B15 add one row per provider.
++the answer as data. Brain AMENDMENT 6 makes the execution fields a pinned SUBSET mirror of
++SAFE_BOX's deciders.toml: attestd owns the actual command, environment and output pipes. This L0
++module neither imports nor reads SAFE_BOX. Core and runners never supply execution overrides.
++``SPECS`` holds Claude, Gemini, ChatGPT and Grok; tasks B14 and B15 add later provider rows.
+ 
+ What a spec pins, and the evidence for it (CAPTURED: the redacted O2 transcripts of 2026-10-15,
+ ``.cache/brain-design/captures/<provider>/``; DOC: a vendor page the plan cites; UNVERIFIED: not
+@@ -63,6 +63,18 @@
+ """Brain plan 3.1: the pinned official CLIs live under ``/data/bin/<id>/<version>/``."""
+ BIN_DIR_TEMPLATE: Final = "/data/bin/{provider}/{version}/bin"
+ """The directory of a pinned CLI's executables; also the first entry of the child's PATH."""
++DECIDERS_PROFILE_SHA256: Final = "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
++"""AMENDMENT 6: literal byte pin of attestd/data/deciders.toml, checked by boundary tests.
++
++This is static provenance, never a release signature or an accepted CLI tree hash.
++"""
++DECIDERS_SUBSET_SHA256: Final = "70c2f09de2a2cffadc893487580b8176322d4689b5cadc03732109a47c3bb88b"
++"""Pin of the four-provider execution projection: binary, version, tree_sha256, argv, env,
++prompt_via, system_via and model_pattern. The canonical bytes are compact sorted ASCII JSON
++``{format: 1, profiles: {provider: fields}}`` plus one LF; an unknown tree stays None.
++Status, sign-in and parser evidence remain B5 metadata. UID, resource and custody authority
++stay exclusively in SAFE_BOX/IMAGE and are not copied into this subset.
++"""
+ MAX_ARG_BYTES: Final = 131_071
+ """Linux MAX_ARG_STRLEN with 4 KiB pages is 32 pages = 131072 bytes including the final NUL: the
+ longest single argument (a prompt passed in the argument vector). Larger pages allow more; the
+@@ -623,8 +635,6 @@
+     "{model}",
+     "--output-schema",
+     "{schema_file}",
+-    "-o",
+-    "{last_file}",
+ )
+ """The production exec flag set of O2 case4 (CAPTURED: 0.162.1 accepts every one of these flags,
+ and rejects an unknown one with exit 2 before any file is opened); ``exec -`` reads the prompt
+@@ -632,7 +642,8 @@
+ finding 2: ``-c features.unified_exec=false`` does not take effect in 0.162.1 and other
+ tool-bearing features stay on, so the JSONL item-type lockdown is the real guard; the capture
+ author's ``--disable``/``--ignore-user-config`` suggestions stay OUT of the argv until a capture
+-of the pinned binary proves them."""
++of the pinned binary proves them. AMENDMENT 6/PC2-19 removes the captured -o/{last_file} pair:
++attestd reads the final JSONL message from its own pipe, never a provider-writable answer file."""
+ 
+ CODEX_ERROR_TEXTS: Final[tuple[ErrorText, ...]] = (
+     ErrorText(
+--- a/tests/unit/brain/test_specs_codex.py
++++ b/tests/unit/brain/test_specs_codex.py
+@@ -45,13 +45,13 @@
+ )
+ from trader_domain.brain_wire import MAX_USER_TEXT_BYTES, BrainReason
+ 
+-# O2 case4 (CAPTURED 2026-10-15): the production exec flag set codex-cli 0.162.1 accepts, with
+-# the run-directory paths and the model as the placeholders the runner fills.
++# O2 case4's accepted flags, with AMENDMENT 6/PC2-19 removing -o/{last_file}.
++# attestd owns the invocation and reads the final JSONL event through its own pipe.
+ CODEX_ARGV: Final = (
+     "exec", "-", "--json", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
+     "-c", "features.shell_tool=false", "-c", "features.unified_exec=false",
+     "-c", "web_search=disabled", "-c", "check_for_update_on_startup=false",
+-    "-m", "{model}", "--output-schema", "{schema_file}", "-o", "{last_file}",
++    "-m", "{model}", "--output-schema", "{schema_file}",
+ )  # fmt: skip
+ # Brain plan C14 and the ai-tools plan's never-list ("Never use --dangerously-skip-permissions,
+ # --yolo, danger-full-access, ..., --bare"): what a codex call must never see. ``-c`` and
+@@ -91,14 +91,13 @@
+     assert binary_path(CODEX_SPEC) == "/data/bin/codex_cli/0.162.1/bin/codex"
+ 
+ 
+-def test_the_argument_template_is_the_captured_production_flag_set() -> None:
++def test_the_argument_template_is_the_captured_flag_set_with_the_no_file_amendment() -> None:
+     assert CODEX_SPEC.argv_template == CODEX_ARGV
+     assert CODEX_ARGV[CODEX_ARGV.index("--sandbox") + 1] == "read-only"
+     assert (CODEX_ARGV[0], CODEX_ARGV[1]) == ("exec", "-")
+     overrides = {CODEX_ARGV[index + 1] for index, token in enumerate(CODEX_ARGV) if token == "-c"}
+     assert overrides == CODEX_C_OVERRIDES
+     assert sorted(token for token in CODEX_ARGV if token.startswith("{")) == [
+-        "{last_file}",
+         "{model}",
+         "{schema_file}",
+     ]
+@@ -122,22 +121,30 @@
+     assert CODEX_SPEC.schema_mode is SchemaMode.NATIVE
+ 
+ 
+-def test_render_argv_replaces_the_three_placeholders() -> None:
++def test_render_argv_replaces_only_the_model_and_schema_placeholders() -> None:
+     argv = render_argv(
+         CODEX_SPEC,
+         {
+             "model": "gpt-6-luna",
+             "schema_file": "/r/in/schema.json",
+-            "last_file": "/r/out/last.json",
+         },
+     )
+     assert argv[1] == "-"
+     assert argv[argv.index("-m") + 1] == "gpt-6-luna"
+     assert argv[argv.index("--output-schema") + 1] == "/r/in/schema.json"
+-    assert argv[argv.index("-o") + 1] == "/r/out/last.json"
+     assert len(argv) == len(CODEX_ARGV)
+     with pytest.raises(ValueError, match="does not have"):
+-        render_argv(CODEX_SPEC, {"model": "m", "schema_file": "s", "last_file": "l", "x": "1"})
++        render_argv(CODEX_SPEC, {"model": "m", "schema_file": "s", "last_file": "l"})
++
++
++def test_codex_answers_through_jsonl_instead_of_a_provider_writable_file() -> None:
++    assert CODEX_SPEC.output_kind is OutputKind.CODEX_JSONL
++    assert CODEX_SPEC.io_mode is IoMode.PIPE
++    assert "--json" in CODEX_SPEC.argv_template
++    assert "{last_file}" not in CODEX_SPEC.argv_template
++    assert not any(
++        token.startswith(("-o", "--output-last-message")) for token in CODEX_SPEC.argv_template
++    )
+ 
+ 
+ def test_the_child_environment_is_constants_plus_codex_home() -> None:
+--- a/tests/unit/brain/test_specs.py
++++ b/tests/unit/brain/test_specs.py
+@@ -8,7 +8,11 @@
+ """
+ 
+ import dataclasses
++import hashlib
++import json
+ import re
++import tomllib
++from pathlib import Path
+ from typing import Final
+ 
+ import pytest
+@@ -21,6 +25,8 @@
+     BASE_ENV,
+     CLAUDE_SPEC,
+     CODEX_SPEC,
++    DECIDERS_PROFILE_SHA256,
++    DECIDERS_SUBSET_SHA256,
+     GROK_SPEC,
+     MAX_ARG_BYTES,
+     SPECS,
+@@ -421,3 +427,78 @@
+         assert all(re.search(r"\(B\d+", item) or "O2" in item for item in spec.unverified)
+     assert any("login_url_hosts" in item for item in CLAUDE_SPEC.unverified)
+     assert any("tree_sha256" in item for item in AGY_SPEC.unverified)
++
++
++# AMENDMENT 6 checks the static mirror here; L0 never opens or imports SAFE_BOX.
++DECIDERS_DATA: Final = Path(__file__).parents[3] / "src/trader_safebox/attestd/data/deciders.toml"
++DECIDERS_FIELDS: Final = (
++    "binary",
++    "version",
++    "tree_sha256",
++    "argv",
++    "env",
++    "prompt_via",
++    "system_via",
++    "model_pattern",
++)
++
++
++def _decider_subset() -> dict[str, object]:
++    data = tomllib.loads(DECIDERS_DATA.read_text(encoding="utf-8"))
++    profiles: dict[str, dict[str, object]] = {}
++    for row in data["profiles"]:
++        selected = {key: row[key] for key in DECIDERS_FIELDS}
++        if selected["tree_sha256"] == "":
++            selected["tree_sha256"] = None
++        profiles[row["provider"]] = selected
++    return {"format": 1, "profiles": profiles}
++
++
++def _b5_subset() -> dict[str, object]:
++    return {
++        "format": 1,
++        "profiles": {
++            provider.value: {
++                "binary": binary_path(spec),
++                "version": spec.version_pin,
++                "tree_sha256": spec.tree_sha256,
++                "argv": list(spec.argv_template),
++                "env": [list(pair) for pair in BASE_ENV + spec.env_required],
++                "prompt_via": spec.prompt_via.value,
++                "system_via": spec.system_via.value,
++                "model_pattern": spec.model_regex,
++            }
++            for provider, spec in SPECS.items()
++        },
++    }
++
++
++def _subset_bytes(subset: dict[str, object]) -> bytes:
++    return (
++        json.dumps(subset, sort_keys=True, ensure_ascii=True, separators=(",", ":")) + "\n"
++    ).encode("ascii")
++
++
++def test_the_authoritative_decider_profile_bytes_are_pinned() -> None:
++    assert DECIDERS_PROFILE_SHA256 == (
++        "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
++    )
++    assert hashlib.sha256(DECIDERS_DATA.read_bytes()).hexdigest() == DECIDERS_PROFILE_SHA256
++
++
++def test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile() -> None:
++    assert {provider.value for provider in SPECS} == {
++        "claude_cli",
++        "agy_cli",
++        "codex_cli",
++        "grok_cli",
++    }
++    assert _b5_subset() == _decider_subset()
++
++
++def test_the_canonical_execution_subset_is_pinned_independently() -> None:
++    assert DECIDERS_SUBSET_SHA256 == (
++        "70c2f09de2a2cffadc893487580b8176322d4689b5cadc03732109a47c3bb88b"
++    )
++    assert hashlib.sha256(_subset_bytes(_decider_subset())).hexdigest() == DECIDERS_SUBSET_SHA256
++    assert hashlib.sha256(_subset_bytes(_b5_subset())).hexdigest() == DECIDERS_SUBSET_SHA256
+--- a/tests/safebox/attestd/test_spawn_profile.py
++++ b/tests/safebox/attestd/test_spawn_profile.py
+@@ -61,15 +61,10 @@
+             table.for_peer(item.runner_uid)
+ 
+ 
+-def test_each_copied_fact_matches_b5_except_the_explicit_codex_no_file_amendment() -> None:
++def test_each_copied_fact_matches_the_b5_subset_exactly() -> None:
+     for item in load_profiles(data()).profiles:
+         spec = SPECS[ProviderId(item.provider)]
+-        expected = spec.argv_template
+-        if item.provider == "codex_cli":
+-            index = expected.index("-o")
+-            assert expected[index + 1] == "{last_file}"
+-            expected = expected[:index] + expected[index + 2 :]
+-        assert item.argv == expected
++        assert item.argv == spec.argv_template
+         assert item.env == BASE_ENV + spec.env_required
+         assert item.version == spec.version_pin
+         assert (

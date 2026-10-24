@@ -1,0 +1,73 @@
+{
+  "native_runs": 0,
+  "pytest_runs": 0,
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "src/trader_domain/brain_specs.py",
+        "tests/unit/brain/test_specs_codex.py",
+        "tests/unit/brain/test_specs.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b5-subset-implementation\\static-r1\\format.log",
+      "log_sha256": "a9c322be5811cf4bd7ab6927ecb6751d36851790b8b4de75d87f0c39a56d2c8d",
+      "tool": "format"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_domain/brain_specs.py",
+        "tests/unit/brain/test_specs_codex.py",
+        "tests/unit/brain/test_specs.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b5-subset-implementation\\static-r1\\ruff.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tool": "ruff"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_domain/brain_specs.py",
+        "tests/unit/brain/test_specs_codex.py",
+        "tests/unit/brain/test_specs.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b5-subset-implementation\\static-r1\\mypy.log",
+      "log_sha256": "d9a5631f7d87a741fbecc3236286d1792d22d349ff13846d71cdc9217307bb76",
+      "tool": "mypy"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/brain_specs.py",
+        "tests/unit/brain/test_specs_codex.py",
+        "tests/unit/brain/test_specs.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b5-subset-implementation\\static-r1\\format-check.log",
+      "log_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "tool": "format-check"
+    }
+  ],
+  "root_MANIFEST_existing_test_FILE_pin_not_updated_by_author": true,
+  "source_files": {
+    "src/trader_domain/brain_specs.py": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+    "tests/safebox/attestd/test_spawn_profile.py": "3269ce9502b9fda63e3b2894d5c9c8b6913c16d0e566cab8d665c80028b73ee4",
+    "tests/unit/brain/test_specs.py": "107fa9839e4dcc92a88b3ad9a8083cc370a15eb3c0a3919c227a8f609f7c5d81",
+    "tests/unit/brain/test_specs_codex.py": "8f7fae340156cba06d2e9b997bbfdc884337d72ce013e1032fa1d9db28fb2ff7"
+  },
+  "status": "STATIC_PASS"
+}

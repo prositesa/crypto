@@ -1,0 +1,159 @@
+{
+  "Git_or_docs_edits": 0,
+  "before_pins": {
+    "src/trader_domain/brain_specs.py": "918ae69dc67a3e4912d24ea0776859a6f4e69ba7361e80e1993588f6ee4461ce",
+    "tests/safebox/attestd/test_spawn_profile.py": "8cb1f0a07e4bcaef9cc7eb64e1f6b6f911545a766bd155154c800d5c9442ccc7",
+    "tests/unit/brain/test_specs.py": "5d857e47d133fd4f489a42374e95a75473b48b0359ee1dd1be663c36179315fa",
+    "tests/unit/brain/test_specs_codex.py": "371aedde5c8c2feb90ca8b9c902d89091188ae69bb4b79c4a2102e8f2abea18e"
+  },
+  "claim": {
+    "PR13": "3327df188",
+    "canonical": "04b03b87",
+    "sync": "54213 EXIT0/up2/conflicts0"
+  },
+  "native_runs": 0,
+  "native_selection": {
+    "expected_cases_static": 8,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b5-subset-implementation\\native-selection.json",
+    "sha256": "d6dc1fecca95082acbe8f373abbe0501942b107186e7f93f08e320b9ae80a88d"
+  },
+  "owned_pins": {
+    "src/trader_domain/brain_specs.py": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+    "tests/safebox/attestd/test_spawn_profile.py": "3269ce9502b9fda63e3b2894d5c9c8b6913c16d0e566cab8d665c80028b73ee4",
+    "tests/unit/brain/test_specs.py": "107fa9839e4dcc92a88b3ad9a8083cc370a15eb3c0a3919c227a8f609f7c5d81",
+    "tests/unit/brain/test_specs_codex.py": "8f7fae340156cba06d2e9b997bbfdc884337d72ce013e1032fa1d9db28fb2ff7"
+  },
+  "preserved_dependency_pins": {
+    "src/trader_domain/brain_cli.py": "2626f97851e0169b3ad507df2c17070014c992ff82a1b19829fe6aedc50f6ec5",
+    "src/trader_harness/providers/chatgpt/prep.py": "b8ed8345628fcaf2ee82722b3d3cefc8a27effdcf9b8a99b62ed8a25100b8f82",
+    "src/trader_harness/supervisor/env.py": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+    "src/trader_harness/supervisor/runner.py": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "src/trader_safebox/attestd/protocol.py": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502",
+    "src/trader_safebox/attestd/spawn_profile.py": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b",
+    "tests/unit/brain/test_env.py": "40c3fee0802178cfafd37fd8e2c049ed3577cc8fe1872d427378a3991e3427a9",
+    "tests/unit/brain/test_prep_chatgpt.py": "bd982a96dab9a5a4cadf93f14332662264b1a470e7228051028d8a831ca004a0",
+    "tests/unit/brain/test_runner.py": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d"
+  },
+  "production_AST": {
+    "all_classes_and_functions_exact": 19,
+    "declared_delta": "Top module provenance doc; two literal static SHA pins+their docs; CODEX_ARGV removes ONLY -o/{last_file}; argv provenance doc.",
+    "whole_module_exact_after_reversing_declared_delta": true
+  },
+  "profile_sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+  "pytest_runs": 0,
+  "retention": "Frozen SI8 native149 remains source-bound; only its one temporary cross-comparison case is changed and included in new8. All other SI8 production/data and tests exact. Prior provider/parser/prep/B6 cohorts not rerun.",
+  "root_only_MANIFEST_update": {
+    "existing_FILE": "tests/safebox/attestd/test_spawn_profile.py",
+    "new_sha256": "3269ce9502b9fda63e3b2894d5c9c8b6913c16d0e566cab8d665c80028b73ee4",
+    "path": "src/trader_safebox/data/MANIFEST.toml"
+  },
+  "runtime_guards": "No source SAFE_BOX import/read, provider ABI change, release tree pin, execution backend, episode/kind/PROBE guess or new authority.",
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b5-subset-implementation\\static-r1\\receipt.json",
+    "sha256": "f07a5a593a652f27acafc40b110a682e8bb2bd2dc351cf13b31a03e60cf3d72b"
+  },
+  "status": "FROZEN_SOURCE4_STATIC_PASS_NATIVE_PENDING",
+  "subset_sha256": "70c2f09de2a2cffadc893487580b8176322d4689b5cadc03732109a47c3bb88b",
+  "test_AST_changes": {
+    "tests/safebox/attestd/test_spawn_profile.py": {
+      "added_or_renamed": [
+        "test_each_copied_fact_matches_the_b5_subset_exactly"
+      ],
+      "changed_same_name": [],
+      "removed_or_renamed": [
+        "test_each_copied_fact_matches_b5_except_the_explicit_codex_no_file_amendment"
+      ],
+      "unchanged": [
+        "data",
+        "profile",
+        "test_all_shipped_profiles_are_held_instead_of_inventing_release_facts",
+        "test_an_exhausted_or_non_native_deadline_budget_is_refused",
+        "test_bad_utf8_and_mutated_pin_objects_are_revalidated",
+        "test_c9_timeout_is_the_minimum_with_the_two_second_margin",
+        "test_categories_without_an_explicit_c9_mapping_stay_held",
+        "test_codex_can_never_choose_a_provider_writable_answer_file",
+        "test_duplicate_environment_names_and_provider_rows_are_refused",
+        "test_environment_credentials_and_parent_injection_names_are_refused",
+        "test_invalid_or_widened_table_values_fail_closed",
+        "test_limits_are_exact_immutable_amendment_values_without_claiming_enforcement",
+        "test_loading_supplied_bytes_never_opens_a_path_or_reads_parent_environment",
+        "test_malformed_table_bytes_are_refused",
+        "test_native_construction_cannot_bypass_profile_validation",
+        "test_pc2_14_counts_the_final_whole_utf8_prompt_at_equality",
+        "test_pc2_14_does_not_turn_the_single_argument_limit_into_a_stdin_limit",
+        "test_the_exact_32k_system_plus_96k_user_example_is_refused_before_execution",
+        "test_the_native_uid_split_preserves_provider_identity"
+      ]
+    },
+    "tests/unit/brain/test_specs.py": {
+      "added_or_renamed": [
+        "_b5_subset",
+        "_decider_subset",
+        "_subset_bytes",
+        "test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile",
+        "test_the_authoritative_decider_profile_bytes_are_pinned",
+        "test_the_canonical_execution_subset_is_pinned_independently"
+      ],
+      "changed_same_name": [],
+      "removed_or_renamed": [],
+      "unchanged": [
+        "_rows",
+        "test_a_model_id_is_matched_whole",
+        "test_a_pasted_code_is_8_to_2048_printable_ascii_characters",
+        "test_every_name_of_the_plan_is_forbidden_in_a_child",
+        "test_how_the_prompt_and_the_answer_travel",
+        "test_no_spec_passes_a_forbidden_flag",
+        "test_no_spec_requires_a_forbidden_name",
+        "test_render_argv_refuses_a_missing_an_unused_or_a_nul_value",
+        "test_render_argv_replaces_whole_tokens_only",
+        "test_render_env_gives_the_whole_claude_environment",
+        "test_render_env_refuses_a_missing_value_an_override_and_a_forbidden_name",
+        "test_status_sign_in_and_sign_out_commands",
+        "test_the_agy_argument_template_never_asks_for_a_sandbox",
+        "test_the_anchored_texts_and_their_reasons",
+        "test_the_binaries_are_started_by_their_absolute_pinned_path",
+        "test_the_child_environment_is_built_from_constants",
+        "test_the_claude_argument_template_is_the_captured_production_flag_set",
+        "test_the_lockdown_tools",
+        "test_the_model_grammar_keeps_each_provider_on_its_family",
+        "test_the_names_a_child_needs_are_not_forbidden",
+        "test_the_pins_are_the_approved_versions_and_no_tree_is_accepted_yet",
+        "test_the_runner_can_call_the_delivered_providers_now_and_nothing_else",
+        "test_the_sign_in_hosts_are_exact_names_that_need_no_scope_grant",
+        "test_the_sign_in_prompts_and_the_live_stop",
+        "test_the_specs_are_frozen",
+        "test_what_is_still_unverified_is_named_with_the_step_that_settles_it"
+      ]
+    },
+    "tests/unit/brain/test_specs_codex.py": {
+      "added_or_renamed": [
+        "test_codex_answers_through_jsonl_instead_of_a_provider_writable_file",
+        "test_render_argv_replaces_only_the_model_and_schema_placeholders",
+        "test_the_argument_template_is_the_captured_flag_set_with_the_no_file_amendment"
+      ],
+      "changed_same_name": [],
+      "removed_or_renamed": [
+        "test_render_argv_replaces_the_three_placeholders",
+        "test_the_argument_template_is_the_captured_production_flag_set"
+      ],
+      "unchanged": [
+        "test_a_forbidden_environment_name_in_the_codex_spec_is_refused",
+        "test_every_sign_in_url_is_refused_until_the_screen_is_captured",
+        "test_how_the_prompt_and_the_answer_travel",
+        "test_no_codex_token_is_a_never_flag_and_the_sandbox_is_never_widened",
+        "test_status_sign_in_and_sign_out_commands",
+        "test_the_anchored_texts_and_their_reasons",
+        "test_the_child_environment_is_constants_plus_codex_home",
+        "test_the_lockdown_is_the_item_type_watch",
+        "test_the_model_grammar_keeps_chatgpt_on_the_gpt_family",
+        "test_the_pin_is_the_approved_version_and_no_tree_is_accepted_yet",
+        "test_the_spec_is_registered_and_frozen",
+        "test_the_status_probe_signed_in_and_signed_out_lines_are_captured",
+        "test_the_update_check_is_an_argv_token_not_an_environment_name",
+        "test_the_version_text_of_the_capture",
+        "test_what_is_still_unverified_is_named_with_the_step_that_settles_it"
+      ]
+    }
+  }
+}

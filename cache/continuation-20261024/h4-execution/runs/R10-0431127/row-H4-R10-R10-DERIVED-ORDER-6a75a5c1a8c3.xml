@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.303" timestamp="2026-10-24T04:24:45.334631+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record" time="0.056"><failure message="AssertionError: assert 'cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0' == '519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db'&#10;  &#10;  - 519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db&#10;  + cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0">def test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record() -&gt; None:
+        case = _approved_case()
+        old = evaluate(*case)
+        terms = replace(
+            case[5].book_terms,
+            stress_moves=dict(reversed(tuple(case[5].book_terms.stress_moves.items()))),
+            clusters=tuple(reversed(case[5].book_terms.clusters)),
+        )
+        policy = replace(case[5], book_terms=terms, funding=tuple(reversed(case[5].funding)))
+        derived = replace(case[4], instruments=tuple(reversed(case[4].instruments)))
+        assert policy.policy_hash == case[5].policy_hash
+&gt;       assert derived.derived_hash == case[4].derived_hash
+E       AssertionError: assert 'cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0' == '519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db'
+E         
+E         - 519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db
+E         + cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0
+
+tests/unit/risk/test_r10_gate_contracts.py:685: AssertionError</failure></testcase></testsuite></testsuites>

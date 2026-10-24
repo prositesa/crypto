@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="0.493" timestamp="2026-10-24T04:24:20.996688+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate0]" time="0.103" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate1]" time="0.073"><failure message="AssertionError: assert ('0.8', '0.80', '0.9') == ('0.80', '0.8', '0.9')&#10;  &#10;  At index 0 diff: '0.8' != '0.80'&#10;  &#10;  Full diff:&#10;    (&#10;  +     '0.8',&#10;        '0.80',&#10;  -     '0.8',&#10;        '0.9',&#10;    )">duplicate = Decimal('0.80')
+
+    @pytest.mark.parametrize("duplicate", [D(".8"), D(".80")])
+    def test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit(
+        duplicate: Decimal,
+    ) -&gt; None:
+        case = _approved_case()
+        factors = (D(".8"), D(".9"), duplicate)
+        # One requested base unit x .8 x .9 x .8 = .576 base units /57.6USD,
+        # above the captured50USD minimum. Omitting one duplicate gives .72.
+        assert case[1].instruments[0].min_notional == D(50)
+        assert Fraction(factors[0]) * Fraction(factors[1]) * Fraction(factors[2]) == Fraction(72, 125)
+        first = replace(case[5], downward_multipliers=factors)
+        reordered = replace(case[5], downward_multipliers=(factors[2], factors[1], factors[0]))
+        deduplicated = replace(case[5], downward_multipliers=(factors[0], factors[1]))
+        a, b = evaluate(*case[:5], first), evaluate(*case[:5], reordered)
+        assert a.approval is not None
+        assert b.approval is not None
+        assert Fraction(a.approval.quantity) == Fraction(72, 125)
+        assert Fraction(a.approval.quantity) * 100 == Fraction(288, 5)
+        assert verify_approval(*case[:5], first, a)
+        assert verify_approval(*case[:5], reordered, b)
+        # The public constructor retains Decimal encodings and multiplicity in one
+        # stable tuple, even when equal numeric values arrive in opposite order.
+        assert len(first.downward_multipliers) == len(reordered.downward_multipliers) == 3
+        assert first.downward_multipliers.count(D(".8")) == 2
+&gt;       assert tuple(map(str, first.downward_multipliers)) == tuple(
+            map(str, reordered.downward_multipliers)
+        )
+E       AssertionError: assert ('0.8', '0.80', '0.9') == ('0.80', '0.8', '0.9')
+E         
+E         At index 0 diff: '0.8' != '0.80'
+E         
+E         Full diff:
+E           (
+E         +     '0.8',
+E               '0.80',
+E         -     '0.8',
+E               '0.9',
+E           )
+
+tests/unit/risk/test_r10_gate_contracts.py:788: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors[duplicate0]" time="0.031" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors[duplicate1]" time="0.031" /></testsuite></testsuites>

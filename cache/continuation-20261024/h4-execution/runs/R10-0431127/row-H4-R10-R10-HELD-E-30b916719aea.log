@@ -1,0 +1,57 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing __
+
+    def test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing() -> None:
+        candidate = family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL)
+        other = family_spec("ETH", ContractFamily.CRYPTO_PERPETUAL)
+        held = make_position(
+            symbol=other.symbol,
+            quantity=D(1),
+            entry_price=D(100),
+            stop_price=D(99),
+            leverage=1,
+            isolated_wallet=D(100),
+        )
+        case = family_case(
+            candidate, price=D(100), extra_specs=(other,), prices={"ETH": D(100)}, positions=(held,)
+        )
+        prior = approved_case(case)
+        guard, origin = case[5].guard, case[5].guard_origin
+        assert guard is not None
+        assert origin is not None
+        assert guard.venues[VenueId.BINANCE].positions
+        assert origin.source is GuardSource.VIRTUAL_ACCOUNT
+        symbol, feed = projected_quality(
+            judged_utc_ns=case[1].now_utc_ns,
+            record=make_record(symbol=other.symbol, pair=other.symbol, base_asset="ETH"),
+            states={InputKind.MARK: DataState.STALE},
+        )
+        inputs = with_candidate_quality(case[1], symbol, feed)
+        candidate_market = inputs.market(candidate.key)
+        assert candidate_market is not None
+        assert candidate_market.quality.state is DataState.FRESH
+        assert case[5].guard is guard
+        assert case[5].guard_origin is origin
+>       _refused((case[0], inputs, *case[2:]), (RiskCode.STALE_MARKET_DATA,), prior=prior)
+
+tests/unit/risk/test_r10_mutation_controls.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,)
+prior = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<Contr...a9f1033'), approval_hash='c9d981928750d644852c17aff7da7a830e81595375f3b4434845e17c34ce1bc7'), protection_approval=None)
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -> None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+>       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_actual_held_symbol_quality_closes_the_raw_gate_before_prior_or_sizing
+1 failed in 0.37s

@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_verify_gates.py::test_another_held_instruments_quality_is_checked_after_resealing",
+   "kind": "failed",
+   "fingerprint": "0386a8841f9132057a0d73d23f16c162f6cff50ecf9b7def74f906ea76ef38df",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_re",
+    "E        +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target",
+    "E        +      where RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),),",
+    "E        +        where model_copy = RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decim"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,5 +1,5 @@
 {
-  "status": "CACHE_ONLY_R9_MAPPING_FOR_REVIEW_NOT_EXECUTED",
+  "status": "FROZEN_CACHE_ONLY_R9_NORMALIZATION_130_READY_10_EQUIVALENT_2_DOMAIN_BLOCKED",
   "catalogue_sha256": "8b029280cabd86e7e53bb400f78bdf4759a9b32456e666c87e0990dc9c69abc9",
   "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
   "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
@@ -18,5 +18,106 @@
   "actual_tests": 0,
   "actual_mutants": 0,
   "new_kill_credit": 0,
-  "note": "READY means current application and named witness reviewed statically; it never imports old kills. BLOCKED rows retain original payload/disposition and require parent review. No root-legacy/source/Git/HANDOFF change."
+  "note": "READY means current application and named witness reviewed statically; it never imports old kills. BLOCKED rows retain original payload/disposition and require parent review. No root-legacy/source/Git/HANDOFF change.",
+  "current_equivalence_debt": [
+    "R9-M02-071",
+    "R9-M02-076"
+  ],
+  "equivalence_notes": {
+    "file": "equivalence-current-domain.json",
+    "sha256": "ddfb2151839de86a3b56742c178b05de91854add40aa203cb6998961c9253147"
+  },
+  "all_142_exact_scopes_and_hypothetical_AST_parses": true,
+  "named_primary_rows": 130,
+  "module_wide_runtime_selectors": 0,
+  "historical_module_byte_exact_selection_rows": 58,
+  "explicit_normalizations": [
+    {
+      "id": "R9-M01-cvar",
+      "scope": "_EntryCase._caps",
+      "reason": "The original venue CVaR comparison now also occurs in the newly added aggregate helper. Mutate ONLY original venue _caps, leaving _aggregate_capped and its independent aggregate cap unchanged."
+    },
+    {
+      "id": "R9-M02-014",
+      "scope": "_worst_entry_price",
+      "reason": "The exact worst MARKET entry/tick computation moved out of _instrument_context into _worst_entry_price. Its sign argument comes from the same _sign (+1/-1) public path; historical equivalent disposition retained, no kill credit."
+    },
+    {
+      "id": "R9-M02-027",
+      "scope": "_EntryCase._guard_inputs",
+      "reason": "Disambiguate the two identical deadline comparison lines by their complete preceding operand. Created-time027 remains historical equivalent; actual-now028 preserves the one-nanosecond strict deadline defect."
+    },
+    {
+      "id": "R9-M02-028",
+      "scope": "_EntryCase._guard_inputs",
+      "reason": "Disambiguate the two identical deadline comparison lines by their complete preceding operand. Created-time027 remains historical equivalent; actual-now028 preserves the one-nanosecond strict deadline defect."
+    },
+    {
+      "id": "R9-M02-050",
+      "scope": "_EntryCase._sized_at",
+      "reason": "The per-leverage integer interval search moved unchanged in purpose from search's loop into _sized_at; return/sentinel feeds the same outer leverage choice. Preserve the exact original comparison operand/direction, not an unrelated comparison in outer search."
+    },
+    {
+      "id": "R9-M02-051",
+      "scope": "_EntryCase._sized_at",
+      "reason": "The per-leverage integer interval search moved unchanged in purpose from search's loop into _sized_at; return/sentinel feeds the same outer leverage choice. Preserve the exact original comparison operand/direction, not an unrelated comparison in outer search."
+    },
+    {
+      "id": "R9-M02-052",
+      "scope": "_EntryCase._sized_at",
+      "reason": "The per-leverage integer interval search moved unchanged in purpose from search's loop into _sized_at; return/sentinel feeds the same outer leverage choice. Preserve the exact original comparison operand/direction, not an unrelated comparison in outer search."
+    },
+    {
+      "id": "R9-M02-053",
+      "scope": "_EntryCase._sized_at",
+      "reason": "The per-leverage integer interval search moved unchanged in purpose from search's loop into _sized_at; return/sentinel feeds the same outer leverage choice. Preserve the exact original comparison operand/direction, not an unrelated comparison in outer search."
+    },
+    {
+      "id": "R9-M02-060",
+      "scope": "_EntryCase._management_size",
+      "reason": "Old require(upper>=held) is now if(capped.quantity<held):refuse. The original >= to > defect maps to refusal < to <=, preserving the exact equality refusal boundary; the new aggregate floor check is left unchanged."
+    },
+    {
+      "id": "R9-M02-071",
+      "scope": "_room",
+      "reason": "H2 retained the same room zero boundary but introduced per_unit (optional exact raw use). Historical equivalence is retained separately; current proof needs denominator-domain review, so this row is BLOCKED rather than automatically recredited/equated."
+    },
+    {
+      "id": "R9-M02-076",
+      "scope": "_net_room",
+      "reason": "H2 retained the same room zero boundary but introduced per_unit (optional exact raw use). Historical equivalence is retained separately; current proof needs denominator-domain review, so this row is BLOCKED rather than automatically recredited/equated."
+    },
+    {
+      "id": "R9-M03-entry",
+      "scope": "_EntryCase.answer",
+      "reason": "The exact independent approval gate now calls local verify, selected from ordinary/minimum verifier and including aggregate originals. Remove the current final gate, not old source. The designated ordinary entry witness has minimum_query=False; no old producer implementation is donated."
+    },
+    {
+      "id": "R9-M03-management",
+      "scope": "_EntryCase._protection_answer",
+      "reason": "Same final independent management approval gate, now with the aggregate-originals keyword; removing that gate preserves the historical bypass defect and all current producer logic."
+    },
+    {
+      "id": "R9-M97",
+      "scope": "_EntryCase._fences",
+      "reason": "Original mutant removes the complete engine-fence implementation. Replace ONLY the current _fences body with return None, deliberately bypassing the same entire current fence boundary including its later native additions. Never overwrite a new function with the historical producer implementation."
+    },
+    {
+      "id": "R9-management-raw-stop",
+      "scope": "_EntryCase._instrument_context",
+      "reason": "Insert the historical management raw-declaration overwrite immediately after the same current stop attachment. Preserve the rest of current context/freshness/public-bracket/native authority logic."
+    }
+  ],
+  "old_evidence_use": "Actual old raw failure nodes choose named current assertions only. Original baseline/kill/restoration counts are historical lineage, never new H4 credit.",
+  "new_credit": 0,
+  "ready_definition": "Static exact current scope and a named actual assertion witness; baseline validity, source/import origins, true call-phase failure and exact restore are pending native execution and independent review.",
+  "artifacts_sha256": {
+    "catalogue.json": "8b029280cabd86e7e53bb400f78bdf4759a9b32456e666c87e0990dc9c69abc9",
+    "mapping-summary.json": "b286267ba888507025fcec630dc4df1cfa51acfd084ead8750bc2700067c4a3f",
+    "current-test-pins.json": "4ea9dd72338dd222e59707ea0bba03393bd7c5cf45330db9e26a1ce7a13b6151",
+    "original-catalogue.json": "7dbb77d3c3e3dec2f131cf2a54e357b1fa90119fea6faa206a0719e3d39d7793",
+    "equivalence-current-domain.json": "ddfb2151839de86a3b56742c178b05de91854add40aa203cb6998961c9253147",
+    "initial-analysis.json": "a0aa294b4e0a7b76038ecf5c11e7358cf8ea343bcba38d505bfb51fe8f6416ad"
+  },
+  "next_step": "Parent reviews frozen cache pack and two explicit equivalence-domain debts, then separately releases bounded harness execution. No further broad audit or old campaign rerun by this agent."
 }

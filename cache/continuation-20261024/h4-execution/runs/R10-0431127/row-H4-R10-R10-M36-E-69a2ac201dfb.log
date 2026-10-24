@@ -1,0 +1,46 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract _____
+
+    def test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract() -> None:
+        case = family_case(family_spec("XAU", ContractFamily.TRADIFI_PERPETUAL), price=D(100))
+        approved_case(case)
+        intent, inputs, limits, state, derived, policy = case
+        spec, market = inputs.instruments[0], inputs.markets[0]
+        assert spec.is_trading
+        # The raw schedule body is captured; its explicit read timestamp is this
+        # injected unit-fixture moment, not a host time or a hand-set CLOSED verdict.
+        schedule = parse_trading_schedule(decoded("trading_schedule.json"), inputs.now_utc_ns).value
+        current = schedule.state_at(spec.session_group, inputs.now_utc_ns // NS_PER_MS)
+        assert current is not None
+        assert current.is_no_trading
+        segments = tuple(
+            SessionSegment(
+                group=item.group,
+                session_type=item.session_type,
+                start_ms=item.start_ms,
+                end_ms=item.end_ms,
+            )
+            for item in schedule.sessions
+            if item.group is spec.session_group
+        )
+        market = market.model_copy(
+            update={"sessions": segments, "sessions_as_of_utc_ns": inputs.now_utc_ns}
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+>       assert report.codes == (RiskCode.SESSION_CLOSED,)
+E       AssertionError: assert () == (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)
+E         
+E         Right contains one more item: <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,
+E         - )
+
+tests/unit/risk/test_engine_family_gates.py:170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract
+1 failed in 0.54s

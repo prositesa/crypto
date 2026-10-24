@@ -1,0 +1,90 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 8
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[instrument_max_age_ns]",
+   "kind": "failed",
+   "fingerprint": "432c2381d05bc5ead5f55fe4351d0db43f18e3f596c179b63b7ecdcd1fcc6ebc",
+   "lines": [
+    "E       AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+    "E        +  where '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d",
+    "E        +  and   '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[depth_snapshot_max_age_ns]",
+   "kind": "failed",
+   "fingerprint": "ba9b73054cd47e6a0ca5b32337f4373518efc622acb6c09e7f5e1bbca1b033ca",
+   "lines": [
+    "E       AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+    "E        +  where '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d",
+    "E        +  and   '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[operating_max_age_ns]",
+   "kind": "failed",
+   "fingerprint": "0c6911d9b77eca6cb052960cd4cd139ec89b1df369e2884a5a8e08c4ec5e86ad",
+   "lines": [
+    "E       AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+    "E        +  where '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d",
+    "E        +  and   '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[fee_max_age_ns]",
+   "kind": "failed",
+   "fingerprint": "3f532903b592e0f0dcc83a625881955c7d916f2190aa6e525d62cbd9dacf6fec",
+   "lines": [
+    "E       AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+    "E        +  where '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d",
+    "E        +  and   '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[bracket_max_age_ns]",
+   "kind": "failed",
+   "fingerprint": "83e9d9e14fc3ecbde1566900a1fa6a348ff43de18db232fe17b968fe628ea3ae",
+   "lines": [
+    "E       AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+    "E        +  where '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d",
+    "E        +  and   '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[schedule_max_age_ns]",
+   "kind": "failed",
+   "fingerprint": "195fc0136d0e0c044d8c52718cb29753a7bc7d4a9647b7b9e4c3d408da203e71",
+   "lines": [
+    "E       AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+    "E        +  where '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d",
+    "E        +  and   '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[integrity_enabled]",
+   "kind": "failed",
+   "fingerprint": "126704c121caafe04b25b0a53aed55c65a5cd402563650808d98ae3fd2de6229",
+   "lines": [
+    "E       AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+    "E        +  where '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d",
+    "E        +  and   '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior[integrity_max_age_ns]",
+   "kind": "failed",
+   "fingerprint": "2210bfcd790ecb4b9936191516c9551cfc47f3570cfefeb3a38f52354de3ecc8",
+   "lines": [
+    "E       AssertionError: assert '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' != '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad'",
+    "E        +  where '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d",
+    "E        +  and   '97fae7a974c7c4313c9d4c57d897dcf45781563544e26da384f8ff1db4760fad' = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d"
+   ]
+  }
+ ],
+ "skips": {}
+}

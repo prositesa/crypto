@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="7" time="0.743" timestamp="2026-10-24T04:23:33.478999+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_preclose_cutoff_has_a_real_open_session_positive_control[1799999]" time="0.022" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_preclose_cutoff_has_a_real_open_session_positive_control[1800000]" time="0.019" /><testcase classname="tests.unit.risk.test_engine_family_gates" name="test_preclose_cutoff_has_a_real_open_session_positive_control[1800001]" time="0.033" /><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff[0-True]" time="0.037" /><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff[999999-True]" time="0.033" /><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff[1000000-False]" time="0.019"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">offset_ns = 1000000, allowed = False
+
+    @pytest.mark.parametrize(
+        ("offset_ns", "allowed"), [(0, True), (999_999, True), (1_000_000, False), (1_000_001, False)]
+    )
+    def test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff(
+        offset_ns: int,
+        *,
+        allowed: bool,
+    ) -&gt; None:
+        case = family_case(family_spec("XAU", ContractFamily.TRADIFI_PERPETUAL), price=D(100))
+        approved_case(case)
+        market = case[1].markets[0]
+        now_ns = case[1].now_utc_ns
+        close_ms = now_ns // NS_PER_MS + case[2].tradfi_pre_close_cutoff_s * 1000 + 1
+        session = SessionSegment(
+            group=case[1].instruments[0].session_group,
+            session_type=SessionType.REGULAR,
+            start_ms=now_ns // NS_PER_MS - 86_400_000,
+            end_ms=close_ms,
+        )
+        inputs = case[1].model_copy(
+            update={
+                "now_utc_ns": now_ns + offset_ns,
+                "markets": (market.model_copy(update={"sessions": (session,)}),),
+            }
+        )
+        changed = (case[0], inputs, *case[2:])
+        if allowed:
+            approved_case(changed)
+        else:
+&gt;           _refused(changed, (RiskCode.SESSION_CLOSED,))
+
+tests/unit/risk/test_r10_mutation_controls.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (&lt;RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'&gt;,), prior = None
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -&gt; None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_tradfi_evaluator_pins_one_ns_before_at_and_after_the_exact_cutoff[1000001-False]" time="0.023" /></testsuite></testsuites>

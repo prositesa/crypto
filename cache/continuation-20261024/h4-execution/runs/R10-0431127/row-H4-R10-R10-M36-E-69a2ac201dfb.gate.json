@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract",
+   "kind": "failed",
+   "fingerprint": "437b35d6294b2f74d8c1beb9471da9152d5c958d50c48a6173a5e373b1246cad",
+   "lines": [
+    "E       AssertionError: assert () == (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,)",
+    "E",
+    "E         Right contains one more item: <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>",
+    "E",
+    "E         Full diff:",
+    "E         + ()",
+    "E         - (",
+    "E         -     <RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,",
+    "E         - )"
+   ]
+  }
+ ],
+ "skips": {}
+}

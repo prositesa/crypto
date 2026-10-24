@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.296" timestamp="2026-10-24T04:23:56.519082+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive[book]" time="0.026"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">field = 'book'
+
+    @pytest.mark.parametrize("field", ["book", "source"])
+    def test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive(
+        field: str,
+    ) -&gt; None:
+        case = _flat_case()
+        approved_case(case)
+        origin = case[5].guard_origin
+        assert origin is not None
+        # Deliberate negative metadata fault injection. These forged copies are not
+        # producer outputs and are never accepted as a legitimate passing source.
+        bad_origin = origin.model_copy(
+            update={
+                field: RiskBook.SIMULATION if field == "book" else GuardSource.SBOX_CLIENT,
+            }
+        )
+        policy = replace(case[5], guard_origin=bad_origin)
+        assert policy.guard is case[5].guard
+&gt;       _refused((*case[:5], policy), (RiskCode.CALC_FAILURE,))
+
+tests/unit/risk/test_r10_mutation_controls.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), prior = None
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -&gt; None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive[source]" time="0.022"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">field = 'source'
+
+    @pytest.mark.parametrize("field", ["book", "source"])
+    def test_guard_origin_mismatch_is_a_direct_gate_refusal_after_a_real_owned_positive(
+        field: str,
+    ) -&gt; None:
+        case = _flat_case()
+        approved_case(case)
+        origin = case[5].guard_origin
+        assert origin is not None
+        # Deliberate negative metadata fault injection. These forged copies are not
+        # producer outputs and are never accepted as a legitimate passing source.
+        bad_origin = origin.model_copy(
+            update={
+                field: RiskBook.SIMULATION if field == "book" else GuardSource.SBOX_CLIENT,
+            }
+        )
+        policy = replace(case[5], guard_origin=bad_origin)
+        assert policy.guard is case[5].guard
+&gt;       _refused((*case[:5], policy), (RiskCode.CALC_FAILURE,))
+
+tests/unit/risk/test_r10_mutation_controls.py:324: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), prior = None
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -&gt; None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[SBOX_LAST]",
+   "kind": "failed",
+   "fingerprint": "01b8f15df36855227d987c45e355e2effa83918f63a47bb49563683353b49e00",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_mutation_controls.py::test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[CIJ]",
+   "kind": "failed",
+   "fingerprint": "b0ad639a2ef529f0edb3de30f29059c1db8e769464630fc8c4f3f32bb9f564ac",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = GateReport(codes=(), notes=('guard facts: SIMULATION', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+   ]
+  }
+ ],
+ "skips": {}
+}

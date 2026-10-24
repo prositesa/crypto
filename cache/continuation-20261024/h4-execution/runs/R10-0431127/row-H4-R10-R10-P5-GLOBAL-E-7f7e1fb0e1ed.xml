@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="7" time="0.463" timestamp="2026-10-24T04:24:05.458040+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local[False-BYBIT]" time="0.041" /><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local[False-OKX]" time="0.036" /><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local[None-BYBIT]" time="0.037" /><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local[None-OKX]" time="0.036" /><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local[True-BYBIT]" time="0.021"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">other_venue = &lt;VenueId.BYBIT: 'BYBIT'&gt;, permission = True
+
+    @pytest.mark.parametrize("other_venue", [VenueId.BYBIT, VenueId.OKX])
+    @pytest.mark.parametrize("permission", [False, None, True])
+    def test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local(
+        other_venue: VenueId,
+        permission: bool | None,
+    ) -&gt; None:
+        case = _flat_case()
+        approved_case(case)
+        other = make_venue_operating(
+            venue_id=other_venue,
+            network_down=True,
+            withdrawal_permission_detected=permission,
+        )
+        inputs = case[1].model_copy(update={"venue_operating": (*case[1].venue_operating, other)})
+        changed = (case[0], inputs, *case[2:])
+        if permission is True:
+&gt;           _refused(changed, (RiskCode.WITHDRAWAL_PERMISSION_DETECTED,))
+
+tests/unit/risk/test_r10_mutation_controls.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (&lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,)
+prior = None
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -&gt; None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local[True-OKX]" time="0.023"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">other_venue = &lt;VenueId.OKX: 'OKX'&gt;, permission = True
+
+    @pytest.mark.parametrize("other_venue", [VenueId.BYBIT, VenueId.OKX])
+    @pytest.mark.parametrize("permission", [False, None, True])
+    def test_foreign_p5_permission_is_global_only_when_on_and_its_network_fault_stays_local(
+        other_venue: VenueId,
+        permission: bool | None,
+    ) -&gt; None:
+        case = _flat_case()
+        approved_case(case)
+        other = make_venue_operating(
+            venue_id=other_venue,
+            network_down=True,
+            withdrawal_permission_detected=permission,
+        )
+        inputs = case[1].model_copy(update={"venue_operating": (*case[1].venue_operating, other)})
+        changed = (case[0], inputs, *case[2:])
+        if permission is True:
+&gt;           _refused(changed, (RiskCode.WITHDRAWAL_PERMISSION_DETECTED,))
+
+tests/unit/risk/test_r10_mutation_controls.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'&gt;, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (&lt;RiskCode.WITHDRAWAL_PERMISSION_DETECTED: 'NTC.WITHDRAWAL_PERMISSION_DETECTED'&gt;,)
+prior = None
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -&gt; None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_p5_unknown_permission_is_still_a_local_candidate_veto" time="0.024" /></testsuite></testsuites>

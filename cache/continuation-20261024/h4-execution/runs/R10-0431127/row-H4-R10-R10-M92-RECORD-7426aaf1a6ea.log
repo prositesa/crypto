@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_current_complete_approved_check_record_matches_every_literal_golden_byte _
+
+    def test_current_complete_approved_check_record_matches_every_literal_golden_byte() -> None:
+        case = entry_case()
+        assert case[1].now_utc_ns == EVALUATION_UTC_NS
+        assert case[5].engine_version == ENGINE_VERSION
+        answer = approved_case(case)  # actual gates, evaluator and independent verifier
+        (count_use,) = (
+            row
+            for row in answer.verdict.utilization
+            if row.code is RiskCode.LIMIT_OPEN_POSITIONS and row.binding_scope is ScopeKind.VENUE
+        )
+        assert count_use.limit == Decimal(6)
+        assert count_use.used == Decimal(1)
+        assert count_use.headroom_after == Decimal(5)
+        assert answer.verdict.policy_hash == POLICY_HASH
+        assert answer.verdict.derived_hash == DERIVED_HASH
+        assert answer.verdict.inputs_hash == INPUTS_HASH
+        actual = check_record(case[0], answer.verdict, prev_hash=PREVIOUS_HASH, at_utc_ns=RECORD_UTC_NS)
+>       assert actual.record_hash == BODY_SHA256
+E       AssertionError: assert '86970d3bd3cd0a73ac1676a4de736a38a2644c2741b4b6f9851b762a48b78873' == '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d'
+E         
+E         - 0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d
+E         + 86970d3bd3cd0a73ac1676a4de736a38a2644c2741b4b6f9851b762a48b78873
+
+tests/unit/risk/test_r10_record_golden.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte
+1 failed in 0.41s

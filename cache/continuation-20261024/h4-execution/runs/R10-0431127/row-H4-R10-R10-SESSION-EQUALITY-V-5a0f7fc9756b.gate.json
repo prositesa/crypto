@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_verify_gates.py::test_tradfi_horizon_uses_exact_ns_and_rejects_the_cutoff_equality[1000000-False]",
+   "kind": "failed",
+   "fingerprint": "0a77e7f028200d2bb7d970135a3b6aba5e8fcf0842ca492a61e54c33567896bf",
+   "lines": [
+    "E       AssertionError: assert True is False",
+    "E        +  where True = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='XAUUSDT', reference_symbol='XAUUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_re"
+   ]
+  }
+ ],
+ "skips": {}
+}

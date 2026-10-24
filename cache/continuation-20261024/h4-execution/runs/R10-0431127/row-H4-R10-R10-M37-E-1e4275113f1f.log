@@ -1,0 +1,189 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard ____
+
+    @given(
+>       action=st.sampled_from(("REDUCE", "CLOSE", "MOVE_PROTECTION", "CANCEL_ENTRY")),
+                   ^^^
+        side=st.sampled_from((PositionDirection.LONG, PositionDirection.SHORT)),
+        reduce_percent=st.integers(min_value=1, max_value=99),
+        book=st.sampled_from(tuple(RiskBook)),
+        origin=st.sampled_from(("MANUAL", "AI")),
+        authority=st.sampled_from(("none", *CONDITIONS)).flatmap(
+            lambda condition: (
+                st.just(Flaw("none", intent=tuple(dict.fromkeys(AUTHORITY_FIELDS).items())))
+                if condition == "none"
+                else flaws(AuthorityKind.PLAN, LONG, condition)
+            )
+        ),
+    )
+
+tests/unit/risk/test_engine_gate_properties.py:652: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+action = 'REDUCE', side = <PositionDirection.LONG: 'LONG'>, reduce_percent = 1
+book = <RiskBook.BACKTEST: 'BACKTEST'>, origin = 'MANUAL'
+authority = Flaw(condition='none', intent=(('authority_ref', None), ('authority_kind', None), ('authority_valid_until_utc_ns', None), ('authority_scope', None)), row=(), keys=None, margin_ns=None, guard_age_ns=0)
+
+    @given(
+        action=st.sampled_from(("REDUCE", "CLOSE", "MOVE_PROTECTION", "CANCEL_ENTRY")),
+        side=st.sampled_from((PositionDirection.LONG, PositionDirection.SHORT)),
+        reduce_percent=st.integers(min_value=1, max_value=99),
+        book=st.sampled_from(tuple(RiskBook)),
+        origin=st.sampled_from(("MANUAL", "AI")),
+        authority=st.sampled_from(("none", *CONDITIONS)).flatmap(
+            lambda condition: (
+                st.just(Flaw("none", intent=tuple(dict.fromkeys(AUTHORITY_FIELDS).items())))
+                if condition == "none"
+                else flaws(AuthorityKind.PLAN, LONG, condition)
+            )
+        ),
+    )
+    def test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(
+        action: str,
+        side: PositionDirection,
+        reduce_percent: int,
+        book: RiskBook,
+        origin: str,
+        authority: Flaw,
+    ) -> None:
+        """INV-20 and AMENDMENT 3: protection never waits for a brain. A reduction of the user's or
+        of an AI book, on every book, with no authority or any authority an entry would be refused
+        for, and with the guard unavailable, stays APPROVED."""
+        _, inputs, _limits, state, _, policy = entry_case()
+        long = side is PositionDirection.LONG
+        old_stop, tightened_stop = (D(81000), "81518.60") if long else (D(84000), "83000")
+        held = make_position(direction=side, stop_price=old_stop)
+        working = make_working_entry(
+            symbol=held.symbol,
+            direction=side,
+            price=held.entry_price,
+            stop_price=old_stop,
+            trade_ref=TRADE_ID,
+        )
+        protective = action == "MOVE_PROTECTION"
+        unordered = protective or action == "CANCEL_ENTRY"
+        intent = make_intent(
+            book=book.value,
+            action=action,
+            trade_ref=TRADE_ID,
+            target_ref=CLIENT_ORDER_ID if action == "CANCEL_ENTRY" else "NONE",
+            origin=origin,
+            **dict(authority.intent),
+            leg=2,
+            sizing=None,
+            leverage_request=None,
+            margin_type_pref=None,
+            invalidation_price=None,
+            order_kind=None if unordered else "MARKET",
+            entry_price=None,
+            time_in_force=None,
+            reduce_fraction=str(D(reduce_percent) / D(100)) if action == "REDUCE" else None,
+            protection={
+                "stop": {"trigger_price": tightened_stop, "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            }
+            if protective
+            else None,
+            timeframe="1h" if protective else None,
+        )
+        quality, feed = projected_quality(
+            judged_utc_ns=inputs.now_utc_ns,
+            states={InputKind.MARK: DataState.INVALID, InputKind.BOOK: DataState.GAP},
+            global_state=GlobalState.UNKNOWN,
+        )
+        inputs = with_candidate_quality(inputs, quality, feed)
+        market = inputs.markets[0]
+        assert market.mark is not None
+        # Deliberately schema-invalid fault injection, not a supposedly valid sample.
+        poisoned_mark = market.mark.model_copy(update={"mark_price": D("NaN"), "index_price": D("NaN")})
+        inputs = inputs.model_copy(
+            update={
+                "book": book,
+                "accounts": (
+                    make_account(
+                        positions=(held,),
+                        working_entries=(working,),
+                        reconciled=False,
+                        modes=make_modes(one_way=False, single_asset_ok=False, trading_locked=True),
+                    ),
+                ),
+                "operating": make_operating(
+                    ai_available=False,
+                    db_ok=False,
+                    audit_ok=False,
+                    malformed_ai_response=True,
+                ),
+                "venue_operating": (
+                    make_venue_operating(
+                        network_down=True,
+                        exchange_degraded=True,
+                        exchange_inconsistent=True,
+                        reconciliation=ReconciliationStatus.FAILED,
+                        unknown_position_symbols=(held.symbol,),
+                        clock_usable=False,
+                        withdrawal_permission_detected=True,
+                    ),
+                ),
+                "markets": (market.model_copy(update={"mark": poisoned_mark}),),
+                "instruments": (),
+                "brackets": (),
+                "fees": (),
+            }
+        )
+        state = state.model_copy(
+            update={
+                "book": book,
+                "trips": tuple(
+                    Trip(
+                        trip_id=f"inverse-{kind.value}",
+                        kind=kind,
+                        source=TripSource.ENGINE,
+                        scope=state.scope,
+                        started_ns=inputs.now_utc_ns,
+                        flatten=True,
+                    )
+                    for kind in TripKind
+                ),
+                "day": state.day.model_copy(update={"latched": True}),
+            }
+        )
+        policy = replace(
+            policy,
+            gate_codes=tuple(code for code in RiskCode if code.value.startswith("NTC.")),
+            guard=None,
+            guard_leverage=None,
+        )
+        # Limits/statistics may be absent and the poisoned entry fields must not be read
+        # or serialized on this path. The held target itself remains well formed.
+        answer = evaluate(intent, inputs, None, state, None, policy)
+>       assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+E       AssertionError: assert <IntentEffect.RISK_INCREASING: 'RISK_INCREASING'> is <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>
+E        +  where <IntentEffect.RISK_INCREASING: 'RISK_INCREASING'> = RiskVerdict(intent_id='ti_97BNE96VV4RGE7ZYQ9VFBPKGMK', book=<RiskBook.BACKTEST: 'BACKTEST'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='243a1da97b82fd55b2a4dace9cd82a854f8972665b3a528f93d71813db7464e9', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('INVALID_RISK_INPUTS: fault identity hash; raw snapshot is invalid',))).effect
+E        +    where RiskVerdict(intent_id='ti_97BNE96VV4RGE7ZYQ9VFBPKGMK', book=<RiskBook.BACKTEST: 'BACKTEST'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='243a1da97b82fd55b2a4dace9cd82a854f8972665b3a528f93d71813db7464e9', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('INVALID_RISK_INPUTS: fault identity hash; raw snapshot is invalid',))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_97BNE96VV4RGE7ZYQ9VFBPKGMK', book=<RiskBook.BACKTEST: 'BACKTEST'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='243a1da97b82fd55b2a4dace9cd82a854f8972665b3a528f93d71813db7464e9', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('INVALID_RISK_INPUTS: fault identity hash; raw snapshot is invalid',))), approval=None, protection_approval=None).verdict
+E        +  and   <IntentEffect.RISK_REDUCING: 'RISK_REDUCING'> = IntentEffect.RISK_REDUCING
+E       Failing test case: test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard(
+E           # The test always failed when commented parts were varied together.
+E           action='REDUCE',  # or any other generated value
+E           side=<PositionDirection.LONG: 'LONG'>,  # or any other generated value
+E           reduce_percent=1,  # or any other generated value
+E           book=<RiskBook.BACKTEST: 'BACKTEST'>,  # or any other generated value
+E           origin='MANUAL',  # or any other generated value
+E           authority=Flaw(condition='none',
+E            intent=(('authority_ref', None),
+E             ('authority_kind', None),
+E             ('authority_valid_until_utc_ns', None),
+E             ('authority_scope', None)),
+E            row=(),
+E            keys=None,
+E            margin_ns=None,
+E            guard_age_ns=0),  # or any other generated value
+E       )
+E       
+E       You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAQQBBAUEAQQBBAA==') as a decorator on your test function
+
+tests/unit/risk/test_engine_gate_properties.py:784: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard
+1 failed in 8.59s

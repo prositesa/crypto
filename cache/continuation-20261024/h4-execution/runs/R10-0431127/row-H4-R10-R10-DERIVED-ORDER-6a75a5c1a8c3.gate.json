@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_funding_maps_clusters_and_stored_derived_order_preserve_the_full_record",
+   "kind": "failed",
+   "fingerprint": "e5970698a6bb28a3c0b8921161e4bd9638aba96530d5df59b4b9378f8778d9f5",
+   "lines": [
+    "E       AssertionError: assert 'cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0' == '519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db'",
+    "E",
+    "E         - 519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db",
+    "E         + cf78458450830df00ffd742bb5a8a3b54e1222bd84cd93595bc222d52f1088c0"
+   ]
+  }
+ ],
+ "skips": {}
+}

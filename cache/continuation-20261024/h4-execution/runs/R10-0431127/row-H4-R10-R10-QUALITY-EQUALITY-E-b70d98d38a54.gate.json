@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 8
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl[3000000000-True-symbol]",
+   "kind": "failed",
+   "fingerprint": "bac34c545906a2db4d8b4f0b2c610f1537bf12b7f13c317f0c8b9342b4cf6df2",
+   "lines": [
+    "E       AssertionError: assert False is True",
+    "E        +  where False = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_gates.py::test_quality_age_is_not_the_longer_executable_approval_ttl[3000000000-True-global]",
+   "kind": "failed",
+   "fingerprint": "bac34c545906a2db4d8b4f0b2c610f1537bf12b7f13c317f0c8b9342b4cf6df2",
+   "lines": [
+    "E       AssertionError: assert False is True",
+    "E        +  where False = GateReport(codes=(<RiskCode.STALE_MARKET_DATA: 'NTC.STALE_MARKET_DATA'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open"
+   ]
+  }
+ ],
+ "skips": {}
+}

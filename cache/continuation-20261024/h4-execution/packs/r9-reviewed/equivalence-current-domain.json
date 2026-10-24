@@ -1,0 +1,51 @@
+{
+  "status": "BOUNDED_EQUIVALENCE_LINEAGE_WITH_TWO_CURRENT_DOMAIN_DEBTS_NO_EXECUTION",
+  "historical_equivalents": [
+    "R9-M02-014",
+    "R9-M02-020",
+    "R9-M02-027",
+    "R9-M02-042",
+    "R9-M02-044",
+    "R9-M02-063",
+    "R9-M02-071",
+    "R9-M02-072",
+    "R9-M02-073",
+    "R9-M02-074",
+    "R9-M02-075",
+    "R9-M02-076"
+  ],
+  "historical_dispositions_preserved": "All12 old proved equivalents remain explicitly zero-credit, including two current BLOCKED rows; never relabeled as old/new kills.",
+  "current_carried_lineage": {
+    "R9-M02-014": "Worst-entry tick computation moved into _worst_entry_price. Public entry/preflight callers supply _sign, whose only outcomes are+1/-1; private arbitrary sign0 is outside preserved valid-call domain.",
+    "R9-M02-020": "Original _add_risk_quantity condition and its signed new_move calculation retained. Loss-side stop/positive price+units/adverse-slippage preconditions make new_move=0 unreachable on original public ADD path; H1 pending admission only adds refusals.",
+    "R9-M02-027": "Created-time deadline condition remains dominated by _early_codes no-future-created intent and unchanged now<deadline condition. Disambiguated by intent.created_utc_ns; no fabricated future fixture credited.",
+    "R9-M02-042": "Depth-side sign partition uses the same _sign +1/-1 values; zero remains unreachable.",
+    "R9-M02-044": "At liquidation-price==attached-stop, the later distance>=buffered-required-distance conjunct is false for validated positive loss-side stop distance and buffer; the strict/non-strict first conjunct therefore cannot alter the valid result.",
+    "R9-M02-063": "At buffered=1, original bound0 equals alternate floor(0/(1+m_eff))0; positive validated maintenance floor prevents undefined denominator.",
+    "R9-M02-072": "At net0, against/same-direction rooms both equal limit; downstream exact per_unit is the same in both variants.",
+    "R9-M02-073": "Reported candidate delta0 triggers the identical early return before the mutated direction comparison; H2 exact field cannot make that predicate execute.",
+    "R9-M02-074": "At net0, both branch room amounts are limit; no returned direction flag distinguishes them.",
+    "R9-M02-075": "Reported candidate delta0 returns before comparison in both variants."
+  },
+  "BLOCKED_current_domain_debt": {
+    "R9-M02-071": {
+      "historical": "room>0 versus>=0 equivalent under original strictly positive denominator",
+      "current": "H2 now divides by per_unit (optional exact raw use) instead of only reported unit_use. Early return checks reported unit_use; UnitUses accepts nonnegative exact fields and CapCandidate type-checks the exact object without cross-validating reported/raw consistency. Native cap_candidate builder maintains the semantic coupling, but historical proof did not cover the newly exposed optional-exact domain.",
+      "needed": "Parent must explicitly establish supported current-domain positive per_unit at this branch or adopt a separately reviewed current disposition. Do not manufacture inconsistent/private input and count a constructor/ZeroDivisionError as a kill."
+    },
+    "R9-M02-076": {
+      "historical": "net-room zero equality gives0 under positive unit denominator",
+      "current": "H2 optional candidate.exact.delta supplies abs(raw delta) as per_unit, while early return still uses reported delta. Native builder couples them; type-valid dataclass fields alone do not establish that relation.",
+      "needed": "Same explicit domain/proof refresh. Preserve old equivalent zero-credit; this is mutation-proof debt, not a confirmed product bug."
+    }
+  },
+  "source_pins": {
+    "src/trader_domain/risk_evaluate.py": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+    "src/trader_domain/risk_book.py": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+    "src/trader_domain/risk_ceilings.py": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "src/trader_domain/risk_limits.py": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "src/trader_domain/risk_sizing.py": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd",
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+  },
+  "current_result_claim": "Static valid-domain lineage only; no new runtime-equivalence, baseline or kill claim."
+}

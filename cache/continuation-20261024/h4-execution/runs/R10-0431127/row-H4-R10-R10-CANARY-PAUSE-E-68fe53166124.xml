@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.334" timestamp="2026-10-24T04:24:02.500541+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[SBOX_LAST]" time="0.049"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">source = &lt;CanarySource.SBOX_LAST: 'SBOX_LAST'&gt;
+
+    @pytest.mark.parametrize("source", [CanarySource.SBOX_LAST, CanarySource.CIJ])
+    def test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue(
+        source: CanarySource,
+    ) -&gt; None:
+        capped = _canary_case(
+            source=source,
+            mode=CanaryOtherVenues.TRADE_AT_CAP,
+            evidence_venue=VenueId.BYBIT,
+        )
+        approved_case(capped)
+        own_pause = _canary_case(
+            source=source,
+            mode=CanaryOtherVenues.PAUSE,
+            evidence_venue=VenueId.BINANCE,
+        )
+        approved_case(own_pause)
+        foreign_pause = _canary_case(
+            source=source,
+            mode=CanaryOtherVenues.PAUSE,
+            evidence_venue=VenueId.BYBIT,
+        )
+&gt;       _refused(foreign_pause, (RiskCode.GUARD_BLOCKED,))
+
+tests/unit/risk/test_r10_mutation_controls.py:373: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='brk_vol@v1.2...canary_other_venues=&lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (&lt;RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'&gt;,), prior = None
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -&gt; None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue[CIJ]" time="0.046"><failure message="AssertionError: assert not True&#10; +  where True = GateReport(codes=(), notes=('guard facts: SIMULATION', 'market integrity: INACTIVE (explicit HUMAN policy)')).open">source = &lt;CanarySource.CIJ: 'CIJ'&gt;
+
+    @pytest.mark.parametrize("source", [CanarySource.SBOX_LAST, CanarySource.CIJ])
+    def test_canary_pause_uses_evidence_venue_and_trade_at_cap_keeps_the_other_venue(
+        source: CanarySource,
+    ) -&gt; None:
+        capped = _canary_case(
+            source=source,
+            mode=CanaryOtherVenues.TRADE_AT_CAP,
+            evidence_venue=VenueId.BYBIT,
+        )
+        approved_case(capped)
+        own_pause = _canary_case(
+            source=source,
+            mode=CanaryOtherVenues.PAUSE,
+            evidence_venue=VenueId.BINANCE,
+        )
+        approved_case(own_pause)
+        foreign_pause = _canary_case(
+            source=source,
+            mode=CanaryOtherVenues.PAUSE,
+            evidence_venue=VenueId.BYBIT,
+        )
+&gt;       _refused(foreign_pause, (RiskCode.GUARD_BLOCKED,))
+
+tests/unit/risk/test_r10_mutation_controls.py:373: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, origin=&lt;IntentOrigin.MANUAL: 'MANUAL'&gt;, strategy_version_id='br...canary_other_venues=&lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (&lt;RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'&gt;,), prior = None
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -&gt; None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+&gt;       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: SIMULATION', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+   "kind": "failed",
+   "fingerprint": "a6f5deb3c99556c488e5603ee48a3f0ce3f36a373c7ecb0b474a45023f5df9b4",
+   "lines": [
+    "E       AssertionError: assert '86970d3bd3cd0a73ac1676a4de736a38a2644c2741b4b6f9851b762a48b78873' == '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d'",
+    "E",
+    "E         - 0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+    "E         + 86970d3bd3cd0a73ac1676a4de736a38a2644c2741b4b6f9851b762a48b78873"
+   ]
+  }
+ ],
+ "skips": {}
+}

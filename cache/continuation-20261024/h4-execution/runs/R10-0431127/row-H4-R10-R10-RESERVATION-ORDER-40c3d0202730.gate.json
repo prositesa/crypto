@@ -1,0 +1,44 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 16
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[reservations]",
+   "kind": "failed",
+   "fingerprint": "3d9a3bc295abc7925fdda5cdafe4dcefae5a702bfcceafb704122b2ed990c55d",
+   "lines": [
+    "E       AssertionError: assert 'ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+    "E",
+    "E         - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1",
+    "E         + ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+   "kind": "failed",
+   "fingerprint": "3d9a3bc295abc7925fdda5cdafe4dcefae5a702bfcceafb704122b2ed990c55d",
+   "lines": [
+    "E       AssertionError: assert 'ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+    "E",
+    "E         - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1",
+    "E         + ef07fec807fb2bc52d36b372a28c5d6af209904a8c8e0e83d726a54513b7a984"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[reservations]",
+   "kind": "failed",
+   "fingerprint": "0aad8f6cf932e9841e6fd67870d0111f77e6b3f65bd32b160da124c052792921",
+   "lines": [
+    "E       AssertionError: assert 'f18bc2e7a24f2ea9f84c350b1c587a1bae23cc7342d06b40e06e47a6d2e56b20' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+    "E",
+    "E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00",
+    "E         + f18bc2e7a24f2ea9f84c350b1c587a1bae23cc7342d06b40e06e47a6d2e56b20"
+   ]
+  }
+ ],
+ "skips": {}
+}

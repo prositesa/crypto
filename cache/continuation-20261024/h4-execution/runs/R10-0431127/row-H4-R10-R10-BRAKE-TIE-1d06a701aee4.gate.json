@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit[duplicate1]",
+   "kind": "failed",
+   "fingerprint": "dd3baa57b8b28dae0b967cfc3574b0fc331c86703d56fef5ceb6f5a3805ea3c8",
+   "lines": [
+    "E       AssertionError: assert ('0.8', '0.80', '0.9') == ('0.80', '0.8', '0.9')",
+    "E",
+    "E         At index 0 diff: '0.8' != '0.80'",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         +     '0.8',",
+    "E               '0.80',",
+    "E         -     '0.8',",
+    "E               '0.9',",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

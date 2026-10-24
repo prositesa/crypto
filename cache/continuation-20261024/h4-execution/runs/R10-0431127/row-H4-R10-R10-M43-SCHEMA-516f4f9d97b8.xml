@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.474" timestamp="2026-10-24T04:22:56.071171+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_mutation_controls" name="test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs" time="0.037"><failure message="AssertionError: assert not {'benchmark'}">def test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs() -&gt; None:
+        case = _flat_case()
+        approved_case(case)
+        forbidden = {"bench", "benchmark", "target", "goal", "objective"}
+        for model in (RiskInputs, TradeIntent, RiskState, RiskLimitSet, DecisionContext):
+            schema = model.model_json_schema()
+            objects = [schema, *schema.get("$defs", {}).values()]
+&gt;           assert not {
+                name for obj in objects for name in obj.get("properties", {}) if name in forbidden
+            }
+E           AssertionError: assert not {'benchmark'}
+
+tests/unit/risk/test_r10_mutation_controls.py:95: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,97 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 8,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_record_golden.py::test_current_complete_approved_check_record_matches_every_literal_golden_byte",
+   "kind": "failed",
+   "fingerprint": "4c974aaab1adbe2d971d8d10bbba1730f582a1dbae4209d1c939b72411a37583",
+   "lines": [
+    "E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict[v1-legacy-quantity-report]",
+   "kind": "failed",
+   "fingerprint": "cd1fcc5e8d53bd71b2ddfbe71a6634f2c8c0b2997e3e473f89c3a5b59be24e46",
+   "lines": [
+    "E       AssertionError: assert 'bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b' == 'ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011'",
+    "E",
+    "E         - ef77487eaaf090086a6c84c8b73aa83dbd24f47130cbd475152637b07f1ba011",
+    "E         + bd6c26a156e70cccd5553f850f48c4cc9811d4ec8d4cf016f55190f4ce98766b"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_record_golden.py::test_standalone_golden_reads_back_as_a_full_typed_intent_and_verdict[v2-distinct-instrument-count]",
+   "kind": "failed",
+   "fingerprint": "85a36b334b991b8bf39a449b3285732e3d7aec38e02a8e6ec494fcc9798db68d",
+   "lines": [
+    "E       AssertionError: assert 'f47a5fd57e9eb9763a15f1e45cf53ace50fe59b585b115fc9d314c6afd9362cd' == '0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d'",
+    "E",
+    "E         - 0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d",
+    "E         + f47a5fd57e9eb9763a15f1e45cf53ace50fe59b585b115fc9d314c6afd9362cd"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number2-100]",
+   "kind": "failed",
+   "fingerprint": "1763dd26cbaa0f8348b00bd7687ae5d4b129ea398b3106e79f1ff9fa02820923",
+   "lines": [
+    "E       AssertionError: assert '100.0' == '100'",
+    "E",
+    "E         - 100",
+    "E         + 100.0",
+    "E         ?    ++"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number3-0]",
+   "kind": "failed",
+   "fingerprint": "d1645b83d4e952a6cd96e8e64592c805630c15a5d0e305002bf69f6adaf6bef3",
+   "lines": [
+    "E       AssertionError: assert '-0.0' == '0'",
+    "E",
+    "E         - 0",
+    "E         + -0.0"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number4-0]",
+   "kind": "failed",
+   "fingerprint": "2ba678441b61ae89e22b75dc94a792ab142b2ce05b46b23aca20bfd8322f355f",
+   "lines": [
+    "E       AssertionError: assert '0.0' == '0'",
+    "E",
+    "E         - 0",
+    "E         + 0.0"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number6-0.00000001]",
+   "kind": "failed",
+   "fingerprint": "203cd0e8127302050cafde9a59ba5cbebef4acb09917664781c55813b100559e",
+   "lines": [
+    "E       AssertionError: assert '1e-08' == '0.00000001'",
+    "E",
+    "E         - 0.00000001",
+    "E         + 1e-08"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_records.py::test_a_decimal_is_written_as_its_canonical_text[number7-100000000.12345678901234567890123456789]",
+   "kind": "failed",
+   "fingerprint": "c482b7f72615008d0f734a1481e1f48148b8c957fa8a22b931fbd21f16f0ad77",
+   "lines": [
+    "E       AssertionError: assert '100000000.12345679' == '100000000.12345678901234567890123456789'",
+    "E",
+    "E         - 100000000.12345678901234567890123456789",
+    "E         + 100000000.12345679"
+   ]
+  }
+ ],
+ "skips": {}
+}

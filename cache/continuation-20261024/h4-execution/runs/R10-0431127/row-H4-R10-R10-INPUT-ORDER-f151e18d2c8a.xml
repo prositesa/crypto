@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="19" time="3.041" timestamp="2026-10-24T04:24:23.920207+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[accounts]" time="0.192" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[venue_operating]" time="0.183" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[instruments]" time="0.134"><failure message="AssertionError: assert 'a3dcc0833505e750193ff2be41b1873a88b7ff9375f70da81857added9ba1c12' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'&#10;  &#10;  - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9&#10;  + a3dcc0833505e750193ff2be41b1873a88b7ff9375f70da81857added9ba1c12">permutation = 'instruments'
+
+    @pytest.mark.parametrize(
+        "permutation",
+        [
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+            "pools",
+            "positions",
+            "cluster_members",
+            "clusters",
+            "combined",
+        ],
+    )
+    def test_approved_two_account_permutations_preserve_complete_audit_and_prior(
+        permutation: str,
+    ) -&gt; None:
+        case = _multi_account_case()
+        before = approved_case(case)
+        outer = (
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+        )
+        inputs, policy, derived = case[1], case[5], case[4]
+        selected: tuple[str, ...]
+        if permutation in (*outer, "combined"):
+            selected = outer if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={field: tuple(reversed(getattr(inputs, field))) for field in selected}
+            )
+        if permutation in {"pools", "positions", "combined"}:
+            selected = ("pools", "positions") if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={
+                    "accounts": tuple(
+                        account.model_copy(
+                            update={
+                                field: tuple(reversed(getattr(account, field))) for field in selected
+                            }
+                        )
+                        for account in inputs.accounts
+                    )
+                }
+            )
+        if permutation in {"cluster_members", "clusters", "combined"}:
+            groups = policy.book_terms.clusters
+            if permutation in {"cluster_members", "combined"}:
+                groups = tuple(tuple(reversed(group)) for group in groups)
+            if permutation in {"clusters", "combined"}:
+                groups = tuple(reversed(groups))
+            policy = replace(policy, book_terms=replace(policy.book_terms, clusters=groups))
+        if permutation == "combined":
+            policy = replace(
+                policy,
+                funding=tuple(reversed(policy.funding)),
+                book_terms=replace(
+                    policy.book_terms,
+                    stress_moves=dict(reversed(tuple(policy.book_terms.stress_moves.items()))),
+                ),
+            )
+            derived = replace(derived, instruments=tuple(reversed(derived.instruments)))
+        permuted = case[0], inputs, case[2], case[3], derived, policy
+        assert policy.guard is case[5].guard
+        assert policy.guard_origin is case[5].guard_origin
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert 'a3dcc0833505e750193ff2be41b1873a88b7ff9375f70da81857added9ba1c12' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'
+E         
+E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9
+E         + a3dcc0833505e750193ff2be41b1873a88b7ff9375f70da81857added9ba1c12
+
+tests/unit/risk/test_r10_gate_contracts.py:444: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[markets]" time="0.135"><failure message="AssertionError: assert '2c700b09af367db50f5eba6722eaae77ccbb2df1a4c9a56e1105f33918148c01' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'&#10;  &#10;  - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9&#10;  + 2c700b09af367db50f5eba6722eaae77ccbb2df1a4c9a56e1105f33918148c01">permutation = 'markets'
+
+    @pytest.mark.parametrize(
+        "permutation",
+        [
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+            "pools",
+            "positions",
+            "cluster_members",
+            "clusters",
+            "combined",
+        ],
+    )
+    def test_approved_two_account_permutations_preserve_complete_audit_and_prior(
+        permutation: str,
+    ) -&gt; None:
+        case = _multi_account_case()
+        before = approved_case(case)
+        outer = (
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+        )
+        inputs, policy, derived = case[1], case[5], case[4]
+        selected: tuple[str, ...]
+        if permutation in (*outer, "combined"):
+            selected = outer if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={field: tuple(reversed(getattr(inputs, field))) for field in selected}
+            )
+        if permutation in {"pools", "positions", "combined"}:
+            selected = ("pools", "positions") if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={
+                    "accounts": tuple(
+                        account.model_copy(
+                            update={
+                                field: tuple(reversed(getattr(account, field))) for field in selected
+                            }
+                        )
+                        for account in inputs.accounts
+                    )
+                }
+            )
+        if permutation in {"cluster_members", "clusters", "combined"}:
+            groups = policy.book_terms.clusters
+            if permutation in {"cluster_members", "combined"}:
+                groups = tuple(tuple(reversed(group)) for group in groups)
+            if permutation in {"clusters", "combined"}:
+                groups = tuple(reversed(groups))
+            policy = replace(policy, book_terms=replace(policy.book_terms, clusters=groups))
+        if permutation == "combined":
+            policy = replace(
+                policy,
+                funding=tuple(reversed(policy.funding)),
+                book_terms=replace(
+                    policy.book_terms,
+                    stress_moves=dict(reversed(tuple(policy.book_terms.stress_moves.items()))),
+                ),
+            )
+            derived = replace(derived, instruments=tuple(reversed(derived.instruments)))
+        permuted = case[0], inputs, case[2], case[3], derived, policy
+        assert policy.guard is case[5].guard
+        assert policy.guard_origin is case[5].guard_origin
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert '2c700b09af367db50f5eba6722eaae77ccbb2df1a4c9a56e1105f33918148c01' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'
+E         
+E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9
+E         + 2c700b09af367db50f5eba6722eaae77ccbb2df1a4c9a56e1105f33918148c01
+
+tests/unit/risk/test_r10_gate_contracts.py:444: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[fees]" time="0.130"><failure message="AssertionError: assert 'b18a3b53e5955a3c3c83a2b16c609a0bb62b15fa6b88fea6a03486603889593a' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'&#10;  &#10;  - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9&#10;  + b18a3b53e5955a3c3c83a2b16c609a0bb62b15fa6b88fea6a03486603889593a">permutation = 'fees'
+
+    @pytest.mark.parametrize(
+        "permutation",
+        [
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+            "pools",
+            "positions",
+            "cluster_members",
+            "clusters",
+            "combined",
+        ],
+    )
+    def test_approved_two_account_permutations_preserve_complete_audit_and_prior(
+        permutation: str,
+    ) -&gt; None:
+        case = _multi_account_case()
+        before = approved_case(case)
+        outer = (
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+        )
+        inputs, policy, derived = case[1], case[5], case[4]
+        selected: tuple[str, ...]
+        if permutation in (*outer, "combined"):
+            selected = outer if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={field: tuple(reversed(getattr(inputs, field))) for field in selected}
+            )
+        if permutation in {"pools", "positions", "combined"}:
+            selected = ("pools", "positions") if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={
+                    "accounts": tuple(
+                        account.model_copy(
+                            update={
+                                field: tuple(reversed(getattr(account, field))) for field in selected
+                            }
+                        )
+                        for account in inputs.accounts
+                    )
+                }
+            )
+        if permutation in {"cluster_members", "clusters", "combined"}:
+            groups = policy.book_terms.clusters
+            if permutation in {"cluster_members", "combined"}:
+                groups = tuple(tuple(reversed(group)) for group in groups)
+            if permutation in {"clusters", "combined"}:
+                groups = tuple(reversed(groups))
+            policy = replace(policy, book_terms=replace(policy.book_terms, clusters=groups))
+        if permutation == "combined":
+            policy = replace(
+                policy,
+                funding=tuple(reversed(policy.funding)),
+                book_terms=replace(
+                    policy.book_terms,
+                    stress_moves=dict(reversed(tuple(policy.book_terms.stress_moves.items()))),
+                ),
+            )
+            derived = replace(derived, instruments=tuple(reversed(derived.instruments)))
+        permuted = case[0], inputs, case[2], case[3], derived, policy
+        assert policy.guard is case[5].guard
+        assert policy.guard_origin is case[5].guard_origin
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert 'b18a3b53e5955a3c3c83a2b16c609a0bb62b15fa6b88fea6a03486603889593a' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'
+E         
+E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9
+E         + b18a3b53e5955a3c3c83a2b16c609a0bb62b15fa6b88fea6a03486603889593a
+
+tests/unit/risk/test_r10_gate_contracts.py:444: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[brackets]" time="0.176" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[coin_mappings]" time="0.132"><failure message="AssertionError: assert 'aa5e9104710f723248cbd50105efeaeb4d318aa08e4cf5682188c546666203ef' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'&#10;  &#10;  - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9&#10;  + aa5e9104710f723248cbd50105efeaeb4d318aa08e4cf5682188c546666203ef">permutation = 'coin_mappings'
+
+    @pytest.mark.parametrize(
+        "permutation",
+        [
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+            "pools",
+            "positions",
+            "cluster_members",
+            "clusters",
+            "combined",
+        ],
+    )
+    def test_approved_two_account_permutations_preserve_complete_audit_and_prior(
+        permutation: str,
+    ) -&gt; None:
+        case = _multi_account_case()
+        before = approved_case(case)
+        outer = (
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+        )
+        inputs, policy, derived = case[1], case[5], case[4]
+        selected: tuple[str, ...]
+        if permutation in (*outer, "combined"):
+            selected = outer if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={field: tuple(reversed(getattr(inputs, field))) for field in selected}
+            )
+        if permutation in {"pools", "positions", "combined"}:
+            selected = ("pools", "positions") if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={
+                    "accounts": tuple(
+                        account.model_copy(
+                            update={
+                                field: tuple(reversed(getattr(account, field))) for field in selected
+                            }
+                        )
+                        for account in inputs.accounts
+                    )
+                }
+            )
+        if permutation in {"cluster_members", "clusters", "combined"}:
+            groups = policy.book_terms.clusters
+            if permutation in {"cluster_members", "combined"}:
+                groups = tuple(tuple(reversed(group)) for group in groups)
+            if permutation in {"clusters", "combined"}:
+                groups = tuple(reversed(groups))
+            policy = replace(policy, book_terms=replace(policy.book_terms, clusters=groups))
+        if permutation == "combined":
+            policy = replace(
+                policy,
+                funding=tuple(reversed(policy.funding)),
+                book_terms=replace(
+                    policy.book_terms,
+                    stress_moves=dict(reversed(tuple(policy.book_terms.stress_moves.items()))),
+                ),
+            )
+            derived = replace(derived, instruments=tuple(reversed(derived.instruments)))
+        permuted = case[0], inputs, case[2], case[3], derived, policy
+        assert policy.guard is case[5].guard
+        assert policy.guard_origin is case[5].guard_origin
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert 'aa5e9104710f723248cbd50105efeaeb4d318aa08e4cf5682188c546666203ef' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'
+E         
+E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9
+E         + aa5e9104710f723248cbd50105efeaeb4d318aa08e4cf5682188c546666203ef
+
+tests/unit/risk/test_r10_gate_contracts.py:444: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[reservations]" time="0.181" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[pools]" time="0.185" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[positions]" time="0.189" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[cluster_members]" time="0.179" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[clusters]" time="0.175" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]" time="0.135"><failure message="AssertionError: assert '47ece612ebfc5b83e8adadc9659c6fb2001327842a0412673210b947fd68b3bc' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'&#10;  &#10;  - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9&#10;  + 47ece612ebfc5b83e8adadc9659c6fb2001327842a0412673210b947fd68b3bc">permutation = 'combined'
+
+    @pytest.mark.parametrize(
+        "permutation",
+        [
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+            "pools",
+            "positions",
+            "cluster_members",
+            "clusters",
+            "combined",
+        ],
+    )
+    def test_approved_two_account_permutations_preserve_complete_audit_and_prior(
+        permutation: str,
+    ) -&gt; None:
+        case = _multi_account_case()
+        before = approved_case(case)
+        outer = (
+            "accounts",
+            "venue_operating",
+            "instruments",
+            "markets",
+            "fees",
+            "brackets",
+            "coin_mappings",
+            "reservations",
+        )
+        inputs, policy, derived = case[1], case[5], case[4]
+        selected: tuple[str, ...]
+        if permutation in (*outer, "combined"):
+            selected = outer if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={field: tuple(reversed(getattr(inputs, field))) for field in selected}
+            )
+        if permutation in {"pools", "positions", "combined"}:
+            selected = ("pools", "positions") if permutation == "combined" else (permutation,)
+            inputs = inputs.model_copy(
+                update={
+                    "accounts": tuple(
+                        account.model_copy(
+                            update={
+                                field: tuple(reversed(getattr(account, field))) for field in selected
+                            }
+                        )
+                        for account in inputs.accounts
+                    )
+                }
+            )
+        if permutation in {"cluster_members", "clusters", "combined"}:
+            groups = policy.book_terms.clusters
+            if permutation in {"cluster_members", "combined"}:
+                groups = tuple(tuple(reversed(group)) for group in groups)
+            if permutation in {"clusters", "combined"}:
+                groups = tuple(reversed(groups))
+            policy = replace(policy, book_terms=replace(policy.book_terms, clusters=groups))
+        if permutation == "combined":
+            policy = replace(
+                policy,
+                funding=tuple(reversed(policy.funding)),
+                book_terms=replace(
+                    policy.book_terms,
+                    stress_moves=dict(reversed(tuple(policy.book_terms.stress_moves.items()))),
+                ),
+            )
+            derived = replace(derived, instruments=tuple(reversed(derived.instruments)))
+        permuted = case[0], inputs, case[2], case[3], derived, policy
+        assert policy.guard is case[5].guard
+        assert policy.guard_origin is case[5].guard_origin
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert '47ece612ebfc5b83e8adadc9659c6fb2001327842a0412673210b947fd68b3bc' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'
+E         
+E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9
+E         + 47ece612ebfc5b83e8adadc9659c6fb2001327842a0412673210b947fd68b3bc
+
+tests/unit/risk/test_r10_gate_contracts.py:444: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_semantic_collection_order_preserves_approval_audit_and_prior_identity[instruments]" time="0.047"><failure message="AssertionError: assert '34b75a781065fb8aa0506f4cfac19c3b4e2648bbb431627171e3596749a83b18' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'&#10;  &#10;  - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00&#10;  + 34b75a781065fb8aa0506f4cfac19c3b4e2648bbb431627171e3596749a83b18">field = 'instruments'
+
+    @pytest.mark.parametrize(
+        "field", ["instruments", "markets", "fees", "brackets", "coin_mappings", "reservations"]
+    )
+    def test_semantic_collection_order_preserves_approval_audit_and_prior_identity(field: str) -&gt; None:
+        case = _approved_case()
+        before = evaluate(*case)
+        inputs = case[1].model_copy(update={field: tuple(reversed(getattr(case[1], field)))})
+        permuted = (case[0], inputs, *case[2:])
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert '34b75a781065fb8aa0506f4cfac19c3b4e2648bbb431627171e3596749a83b18' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'
+E         
+E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00
+E         + 34b75a781065fb8aa0506f4cfac19c3b4e2648bbb431627171e3596749a83b18
+
+tests/unit/risk/test_r10_gate_contracts.py:550: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_semantic_collection_order_preserves_approval_audit_and_prior_identity[markets]" time="0.047"><failure message="AssertionError: assert '02240872452c5e4badb005fa62859cd1bef2cad8e924ba8d867a0c67c8d150a7' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'&#10;  &#10;  - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00&#10;  + 02240872452c5e4badb005fa62859cd1bef2cad8e924ba8d867a0c67c8d150a7">field = 'markets'
+
+    @pytest.mark.parametrize(
+        "field", ["instruments", "markets", "fees", "brackets", "coin_mappings", "reservations"]
+    )
+    def test_semantic_collection_order_preserves_approval_audit_and_prior_identity(field: str) -&gt; None:
+        case = _approved_case()
+        before = evaluate(*case)
+        inputs = case[1].model_copy(update={field: tuple(reversed(getattr(case[1], field)))})
+        permuted = (case[0], inputs, *case[2:])
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert '02240872452c5e4badb005fa62859cd1bef2cad8e924ba8d867a0c67c8d150a7' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'
+E         
+E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00
+E         + 02240872452c5e4badb005fa62859cd1bef2cad8e924ba8d867a0c67c8d150a7
+
+tests/unit/risk/test_r10_gate_contracts.py:550: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_semantic_collection_order_preserves_approval_audit_and_prior_identity[fees]" time="0.048"><failure message="AssertionError: assert 'c41eb915ec1f9fe6bb0da804436db3046efea33d81fc65cf942e0f7c19426e64' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'&#10;  &#10;  - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00&#10;  + c41eb915ec1f9fe6bb0da804436db3046efea33d81fc65cf942e0f7c19426e64">field = 'fees'
+
+    @pytest.mark.parametrize(
+        "field", ["instruments", "markets", "fees", "brackets", "coin_mappings", "reservations"]
+    )
+    def test_semantic_collection_order_preserves_approval_audit_and_prior_identity(field: str) -&gt; None:
+        case = _approved_case()
+        before = evaluate(*case)
+        inputs = case[1].model_copy(update={field: tuple(reversed(getattr(case[1], field)))})
+        permuted = (case[0], inputs, *case[2:])
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert 'c41eb915ec1f9fe6bb0da804436db3046efea33d81fc65cf942e0f7c19426e64' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'
+E         
+E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00
+E         + c41eb915ec1f9fe6bb0da804436db3046efea33d81fc65cf942e0f7c19426e64
+
+tests/unit/risk/test_r10_gate_contracts.py:550: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_semantic_collection_order_preserves_approval_audit_and_prior_identity[brackets]" time="0.075" /><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_semantic_collection_order_preserves_approval_audit_and_prior_identity[coin_mappings]" time="0.046"><failure message="AssertionError: assert 'ba21af5e196bf35632d3f30e388ed7d7801ec70db4ed518621649fe15f20be45' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'&#10;  &#10;  - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00&#10;  + ba21af5e196bf35632d3f30e388ed7d7801ec70db4ed518621649fe15f20be45">field = 'coin_mappings'
+
+    @pytest.mark.parametrize(
+        "field", ["instruments", "markets", "fees", "brackets", "coin_mappings", "reservations"]
+    )
+    def test_semantic_collection_order_preserves_approval_audit_and_prior_identity(field: str) -&gt; None:
+        case = _approved_case()
+        before = evaluate(*case)
+        inputs = case[1].model_copy(update={field: tuple(reversed(getattr(case[1], field)))})
+        permuted = (case[0], inputs, *case[2:])
+&gt;       assert content_hash(inputs) == content_hash(case[1])
+E       AssertionError: assert 'ba21af5e196bf35632d3f30e388ed7d7801ec70db4ed518621649fe15f20be45' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'
+E         
+E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00
+E         + ba21af5e196bf35632d3f30e388ed7d7801ec70db4ed518621649fe15f20be45
+
+tests/unit/risk/test_r10_gate_contracts.py:550: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_r10_gate_contracts" name="test_semantic_collection_order_preserves_approval_audit_and_prior_identity[reservations]" time="0.075" /></testsuite></testsuites>

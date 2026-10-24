@@ -1,0 +1,55 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 10
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[accounts]",
+   "kind": "failed",
+   "fingerprint": "16e8a3cfec80d133d675bf185cb44dd97915a7882f0288c6ee90b2f1ac329a55",
+   "lines": [
+    "E       AssertionError: assert 'b4159bfcfd1a877f9faa888a498b1fb99ff6eb70e896e3928f76a5b30d492b36' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+    "E",
+    "E         - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1",
+    "E         + b4159bfcfd1a877f9faa888a498b1fb99ff6eb70e896e3928f76a5b30d492b36"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[venue_operating]",
+   "kind": "failed",
+   "fingerprint": "c2164fb504ee70e47c162c092a2661ae1511393221b2ca80dafcb39d340504eb",
+   "lines": [
+    "E       AssertionError: assert 'dedf0951da4e42c07b869aaa5e2f8ef97a300f6243414e2e874115dda5453ffa' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+    "E",
+    "E         - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1",
+    "E         + dedf0951da4e42c07b869aaa5e2f8ef97a300f6243414e2e874115dda5453ffa"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+   "kind": "failed",
+   "fingerprint": "de0d4783eb034326691b58df1eef18fc4f651b19f40f10447daee03478cffd68",
+   "lines": [
+    "E       AssertionError: assert '87206c048eb7d3a9f6d49ffebd6952838b95af53eecde63128caa1291bbae1d0' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+    "E",
+    "E         - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1",
+    "E         + 87206c048eb7d3a9f6d49ffebd6952838b95af53eecde63128caa1291bbae1d0"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_rich_normal_form_keeps_segments_distinct_and_sorts_only_semantic_collections",
+   "kind": "failed",
+   "fingerprint": "7e88af08d36703bd1906417e406f8921a193a4d4d25a07d320260ef20bd6d864",
+   "lines": [
+    "E       AssertionError: assert '9f35901426d767255cbb9a16996ae248a95bec4dd4aae526f7e1dc66ae9ac577' == 'd3938429dcd8c0e86f01937bf320901e095ec903f1c0da2d7ef1886812b6071d'",
+    "E",
+    "E         - d3938429dcd8c0e86f01937bf320901e095ec903f1c0da2d7ef1886812b6071d",
+    "E         + 9f35901426d767255cbb9a16996ae248a95bec4dd4aae526f7e1dc66ae9ac577"
+   ]
+  }
+ ],
+ "skips": {}
+}

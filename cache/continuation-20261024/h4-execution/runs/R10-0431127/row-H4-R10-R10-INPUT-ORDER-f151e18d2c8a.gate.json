@@ -1,0 +1,110 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 9,
+  "passed": 10
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[instruments]",
+   "kind": "failed",
+   "fingerprint": "388db96da3b6de663512e031a03a2d8450e0ee47b7883a796a4c46b5f13aa2cc",
+   "lines": [
+    "E       AssertionError: assert 'a3dcc0833505e750193ff2be41b1873a88b7ff9375f70da81857added9ba1c12' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+    "E",
+    "E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9",
+    "E         + a3dcc0833505e750193ff2be41b1873a88b7ff9375f70da81857added9ba1c12"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[markets]",
+   "kind": "failed",
+   "fingerprint": "70b2c8470f4f85483b2d396ed499d1a46b1c9f758a74f2ccc9b22770bda4bd49",
+   "lines": [
+    "E       AssertionError: assert '2c700b09af367db50f5eba6722eaae77ccbb2df1a4c9a56e1105f33918148c01' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+    "E",
+    "E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9",
+    "E         + 2c700b09af367db50f5eba6722eaae77ccbb2df1a4c9a56e1105f33918148c01"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[fees]",
+   "kind": "failed",
+   "fingerprint": "f05a10c5c09b249c5c06dcc66b4861d06f355cf936740cd8ccdbd108028d4d28",
+   "lines": [
+    "E       AssertionError: assert 'b18a3b53e5955a3c3c83a2b16c609a0bb62b15fa6b88fea6a03486603889593a' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+    "E",
+    "E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9",
+    "E         + b18a3b53e5955a3c3c83a2b16c609a0bb62b15fa6b88fea6a03486603889593a"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[coin_mappings]",
+   "kind": "failed",
+   "fingerprint": "6d655d62c9277df8e7738b291e101d239a2b8324ca22a299ba24e3ea01e95e04",
+   "lines": [
+    "E       AssertionError: assert 'aa5e9104710f723248cbd50105efeaeb4d318aa08e4cf5682188c546666203ef' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+    "E",
+    "E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9",
+    "E         + aa5e9104710f723248cbd50105efeaeb4d318aa08e4cf5682188c546666203ef"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+   "kind": "failed",
+   "fingerprint": "a0205f419a953d9595137cc83b503704aee9c79a3767028f4bc69c84a5a3e5e2",
+   "lines": [
+    "E       AssertionError: assert '47ece612ebfc5b83e8adadc9659c6fb2001327842a0412673210b947fd68b3bc' == '48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9'",
+    "E",
+    "E         - 48981aa18c44bcb4288ede08719d5908dd716b8c68c60435649a1c8853e4f0b9",
+    "E         + 47ece612ebfc5b83e8adadc9659c6fb2001327842a0412673210b947fd68b3bc"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[instruments]",
+   "kind": "failed",
+   "fingerprint": "e4ac5cc01913fdc0ae5fada46af1e6aa34a57da1037e816e0c016b37eca47588",
+   "lines": [
+    "E       AssertionError: assert '34b75a781065fb8aa0506f4cfac19c3b4e2648bbb431627171e3596749a83b18' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+    "E",
+    "E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00",
+    "E         + 34b75a781065fb8aa0506f4cfac19c3b4e2648bbb431627171e3596749a83b18"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[markets]",
+   "kind": "failed",
+   "fingerprint": "5038df5f44edfd1d819b6b0762c7d0b8069c85c8ab79c8e9c49f95a28b29e754",
+   "lines": [
+    "E       AssertionError: assert '02240872452c5e4badb005fa62859cd1bef2cad8e924ba8d867a0c67c8d150a7' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+    "E",
+    "E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00",
+    "E         + 02240872452c5e4badb005fa62859cd1bef2cad8e924ba8d867a0c67c8d150a7"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[fees]",
+   "kind": "failed",
+   "fingerprint": "f49dc49bd1a6c58a230c1a6df4c0300b6f1234ab5ffc8f660fa61c612d2927d9",
+   "lines": [
+    "E       AssertionError: assert 'c41eb915ec1f9fe6bb0da804436db3046efea33d81fc65cf942e0f7c19426e64' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+    "E",
+    "E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00",
+    "E         + c41eb915ec1f9fe6bb0da804436db3046efea33d81fc65cf942e0f7c19426e64"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_semantic_collection_order_preserves_approval_audit_and_prior_identity[coin_mappings]",
+   "kind": "failed",
+   "fingerprint": "4968f39fddd82b96831effb799232eca0be17f6f1d5ca1174d2f69eca588af6e",
+   "lines": [
+    "E       AssertionError: assert 'ba21af5e196bf35632d3f30e388ed7d7801ec70db4ed518621649fe15f20be45' == 'adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00'",
+    "E",
+    "E         - adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00",
+    "E         + ba21af5e196bf35632d3f30e388ed7d7801ec70db4ed518621649fe15f20be45"
+   ]
+  }
+ ],
+ "skips": {}
+}

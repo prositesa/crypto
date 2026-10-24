@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs _
+
+    def test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs() -> None:
+        case = _flat_case()
+        approved_case(case)
+        forbidden = {"bench", "benchmark", "target", "goal", "objective"}
+        for model in (RiskInputs, TradeIntent, RiskState, RiskLimitSet, DecisionContext):
+            schema = model.model_json_schema()
+            objects = [schema, *schema.get("$defs", {}).values()]
+>           assert not {
+                name for obj in objects for name in obj.get("properties", {}) if name in forbidden
+            }
+E           AssertionError: assert not {'benchmark'}
+
+tests/unit/risk/test_r10_mutation_controls.py:95: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs
+1 failed in 0.52s

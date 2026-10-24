@@ -1,0 +1,68 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 12
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[positions]",
+   "kind": "failed",
+   "fingerprint": "811bbfc663c1faae842f1ec80f9b5945b7c06a7cbca94344931e6656626c54b6",
+   "lines": [
+    "E       AssertionError: assert 'b117c6a8dac676ee310f3883c6dd196c55dd3471596c484919cda59024211d55' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+    "E",
+    "E         - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1",
+    "E         + b117c6a8dac676ee310f3883c6dd196c55dd3471596c484919cda59024211d55"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_approved_two_account_permutations_preserve_complete_audit_and_prior[combined]",
+   "kind": "failed",
+   "fingerprint": "811bbfc663c1faae842f1ec80f9b5945b7c06a7cbca94344931e6656626c54b6",
+   "lines": [
+    "E       AssertionError: assert 'b117c6a8dac676ee310f3883c6dd196c55dd3471596c484919cda59024211d55' == '99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1'",
+    "E",
+    "E         - 99821fc4f26c5ca7c83ca8608fa39a8e440852a080f811b61efd9554bd0082d1",
+    "E         + b117c6a8dac676ee310f3883c6dd196c55dd3471596c484919cda59024211d55"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_r10_gate_contracts.py::test_nested_account_order_preserves_economic_result_and_authentic_guard[positions]",
+   "kind": "failed",
+   "fingerprint": "3efe77a627e0263308b31ea3a085df5de6299a171623b1952c152c812fed965d",
+   "lines": [
+    "E       assert ('{\"approved_notional_fraction\":\"0.01\",\"approved_notional_usd\":\"100\",\"approved_quantity\":\"1\",\"binding_constraint\":null,\"binding_scope\":\"VENUE\",\"book\":\"PAPER\",\"cvar_contribution_fraction\":null,\"decision\":\"APPROVED\",\"derived_hash\":\"519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db\",\"dry_run\":false,\"effect\":\"RISK_INCREASING\",\"effective_leverage\":1,\"engine_version\":\"p4-r1",
+    "E",
+    "E         At index 0 diff: '{\"approved_notional_fraction\":\"0.01\",\"approved_notional_usd\":\"100\",\"approved_quantity\":\"1\",\"binding_constraint\":null,\"binding_scope\":\"VENUE\",\"book\":\"PAPER\",\"cvar_contribution_fraction\":null,\"decision\":\"APPROVED\",\"derived_hash\":\"519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db\",\"dry_run\":false,\"effect\":\"RISK_INCREASING\",\"effective_leverage\":1,\"engine_vers",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               '{\"approved_notional_fraction\":\"0.01\",\"approved_notional_usd\":\"100\",\"approved_quantity\":\"1\",\"binding_constraint\":null,\"binding_scope\":\"VENUE\",\"book\":\"PAPER\",\"cvar_contribution_fraction\":null,\"decision\":\"APPROVED\",\"derived_hash\":\"519c0f3e4346a9fad67561159393c77a93b832eede72288a41474526cfefe6db\",\"dry_run\":false,\"effect\":\"RISK_INCREASING\",\"effective_leverage\":1,\"engine_version\":\"p4-r1",
+    "E               'facts: PAPER\",\"guard facts: PAPER (sbox unavailable)\",\"market integrity: '",
+    "E               'INACTIVE (explicit HUMAN '",
+    "E         -     'policy)\"]},\"inputs_hash\":\"adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"limit_set_status\":\"REGISTRY_DEFAULT\",\"liq_distance_fraction\":null,\"liq_price_estimate\":null,\"liq_required_fraction\":\"0.08\",\"margin_asset\":\"USDT\",\"margin_type\":\"IS",
+    "E         ?                                 ^^^^^^^^ ^^^^^     ^^^ ^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         +     'policy)\"]},\"inputs_hash\":\"a7fe525ebfd36d3087f876904d66d463bcf196796e99d2caf905c07a356d5e38\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"limit_set_status\":\"REGISTRY_DEFAULT\",\"liq_distance_fraction\":null,\"liq_price_estimate\":null,\"liq_required_fraction\":\"0.08\",\"margin_asset\":\"USDT\",\"margin_type\":\"IS",
+    "E         ?                                 ^^^^^^^^^^^^^^^^^^^^^^^ ^ ++  +++++  ^^^^^^^^^^^^^ ^^^^^^ + ^^^",
+    "E         -     '{\"approval_hash\":\"a388784fda7db5da7d0f8c1b961803b73d05b715e1c8985650c286e2e211bc65\",\"book\":\"PAPER\",\"entry_price\":\"100\",\"family\":\"CRYPTO_PERPETUAL\",\"inputs_hash\":\"adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"margin_asset\":\"USDT\",\"orde",
+    "E         ?                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                                                                                                                                                             ",
+    "E         +     '{\"approval_hash\":\"27672d73d71cfa248418892df747e31b5f3fbd72ff073dde0564155fc402f87a\",\"book\":\"PAPER\",\"entry_price\":\"100\",\"family\":\"CRYPTO_PERPETUAL\",\"inputs_hash\":\"a7fe525ebfd36d3087f876904d66d463bcf196796e99d2caf905c07a356d5e38\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"margin_asset\":\"USDT\",\"orde",
+    "E         ?                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^                                                                                                                                                             ",
+    "E         -     '{\"at_utc_ns\":1791619201000000000,\"book\":\"PAPER\",\"intent\":{\"action\":\"ENTER_LONG\",\"authority_kind\":null,\"authority_ref\":null,\"authority_scope\":null,\"authority_valid_until_utc_ns\":null,\"book\":\"PAPER\",\"created_utc_ns\":1791619200000000000,\"decision_id\":\"dec_01JA0000000000000000000000\",\"entry_price\":\"100\",\"evidence_refs\":[\"snp_01JC0000000000000000000000\"],\"expected_value_r\":\"0.3\",\"inval",
+    "E         ?                                                                                                                                                                                                                                                                                                                                                                                                     ",
+    "E         +     '{\"at_utc_ns\":1791619201000000000,\"book\":\"PAPER\",\"intent\":{\"action\":\"ENTER_LONG\",\"authority_kind\":null,\"authority_ref\":null,\"authority_scope\":null,\"authority_valid_until_utc_ns\":null,\"book\":\"PAPER\",\"created_utc_ns\":1791619200000000000,\"decision_id\":\"dec_01JA0000000000000000000000\",\"entry_price\":\"100\",\"evidence_refs\":[\"snp_01JC0000000000000000000000\"],\"expected_value_r\":\"0.3\",\"inval",
+    "E         ?                                                                                                                                                                                                                                                                                                                                                                                                     ",
+    "E               'facts: PAPER\",\"guard facts: PAPER (sbox unavailable)\",\"market integrity: '",
+    "E               'INACTIVE (explicit HUMAN '",
+    "E         -     'policy)\"]},\"inputs_hash\":\"adbc0f38244270164696e8f54165f2baf29395132173db5da7057f1a9c427c00\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"limit_set_status\":\"REGISTRY_DEFAULT\",\"liq_distance_fraction\":null,\"liq_price_estimate\":null,\"liq_required_fraction\":\"0.08\",\"margin_asset\":\"USDT\",\"margin_type\":\"IS",
+    "E         ?                                 ^^^^^^^^ ^^^^^     ^^^ ^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "E         +     'policy)\"]},\"inputs_hash\":\"a7fe525ebfd36d3087f876904d66d463bcf196796e99d2caf905c07a356d5e38\",\"intent_id\":\"ti_J02WC314PP7HE3S7PNVZS58E0F\",\"limit_set_hash\":\"b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\",\"limit_set_status\":\"REGISTRY_DEFAULT\",\"liq_distance_fraction\":null,\"liq_price_estimate\":null,\"liq_required_fraction\":\"0.08\",\"margin_asset\":\"USDT\",\"margin_type\":\"IS",
+    "E         ?                                 ^^^^^^^^^^^^^^^^^^^^^^^ ^ ++  +++++  ^^^^^^^^^^^^^ ^^^^^^ + ^^^",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

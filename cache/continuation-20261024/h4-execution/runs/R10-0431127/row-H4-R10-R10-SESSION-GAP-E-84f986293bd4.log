@@ -1,0 +1,58 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group[gap] ___
+
+kind = 'gap'
+
+    @pytest.mark.parametrize("kind", ["continuous", "gap", "homogeneous_wrong_group"])
+    def test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group(kind: str) -> None:
+        case = family_case(family_spec("XAU", ContractFamily.TRADIFI_PERPETUAL), price=D(100))
+        approved_case(case)
+        spec, market = case[1].instruments[0], case[1].markets[0]
+        now_ms = case[1].now_utc_ns // NS_PER_MS
+        horizon_ms = now_ms + case[2].tradfi_pre_close_cutoff_s * 1000
+        assert spec.session_group is SessionGroup.COMMODITY
+        group = SessionGroup.EQUITY if kind == "homogeneous_wrong_group" else spec.session_group
+        first = SessionSegment(
+            group=group,
+            session_type=SessionType.REGULAR,
+            start_ms=now_ms - 86_400_000,
+            end_ms=now_ms + 900_000,
+        )
+        following = SessionSegment(
+            group=group,
+            session_type=SessionType.REGULAR,
+            start_ms=first.end_ms + (kind == "gap"),
+            end_ms=horizon_ms + 1,
+        )
+        # A homogeneous wrong group is schema-valid; mixed groups would be rejected
+        # during input validation and would not isolate the session gate.
+        changed_market = type(market).model_validate(
+            {**market.model_dump(), "sessions": (first, following)}
+        )
+        inputs = case[1].model_copy(update={"markets": (changed_market,)})
+        changed = (case[0], inputs, *case[2:])
+        if kind == "continuous":
+            approved_case(changed)
+        else:
+>           _refused(changed, (RiskCode.SESSION_CLOSED,))
+
+tests/unit/risk/test_r10_mutation_controls.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2....UNAVAILABLE: 'UNAVAILABLE'>, canary_other_venues=None), paper_fee_selection=None, paper_fee_effective_at_utc_ns=None))
+codes = (<RiskCode.SESSION_CLOSED: 'RISK.SESSION_CLOSED'>,), prior = None
+
+    def _refused(
+        case: FamilyCase, codes: tuple[RiskCode, ...], *, prior: GateAnswer | None = None
+    ) -> None:
+        intent, inputs, limits, state, _, policy = case
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+>       assert not report.open
+E       AssertionError: assert not True
+E        +  where True = GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)')).open
+
+tests/unit/risk/test_r10_mutation_controls.py:72: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_r10_mutation_controls.py::test_tradfi_requires_a_gapless_horizon_in_the_instruments_own_group[gap]
+1 failed, 2 passed in 0.41s

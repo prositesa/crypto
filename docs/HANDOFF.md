@@ -157,6 +157,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: CLAIM H4 survivor041 witness BEFORE source edit.
+  NativeR9 exec66056/PID23456 TERMINAL EXIT0:129candidate kills+1SURVIVED041,80green groups,
+  full1257 source/private restore. Handoff raw audit pending; no survivor credit or equivalence.
+  Exact defect: economic depth freshness <=BookTerms.max_price_age_ns becomes strict<.
+  Existing15-case freshness test correctly probes min(defaultbook10s,externalgate5s), so the
+  independent5s liquidity gate masks10s equality. Preliminary conditional-only proposal was
+  corrected BEFORE any edit after reading the separate unconditional liquidity gate.
+  ROOT owns ONLY tests/unit/risk/test_engine_boundaries.py on PR9 for one NEW3case test:
+  tighten fixture BookTerms age10s down to default gate5s (never raise gate/default/limit),
+  then depth ages5s-1ns/exact5s/5s+1ns expect .750/.750/refusal. All15 original tests/functions
+  and runtime source remain byte/AST unchanged; valid current BookTerms/guard lineage checked
+  read-only by root+handoff. No forced invalid data or producer implementation transplant.
+  NEXT sync claim, add test-only function, verify pristine3 first, exact041 assertion kill3,
+  restore and recheck3 on native Linux; causal/source diff review. Reuse129 unaffected results.
+  Remaining94 actual native job still exec44180/PID19548, bundle1640eb01, independently audited
+  by kr4 after terminal; read result files before starting any job. No duplicate old campaigns.
+
 - 2026-10-24, Codex01a16a93 / win-naji: H4 FIRST76 BOUNDED KILLS ACCEPTED, no whole acceptance.
   Own20 exec35314/PID28460 TERMINAL EXIT0; independent runtime013d7949 CLOSED:20 genuine
   designated call kills (18 AssertionError+2 DIDNOTRAISE),14 green baseline groups,34 fresh PIDs,
@@ -7223,6 +7240,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Bounded76 accepted (20new+56R10), independent runtime reviews/source1257 unchanged. Own20/R10 terminalclosed; R9 PID23456/exec66056 active130rows. Other reviewed packs notrun; blockers/full kill table/H4 gate/V pending. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |

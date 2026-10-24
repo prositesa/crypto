@@ -1,0 +1,5 @@
+test(ctl): reproduce native clock expiry during public risk checks
+
+Add the two expiry and unavailable-clock controls before repairing the native
+refresh boundary. Record the separate whole-run weight metric claim; preserve
+the existing 13 passes and actual public failure without changing production.

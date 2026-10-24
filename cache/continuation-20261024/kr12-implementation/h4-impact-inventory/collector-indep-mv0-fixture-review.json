@@ -1,0 +1,736 @@
+{
+  "status": "BOUNDED_CONDITIONAL_FIXTURE_APPLICABILITY_REVIEW_CLOSED_ROOT_REBIND_DECISION_PENDING",
+  "integrated_source_head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+  "integrated_inventory_sha256": "d5084038f3e2e1fc08c361c6870d197898240366e59fed0ecd84865decb71cb9",
+  "default_path_proof_sha256": "d66596d7f16422f752ac236e339d075d8ce2d7adce1fb8379fa02308a0250f9a",
+  "collector_primary_functions": [
+    {
+      "function": "test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin",
+      "current_lines": [
+        1145,
+        1177
+      ],
+      "function_AST_sha256": "48f08ee51623c706940930e0a73e88052eadb15a6707ca640ba43bb0c6c9cc3e",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_a_leverage_bound_stamped_at_its_own_read_is_judged_at_the_later_pin"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M33",
+            "H4-R11-C5-M34"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_a_reduction_is_answered_without_a_usable_owned_clock",
+      "current_lines": [
+        1065,
+        1078
+      ],
+      "function_AST_sha256": "1f31708153df27b16e6210746c4a90c3ac9aff6b2898978a7651d3af83d1819d",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-SEMANTIC-42-OBSERVATION",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_a_reduction_is_answered_without_a_usable_owned_clock[CLOSE]"
+          ],
+          "payload_ids": [
+            "H4-R11-R-M02"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits",
+      "current_lines": [
+        1030,
+        1061
+      ],
+      "function_AST_sha256": "0a04ae0193a87fb3dfdd9545215e03a6a28622e44680af51e1510e0d9d4639f7",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]",
+            "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CANCEL_ENTRY]",
+            "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-MOVE_PROTECTION]",
+            "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[LIVE-REDUCE]"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M32",
+            "H4-R11-R-M01",
+            "H4-R11-R-M03",
+            "H4-R11-RV-M01",
+            "H4-R11-C5-M01"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row",
+      "current_lines": [
+        1449,
+        1479
+      ],
+      "function_AST_sha256": "d98732dfc041c85dd4cdec25b6b3b9b566657b5bbdbd02e45fc43a6b7d8fe7a1",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[configured]",
+            "tests/unit/risk/test_collector.py::test_a_virtual_book_carries_its_configured_fee_model_and_l0_checks_each_fee_row[observed]"
+          ],
+          "payload_ids": [
+            "H4-R11-F-M01"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_a_virtual_book_never_reads_the_live_switches",
+      "current_lines": [
+        1634,
+        1643
+      ],
+      "function_AST_sha256": "a07afb7ed600423ea807804ca26e4fc1830636744cd178bf9a75cdb55d53cbbc",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_a_virtual_book_never_reads_the_live_switches"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M11"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_a_working_value_above_his_ceiling_is_routed_into_the_verdict",
+      "current_lines": [
+        1308,
+        1327
+      ],
+      "function_AST_sha256": "093f17959e7b157867ed72b97be48b98ea044e73ee56df71ff09a6014eaa65b7",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_a_working_value_above_his_ceiling_is_routed_into_the_verdict"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M04"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures",
+      "current_lines": [
+        562,
+        583
+      ],
+      "function_AST_sha256": "e2784c2daa1f5294102bc9a7f32d9311ca349cf24db4cb133927349c64d145dd",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M03",
+            "H4-R11-C5-M13",
+            "H4-R11-C5-M24",
+            "H4-R11-C5-M25",
+            "H4-R11-C5-M26",
+            "H4-R11-C5-M31"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+      "current_lines": [
+        1771,
+        1795
+      ],
+      "function_AST_sha256": "646d0e69665dced996a78397c5b83b26bedef76ab17f28cc01c8fcc405ede4a3",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-SINGLES-11-CEF",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book"
+          ],
+          "payload_ids": [
+            "H4-R11-RV-M08"
+          ]
+        },
+        {
+          "native_pack": "R11-SEMANTIC-42-OBSERVATION",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-MOMENT"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry",
+      "current_lines": [
+        1711,
+        1768
+      ],
+      "function_AST_sha256": "ec650a7d048b5f3e34c715bb60aac1760e4d9fec055c5d2e03b88fdfa3c1d764",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-V5-170-CEF",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-CONFIGURED",
+            "H4-R11-C9A-G3-MAPPINGS"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_collect_book_refuses_a_book_that_moves_during_its_reads",
+      "current_lines": [
+        1815,
+        1836
+      ],
+      "function_AST_sha256": "a539ae6077adce63e5975b68267d2801d5761d9497ebe104b6966b77eebd7336",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-V5-170-CEF",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_that_moves_during_its_reads"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-MOVED"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_collect_book_refuses_a_book_without_its_own_statistics",
+      "current_lines": [
+        1857,
+        1890
+      ],
+      "function_AST_sha256": "700d8240f8b434ca502d2dd1af6d88dee70df326091accc4e8a280675d998867",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-SEMANTIC-42-OBSERVATION",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-UNAVAILABLE"
+          ]
+        },
+        {
+          "native_pack": "R11-V5-170-CEF",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-NO-SOURCE",
+            "H4-R11-C9A-G3-TYPE",
+            "H4-R11-C9A-G3-METHOD",
+            "H4-R11-C9A-G3-GRAPH-METHOD"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model",
+      "current_lines": [
+        1521,
+        1538
+      ],
+      "function_AST_sha256": "453f1542a78aeedb8811528a56e75af9c7a02ab6b83047a0d0ff15a25b8618dd",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_terms_that_age_fees_by_observation_cannot_carry_a_configured_model"
+          ],
+          "payload_ids": [
+            "H4-R11-F-M01",
+            "H4-R11-F-M05"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_the_book_statistics_producer_is_callable_or_absent",
+      "current_lines": [
+        1893,
+        1897
+      ],
+      "function_AST_sha256": "905758735b66b093bc452cba6ce565f695de2a09d3f2721745c4c0230233b9a8",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-V5-170-CEF",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-CTOR"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_the_canary_policy_of_the_terms_scopes_the_canary_paper_copies",
+      "current_lines": [
+        1544,
+        1576
+      ],
+      "function_AST_sha256": "79d30072f0654bcc7877a4a8b605016462b616757dcd35919a008e8899be6727",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_the_canary_policy_of_the_terms_scopes_the_canary_paper_copies[PAUSE]"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M12"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+      "current_lines": [
+        633,
+        652
+      ],
+      "function_AST_sha256": "aadfd23985f6180c0608bb913d8d3873a87bfa7bf1a29934f06a154bee032951",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M05"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_the_moment_is_pinned_once_after_every_read",
+      "current_lines": [
+        1107,
+        1142
+      ],
+      "function_AST_sha256": "5219c32139c1cfc708de534c62902bd7fd925770e87f875f2b6bae4e4c425c78",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-SINGLES-11-CEF",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+            "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M02"
+          ]
+        },
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+            "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]"
+          ],
+          "payload_ids": [
+            "H4-R11-C5-M33",
+            "H4-R11-C5-M03"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    },
+    {
+      "function": "test_the_outcomes_of_the_book_are_collected_from_their_reader",
+      "current_lines": [
+        1330,
+        1364
+      ],
+      "function_AST_sha256": "46d1b923a61c63a7228ab52d3060b4adf23cec1cb3fe75c0aa4ce3472ab2d74d",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "historical": [
+        {
+          "native_pack": "R11-165-SCRATCH",
+          "file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "selectors": [
+            "tests/unit/risk/test_collector.py::test_the_outcomes_of_the_book_are_collected_from_their_reader"
+          ],
+          "payload_ids": [
+            "H4-R11-RV-M02"
+          ]
+        }
+      ],
+      "context": "Current function body and original parameters/decorators read. Every collection in these17 derives Binance family/entry/held/reduction facts; guard canary rows are not account snapshots. Reduction rig has a forbidden Bybit port but only original Binance account is permitted to be read."
+    }
+  ],
+  "direct_fixture_helper_pins": [
+    {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "_collector",
+      "lines": [
+        383,
+        413
+      ],
+      "AST_sha256": "fdd837eff47d387331681ab748d5e10cb11d464b915f67c21e6bdcc6900fc6c9",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "_terms",
+      "lines": [
+        324,
+        344
+      ],
+      "AST_sha256": "5daa15dc4520b1b903c10923f3c12345da0cb9f2b17f7e08c7c8a71c99e55daf",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "_referenced",
+      "lines": [
+        424,
+        427
+      ],
+      "AST_sha256": "72e212aff7456d2eb527ef1bcf8533276e4a70fde8fa2c00b6a75c23e260f5b1",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "_held_case",
+      "lines": [
+        591,
+        630
+      ],
+      "AST_sha256": "060e138ccc14783d4716c4962b2e84178662cc72fa577a3d74f389df5fe0a56b",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "_reduction",
+      "lines": [
+        902,
+        955
+      ],
+      "AST_sha256": "d2e875b6cdf824d0f2f8d04ce04cfaeb50872e156608ed5b3c25bf040a55a2f8",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "_reducing_collector",
+      "lines": [
+        992,
+        1025
+      ],
+      "AST_sha256": "f83301269b69328490f53676a43b264c148c2b6f0fc312716dd68e2c854e5691",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "_bybit_account",
+      "lines": [
+        796,
+        807
+      ],
+      "AST_sha256": "3357eb403b390a2e6d0462c111ad0420039bb8208b6ef1e4ab420bf65efb8dd4",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_collector.py",
+      "function": "_two_venues",
+      "lines": [
+        2189,
+        2195
+      ],
+      "AST_sha256": "8febdd7f2c7fad50e7c9b4948a7e32c811888179317b3f764fc1b1e22bf2e895",
+      "current_file_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "function": "make_pool",
+      "lines": [
+        232,
+        242
+      ],
+      "AST_sha256": "b9514df7590f5f868ac0cd66a3f3d1797121d298647cd87f2dbd9af190cfb731",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "function": "make_account",
+      "lines": [
+        311,
+        325
+      ],
+      "AST_sha256": "a6286955ef06f30bdda4415390c6dcf4cf730d3c4ad334b1e7aa91511d5accbb",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "function": "make_inputs",
+      "lines": [
+        546,
+        548
+      ],
+      "AST_sha256": "0807b06d628d2a463c6bd92a2dbcd14d10c0760fd66592768a3870449e78883e",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "function": "make_position",
+      "lines": [
+        245,
+        262
+      ],
+      "AST_sha256": "a3ef64c02ceb28ca61a74f2500772573deeddb69a36af7f8a15732268886827b",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "function": "make_reservation",
+      "lines": [
+        282,
+        301
+      ],
+      "AST_sha256": "c469a0e7d7862f16788b3daebdafa4c54850a621eed91f6bd4610319fc9ffcda",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/engine_support.py",
+      "function": "entry_case",
+      "lines": [
+        78,
+        222
+      ],
+      "AST_sha256": "b0669a38e1eb76795eeddc5f8f590ff7292d6631b738d831d30d4170bbec4814",
+      "current_file_sha256": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065"
+      }
+    },
+    {
+      "path": "tests/unit/risk/engine_support.py",
+      "function": "on_book",
+      "lines": [
+        337,
+        433
+      ],
+      "AST_sha256": "2720d68f0b075de089d72b89d11e26e6057daaf12030b2e882704c23d95fd118",
+      "current_file_sha256": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065"
+      }
+    },
+    {
+      "path": "tests/unit/risk/family_support.py",
+      "function": "family_spec",
+      "lines": [
+        80,
+        99
+      ],
+      "AST_sha256": "7e8ad2262db255b9ab2907e542c753cbcb154f8d5e72b63082a2961d85fd6d22",
+      "current_file_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+      }
+    },
+    {
+      "path": "tests/unit/risk/family_support.py",
+      "function": "family_case",
+      "lines": [
+        117,
+        378
+      ],
+      "AST_sha256": "6bc713603acc438260c904850335d901d5d90768ea9bd9086428e0b704869bfd",
+      "current_file_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_memory_store.py",
+      "function": "_close_case",
+      "lines": [
+        168,
+        193
+      ],
+      "AST_sha256": "7a03b40354251ba18d59682517c36e53cc4e6ca4a91339daa390df7f7a1ea049",
+      "current_file_sha256": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df",
+      "original_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "2d4f5918e707a9c9efc85e29673cdb18629094a51cab8b4587f3eb9cc991d1df"
+      }
+    }
+  ],
+  "collector_concrete_input_and_delta_reasoning": [
+    "entry_case -> make_inputs/make_account -> BINANCE with USD_M/USDT pool. family_spec(CRYPTO) and _held_case preserve BinanceUSD_M/USDT for XRP position, SOL entry and ETH reservation; _referenced changes only reference_equity.",
+    "The17 actual primary functions were read, not inferred from absence of the wordKraken. Their explicit venue port overrides remainBINANCE; fee-model, method/clock, authorization and guard changes do not create AccountState rows on another venue.",
+    "_reduction -> _close_case preserves Binance own position/working entry. _reducing_collector configures BINANCE ownaccount and BYBIT forbidden port. Original INV20 early reduction branch never reads that other account, any settlement port or entry dependencies.",
+    "The collector file generally is NOT Binance-only: _bybit_account and _two_venues explicitly create realBybit accounts for other tests. These constructors use BYBIT_LINEAR/USDT, never KrakenUSD; they are recorded without pretending every collector test is covered by the17-function read.",
+    "_collector/_terms do not pass a SettlementReader or settlement policy values. New constructor defaults areNone; source optional-protocol validation short-circuits. _read sees no actualKrUSD pool, so needs_fx=False and makes no new reader call; all original awaited instrument/global/consent/outcome reads retain their order.",
+    "_inputs selects settlementNone and basisNone, then supplies only the same oldNone values plus new omittedNone history. OriginalRiskInputs already had settlement/basis; new field omission/class AST reductions preserve input bytes. NewPolicy settlement values areNone and conditional hash insert does not execute.",
+    "Original malformed statistics/movedbook/future bound/guard-selection mutation failures retain their original awaited read/refusal/assertion route. This is a source conditional applicability proof anchored to existing native causes, not another execution."
+  ],
+  "INDEP02_native_G6_source_applicability": {
+    "id": "H4-INDEP02-NATIVE-ENTRY-HUMAN-OMISSION-EV",
+    "historical_peer_sha256": "f10ae5b07ce8f7cd715e88f0507be09d115499230cf1e8b96f3f090fc731ebd4",
+    "protected_oracle_and_manifest_pins_all_exact": {
+      "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+      "src/trader_safebox/data/MANIFEST.toml": "b1321b621ee7eae3857e42fdb6cfc90800857d0a280dc0020a63036255df92dc",
+      "src/trader_safebox/guard/accounting.py": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77",
+      "src/trader_safebox/guard/cover.py": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1",
+      "src/trader_safebox/guard/latches.py": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+      "src/trader_safebox/guard/money.py": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b",
+      "src/trader_safebox/guard/nav.py": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+      "src/trader_safebox/guard/rules.py": "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8",
+      "src/trader_safebox/guard/staleness.py": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052",
+      "src/trader_safebox/guard/steps.py": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+      "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+      "tests/integration/risk/test_guard_independence.py": "72d7f17d86811a57c560e975c7f976addb66bc25471fcfb0b09198d14f1da0ac",
+      "tests/invariants/fakes/__init__.py": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4",
+      "tests/invariants/fakes/fake_guard.py": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c",
+      "tests/invariants/pytest.ini": "82da7a5c67564037d96a2192bbf476521038fa32dec3740eee99facff6464b0c",
+      "tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+      "tests/safebox/guard_support.py": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+      "tests/safebox/samples.py": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+    },
+    "two_mutated_producer_functions_AST_exact": [
+      "_EntryCase._fences",
+      "_Check._guard_trade"
+    ],
+    "ordinary_fixture_helpers_AST_exact": [
+      "_bridge",
+      "_mirror_owned_inputs",
+      "_measured_depth",
+      "_assert_raw_fixture",
+      "_raw_output"
+    ],
+    "actual_context": "_bridge constructs family_spec BTC CRYPTO_PERPETUAL -> BinanceUSD_M/USDT, then on_book LIVE. _measured_depth alters only markets, _mirror_owned_inputs changes only policyguard/ceiling and authorization hashes; neither adds accounts. GuardFacts may name every venue, which is not RiskInputs.accounts.",
+    "inactive_KR12_paths": "There is no Kraken account, no aggregate argument and no new settlement policy/component data. Producer/raw settlement gates return immediately; nativeUSD parity branches arefalse; the USDT path returns the original amount. Aggregate conversion is not invoked. Default input/policy byte proofs apply.",
+    "historical_cause_retained": "Same complete two-function HUMAN omission chooses15.000 instead of the .001 ceiling result and same unchanged FakeGuard/guardPASS assertion catches categorical G6. This does not relabel the old unrelated0 trial, create an additional kill, or claim execution onA70."
+  },
+  "MV0_four_transient_source_faults_applicability": {
+    "scanner_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+    "rule_sources_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "exact_original_scanner_and_seed_helpers_unchanged": true,
+    "reason": "The four scratch-source payloads are deliberately absent from immutable manifests. The unchanged scanner enumerates src Pythonfiles and unions per-file violations. Each exact unlisted ContractVenue branch is still a violation in its own scratch file; adding legitimate unrelated source files cannot erase that finding. Current baseline health remains the authoritative final gate obligation.",
+    "extra_credit": 0
+  },
+  "limits": [
+    "This seals the17 collector functions, direct helper domains, one INDEP02 complete fault and four transientMV0 faults only. Other source-overlap groups retain explicit inventory/peer review until consolidated byroot.",
+    "No arbitrary native baseline RiskInputs were serialized by the old driver, so none are invented here. Actual historical native causes remain on their pinned original sources.",
+    "A subsequent R12 clock-only source change outside13 needs final manifest rebinding; these financial domain13 source conditions do not authorize changes in financial expressions."
+  ],
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "docker": 0,
+    "tracked_source_or_old_receipt_writes": 0
+  }
+}

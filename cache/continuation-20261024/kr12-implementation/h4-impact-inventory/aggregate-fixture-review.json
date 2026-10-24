@@ -1,0 +1,3103 @@
+{
+  "current_head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+  "current_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source",
+  "group_count": 11,
+  "group_inventory_sha256": "0bd5c5f62901c4881f14a1c403b3a449f7c8ca3dc8441558494a7cd8bc7950b6",
+  "helper_sha256": "e19967b4c616343e1a1e57b6ad6b176238092d094f6e03cce6684ac6a6de08d3",
+  "limitations": [
+    "No project module imported, no tests, network, mutation, gate or Git operation performed.",
+    "Only selected inventory groups and direct fixture construction were inspected; collector and INDEP groups remain peer-owned.",
+    "Original accepted results retain original snapshot provenance. This receipt supplies current-source fixture-domain reasoning, not a new native execution."
+  ],
+  "manual_source_findings": [
+    {
+      "evidence": [
+        "test_engine_aggregate.py:216-289",
+        "family_support.py:80-99,117-158,224-227,344-370",
+        "input_support.py:232-301"
+      ],
+      "finding": "world fixes the candidate to Binance USD_M CRYPTO_PERPETUAL family_spec. family_case defaults its account pool to make_pool USDT. world adds only BYBIT_LINEAR USDT and optional OKX_SWAP USDT. own/held/working/reservation rows in the selected callers are made with USD_M or BYBIT_LINEAR helpers; all explicit isolated/reservation margins inherit USDT. No selected caller supplies a Kraken venue, USD margin asset, settlement quote/history/basis, or settlement policy.",
+      "topic": "Original aggregate world"
+    },
+    {
+      "evidence": [
+        "test_engine_aggregate.py:517-586,718-741,1157-1216,1253-1277,1562-1595,1691-1722"
+      ],
+      "finding": "Freshness flaws alter Binance/Bybit/OKX stamps, reconciliation or operating state; _flaws adds Bybit BTC positions/entries/reservations; _volatile alters statistics; _widening changes a Binance USD_M held position/protection. Those operations do not replace pools or assets with Kraken USD components. Equity values described as USD are valuation units, not a PoolBalance.asset USD token.",
+      "topic": "Actual aggregate exceptions/caller modifications"
+    },
+    {
+      "evidence": [
+        "strategies.py:711-723,749-787,802-868,975-1030,1039-1130,1141-1193,1217-1280,1322-1485",
+        "test_engine_limit_properties.py:1831-1908,2019-2049"
+      ],
+      "finding": "MV_VENUES and MV_SEGMENTS explicitly enumerate Binance USD_M, Bybit linear, OKX swap only. mv_draws chooses subsets of those constants; MvDraw.all_fresh changes only freshness. _mv_account calls make_pool with the default USDT asset. _mv_position and _mv_reservation inherit margin_asset USDT. mv_world_of composes those accounts/rows and the candidate entry is Binance; all @example values stay in that same finite venue domain. No Kraken/USD pool or configured SettlementTerms can be produced by these strategies.",
+      "topic": "Two original property domains"
+    },
+    {
+      "evidence": [
+        "risk_book._asset_usd",
+        "risk_evaluate._usd/_usd_fraction and _RawGates settlement predicates",
+        "risk_verify._Check._usd and _RawGates._settlement"
+      ],
+      "finding": "These fixture inputs take the legacy no-actual-Kraken-USD-pool branch; new optional settlement data/policy default to None. Every required owning-venue conversion keyword is passed for an existing USDT row, so the new venue-specific USD parity branch is not entered. This establishes source-domain applicability of unchanged original named witnesses; it does not create fresh kill credit or prove all Phase4 acceptance.",
+      "topic": "KR12 branch applicability"
+    }
+  ],
+  "old_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source",
+  "schema": "kr12-aggregate-fixture-domain-review-v1",
+  "scope": "Only original aggregate world/callers and two named original limit properties; no runtime or oracle-strength review.",
+  "selected_groups": {
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_a_protection_widening_is_judged_on_both_layers": {
+      "affected_payload_ids": [
+        "H4-MV14b-PROTECTION-ROWS"
+      ],
+      "function": "test_a_protection_widening_is_judged_on_both_layers",
+      "named_function_ast_sha256": "8bd591b136ebf227b573d921a3e26b5230d5501dc6583b8c300e8d615e425bb9",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_a_protection_widening_is_judged_on_both_layers"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_adds_no_equity_to_the_aggregate_caps": {
+      "affected_payload_ids": [
+        "H4-MV14-M14-2"
+      ],
+      "function": "test_a_stale_venue_adds_no_equity_to_the_aggregate_caps",
+      "named_function_ast_sha256": "82bb695c673d7788fafd1cf2dcfc742c58b12cd5829322082610c18663ff0885",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_adds_no_equity_to_the_aggregate_caps"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move": {
+      "affected_payload_ids": [
+        "H4-MV14b-MV0-floor-a"
+      ],
+      "function": "test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move",
+      "named_function_ast_sha256": "b324c56b145854b2e69d8fe37d3089c212d803bacb27564441377d57dfed8bdb",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_another_venues_reservation_counts_in_the_aggregate_layer": {
+      "affected_payload_ids": [
+        "H4-MV14-M14-3"
+      ],
+      "function": "test_another_venues_reservation_counts_in_the_aggregate_layer",
+      "named_function_ast_sha256": "fba9273f7116facf98a99fd660f0fb76db116fbe326afdd0089cda8c6a0f472a",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_another_venues_reservation_counts_in_the_aggregate_layer"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary": {
+      "affected_payload_ids": [
+        "H4-MV14b-M14-1b",
+        "H4-MV14b-TIE",
+        "H4-MV14b-RV-7"
+      ],
+      "function": "test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary",
+      "named_function_ast_sha256": "5f26d428ec656c995a7e41d1b9c11d3b3caefd50f72eb2b8728d300027364bc8",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar": {
+      "affected_payload_ids": [
+        "H4-MV14b-RV-3",
+        "H4-MV14b-RV-3b"
+      ],
+      "function": "test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar",
+      "named_function_ast_sha256": "b5151c93d603a4dc355af975e6a88d87acb7c9b998c3646d289b2439976a371d",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_portfolio_cvar_binds_on_the_aggregate_book": {
+      "affected_payload_ids": [
+        "H4-MV14b-CVAR"
+      ],
+      "function": "test_the_portfolio_cvar_binds_on_the_aggregate_book",
+      "named_function_ast_sha256": "12d9ac578561280a9a383883c36b86efde27a64ed90959dc78d521d0b68b7d46",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_the_portfolio_cvar_binds_on_the_aggregate_book"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_verifier_counts_no_stale_equity_and_floors_a_stale_venues_risk": {
+      "affected_payload_ids": [
+        "H4-MV14b-M14-2b",
+        "H4-MV14b-MV0-floor-b",
+        "H4-MV14b-RV-6b"
+      ],
+      "function": "test_the_verifier_counts_no_stale_equity_and_floors_a_stale_venues_risk",
+      "named_function_ast_sha256": "b48c2ec36c3a65134973a405f8838b91d23a6a81f43e86e9b16bf0a5bdf94e34",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_the_verifier_counts_no_stale_equity_and_floors_a_stale_venues_risk"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_aggregate.py::test_the_verifier_refuses_an_approval_the_aggregate_layer_refuses": {
+      "affected_payload_ids": [
+        "H4-MV14b-M14-3b"
+      ],
+      "function": "test_the_verifier_refuses_an_approval_the_aggregate_layer_refuses",
+      "named_function_ast_sha256": "512ed8c1dfb68b7d2b28c209a6ccd0faf0383efd73b3f94cfc5c4ecbee2edc52",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_aggregate.py::test_the_verifier_refuses_an_approval_the_aggregate_layer_refuses"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting": {
+      "affected_payload_ids": [
+        "H4-MV14-M14-2",
+        "H4-MV14-M14-3"
+      ],
+      "function": "test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+      "named_function_ast_sha256": "9f71d20f0c2e0b777258a49ece9e25dbf2531bc591057b917b5e11f18b0064bf",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    },
+    "REMAINING-0431127|tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval": {
+      "affected_payload_ids": [
+        "H4-MV14-M14-2"
+      ],
+      "function": "test_mvp4_an_unknown_venue_only_shrinks_an_approval",
+      "named_function_ast_sha256": "58f64a91dc23dff2b274f05176c2bdeca3441be0f24f897cc6743470066e9fa1",
+      "native_pack": "REMAINING-0431127",
+      "original_selectors": [
+        "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval"
+      ],
+      "original_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source",
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "required_review": "Read original function and its actual fixture builder/strategy calls; bind noUSD/None conditions rather than infer from absence of literals or imported modules."
+    }
+  },
+  "source_pins": [
+    {
+      "bytes_identical": true,
+      "current_sha256": "425ace47101b1928880af57efdfafb85b891b5406945ebdb99dfad432f64ae72",
+      "old_sha256": "425ace47101b1928880af57efdfafb85b891b5406945ebdb99dfad432f64ae72",
+      "path": "tests/unit/risk/test_engine_aggregate.py",
+      "verified_unchanged_symbols": [
+        {
+          "ast_sha256": "a3226982b73769bdd41f92e555b6ff49952d4744cfd9127a88e5602c3283cdcb",
+          "name": "D",
+          "new_lines": [
+            126,
+            126
+          ],
+          "old_lines": [
+            126,
+            126
+          ]
+        },
+        {
+          "ast_sha256": "602bd3165810fdc1d97ed1eebfc0c6642a8b6165926f4600cdb489c06326987e",
+          "name": "LINEAR",
+          "new_lines": [
+            128,
+            128
+          ],
+          "old_lines": [
+            128,
+            128
+          ]
+        },
+        {
+          "ast_sha256": "04e5d0abb2f081f2dc56b681c9d4fe7aaa699d4854c2f2c8f92f21edd3c0f789",
+          "name": "CRYPTO",
+          "new_lines": [
+            129,
+            129
+          ],
+          "old_lines": [
+            129,
+            129
+          ]
+        },
+        {
+          "ast_sha256": "daa97825efe828ecf5b2d14c7b584748dbefbd812207bf05a0e84db1d72ae830",
+          "name": "APPROVED",
+          "new_lines": [
+            131,
+            131
+          ],
+          "old_lines": [
+            131,
+            131
+          ]
+        },
+        {
+          "ast_sha256": "f6c0e60fa09ac0241cd9fc5d36ffda4023454b8e1ac2469a710da0422af13bdc",
+          "name": "BYBIT_BTC",
+          "new_lines": [
+            132,
+            132
+          ],
+          "old_lines": [
+            132,
+            132
+          ]
+        },
+        {
+          "ast_sha256": "05c5e1c734f61cb9f8b60ad0ae7174517de1781f5e1fe21ec4957bbc9ae40128",
+          "name": "BYBIT_ETH",
+          "new_lines": [
+            133,
+            133
+          ],
+          "old_lines": [
+            133,
+            133
+          ]
+        },
+        {
+          "ast_sha256": "568694a270a560d96a016cc8f3ac5fdc34de7d61f483f1b507d3bbfc325c78a3",
+          "name": "PRICE",
+          "new_lines": [
+            134,
+            134
+          ],
+          "old_lines": [
+            134,
+            134
+          ]
+        },
+        {
+          "ast_sha256": "0f0a8ec1f5493208fe47d6b43ecc57ede1895e437f6847230d9841bf9d4ca694",
+          "name": "BINANCE_EQUITY",
+          "new_lines": [
+            137,
+            137
+          ],
+          "old_lines": [
+            137,
+            137
+          ]
+        },
+        {
+          "ast_sha256": "8f16fbd927149484af83ec3edbab89427836ee70241c7d53b84995e706902162",
+          "name": "BYBIT_EQUITY",
+          "new_lines": [
+            138,
+            138
+          ],
+          "old_lines": [
+            138,
+            138
+          ]
+        },
+        {
+          "ast_sha256": "3a3d3e63f295504efcdfdbe7e4dbe71aff86ee547f64b1ed7181458e89f3e988",
+          "name": "OKX_EQUITY",
+          "new_lines": [
+            139,
+            139
+          ],
+          "old_lines": [
+            139,
+            139
+          ]
+        },
+        {
+          "ast_sha256": "ddca8b54535ae3a1fec4b390f5532dfcd9fd08d744a04f323cb9c6196957d8dc",
+          "name": "STEP",
+          "new_lines": [
+            140,
+            140
+          ],
+          "old_lines": [
+            140,
+            140
+          ]
+        },
+        {
+          "ast_sha256": "db2b26a99172a223bc420746ee5edc8c108dc6f1c3a0b74a3baacda490f240e8",
+          "name": "STALE_UTC_NS",
+          "new_lines": [
+            142,
+            142
+          ],
+          "old_lines": [
+            142,
+            142
+          ]
+        },
+        {
+          "ast_sha256": "29b495814b8667678cb39f34faecd7521fd0bc2d3972a7ba3769e1902edab39d",
+          "name": "TIE_SHORT",
+          "new_lines": [
+            144,
+            144
+          ],
+          "old_lines": [
+            144,
+            144
+          ]
+        },
+        {
+          "ast_sha256": "2f5204d5603776980145387940f06de873d10c550ec8aea852eacae5e95fb0a8",
+          "name": "TIGHTER_SHORT",
+          "new_lines": [
+            147,
+            147
+          ],
+          "old_lines": [
+            147,
+            147
+          ]
+        },
+        {
+          "ast_sha256": "701e2b58e39666f79982dae359ed34752aef9adf749b4b0e78d8e4ea12b04dd8",
+          "name": "SHORT_STOP",
+          "new_lines": [
+            149,
+            149
+          ],
+          "old_lines": [
+            149,
+            149
+          ]
+        },
+        {
+          "ast_sha256": "36d4ea6f9a77fdfbc5638f41dac363b013586e90d073a4b365004894d80fbfbb",
+          "name": "VALID_UNTIL",
+          "new_lines": [
+            150,
+            150
+          ],
+          "old_lines": [
+            150,
+            150
+          ]
+        },
+        {
+          "ast_sha256": "1e5139c232610c9aff562770050f36b8eeacd1a8636a77707958688a5c1d183f",
+          "name": "_limit",
+          "new_lines": [
+            153,
+            156
+          ],
+          "old_lines": [
+            153,
+            156
+          ]
+        },
+        {
+          "ast_sha256": "a353e05bfefeadd881b11b13c49123a5e9b594f3b771a8f1ac79bebc2e27ed36",
+          "name": "eth_short",
+          "new_lines": [
+            159,
+            173
+          ],
+          "old_lines": [
+            159,
+            173
+          ]
+        },
+        {
+          "ast_sha256": "87f391e1650a64b5525474fa86fd95fdc1726b70c28f1f98d5d3a3af0a6c2924",
+          "name": "btc_long",
+          "new_lines": [
+            176,
+            188
+          ],
+          "old_lines": [
+            176,
+            188
+          ]
+        },
+        {
+          "ast_sha256": "7f91859f1913c06f85072584dbdc83ef474586ea1fae204b60334b40da3c8938",
+          "name": "btc_entry_on_bybit",
+          "new_lines": [
+            191,
+            199
+          ],
+          "old_lines": [
+            191,
+            199
+          ]
+        },
+        {
+          "ast_sha256": "152ac48d7e20c69944d4d8c24215c6f3792e091b209d5b90cefc3c857ae62027",
+          "name": "btc_reservation_on_bybit",
+          "new_lines": [
+            202,
+            213
+          ],
+          "old_lines": [
+            202,
+            213
+          ]
+        },
+        {
+          "ast_sha256": "6d331c6f773e82e83777e37ad1d0a0490d6539ee09fd90445288ac09b44b8cd3",
+          "name": "world",
+          "new_lines": [
+            216,
+            289
+          ],
+          "old_lines": [
+            216,
+            289
+          ]
+        },
+        {
+          "ast_sha256": "7bae1af452b6f7eecbefe9a6745489856d2d04109a98e57e7a2b4cfc55ea7884",
+          "name": "slot",
+          "new_lines": [
+            292,
+            300
+          ],
+          "old_lines": [
+            292,
+            300
+          ]
+        },
+        {
+          "ast_sha256": "7b26380e446aebbb9a732e713d993a35143f37f1f6bc7af019869b5c287d0e68",
+          "name": "agg_policy",
+          "new_lines": [
+            303,
+            311
+          ],
+          "old_lines": [
+            303,
+            311
+          ]
+        },
+        {
+          "ast_sha256": "f81ff9ac0b04083dcc7020f7f4086d4d8c2c8c17d8a91f1067ead7f93099fc34",
+          "name": "scope",
+          "new_lines": [
+            314,
+            325
+          ],
+          "old_lines": [
+            314,
+            325
+          ]
+        },
+        {
+          "ast_sha256": "30f4501d329d80133be24160cbdd9f3d991f81835ae31509e9a79f4e45348f5f",
+          "name": "with_slot",
+          "new_lines": [
+            328,
+            331
+          ],
+          "old_lines": [
+            328,
+            331
+          ]
+        },
+        {
+          "ast_sha256": "05e03c9548a210dfbce0a7156748d8de0b34a491a76d26f4be3d4e3d2035ae0c",
+          "name": "judged",
+          "new_lines": [
+            334,
+            335
+          ],
+          "old_lines": [
+            334,
+            335
+          ]
+        },
+        {
+          "ast_sha256": "c8f17229acc60d86dd92f8c4eedd7119355e9fa938bd80cf64e30cd7dad0d402",
+          "name": "codes",
+          "new_lines": [
+            338,
+            339
+          ],
+          "old_lines": [
+            338,
+            339
+          ]
+        },
+        {
+          "ast_sha256": "bbfa3c1026c8a95cf549b64c2a88e540d43fb8fc7c0ca456014b260a1b8aee96",
+          "name": "verified",
+          "new_lines": [
+            342,
+            343
+          ],
+          "old_lines": [
+            342,
+            343
+          ]
+        },
+        {
+          "ast_sha256": "f13b2c57a0d97ee45d68e19f03b93175299e02cd94688f8fd285c0431750f76d",
+          "name": "_aggregate_room",
+          "new_lines": [
+            349,
+            362
+          ],
+          "old_lines": [
+            349,
+            362
+          ]
+        },
+        {
+          "ast_sha256": "5f26d428ec656c995a7e41d1b9c11d3b3caefd50f72eb2b8728d300027364bc8",
+          "name": "test_decide_is_the_minimum_of_both_layers_at_the_exact_boundary",
+          "new_lines": [
+            366,
+            421
+          ],
+          "old_lines": [
+            366,
+            421
+          ]
+        },
+        {
+          "ast_sha256": "095128050941294e77679586132f3ae45b8d376e49ecd98a9dacbeb70e981e7c",
+          "name": "_gap",
+          "new_lines": [
+            424,
+            428
+          ],
+          "old_lines": [
+            424,
+            428
+          ]
+        },
+        {
+          "ast_sha256": "22cd9e339ecee916749c6ffa76207adf36c0cf0d4028de04428c8f89b020fba1",
+          "name": "test_a_venue_fence_below_the_aggregate_cap_names_the_venue_layer",
+          "new_lines": [
+            431,
+            453
+          ],
+          "old_lines": [
+            431,
+            453
+          ]
+        },
+        {
+          "ast_sha256": "e1120a4ddce74f06fea2c4242f9f936a8ac5cb1c1e0b0955bdddce1f143cd3ff",
+          "name": "test_the_policy_hash_names_the_scope_as_the_verifier_reads_it",
+          "new_lines": [
+            456,
+            463
+          ],
+          "old_lines": [
+            456,
+            463
+          ]
+        },
+        {
+          "ast_sha256": "a0533a4b36fe3305685c614d8e9a3260671dc8b0c2eb826883c2ae5890d2b00d",
+          "name": "test_without_a_scope_a_two_venue_case_is_the_venue_layer_alone",
+          "new_lines": [
+            466,
+            474
+          ],
+          "old_lines": [
+            466,
+            474
+          ]
+        },
+        {
+          "ast_sha256": "75a0b838db36930e08a140080b4b198643dee19243b16f18581056ef0231f049",
+          "name": "BTC_ON_BYBIT",
+          "new_lines": [
+            480,
+            480
+          ],
+          "old_lines": [
+            480,
+            480
+          ]
+        },
+        {
+          "ast_sha256": "316f62e6078a36ac10502cceef5dfb6f104060ecba057e61218e995394cf0b5c",
+          "name": "bybit_btc",
+          "new_lines": [
+            485,
+            491
+          ],
+          "old_lines": [
+            485,
+            491
+          ]
+        },
+        {
+          "ast_sha256": "fb3c409fb6f05af4726dcc0f6d41e52082e04ee7464f4af416b05c6289633cbf",
+          "name": "test_btc_held_on_bybit_refuses_btc_on_binance_and_allows_eth",
+          "new_lines": [
+            496,
+            513
+          ],
+          "old_lines": [
+            496,
+            513
+          ]
+        },
+        {
+          "ast_sha256": "82bb695c673d7788fafd1cf2dcfc742c58b12cd5829322082610c18663ff0885",
+          "name": "test_a_stale_venue_adds_no_equity_to_the_aggregate_caps",
+          "new_lines": [
+            517,
+            537
+          ],
+          "old_lines": [
+            517,
+            537
+          ]
+        },
+        {
+          "ast_sha256": "710a369d4712e74132b7902b363220a535ffb7ec94a572d9f7422b2e99726a99",
+          "name": "SMALL_SHORT",
+          "new_lines": [
+            540,
+            540
+          ],
+          "old_lines": [
+            540,
+            540
+          ]
+        },
+        {
+          "ast_sha256": "3868f4554b64c387b84bad011569acd2cccf4b74308e68a864b9374c70cd2930",
+          "name": "eth_entry_short",
+          "new_lines": [
+            545,
+            554
+          ],
+          "old_lines": [
+            545,
+            554
+          ]
+        },
+        {
+          "ast_sha256": "d38e8aa5b9de748d8e6debed4eda483e9fc97ecbf96b4b30b013d4923e24a76a",
+          "name": "small_short",
+          "new_lines": [
+            557,
+            561
+          ],
+          "old_lines": [
+            557,
+            561
+          ]
+        },
+        {
+          "ast_sha256": "b324c56b145854b2e69d8fe37d3089c212d803bacb27564441377d57dfed8bdb",
+          "name": "test_a_stale_venue_counts_what_it_holds_at_no_less_than_its_stress_move",
+          "new_lines": [
+            565,
+            585
+          ],
+          "old_lines": [
+            565,
+            585
+          ]
+        },
+        {
+          "ast_sha256": "0ca83a9c96818476dc51e97c5f16c3a0ab4cfcd349e7d8f7ee5944e11eada949",
+          "name": "live_world",
+          "new_lines": [
+            588,
+            671
+          ],
+          "old_lines": [
+            588,
+            671
+          ]
+        },
+        {
+          "ast_sha256": "324226b0b50164c64c0df005127415c9d6eeeddec04803e6395211fffeb2b6aa",
+          "name": "test_one_unknown_venue_holding_btc_refuses_btc_everywhere_and_allows_eth",
+          "new_lines": [
+            675,
+            698
+          ],
+          "old_lines": [
+            675,
+            698
+          ]
+        },
+        {
+          "ast_sha256": "09a24254430c1a0cbda2518e557c871baadc650c116f2978d0f4e6ee91d318ee",
+          "name": "test_the_verifier_counts_no_equity_of_a_live_venue_whose_state_is_unknown",
+          "new_lines": [
+            701,
+            715
+          ],
+          "old_lines": [
+            701,
+            715
+          ]
+        },
+        {
+          "ast_sha256": "fba9273f7116facf98a99fd660f0fb76db116fbe326afdd0089cda8c6a0f472a",
+          "name": "test_another_venues_reservation_counts_in_the_aggregate_layer",
+          "new_lines": [
+            718,
+            738
+          ],
+          "old_lines": [
+            718,
+            738
+          ]
+        },
+        {
+          "ast_sha256": "e06f1b893d179a123b3f6c5fdd3aedf4d12b594c77ece1a4e762fc746c3c2b56",
+          "name": "test_an_unread_connected_venue_holds_what_is_unknown",
+          "new_lines": [
+            741,
+            752
+          ],
+          "old_lines": [
+            741,
+            752
+          ]
+        },
+        {
+          "ast_sha256": "dd826eb46012222a669bed32c521bc1ecc8d228b68cc5827c709463aa39c3e46",
+          "name": "_observed",
+          "new_lines": [
+            758,
+            761
+          ],
+          "old_lines": [
+            758,
+            761
+          ]
+        },
+        {
+          "ast_sha256": "1a33ecf9d15990f17acd2e953dca4ed25c509bbb411df5b82be5f4f65dc2521b",
+          "name": "test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved",
+          "new_lines": [
+            764,
+            790
+          ],
+          "old_lines": [
+            764,
+            790
+          ]
+        },
+        {
+          "ast_sha256": "93b567ad01ae2f4fc4f00c7732a7c46b4a2e1f1ddc33c348b64c18d29cccc947",
+          "name": "test_the_total_loss_stop_of_the_aggregate_slot_stops_every_venue_at_its_boundary",
+          "new_lines": [
+            794,
+            814
+          ],
+          "old_lines": [
+            794,
+            814
+          ]
+        },
+        {
+          "ast_sha256": "b1c96c7f258d5019a32745a18ea20cbc5c24dd2ef7ecb09f8c7b0ab77aab660f",
+          "name": "test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it",
+          "new_lines": [
+            826,
+            848
+          ],
+          "old_lines": [
+            826,
+            848
+          ]
+        },
+        {
+          "ast_sha256": "41f6cb3d4dedcdbfd5c4c8c6b4977770b8591bc5b852b1e04074d057e171a4e7",
+          "name": "test_a_missing_or_unrestored_slot_of_the_scope_refuses_the_entry",
+          "new_lines": [
+            853,
+            878
+          ],
+          "old_lines": [
+            853,
+            878
+          ]
+        },
+        {
+          "ast_sha256": "8e1d1076676a84b6bf1e11b3b5740fa4071b49185a2ca75498319db9c0d1aac4",
+          "name": "test_a_withdraw_permission_on_another_venue_pauses_entries_until_his_tap",
+          "new_lines": [
+            884,
+            901
+          ],
+          "old_lines": [
+            884,
+            901
+          ]
+        },
+        {
+          "ast_sha256": "600af664f91427f0128405e63eb57bf43c97de91cda04005541cb449228908e2",
+          "name": "test_an_unknown_withdraw_permission_on_another_venue_pauses_entries_until_his_tap",
+          "new_lines": [
+            913,
+            946
+          ],
+          "old_lines": [
+            913,
+            946
+          ]
+        },
+        {
+          "ast_sha256": "d6944fbf49a2e4a811004bd8d760255e25b671c85066e163aa5aab00ad779898",
+          "name": "test_his_switch_stops_new_entries_on_its_own_venue_only",
+          "new_lines": [
+            949,
+            960
+          ],
+          "old_lines": [
+            949,
+            960
+          ]
+        },
+        {
+          "ast_sha256": "58b8d8baecc9926b09cd0252116202ee7ea4150d60cb1dab26787b80838e30ae",
+          "name": "_ai",
+          "new_lines": [
+            963,
+            982
+          ],
+          "old_lines": [
+            963,
+            982
+          ]
+        },
+        {
+          "ast_sha256": "8d0ff68433e2612c4098383cbb55da4afb04cff180b8fbd682008a7c773ff713",
+          "name": "test_his_manual_trade_locks_the_coin_on_every_venue_for_the_program",
+          "new_lines": [
+            986,
+            1004
+          ],
+          "old_lines": [
+            986,
+            1004
+          ]
+        },
+        {
+          "ast_sha256": "26f13a01828881e3ed2392c4f4cc2a715fcf52b4e7b8fcef85a04d58b6872e9b",
+          "name": "_fast",
+          "new_lines": [
+            1007,
+            1008
+          ],
+          "old_lines": [
+            1007,
+            1008
+          ]
+        },
+        {
+          "ast_sha256": "74707a7d994c7d2c53a682f5489c2774e223d6165d39afb7fb122c331d140b6f",
+          "name": "test_a_fast_entry_needs_room_in_the_fast_budget_across_venues",
+          "new_lines": [
+            1011,
+            1028
+          ],
+          "old_lines": [
+            1011,
+            1028
+          ]
+        },
+        {
+          "ast_sha256": "d9b850bb6b797f6a9bd1efcaf89154fc3e104fc165cf494f4aadd2f42009b001",
+          "name": "test_a_reduction_is_never_refused_by_the_aggregate_layer",
+          "new_lines": [
+            1034,
+            1065
+          ],
+          "old_lines": [
+            1034,
+            1065
+          ]
+        },
+        {
+          "ast_sha256": "04781fa017b2ddc8e03a4f3d58efffbaf4e410bd99fd59808ed30a429a47893e",
+          "name": "test_the_minimum_query_must_fit_the_aggregate_layer",
+          "new_lines": [
+            1068,
+            1079
+          ],
+          "old_lines": [
+            1068,
+            1079
+          ]
+        },
+        {
+          "ast_sha256": "43d71cc12218ff2a047ebbdfa59e04b9e9b179e2fb3c2d15af895bf57537c3a1",
+          "name": "test_the_scope_is_a_canonical_record_that_reads_back_exactly",
+          "new_lines": [
+            1085,
+            1119
+          ],
+          "old_lines": [
+            1085,
+            1119
+          ]
+        },
+        {
+          "ast_sha256": "3b9159ddeb80eab6c89c4019e63c1d70340d2f27d9f578a6f98e8be8f6c5722a",
+          "name": "test_a_scope_that_does_not_hold_the_decisions_own_slot_is_refused",
+          "new_lines": [
+            1122,
+            1129
+          ],
+          "old_lines": [
+            1122,
+            1129
+          ]
+        },
+        {
+          "ast_sha256": "68a916b8eaf12c6b1b0e7c61d1ac01782fe702632d55b1b10e1cc4d6e885f051",
+          "name": "rebound",
+          "new_lines": [
+            1135,
+            1154
+          ],
+          "old_lines": [
+            1135,
+            1154
+          ]
+        },
+        {
+          "ast_sha256": "f41e09b51a1a70973238b428230a536c74e992a39e38c0207b6c05e969f492d9",
+          "name": "_tighter_inputs",
+          "new_lines": [
+            1157,
+            1160
+          ],
+          "old_lines": [
+            1157,
+            1160
+          ]
+        },
+        {
+          "ast_sha256": "8e81dc36e5ce9ecfece85b203a24fa6d9ac39e4c0948c0108bf53283b1da1220",
+          "name": "_flaws",
+          "new_lines": [
+            1163,
+            1213
+          ],
+          "old_lines": [
+            1163,
+            1213
+          ]
+        },
+        {
+          "ast_sha256": "512ed8c1dfb68b7d2b28c209a6ccd0faf0383efd73b3f94cfc5c4ecbee2edc52",
+          "name": "test_the_verifier_refuses_an_approval_the_aggregate_layer_refuses",
+          "new_lines": [
+            1230,
+            1246
+          ],
+          "old_lines": [
+            1230,
+            1246
+          ]
+        },
+        {
+          "ast_sha256": "b48c2ec36c3a65134973a405f8838b91d23a6a81f43e86e9b16bf0a5bdf94e34",
+          "name": "test_the_verifier_counts_no_stale_equity_and_floors_a_stale_venues_risk",
+          "new_lines": [
+            1253,
+            1275
+          ],
+          "old_lines": [
+            1253,
+            1275
+          ]
+        },
+        {
+          "ast_sha256": "ca6a416f1f627ed33f3d7c51b1223295d07b4f3017b445a6aa00b5f04ee4ad7f",
+          "name": "test_the_verifier_refuses_a_second_bet_on_a_coin_held_on_another_venue",
+          "new_lines": [
+            1279,
+            1297
+          ],
+          "old_lines": [
+            1279,
+            1297
+          ]
+        },
+        {
+          "ast_sha256": "3c0b1a30822d6f2790db93c35b196d7429c3e4217ba3fdabb6d111e7b5283f76",
+          "name": "test_the_verifier_refuses_a_locked_coin_and_an_exhausted_fast_budget",
+          "new_lines": [
+            1300,
+            1330
+          ],
+          "old_lines": [
+            1300,
+            1330
+          ]
+        },
+        {
+          "ast_sha256": "05d7e9fbe3eb1ed97beee8e8dbd037a47c1f5009365e8664fde51b5d63808058",
+          "name": "RELEASE",
+          "new_lines": [
+            1335,
+            1335
+          ],
+          "old_lines": [
+            1335,
+            1335
+          ]
+        },
+        {
+          "ast_sha256": "07bcfd2a99643009de85092be0f53ecc7afee6c776218c4cb21105204c76c032",
+          "name": "ScopedSource",
+          "new_lines": [
+            1339,
+            1369
+          ],
+          "old_lines": [
+            1339,
+            1369
+          ]
+        },
+        {
+          "ast_sha256": "d005fba8a36cbb5c86d106d53f92258c0d84e5abb0c95da293f4c1e4a2668f21",
+          "name": "_engine",
+          "new_lines": [
+            1372,
+            1379
+          ],
+          "old_lines": [
+            1372,
+            1379
+          ]
+        },
+        {
+          "ast_sha256": "c9ac7a11da1c56ae3bbede50b345811570fa068a58bcd5d017e8fa48e9ffe5b6",
+          "name": "_slots",
+          "new_lines": [
+            1382,
+            1383
+          ],
+          "old_lines": [
+            1382,
+            1383
+          ]
+        },
+        {
+          "ast_sha256": "ad332d2d3791966961313246d1867fce6ece7182dff065eb65da6636754a93ee",
+          "name": "_stopped_bybit",
+          "new_lines": [
+            1386,
+            1394
+          ],
+          "old_lines": [
+            1386,
+            1394
+          ]
+        },
+        {
+          "ast_sha256": "73fb4863af1ec78be3a110c728523a9bc53223836c55f775567e174e05a9c88d",
+          "name": "test_the_engine_judges_on_its_own_book_slots_never_the_providers",
+          "new_lines": [
+            1397,
+            1418
+          ],
+          "old_lines": [
+            1397,
+            1418
+          ]
+        },
+        {
+          "ast_sha256": "445fcecd3230154d1ab3fbf6633324d99d5705b7b75570ea8964eb627f0d74d9",
+          "name": "test_the_engine_previews_the_minimum_on_the_scope",
+          "new_lines": [
+            1421,
+            1427
+          ],
+          "old_lines": [
+            1421,
+            1427
+          ]
+        },
+        {
+          "ast_sha256": "e04c73cae13f83b190197e0dad9d469e3eedaa44b728ab702333690c9bbcd490",
+          "name": "test_the_engine_verifies_a_scoped_approval_on_its_bound_scope",
+          "new_lines": [
+            1430,
+            1449
+          ],
+          "old_lines": [
+            1430,
+            1449
+          ]
+        },
+        {
+          "ast_sha256": "165a6067da958026ebe42ae57ff6a9af6df6b9f71c1e731f0e59192010dd906c",
+          "name": "test_evaluate_commits_a_scoped_decision_whose_context_replays_both_layers",
+          "new_lines": [
+            1452,
+            1503
+          ],
+          "old_lines": [
+            1452,
+            1503
+          ]
+        },
+        {
+          "ast_sha256": "e5aa6a1854bc8a0521561d6759f10f368f7989f5b26e47b3cc3ca200416fa903",
+          "name": "_bybit_entry",
+          "new_lines": [
+            1506,
+            1514
+          ],
+          "old_lines": [
+            1506,
+            1514
+          ]
+        },
+        {
+          "ast_sha256": "ccdffd01b934e6afab4f073953158a2d5626b04c6a646609fe14c724d30ceecc",
+          "name": "test_one_admission_lock_per_book_serializes_the_entries_of_every_venue",
+          "new_lines": [
+            1517,
+            1533
+          ],
+          "old_lines": [
+            1517,
+            1533
+          ]
+        },
+        {
+          "ast_sha256": "1be56e549b5e0d576e2f1191960bc0a17e43df754bbe822710018332eb2b60a4",
+          "name": "test_a_recheck_decides_again_when_the_aggregate_scope_moved",
+          "new_lines": [
+            1536,
+            1551
+          ],
+          "old_lines": [
+            1536,
+            1551
+          ]
+        },
+        {
+          "ast_sha256": "c2bff3d252bd0342114146b8aad8e433a607663bea4f48c393537256f3a9ae43",
+          "name": "VOLATILE_ETH",
+          "new_lines": [
+            1556,
+            1556
+          ],
+          "old_lines": [
+            1556,
+            1556
+          ]
+        },
+        {
+          "ast_sha256": "244da7179da7231f36b59ae0407dc8d3629485f8c9e3241585b91afbef2f6f44",
+          "name": "CVAR_SHORT",
+          "new_lines": [
+            1558,
+            1558
+          ],
+          "old_lines": [
+            1558,
+            1558
+          ]
+        },
+        {
+          "ast_sha256": "a8c06cb24b4334c96c1c0b9f03e748f5a5ecbe31be2f3ef45c138693e4dbe829",
+          "name": "_volatile",
+          "new_lines": [
+            1562,
+            1579
+          ],
+          "old_lines": [
+            1562,
+            1579
+          ]
+        },
+        {
+          "ast_sha256": "235654be63cd51c5e1521719c8baf52333993e1c56bb5a62f092e4fb51f66ce3",
+          "name": "_cvar_short",
+          "new_lines": [
+            1582,
+            1594
+          ],
+          "old_lines": [
+            1582,
+            1594
+          ]
+        },
+        {
+          "ast_sha256": "cd56e83f56435fb232058b1d02cf357338f3540f7b6500269af0e7128598702d",
+          "name": "_cvar_fits",
+          "new_lines": [
+            1597,
+            1606
+          ],
+          "old_lines": [
+            1597,
+            1606
+          ]
+        },
+        {
+          "ast_sha256": "b5151c93d603a4dc355af975e6a88d87acb7c9b998c3646d289b2439976a371d",
+          "name": "test_the_minimum_query_must_fit_the_aggregate_caps_and_cvar",
+          "new_lines": [
+            1609,
+            1635
+          ],
+          "old_lines": [
+            1609,
+            1635
+          ]
+        },
+        {
+          "ast_sha256": "71ca8a527ece88ecfb3bdd20316cee07db45c575781f91e8b4ab8e27b53ba1f4",
+          "name": "test_an_aggregate_net_beyond_its_limit_admits_only_an_entry_that_brings_it_back",
+          "new_lines": [
+            1641,
+            1666
+          ],
+          "old_lines": [
+            1641,
+            1666
+          ]
+        },
+        {
+          "ast_sha256": "12d9ac578561280a9a383883c36b86efde27a64ed90959dc78d521d0b68b7d46",
+          "name": "test_the_portfolio_cvar_binds_on_the_aggregate_book",
+          "new_lines": [
+            1669,
+            1685
+          ],
+          "old_lines": [
+            1669,
+            1685
+          ]
+        },
+        {
+          "ast_sha256": "49657d8db4c7ae033c416eb21545505f30a592dd368a5799d2e1ed41e746fefa",
+          "name": "_widening",
+          "new_lines": [
+            1691,
+            1722
+          ],
+          "old_lines": [
+            1691,
+            1722
+          ]
+        },
+        {
+          "ast_sha256": "8bd591b136ebf227b573d921a3e26b5230d5501dc6583b8c300e8d615e425bb9",
+          "name": "test_a_protection_widening_is_judged_on_both_layers",
+          "new_lines": [
+            1725,
+            1762
+          ],
+          "old_lines": [
+            1725,
+            1762
+          ]
+        }
+      ]
+    },
+    {
+      "bytes_identical": false,
+      "current_sha256": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+      "old_sha256": "6abc88c98aa97242bb2eae30b3c7e7d0528e77ce4b3bfe35c170ec8cbbe649a0",
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "verified_unchanged_symbols": [
+        {
+          "ast_sha256": "9f71d20f0c2e0b777258a49ece9e25dbf2531bc591057b917b5e11f18b0064bf",
+          "name": "test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+          "new_lines": [
+            1896,
+            1928
+          ],
+          "old_lines": [
+            1896,
+            1928
+          ]
+        },
+        {
+          "ast_sha256": "58f64a91dc23dff2b274f05176c2bdeca3441be0f24f897cc6743470066e9fa1",
+          "name": "test_mvp4_an_unknown_venue_only_shrinks_an_approval",
+          "new_lines": [
+            2028,
+            2049
+          ],
+          "old_lines": [
+            2028,
+            2049
+          ]
+        }
+      ]
+    },
+    {
+      "bytes_identical": true,
+      "current_sha256": "b0a0faf8acd8d087574cc456cdad1992ceb9cc343fd468993988d78120141221",
+      "old_sha256": "b0a0faf8acd8d087574cc456cdad1992ceb9cc343fd468993988d78120141221",
+      "path": "tests/unit/risk/strategies.py",
+      "verified_unchanged_symbols": [
+        {
+          "ast_sha256": "ca136b02cb1d32c6f2a7851d0e5105d55c22ab63eb84009b8e129069add7d398",
+          "name": "PERCENT",
+          "new_lines": [
+            128,
+            128
+          ],
+          "old_lines": [
+            128,
+            128
+          ]
+        },
+        {
+          "ast_sha256": "3f46475cfa89fe491022f9c34af20f0a522476c94e2343a77ed0ceb4d003f1f9",
+          "name": "BASIS_POINTS",
+          "new_lines": [
+            129,
+            129
+          ],
+          "old_lines": [
+            129,
+            129
+          ]
+        },
+        {
+          "ast_sha256": "2012e2ff7289b9acb4e2d9fedbd6b819728a3a27936b3c87e241bb5a711e59cf",
+          "name": "_EXACT",
+          "new_lines": [
+            130,
+            130
+          ],
+          "old_lines": [
+            130,
+            130
+          ]
+        },
+        {
+          "ast_sha256": "d12ec5540c0446187bf0a51cce9431c2a41b52e0ec8926dacd5f35dd07f04e4c",
+          "name": "_K",
+          "new_lines": [
+            131,
+            131
+          ],
+          "old_lines": [
+            131,
+            131
+          ]
+        },
+        {
+          "ast_sha256": "f16e10edb4bba19c406f6dd28e9250f91012ecd8115e6ce94102e814732d6aab",
+          "name": "LimitDraw",
+          "new_lines": [
+            135,
+            161
+          ],
+          "old_lines": [
+            135,
+            161
+          ]
+        },
+        {
+          "ast_sha256": "0cbcf557fe2767bf302c84a78e0d8a12911a4cc4b9f554821afec7f89bdaa5ae",
+          "name": "_decimal",
+          "new_lines": [
+            164,
+            166
+          ],
+          "old_lines": [
+            164,
+            166
+          ]
+        },
+        {
+          "ast_sha256": "80580977c509264120a1d3642492f522c245c3c31eeb7e0f720f781f83de2faf",
+          "name": "_above",
+          "new_lines": [
+            169,
+            171
+          ],
+          "old_lines": [
+            169,
+            171
+          ]
+        },
+        {
+          "ast_sha256": "6a00a5c4d8ca48b40df57d3f26485bf48c9be01b2207970e1f325e557329d0ab",
+          "name": "_under",
+          "new_lines": [
+            174,
+            176
+          ],
+          "old_lines": [
+            174,
+            176
+          ]
+        },
+        {
+          "ast_sha256": "27bb2f4af6461d4483b75f0adb403cdc1cc726ef1b5a3ac201bcbdf22cc90a4e",
+          "name": "limit_values",
+          "new_lines": [
+            179,
+            215
+          ],
+          "old_lines": [
+            179,
+            215
+          ]
+        },
+        {
+          "ast_sha256": "ca0937899f95c6c2764bf47fcd8753ffa6c7dc0a5b27f8aae15ee3248a3624ab",
+          "name": "_ROOM",
+          "new_lines": [
+            218,
+            218
+          ],
+          "old_lines": [
+            218,
+            218
+          ]
+        },
+        {
+          "ast_sha256": "38bf60738daf0b5a79fb129ebf4ceb1d0e6edd7232ea4ea8f98917915b0313db",
+          "name": "_SHARE",
+          "new_lines": [
+            219,
+            219
+          ],
+          "old_lines": [
+            219,
+            219
+          ]
+        },
+        {
+          "ast_sha256": "eac3b6f27913c5342829da46b1a450b21dc34f31c6d7acf1aac8bd425cb57774",
+          "name": "_FIVE_ROOMS",
+          "new_lines": [
+            220,
+            220
+          ],
+          "old_lines": [
+            220,
+            220
+          ]
+        },
+        {
+          "ast_sha256": "41c6b7b9d752d48942dbd4a728d01d338681d0f21dc84a153dce7d038de9d490",
+          "name": "limit_draws",
+          "new_lines": [
+            223,
+            245
+          ],
+          "old_lines": [
+            223,
+            245
+          ]
+        },
+        {
+          "ast_sha256": "3e25a73df7da4f18f081749a7e266e74fa6d3c548eec8a24bd3edab37c502b5b",
+          "name": "limit_sets",
+          "new_lines": [
+            248,
+            254
+          ],
+          "old_lines": [
+            248,
+            254
+          ]
+        },
+        {
+          "ast_sha256": "3823aa1a8790c3b9cd23f9a49f0722db642ab44aaba85b3397bed30efeb01b95",
+          "name": "_scaled",
+          "new_lines": [
+            262,
+            264
+          ],
+          "old_lines": [
+            262,
+            264
+          ]
+        },
+        {
+          "ast_sha256": "18fc1563f57b42970869abd98d0b59648e988c375e9729eeba007fb863164bb3",
+          "name": "_RISK_SHARES",
+          "new_lines": [
+            269,
+            271
+          ],
+          "old_lines": [
+            269,
+            271
+          ]
+        },
+        {
+          "ast_sha256": "35b607b085a0f844075f164275687fc6fd8da0e989e1fd444bc6c6bae4698df2",
+          "name": "_HEADROOMS",
+          "new_lines": [
+            274,
+            276
+          ],
+          "old_lines": [
+            274,
+            276
+          ]
+        },
+        {
+          "ast_sha256": "02c1242554b0f6056334bd4278354884e2a028a7243d5312fe1cdaf84cde77e2",
+          "name": "_PERCENT_USED",
+          "new_lines": [
+            277,
+            277
+          ],
+          "old_lines": [
+            277,
+            277
+          ]
+        },
+        {
+          "ast_sha256": "5e36c0dd8896d12b60c722a8a91a85f058fb5327c092dea528107b0e398ce448",
+          "name": "_INACTIVE_CANARY",
+          "new_lines": [
+            278,
+            280
+          ],
+          "old_lines": [
+            278,
+            280
+          ]
+        },
+        {
+          "ast_sha256": "f9dc105f00e8ca48c28e67c5f3b397acb1107e135372e86770cabd3442ee3934",
+          "name": "CeilingDraw",
+          "new_lines": [
+            284,
+            298
+          ],
+          "old_lines": [
+            284,
+            298
+          ]
+        },
+        {
+          "ast_sha256": "5a10ad3979563e0c73d15e3964b9cd176a442f729973ead281619ded8629b7fe",
+          "name": "ceiling_draws",
+          "new_lines": [
+            301,
+            315
+          ],
+          "old_lines": [
+            301,
+            315
+          ]
+        },
+        {
+          "ast_sha256": "ed7cbe47129a26749e98d02ddc371f451188b7ac77ac9c18a715902b5947eaa1",
+          "name": "ceiling_view",
+          "new_lines": [
+            318,
+            335
+          ],
+          "old_lines": [
+            318,
+            335
+          ]
+        },
+        {
+          "ast_sha256": "046cd805546136c8d19e0fd6222fd644fa1d3ae11161b4845b1305b2bc6b5aea",
+          "name": "CanaryDraw",
+          "new_lines": [
+            339,
+            346
+          ],
+          "old_lines": [
+            339,
+            346
+          ]
+        },
+        {
+          "ast_sha256": "96aa283706a7db484d39519f772cd8dcfad67096a52d1eb1dd5d9c64d0219f73",
+          "name": "canary_draws",
+          "new_lines": [
+            349,
+            362
+          ],
+          "old_lines": [
+            349,
+            362
+          ]
+        },
+        {
+          "ast_sha256": "af77886f4ae4f5b29949ff92564f20d8f7740e7f1ad22d4e45ef758cd9927798",
+          "name": "canary_facts",
+          "new_lines": [
+            365,
+            374
+          ],
+          "old_lines": [
+            365,
+            374
+          ]
+        },
+        {
+          "ast_sha256": "b72d458c6951e368e645516b5c2d49acec7f7486a434ee8bc80bc735dd0884ca",
+          "name": "LiveGuardDraw",
+          "new_lines": [
+            378,
+            395
+          ],
+          "old_lines": [
+            378,
+            395
+          ]
+        },
+        {
+          "ast_sha256": "a35b07b4effeff44a359435bdf0130bcfc5e776f1b19809cb1ce4b2e78d03a20",
+          "name": "live_guard_draws",
+          "new_lines": [
+            398,
+            415
+          ],
+          "old_lines": [
+            398,
+            415
+          ]
+        },
+        {
+          "ast_sha256": "b39af0e344b04c66734f23e9249f090f2b81047c265dfd4295207e51aba77ff3",
+          "name": "live_guard_facts",
+          "new_lines": [
+            418,
+            440
+          ],
+          "old_lines": [
+            418,
+            440
+          ]
+        },
+        {
+          "ast_sha256": "2600e7ca517596423d85cfab728f3cb1bd5e4fc246bbdc2115ca952b2136d17d",
+          "name": "PendingDraw",
+          "new_lines": [
+            444,
+            448
+          ],
+          "old_lines": [
+            444,
+            448
+          ]
+        },
+        {
+          "ast_sha256": "18db1b7a84de89570e6228add6d4d349af9ccbbed4284bea80023f2f159f8cb1",
+          "name": "PaperGuardDraw",
+          "new_lines": [
+            452,
+            471
+          ],
+          "old_lines": [
+            452,
+            471
+          ]
+        },
+        {
+          "ast_sha256": "709c73197385cbc86e9222f312f29afae78684f7ad9bfadde3b6074dfbb85893",
+          "name": "_PENDING_SYMBOLS",
+          "new_lines": [
+            474,
+            474
+          ],
+          "old_lines": [
+            474,
+            474
+          ]
+        },
+        {
+          "ast_sha256": "81297570c902cc506d5690eb4ff5c81fb8420632a87c3e992aaf8c0e5fdaa37a",
+          "name": "_PENDING_PRICE",
+          "new_lines": [
+            475,
+            475
+          ],
+          "old_lines": [
+            475,
+            475
+          ]
+        },
+        {
+          "ast_sha256": "2cf5016127c574f3cd26af3d639a00d18fd95773774a1e1ca8ac3284fbe5a656",
+          "name": "_PENDING_STOP",
+          "new_lines": [
+            476,
+            476
+          ],
+          "old_lines": [
+            476,
+            476
+          ]
+        },
+        {
+          "ast_sha256": "33edbea262d1f5f2a0aae0dfa48ab118371e1c9541bff9a2b6db02ea8f6dd24e",
+          "name": "paper_guard_draws",
+          "new_lines": [
+            479,
+            499
+          ],
+          "old_lines": [
+            479,
+            499
+          ]
+        },
+        {
+          "ast_sha256": "318dc13f9f735805be9dee01a98875b6c48e6ea04fb376c6231936996d962577",
+          "name": "paper_guard_account",
+          "new_lines": [
+            502,
+            553
+          ],
+          "old_lines": [
+            502,
+            553
+          ]
+        },
+        {
+          "ast_sha256": "2372fb45f3e849fc74b18181f53f9f525f466991d26aa0868881cf4b3d967243",
+          "name": "_FENCE_PRICES",
+          "new_lines": [
+            557,
+            557
+          ],
+          "old_lines": [
+            557,
+            557
+          ]
+        },
+        {
+          "ast_sha256": "8b856d3ef070fa1aee7cd65d26a734025e003d7f1466623519c319c2c57fcdae",
+          "name": "_FENCE_FAMILIES",
+          "new_lines": [
+            558,
+            563
+          ],
+          "old_lines": [
+            558,
+            563
+          ]
+        },
+        {
+          "ast_sha256": "4b1e0b4ae18738f9ec4d185cd94cbb673adc8296937630629440bfab7d5eb2f6",
+          "name": "EntryDraw",
+          "new_lines": [
+            567,
+            581
+          ],
+          "old_lines": [
+            567,
+            581
+          ]
+        },
+        {
+          "ast_sha256": "d400017aab7f2fe736a60f95cd2d4be72473ea1b8a8cc25e0c20681fd02390f6",
+          "name": "entry_draws",
+          "new_lines": [
+            584,
+            606
+          ],
+          "old_lines": [
+            584,
+            606
+          ]
+        },
+        {
+          "ast_sha256": "e58ef5e415091875bf413071d316e4a5841142370dbd51a6903780ada710aa74",
+          "name": "ReservationDraw",
+          "new_lines": [
+            610,
+            618
+          ],
+          "old_lines": [
+            610,
+            618
+          ]
+        },
+        {
+          "ast_sha256": "787b24fa7909a80dc8b0878e61a30c5448204005934e02b4b23e68ccbb35a860",
+          "name": "reservation_draws",
+          "new_lines": [
+            621,
+            629
+          ],
+          "old_lines": [
+            621,
+            629
+          ]
+        },
+        {
+          "ast_sha256": "a3774af178d31998d2fc85598ab5f30bc6c80fffa3ebb45bf5d00a3c20fc698a",
+          "name": "HeldDraw",
+          "new_lines": [
+            633,
+            644
+          ],
+          "old_lines": [
+            633,
+            644
+          ]
+        },
+        {
+          "ast_sha256": "8e6a06c9c41aacb72e5d32899409979a70892942c2a9d275cded1725443c76fe",
+          "name": "held_draws",
+          "new_lines": [
+            647,
+            656
+          ],
+          "old_lines": [
+            647,
+            656
+          ]
+        },
+        {
+          "ast_sha256": "273c669beb52d398da440c9732a70b4b9dcdd67435805a0f51daaac7d7dc9d65",
+          "name": "FenceDraw",
+          "new_lines": [
+            660,
+            678
+          ],
+          "old_lines": [
+            660,
+            678
+          ]
+        },
+        {
+          "ast_sha256": "76e6fa78401f27709afb3c0996e42cff05c491137844d6f2839c5b2af44f085e",
+          "name": "fence_draws",
+          "new_lines": [
+            681,
+            704
+          ],
+          "old_lines": [
+            681,
+            704
+          ]
+        },
+        {
+          "ast_sha256": "4800e1fcbd1b46cf95adf3fe5772be2eda6414cbeca5315a145a76b8a9654aa2",
+          "name": "MV_VENUES",
+          "new_lines": [
+            711,
+            711
+          ],
+          "old_lines": [
+            711,
+            711
+          ]
+        },
+        {
+          "ast_sha256": "886e4d247fb0640303b4655951a0319ed001724045c8b0b5dced25df9b4265dd",
+          "name": "MV_SEGMENTS",
+          "new_lines": [
+            716,
+            722
+          ],
+          "old_lines": [
+            716,
+            722
+          ]
+        },
+        {
+          "ast_sha256": "4eda8510a1202a99dbc0f3bbf35935bd883822905592520955fab03de7e3dde4",
+          "name": "MV_PRICE",
+          "new_lines": [
+            724,
+            724
+          ],
+          "old_lines": [
+            724,
+            724
+          ]
+        },
+        {
+          "ast_sha256": "d5a7e766fbb4fafca66bc4e64b71e9093ca5ecee9880b4ee6c7be0dc6e55e16a",
+          "name": "MV_SCALE",
+          "new_lines": [
+            726,
+            726
+          ],
+          "old_lines": [
+            726,
+            726
+          ]
+        },
+        {
+          "ast_sha256": "9db96b06ac062601784842af9645159d0ac0b157c196567c2ce8a9e8d56f064c",
+          "name": "MV_OKX_CONTRACT",
+          "new_lines": [
+            728,
+            728
+          ],
+          "old_lines": [
+            728,
+            728
+          ]
+        },
+        {
+          "ast_sha256": "d410eb58148ff7a87d3873a5db77062272b2ca5ede7dde617e5b5b0a2be61e75",
+          "name": "MV_STRESS",
+          "new_lines": [
+            730,
+            730
+          ],
+          "old_lines": [
+            730,
+            730
+          ]
+        },
+        {
+          "ast_sha256": "d3605a1e58e43a1bb16a2e053443d8f4fb86d893b94f1395d0095daeeab49bed",
+          "name": "MV_COINS",
+          "new_lines": [
+            732,
+            732
+          ],
+          "old_lines": [
+            732,
+            732
+          ]
+        },
+        {
+          "ast_sha256": "b10e406e430c3cf01fdff26bfe5324b910dfe7ca52c91ea9095e6e75f40dd801",
+          "name": "MV_SCALED",
+          "new_lines": [
+            735,
+            735
+          ],
+          "old_lines": [
+            735,
+            735
+          ]
+        },
+        {
+          "ast_sha256": "23a1bdfb14cc910b5a83387c1103e9bf3e84b614a2cef057a5ffd2596bd359bc",
+          "name": "MV_FLAWS",
+          "new_lines": [
+            736,
+            736
+          ],
+          "old_lines": [
+            736,
+            736
+          ]
+        },
+        {
+          "ast_sha256": "ecb2ed7c30333706cca15bbaeca8de4040bdb4be74bda0e2bcc6072a11a1db38",
+          "name": "MV_FLAW_NS",
+          "new_lines": [
+            740,
+            740
+          ],
+          "old_lines": [
+            740,
+            740
+          ]
+        },
+        {
+          "ast_sha256": "ad83a9bceab40719169d4d30554afbff9fa4ee244011cd3d5f113d92ac127051",
+          "name": "MV_ACCOUNT_AGE_NS",
+          "new_lines": [
+            741,
+            741
+          ],
+          "old_lines": [
+            741,
+            741
+          ]
+        },
+        {
+          "ast_sha256": "592b2e01a0f4189608ae6e0ab51b7218cde78898857d4e01737064c9c3c3ca4d",
+          "name": "MV_KINDS",
+          "new_lines": [
+            742,
+            742
+          ],
+          "old_lines": [
+            742,
+            742
+          ]
+        },
+        {
+          "ast_sha256": "b11aad7b373f7813c9bee17813c0d7fd7d097795a1819ccedbf309a5aaf98bda",
+          "name": "MV_LEVERAGES",
+          "new_lines": [
+            743,
+            743
+          ],
+          "old_lines": [
+            743,
+            743
+          ]
+        },
+        {
+          "ast_sha256": "6c6435fb601740438b3f4b4522880e9720dc14f9457e2d71bc8684da9f2fd273",
+          "name": "MV_STOP",
+          "new_lines": [
+            745,
+            745
+          ],
+          "old_lines": [
+            745,
+            745
+          ]
+        },
+        {
+          "ast_sha256": "231997328328f8dd3f5e0c49801643b1aa671810d4c14fb0c10d47766534f78d",
+          "name": "mv_scaled",
+          "new_lines": [
+            749,
+            751
+          ],
+          "old_lines": [
+            749,
+            751
+          ]
+        },
+        {
+          "ast_sha256": "603e81cbfeaace015eeb524a9027a85454ad85a9b7892cd0aea501165d36c1d1",
+          "name": "mv_symbol",
+          "new_lines": [
+            754,
+            757
+          ],
+          "old_lines": [
+            754,
+            757
+          ]
+        },
+        {
+          "ast_sha256": "ec58f1284dd9ee9164aaca0578a6913d8c8733536bf0ad2189f0ef827d3ff851",
+          "name": "mv_price",
+          "new_lines": [
+            760,
+            763
+          ],
+          "old_lines": [
+            760,
+            763
+          ]
+        },
+        {
+          "ast_sha256": "9c82156e3fbbee1811a120f9d643d0e07d2a68c874d0bbd3c6313905348cd181",
+          "name": "mv_spec",
+          "new_lines": [
+            766,
+            787
+          ],
+          "old_lines": [
+            766,
+            787
+          ]
+        },
+        {
+          "ast_sha256": "7e82b4a307775122ee6d7b4bd0ed4ece5f6b5ee2253f53a63c65991230fb13a3",
+          "name": "mv_quantity",
+          "new_lines": [
+            790,
+            798
+          ],
+          "old_lines": [
+            790,
+            798
+          ]
+        },
+        {
+          "ast_sha256": "f4a73dfcff47f76e67f5cb6a1a7201b54e39234c009f8d2af3ce3632c75cc55a",
+          "name": "MvVenue",
+          "new_lines": [
+            802,
+            813
+          ],
+          "old_lines": [
+            802,
+            813
+          ]
+        },
+        {
+          "ast_sha256": "25ff9ca65b46fd8f35c2b0ea56c6788d6346d22adfa502bdff3756a33d2ec48e",
+          "name": "MvRow",
+          "new_lines": [
+            817,
+            846
+          ],
+          "old_lines": [
+            817,
+            846
+          ]
+        },
+        {
+          "ast_sha256": "6ccc2b079e19baaa8c2c4125408e13e340fe27741f128f1dd99b285be281377b",
+          "name": "MvDraw",
+          "new_lines": [
+            850,
+            868
+          ],
+          "old_lines": [
+            850,
+            868
+          ]
+        },
+        {
+          "ast_sha256": "000d3a9ef82c905d1db648ecd71b66c2da423cfddb3db60e340e19ef75b45b38",
+          "name": "mv_equities",
+          "new_lines": [
+            871,
+            877
+          ],
+          "old_lines": [
+            871,
+            877
+          ]
+        },
+        {
+          "ast_sha256": "faa5770150793782c9db4e9efed01b73c720fac3aa607cc4288babb0783c7cdd",
+          "name": "mv_row_draws",
+          "new_lines": [
+            880,
+            902
+          ],
+          "old_lines": [
+            880,
+            902
+          ]
+        },
+        {
+          "ast_sha256": "f90d006cc03a6bf9bc9b5949dee1759b76980338f306d9604a5e9db8281516ce",
+          "name": "_mv_cents",
+          "new_lines": [
+            905,
+            909
+          ],
+          "old_lines": [
+            905,
+            909
+          ]
+        },
+        {
+          "ast_sha256": "3974127913cdcd8948cdd5dfd655a60050f067a4b64f9b639f365e690c8c3602",
+          "name": "_mv_row_risk",
+          "new_lines": [
+            912,
+            918
+          ],
+          "old_lines": [
+            912,
+            918
+          ]
+        },
+        {
+          "ast_sha256": "448228e01de9f3801abe2f68bef9ab8a6f7ef4769ca05042e2c39ee25edc96f7",
+          "name": "_mv_filler",
+          "new_lines": [
+            921,
+            966
+          ],
+          "old_lines": [
+            921,
+            966
+          ]
+        },
+        {
+          "ast_sha256": "b42da4e40843c3163eec1c2dfeaef38efc060760177319fb15e6bc277ab60fdd",
+          "name": "_limit_value",
+          "new_lines": [
+            969,
+            972
+          ],
+          "old_lines": [
+            969,
+            972
+          ]
+        },
+        {
+          "ast_sha256": "162886fa7fc83bc6f761542d1a34547eb7ba87484ea39c5f5b5a572203061763",
+          "name": "mv_draws",
+          "new_lines": [
+            975,
+            1030
+          ],
+          "old_lines": [
+            975,
+            1030
+          ]
+        },
+        {
+          "ast_sha256": "57d5948ce9178fa8827ae464609fc1aaba7d4f9d26b3671ec26865616de4b864",
+          "name": "MvWorld",
+          "new_lines": [
+            1039,
+            1130
+          ],
+          "old_lines": [
+            1039,
+            1130
+          ]
+        },
+        {
+          "ast_sha256": "1e4754c98eeaad1cc1a5bc27b96bb3e4a557ec511d18faa2c61bf3aab342737a",
+          "name": "_mv_table",
+          "new_lines": [
+            1133,
+            1138
+          ],
+          "old_lines": [
+            1133,
+            1138
+          ]
+        },
+        {
+          "ast_sha256": "536a3c85e9e7dfdc36374a93880a159e6569ed3de3fd3379f507f377b7867a5b",
+          "name": "_mv_position",
+          "new_lines": [
+            1141,
+            1155
+          ],
+          "old_lines": [
+            1141,
+            1155
+          ]
+        },
+        {
+          "ast_sha256": "26b47f9bc97bafa1136413ad8a612506e741269b373ea2a6de3d221a62daf1d7",
+          "name": "_mv_entry",
+          "new_lines": [
+            1158,
+            1168
+          ],
+          "old_lines": [
+            1158,
+            1168
+          ]
+        },
+        {
+          "ast_sha256": "77c8d7e9de4b99155c93ccc5e1afbe9006428f7f9c530a203a394f61abd88d18",
+          "name": "_mv_reservation",
+          "new_lines": [
+            1171,
+            1193
+          ],
+          "old_lines": [
+            1171,
+            1193
+          ]
+        },
+        {
+          "ast_sha256": "99ad5c45e3912e04e52be84956622b8044b9c29b36d79285cd42308ccaa5347c",
+          "name": "_mv_guard_position",
+          "new_lines": [
+            1196,
+            1214
+          ],
+          "old_lines": [
+            1196,
+            1214
+          ]
+        },
+        {
+          "ast_sha256": "888104dc2f55791346b02165aaa3579081fbb741ac579b563569ee6197ebd2ec",
+          "name": "_mv_account",
+          "new_lines": [
+            1217,
+            1268
+          ],
+          "old_lines": [
+            1217,
+            1268
+          ]
+        },
+        {
+          "ast_sha256": "3c9e8ebaebf9fbedfd288b6f816440e839443aa6a1c2bd6342c55e1c9cbe9553",
+          "name": "_mv_derived",
+          "new_lines": [
+            1271,
+            1319
+          ],
+          "old_lines": [
+            1271,
+            1319
+          ]
+        },
+        {
+          "ast_sha256": "c985db34004f2cf1a0ba7b6f44da67f2e6956773a1141fc1925ea788c069af39",
+          "name": "mv_world",
+          "new_lines": [
+            1322,
+            1471
+          ],
+          "old_lines": [
+            1322,
+            1471
+          ]
+        },
+        {
+          "ast_sha256": "11eabf1883501b69e3d9ab304de98923560f289a129b2a24c5194f72567b29f0",
+          "name": "mv_world_of",
+          "new_lines": [
+            1474,
+            1476
+          ],
+          "old_lines": [
+            1474,
+            1476
+          ]
+        },
+        {
+          "ast_sha256": "d1922561274e618adf38253d2b952d6603adfe67d9dbb9bce15948181d3a445c",
+          "name": "mv_policy",
+          "new_lines": [
+            1479,
+            1494
+          ],
+          "old_lines": [
+            1479,
+            1494
+          ]
+        },
+        {
+          "ast_sha256": "65370bd890cacaffe0b3533aa770062d267e70cb55b9c74be4e23cf3870f0fcd",
+          "name": "mv_examples",
+          "new_lines": [
+            1497,
+            1507
+          ],
+          "old_lines": [
+            1497,
+            1507
+          ]
+        },
+        {
+          "ast_sha256": "15ed50bfe31454e4ec1cf98e1c72f1fc5293236613dcfc8bff54e502a89d745c",
+          "name": "OracleRow",
+          "new_lines": [
+            1514,
+            1525
+          ],
+          "old_lines": [
+            1514,
+            1525
+          ]
+        },
+        {
+          "ast_sha256": "60651030ccfa2036deb4d5682f09be94b8013c2c70a288f4e206b906583bd630",
+          "name": "_coin_of",
+          "new_lines": [
+            1528,
+            1532
+          ],
+          "old_lines": [
+            1528,
+            1532
+          ]
+        },
+        {
+          "ast_sha256": "102a903bcb7521abefbf20e7c9c5f90085f00252bd118c76febc9614cd7f0adb",
+          "name": "_oracle_row",
+          "new_lines": [
+            1535,
+            1568
+          ],
+          "old_lines": [
+            1535,
+            1568
+          ]
+        },
+        {
+          "ast_sha256": "11255e059563a22eab53de367182bc2e2ea5c564b76851fcd50f9d0cb18980b5",
+          "name": "oracle_rows",
+          "new_lines": [
+            1571,
+            1633
+          ],
+          "old_lines": [
+            1571,
+            1633
+          ]
+        },
+        {
+          "ast_sha256": "eb7f6c7e167cff88073a7026b224526043c77972bfe559ba5c09e9ae82916b46",
+          "name": "oracle_equity",
+          "new_lines": [
+            1636,
+            1646
+          ],
+          "old_lines": [
+            1636,
+            1646
+          ]
+        },
+        {
+          "ast_sha256": "649975aae4ecb896af3281cd107ff4798ac27c18c8e13f9b5ceb6e23b79c135d",
+          "name": "oracle_fresh",
+          "new_lines": [
+            1649,
+            1656
+          ],
+          "old_lines": [
+            1649,
+            1656
+          ]
+        },
+        {
+          "ast_sha256": "64a93eab52eff038bcad470fec7544cdb79873a434c7c9835b19f1d78f9ae1d5",
+          "name": "OracleUnit",
+          "new_lines": [
+            1660,
+            1685
+          ],
+          "old_lines": [
+            1660,
+            1685
+          ]
+        },
+        {
+          "ast_sha256": "85a128ee9916f4be181eac460bc2cf036c8cc86946794a5ac78afa3340dee523",
+          "name": "oracle_unit",
+          "new_lines": [
+            1688,
+            1713
+          ],
+          "old_lines": [
+            1688,
+            1713
+          ]
+        },
+        {
+          "ast_sha256": "f2835ea78afa40c57e8521c657864e776c6e3736a6146d2dddbf14f4bb6eff13",
+          "name": "_caps",
+          "new_lines": [
+            1716,
+            1758
+          ],
+          "old_lines": [
+            1716,
+            1758
+          ]
+        },
+        {
+          "ast_sha256": "3a49f6f2a9c1bb9b4e9adae8c7565be654c6bba1fe5dea248c3bf79a444152d6",
+          "name": "oracle_excess",
+          "new_lines": [
+            1761,
+            1789
+          ],
+          "old_lines": [
+            1761,
+            1789
+          ]
+        },
+        {
+          "ast_sha256": "cb195810128daffb26a55677bc767fa1918e8fb5f271a4516b5d435abf7ca863",
+          "name": "oracle_room",
+          "new_lines": [
+            1792,
+            1816
+          ],
+          "old_lines": [
+            1792,
+            1816
+          ]
+        }
+      ]
+    },
+    {
+      "bytes_identical": true,
+      "current_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "old_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "path": "tests/unit/risk/family_support.py",
+      "verified_unchanged_symbols": [
+        {
+          "ast_sha256": "a3226982b73769bdd41f92e555b6ff49952d4744cfd9127a88e5602c3283cdcb",
+          "name": "D",
+          "new_lines": [
+            70,
+            70
+          ],
+          "old_lines": [
+            70,
+            70
+          ]
+        },
+        {
+          "ast_sha256": "8beba07b3ce0e32f78c4f99ce01a98f30a3c8e9210a85d627ddb8cce36a6785f",
+          "name": "LONG",
+          "new_lines": [
+            71,
+            71
+          ],
+          "old_lines": [
+            71,
+            71
+          ]
+        },
+        {
+          "ast_sha256": "a7d374d9a2e28905162af2cc5bd79535c0a27a6cdab72d0a13c496a292cbaf62",
+          "name": "SHORT",
+          "new_lines": [
+            72,
+            72
+          ],
+          "old_lines": [
+            72,
+            72
+          ]
+        },
+        {
+          "ast_sha256": "9fadee10412c5be5a27f66d7f82c20d5c7b779723a5fbeb8d82021ed32463e23",
+          "name": "ZERO",
+          "new_lines": [
+            73,
+            73
+          ],
+          "old_lines": [
+            73,
+            73
+          ]
+        },
+        {
+          "ast_sha256": "00271cd3ae55cb5b7a109f032301ec7ad4f2b7ad8ba7808da23b0689924d13d1",
+          "name": "SMALL_NOTIONAL",
+          "new_lines": [
+            74,
+            74
+          ],
+          "old_lines": [
+            74,
+            74
+          ]
+        },
+        {
+          "ast_sha256": "7e8ad2262db255b9ab2907e542c753cbcb154f8d5e72b63082a2961d85fd6d22",
+          "name": "family_spec",
+          "new_lines": [
+            80,
+            99
+          ],
+          "old_lines": [
+            80,
+            99
+          ]
+        },
+        {
+          "ast_sha256": "077cf3703f5e3b0c1dbc0567635c5af1bf6784a104b1b4b30398f38e3234e74d",
+          "name": "flat_table",
+          "new_lines": [
+            102,
+            114
+          ],
+          "old_lines": [
+            102,
+            114
+          ]
+        },
+        {
+          "ast_sha256": "6bc713603acc438260c904850335d901d5d90768ea9bd9086428e0b704869bfd",
+          "name": "family_case",
+          "new_lines": [
+            117,
+            378
+          ],
+          "old_lines": [
+            117,
+            378
+          ]
+        }
+      ]
+    },
+    {
+      "bytes_identical": true,
+      "current_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "old_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "path": "tests/unit/risk/input_support.py",
+      "verified_unchanged_symbols": [
+        {
+          "ast_sha256": "45b0b49fcb7782ec425c6a857d03e8cdf896bb7f4e4cc6da6a0c25918713fe83",
+          "name": "NOW_UTC_NS",
+          "new_lines": [
+            73,
+            73
+          ],
+          "old_lines": [
+            73,
+            73
+          ]
+        },
+        {
+          "ast_sha256": "5d2bcc0a8489d1823547dab4d3702b99c5f858feb9c69da8a4652728c3b1e461",
+          "name": "SPEC_AS_OF_UTC_NS",
+          "new_lines": [
+            75,
+            75
+          ],
+          "old_lines": [
+            75,
+            75
+          ]
+        },
+        {
+          "ast_sha256": "41bd2d3f29fe244739acb2cf069650ea0608af60f02c9974266cd576a208834a",
+          "name": "H1_OPEN_MS",
+          "new_lines": [
+            76,
+            76
+          ],
+          "old_lines": [
+            76,
+            76
+          ]
+        },
+        {
+          "ast_sha256": "8fa2c72124b96bb3ba97dd88262fe1647baac731835aec68a9c30beed7c6aacb",
+          "name": "FEE_MAKER",
+          "new_lines": [
+            78,
+            78
+          ],
+          "old_lines": [
+            78,
+            78
+          ]
+        },
+        {
+          "ast_sha256": "8eca64568b6d1a6ac825bab3372c54c2906e215a4d1f666350da4d588ca73cdf",
+          "name": "FEE_TAKER",
+          "new_lines": [
+            79,
+            79
+          ],
+          "old_lines": [
+            79,
+            79
+          ]
+        },
+        {
+          "ast_sha256": "5f62c7a03133a5d81c7f96004d4c1b75ed8a19d9cc982da0e538fa5cfdcabfbb",
+          "name": "RESERVATION_ID",
+          "new_lines": [
+            81,
+            81
+          ],
+          "old_lines": [
+            81,
+            81
+          ]
+        },
+        {
+          "ast_sha256": "a96975c7583371b4d946c10876f8bb1db78217dbdde2e6bc1889ebdaf39ba043",
+          "name": "VAU_ID",
+          "new_lines": [
+            82,
+            82
+          ],
+          "old_lines": [
+            82,
+            82
+          ]
+        },
+        {
+          "ast_sha256": "66cbc73580116541507ff171cccfee1b5328c3d7357b401c37deb0ee8d792ec4",
+          "name": "LVA_ID",
+          "new_lines": [
+            83,
+            83
+          ],
+          "old_lines": [
+            83,
+            83
+          ]
+        },
+        {
+          "ast_sha256": "510154d2ceb65fcc32e277900a04e5d49df92f8f19fd8232b75217ced6853a81",
+          "name": "BTC_USD_M",
+          "new_lines": [
+            84,
+            84
+          ],
+          "old_lines": [
+            84,
+            84
+          ]
+        },
+        {
+          "ast_sha256": "ceb965e4ba055c1fd5e0fbfa6d67d66d8b0209046182c11f8a1495a9e359043b",
+          "name": "VENUE_ROWS",
+          "new_lines": [
+            86,
+            90
+          ],
+          "old_lines": [
+            86,
+            90
+          ]
+        },
+        {
+          "ast_sha256": "94a9a2c04aed87c15994e1074ecb7b382e877e63b6e5d22ca88143950bc9c3e0",
+          "name": "spec_fields",
+          "new_lines": [
+            94,
+            128
+          ],
+          "old_lines": [
+            94,
+            128
+          ]
+        },
+        {
+          "ast_sha256": "7be7e231eed208f45977c4ae918e2927e88b6695fba5e74a95de9cf66bf96f66",
+          "name": "make_spec",
+          "new_lines": [
+            131,
+            133
+          ],
+          "old_lines": [
+            131,
+            133
+          ]
+        },
+        {
+          "ast_sha256": "5d50724c4cec13020a74f2e7ae39239bd1f0b58a90adbfa54bdc591533b2ec06",
+          "name": "make_coin_m_spec",
+          "new_lines": [
+            136,
+            160
+          ],
+          "old_lines": [
+            136,
+            160
+          ]
+        },
+        {
+          "ast_sha256": "cbb081c4d0da5c8ec896ecdbc9e8890bd20a791539074467ef29f26775b9b378",
+          "name": "make_bybit_spec",
+          "new_lines": [
+            163,
+            194
+          ],
+          "old_lines": [
+            163,
+            194
+          ]
+        },
+        {
+          "ast_sha256": "6d473b8e6c6ccd44b911f780538f9dfe75f9c7b52a6615cecffa536dbd71c7a7",
+          "name": "make_okx_spec",
+          "new_lines": [
+            197,
+            229
+          ],
+          "old_lines": [
+            197,
+            229
+          ]
+        },
+        {
+          "ast_sha256": "b9514df7590f5f868ac0cd66a3f3d1797121d298647cd87f2dbd9af190cfb731",
+          "name": "make_pool",
+          "new_lines": [
+            232,
+            242
+          ],
+          "old_lines": [
+            232,
+            242
+          ]
+        },
+        {
+          "ast_sha256": "a3ef64c02ceb28ca61a74f2500772573deeddb69a36af7f8a15732268886827b",
+          "name": "make_position",
+          "new_lines": [
+            245,
+            262
+          ],
+          "old_lines": [
+            245,
+            262
+          ]
+        },
+        {
+          "ast_sha256": "8c53fcc57c355a37296076fa9240e8b605f5b6ef2c1f06381b9b7ec5772ec55f",
+          "name": "make_working_entry",
+          "new_lines": [
+            265,
+            279
+          ],
+          "old_lines": [
+            265,
+            279
+          ]
+        },
+        {
+          "ast_sha256": "c469a0e7d7862f16788b3daebdafa4c54850a621eed91f6bd4610319fc9ffcda",
+          "name": "make_reservation",
+          "new_lines": [
+            282,
+            301
+          ],
+          "old_lines": [
+            282,
+            301
+          ]
+        },
+        {
+          "ast_sha256": "c194cec139aba6be5d11e305be8f193176104ce44259824a1d2d380f83c1bad5",
+          "name": "make_modes",
+          "new_lines": [
+            304,
+            308
+          ],
+          "old_lines": [
+            304,
+            308
+          ]
+        },
+        {
+          "ast_sha256": "a6286955ef06f30bdda4415390c6dcf4cf730d3c4ad334b1e7aa91511d5accbb",
+          "name": "make_account",
+          "new_lines": [
+            311,
+            325
+          ],
+          "old_lines": [
+            311,
+            325
+          ]
+        },
+        {
+          "ast_sha256": "37d816f1a4eb1b4dfdd24d32fc3fda0df1c4e2a9907a101e5924045f3300f51e",
+          "name": "make_operating",
+          "new_lines": [
+            328,
+            338
+          ],
+          "old_lines": [
+            328,
+            338
+          ]
+        },
+        {
+          "ast_sha256": "33722ab34993535f2b9ea1cfa42696e6f664913ad8dab1271547c3a6cac61be0",
+          "name": "make_venue_operating",
+          "new_lines": [
+            341,
+            357
+          ],
+          "old_lines": [
+            341,
+            357
+          ]
+        },
+        {
+          "ast_sha256": "66de4c4c2eb47a8da54d99c7741d6015bb0031097f9169572b007853b32c6fe9",
+          "name": "make_vau",
+          "new_lines": [
+            360,
+            376
+          ],
+          "old_lines": [
+            360,
+            376
+          ]
+        },
+        {
+          "ast_sha256": "6898ddfdc244e3627b1f97ee8dcb27f579470d4b779a47c2f77b294edd188ef9",
+          "name": "make_quality",
+          "new_lines": [
+            379,
+            385
+          ],
+          "old_lines": [
+            379,
+            385
+          ]
+        },
+        {
+          "ast_sha256": "c206f541cab371458f7d257b8b0f01474e950a556b5f5a61376ac9441951722a",
+          "name": "make_global_quality",
+          "new_lines": [
+            388,
+            390
+          ],
+          "old_lines": [
+            388,
+            390
+          ]
+        },
+        {
+          "ast_sha256": "7461d3240bba5b8525ba61e776494c0cebd3b7ca3bbab632666c057dd2049cf9",
+          "name": "make_top",
+          "new_lines": [
+            393,
+            402
+          ],
+          "old_lines": [
+            393,
+            402
+          ]
+        },
+        {
+          "ast_sha256": "9a0cd71dc523bf1a84f9897fbce12dfbfaef2d5d4bbc67add31abab49aebbd26",
+          "name": "make_depth",
+          "new_lines": [
+            405,
+            420
+          ],
+          "old_lines": [
+            405,
+            420
+          ]
+        },
+        {
+          "ast_sha256": "907715ea4cfde3a41fadf5a547cf11ca70aff075498d4db00002cbd941cf25bd",
+          "name": "make_liquidity",
+          "new_lines": [
+            423,
+            434
+          ],
+          "old_lines": [
+            423,
+            434
+          ]
+        },
+        {
+          "ast_sha256": "1a71890573dc7194733c6b67543ffd474da8cdb7120483cfeafde0d7ab50eaad",
+          "name": "make_series",
+          "new_lines": [
+            437,
+            450
+          ],
+          "old_lines": [
+            437,
+            450
+          ]
+        },
+        {
+          "ast_sha256": "9da247fe9f6929142cfa8f54d35fd6febd021c18966f6c06ad6897371773e6ed",
+          "name": "make_mark",
+          "new_lines": [
+            453,
+            464
+          ],
+          "old_lines": [
+            453,
+            464
+          ]
+        },
+        {
+          "ast_sha256": "65a5ba4282cfd360d0e4df9b6edfbd55ed482b7309fa98beb014cbea3b63ad74",
+          "name": "make_market",
+          "new_lines": [
+            467,
+            485
+          ],
+          "old_lines": [
+            467,
+            485
+          ]
+        },
+        {
+          "ast_sha256": "a9fb0209dab963e8d254a57b786069014de3cb07d009294669fc839bd6d48a48",
+          "name": "make_outcome",
+          "new_lines": [
+            488,
+            505
+          ],
+          "old_lines": [
+            488,
+            505
+          ]
+        },
+        {
+          "ast_sha256": "5e4c79fe3ec89d224673fcbc34ac59bbd4beb4335087d330b8d97d74c97017d1",
+          "name": "make_fees",
+          "new_lines": [
+            508,
+            516
+          ],
+          "old_lines": [
+            508,
+            516
+          ]
+        },
+        {
+          "ast_sha256": "194c16f2a7dfeabdcdaf3e33633c01bdf18764ddfe883d604d97a2d0b0307b23",
+          "name": "input_fields",
+          "new_lines": [
+            519,
+            543
+          ],
+          "old_lines": [
+            519,
+            543
+          ]
+        },
+        {
+          "ast_sha256": "0807b06d628d2a463c6bd92a2dbcd14d10c0760fd66592768a3870449e78883e",
+          "name": "make_inputs",
+          "new_lines": [
+            546,
+            548
+          ],
+          "old_lines": [
+            546,
+            548
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "CLOSED_SOURCE_DOMAIN_PROOF",
+  "unique_payload_ids": [
+    "H4-MV14-M14-2",
+    "H4-MV14-M14-3",
+    "H4-MV14b-CVAR",
+    "H4-MV14b-M14-1b",
+    "H4-MV14b-M14-2b",
+    "H4-MV14b-M14-3b",
+    "H4-MV14b-MV0-floor-a",
+    "H4-MV14b-MV0-floor-b",
+    "H4-MV14b-PROTECTION-ROWS",
+    "H4-MV14b-RV-3",
+    "H4-MV14b-RV-3b",
+    "H4-MV14b-RV-6b",
+    "H4-MV14b-RV-7",
+    "H4-MV14b-TIE"
+  ]
+}

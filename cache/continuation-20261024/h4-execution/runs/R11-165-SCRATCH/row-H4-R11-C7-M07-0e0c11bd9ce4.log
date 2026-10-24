@@ -1,0 +1,47 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______________ test_a_failing_journal_never_refuses_the_reduction ______________
+
+    def test_a_failing_journal_never_refuses_the_reduction() -> None:
+        class Broken:
+            def append(self, failure: AuditFailure) -> None:
+                raise OSError(f"journal down for {failure.intent.intent_id}")
+    
+        world = _close_world()
+        rig = _rig(world, tap=TapSpy(failing=True), journal=Broken())
+        answer = asyncio.run(rig.engine.evaluate(world.intents[0]))
+>       assert answer.verdict.decision is VerdictDecision.APPROVED
+E       AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='57911e097be74939d6f65a04440897a876b6f25d9be681a633443eb4df497732', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None).decision
+E        +    where RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='57911e097be74939d6f65a04440897a876b6f25d9be681a633443eb4df497732', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='57911e097be74939d6f65a04440897a876b6f25d9be681a633443eb4df497732', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None).verdict
+E        +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+
+tests/unit/risk/test_engine_evaluate.py:1172: AssertionError
+_ test_a_reduction_whose_record_cannot_be_written_is_returned_journaled_and_counted[CLOSE] _
+
+action = 'CLOSE'
+
+    @pytest.mark.parametrize("action", ["CLOSE", "REDUCE", "MOVE_PROTECTION"])
+    def test_a_reduction_whose_record_cannot_be_written_is_returned_journaled_and_counted(
+        action: str,
+    ) -> None:
+        world = _close_world(action=action)
+        close = world.intents[0]
+        expected = evaluate(close, world.inputs, None, None, None, None)
+        assert expected.verdict.decision is VerdictDecision.APPROVED
+        assert expected.verdict.effect is IntentEffect.RISK_REDUCING
+        rig = _rig(world, tap=TapSpy(failing=True))
+        root = rig.repository._capture_root()
+        answer = asyncio.run(rig.engine.evaluate(close))
+>       assert answer == expected
+E       AssertionError: assert GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='57911e097be74939d6f65a04440897a876b6f25d9be681a633443eb4df497732', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None) == GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='57911e097be74939d6f65a04440897a876b6f25d9be681a633443eb4df497732', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None)
+E         
+E         Full diff:
+E         - GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='57911e097be74939d6f65a04440897a876b6f25d9be681a633443eb4df497732', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None)
+E         + GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='57911e097be74939d6f65a04440897a876b6f25d9be681a633443eb4df497732', derived_hash=None, engine_version='p4-r9', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None)
+
+tests/unit/risk/test_engine_evaluate.py:1094: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_failing_journal_never_refuses_the_reduction
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_reduction_whose_record_cannot_be_written_is_returned_journaled_and_counted[CLOSE]
+2 failed in 1.73s

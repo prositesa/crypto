@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.350" timestamp="2026-10-24T09:14:13.842852+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_repeated_request_answers_its_original_and_another_under_its_id_is_refused" time="1.936"><failure message="AssertionError: assert Counter({'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 2}) == Counter({'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1})&#10;  &#10;  Differing items:&#10;  {'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 2} != {'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1}&#10;  &#10;  Full diff:&#10;    Counter({&#10;  -     'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1,&#10;  ?                                      ^&#10;  +     'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 2,&#10;  ?                                      ^&#10;    })">def test_a_repeated_request_answers_its_original_and_another_under_its_id_is_refused() -&gt; None:
+        rig = _rig(_simulation_world(1))
+        intent = rig.world.intents[0]
+        first = asyncio.run(rig.engine.evaluate(intent))
+        assert first.approval is not None
+        root, calls = rig.repository._capture_root(), Counter(rig.source.calls)
+        again = asyncio.run(rig.engine.evaluate(intent))
+        assert again == first
+        other = TradeIntent.model_validate(
+            {**plain_object(intent), "sizing": {"basis": "NOTIONAL_FRACTION", "value": "0.01"}}
+        )
+        assert other.intent_id == intent.intent_id
+        assert content_hash(other) != content_hash(intent)
+        refused = asyncio.run(rig.engine.evaluate(other))
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+        assert _codes(refused) == (RiskCode.DUPLICATE_INTENT, RiskCode.CALC_FAILURE)
+        assert refused.approval is None
+        assert not refused.verdict.dry_run
+        assert rig.repository._capture_root() is root
+&gt;       assert rig.source.calls == calls
+E       AssertionError: assert Counter({'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 2}) == Counter({'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1})
+E         
+E         Differing items:
+E         {'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 2} != {'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1}
+E         
+E         Full diff:
+E           Counter({
+E         -     'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1,
+E         ?                                      ^
+E         +     'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 2,
+E         ?                                      ^
+E           })
+
+tests/unit/risk/test_engine_evaluate.py:939: AssertionError</failure></testcase></testsuite></testsuites>

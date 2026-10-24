@@ -1,0 +1,156 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+__ test_unkeyed_terms_and_the_root_refuse_inexact_values[bracket_max_age_ns] ___
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'bracket_max_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+__ test_unkeyed_terms_and_the_root_refuse_inexact_values[entry_slippage_bps] ___
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'entry_slippage_bps'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+___ test_unkeyed_terms_and_the_root_refuse_inexact_values[integrity_enabled] ___
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'integrity_enabled'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+_ test_unkeyed_terms_and_the_root_refuse_inexact_values[integrity_max_age_ns] __
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'integrity_max_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+___ test_unkeyed_terms_and_the_root_refuse_inexact_values[max_price_age_ns] ____
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'max_price_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+_ test_unkeyed_terms_and_the_root_refuse_inexact_values[operating_max_age_ns] __
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'operating_max_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+__ test_unkeyed_terms_and_the_root_refuse_inexact_values[schedule_max_age_ns] __
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'schedule_max_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+___ test_unkeyed_terms_and_the_root_refuse_inexact_values[stop_slippage_bps] ___
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'stop_slippage_bps'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -> None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+>       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[bracket_max_age_ns]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[entry_slippage_bps]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[integrity_enabled]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[integrity_max_age_ns]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[max_price_age_ns]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[operating_max_age_ns]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[schedule_max_age_ns]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_unkeyed_terms_and_the_root_refuse_inexact_values[stop_slippage_bps]
+8 failed in 4.12s

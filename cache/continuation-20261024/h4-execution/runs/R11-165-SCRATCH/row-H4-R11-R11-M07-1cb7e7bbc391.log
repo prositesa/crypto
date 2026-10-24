@@ -1,0 +1,130 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_rk_t06_twenty_gathered_entries_never_jointly_breach_and_each_commits_at_once _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75f13365f6f0>
+
+    def test_rk_t06_twenty_gathered_entries_never_jointly_breach_and_each_commits_at_once(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """20 SIMULATION entries, each APPROVED alone, jointly ask far more than the paper guard's
+        per-trade fence admits for the book's undispatched entries, and more positions than the
+        count cap. Gathered under the book lock, every decision collects and commits exactly once.
+        The oracle charges each committed reservation by the fence's own terms, from the ceiling
+        and the guard facts alone, in Fraction and rounded up: the sum stays within the budget,
+        and the budget left is less than the charge of one quantity step, so that cap binds."""
+        world = _simulation_world(len(COINS))
+        limits, policy = world.limits, world.policy
+        assert all(not sample.predicted_rate and not sample.last_rate for sample in policy.funding)
+        alone = [
+            evaluate(
+                intent,
+                world.inputs,
+                limits,
+                world.state,
+                world.derived,
+                replace(world.policy_of(intent), dry_run=True),
+            )
+            for intent in world.intents
+        ]
+        assert all(answer.verdict.decision in APPROVED for answer in alone)
+        budget = _fence_budget(policy)
+        assert budget == Fraction(GUARD_STEP) * 10_000 * (1 - Fraction(policy.fence_margin))
+        entry, stop = Fraction(100), Fraction(99)  # every entry of the world, at its stop
+        demand = sum(
+            (
+                _fence_charge(Fraction(answer.verdict.approved_quantity or 0), entry, stop, policy)
+                for answer in alone
+            ),
+            Fraction(0),
+        )
+        assert demand > 2 * budget
+        assert len(alone) > limits.max_open_positions
+        rig = _rig(world)
+        commits: Counter[str] = Counter()
+        commit = rig.repository.commit
+    
+        def spy(unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
+            commits[unit.request.intent.intent_id] += 1
+            return commit(unit)
+    
+        monkeypatch.setattr(rig.repository, "commit", spy)
+    
+        async def run() -> list[GateAnswer]:
+            return await asyncio.gather(*(rig.engine.evaluate(intent) for intent in world.intents))
+    
+        answers = asyncio.run(run())
+        once = Counter({intent.intent_id: 1 for intent in world.intents})
+>       assert commits == once
+E       AssertionError: assert Counter({'ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV': 2, 'ti_P12XE1EJ5VFEST3V87CGBA3BA1': 2, 'ti_K1QW8B1QNXM0KB0XAE5KZ2PQ0T': 2, 'ti_0MCWABP0YNHMTAK6F9TJCHA2G4': 2, 'ti_SFQPV6DJNR8KCRFD2372WHXPY9': 2, 'ti_BD0E8Z041WMQWGYYZMFCNVBVTF': 2, 'ti_0ACZM5RYG3FBTKMQ2CKHXWBTYQ': 2, 'ti_GB17QKSG841D6MRX7J7001PK0C': 2, 'ti_N6A06BZYBJXNJAWKR6E24M4RVQ': 2, 'ti_TSX8M30DNWQBWFPB7CFR2N5JK9': 2, 'ti_B3D8PPA7ZW56R1P1C1D7T1Q5A4': 2, 'ti_K6ENTHM5YNBAYR28SM9K0KY2K0': 2, 'ti_Y8KC2G20XRRBG1624VMTJXZ1FG': 2, 'ti_YM6027BKTSRCB8AHJBHJXKSGYE': 2, 'ti_GE3YH224KT8HV91R4QVHV80DAD': 2, 'ti_WPDRZYYE8AJ672M40EX7XDCGSW': 2, 'ti_Y2FMB8KS1XVVVMAZTJCYV23PPK': 2, 'ti_QTKNHPYVYYR16V3DFGJSDT4P6A': 2, 'ti_7NYWF1DN5MWJ66X2N47QS70YK3': 2, 'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1}) == Counter({'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1, 'ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV': 1, 'ti_P12XE1EJ5VFEST3V87CGBA3BA1': 1, 'ti_K1QW8B1QNXM0KB0XAE5KZ2PQ0T': 1, 'ti_0MCWABP0YNHMTAK6F9TJCHA2G4': 1, 'ti_SFQPV6DJNR8KCRFD2372WHXPY9': 1, 'ti_BD0E8Z041WMQWGYYZMFCNVBVTF': 1, 'ti_0ACZM5RYG3FBTKMQ2CKHXWBTYQ': 1, 'ti_GB17QKSG841D6MRX7J7001PK0C': 1, 'ti_N6A06BZYBJXNJAWKR6E24M4RVQ': 1, 'ti_TSX8M30DNWQBWFPB7CFR2N5JK9': 1, 'ti_B3D8PPA7ZW56R1P1C1D7T1Q5A4': 1, 'ti_K6ENTHM5YNBAYR28SM9K0KY2K0': 1, 'ti_Y8KC2G20XRRBG1624VMTJXZ1FG': 1, 'ti_YM6027BKTSRCB8AHJBHJXKSGYE': 1, 'ti_GE3YH224KT8HV91R4QVHV80DAD': 1, 'ti_WPDRZYYE8AJ672M40EX7XDCGSW': 1, 'ti_Y2FMB8KS1XVVVMAZTJCYV23PPK': 1, 'ti_QTKNHPYVYYR16V3DFGJSDT4P6A': 1, 'ti_7NYWF1DN5MWJ66X2N47QS70YK3': 1})
+E         
+E         Common items:
+E         {'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1}
+E         Differing items:
+E         {'ti_GE3YH224KT8HV91R4QVHV80DAD': 2} != {'ti_GE3YH224KT8HV91R4QVHV80DAD': 1}
+E         {'ti_SFQPV6DJNR8KCRFD2372WHXPY9': 2} != {'ti_SFQPV6DJNR8KCRFD2372WHXPY9': 1}
+E         {'ti_K6ENTHM5YNBAYR28SM9K0KY2K0': 2} != {'ti_K6ENTHM5YNBAYR28SM9K0KY2K0': 1}
+E         {'ti_YM6027BKTSRCB8AHJBHJXKSGYE': 2} != {'ti_YM6027BKTSRCB8AHJBHJXKSGYE': 1}
+E         {'ti_K1QW8B1QNXM0KB0XAE5KZ2PQ0T': 2} != {'ti_K1QW8B1QNXM0KB0XAE5KZ2PQ0T': 1}
+E         {'ti_N6A06BZYBJXNJAWKR6E24M4RVQ': 2} != {'ti_N6A06BZYBJXNJAWKR6E24M4RVQ': 1}
+E         {'ti_QTKNHPYVYYR16V3DFGJSDT4P6A': 2} != {'ti_QTKNHPYVYYR16V3DFGJSDT4P6A': 1}
+E         {'ti_0ACZM5RYG3FBTKMQ2CKHXWBTYQ': 2} != {'ti_0ACZM5RYG3FBTKMQ2CKHXWBTYQ': 1}
+E         {'ti_P12XE1EJ5VFEST3V87CGBA3BA1': 2} != {'ti_P12XE1EJ5VFEST3V87CGBA3BA1': 1}
+E         {'ti_Y2FMB8KS1XVVVMAZTJCYV23PPK': 2} != {'ti_Y2FMB8KS1XVVVMAZTJCYV23PPK': 1}
+E         {'ti_BD0E8Z041WMQWGYYZMFCNVBVTF': 2} != {'ti_BD0E8Z041WMQWGYYZMFCNVBVTF': 1}
+E         {'ti_TSX8M30DNWQBWFPB7CFR2N5JK9': 2} != {'ti_TSX8M30DNWQBWFPB7CFR2N5JK9': 1}
+E         {'ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV': 2} != {'ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV': 1}
+E         {'ti_Y8KC2G20XRRBG1624VMTJXZ1FG': 2} != {'ti_Y8KC2G20XRRBG1624VMTJXZ1FG': 1}
+E         {'ti_GB17QKSG841D6MRX7J7001PK0C': 2} != {'ti_GB17QKSG841D6MRX7J7001PK0C': 1}
+E         {'ti_B3D8PPA7ZW56R1P1C1D7T1Q5A4': 2} != {'ti_B3D8PPA7ZW56R1P1C1D7T1Q5A4': 1}
+E         {'ti_WPDRZYYE8AJ672M40EX7XDCGSW': 2} != {'ti_WPDRZYYE8AJ672M40EX7XDCGSW': 1}
+E         {'ti_7NYWF1DN5MWJ66X2N47QS70YK3': 2} != {'ti_7NYWF1DN5MWJ66X2N47QS70YK3': 1}
+E         {'ti_0MCWABP0YNHMTAK6F9TJCHA2G4': 2} != {'ti_0MCWABP0YNHMTAK6F9TJCHA2G4': 1}
+E         
+E         Full diff:
+E           Counter({
+E         +     'ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV': 2,
+E         +     'ti_P12XE1EJ5VFEST3V87CGBA3BA1': 2,
+E         +     'ti_K1QW8B1QNXM0KB0XAE5KZ2PQ0T': 2,
+E         +     'ti_0MCWABP0YNHMTAK6F9TJCHA2G4': 2,
+E         +     'ti_SFQPV6DJNR8KCRFD2372WHXPY9': 2,
+E         +     'ti_BD0E8Z041WMQWGYYZMFCNVBVTF': 2,
+E         +     'ti_0ACZM5RYG3FBTKMQ2CKHXWBTYQ': 2,
+E         +     'ti_GB17QKSG841D6MRX7J7001PK0C': 2,
+E         +     'ti_N6A06BZYBJXNJAWKR6E24M4RVQ': 2,
+E         +     'ti_TSX8M30DNWQBWFPB7CFR2N5JK9': 2,
+E         +     'ti_B3D8PPA7ZW56R1P1C1D7T1Q5A4': 2,
+E         +     'ti_K6ENTHM5YNBAYR28SM9K0KY2K0': 2,
+E         +     'ti_Y8KC2G20XRRBG1624VMTJXZ1FG': 2,
+E         +     'ti_YM6027BKTSRCB8AHJBHJXKSGYE': 2,
+E         +     'ti_GE3YH224KT8HV91R4QVHV80DAD': 2,
+E         +     'ti_WPDRZYYE8AJ672M40EX7XDCGSW': 2,
+E         +     'ti_Y2FMB8KS1XVVVMAZTJCYV23PPK': 2,
+E         +     'ti_QTKNHPYVYYR16V3DFGJSDT4P6A': 2,
+E         +     'ti_7NYWF1DN5MWJ66X2N47QS70YK3': 2,
+E               'ti_M53VPQC1ZM52MYYQ5VV3D46XVK': 1,
+E         -     'ti_PTNNTHGT8Y1WWDQ60V3HC0K9HV': 1,
+E         -     'ti_P12XE1EJ5VFEST3V87CGBA3BA1': 1,
+E         -     'ti_K1QW8B1QNXM0KB0XAE5KZ2PQ0T': 1,
+E         -     'ti_0MCWABP0YNHMTAK6F9TJCHA2G4': 1,
+E         -     'ti_SFQPV6DJNR8KCRFD2372WHXPY9': 1,
+E         -     'ti_BD0E8Z041WMQWGYYZMFCNVBVTF': 1,
+E         -     'ti_0ACZM5RYG3FBTKMQ2CKHXWBTYQ': 1,
+E         -     'ti_GB17QKSG841D6MRX7J7001PK0C': 1,
+E         -     'ti_N6A06BZYBJXNJAWKR6E24M4RVQ': 1,
+E         -     'ti_TSX8M30DNWQBWFPB7CFR2N5JK9': 1,
+E         -     'ti_B3D8PPA7ZW56R1P1C1D7T1Q5A4': 1,
+E         -     'ti_K6ENTHM5YNBAYR28SM9K0KY2K0': 1,
+E         -     'ti_Y8KC2G20XRRBG1624VMTJXZ1FG': 1,
+E         -     'ti_YM6027BKTSRCB8AHJBHJXKSGYE': 1,
+E         -     'ti_GE3YH224KT8HV91R4QVHV80DAD': 1,
+E         -     'ti_WPDRZYYE8AJ672M40EX7XDCGSW': 1,
+E         -     'ti_Y2FMB8KS1XVVVMAZTJCYV23PPK': 1,
+E         -     'ti_QTKNHPYVYYR16V3DFGJSDT4P6A': 1,
+E         -     'ti_7NYWF1DN5MWJ66X2N47QS70YK3': 1,
+E           })
+
+tests/unit/risk/test_engine_evaluate.py:508: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_never_jointly_breach_and_each_commits_at_once
+1 failed in 34.88s

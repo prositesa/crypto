@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_durable_unrestored_live_state_refuses_increases_and_admits_reductions",
+   "kind": "failed",
+   "fingerprint": "668609904167f40c8536f7d2e10bd3f34781d00304cf8785f639ea6c7f6506cb",
+   "lines": [
+    "E       AssertionError: assert <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'> in (<RiskCode.LIVE_NOT_AUTHORIZED: 'NTC.LIVE_NOT_AUTHORIZED'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUA",
+    "E        +  where <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'> = RiskCode.STATE_NOT_RESTORED",
+    "E        +  and   (<RiskCode.LIVE_NOT_AUTHORIZED: 'NTC.LIVE_NOT_AUTHORIZED'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>) = _codes(GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG"
+   ]
+  }
+ ],
+ "skips": {}
+}

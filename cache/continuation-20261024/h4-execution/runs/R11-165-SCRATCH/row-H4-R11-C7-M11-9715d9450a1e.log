@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_a_lost_publication_race_is_decided_again_within_its_bound[1] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72a7b4f176f0>
+lost = 1
+
+    @pytest.mark.parametrize("lost", [1, 4])
+    def test_a_lost_publication_race_is_decided_again_within_its_bound(
+        monkeypatch: pytest.MonkeyPatch, lost: int
+    ) -> None:
+        rig = _rig(_simulation_world(1))
+        intent = rig.world.intents[0]
+        commit = rig.repository.commit
+        attempts: list[PreparedDecision] = []
+    
+        def racing(unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
+            attempts.append(unit)
+            if unit.reservation_spec is not None and len(attempts) <= lost:
+                return Stale(unit.expected)
+            return commit(unit)
+    
+        monkeypatch.setattr(rig.repository, "commit", racing)
+        answer = asyncio.run(rig.engine.evaluate(intent))
+>       assert rig.source.calls[intent.intent_id] == lost + (1 if lost < 4 else 0)
+E       assert 1 == (1 + 1)
+
+tests/unit/risk/test_engine_evaluate.py:1473: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_lost_publication_race_is_decided_again_within_its_bound[1]
+1 failed in 1.93s

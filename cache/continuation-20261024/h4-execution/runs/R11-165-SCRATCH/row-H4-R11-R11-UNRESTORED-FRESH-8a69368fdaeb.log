@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_durable_unrestored_live_state_refuses_increases_and_admits_reductions _
+
+    def test_a_durable_unrestored_live_state_refuses_increases_and_admits_reductions() -> None:
+        world = _close_world(RiskBook.LIVE, durable=True)
+        assert world.state.durable
+        assert world.state.status is StateStatus.UNRESTORED
+        rig = _rig(world)
+        assert rig.repository.is_durable() is False
+        close, entry = world.intents
+        increase = asyncio.run(rig.engine.evaluate(entry))
+        assert increase.verdict.decision is VerdictDecision.REJECTED
+>       assert RiskCode.STATE_NOT_RESTORED in _codes(increase)
+E       AssertionError: assert <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'> in (<RiskCode.LIVE_NOT_AUTHORIZED: 'NTC.LIVE_NOT_AUTHORIZED'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>)
+E        +  where <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'> = RiskCode.STATE_NOT_RESTORED
+E        +  and   (<RiskCode.LIVE_NOT_AUTHORIZED: 'NTC.LIVE_NOT_AUTHORIZED'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>) = _codes(GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIVE_NOT_AUTHORIZED: 'NTC.LIVE_NOT_AUTHORIZED'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='a8220f27ace657fead3b7995f8b64a5197957dd5356e49ed2254c05b05076576', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='bcd88889a43a16c7145092f1425d0c9c4161eb271268cab1ae46c03544963c1a', gates=GateReport(codes=(<RiskCode.LIVE_NOT_AUTHORIZED: 'NTC.LIVE_NOT_AUTHORIZED'>, <RiskCode.POSITION_CONFLICT: 'RISK.POSITION_CONFLICT'>, <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.VENUE_STATE_UNKNOWN: 'NTC.VENUE_STATE_UNKNOWN'>, <RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>, <RiskCode.GUARD_BLOCKED: 'NTC.GUARD_BLOCKED'>), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None))
+
+tests/unit/risk/test_engine_evaluate.py:1189: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_durable_unrestored_live_state_refuses_increases_and_admits_reductions
+1 failed in 1.86s

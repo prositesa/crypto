@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_k8_every_phase_4_key_is_read_outside_trader_config",
+   "kind": "failed",
+   "fingerprint": "aac273dfbe120bc41c0bdbab307da5439f3d1fd771c0e148de77450f05d1304d",
+   "lines": [
+    "E       AssertionError: assert ['risk.inv.lambda_d'] == []",
+    "E",
+    "E         Left contains one more item: 'risk.inv.lambda_d'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'risk.inv.lambda_d',",
+    "E         + ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,47 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_the_release_identity_follows_every_risk_source_byte_and_nothing_else ___
+
+tmp_path = PosixPath('/scratch/row-H4-R11-C6-M21-64806b0897eb/basetemp/test_the_release_identity_foll0')
+
+    def test_the_release_identity_follows_every_risk_source_byte_and_nothing_else(
+        tmp_path: Path,
+    ) -> None:
+        root = tmp_path / "src"
+        _copy_sources(root)
+        original = risk_release_sha256(root)
+        assert original == risk_release_sha256()  # the copy is the same release
+        (root / "trader_domain" / "candles.py").write_bytes(b"# not a risk source\n")
+        (root / "trader" / "risk" / "notes.txt").write_bytes(b"not python\n")
+        assert risk_release_sha256(root) == original
+        engine = root / "trader" / "risk" / "engine.py"
+        text = engine.read_bytes()
+        engine.write_bytes(text + b"\n")
+        assert risk_release_sha256(root) != original
+        engine.write_bytes(text)
+        assert risk_release_sha256(root) == original
+        book = root / "trader_domain" / "risk_book.py"
+        book.rename(root / "trader_domain" / "risk_book2.py")
+>       assert risk_release_sha256(root) != original  # a renamed file is another release
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6' != 'a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6'
+E        +  where 'a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6' = risk_release_sha256(PosixPath('/scratch/row-H4-R11-C6-M21-64806b0897eb/basetemp/test_the_release_identity_foll0/src'))
+
+tests/unit/ctl/test_risk_engine_wiring.py:827: AssertionError
+_____ test_the_release_identity_names_the_risk_sources_of_the_running_tree _____
+
+    def test_the_release_identity_names_the_risk_sources_of_the_running_tree() -> None:
+        identity = risk_release_sha256()
+        assert len(identity) == 64
+        assert int(identity, 16) >= 0
+>       assert identity == _oracle(SOURCE_ROOT) == risk_release_sha256(SOURCE_ROOT)
+E       AssertionError: assert 'a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6' == '15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de'
+E         
+E         - 15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de
+E         + a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6
+
+tests/unit/ctl/test_risk_engine_wiring.py:805: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_names_the_risk_sources_of_the_running_tree
+2 failed in 3.56s

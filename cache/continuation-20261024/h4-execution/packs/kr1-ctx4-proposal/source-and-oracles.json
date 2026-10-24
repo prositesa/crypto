@@ -1,0 +1,127 @@
+{
+  "source_pins": {
+    "src/trader_domain/risk_money.py": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+    "tests/unit/risk/test_kraken_rows.py": "148618ca4cb6df056a6490cafae2e350fb23f5154370634064a9adbad37eb166",
+    "src/trader/config/consistency.py": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+    "tests/unit/config/test_kraken_keys.py": "ca23c16c3a064a20d2cf30cb1d8cb84e94a9f8443e4f7c87467625e6b704bc5f"
+  },
+  "functions": {
+    "src/trader_domain/risk_money.py::FundingCaps.lower": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "FundingCaps.lower",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 1069,
+      "first_line": 1068,
+      "end_line": 1071,
+      "ast_sha256": "6e185b125f9d8cc6d02940d8338be1a25a83ac2e6e160571fb0dce45886b64cc",
+      "source": "    @property\n    def lower(self) -> Decimal:\n        \"\"\"The lowest permissible rate: ``min_rate``, else ``-max_rate``.\"\"\"\n        return self.max_rate.copy_negate() if self.min_rate is None else self.min_rate\n",
+      "assertions": []
+    },
+    "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context": {
+      "path": "tests/unit/risk/test_kraken_rows.py",
+      "scope": "test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+      "file_sha256": "148618ca4cb6df056a6490cafae2e350fb23f5154370634064a9adbad37eb166",
+      "line": 267,
+      "first_line": 267,
+      "end_line": 288,
+      "ast_sha256": "b42654692373415c7b611b6584e9e915d82bba3e579354942a50f2324f3ed129",
+      "source": "def test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context() -> None:\n    observed = funding(\"-0.000123456789\", None)\n    detailed_caps = FundingCaps(max_rate=D(\"0.00123456789\"), min_rate=None)\n    caps = PositionCaps(\n        max_position_size=None,\n        max_open_interest_usd=None,\n        max_open_interest_share=D(\"0.123456789\"),\n        open_interest=D(\"987.654321\"),\n    )\n    with localcontext() as context:\n        context.prec = 2\n        context.traps[Inexact] = True\n        assert adverse_hourly_rate(SHORT, observed, CAPS) == D(\"0.000123456789\")\n        assert adverse_hourly_rate(SHORT, funding(\"-0.01\", None), detailed_caps) == D(\n            \"0.00123456789\"\n        )\n        quantity, code = venue_position_cap(\n            side=LONG, quantity=D(999), held=D(0), price=D(1), caps=caps, step=D(\"0.000001\")\n        )\n    exact = Fraction(\"0.123456789\") * Fraction(\"987.654321\")\n    assert Fraction(quantity) <= exact < Fraction(quantity) + Fraction(1, 1_000_000)\n    assert code is RiskCode.VENUE_POSITION_CAP\n",
+      "assertions": [
+        "assert Fraction(quantity) <= exact < Fraction(quantity) + Fraction(1, 1_000_000)",
+        "assert code is RiskCode.VENUE_POSITION_CAP",
+        "assert adverse_hourly_rate(SHORT, observed, CAPS) == D(\"0.000123456789\")",
+        "assert adverse_hourly_rate(SHORT, funding(\"-0.01\", None), detailed_caps) == D(\n            \"0.00123456789\"\n        )"
+      ]
+    },
+    "src/trader_domain/risk_money.py::adverse_hourly_rate": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "adverse_hourly_rate",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 1105,
+      "first_line": 1105,
+      "end_line": 1122,
+      "ast_sha256": "7ee50c8b761827776c995f33a8e7cb9af04a46fb3b0b61694ed90db7918dd790",
+      "source": "def adverse_hourly_rate(\n    side: PositionDirection, funding: HourlyFunding, caps: FundingCaps\n) -> Decimal:\n    \"\"\"``r_h``: the larger ADVERSE of the relative rate and the relative prediction, per hour, each\n    clamped by ``caps`` first (Kraken plan 4.4 R9 and 4.5): ``max(0, side x capped rate)`` over the\n    two (a long pays a rate above zero, a short one below). Zero when both favour the side.\n\n    Raises:\n        ValueError: a FLAT side, or as ``capped_hourly_rate``.\n    \"\"\"\n    sign = _sign(side)\n    if not isinstance(funding, HourlyFunding):\n        raise TypeError(\"the funding is an HourlyFunding\")\n    rates = [funding.relative_rate]\n    if funding.relative_prediction is not None:\n        rates.append(funding.relative_prediction)\n    adverse = max(_ZERO, *(sign * Fraction(capped_hourly_rate(rate, caps)) for rate in rates))\n    return _exact_decimal(adverse)\n",
+      "assertions": []
+    },
+    "src/trader_domain/risk_money.py::venue_position_cap": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "venue_position_cap",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 1385,
+      "first_line": 1385,
+      "end_line": 1425,
+      "ast_sha256": "b55c4d00f69d663496fdae0e24ed7df623f8b8b275603f271af701d35db80985",
+      "source": "def venue_position_cap(\n    *,\n    side: PositionDirection,\n    quantity: Decimal,\n    held: Decimal,\n    price: Decimal,\n    caps: PositionCaps,\n    step: Decimal,\n) -> tuple[Decimal, RiskCode | None]:\n    \"\"\"The largest quantity of ``quantity`` that the venue's caps allow on top of ``held`` (the\n    signed position in base units: above zero long), rounded DOWN to ``step``, and\n    ``RISK.VENUE_POSITION_CAP`` when that is less than asked (Kraken plan 4.4, P4 AMENDMENT 10 R9).\n\n    The resulting position ``held + side x q`` stays within ``max_position_size`` and within\n    ``max_open_interest_share x open_interest`` in size, and ``q`` adds no more than\n    ``max_open_interest_usd / price - open_interest`` to the market's open interest (every unit\n    counted as new interest: the cautious side). A cap that is None does not bind.\n\n    Raises:\n        ValueError: a FLAT side; ``quantity``, ``price`` or ``step`` not above zero; ``held`` not a\n            finite Decimal; ``caps`` not a PositionCaps.\n    \"\"\"\n    sign = _sign(side)\n    wanted = _positive(quantity, \"the quantity\")\n    position = _any_sign(held, \"the held position\")\n    at = _positive(price, \"the price\")\n    _positive(step, \"the step\")\n    if not isinstance(caps, PositionCaps):\n        raise TypeError(\"the caps are a PositionCaps\")\n    room = wanted\n    size_caps = [None if caps.max_position_size is None else Fraction(caps.max_position_size)]\n    if caps.max_open_interest_share is not None and caps.open_interest is not None:\n        size_caps.append(Fraction(caps.max_open_interest_share) * Fraction(caps.open_interest))\n    for cap in size_caps:\n        if cap is not None:\n            room = min(room, max(_ZERO, cap - sign * position))\n    if caps.max_open_interest_usd is not None and caps.open_interest is not None:\n        headroom = Fraction(caps.max_open_interest_usd) / at - Fraction(caps.open_interest)\n        room = min(room, max(_ZERO, headroom))\n    allowed = _snap(room, step, ROUND_FLOOR)\n    return allowed, (None if allowed >= quantity else RiskCode.VENUE_POSITION_CAP)\n",
+      "assertions": []
+    },
+    "src/trader/config/consistency.py::ceiling_issues": {
+      "path": "src/trader/config/consistency.py",
+      "scope": "ceiling_issues",
+      "file_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "line": 149,
+      "first_line": 149,
+      "end_line": 184,
+      "ast_sha256": "a1b340479bfefeca5f62da1ba955b04046bb2728ce5db0c2ab3bc9ef54ade572",
+      "source": "def ceiling_issues(\n    values: Mapping[str, object], view: CeilingView | None, *, basis_ceiling: Decimal | None\n) -> list[ConfigIssue]:\n    \"\"\"The refusals of ``values`` against the safe box's ceilings (Kraken task KR1, module\n    docstring): the Kraken taker-fee cap above ``view.f_v[KRAKEN] x 10000`` (bps), and the basis\n    limit above ``basis_ceiling``. Each is one CONTRADICTION that names its key and carries its\n    NEEDS_YOU line and fix line, never a value. A rule whose key or ceiling is absent is not\n    judged (a view without a Kraken fee ceiling, no basis ceiling: the gap of the module\n    docstring).\n    \"\"\"\n    issues: list[ConfigIssue] = []\n    fee_cap = _decimal(values.get(FEE_CAP_KEY))\n    ceiling = None if view is None else _decimal(view.f_v.get(VenueId.KRAKEN))\n    if (\n        fee_cap is not None\n        and ceiling is not None\n        and Fraction(fee_cap) > Fraction(ceiling) * Fraction(BPS_PER_UNIT)\n    ):\n        issues.append(\n            ConfigIssue(\n                IssueKind.CONTRADICTION,\n                FEE_CAP_KEY,\n                f\"{FEE_CEILING_NEEDS_YOU.en}: {FEE_CEILING_FIX.en}\",\n            )\n        )\n    basis = _decimal(values.get(MAX_BASIS_KEY))\n    bound = _decimal(basis_ceiling)\n    if basis is not None and bound is not None and basis > bound:\n        issues.append(\n            ConfigIssue(\n                IssueKind.CONTRADICTION,\n                MAX_BASIS_KEY,\n                f\"{BASIS_CEILING_NEEDS_YOU.en}: {BASIS_CEILING_FIX.en}\",\n            )\n        )\n    return issues\n",
+      "assertions": []
+    },
+    "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context": {
+      "path": "tests/unit/config/test_kraken_keys.py",
+      "scope": "test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context",
+      "file_sha256": "ca23c16c3a064a20d2cf30cb1d8cb84e94a9f8443e4f7c87467625e6b704bc5f",
+      "line": 122,
+      "first_line": 122,
+      "end_line": 131,
+      "ast_sha256": "88924856e1f6129973da03c9322ffec5ee43ca06a2d7d23471d254574b64fd62",
+      "source": "def test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context() -> None:\n    view = replace(\n        decode(CeilingView, wire.encode(samples.ceiling_view())),\n        f_v={VenueId.KRAKEN: Decimal(\"0.001000000001\")},\n    )\n    values = {k.VENUE_KRAKEN_FEE_MAX_TAKER_BPS.name: Decimal(\"10.000000011\")}\n    with localcontext() as context:\n        context.prec = 2\n        context.traps[Inexact] = True\n        assert len(ceiling_issues(values, view, basis_ceiling=None)) == 1\n",
+      "assertions": [
+        "assert len(ceiling_issues(values, view, basis_ceiling=None)) == 1"
+      ]
+    },
+    "tests/unit/risk/test_kraken_rows.py::funding": {
+      "path": "tests/unit/risk/test_kraken_rows.py",
+      "scope": "funding",
+      "file_sha256": "148618ca4cb6df056a6490cafae2e350fb23f5154370634064a9adbad37eb166",
+      "line": 50,
+      "first_line": 50,
+      "end_line": 56,
+      "ast_sha256": "371273d490868871750e20affc740151139343a02a50c25b5eb98490d74fe405",
+      "source": "def funding(rate: str, prediction: str | None) -> HourlyFunding:\n    return HourlyFunding(\n        relative_rate=D(rate),\n        relative_prediction=None if prediction is None else D(prediction),\n        absolute_rate=D(\"99999\"),\n        absolute_prediction=D(\"1.5668\"),\n    )\n",
+      "assertions": []
+    },
+    "src/trader_domain/risk_money.py::capped_hourly_rate": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "capped_hourly_rate",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 1074,
+      "first_line": 1074,
+      "end_line": 1083,
+      "ast_sha256": "dd9a213cbee0fd7797c34a074ab038a08bf9942ea3082f282473fdef4b409131",
+      "source": "def capped_hourly_rate(rate: Decimal, caps: FundingCaps) -> Decimal:\n    \"\"\"``rate`` (relative, per hour) clamped into ``[caps.lower, caps.max_rate]``, exactly.\n\n    Raises:\n        ValueError: ``rate`` is not a finite Decimal, or ``caps`` is not a FundingCaps.\n    \"\"\"\n    value = _finite(rate, \"the hourly funding rate\")\n    if not isinstance(caps, FundingCaps):\n        raise TypeError(\"the caps are a FundingCaps\")\n    return min(max(value, caps.lower), caps.max_rate)\n",
+      "assertions": []
+    },
+    "src/trader_domain/risk_money.py::_exact_decimal": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "_exact_decimal",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 283,
+      "first_line": 283,
+      "end_line": 286,
+      "ast_sha256": "0a33c4f2227631948f0d8f6c713bbb8040ec9ba97044cc2bd77e4f8476efa5ab",
+      "source": "def _exact_decimal(value: Fraction) -> Decimal:\n    \"\"\"The Decimal of a rational whose denominator divides a power of ten (no rounding: a value\n    that has no exact decimal raises ``decimal.Inexact``).\"\"\"\n    return _EXACT.divide(Decimal(value.numerator), Decimal(value.denominator))\n",
+      "assertions": []
+    },
+    "src/trader_domain/risk_money.py::_snap": {
+      "path": "src/trader_domain/risk_money.py",
+      "scope": "_snap",
+      "file_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "line": 298,
+      "first_line": 298,
+      "end_line": 302,
+      "ast_sha256": "26097d2c82e22f1b97e66f837290e821eed2248c497899f012f2371676c717fb",
+      "source": "def _snap(value: Fraction, quantum: Decimal, rounding: str) -> Decimal:\n    \"\"\"``value`` as a whole number of ``quantum`` (a step, a tick, ``MONEY_QUANTUM``), rounded\n    down (ROUND_FLOOR) or up (ROUND_CEILING), exactly.\"\"\"\n    count = _whole(value / Fraction(quantum), rounding)\n    return _EXACT.multiply(Decimal(count), quantum)\n",
+      "assertions": []
+    }
+  }
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="7.472" timestamp="2026-10-24T09:12:23.730454+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.config.test_risk_keys" name="test_k8_every_phase_4_key_is_read_outside_trader_config" time="6.737"><failure message="AssertionError: assert ['risk.inv.lambda_d'] == []&#10;  &#10;  Left contains one more item: 'risk.inv.lambda_d'&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     'risk.inv.lambda_d',&#10;  + ]">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_k8_every_phase_4_key_is_read_outside_trader_config(defaults: Settings) -&gt; None:
+        """K8: each of the 114 keys is read by a production module outside src/trader/config (its
+        exact name or its constant), or RiskLimitSet.from_values consumes it by its exact name in a
+        production module that builds the set from the settings. The real unread set is empty.
+        That each read reaches a decision term is the companion's to show: every non-limit key is
+        changed by a test of tests/unit/ctl/test_risk_engine_wiring.py."""
+        trees = _production_trees()
+        reads: dict[str, set[str]] = {name: set() for name in PHASE_4_NAMES}
+        for label, tree in trees:
+            for name in _reads_in(tree):
+                reads[name].add(label)
+        builders = [
+            label
+            for label, tree in trees
+            if _calls_the_limit_set(tree) and label != "src/trader_domain/risk_limits.py"
+        ]
+        assert "src/trader/admin/ctl/virtual_account.py" in builders
+        consumed = _consumed_by_the_limit_set(defaults)
+        assert consumed == set(LIMIT_NAMES)  # every hard limit, by its exact name, and nothing else
+        unread = [name for name in PHASE_4_NAMES if not reads[name] and name not in consumed]
+&gt;       assert unread == []
+E       AssertionError: assert ['risk.inv.lambda_d'] == []
+E         
+E         Left contains one more item: 'risk.inv.lambda_d'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'risk.inv.lambda_d',
+E         + ]
+
+tests/unit/config/test_risk_keys.py:872: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else",
+   "kind": "failed",
+   "fingerprint": "2324a891d8590b4d613821dd33a8a8c1dbcbf710a47cdc7cc8b451e6cfd079b1",
+   "lines": [
+    "E       AssertionError: assert 'a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6' != 'a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6'",
+    "E        +  where 'a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6' = risk_release_sha256(PosixPath('<tmp>'))"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_names_the_risk_sources_of_the_running_tree",
+   "kind": "failed",
+   "fingerprint": "cdebeae7c77a26b156976b7c7d8805b74eabba90a0cc71c26a28f34b6f3cb1a9",
+   "lines": [
+    "E       AssertionError: assert 'a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6' == '15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de'",
+    "E",
+    "E         - 15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de",
+    "E         + a096c9a80844c485f9a57f24a437e5c9dea7652476c524be89fe41fd970eb5f6"
+   ]
+  }
+ ],
+ "skips": {}
+}

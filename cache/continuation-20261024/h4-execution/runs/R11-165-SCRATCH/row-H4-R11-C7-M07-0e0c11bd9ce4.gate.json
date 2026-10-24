@@ -1,0 +1,33 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_failing_journal_never_refuses_the_reduction",
+   "kind": "failed",
+   "fingerprint": "5fac30f6ba08f0bad352a6ca4d79f80d62b819caa5ba08cd2ae090af78c2a69d",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quanti",
+    "E        +    where RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap",
+    "E        +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_whose_record_cannot_be_written_is_returned_journaled_and_counted[CLOSE]",
+   "kind": "failed",
+   "fingerprint": "47933db5c46223f95f05b8842e99517a2003f1f6be49f39480eadb593d1ed8be",
+   "lines": [
+    "E       AssertionError: assert GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quantity=None, ",
+    "E",
+    "E         Full diff:",
+    "E         - GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leve",
+    "E         + GateAnswer(verdict=RiskVerdict(intent_id='ti_C9FKC6H5BNBHHDJHSEFYK98TGX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,), binding_constraint=None, approved_quantity=None, approved_notional_u"
+   ]
+  }
+ ],
+ "skips": {}
+}

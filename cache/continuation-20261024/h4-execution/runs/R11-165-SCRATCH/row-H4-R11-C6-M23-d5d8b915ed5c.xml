@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="8" time="4.032" timestamp="2026-10-24T09:12:15.051772+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_unkeyed_terms_and_the_root_refuse_inexact_values[bracket_max_age_ns]" time="0.635"><failure message="Failed: DID NOT RAISE TypeError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'bracket_max_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -&gt; None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+&gt;       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_unkeyed_terms_and_the_root_refuse_inexact_values[entry_slippage_bps]" time="0.001"><failure message="Failed: DID NOT RAISE TypeError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'entry_slippage_bps'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -&gt; None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+&gt;       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_unkeyed_terms_and_the_root_refuse_inexact_values[integrity_enabled]" time="0.001"><failure message="Failed: DID NOT RAISE TypeError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'integrity_enabled'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -&gt; None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+&gt;       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_unkeyed_terms_and_the_root_refuse_inexact_values[integrity_max_age_ns]" time="0.001"><failure message="Failed: DID NOT RAISE TypeError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'integrity_max_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -&gt; None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+&gt;       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_unkeyed_terms_and_the_root_refuse_inexact_values[max_price_age_ns]" time="0.001"><failure message="Failed: DID NOT RAISE TypeError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'max_price_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -&gt; None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+&gt;       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_unkeyed_terms_and_the_root_refuse_inexact_values[operating_max_age_ns]" time="0.001"><failure message="Failed: DID NOT RAISE TypeError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'operating_max_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -&gt; None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+&gt;       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_unkeyed_terms_and_the_root_refuse_inexact_values[schedule_max_age_ns]" time="0.001"><failure message="Failed: DID NOT RAISE TypeError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'schedule_max_age_ns'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -&gt; None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+&gt;       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_unkeyed_terms_and_the_root_refuse_inexact_values[stop_slippage_bps]" time="0.001"><failure message="Failed: DID NOT RAISE TypeError">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x763459f7d400&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(663550, 663550))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+field = 'stop_slippage_bps'
+
+    @pytest.mark.parametrize("field", sorted(INEXACT))
+    def test_unkeyed_terms_and_the_root_refuse_inexact_values(
+        runtime: VirtualAccountRuntime, defaults: Settings, field: str
+    ) -&gt; None:
+        good = _rig_free_unkeyed()
+        assert set(INEXACT) == {item.name for item in fields(UnkeyedTerms)}
+        given = {item.name: getattr(good, item.name) for item in fields(UnkeyedTerms)}
+&gt;       with pytest.raises(TypeError, match="unkeyed terms"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/ctl/test_risk_engine_wiring.py:764: Failed</failure></testcase></testsuite></testsuites>

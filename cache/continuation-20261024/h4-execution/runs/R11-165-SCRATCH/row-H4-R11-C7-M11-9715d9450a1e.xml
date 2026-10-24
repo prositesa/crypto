@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.830" timestamp="2026-10-24T09:14:22.272026+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_lost_publication_race_is_decided_again_within_its_bound[1]" time="0.436"><failure message="assert 1 == (1 + 1)">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x72a7b4f176f0&gt;
+lost = 1
+
+    @pytest.mark.parametrize("lost", [1, 4])
+    def test_a_lost_publication_race_is_decided_again_within_its_bound(
+        monkeypatch: pytest.MonkeyPatch, lost: int
+    ) -&gt; None:
+        rig = _rig(_simulation_world(1))
+        intent = rig.world.intents[0]
+        commit = rig.repository.commit
+        attempts: list[PreparedDecision] = []
+    
+        def racing(unit: PreparedDecision) -&gt; Committed | Stale | CashBudgetRejected:
+            attempts.append(unit)
+            if unit.reservation_spec is not None and len(attempts) &lt;= lost:
+                return Stale(unit.expected)
+            return commit(unit)
+    
+        monkeypatch.setattr(rig.repository, "commit", racing)
+        answer = asyncio.run(rig.engine.evaluate(intent))
+&gt;       assert rig.source.calls[intent.intent_id] == lost + (1 if lost &lt; 4 else 0)
+E       assert 1 == (1 + 1)
+
+tests/unit/risk/test_engine_evaluate.py:1473: AssertionError</failure></testcase></testsuite></testsuites>

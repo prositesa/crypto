@@ -33,6 +33,8 @@ from trader_safebox.guard import rules
 
 D = Decimal
 F = Fraction
+WORLDS = ((D(".005"), D(100)), (D(".001"), D(10_000)))
+WORLD_IDS = ("human005-small", "human001-large")
 
 def _human_identity(risk: Decimal) -> str:
     """Explicit fixture-only HUMAN class-H identity; no core output supplies it."""
@@ -246,14 +248,8 @@ def _raw_output(approval: ApprovedOrderIntent) -> tuple[rules.GuardRequest, wire
     return request, envelope
 
 
-@pytest.fixture(
-    params=[(D(".005"), D(100)), (D(".001"), D(10_000))],
-    ids=["human005-small", "human001-large"],
-)
-def bridge(request: pytest.FixtureRequest) -> Bridge:
+def _bridge(human_risk: Decimal, notional: Decimal) -> Bridge:
     """Native approval must succeed before the independent guard or any counterfactual runs."""
-    human_risk, notional = request.param
-    assert isinstance(human_risk, Decimal) and isinstance(notional, Decimal)
     case = on_book(
         family_case(
             family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100), notional=notional,
@@ -297,12 +293,20 @@ def bridge(request: pytest.FixtureRequest) -> Bridge:
     return Bridge(guard, approval, emitted, envelope, human_risk)
 
 
-def test_native_approved_entry_passes_frozen_fake_guard(bridge: Bridge) -> None:
+@pytest.mark.parametrize(("human_risk", "notional"), WORLDS, ids=WORLD_IDS)
+def test_native_approved_entry_passes_frozen_fake_guard(
+    human_risk: Decimal, notional: Decimal
+) -> None:
+    bridge = _bridge(human_risk, notional)
     assert bridge.guard.check(bridge.request, envelope=bridge.envelope).verdict is rules.Verdict.PASS
 
 
-def test_human_ceiling_raw_output_counterfactual_is_refused(bridge: Bridge) -> None:
+@pytest.mark.parametrize(("human_risk", "notional"), WORLDS, ids=WORLD_IDS)
+def test_human_ceiling_raw_output_counterfactual_is_refused(
+    human_risk: Decimal, notional: Decimal
+) -> None:
     """An independently simulated bad raw output, not an actually mutated decide()."""
+    bridge = _bridge(human_risk, notional)
     # Fraction oracle from GR-1: EP-S + f_v*(EP+S) + a*S, at the stated raw fields.
     unit_loss = F(100 - 99) + F(".0006") * (100 + 99) + F(".002") * 99
     assert unit_loss == F(6587, 5000)
@@ -320,7 +324,11 @@ def test_human_ceiling_raw_output_counterfactual_is_refused(bridge: Bridge) -> N
 
 
 @pytest.mark.parametrize("field", ["hash", "sequence", "ceiling"])
-def test_fake_guard_never_adopts_an_unpublished_core_citation(bridge: Bridge, field: str) -> None:
+@pytest.mark.parametrize(("human_risk", "notional"), WORLDS, ids=WORLD_IDS)
+def test_fake_guard_never_adopts_an_unpublished_core_citation(
+    human_risk: Decimal, notional: Decimal, field: str
+) -> None:
+    bridge = _bridge(human_risk, notional)
     envelope = bridge.envelope
     if field == "hash":
         envelope = replace(envelope, guard_facts_sha256="0" * 64)

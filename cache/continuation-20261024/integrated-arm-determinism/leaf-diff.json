@@ -1,0 +1,128 @@
+{
+  "status": "TWO_SOURCE_NATIVE_JSON_DIFF_PROBE_COMPLETE_OLD_PINS_VERIFIED",
+  "created_utc": "2026-10-24T01:47:27.466195+00:00",
+  "test_runner_executions": 0,
+  "native_case_evaluations": 4,
+  "runs": [
+    {
+      "label": "old0525",
+      "head": "0525a5d58c96d1daa97ba9b26aceec191d2fb4e8",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\read_native_answers.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\source",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\old0525-answers.json"
+      ],
+      "imports_pinned": 64,
+      "import_hashes_match_manifest": true,
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\old0525-answers.json",
+      "output_sha256": "b4522b363c8f06b6514f46b6cf913cba850a26ea767dde0c41712a392be3f437"
+    },
+    {
+      "label": "new1f",
+      "head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\read_native_answers.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\new1f-answers.json"
+      ],
+      "imports_pinned": 68,
+      "import_hashes_match_manifest": true,
+      "output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\integrated-arm-determinism\\new1f-answers.json",
+      "output_sha256": "b403cde25827687d5c788bba3acdd92bf04065c5fa0f474f593bd18bd4f75527"
+    }
+  ],
+  "leaf_differences": {
+    "golden": {
+      "answer": [
+        {
+          "path": "/approval/approval_hash",
+          "old": "9286b47a9d5c30e76085d6ce1eae116de419bb1d66489cafea9be17c56d7b820",
+          "new": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13"
+        },
+        {
+          "path": "/approval/verdict_hash",
+          "old": "e6bde2726ff0afc4dca14839124bb10de7fea80e18b99e2a02b4e8266f5f7542",
+          "new": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7"
+        },
+        {
+          "path": "/verdict/utilization/11/headroom_after",
+          "old": "-11",
+          "new": "3"
+        },
+        {
+          "path": "/verdict/utilization/11/used",
+          "old": "17",
+          "new": "3"
+        }
+      ],
+      "record": [
+        {
+          "path": "/record_hash",
+          "old": "9be49f9c5f9e9b078bf11cb6ca62497e7ba74e12b356ddea35fec53e9fb7c6cb",
+          "new": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4"
+        },
+        {
+          "path": "/verdict/utilization/11/headroom_after",
+          "old": "-11",
+          "new": "3"
+        },
+        {
+          "path": "/verdict/utilization/11/used",
+          "old": "17",
+          "new": "3"
+        }
+      ]
+    },
+    "two_venues": {
+      "answer": [
+        {
+          "path": "/approval/approval_hash",
+          "old": "ffa9d6a27282f8f1b30660837d55b76b578848d0aef33ba0e6d3bc0b84f94383",
+          "new": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58"
+        },
+        {
+          "path": "/approval/verdict_hash",
+          "old": "ead0b66ce21ffc483ae8200f5458e0e164b8ec209c6c56e9e2fc22c684575ba2",
+          "new": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d"
+        },
+        {
+          "path": "/verdict/utilization/11/headroom_after",
+          "old": "-11",
+          "new": "3"
+        },
+        {
+          "path": "/verdict/utilization/11/used",
+          "old": "17",
+          "new": "3"
+        }
+      ],
+      "record": [
+        {
+          "path": "/record_hash",
+          "old": "e4638e1d16ca9c69ce36736984ebac8113484b17d542f7a57886c2c3c3424b65",
+          "new": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9"
+        },
+        {
+          "path": "/verdict/utilization/11/headroom_after",
+          "old": "-11",
+          "new": "3"
+        },
+        {
+          "path": "/verdict/utilization/11/used",
+          "old": "17",
+          "new": "3"
+        }
+      ]
+    }
+  },
+  "source_or_golden_edits": false,
+  "semantic_assessment_pending": true
+}

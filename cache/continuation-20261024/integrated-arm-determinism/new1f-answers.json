@@ -1,0 +1,1123 @@
+{
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source",
+  "cases": {
+    "golden": {
+      "pinned": {
+        "answer": "02058141aa516ec8c5e5d41462f7c8b0431c5f01b75bc2d2e1ce7ee2889a0a21",
+        "record": "6b909b273c5ce1bb009b7fb0ff4b6fcbff1d6b58aec866a0fcff82efa3813fce",
+        "verdict_hash": "e6bde2726ff0afc4dca14839124bb10de7fea80e18b99e2a02b4e8266f5f7542",
+        "approval_hash": "9286b47a9d5c30e76085d6ce1eae116de419bb1d66489cafea9be17c56d7b820",
+        "record_hash": "9be49f9c5f9e9b078bf11cb6ca62497e7ba74e12b356ddea35fec53e9fb7c6cb",
+        "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+        "policy_hash": "f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3",
+        "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870"
+      },
+      "observed": {
+        "answer": "5665a5337dc3045fc4913eb3687ecf6c2a81e31f9b4d724e4c1c4da7509e253b",
+        "record": "f9d5f224816032b7e80499557a7969d01754752f189eeaeec13e285d15ff011f",
+        "verdict_hash": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7",
+        "approval_hash": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13",
+        "record_hash": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4",
+        "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+        "policy_hash": "f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3",
+        "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870"
+      },
+      "matches_pinned": false,
+      "decision": "APPROVED_CLIPPED",
+      "approved_quantity": "15.000",
+      "independent_verify": true,
+      "answer": {
+        "approval": {
+          "approval_hash": "b5f13848160acdc7916bd78d6ade268461e6bbc4d19541c039ac5cce399cfa13",
+          "book": "PAPER",
+          "entry_price": "100",
+          "family": "CRYPTO_PERPETUAL",
+          "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+          "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+          "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+          "margin_asset": "USDT",
+          "order_kind": "LIMIT",
+          "preconditions": [
+            "FLAT_FOR_MARGIN_TYPE_CHANGE"
+          ],
+          "price_tick": "0.01",
+          "provenance": {
+            "authority_kind": null,
+            "authority_ref": null,
+            "bracket_sha256": "abd47119ffaba726652dd746d19fbe2acba850bf1f51591677dd20240a9f1033",
+            "ceiling_set_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "declared_stop": "99",
+            "guard_facts_seq": 1,
+            "guard_snapshot_sha256": "c53c553e5ea5edaeaba36605b1c1e0910f8ca374988f6fdd64f0dd9cc256280e",
+            "mark_event_ms": 1791619201000,
+            "origin": "MANUAL",
+            "reference_symbol": "BTCUSDT",
+            "worst_entry_price": "100"
+          },
+          "quantity": "15",
+          "quantity_step": "0.001",
+          "reduce_only": false,
+          "reservation_id": null,
+          "side": "BUY",
+          "stop": {
+            "close_position": true,
+            "order_type": "STOP_MARKET",
+            "quantity": null,
+            "trigger_price": "99",
+            "working_type": "MARK_PRICE"
+          },
+          "symbol": "BTCUSDT",
+          "take_profits": [],
+          "target_leverage": 5,
+          "target_margin_type": "ISOLATED",
+          "time_in_force": "GTC",
+          "valid_until_utc_ns": 1791619206000000000,
+          "venue": "USD_M",
+          "verdict_hash": "8e1d5f9ac3e430fd76260340f809ae84b771cb1e5387a4b3da7564d837d2aec7"
+        },
+        "verdict": {
+          "approved_notional_fraction": "0.15",
+          "approved_notional_usd": "1500",
+          "approved_quantity": "15",
+          "binding_constraint": "RISK.LIMIT_STRESS_LOSS",
+          "binding_scope": "VENUE",
+          "book": "PAPER",
+          "cvar_contribution_fraction": null,
+          "decision": "APPROVED_CLIPPED",
+          "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870",
+          "dry_run": false,
+          "effect": "RISK_INCREASING",
+          "effective_leverage": 5,
+          "engine_version": "p4-r10",
+          "gates": {
+            "codes": [],
+            "notes": [
+              "guard facts: PAPER",
+              "guard facts: PAPER (sbox unavailable)",
+              "market integrity: INACTIVE (explicit HUMAN policy)"
+            ]
+          },
+          "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+          "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+          "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+          "limit_set_status": "REGISTRY_DEFAULT",
+          "liq_distance_fraction": "0.1959",
+          "liq_price_estimate": "80.41",
+          "liq_required_fraction": "0.08",
+          "margin_asset": "USDT",
+          "margin_type": "ISOLATED",
+          "max_loss_fraction": "0.0015",
+          "policy_hash": "f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3",
+          "reason_codes": [
+            "RISK.SIZE_CLIPPED",
+            "RISK.LIMIT_STRESS_LOSS"
+          ],
+          "reservation_id": null,
+          "risk_reward_net": null,
+          "utilization": [
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_POSITION_NOTIONAL",
+              "headroom_after": "1000",
+              "limit": "2500",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_UNDERLYING",
+              "headroom_after": "1000",
+              "limit": "2500",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_FAMILY",
+              "headroom_after": "134.847",
+              "limit": "150",
+              "used": "15.153"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+              "headroom_after": "13484.7",
+              "limit": "15000",
+              "used": "1515.3"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+              "headroom_after": "8484.7",
+              "limit": "10000",
+              "used": "1515.3"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_OPEN_RISK",
+              "headroom_after": "134.847",
+              "limit": "150",
+              "used": "15.153"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_CORRELATION",
+              "headroom_after": "84.898",
+              "limit": "100",
+              "used": "15.102"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_STRESS_LOSS",
+              "headroom_after": "0",
+              "limit": "300",
+              "used": "300"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_STRESS_LOSS",
+              "headroom_after": "745.104",
+              "limit": "1200",
+              "used": "454.896"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_MARGIN_BUDGET",
+              "headroom_after": "5684.7",
+              "limit": "6000",
+              "used": "315.3"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.INSUFFICIENT_MARGIN",
+              "headroom_after": "7499.7",
+              "limit": "8999.7",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_OPEN_POSITIONS",
+              "headroom_after": "3",
+              "limit": "6",
+              "used": "3"
+            }
+          ],
+          "valid_until_utc_ns": 1791619206000000000,
+          "venue": "USD_M",
+          "worst_case_loss_r": "0.6"
+        }
+      },
+      "record": {
+        "at_utc_ns": 1791619201000000456,
+        "book": "PAPER",
+        "intent": {
+          "action": "ENTER_LONG",
+          "authority_kind": null,
+          "authority_ref": null,
+          "authority_scope": null,
+          "authority_valid_until_utc_ns": null,
+          "book": "PAPER",
+          "created_utc_ns": 1791619200000000000,
+          "decision_id": "dec_01JA0000000000000000000000",
+          "entry_price": "100",
+          "evidence_refs": [
+            "snp_01JC0000000000000000000000"
+          ],
+          "expected_value_r": "0.3",
+          "invalidation_price": null,
+          "leg": 0,
+          "leverage_request": null,
+          "margin_type_pref": null,
+          "opportunity_id": "opp_01JC0000000000000000000000",
+          "order_kind": "LIMIT",
+          "origin": "MANUAL",
+          "protection": {
+            "stop": {
+              "trigger_price": "99",
+              "working_type": "MARK_PRICE"
+            },
+            "take_profits": [],
+            "trailing": null
+          },
+          "raw_confidence": "0.6",
+          "reduce_fraction": null,
+          "reference_symbol": "BTCUSDT",
+          "risk_reward": "2",
+          "sizing": {
+            "basis": "NOTIONAL_FRACTION",
+            "value": "0.25"
+          },
+          "strategy_version_id": "brk_vol@v1.2#9f3a1c22",
+          "symbol": "BTCUSDT",
+          "target_ref": "NONE",
+          "time_in_force": "GTC",
+          "timeframe": "1h",
+          "trade_ref": "NEW",
+          "trigger_ref": "opp_01JC0000000000000000000000",
+          "venue": "USD_M"
+        },
+        "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+        "prev_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "record_hash": "af5c4e69ec5159941b4df9b7ad9cd57a190a803a462ae626369e99f9ac30b2f4",
+        "record_kind": "RISK_CHECK",
+        "verdict": {
+          "approved_notional_fraction": "0.15",
+          "approved_notional_usd": "1500",
+          "approved_quantity": "15",
+          "binding_constraint": "RISK.LIMIT_STRESS_LOSS",
+          "binding_scope": "VENUE",
+          "book": "PAPER",
+          "cvar_contribution_fraction": null,
+          "decision": "APPROVED_CLIPPED",
+          "derived_hash": "bef9d9fd704aee3e8bf5343b9ad4254c02a7f2b9c72617782524411164ef0870",
+          "dry_run": false,
+          "effect": "RISK_INCREASING",
+          "effective_leverage": 5,
+          "engine_version": "p4-r10",
+          "gates": {
+            "codes": [],
+            "notes": [
+              "guard facts: PAPER",
+              "guard facts: PAPER (sbox unavailable)",
+              "market integrity: INACTIVE (explicit HUMAN policy)"
+            ]
+          },
+          "inputs_hash": "a5f0fb006d4f729646ad8d954ae7cf1a1890eab889414e00947c42d0f281d071",
+          "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+          "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+          "limit_set_status": "REGISTRY_DEFAULT",
+          "liq_distance_fraction": "0.1959",
+          "liq_price_estimate": "80.41",
+          "liq_required_fraction": "0.08",
+          "margin_asset": "USDT",
+          "margin_type": "ISOLATED",
+          "max_loss_fraction": "0.0015",
+          "policy_hash": "f2b1334d21c2403c7c183bf3a37e7bed747fe44021f7c9819c3030c1acfe49e3",
+          "reason_codes": [
+            "RISK.SIZE_CLIPPED",
+            "RISK.LIMIT_STRESS_LOSS"
+          ],
+          "reservation_id": null,
+          "risk_reward_net": null,
+          "utilization": [
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_POSITION_NOTIONAL",
+              "headroom_after": "1000",
+              "limit": "2500",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_UNDERLYING",
+              "headroom_after": "1000",
+              "limit": "2500",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_FAMILY",
+              "headroom_after": "134.847",
+              "limit": "150",
+              "used": "15.153"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+              "headroom_after": "13484.7",
+              "limit": "15000",
+              "used": "1515.3"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+              "headroom_after": "8484.7",
+              "limit": "10000",
+              "used": "1515.3"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_OPEN_RISK",
+              "headroom_after": "134.847",
+              "limit": "150",
+              "used": "15.153"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_CORRELATION",
+              "headroom_after": "84.898",
+              "limit": "100",
+              "used": "15.102"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_STRESS_LOSS",
+              "headroom_after": "0",
+              "limit": "300",
+              "used": "300"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_STRESS_LOSS",
+              "headroom_after": "745.104",
+              "limit": "1200",
+              "used": "454.896"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_MARGIN_BUDGET",
+              "headroom_after": "5684.7",
+              "limit": "6000",
+              "used": "315.3"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.INSUFFICIENT_MARGIN",
+              "headroom_after": "7499.7",
+              "limit": "8999.7",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_OPEN_POSITIONS",
+              "headroom_after": "3",
+              "limit": "6",
+              "used": "3"
+            }
+          ],
+          "valid_until_utc_ns": 1791619206000000000,
+          "venue": "USD_M",
+          "worst_case_loss_r": "0.6"
+        }
+      }
+    },
+    "two_venues": {
+      "pinned": {
+        "answer": "d40cc769e8ae0312f461c4e60e2411300facb75e6f08aac53005d4adb62fe326",
+        "record": "64871ea1d87a02d82ebbc70e7b02c504fac9e8dca06dcb595f02452a00c0897f",
+        "verdict_hash": "ead0b66ce21ffc483ae8200f5458e0e164b8ec209c6c56e9e2fc22c684575ba2",
+        "approval_hash": "ffa9d6a27282f8f1b30660837d55b76b578848d0aef33ba0e6d3bc0b84f94383",
+        "record_hash": "e4638e1d16ca9c69ce36736984ebac8113484b17d542f7a57886c2c3c3424b65",
+        "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+        "policy_hash": "2110ad03b4fdaf2bbb19144ecc7a3f6a2c25e44e4f13d414075c576920cd3467",
+        "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06"
+      },
+      "observed": {
+        "answer": "226357e08e8367c8cb3fd56f4c1df9f44af46126939232d98c38c50e115eff40",
+        "record": "63c1081c001a95b6fb8ad946e9f862da17b4d4b7824414a7437348c12d48b156",
+        "verdict_hash": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d",
+        "approval_hash": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58",
+        "record_hash": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9",
+        "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+        "policy_hash": "2110ad03b4fdaf2bbb19144ecc7a3f6a2c25e44e4f13d414075c576920cd3467",
+        "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06"
+      },
+      "matches_pinned": false,
+      "decision": "APPROVED_CLIPPED",
+      "approved_quantity": "15.000",
+      "independent_verify": true,
+      "answer": {
+        "approval": {
+          "approval_hash": "4b063c5024fc73ee767d13010abb25f4e004c02c56ede5d60b2f7ab3512f4c58",
+          "book": "PAPER",
+          "entry_price": "100",
+          "family": "CRYPTO_PERPETUAL",
+          "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+          "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+          "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+          "margin_asset": "USDT",
+          "order_kind": "LIMIT",
+          "preconditions": [
+            "FLAT_FOR_MARGIN_TYPE_CHANGE"
+          ],
+          "price_tick": "0.01",
+          "provenance": {
+            "authority_kind": null,
+            "authority_ref": null,
+            "bracket_sha256": "abd47119ffaba726652dd746d19fbe2acba850bf1f51591677dd20240a9f1033",
+            "ceiling_set_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "declared_stop": "99",
+            "guard_facts_seq": 1,
+            "guard_snapshot_sha256": "c53c553e5ea5edaeaba36605b1c1e0910f8ca374988f6fdd64f0dd9cc256280e",
+            "mark_event_ms": 1791619201000,
+            "origin": "MANUAL",
+            "reference_symbol": "BTCUSDT",
+            "worst_entry_price": "100"
+          },
+          "quantity": "15",
+          "quantity_step": "0.001",
+          "reduce_only": false,
+          "reservation_id": null,
+          "side": "BUY",
+          "stop": {
+            "close_position": true,
+            "order_type": "STOP_MARKET",
+            "quantity": null,
+            "trigger_price": "99",
+            "working_type": "MARK_PRICE"
+          },
+          "symbol": "BTCUSDT",
+          "take_profits": [],
+          "target_leverage": 5,
+          "target_margin_type": "ISOLATED",
+          "time_in_force": "GTC",
+          "valid_until_utc_ns": 1791619206000000000,
+          "venue": "USD_M",
+          "verdict_hash": "3ebdbb7697ac2fbcbd25380332cb59a4122ed4015d2e9a6be83391ffa0fc5b1d"
+        },
+        "verdict": {
+          "approved_notional_fraction": "0.15",
+          "approved_notional_usd": "1500",
+          "approved_quantity": "15",
+          "binding_constraint": "RISK.LIMIT_STRESS_LOSS",
+          "binding_scope": "VENUE",
+          "book": "PAPER",
+          "cvar_contribution_fraction": null,
+          "decision": "APPROVED_CLIPPED",
+          "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06",
+          "dry_run": false,
+          "effect": "RISK_INCREASING",
+          "effective_leverage": 5,
+          "engine_version": "p4-r10",
+          "gates": {
+            "codes": [],
+            "notes": [
+              "guard facts: PAPER",
+              "guard facts: PAPER (sbox unavailable)",
+              "market integrity: INACTIVE (explicit HUMAN policy)"
+            ]
+          },
+          "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+          "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+          "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+          "limit_set_status": "REGISTRY_DEFAULT",
+          "liq_distance_fraction": "0.1959",
+          "liq_price_estimate": "80.41",
+          "liq_required_fraction": "0.08",
+          "margin_asset": "USDT",
+          "margin_type": "ISOLATED",
+          "max_loss_fraction": "0.0015",
+          "policy_hash": "2110ad03b4fdaf2bbb19144ecc7a3f6a2c25e44e4f13d414075c576920cd3467",
+          "reason_codes": [
+            "RISK.SIZE_CLIPPED",
+            "RISK.LIMIT_STRESS_LOSS"
+          ],
+          "reservation_id": null,
+          "risk_reward_net": null,
+          "utilization": [
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_POSITION_NOTIONAL",
+              "headroom_after": "1000",
+              "limit": "2500",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_UNDERLYING",
+              "headroom_after": "1000",
+              "limit": "2500",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_FAMILY",
+              "headroom_after": "134.844",
+              "limit": "150",
+              "used": "15.156"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+              "headroom_after": "13484.4",
+              "limit": "15000",
+              "used": "1515.6"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+              "headroom_after": "8484.4",
+              "limit": "10000",
+              "used": "1515.6"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_OPEN_RISK",
+              "headroom_after": "134.844",
+              "limit": "150",
+              "used": "15.156"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_CORRELATION",
+              "headroom_after": "84.895",
+              "limit": "100",
+              "used": "15.105"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_STRESS_LOSS",
+              "headroom_after": "0",
+              "limit": "300",
+              "used": "300"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_STRESS_LOSS",
+              "headroom_after": "745.02",
+              "limit": "1200",
+              "used": "454.98"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_MARGIN_BUDGET",
+              "headroom_after": "5684.4",
+              "limit": "6000",
+              "used": "315.6"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.INSUFFICIENT_MARGIN",
+              "headroom_after": "7499.7",
+              "limit": "8999.7",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_OPEN_POSITIONS",
+              "headroom_after": "3",
+              "limit": "6",
+              "used": "3"
+            }
+          ],
+          "valid_until_utc_ns": 1791619206000000000,
+          "venue": "USD_M",
+          "worst_case_loss_r": "0.6"
+        }
+      },
+      "record": {
+        "at_utc_ns": 1791619201000000456,
+        "book": "PAPER",
+        "intent": {
+          "action": "ENTER_LONG",
+          "authority_kind": null,
+          "authority_ref": null,
+          "authority_scope": null,
+          "authority_valid_until_utc_ns": null,
+          "book": "PAPER",
+          "created_utc_ns": 1791619200000000000,
+          "decision_id": "dec_01JA0000000000000000000000",
+          "entry_price": "100",
+          "evidence_refs": [
+            "snp_01JC0000000000000000000000"
+          ],
+          "expected_value_r": "0.3",
+          "invalidation_price": null,
+          "leg": 0,
+          "leverage_request": null,
+          "margin_type_pref": null,
+          "opportunity_id": "opp_01JC0000000000000000000000",
+          "order_kind": "LIMIT",
+          "origin": "MANUAL",
+          "protection": {
+            "stop": {
+              "trigger_price": "99",
+              "working_type": "MARK_PRICE"
+            },
+            "take_profits": [],
+            "trailing": null
+          },
+          "raw_confidence": "0.6",
+          "reduce_fraction": null,
+          "reference_symbol": "BTCUSDT",
+          "risk_reward": "2",
+          "sizing": {
+            "basis": "NOTIONAL_FRACTION",
+            "value": "0.25"
+          },
+          "strategy_version_id": "brk_vol@v1.2#9f3a1c22",
+          "symbol": "BTCUSDT",
+          "target_ref": "NONE",
+          "time_in_force": "GTC",
+          "timeframe": "1h",
+          "trade_ref": "NEW",
+          "trigger_ref": "opp_01JC0000000000000000000000",
+          "venue": "USD_M"
+        },
+        "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+        "prev_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "record_hash": "470457efabffec466da594ad03c2fd47eed82873a7b1f382715455d1df35e2c9",
+        "record_kind": "RISK_CHECK",
+        "verdict": {
+          "approved_notional_fraction": "0.15",
+          "approved_notional_usd": "1500",
+          "approved_quantity": "15",
+          "binding_constraint": "RISK.LIMIT_STRESS_LOSS",
+          "binding_scope": "VENUE",
+          "book": "PAPER",
+          "cvar_contribution_fraction": null,
+          "decision": "APPROVED_CLIPPED",
+          "derived_hash": "e1805c84c8433ff2be22d45c07ca371a12688a2ada505d74088b0479cd6a0d06",
+          "dry_run": false,
+          "effect": "RISK_INCREASING",
+          "effective_leverage": 5,
+          "engine_version": "p4-r10",
+          "gates": {
+            "codes": [],
+            "notes": [
+              "guard facts: PAPER",
+              "guard facts: PAPER (sbox unavailable)",
+              "market integrity: INACTIVE (explicit HUMAN policy)"
+            ]
+          },
+          "inputs_hash": "ed296282f2edd44d30ed93a2adc2773a6e1b52b02f7c96ebec08d9a866a5dbff",
+          "intent_id": "ti_J02WC314PP7HE3S7PNVZS58E0F",
+          "limit_set_hash": "b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459",
+          "limit_set_status": "REGISTRY_DEFAULT",
+          "liq_distance_fraction": "0.1959",
+          "liq_price_estimate": "80.41",
+          "liq_required_fraction": "0.08",
+          "margin_asset": "USDT",
+          "margin_type": "ISOLATED",
+          "max_loss_fraction": "0.0015",
+          "policy_hash": "2110ad03b4fdaf2bbb19144ecc7a3f6a2c25e44e4f13d414075c576920cd3467",
+          "reason_codes": [
+            "RISK.SIZE_CLIPPED",
+            "RISK.LIMIT_STRESS_LOSS"
+          ],
+          "reservation_id": null,
+          "risk_reward_net": null,
+          "utilization": [
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_POSITION_NOTIONAL",
+              "headroom_after": "1000",
+              "limit": "2500",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_UNDERLYING",
+              "headroom_after": "1000",
+              "limit": "2500",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_FAMILY",
+              "headroom_after": "134.844",
+              "limit": "150",
+              "used": "15.156"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+              "headroom_after": "13484.4",
+              "limit": "15000",
+              "used": "1515.6"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_ACCOUNT_EXPOSURE",
+              "headroom_after": "8484.4",
+              "limit": "10000",
+              "used": "1515.6"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_OPEN_RISK",
+              "headroom_after": "134.844",
+              "limit": "150",
+              "used": "15.156"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_CORRELATION",
+              "headroom_after": "84.895",
+              "limit": "100",
+              "used": "15.105"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_STRESS_LOSS",
+              "headroom_after": "0",
+              "limit": "300",
+              "used": "300"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_STRESS_LOSS",
+              "headroom_after": "745.02",
+              "limit": "1200",
+              "used": "454.98"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_MARGIN_BUDGET",
+              "headroom_after": "5684.4",
+              "limit": "6000",
+              "used": "315.6"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.INSUFFICIENT_MARGIN",
+              "headroom_after": "7499.7",
+              "limit": "8999.7",
+              "used": "1500"
+            },
+            {
+              "binding_scope": "VENUE",
+              "code": "RISK.LIMIT_OPEN_POSITIONS",
+              "headroom_after": "3",
+              "limit": "6",
+              "used": "3"
+            }
+          ],
+          "valid_until_utc_ns": 1791619206000000000,
+          "venue": "USD_M",
+          "worst_case_loss_r": "0.6"
+        }
+      }
+    }
+  },
+  "imports": {
+    "tests": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\__init__.py",
+      "relative": "tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\conftest.py",
+      "relative": "tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.safebox": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\safebox\\__init__.py",
+      "relative": "tests/safebox/__init__.py",
+      "sha256": "5baae021b955be96976fa9965c45e55f61f1c0ef100ab192bd424b06b71ba5ad"
+    },
+    "tests.safebox.samples": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\safebox\\samples.py",
+      "relative": "tests/safebox/samples.py",
+      "sha256": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+    },
+    "tests.unit": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\__init__.py",
+      "relative": "tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.domain": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\domain\\__init__.py",
+      "relative": "tests/unit/domain/__init__.py",
+      "sha256": "8dd40069e07d295bf582cea02ca9de997953c55b6e7c44d338da8689985dbfbc"
+    },
+    "tests.unit.domain.market_support": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\domain\\market_support.py",
+      "relative": "tests/unit/domain/market_support.py",
+      "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+    },
+    "tests.unit.domain.quality_support": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\domain\\quality_support.py",
+      "relative": "tests/unit/domain/quality_support.py",
+      "sha256": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8"
+    },
+    "tests.unit.risk": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\risk\\__init__.py",
+      "relative": "tests/unit/risk/__init__.py",
+      "sha256": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d"
+    },
+    "tests.unit.risk.engine_support": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\risk\\engine_support.py",
+      "relative": "tests/unit/risk/engine_support.py",
+      "sha256": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065"
+    },
+    "tests.unit.risk.family_support": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\risk\\family_support.py",
+      "relative": "tests/unit/risk/family_support.py",
+      "sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+    },
+    "tests.unit.risk.input_support": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\risk\\input_support.py",
+      "relative": "tests/unit/risk/input_support.py",
+      "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+    },
+    "tests.unit.risk.support": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\risk\\support.py",
+      "relative": "tests/unit/risk/support.py",
+      "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+    },
+    "tests.unit.risk.test_determinism": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\tests\\unit\\risk\\test_determinism.py",
+      "relative": "tests/unit/risk/test_determinism.py",
+      "sha256": "7b76da71342aa7e54665f21f038db8b9c0c0bbcc81071bddd8ddfb2b68addfd2"
+    },
+    "trader": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\__init__.py",
+      "relative": "src/trader/__init__.py",
+      "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    "trader.config": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\__init__.py",
+      "relative": "src/trader/config/__init__.py",
+      "sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187"
+    },
+    "trader.config.bootstrap": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\bootstrap.py",
+      "relative": "src/trader/config/bootstrap.py",
+      "sha256": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea"
+    },
+    "trader.config.consistency": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\consistency.py",
+      "relative": "src/trader/config/consistency.py",
+      "sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae"
+    },
+    "trader.config.errors": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\errors.py",
+      "relative": "src/trader/config/errors.py",
+      "sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4"
+    },
+    "trader.config.keys": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\keys.py",
+      "relative": "src/trader/config/keys.py",
+      "sha256": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de"
+    },
+    "trader.config.posture": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\posture.py",
+      "relative": "src/trader/config/posture.py",
+      "sha256": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286"
+    },
+    "trader.config.registry": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\registry.py",
+      "relative": "src/trader/config/registry.py",
+      "sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838"
+    },
+    "trader.config.rows": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\rows.py",
+      "relative": "src/trader/config/rows.py",
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    "trader.config.secret_scan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\secret_scan.py",
+      "relative": "src/trader/config/secret_scan.py",
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134"
+    },
+    "trader.config.settings": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\settings.py",
+      "relative": "src/trader/config/settings.py",
+      "sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+    },
+    "trader.config.vocab": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader\\config\\vocab.py",
+      "relative": "src/trader/config/vocab.py",
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+    },
+    "trader_domain": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\__init__.py",
+      "relative": "src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.brain_catalog": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\brain_catalog.py",
+      "relative": "src/trader_domain/brain_catalog.py",
+      "sha256": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e"
+    },
+    "trader_domain.candles": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\candles.py",
+      "relative": "src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\canonical_json.py",
+      "relative": "src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\clock.py",
+      "relative": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\contract_family.py",
+      "relative": "src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\exchange_models.py",
+      "relative": "src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.guard_wire": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\guard_wire.py",
+      "relative": "src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "trader_domain.key_help_links": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\key_help_links.py",
+      "relative": "src/trader_domain/key_help_links.py",
+      "sha256": "b511b1beae650276b26044611f4e9d49cbda4b5b9fb3b67fdc3b7d020640ecaf"
+    },
+    "trader_domain.key_model": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\key_model.py",
+      "relative": "src/trader_domain/key_model.py",
+      "sha256": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454"
+    },
+    "trader_domain.market_models": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\market_models.py",
+      "relative": "src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_ports": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\market_ports.py",
+      "relative": "src/trader_domain/market_ports.py",
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0"
+    },
+    "trader_domain.market_quality": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\market_quality.py",
+      "relative": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\order_book.py",
+      "relative": "src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.paper_config": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\paper_config.py",
+      "relative": "src/trader_domain/paper_config.py",
+      "sha256": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456"
+    },
+    "trader_domain.risk_aggregate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_aggregate.py",
+      "relative": "src/trader_domain/risk_aggregate.py",
+      "sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd"
+    },
+    "trader_domain.risk_book": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_book.py",
+      "relative": "src/trader_domain/risk_book.py",
+      "sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a"
+    },
+    "trader_domain.risk_ceilings": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_ceilings.py",
+      "relative": "src/trader_domain/risk_ceilings.py",
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    "trader_domain.risk_codes": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_codes.py",
+      "relative": "src/trader_domain/risk_codes.py",
+      "sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9"
+    },
+    "trader_domain.risk_evaluate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_evaluate.py",
+      "relative": "src/trader_domain/risk_evaluate.py",
+      "sha256": "6acb6508b06bd227d8397ffb0d99db995813127fe597b1301e2ecb6f7c395191"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_inputs.py",
+      "relative": "src/trader_domain/risk_inputs.py",
+      "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+    },
+    "trader_domain.risk_intent": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_intent.py",
+      "relative": "src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_limits.py",
+      "relative": "src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_money": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_money.py",
+      "relative": "src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "trader_domain.risk_ports": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_ports.py",
+      "relative": "src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    },
+    "trader_domain.risk_records": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_records.py",
+      "relative": "src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_reservations": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_reservations.py",
+      "relative": "src/trader_domain/risk_reservations.py",
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89"
+    },
+    "trader_domain.risk_sizing": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_sizing.py",
+      "relative": "src/trader_domain/risk_sizing.py",
+      "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+    },
+    "trader_domain.risk_state": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_state.py",
+      "relative": "src/trader_domain/risk_state.py",
+      "sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151"
+    },
+    "trader_domain.risk_stats": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_stats.py",
+      "relative": "src/trader_domain/risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_verdict": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_verdict.py",
+      "relative": "src/trader_domain/risk_verdict.py",
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+    },
+    "trader_domain.risk_verify": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\risk_verify.py",
+      "relative": "src/trader_domain/risk_verify.py",
+      "sha256": "8c84b9c535e3fe1dde05b7778250ecd23af8cd4a272a1466978f9775f220bde5"
+    },
+    "trader_domain.settlement": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\settlement.py",
+      "relative": "src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.stream_seam": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\stream_seam.py",
+      "relative": "src/trader_domain/stream_seam.py",
+      "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\venue_liquidation.py",
+      "relative": "src/trader_domain/venue_liquidation.py",
+      "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "trader_domain.venue_state": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\venue_state.py",
+      "relative": "src/trader_domain/venue_state.py",
+      "sha256": "d29cea7d4d2272d69d9b4845d544ee71b93bd23cb3ba3bd5ae767e4ccd03e645"
+    },
+    "trader_domain.venue_status": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\venue_status.py",
+      "relative": "src/trader_domain/venue_status.py",
+      "sha256": "d48f175de8faf3a45d4284bd8af7d66a94d0cca1b88342947569f1384e4cb02f"
+    },
+    "trader_domain.venues": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\venues.py",
+      "relative": "src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "trader_domain.virtual_account": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_domain\\virtual_account.py",
+      "relative": "src/trader_domain/virtual_account.py",
+      "sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268"
+    },
+    "trader_safebox": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_safebox\\__init__.py",
+      "relative": "src/trader_safebox/__init__.py",
+      "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"
+    },
+    "trader_safebox.codes": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_safebox\\codes.py",
+      "relative": "src/trader_safebox/codes.py",
+      "sha256": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16"
+    },
+    "trader_safebox.wire": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source\\src\\trader_safebox\\wire.py",
+      "relative": "src/trader_safebox/wire.py",
+      "sha256": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+    }
+  }
+}

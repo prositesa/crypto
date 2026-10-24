@@ -1,0 +1,19 @@
+{
+  "status": "EXPLICIT_CANCELLATION_AFTER_SHARED_NATIVE_FAILURE_PROOF",
+  "utc": "2026-10-24T01:47:22.762696+00:00",
+  "head": "1f9706a7666978f5f98541f7e7b81dfb96670860",
+  "pid_verified": 34204,
+  "source_verified": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED\\source",
+  "containers_verified": [
+    "c8147c139a0dd1d16e8e0701a78ec9c28dbfa485eb8ff4ee979950fbb33ea244",
+    "3fbc2fb8f78be69abc05fd7da8bd804cae2028412ffc710525e00c39211bc9e7"
+  ],
+  "reason": "ARM has 75 determinism pinned-byte failures; one identical first failure confirmed on native x64 (same actual hashes). Diagnose semantic leaves and repair only affected pins/code before a new authoritative source gate.",
+  "acceptance_credit": 0,
+  "unaffected": [
+    "original R14 thorough",
+    "completed current ARM raw RED",
+    "completed current P5 10000 raw GREEN",
+    "KR6 offline preparation"
+  ]
+}

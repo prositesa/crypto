@@ -891,6 +891,62 @@ Allow auto-merge when available; if unsupported, perform the verified merge dire
 Do not leave a completed PR waiting for manual user action. Prove full inclusion before
 closing an obsolete/superseded PR. No gate waiver or router/LIVE deployment is authorized.
 
+
+## 2026-10-24 — Cancel the per-slice independent-review blocking rule
+
+- User: «الغي هالقاعده عشان مانتوهق بالاستخدام بعدين نراجع كل شئ مره وحده مجرد تخلص يستلم احد
+  من محل ماوقف الثاني وهكذا» (on the rule that every delivered slice waits for another
+  assistant's independent review).
+- The per-slice independent review is CANCELLED as a blocking requirement: no slice waits for a
+  peer review, so work never stalls on a usage limit. ALL delivered work is reviewed together in
+  ONE later batch review. Sequential takeover stays as it is: when one assistant stops, the next
+  continues from where it stopped.
+- This does not cancel the gates themselves (the authoritative Linux gate, mutation campaigns and
+  phase acceptance stay), does not merge anything into main by itself, and does not mark any
+  delivered slice as reviewed: the review debt is carried explicitly until the batch review.
+- Consequence for the 2026-10-24 PR-merge rule: the "independent review is closed" precondition
+  of a merge is satisfied by that ONE batch review, so merges wait for it.
+
+
+## 2026-10-24 — Router captures run by the assistants, like every other router task
+
+- User: «موجوده الملفات بالجهاز للراوتر ليش ماتدخل لها مثل البقيه» (on the codex capture cases
+  1b/2/3 being blocked on him).
+- The standing SSH path (AGENTS.md section 3, 2026-10-23: the passphrase-protected key is held by
+  the Windows ssh-agent; the Windows OpenSSH build is used) applies to the O2 capture scripts too.
+  The user authorizes the router writes those scripts need (run directories, schema and output
+  files under ~/ai-probe/captures/codex/, codex's own state under ~/.codex) and the one model
+  call per case 2 and 3 on the signed-in ChatGPT account.
+- Unchanged: router files tracked by `.cache/sync-router/manifest.json` still change only through
+  `sync_state.py deploy`; no credential file is ever opened, listed or copied (the scripts redact
+  on the router before anything leaves it); the portal sign-in at acceptance stays the user's act.
+
+
+## 2026-10-24 — Install all agreed AI providers on the router and hand him the sign-ins
+
+- User: «يوم تخلص ثبت كل الذكاء الاصطناعي على الراوتر وعطني اسجل دخول فيهم كل العقول اللي
+  اتفقنا عليها».
+- When the current Phase 6 work settles: verify/install on the router every brain the plan
+  agreed on — the official CLIs of the brain plan's provider table (Claude, Gemini agy, ChatGPT
+  codex, Grok, Copilot, Kimi) plus the local model — via the existing ai-tools install path, and
+  hand him one sign-in runbook so he can sign in to each. Mistral and DeepSeek stay UNAVAILABLE
+  until his explicit opt-in (brain plan B15); Qwen stays out (needs an API key he refuses).
+- Unchanged: no API keys, no secrets in chat or files, router service files change only through
+  the sync deploy, sign-in itself is always his own act on his accounts.
+
+
+## 2026-10-24 — One dedicated account per provider, and the router status record
+
+- User: «اذا موجود شئ عالراوتر غير كوديكس فقط عطني اوامر تغيير تسجيل الدخول الحساب يعني لاني
+  بخلي حساب واحد مخصص لهم» و«تأكد ان كل العقول على الراوتر».
+- Every provider on the router is signed in with the user's ONE dedicated account per vendor;
+  he switches accounts himself with the runbook commands (recorded in
+  .cache/brain-design/provider-status-20261024.md). Brain plan C13 unchanged: one switch per 24 h
+  per provider except BLOCKED, journaled.
+- Verified 2026-10-24: all six CLIs installed at the pinned versions, all sign-in files present
+  (0600, owner trader), and a real headless canary answer from each of the six (codex via O2
+  case2). The shared status file is the reference for every assistant.
+
 ### 2026-10-24: let the two development gates finish naturally
 
 User answer to the exact P4-V1-FINAL/P4-V2-FINAL cancellation question:

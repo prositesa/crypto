@@ -74,7 +74,7 @@ receipt = {
         "rerun": "Only failed actual utilization node; 16 other H2 results retained. Tick is unused by native opening-cost formula and their assertions.",
     },
     "pool_math": "For native margin M, fee F and margin-asset quantum Q in USD: ceil(q*M/Q)*Q+q*F; Q0 is q*(M+F). Integer-step monotone inversion starts at floor(A/((M+F)*step)); reporting uses same whole-order cash. Fee is not independently rounded.",
-    "independence": "Native approval_pool_requirement_usd and explicit Fraction amounts supply new boundary/fee/reporting oracles; engine never calls verifier.",
+    "independence": "Native approval_pool_requirement_usd and explicit Fraction amounts supply new boundary/fee/reporting oracles. PoolCost and _pool_room never call the verifier; the native engine and evaluator deliberately call independent verify_approval before releasing executable approvals.",
     "static": {name: (OUT / file).read_text(encoding="utf-8").strip() for name, file in {"ruff4": "scoped-ruff-final.log", "format4": "scoped-format-check-final.log", "strict_mypy4": "scoped-mypy-final.log"}.items()},
     "affected_map": {
         "new_native_pool_cases": sorted(set(outcomes["final-h2-r1"]) - set(outcomes["saved-r1"])),

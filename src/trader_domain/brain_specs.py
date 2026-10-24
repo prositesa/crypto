@@ -635,10 +635,20 @@ CODEX_ERROR_TEXTS: Final[tuple[ErrorText, ...]] = (
         _O2_CODEX + "/case4-exec-invalid-flag.txt (stderr; exit 2, empty stdout; the leading "
         "'error:' prefix is stripped before matching)",
     ),
+    ErrorText(
+        r"workspace routing discovery unauthorized \(401\)",
+        BrainReason.NOT_SIGNED_IN,
+        Provenance.CAPTURED,
+        _O2_CODEX + "/case2-exec-success.txt (2026-10-24: the stored token was revoked; the"
+        " turn.failed message and the error events, while stderr logged token_revoked and 'Your"
+        " session has ended. Please log in again.'). The same day's `login status` still printed"
+        " signed-in: the probe alone cannot see a revoked token, so this row is what stops a"
+        " dead-token call being misread",
+    ),
 )
-"""Only the captured usage error is anchored. No codex quota or signed-out text is captured (O2
-cases 1b/2/3 are BLOCKED on router writes), so any of them is CLI_ERROR, never a guessed QUOTA
-or sign-in (the plan's evidence order)."""
+"""The captured usage error (case4) and the captured dead-token text (case2 of 2026-10-24). No
+codex quota or throttle text is captured, so any of them is CLI_ERROR, never a guessed QUOTA
+(the plan's evidence order)."""
 
 _NEVER_MATCH: Final = r"(?!)"
 """A pattern that matches nothing: the fail-closed value of a field whose shape no capture shows."""

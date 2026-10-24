@@ -1097,8 +1097,25 @@ ALLOWED_DOMAIN_IMPORTS: Final = frozenset(
         "trader_domain.venues",
     }
 )
-"""The project modules the layer may import: none of the sizing, cash, money or decision modules
-(``risk_sizing``, ``risk_cash``, ``risk_money``, ``risk_evaluate``) and no other package."""
+"""The layer's original project modules; KR12's pure named imports are checked separately."""
+
+PURE_KR12_IMPORTS: Final = {
+    "trader_domain.risk_money": frozenset({"MONEY_QUANTUM"}),
+    "trader_domain.settlement": frozenset(
+        {
+            "BasisReading",
+            "FxRole",
+            "SettlementAsset",
+            "SettlementLimits",
+            "SettlementQuote",
+            "basis_state",
+            "fx_factor",
+            "quote_is_fresh",
+            "to_aggregate_unit",
+        }
+    ),
+}
+"""Only the quantum constant and typed KR1 conversion/state helpers (P4 AMENDMENT 10)."""
 
 
 def _imports_of(tree: ast.Module) -> set[str]:
@@ -1118,7 +1135,22 @@ def _imports_of(tree: ast.Module) -> set[str]:
 
 def _forbidden_imports(source: str) -> set[str]:
     """The project imports of ``source`` (``trader*`` or relative) outside the allowed modules."""
-    project = {name for name in _imports_of(ast.parse(source)) if name.startswith(("trader", "."))}
+    project: set[str] = set()
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.Import | ast.ImportFrom):
+            continue
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.level == 0
+            and node.module in PURE_KR12_IMPORTS
+            and all(
+                alias.name in PURE_KR12_IMPORTS[node.module] and alias.asname is None
+                for alias in node.names
+            )
+        ):
+            continue
+        tree = ast.Module(body=[node], type_ignores=[])
+        project.update(name for name in _imports_of(tree) if name.startswith(("trader", ".")))
     return {
         name
         for name in project
@@ -1154,3 +1186,33 @@ def test_the_layer_never_sizes_on_the_aggregate_equity() -> None:
     names = " ".join(layer.__all__).lower()
     assert "size" not in names
     assert "quantity" not in names
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from trader_domain.risk_money import MONEY_QUANTUM",
+        "from trader_domain.settlement import to_aggregate_unit, FxRole",
+    ],
+)
+def test_kr12_only_allows_the_exact_pure_named_imports(source: str) -> None:
+    assert _forbidden_imports(source) == set()
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import trader_domain.risk_money",
+        "import trader_domain.settlement",
+        "from trader_domain.risk_money import MONEY_QUANTUM, cost_to_open",
+        "from trader_domain.risk_money import cost_to_open",
+        "from trader_domain.settlement import to_aggregate_unit, anything_else",
+        "from trader_domain.settlement import *",
+        "from .settlement import to_aggregate_unit",
+        "from trader_domain.risk_money import MONEY_QUANTUM as cost_to_open",
+        "from trader_domain.risk_money import MONEY_QUANTUM\nimport trader_domain.risk_money",
+        "from trader_domain.settlement import FxRole\nimport trader_domain.settlement",
+    ],
+)
+def test_kr12_pure_imports_never_hide_money_or_foreign_module_imports(source: str) -> None:
+    assert _forbidden_imports(source)

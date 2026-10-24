@@ -1,5 +1,8 @@
 # AUTONOMOUS AI CRYPTO TRADER — Specification (verbatim, as supplied by the user on 2026-10-08)
 
+> **Current runtime placement (user amendment, 2026-10-15; reaffirmed 2026-10-25):** the complete product runs on Linux in the CCR2116 router containers; the laptop is for development, builds, Linux tests, synchronization and browser access only. Windows stores, process controls, logon and laptop uptime are not product requirements. See [rules precedence](RULES-PRECEDENCE.md) and [current architecture](../ARCHITECTURE.md). Original dated platform measurements and answers remain historical references; they do not establish Linux implementation or deployment. The actual legacy CLI vault dependency is tracked as OPEN in HANDOFF until the Linux replacement passes.
+
+
 > Source of truth for requirements. Do not edit. Section numbers below (§1-§47) are the traceability keys.
 > The first implementation step requested: ARCHITECTURE ONLY (see §46). No live trading implementation.
 
@@ -579,7 +582,7 @@ Default: OBSERVE. Then: PAPER. Then: SHADOW. Then manually enable: LIVE.
 
 ## 22. NO VPS
 Do not design around: VPS, Cloud server, Kubernetes, AWS — unless the user later chooses them.
-The first deployment target is Windows / Linux desktop with Docker Desktop or native runtime.
+The deployment target is Linux in the user's MikroTik CCR2116 router containers. All product runtime, including core, risk, execution, storage, portal and brain coordination, belongs there; the laptop is used only for development, builds, Linux tests, synchronization and browser access. Docker Desktop is development tooling and is not the product runtime. This target does not assert that the full deployment is already complete.
 
 ## 23. LOCAL AI
 The computer may have local AI models. Use Ollama when appropriate.

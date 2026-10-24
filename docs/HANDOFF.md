@@ -161,6 +161,30 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: PHASE4 RESUMED; LIVE SYNC LOCK RESOLVED SAFELY.
+  Startup normal sync could not inspect the watcher from the sandbox. Native tasklist proved
+  PID39240/pythonw alive; no lock was broken. Normal escalated sync completed:up27/down0,
+  conflicts0; retained refused7691 deletions, no allow-deletions. Canonical cache/memory owner
+  unchanged. Existing first356 receipt5ce7c647 is CLOSED bounded acceptance (parent302 plus54
+  R11-57 strict original kills), independentc399c1ac; do not repeat their execution/review.
+  The3 semantic exceptions remain0credit. v4b100 is already FROZEN89eligible/11held;
+  its previous in-progress line was stale. Preserve v4a76 and v4b89 source reviews.
+  Current disjoint original review ownership restored:kr4 v5a267-366, mv14c v5b367-467.
+  Their prior manual producer/oracle inspection is reused; do not repeat completed v4b.
+  R0-R8-169-CEF is TERMINAL EXIT3 before ANY mutant:33 GREEN baseline groups, then
+  R0.M7 baseline528e1dda fails16 tmp_path setups because the cache driver never mkdir'd
+  /scratch/<child> before pytest's basetemp child. All38 intended nodes collected,22PASS;
+  this is driver scratch preparation, no product/selector fault. All169 mutants unexecuted.
+  CLAIMED handoff_audit: disjoint cache harness-v3 proposal with minimal scratch-parent fix
+  and pinned GREEN baseline reuse; root independent review/native validation/release next.
+  R11-165-CEF existing PID10304 remains the same run,104 baselines saved at checkpoint;
+  read terminal artifacts before relaunch; six R9 payload aliases give0extra distinct credit.
+  Root owns source docs/Git/PR9 and final obligation assembly; agents cache-only.
+  NEXT finish new disjoint source reviews, repair/validate driver, execute only unexecuted
+  mutations and failed/pending baseline scope, then actual-cause reviews and unresolved H4
+  obligations. H4gate/finalVtwice/ARM/thorough/scope/exit handoffs remain OPEN. Phase5 draft
+  remains preserved/deferred. No phase acceptance, main merge or router/LIVE action.
+
 - 2026-10-24, Codex01a16a93 / win-naji: PHASE4 NOT COMPLETE; PRIORITY IS FORMAL PHASE4 CLOSURE.
   User explicitly: "خلص كل شئ باقي ومتبقي بالرابعه الى اقفاله بشكل رسمي". Defer further
   Phase5 work. Existing P5-E0 guardrail-only two-file draft is preserved in Git on its review
@@ -7344,7 +7368,7 @@ also answers U-KR-4 and half of U-KR-1).
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | 302 distinct complete target edits causally accepted, six native jobs terminal. Old survivor/mixed INFRA retained0; alias0extra. Only unexecuted R0-R8/R11 and explicit policy/obligation debts next; full H4/V pending. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | 356 exact bounded kills CLOSED; R0-R8 all169 unexecuted after scratch-parent baseline INFRA, harness repair/reuse claimed. R11-165 existing run retained; v5a/v5b disjoint remaining source reviews. H4gate/V open. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT; PR9 | H3+R14 merged with file pins preserved; focused residual closure234PASS source0431127 and independent audit closed. Old180 whole terminalRED retained; ARM926 bounded. H4/final V pending, main user merge only. |

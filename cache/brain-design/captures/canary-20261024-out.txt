@@ -1,2 +1,60 @@
-bash: line 40: syntax error near unexpected token `('
-bash: line 40: `    if grep -Eq '"ok"[": ]+true' "$out" && grep -Eq "\"n\"[": ]+$N([^0-9]|$)" "$out"; then'
+===== claude: TOOLUSE (exit 0, 4s, out 4951B, err 0B)
+--- claude out tail (redacted):
+{"type":"system","subtype":"init","cwd":"/home/trader","session_id":"b1350690-7d64-4335-9a1c-4f138c51ec14","tools":[],"mcp_servers":[],"model":"claude-opus-5-5","permissionMode":"dontAsk","slash_commands":["deep-research","dataviz","update-config","verify","debug","code-review","simplify","batch","fewer-permission-prompts","doctor","loop","schedule","claude-api","workflow-authoring","run","run-skill-generator","plugin-authoring","agents","auto-mode-setup","autocompact","clear","color","compact","config","output-style","context","effort","fast","focus","heapdump","init","mcp","model","__remote-workflow","workflow-launch-exec","reload-plugins","reload-skills","rename","security-review","usage-credits","extra-usage","usage","insights","recap","goal","list-agents","team-onboarding"],"terminal_slash_commands":["doctor","color","focus","reload-plugins"],"apiKeySource":"none","claude_code_versi
+--- claude err tail (redacted):
+
+===== agy: FAIL (exit 0, 13s, out 280B, err 0B)
+--- agy out tail (redacted):
+{"conversation_id":"93f75b28-52c8-4286-8872-170446879ebc","status":"SUCCESS","response":"{\"ok\": true, \"n\": 9106}\n","duration_seconds":4.905059392,"num_turns":1,"usage":{"input_tokens":6827,"output_tokens":217,"thinking_tokens":203,"cache_read_tokens":0,"total_tokens":7044}}
+
+--- agy err tail (redacted):
+
+===== grok: PASS (exit 0, 5s, out 959B, err 0B)
+--- grok out tail (redacted):
+{
+  "text": "{\"ok\":true,\"n\":9106}",
+  "stopReason": "end_turn",
+  "sessionId": "01a16e58-9161-77b2-bb0f-fd7220e49cc9",
+  "requestId": "6fbb5287-09ef-490f-b898-bd87d39cd30d",
+  "cwd": "/home/trader/ai-probe/empty",
+  "thought": "The user wants me to reply with only a JSON object that has exactly two keys: \"ok\" with boolean true, and \"n\" with integer 9106. No tools, no other text.\n",
+  "usage": {
+    "input_tokens": 8548,
+    "cache_read_input_tokens": 1536,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 88,
+    "reasoning_tokens": 78,
+    "total_tokens": 10172
+  },
+  "num_turns": 1,
+  "total_cost_usd": 0.018392,
+  "total_cost_usd_ticks": 183920000,
+  "modelUsage": {
+    "grok-4.6": {
+      "inputTokens": 8548,
+      "outputTokens": 88,
+      "cacheReadInputTokens": 1536,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.018392
+    }
+  },
+ 
+--- grok err tail (redacted):
+
+===== copilot: TOOLUSE (exit 0, 11s, out 14362B, err 0B)
+--- copilot out tail (redacted):
+{"type":"session.auto_mode_resolved","data":{"chosenModel":"mai-code-1.1-flash","categoryScores":{"tool_use":0.0077,"code_gen":0.021,"debugging":0.0016,"reasoning":0.0792},"candidateModels":["mai-code-1.1-flash"],"routingMethod":"auto_v2","fallback":false,"availableModels":["mai-code-1.1-flash"],"endToEndLatencyMs":291.048618,"hasImage":false},"id":"1e9099b3-0277-44fc-a19c-1fc5e316e33c","timestamp":"2026-10-24T14:37:49.804Z","parentId":"2d9adc3a-01ce-4eca-8cb3-cba03a95c4fd"}
+{"type":"session.mcp_servers_loaded","data":{"servers":[{"name":"WorkIQ","status":"disabled"},{"name":"github-mcp-server","status":"disabled","source":"builtin"},{"name":"githubiq","status":"disabled"}]},"ephemeral":true,"id":"96a68690-e0ed-4a5f-b4c3-d71caf69bdef","timestamp":"2026-10-24T14:37:49.821Z","parentId":"1e9099b3-0277-44fc-a19c-1fc5e316e33c"}
+{"type":"session.tools_updated","data":{"model":"mai-code-1.1-fla
+--- copilot err tail (redacted):
+
+===== kimi: FAIL (exit 0, 6s, out 375B, err 0B)
+--- kimi out tail (redacted):
+{"role":"meta","type":"system.version","version":"2.1.1"}
+{"role":"assistant","content":"{\"ok\":true,\"n\":9106}"}
+{"role":"meta","type":"session.resume_hint","session_id":"session_51c20279-8ea8-4399-85f4-5b8bfa431868","command":"kimi -r session_51c20279-8ea8-4399-85f4-5b8bfa431868","content":"To resume this session: kimi -r session_51c20279-8ea8-4399-85f4-5b8bfa431868"}
+
+--- kimi err tail (redacted):
+
+run dir (raw, stays on router): /home/trader/ai-probe/runs/20261024T143722Z-canary

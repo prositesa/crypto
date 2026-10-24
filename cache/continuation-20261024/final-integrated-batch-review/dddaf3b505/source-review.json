@@ -1,0 +1,109 @@
+{
+  "status": "FINAL_INTEGRATED_BATCH_SOURCE_BOUNDARIES_REVIEWED_EVIDENCE_OPEN",
+  "candidate_head_authority": "Parent frozen PR9 dddaf3b50576d68acd9c160b73c90c92e42835b2; file pins checked independently, no Git executed.",
+  "source_pins": {
+    "src/trader/adapters/binance/budget.py": "fa6773b0d5305a6834f6ec080871bcb4fffac68e4983ccd4fc8f9c369478c864",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+    "tests/unit/ctl/test_risk_command.py": "43662bd04a4923277e8932feca6dcfc75e3191059fc30df42ce31d0b7b137fb6",
+    "tests/unit/ctl/risk_support.py": "7e9edbee1a446f95c12c9713229dbf2473ed5e9ca61133ea627d44853a4afd8f",
+    "tests/unit/binance_read/test_budget.py": "b68bf5d8c6e0de4cdbb39552f8d8f6aca15c80ccb2050e2d8c77847c6d330a6b"
+  },
+  "budget_exact_old_AST_reduction": true,
+  "changed_existing_budget_scopes": [
+    "Ticket",
+    "WeightBudget",
+    "WeightBudget.__init__",
+    "WeightBudget.admit",
+    "WeightBudget.refund"
+  ],
+  "unchanged_original_budget_test_definition_count": 32,
+  "new_appended_budget_test_functions": [
+    "test_lifetime_refunds_ignore_foreign_rebuilt_and_altered_receipts",
+    "test_lifetime_weight_does_not_count_refusals_or_adopt_the_ip_header",
+    "test_lifetime_weight_survives_window_expiry_and_refunds_expired_tickets_once",
+    "test_native_client_lifetime_weight_refunds_only_a_proved_never_sent_request",
+    "test_native_ticket_keeps_its_four_argument_repr_equality_and_hash",
+    "test_the_shared_futures_pool_lifetime_counts_both_native_read_owners"
+  ],
+  "clock_and_teardown_findings": [
+    "Clock helper first reads original owned corrected clock. A non-None corrected time is returned unchanged. Only unavailability invokes one existing native refresh_once, then original inputs.now stillraises if no corrected sample exists. No host UTC substitute, newendpoint, freshness/clockidentity/quota change.",
+    "Exactlythree callsites: D1 fallback history end timestamp, depth corrected-time mapping boundary, virtual account snapshot time. Refresh is not permission to retimestamp old source publications; native original clock/repository/generation checks remain unchanged.",
+    "Success stores the original real _preview CheckResult, awaits hub.stop in finally, exits resource context, then reads the native cumulative counter. Preview/hub-stop/resource failures do not reach final return. dataclasses.replace changes only used_request_weight; verdict/gaps remain actual native values.",
+    "Default public resources creates fresh native default_budgets for this invocation; FUTURES and COIN_M share one native pool. Counter includes admitted bootstrap/hub/clock/teardown requests. Unknown sends stay charged, proved never-sent refunds subtractonce; foreign/rebuilt/different-number/weight receipts cannot adjust lifetime. No IP/header/window expiry resets the observation.",
+    "The mutable refund mark is private trusted native receipt state, not new customer credentials or a cryptographic custody boundary. It remains shared by shallow copies, bounding valid refund idempotence. Public Ticket four positional arguments/repr/equality/hash stay compatible; native dedicated tests are pending/reused separately."
+  ],
+  "domain13_rebind": {
+    "src/trader/risk/inputs.py": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+    "src/trader/risk/settlement.py": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+    "src/trader_domain/risk_aggregate.py": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262",
+    "src/trader_domain/risk_book.py": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1",
+    "src/trader_domain/risk_evaluate.py": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+    "src/trader_domain/risk_inputs.py": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+    "src/trader_domain/risk_state.py": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+    "src/trader_domain/risk_verify.py": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741",
+    "tests/unit/risk/test_engine_gate_properties.py": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+    "tests/unit/risk/test_engine_limit_properties.py": "674e6c44303daaae4f76c9d54f22c3cac09006c600763521ca52803afa2387ed",
+    "tests/unit/risk/test_kr12_aggregate.py": "31d790e47ab413ba3d848b66eeb88fb9e556e959ddf08c6e4934df320b366336",
+    "tests/unit/risk/test_kr12_composition.py": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38",
+    "tests/unit/risk/test_risk_math_properties.py": "54868db8ac5178cba0a797edfb413e6c065cb0c7a2cf2624e14c64a6a87a0cfa"
+  },
+  "historical_scope_review_sha256": "241e17e1ba17c4e6b4c630876cb97f1a302b0266659368a9bcf494c35e51201e",
+  "protected18_INDEP02_and_manifest_exact": {
+    "src/trader_safebox/codes.py": "9d3b273b70cf2a89401f37eef295e55bfd21e6514e9bef1c4b031925d31b4a16",
+    "src/trader_safebox/data/MANIFEST.toml": "b1321b621ee7eae3857e42fdb6cfc90800857d0a280dc0020a63036255df92dc",
+    "src/trader_safebox/guard/accounting.py": "2c1760feb858f3047e963622aa01386cdae1aca5150aefe94dfe015a46663c77",
+    "src/trader_safebox/guard/cover.py": "cc518572550447e7aeb7291bd6b4c20e242a7fe79a322b03271dfe1cba31d7d1",
+    "src/trader_safebox/guard/latches.py": "4fd66afd8a6141ff3d97ee26c27bad37e6ff5e6dd7525917b598afd291959fe8",
+    "src/trader_safebox/guard/money.py": "ab3342ca7001047fe9ebe19d92af2ead4d201e45bddf4797d08584170567934b",
+    "src/trader_safebox/guard/nav.py": "7819d6b77bec0ff695bd24a6954cf0724c1c9cc24188e088b41fc0e61222e27b",
+    "src/trader_safebox/guard/rules.py": "664923581c64bc55d2e94a8f7593e9472247e344dc42f7e0c00534980bc18cb8",
+    "src/trader_safebox/guard/staleness.py": "6f82df765461f794448aafe43931ec944d8ace06615f2dfcc555bf747da01052",
+    "src/trader_safebox/guard/steps.py": "fadaa0cdacfe428aa1ed095904e77d0b99e69ed012e3758f60f4813dbc472226",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "tests/integration/risk/test_guard_independence.py": "72d7f17d86811a57c560e975c7f976addb66bc25471fcfb0b09198d14f1da0ac",
+    "tests/invariants/fakes/__init__.py": "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4",
+    "tests/invariants/fakes/fake_guard.py": "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c",
+    "tests/invariants/pytest.ini": "82da7a5c67564037d96a2192bbf476521038fa32dec3740eee99facff6464b0c",
+    "tests/safebox/frozen/test_guard_properties.py": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+    "tests/safebox/guard_support.py": "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0",
+    "tests/safebox/samples.py": "26fa3c330539e24feb301b71768090fe177e5068387819aaf3e345d99009af21"
+  },
+  "scope_invariant_definition_paths_unchanged_A70": {
+    "tests/architecture/rules/scope.py": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+    "tests/architecture/rules/contracts.py": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/test_tripwires.py": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+    "tests/architecture/test_risk_static.py": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "tests/architecture/test_venue_static.py": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+    "src/trader/config/keys.py": "54310081f378ad007e440b94b3da8a04424367e99e438a2ce19cbb06d83c48de",
+    "src/trader/config/phase_gate.py": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04",
+    "docs/GLOSSARY.md": "1a7e75acebd49be1786a0d7e0e694e41bdf5fa4ed749772fc62f62725dba40e8"
+  },
+  "invariant_coverage_rebind": {
+    "INV02": "Stop/loss/liquidation financial kernels and original named oracles are exact13; no changed clock/meter function edits stops or liquidation.",
+    "INV05": "Sizing/recheck/domain functions and Fraction oracles exact13; telemetry does not enter risk fraction or size. No realized-loss/drawdown sizing new input.",
+    "INV06": "Limit-set application/hash/version paths exact13; meter modifies no registry/limits/default/source. Corrected clock remains native fail-closed and makes no approval.",
+    "INV17": "Benchmark/source scanner/constants and original named schema-negative oracles exact. Added helper/counter introduces no benchmark field or free-text financial judgment.",
+    "GUARD-FENCE": "Original guard kernel/protected frozen properties/INDEP02 oracle and both target producer scope proof remainexact. No caller-supplied judgment or LIVE authority added. Native15/G6 proof retained onoriginal source, not replayed or donatednewcredit."
+  },
+  "scope_review_conclusion": "No new direct vault/signing/read_adapter/trader_safebox import, signedendpoint/write/custody capability, ceiling path, restrictedgrant or SCOPE-TRADE addition in the new2production deltas. Existing scoped scanner/guard tests remain exactA70 and final authoritative gate must provide actual results.",
+  "source_issues": [],
+  "actual_evidence_open": [
+    "Native corrected-clock2 result",
+    "Native lifetime-meter16 result",
+    "One actual postrepair public command verdict/whole-run weight",
+    "Final same-tree gatepair and actual40-property thorough terminalstats",
+    "Finalsource/report consistency and complete1031-obligation disposition/ROOTformal H4 acceptance"
+  ],
+  "no_blanket_replay": "This rebinds original conditional reviews and final exact13/scope pins. Old1005 accepted native sources/statuses remain unchanged. No1005 test/mutant replay or additional own20 credit.",
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "docker": 0,
+    "git": 0,
+    "tracked_writes": 0
+  },
+  "formal_phase_acceptance": false
+}

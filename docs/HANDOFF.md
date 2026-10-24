@@ -165,6 +165,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: O2 CODEX CAPTURES RUN OVER SSH (user: «ماتدخل
+  لها مثل البقيه» — readme-answers). Cases 1b/2 + today's case1 captured into
+  .cache/brain-design/captures/codex/ (run1b-out, runB-out, nowrite-20261024-out + extracted case
+  files; README findings 8-10). KEY FINDING: the router's codex token is REVOKED — case2 died
+  before any model call (turn.failed error OBJECT {"message":"workspace routing discovery
+  unauthorized (401)"}, stderr token_revoked/"Your session has ended"), while the same morning's
+  `login status` still printed signed-in: the probe reads the local file only, so the anchored
+  401 text (now CAPTURED, classifies NOT_SIGNED_IN) and the L2 canary are the backstop. Parser
+  updated for the captured shapes (error-object turn.failed, error items before turn.started);
+  2239 focused brain+tripwire PASS, ruff/mypy clean; pushed 2d9dc1dc9 on PR #13. Case3 NOT run
+  (would die identically). BLOCKED ON THE USER: re-login on the router (`codex login
+  --device-auth`, runbook step 3 — his phone/account; the old runbook warns to back up auth.json
+  0600 first, issue #46430), then cases 2 AND 3 rerun for the success/schema shapes, then the
+  corpus and the gate. Per today's decision the batch review covers this slice later; no review
+  wait, no phase acceptance, no merge.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CURRENT PR9 integrateda70bb5ec, phase4 stillOPEN.
   Native KR12source0691:84PASS/all1260exact/fd8faa10; nativeR12source7098:13PASS/all1275
   exact/87d53260. Root merged exact reviewed13 KR12paths intoPR9, preservedguard/FakeGuard/

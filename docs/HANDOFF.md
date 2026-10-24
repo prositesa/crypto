@@ -165,6 +165,17 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: P6 B13 mutation proofs added (2e78328bb on
+  PR #13): a codex spec carrying a forbidden env name is refused by render_env BEFORE any
+  process, and the same stream passes without a tool item but breaches with it (the item-type
+  watch is the kill's cause). 39 codex-focused cases green, ruff/format clean. The captured
+  quota-string mutation stays BLOCKED (no codex quota text captured; the account must be
+  re-logged-in first anyway). RUNNING: focused native Linux pytest leg B, label P6-CHATGPT, on
+  the branch worktree (tests/unit/brain + test_tripwires + test_layout), one gate slot beside
+  Codex's four H4 containers; its result lands here when the run ends. Still blocked on the
+  user's router re-login for the case2/3 success/schema captures, the corpus registration and
+  the full gate. No phase acceptance.
+
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: O2 CODEX CAPTURES RUN OVER SSH (user: «ماتدخل
   لها مثل البقيه» — readme-answers). Cases 1b/2 + today's case1 captured into
   .cache/brain-design/captures/codex/ (run1b-out, runB-out, nowrite-20261024-out + extracted case

@@ -1,0 +1,333 @@
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+   --> src\trader_domain\exec_ids.py:113:13
+    |
+111 |             raise ValueError("intent_id must be ti_ followed by 26 Crockford characters")
+112 |         if not isinstance(self.purpose, DispatchPurpose):
+113 |             raise ValueError("purpose must be a DispatchPurpose")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |         _nonnegative_integer(self.attempt, "attempt")
+115 |         if self.attempt > 99:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `99` with a constant variable
+   --> src\trader_domain\exec_ids.py:115:27
+    |
+113 |             raise ValueError("purpose must be a DispatchPurpose")
+114 |         _nonnegative_integer(self.attempt, "attempt")
+115 |         if self.attempt > 99:
+    |                           ^^
+116 |             raise ValueError("attempt must fit the two decimal digits of the client id")
+117 |         _nonnegative_integer(self.slice, "slice")
+    |
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+   --> src\trader_domain\exec_ids.py:134:9
+    |
+132 |     """
+133 |     if not isinstance(key, DispatchKey):
+134 |         raise ValueError("key must be a DispatchKey")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |     # Revalidate at the call boundary, including a key forged outside its constructor.
+136 |     key.__post_init__()
+    |
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+   --> src\trader_domain\exec_ids.py:140:9
+    |
+138 |         raise ValueError("role must be a core-mintable ClientIdRole")
+139 |     if not isinstance(book, BookLetter):
+140 |         raise ValueError("book must be a BookLetter")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |     if not isinstance(venue, ContractVenue):
+142 |         raise ValueError("venue must be a ContractVenue listing segment")
+    |
+
+type-check-without-type-error: Prefer `TypeError` exception for invalid type
+   --> src\trader_domain\exec_ids.py:142:9
+    |
+140 |         raise ValueError("book must be a BookLetter")
+141 |     if not isinstance(venue, ContractVenue):
+142 |         raise ValueError("venue must be a ContractVenue listing segment")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+143 |     _nonnegative_integer(revision, "revision")
+144 |     digest = canonical_sha256(
+    |
+
+too-many-arguments: Too many arguments in function definition (9 > 7)
+   --> tests\unit\execution\test_ids.py:140:5
+    |
+138 |     ],
+139 | )
+140 | def test_literal_golden_vectors_match_the_independent_codec_and_wire_form(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |     intent: str,
+142 |     role: str,
+    |
+
+too-many-positional-arguments: Too many positional arguments (9 > 7)
+   --> tests\unit\execution\test_ids.py:140:5
+    |
+138 |     ],
+139 | )
+140 | def test_literal_golden_vectors_match_the_independent_codec_and_wire_form(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |     intent: str,
+142 |     role: str,
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_ids.py:155:5
+    |
+153 |     assert _oracle(*args) == golden
+154 |     assert client_id(*args) == golden
+155 |     assert len(golden) == 32 and golden.isascii() and "-" not in golden
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+156 |     assert re.fullmatch(r"[.A-Z:/a-z0-9_-]{1,36}", golden) is not None
+157 |     assert OWN_CLIENT_ID_RE.fullmatch(golden) is not None
+    |
+help: Break down assertion into multiple parts
+    |
+154 |     assert client_id(*args) == golden
+    -     assert len(golden) == 32 and golden.isascii() and "-" not in golden
+155 +     assert len(golden) == 32 and golden.isascii()
+156 +     assert "-" not in golden
+157 |     assert re.fullmatch(r"[.A-Z:/a-z0-9_-]{1,36}", golden) is not None
+    |
+
+ambiguous-unicode-character-string: String contains ambiguous `٠` (ARABIC-INDIC DIGIT ZERO). Did you mean `.` (FULL STOP)?
+   --> tests\unit\execution\test_ids.py:252:14
+    |
+250 |         "entL00" + "0" * 26 + "\n",
+251 |         "\nentL00" + "0" * 26,
+252 |         "entL٠٠" + "0" * 26,
+    |              ^
+253 |     ],
+254 | )
+    |
+
+ambiguous-unicode-character-string: String contains ambiguous `٠` (ARABIC-INDIC DIGIT ZERO). Did you mean `.` (FULL STOP)?
+   --> tests\unit\execution\test_ids.py:252:15
+    |
+250 |         "entL00" + "0" * 26 + "\n",
+251 |         "\nentL00" + "0" * 26,
+252 |         "entL٠٠" + "0" * 26,
+    |               ^
+253 |     ],
+254 | )
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:281:26
+    |
+279 | def test_dispatch_keys_refuse_invalid_intent_ids(value: object) -> None:
+280 |     with pytest.raises(ValueError, match="intent_id"):
+281 |         DispatchKey(cast(str, value), DispatchPurpose.PRIMARY, 0, 0)
+    |                          ^^^
+help: Add quotes
+    |
+280 |     with pytest.raises(ValueError, match="intent_id"):
+    -         DispatchKey(cast(str, value), DispatchPurpose.PRIMARY, 0, 0)
+281 +         DispatchKey(cast("str", value), DispatchPurpose.PRIMARY, 0, 0)
+282 |
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\execution\test_ids.py:284:64
+    |
+284 | @pytest.mark.parametrize("value", [-1, 100, True, 1.0, Decimal("1"), "1", None])
+    |                                                                ^^^
+285 | def test_attempt_is_a_plain_nonnegative_two_digit_integer(value: object) -> None:
+286 |     with pytest.raises(ValueError, match="attempt"):
+    |
+help: Replace with `1`
+    |
+283 |
+    - @pytest.mark.parametrize("value", [-1, 100, True, 1.0, Decimal("1"), "1", None])
+284 + @pytest.mark.parametrize("value", [-1, 100, True, 1.0, Decimal(1), "1", None])
+285 | def test_attempt_is_a_plain_nonnegative_two_digit_integer(value: object) -> None:
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:287:60
+    |
+285 | def test_attempt_is_a_plain_nonnegative_two_digit_integer(value: object) -> None:
+286 |     with pytest.raises(ValueError, match="attempt"):
+287 |         DispatchKey(_INTENT, DispatchPurpose.PRIMARY, cast(int, value), 0)
+    |                                                            ^^^
+help: Add quotes
+    |
+286 |     with pytest.raises(ValueError, match="attempt"):
+    -         DispatchKey(_INTENT, DispatchPurpose.PRIMARY, cast(int, value), 0)
+287 +         DispatchKey(_INTENT, DispatchPurpose.PRIMARY, cast("int", value), 0)
+288 |
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\execution\test_ids.py:290:59
+    |
+290 | @pytest.mark.parametrize("value", [-1, True, 1.0, Decimal("1"), "1", None])
+    |                                                           ^^^
+291 | def test_slice_is_a_plain_nonnegative_integer(value: object) -> None:
+292 |     with pytest.raises(ValueError, match="slice"):
+    |
+help: Replace with `1`
+    |
+289 |
+    - @pytest.mark.parametrize("value", [-1, True, 1.0, Decimal("1"), "1", None])
+290 + @pytest.mark.parametrize("value", [-1, True, 1.0, Decimal(1), "1", None])
+291 | def test_slice_is_a_plain_nonnegative_integer(value: object) -> None:
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:293:63
+    |
+291 | def test_slice_is_a_plain_nonnegative_integer(value: object) -> None:
+292 |     with pytest.raises(ValueError, match="slice"):
+293 |         DispatchKey(_INTENT, DispatchPurpose.PRIMARY, 0, cast(int, value))
+    |                                                               ^^^
+help: Add quotes
+    |
+292 |     with pytest.raises(ValueError, match="slice"):
+    -         DispatchKey(_INTENT, DispatchPurpose.PRIMARY, 0, cast(int, value))
+293 +         DispatchKey(_INTENT, DispatchPurpose.PRIMARY, 0, cast("int", value))
+294 |
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\execution\test_ids.py:296:59
+    |
+296 | @pytest.mark.parametrize("value", [-1, True, 1.0, Decimal("1"), "1", None])
+    |                                                           ^^^
+297 | def test_revision_is_a_plain_nonnegative_integer(value: object) -> None:
+298 |     with pytest.raises(ValueError, match="revision"):
+    |
+help: Replace with `1`
+    |
+295 |
+    - @pytest.mark.parametrize("value", [-1, True, 1.0, Decimal("1"), "1", None])
+296 + @pytest.mark.parametrize("value", [-1, True, 1.0, Decimal(1), "1", None])
+297 | def test_revision_is_a_plain_nonnegative_integer(value: object) -> None:
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:299:86
+    |
+297 | def test_revision_is_a_plain_nonnegative_integer(value: object) -> None:
+298 |     with pytest.raises(ValueError, match="revision"):
+299 |         client_id(_KEY, ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.USD_M, cast(int, value))
+    |                                                                                      ^^^
+help: Add quotes
+    |
+298 |     with pytest.raises(ValueError, match="revision"):
+    -         client_id(_KEY, ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.USD_M, cast(int, value))
+299 +         client_id(_KEY, ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.USD_M, cast("int", value))
+300 |
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:317:35
+    |
+315 | def test_typed_boundaries_refuse_same_text_strings_or_unrelated_enums() -> None:
+316 |     with pytest.raises(ValueError, match="purpose"):
+317 |         DispatchKey(_INTENT, cast(DispatchPurpose, "PRIMARY"), 0, 0)
+    |                                   ^^^^^^^^^^^^^^^
+318 |     with pytest.raises(ValueError, match="core-mintable"):
+319 |         client_id(_KEY, cast(ClientIdRole, "ent"), BookLetter.LIVE, ContractVenue.USD_M, 0)
+    |
+help: Add quotes
+    |
+316 |     with pytest.raises(ValueError, match="purpose"):
+    -         DispatchKey(_INTENT, cast(DispatchPurpose, "PRIMARY"), 0, 0)
+317 +         DispatchKey(_INTENT, cast("DispatchPurpose", "PRIMARY"), 0, 0)
+318 |     with pytest.raises(ValueError, match="core-mintable"):
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:319:30
+    |
+317 |         DispatchKey(_INTENT, cast(DispatchPurpose, "PRIMARY"), 0, 0)
+318 |     with pytest.raises(ValueError, match="core-mintable"):
+319 |         client_id(_KEY, cast(ClientIdRole, "ent"), BookLetter.LIVE, ContractVenue.USD_M, 0)
+    |                              ^^^^^^^^^^^^
+320 |     for book in ["L", _OtherBook.LIVE]:
+321 |         with pytest.raises(ValueError, match="BookLetter"):
+    |
+help: Add quotes
+    |
+318 |     with pytest.raises(ValueError, match="core-mintable"):
+    -         client_id(_KEY, cast(ClientIdRole, "ent"), BookLetter.LIVE, ContractVenue.USD_M, 0)
+319 +         client_id(_KEY, cast("ClientIdRole", "ent"), BookLetter.LIVE, ContractVenue.USD_M, 0)
+320 |     for book in ["L", _OtherBook.LIVE]:
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:322:52
+    |
+320 |     for book in ["L", _OtherBook.LIVE]:
+321 |         with pytest.raises(ValueError, match="BookLetter"):
+322 |             client_id(_KEY, ClientIdRole.ENT, cast(BookLetter, book), ContractVenue.USD_M, 0)
+    |                                                    ^^^^^^^^^^
+323 |     for venue in ["USD_M", VenueId.BINANCE]:
+324 |         with pytest.raises(ValueError, match="ContractVenue"):
+    |
+help: Add quotes
+    |
+321 |         with pytest.raises(ValueError, match="BookLetter"):
+    -             client_id(_KEY, ClientIdRole.ENT, cast(BookLetter, book), ContractVenue.USD_M, 0)
+322 +             client_id(_KEY, ClientIdRole.ENT, cast("BookLetter", book), ContractVenue.USD_M, 0)
+323 |     for venue in ["USD_M", VenueId.BINANCE]:
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:325:69
+    |
+323 |     for venue in ["USD_M", VenueId.BINANCE]:
+324 |         with pytest.raises(ValueError, match="ContractVenue"):
+325 |             client_id(_KEY, ClientIdRole.ENT, BookLetter.LIVE, cast(ContractVenue, venue), 0)
+    |                                                                     ^^^^^^^^^^^^^
+326 |     with pytest.raises(ValueError, match="DispatchKey"):
+327 |         client_id(cast(DispatchKey, {}), ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.USD_M, 0)
+    |
+help: Add quotes
+    |
+324 |         with pytest.raises(ValueError, match="ContractVenue"):
+    -             client_id(_KEY, ClientIdRole.ENT, BookLetter.LIVE, cast(ContractVenue, venue), 0)
+325 +             client_id(_KEY, ClientIdRole.ENT, BookLetter.LIVE, cast("ContractVenue", venue), 0)
+326 |     with pytest.raises(ValueError, match="DispatchKey"):
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\execution\test_ids.py:327:24
+    |
+325 |             client_id(_KEY, ClientIdRole.ENT, BookLetter.LIVE, cast(ContractVenue, venue), 0)
+326 |     with pytest.raises(ValueError, match="DispatchKey"):
+327 |         client_id(cast(DispatchKey, {}), ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.USD_M, 0)
+    |                        ^^^^^^^^^^^
+help: Add quotes
+    |
+326 |     with pytest.raises(ValueError, match="DispatchKey"):
+    -         client_id(cast(DispatchKey, {}), ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.USD_M, 0)
+327 +         client_id(cast("DispatchKey", {}), ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.USD_M, 0)
+328 |
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\execution\test_ids.py:333:9
+    |
+331 |     key = replace(_KEY)
+332 |     with pytest.raises(FrozenInstanceError):
+333 |         setattr(key, "attempt", 1)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+334 |     object.__setattr__(key, "attempt", True)
+335 |     with pytest.raises(ValueError, match="attempt"):
+    |
+help: Replace `setattr` with assignment
+    |
+332 |     with pytest.raises(FrozenInstanceError):
+    -         setattr(key, "attempt", 1)
+333 +         key.attempt = 1
+334 |     object.__setattr__(key, "attempt", True)
+    |
+
+Found 23 errors.
+[*] 14 fixable with the `--fix` option.

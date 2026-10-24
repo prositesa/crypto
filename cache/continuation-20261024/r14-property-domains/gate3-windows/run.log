@@ -1,0 +1,41 @@
+...                                                                      [100%]
+============================ Hypothesis Statistics ============================
+tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity:
+
+  - during generate phase (16.70 seconds):
+    - Typical runtimes: ~ 30-36 ms, of which < 1ms in data generation
+    - 500 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 100.00%, positive before
+      * 55.20%, quantity unchanged
+      * 44.80%, quantity decreases
+
+  - Stopped because settings.max_examples=500
+
+
+tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles:
+
+  - during generate phase (8.82 seconds):
+    - Typical runtimes: ~ 15-19 ms, of which < 1ms in data generation
+    - 500 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 74.80%, minimum leverage 2
+      * 19.60%, minimum leverage 1
+      * 5.60%, minimum leverage 3
+
+  - Stopped because settings.max_examples=500
+
+
+tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate:
+
+  - during generate phase (5.01 seconds):
+    - Typical runtimes: ~ 5-18 ms, of which < 1ms in data generation
+    - 500 passing, 0 failing, and 0 invalid test cases
+    - Events:
+      * 73.60%, gate closed
+      * 26.40%, gate open
+
+  - Stopped because settings.max_examples=500
+
+
+3 passed in 32.80s

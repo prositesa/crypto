@@ -5,6 +5,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24، المرحلة الرابعة غير مكتملة وغير معتمدة رسميًا.أولوية المستخدم إغلاق كل متبقياتها وبواباتها؛تحضير الخامسة محفوظ ومؤجل.الـ302 دليل تحوير محدد وليست قبول مرحلة،والـPRs المفتوحة لم تُدمج.
+
 - 2026-10-24، الحالي المرحلة4 وتوسعات المنصات؛ المراحل1-3 منجزة حسب الخطة.اعتمدت أدلة302تحويرًا مختلفًا دون تضخيم المكرر، وأُغلقت كل عمليات الفحص المذكورة.تُحفظ النجاحات ولا تُعاد إلا لتغيّر محدد أو بوابة قبول لازمة.بقيةH4والقبول النهائي مفتوحان؛ لا موعد أو نسبة مكتملة مختلقة.
 
 - 2026-10-24، تقدمH4 فعلي:اعتمدت مراجعة مستقلة كشف20تحويرًا جديدًا و56من تحويراتR10 المطلوبة بالخطة، مع استعادة الملفات كاملة.إصلاحات التكامل السابقة234نجاحًا محفوظة ولا تُعاد.حزمةR9 جارية؛بقيةH4والقبول النهائي للمرحلة4مفتوحان.
@@ -158,6 +160,25 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 / win-naji: PHASE4 NOT COMPLETE; PRIORITY IS FORMAL PHASE4 CLOSURE.
+  User explicitly: "خلص كل شئ باقي ومتبقي بالرابعه الى اقفاله بشكل رسمي". Defer further
+  Phase5 work. Existing P5-E0 guardrail-only two-file draft is preserved in Git on its review
+  branch (53 Windows focused passes, Ruff cleanup incomplete; no Linux/full E0 acceptance).
+  All302 accepted H4 payloads stay closed and are not rerun. R11-57-CEF exec14043/PID32400
+  TERMINAL EXIT3:54 strict candidates+3 raw rejected call failures(C2-M11/M13/M18), exact
+  source/private restore; independent raw review pending, not yet added to302. R0-R8 strict
+  independent reviewaef68754 releases169 unexecuted original edits; original32 holds remain,
+  five additional genuine semantic call exceptions await a row-specific review. H4's plan
+  names failing tests; AssertionError-only is a cached driver rule, not a product constraint.
+  No blanket exception acceptance or producer/test rewrite to satisfy driver wording.
+  R11 source review: v4a first100 original67-166 frozen76eligible/24held; v4b167-266 in progress.
+  Next disjoint v5a267-366 and v5b367-467 finish original source review, with all raw/native
+  semantics, composite payload and missing-selector debts preserved. Static READY is not a kill.
+  NEXT execute unexecuted eligible packs, review actual failures, resolve all original H4
+  obligations, then required final V/ARM/thorough/scope and outstanding phase exit handoffs.
+  Official phase acceptance requires its actual gate, not counts or a draftPR title. PR4..12
+  are still unmerged; no automatic main merge or LIVE action is authorized by this priority.
 
 - 2026-10-24, Codex01a16a93 / win-naji: CONTINUE AUTHORIZED THROUGH PHASE5, NO HANDOVER QUESTION.
   User reaffirmed "وليس متكملت عالمرحله الخامسه ليش وقفت واخذت أذن". Continue autonomously;
@@ -7320,7 +7341,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; planned codex/p5-e0-guardrails | CLAIMED before source edits, isolated draft review branch after claim sync; architecture/contract/security tests only, no product/order code or grant. Reuse P5-P1/P2. P4-V remains acceptance prerequisite, no routine user permission. |
+| P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | 302 distinct complete target edits causally accepted, six native jobs terminal. Old survivor/mixed INFRA retained0; alias0extra. Only unexecuted R0-R8/R11 and explicit policy/obligation debts next; full H4/V pending. |

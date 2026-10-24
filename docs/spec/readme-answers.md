@@ -846,3 +846,12 @@ still merges into main. Never present focused passes or missing evidence as 100%
 - Handling: finish unexecuted P4-H4/V work and prepare independent P5-E0 guardrail tests on
   a separate review branch; reuse the completed P5-P1/P2 preparation. Enter dependent work
   when its recorded prerequisite passes, without asking the user again.
+
+
+## 2026-10-24 — Finish every remaining Phase4 obligation before continuing Phase5
+
+- User: «خلص كل شئ باقي ومتبقي بالرابعه الى اقفاله بشكل رسمي».
+- Priority is full Phase4 completion and formal gate closure. Preserve the unfinished Phase5
+  guardrail preparation, then concentrate parallel work on the remaining Phase4 obligations.
+- This does not mark partial mutation evidence or draft PRs as phase acceptance, waive a gate,
+  request another routine permission pause, or change the existing user-merge rule for main.

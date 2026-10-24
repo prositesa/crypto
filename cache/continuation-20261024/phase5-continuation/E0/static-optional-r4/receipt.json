@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "before": {
+    "tests/architecture/rules/contracts.py": "d74fad38cb5ee6d3da72ac271f2659116d665677bc806ea320582096b668ffa8",
+    "tests/architecture/test_import_contracts.py": "2d9a1dc26c001b21afad6f49c8dd00500e1b24c19a4bcaa210138f716181f053",
+    "pyproject.toml": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836"
+  },
+  "after": {
+    "tests/architecture/rules/contracts.py": "d74fad38cb5ee6d3da72ac271f2659116d665677bc806ea320582096b668ffa8",
+    "tests/architecture/test_import_contracts.py": "2d9a1dc26c001b21afad6f49c8dd00500e1b24c19a4bcaa210138f716181f053",
+    "pyproject.toml": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836"
+  },
+  "source_unchanged": true,
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "exit": 0,
+      "duration_ms": 238,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r4\\ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "exit": 0,
+      "duration_ms": 216,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r4\\format.log",
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r4\\mypy-cache",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/test_import_contracts.py"
+      ],
+      "exit": 0,
+      "duration_ms": 6318,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\static-optional-r4\\mypy.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "no_pytest_or_native_or_git": true
+}

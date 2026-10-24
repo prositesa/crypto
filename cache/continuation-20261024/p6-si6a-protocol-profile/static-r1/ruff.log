@@ -1,0 +1,21 @@
+error-suffix-on-exception-name: Exception name `ProfileHeld` should be named with an Error suffix
+  --> src\trader_safebox\attestd\spawn_profile.py:91:7
+   |
+91 | class ProfileHeld(ProfileError):
+   |       ^^^^^^^^^^^
+92 |     """The trusted table has not pinned all launch prerequisites."""
+   |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> src\trader_safebox\attestd\spawn_profile.py:214:9
+    |
+212 |           if self.tree_sha256 is not None and _PIN.fullmatch(_text(self.tree_sha256)) is None:
+213 |               raise ProfileError("invalid tree pin")
+214 | /         if self.outer_timeout_ms is not None:
+215 | |             if _integer(self.outer_timeout_ms) > _CLOUD_CEILING_MS:
+    | |___________________________________________________________________^
+216 |                   raise ProfileError("cloud timeout exceeds C9 ceiling")
+    |
+help: Combine `if` statements using `and`
+
+Found 2 errors.

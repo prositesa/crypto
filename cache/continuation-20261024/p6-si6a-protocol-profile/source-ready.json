@@ -1,0 +1,61 @@
+{
+  "checks": {
+    "TOML_static_parse": "PASS",
+    "format": "PASS7",
+    "incomplete_manifest_checks": "NOT_RUN",
+    "native": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "ruff": "PASS7",
+    "strict_mypy": "PASS7"
+  },
+  "data_provenance_sha256": "3658d0e471194ba692e443205b3c8d48349d7fbad4c2e62d57aa1c6a14b7ace7",
+  "deliberate_B5_subset_delta": "Codex -o/{last_file} omitted by AMEND6; existing B5 source unchanged and comparison test names this exact difference.",
+  "implementation": [
+    "closed six-field call.run with explicit text-only body and no execution/attestation overrides",
+    "provider binding from externally authenticated peer uid and table metadata only",
+    "immutable strict TOML profiles and exact AMEND6 resource table",
+    "all four real tree pins held; no fabricated digest",
+    "PC2-14 final rendered UTF8 equality bound; Codex output-file spellings refused",
+    "C9 explicit cloud timeout categories and min(role,ceiling,remaining-2s), no clock/role inference"
+  ],
+  "native_selection_sha256": "a023e5764d00428d82dce5cf37e77ed199b7396c0b4f339d2d5b6ec913bf7592",
+  "owned_paths": {
+    "src/trader_safebox/attestd/__init__.py": "0ded104948e62d976ddc81f73deaafe386bec75394fcf2c56294ad6cc2035117",
+    "src/trader_safebox/attestd/data/__init__.py": "6c23a62a0bbc33c8d15d4b6e507c6aa0df6b8827cded12f50a17fa65281ae03a",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "src/trader_safebox/attestd/protocol.py": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502",
+    "src/trader_safebox/attestd/spawn_profile.py": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b",
+    "tests/safebox/attestd/__init__.py": "d00f10452e526310d5b0f7ac3e51cc0466fddde45a682a77835e57afa9dac2f7",
+    "tests/safebox/attestd/test_protocol.py": "e96651d7b5438682f4f3bdc111c03bbdc3a42f44774023595c6500b5e14dbd94",
+    "tests/safebox/attestd/test_spawn_profile.py": "8cb1f0a07e4bcaef9cc7eb64e1f6b6f911545a766bd155154c800d5c9442ccc7"
+  },
+  "preserved_dependency_pins": {
+    "src/trader_domain/brain_specs.py": "918ae69dc67a3e4912d24ea0776859a6f4e69ba7361e80e1993588f6ee4461ce",
+    "src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+    "src/trader_harness/supervisor/env.py": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+    "src/trader_harness/supervisor/runner.py": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "tests/architecture/rules/scope_sb.py": "0a7fdd5a277421b30a9098c46f34104c1ae5460cec968cb6b3f0d7afebea35de",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13"
+  },
+  "release": {
+    "PR13_claim": "784e76b07d3003f6c1f864cb7a9ec55b18858752",
+    "canonical_claim": "3e04b270",
+    "conflicts": 0,
+    "down": 0,
+    "exit": 0,
+    "sync_session": 81927,
+    "up": 1271
+  },
+  "root_manifest_rows_sha256": "bf9b07d3c2c367682ffa0d34e54ef0847b012ca1f265dcdfe5817cc69f68c6ab",
+  "static_receipt_sha256": "eb4bbd16f20b4ad651ad99c93e5ecd367f35011ccea4886ba1dfd819ee0d3390",
+  "status": "FROZEN_SOURCE_ONLY_STATIC_GREEN_NATIVE_PENDING",
+  "unimplemented_not_acceptance": [
+    "release signature/tree verification",
+    "server/socket/CallPort adapter",
+    "actual exec/SCM_RIGHTS/RSS/slot/timeout enforcement",
+    "charter byte custody/attestation/authority registration",
+    "Grok watcher/S09/full B6/SI6A/Phase6"
+  ]
+}

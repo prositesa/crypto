@@ -1,0 +1,179 @@
+{
+  "command": [
+    "/opt/venv/bin/python",
+    "/harness/fresh_pytest.py",
+    "/evidence/row-P5-E0-M04-aba5a563db38-restored.request.json",
+    "/evidence/row-P5-E0-M04-aba5a563db38-restored.imports.json",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/evidence/row-P5-E0-M04-aba5a563db38-restored.gate.json",
+    "--basetemp=/scratch/basetemp",
+    "--continue-on-collection-errors",
+    "-o",
+    "verbosity_assertions=2",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=/scratch/row-P5-E0-M04-aba5a563db38-restored/basetemp",
+    "--junitxml=/evidence/row-P5-E0-M04-aba5a563db38-restored.xml",
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]"
+  ],
+  "exit": 0,
+  "gate": {
+    "deselected": 0,
+    "exit_status": 0,
+    "failures": [],
+    "outcomes": {
+      "passed": 1
+    },
+    "skips": {}
+  },
+  "gate_report": "row-P5-E0-M04-aba5a563db38-restored.gate.json",
+  "import_proof": "row-P5-E0-M04-aba5a563db38-restored.imports.json",
+  "junit": {
+    "cases": 1,
+    "errors": 0,
+    "failures": 0,
+    "missing": false,
+    "skipped": 0
+  },
+  "junit_file": "row-P5-E0-M04-aba5a563db38-restored.xml",
+  "log": "row-P5-E0-M04-aba5a563db38-restored.log",
+  "pid": 69,
+  "process_group": 69,
+  "proof": {
+    "bytecode_after_tests": [],
+    "bytecode_before_imports": [],
+    "collected_nodeids": [
+      "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]"
+    ],
+    "configured": true,
+    "cwd": "/work",
+    "effective_test_settings": {},
+    "executable": "/opt/venv/bin/python",
+    "failures": [],
+    "finished": true,
+    "hash_seed": "1",
+    "ignore_environment": 0,
+    "integrity_errors": [],
+    "machine": "x86_64",
+    "module_origins": {
+      "scripts": {
+        "path": "/work/scripts/__init__.py",
+        "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+      },
+      "scripts.linux_gate": {
+        "path": "/work/scripts/linux_gate.py",
+        "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+      },
+      "tests": {
+        "path": "/work/tests/__init__.py",
+        "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+      },
+      "tests.architecture": {
+        "path": "/work/tests/architecture/__init__.py",
+        "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+      },
+      "tests.architecture.rules": {
+        "path": "/work/tests/architecture/rules/__init__.py",
+        "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+      },
+      "tests.architecture.rules.clock": {
+        "path": "/work/tests/architecture/rules/clock.py",
+        "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60"
+      },
+      "tests.architecture.rules.contracts": {
+        "path": "/work/tests/architecture/rules/contracts.py",
+        "sha256": "d74fad38cb5ee6d3da72ac271f2659116d665677bc806ea320582096b668ffa8"
+      },
+      "tests.architecture.rules.exec_static": {
+        "path": "/work/tests/architecture/rules/exec_static.py",
+        "sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d"
+      },
+      "tests.architecture.rules.imports": {
+        "path": "/work/tests/architecture/rules/imports.py",
+        "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+      },
+      "tests.architecture.rules.linter": {
+        "path": "/work/tests/architecture/rules/linter.py",
+        "sha256": "301ca91abf2de157421e45f1f637247ca29ddda764eae4082d3cc71cade2aad0"
+      },
+      "tests.architecture.rules.sources": {
+        "path": "/work/tests/architecture/rules/sources.py",
+        "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+      },
+      "tests.architecture.test_import_contracts": {
+        "path": "/work/tests/architecture/test_import_contracts.py",
+        "sha256": "c07267434a702573c333fd8fa1eef7b6be5331f9d658cc3cfab57e97621991ed"
+      },
+      "tests.conftest": {
+        "path": "/work/tests/conftest.py",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+      },
+      "tests.unit": {
+        "path": "/work/tests/unit/__init__.py",
+        "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+      },
+      "tests.unit.scaffold": {
+        "path": "/work/tests/unit/scaffold/__init__.py",
+        "sha256": "3b96d3fdd8b6739d7d7be067b676120dbaa151e03b5836b6c092b2ffe23574c0"
+      },
+      "tests.unit.scaffold.test_layout": {
+        "path": "/work/tests/unit/scaffold/test_layout.py",
+        "sha256": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d"
+      }
+    },
+    "module_origins_before": {
+      "scripts": {
+        "path": "/work/scripts/__init__.py",
+        "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+      },
+      "scripts.linux_gate": {
+        "path": "/work/scripts/linux_gate.py",
+        "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+      },
+      "tests": {
+        "path": "/work/tests/__init__.py",
+        "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+      },
+      "tests.conftest": {
+        "path": "/work/tests/conftest.py",
+        "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+      }
+    },
+    "parent_pid": 7,
+    "pid": 69,
+    "platform": "linux",
+    "profile": {
+      "database_is_none": true,
+      "deadline_is_none": true,
+      "derandomize": true,
+      "max_examples": 500,
+      "name": "gate"
+    },
+    "pytest_exit": 0,
+    "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+    "schema": "h4-child-proof-v1",
+    "source_target": {
+      "kind": "metadata",
+      "path": "pyproject.toml",
+      "sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836"
+    },
+    "target_after": {
+      "kind": "metadata",
+      "path": "/work/pyproject.toml",
+      "sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836"
+    },
+    "target_before": {
+      "kind": "metadata",
+      "path": "/work/pyproject.toml",
+      "sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836"
+    },
+    "utf8_mode": 1,
+    "version": "3.14.8"
+  },
+  "seconds": 2.703669,
+  "status": "BASELINE_PASS",
+  "unexpected_live_processes": {}
+}

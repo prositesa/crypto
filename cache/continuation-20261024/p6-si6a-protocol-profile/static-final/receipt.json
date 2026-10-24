@@ -1,0 +1,89 @@
+{
+  "MANIFEST_owned_by_root_not_checked_incomplete": true,
+  "native_runs": 0,
+  "pytest_runs": 0,
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "src/trader_safebox/attestd/__init__.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/spawn_profile.py",
+        "src/trader_safebox/attestd/data/__init__.py",
+        "tests/safebox/attestd/__init__.py",
+        "tests/safebox/attestd/test_protocol.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-protocol-profile\\static-final\\format.log",
+      "log_sha256": "a9694b37b90fcfc1efd50a4d7c5cc484075df7ff80e20c838df1b1d73ca9e9f5",
+      "tool": "format"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_safebox/attestd/__init__.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/spawn_profile.py",
+        "src/trader_safebox/attestd/data/__init__.py",
+        "tests/safebox/attestd/__init__.py",
+        "tests/safebox/attestd/test_protocol.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-protocol-profile\\static-final\\ruff.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tool": "ruff"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "src/trader_safebox/attestd/__init__.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/spawn_profile.py",
+        "src/trader_safebox/attestd/data/__init__.py",
+        "tests/safebox/attestd/__init__.py",
+        "tests/safebox/attestd/test_protocol.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-protocol-profile\\static-final\\mypy.log",
+      "log_sha256": "e2702f9afc4c0f80ff1e8624f77af7a7d2689ca184512114aae5967a76229ba8",
+      "tool": "mypy"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_safebox/attestd/__init__.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/spawn_profile.py",
+        "src/trader_safebox/attestd/data/__init__.py",
+        "tests/safebox/attestd/__init__.py",
+        "tests/safebox/attestd/test_protocol.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-protocol-profile\\static-final\\format-check.log",
+      "log_sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5",
+      "tool": "format-check"
+    }
+  ],
+  "source_files": {
+    "src/trader_safebox/attestd/__init__.py": "0ded104948e62d976ddc81f73deaafe386bec75394fcf2c56294ad6cc2035117",
+    "src/trader_safebox/attestd/data/__init__.py": "6c23a62a0bbc33c8d15d4b6e507c6aa0df6b8827cded12f50a17fa65281ae03a",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "src/trader_safebox/attestd/protocol.py": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502",
+    "src/trader_safebox/attestd/spawn_profile.py": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b",
+    "tests/safebox/attestd/__init__.py": "d00f10452e526310d5b0f7ac3e51cc0466fddde45a682a77835e57afa9dac2f7",
+    "tests/safebox/attestd/test_protocol.py": "e96651d7b5438682f4f3bdc111c03bbdc3a42f44774023595c6500b5e14dbd94",
+    "tests/safebox/attestd/test_spawn_profile.py": "8cb1f0a07e4bcaef9cc7eb64e1f6b6f911545a766bd155154c800d5c9442ccc7"
+  },
+  "status": "STATIC_PASS"
+}

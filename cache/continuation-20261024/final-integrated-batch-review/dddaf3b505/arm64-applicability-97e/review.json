@@ -1,0 +1,320 @@
+{
+  "status": "BOUNDED_A70_ARM1102_TO97E_SOURCE_APPLICABILITY_CLOSED_NOT_NEW_ARM_OR_FORMAL_PHASE_ACCEPTANCE",
+  "scope": "Original actual A70 ARM13-file consumer set only, its changed dependencies through DDD/6d8/97e. No replay of ARM1102, H4/1005, whole gates or property campaigns.",
+  "before": {
+    "head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\manifest.json",
+      "sha256": "ed41db422a5a99fd292e275d59a6a11b4f5529dfa026e2277ca574fdff1837ba"
+    }
+  },
+  "after": {
+    "head": "97e636807182ccfc19058232b848c98509e4faf6",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\manifest.json",
+      "sha256": "5992d00f3390c82410b767a27d87c12caa97ed539e61d645153915de0b85afe3"
+    }
+  },
+  "actual_historical_ARM": {
+    "wrapper": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\arm64-P4-V-ARM-result.json",
+      "sha256": "d39bc9753f76bff4918c909e1440a35cce7dfaab200cad342d2b11e0ebc2a84e"
+    },
+    "log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\arm64-P4-V-ARM.log",
+      "sha256": "e4b5bbd6b026f42ade369247dd8cb114319457e3a787b6ddb78e26047d49d2c8"
+    },
+    "exit": 0,
+    "source_unchanged": true,
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "passed": 1102,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "step_statuses": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 39.3
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 59.6
+      },
+      "pip-check": {
+        "exit": 0,
+        "seconds": 12.9
+      },
+      "vp08-runtime": {
+        "exit": 0,
+        "seconds": 71.0
+      },
+      "vp08-dev": {
+        "exit": 0,
+        "seconds": 63.7
+      },
+      "ruff-src": {
+        "exit": 0,
+        "seconds": 4.6
+      },
+      "pytest-spot": {
+        "exit": 0,
+        "seconds": 1228.9
+      }
+    },
+    "fresh_97e_ARM_execution": false
+  },
+  "existing_authorities": {
+    "accepted_97e_H4_binding": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\source-bound-obligations-final-97e.json",
+      "sha256": "7a64518b99e48d14aadf35b97f63f62a1729914cb3883802af428122a4d96814"
+    },
+    "prior_DDD_to6d8_qualification": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\qualified-impact.json",
+      "sha256": "8875e83bed5a808b9cee866fe47fc02da1561ea5ce3e4eebe81be9a64e68ba65"
+    },
+    "prior_6d8_to97e_addendum": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\addendum-97e.json",
+      "sha256": "7a5641ab6ffc802eca96bb32fb911ac1378e47dd8a41ba73251644d5ba7796f4"
+    },
+    "clock_meter_public_runtime_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\runtime-evidence-review.json",
+      "sha256": "1b803b619111dbd21790647742f2270676cf1394ca4df1acd50bf312808045a6"
+    },
+    "static_dependency_overapproximation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\arm64-applicability-97e\\dependency-paths.json",
+      "sha256": "df6c647eab47fc52917bf520a05ebfff0764d2ac4734eff3b0724bffbb799bbb"
+    }
+  },
+  "exact_A70_to97e_paths": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-4/report.md",
+    "docs/spec/readme-answers.md",
+    "src/trader/adapters/binance/budget.py",
+    "src/trader/admin/ctl/risk_wiring.py",
+    "src/trader/risk/settlement.py",
+    "src/trader_domain/risk_replay.py",
+    "src/trader_domain/risk_state.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/data/allowlist/__init__.py",
+    "tests/unit/binance_read/test_budget.py",
+    "tests/unit/ctl/risk_support.py",
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/unit/risk/test_engine_gate_properties.py",
+    "tests/unit/risk/test_inputs.py",
+    "tests/unit/risk/test_kr12_composition.py",
+    "tests/unit/risk/test_r10_replay_context.py",
+    "tests/unit/risk/test_r11_context_v2.py",
+    "tests/unit/risk/test_risk_aggregate.py",
+    "tests/unit/risk/test_risk_math_properties.py",
+    "tests/unit/risk/test_verify_independence.py"
+  ],
+  "ARM_selected_tests": [
+    {
+      "path": "tests/unit/scaffold/test_lock.py",
+      "A70_sha256": "88e2e7acdd8bddd2dbb6015a63ae1c216a77ec6019f7901b005f925bc2c643c6",
+      "97e_sha256": "88e2e7acdd8bddd2dbb6015a63ae1c216a77ec6019f7901b005f925bc2c643c6",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/store/test_volume.py",
+      "A70_sha256": "aa47e3c267edb4f2f32047e96aebe85efac9e2bfd48a07e1654d2bd016e5cab3",
+      "97e_sha256": "aa47e3c267edb4f2f32047e96aebe85efac9e2bfd48a07e1654d2bd016e5cab3",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/store/test_database_names.py",
+      "A70_sha256": "c0ab40226eed11b258c433cb02ec0fbdb4a6c3641f5633d789852c5415ae104d",
+      "97e_sha256": "c0ab40226eed11b258c433cb02ec0fbdb4a6c3641f5633d789852c5415ae104d",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/store/test_database_aliases.py",
+      "A70_sha256": "d796e7e424d2c5e65557d582aea57156eb7d790465f5a70f8866b99b081db391",
+      "97e_sha256": "d796e7e424d2c5e65557d582aea57156eb7d790465f5a70f8866b99b081db391",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/store/test_writer_lock.py",
+      "A70_sha256": "97838b44a5f3fc6a5ce552dcbf30ecd22ad6e7e68e5b0fc3b0ff214198d68be7",
+      "97e_sha256": "97838b44a5f3fc6a5ce552dcbf30ecd22ad6e7e68e5b0fc3b0ff214198d68be7",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/store/test_fault_kill.py",
+      "A70_sha256": "0d422ee3aa1c7353fd3a438525a7ceed4a6b9f42309f41dc38e018505b027811",
+      "97e_sha256": "0d422ee3aa1c7353fd3a438525a7ceed4a6b9f42309f41dc38e018505b027811",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/transport/test_wire_and_tls.py",
+      "A70_sha256": "a180c80806f276719e6339bc0472857445e7f19c92de24e76543f1241f6ff1ec",
+      "97e_sha256": "a180c80806f276719e6339bc0472857445e7f19c92de24e76543f1241f6ff1ec",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/contract/stream/test_ws_transport_live.py",
+      "A70_sha256": "df2a5ec4ae4b8abcf59f103cca441577ccf32cd3891725e08b61c8cf19633c76",
+      "97e_sha256": "df2a5ec4ae4b8abcf59f103cca441577ccf32cd3891725e08b61c8cf19633c76",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/risk/test_risk_math_golden.py",
+      "A70_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "97e_sha256": "c8281ae828c8d219470c014a9afb0c876d6a75093b1a7e542e4ebb474e86acd9",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/risk/test_risk_math_properties.py",
+      "A70_sha256": "54868db8ac5178cba0a797edfb413e6c065cb0c7a2cf2624e14c64a6a87a0cfa",
+      "97e_sha256": "17ef0ef27dad29e71ee6282879fc13558d0471686d547768e91206ab02ff53b5",
+      "byte_exact": false,
+      "changed_functions": [
+        "test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws"
+      ],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/unit/risk/test_determinism.py",
+      "A70_sha256": "1b5bdf9e72321c73d5bcf404d667b1389177186f77886994887ae0ccf239da6c",
+      "97e_sha256": "1b5bdf9e72321c73d5bcf404d667b1389177186f77886994887ae0ccf239da6c",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/safebox/test_guard_rules.py",
+      "A70_sha256": "a3000de6dc508d426a899418904ae63c298dcfeb4dd3bf869ae43d7087f26a1a",
+      "97e_sha256": "a3000de6dc508d426a899418904ae63c298dcfeb4dd3bf869ae43d7087f26a1a",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    },
+    {
+      "path": "tests/safebox/frozen/test_guard_properties.py",
+      "A70_sha256": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+      "97e_sha256": "75f67054557647ea64bc02f8f0538d6db7838066b0072f8fdb958bf74ba50dd9",
+      "byte_exact": true,
+      "changed_functions": [],
+      "all_ordinary_assertion_ASTs_exact": true
+    }
+  ],
+  "architecture_invariants": {
+    "gate_driver_pyproject_tests_conftest_all_deps_files_same": true,
+    "paths": [
+      "scripts/linux_gate.py",
+      "pyproject.toml",
+      "tests/conftest.py",
+      "deps/README.md",
+      "deps/lock-manifest.json",
+      "deps/locks/core.lock",
+      "deps/locks/ctl.lock",
+      "deps/locks/dash.lock",
+      "deps/locks/harness.lock",
+      "deps/locks/lab.lock",
+      "deps/locks/safebox.lock",
+      "deps/locks/shim.lock",
+      "deps/pyside6-throwaway-result.txt",
+      "deps/release-ages.json",
+      "deps/release-policy.json"
+    ],
+    "all_selected_guard_kernels_and_frozen75f67054_unchanged": true,
+    "no_new_native_dependency_abi_format_or_architecture_specific_operation": true
+  },
+  "consumer_delta_qualification": [
+    {
+      "consumer": "8 scaffold/store/transport/stream spot files",
+      "assessment": "Whole test bytes exact. Static project-import overapproximation reaches none of the changed production modules. Underlying lock/volume/TLS/websockets source dependencies and package lock/API remain unchanged. No new architecture-specific concern found."
+    },
+    {
+      "consumer": "test_risk_math_golden.py",
+      "assessment": "Whole test bytes exact. Transitive changedbudget module is imported through binance package/settings; selected calls use only parse_instrument_risk/decode_json. Neither WeightBudget/Ticket nor default_budgets is constructed/called by its test functions. Budget old quota/window algorithms retained by prior reversible AST source review; current identicalbudget native16 supplies bounded actual admission/refund evidence, not ARM credit."
+    },
+    {
+      "consumer": "test_risk_math_properties.py",
+      "assessment": "All financial assertion ASTs exact; one appended KR12 activation generator refines9500..10500 at1e-4 to95000..105000 at1e-5. Same physical.95..1.05 bounds, exact original physical explicit examples, USD-pool/UNKNOWN boolean branches and independent Fraction/NAV/reference assertions. Other definitions byte-normalized AST exact per prior addendum. Old actualARM samples are not new denser-grid samples. Required current thorough per-property statistics remain the coverage authority."
+    },
+    {
+      "consumer": "test_risk_math_properties.py and test_determinism.py",
+      "assessment": "Changedrisk_state only adds mark_pre_flow_equity; all61 original top-level class/function ASTs exact. Selected direct domain cases never call newhelper or SettlementDriver. Whole determinism test and its embeddedfresh-child imports/traps/fingerprints are exact; mathematical producer/verifier/record kernels and fixture data stay exact."
+    },
+    {
+      "consumer": "2 safebox ARM files",
+      "assessment": "Whole rule test and frozenproperty75f67054 bytes exact; frozen independent Fraction oracles and actual guardkernels/wire/data/ceiling sources exact. New allowlist package initializer is inert, outside selected directimports; MANIFEST only appends thatFILErow with oldrows/kinds/locks retained by prior6d8 review/native4. No donated core dependency or financial code change."
+    },
+    {
+      "consumer": "Replay V1/V2, SettlementDriver, R12 clock/publicwiring",
+      "assessment": "Not reached by the selectedARM direct staticimportclosure (including function-local/TYPE_CHECKING overapproximation), and manually checked determinism child imports do not add these paths. Newly repaired dynamic public/driver/replay paths have actual retained native53+18+4/clock2/meter16/catalog7, not claimed as ARM tests."
+    }
+  ],
+  "qualification_limit": "Retained actual1102 demonstrates the original A70 cross-architecture assertions. Exact byte/AST/fixture and bounded nonarchitecture delta reasoning supports reuse for97e; no claim that new generator draws or changed telemetry/driver/replay ran on ARM. No concrete architecture-specific unresolved cause requiring a replay of1102 was found. Final formal acceptance remains ROOT-owned and conditional on required actual results.",
+  "report_corrections": [
+    {
+      "old": "ARM applicability to replay/R8/package repairs is under review",
+      "proposal": "Replace with the bounded closed qualification and its receipt. Keep1102 explicitly onA70; distinguish12byteexactselectedfiles and the one densergenerator with unchanged financiallaws. Do not label it a97eexecution."
+    },
+    {
+      "old": "Catalog retry-contract fixture is being separated from full end-to-end readiness",
+      "proposal": "Separation is already implemented and native7PASS in addendum7a5641ab:3 direct catalog publication contracts,2 unchanged full PAPER/SIM positives and2 full command adverse controls. Preserve precise limit: recovered one-conflict helper is publication evidence, not a new full-commandAPPROVED conflict proof."
+    },
+    {
+      "old": "Repair delta still requires qualified mutation source applicability",
+      "proposal": "Point to rootaccepted source-bound97e7a64518b; retain1031=1015causal+14equiv+2superseded and1005distinct, no extra execution/kill credit and no fullH4/phaseclosure."
+    },
+    {
+      "old": "Formal exit pending gates/statistics; actual public weight56",
+      "proposal": "Retain truthful V2/40property pending status until ROOT observes actualterminal results. Preserve oldRED/-9/unknowncause, publicREJECTED1/lifetime56 and unmetbelow40expectation. Do not substitute focused passes or this receipt for mandatory finalgates/statistics."
+    }
+  ],
+  "remaining": [
+    "Actual final same-coherent-source authoritative gatepair acceptance, especially V2",
+    "Actual terminal10000passingstatistics for each40currentproperties; no credit from denserfinite cardinality alone",
+    "Final report/integrated batch/formal phase exit and verified publication"
+  ],
+  "actions_this_ARM_review": {
+    "project_imports": 0,
+    "test_collection": 0,
+    "tests": 0,
+    "mutants": 0,
+    "Docker": 0,
+    "Git": 0,
+    "tracked_writes": 0,
+    "raw_evidence_overwrites": 0
+  },
+  "new_ARM_runs": 0,
+  "new_mutation_credit": 0,
+  "formal_phase4_acceptance": false,
+  "applicable_nested_fixture_conftests": {
+    "source_read": [
+      {
+        "path": "tests/unit/store/conftest.py",
+        "sha256": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+        "byte_exact_A70_97e": true
+      },
+      {
+        "path": "tests/contract/stream/conftest.py",
+        "sha256": "53c13e646f0ae2f8c3dbd053ff53feaf265fb7766c46abacedc74a4952deb2e7",
+        "byte_exact_A70_97e": true
+      }
+    ],
+    "assessment": "Store conftest uses unchanged tests.unit.store.support/trader.store/ManualClock; stream conftest uses unchanged TLS material helpers. Neither introduces any changed source dependency, dynamic import, public market wiring or financial donor. Root tests/conftest was already included in the static overapproximation."
+  }
+}

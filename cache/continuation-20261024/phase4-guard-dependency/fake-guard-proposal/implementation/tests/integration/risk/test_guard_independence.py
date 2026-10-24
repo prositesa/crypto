@@ -289,7 +289,9 @@ def _bridge(human_risk: Decimal, notional: Decimal) -> Bridge:
     assert envelope.guard_facts_sha256 == sha256(wire.encode(facts)).hexdigest()
     assert envelope.facts_seq == facts.facts_seq
     assert envelope.ceiling_set_sha256 == _human_identity(human_risk)
-    assert (envelope.mark_event_ms, envelope.bracket_sha256) == (NOW_UTC_NS // 1_000_000, bracket_sha)
+    assert (envelope.mark_event_ms, envelope.bracket_sha256) == (
+        NOW_UTC_NS // 1_000_000, bracket_sha
+    )
     decision = guard.check(emitted, envelope=envelope)
     assert decision.verdict is rules.Verdict.PASS, (
         f"INDEP-02 native quantity={emitted.size} guard code={decision.code} kind={decision.kind}"
@@ -306,7 +308,8 @@ def _bridge(human_risk: Decimal, notional: Decimal) -> Bridge:
         # The .001 HUMAN fence budget is10*.98; the next native .001 step exceeds it.
         loss = F(6587, 5000)
         inner_budget = F(10) * F(".98")
-        assert F(emitted.size) * loss <= inner_budget < (F(emitted.size) + F(".001")) * loss
+        assert F(emitted.size) * loss <= inner_budget
+        assert inner_budget < (F(emitted.size) + F(".001")) * loss
     return Bridge(guard, approval, emitted, envelope, human_risk)
 
 

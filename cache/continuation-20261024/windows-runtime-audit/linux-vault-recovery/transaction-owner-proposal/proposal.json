@@ -129,6 +129,20 @@
       "delete(name)->bool",
       "names(prefix='')->sorted tuple[str,...]"
     ],
+    "bounded_constructor_and_extra_types": "Constructor captures configuration only, never creates storage. open performs a bounded authenticated read and returns only if OPEN; explicit create is the only first-primary path. Clock is trusted composition, not a request. Native entropy/wait and fixed names are held internal dependencies; no public arbitrary transform/nonce/wait/FD interface. Extra dataclasses/StrEnums live in filevault.py: VaultHealth, VaultCheck (counts only), CommitReceipt (closed stage/generation/committed facts), BackupRef (fixed generation/name, not ciphertext), BackupSelector (prev or exact native u64 generation, never an arbitrary source path). Public write-method errors distinguish precommit/uncertain/committed-cleanup. Signature details remain ROOT-reviewable before claim; no encoded implementation claim.",
+    "exact_signature_proposal_not_implemented": [
+      "FileVault(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock)",
+      "FileVault.create(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock) -> FileVault",
+      "FileVault.open(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock) -> FileVault",
+      "assess(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str) -> VaultHealth",
+      "FileVault.status(self) -> VaultHealth",
+      "FileVault.generation(self) -> int",
+      "FileVault.check(self) -> VaultCheck",
+      "FileVault.rotate(self) -> CommitReceipt",
+      "FileVault.backup(self) -> BackupRef",
+      "FileVault.restore(self, source: BackupSelector) -> CommitReceipt",
+      "FileVault.export_backup(self, destination_directory: str, *, destination_uid: int) -> BackupRef"
+    ],
     "extra_operations": [
       "create/init explicitly refuses any existing primary; ordinary open/store never creates storage implicitly",
       "assess/status returns a redacted typed VaultHealth with one of the ten native states; no unrelated exception text",
@@ -138,7 +152,8 @@
       "restore accepts a typed prev/generation selector, authenticates a bounded held backup and publishes a new generation under an explicit restore operation; confirmation belongs ROOT command layer"
     ],
     "generation": "Authenticated native u64 controls writer sequencing; max refuses before transform/nonce. Raw header generation is diagnostic untrusted data until authenticated; UTC metadata never establishes version order or latest authority.",
-    "health": "ABSENT, KEY_MISSING, KEY_MALFORMED, KEY_WRONG, FILE_CORRUPT, FORMAT_UNSUPPORTED, PERMISSIONS, STORAGE_UNAVAILABLE, OPEN, OPEN_UNDER_NEXT_KEY. Only the two OPEN states permit signer composition. Candidate crypto/framing/native refusal order retained; assess never raises ordinary operational/input failures and never echoes input. Process-control BaseExceptions remain exceptional, not fabricated health."
+    "health": "ABSENT, KEY_MISSING, KEY_MALFORMED, KEY_WRONG, FILE_CORRUPT, FORMAT_UNSUPPORTED, PERMISSIONS, STORAGE_UNAVAILABLE, OPEN, OPEN_UNDER_NEXT_KEY. Only the two OPEN states permit signer composition. Candidate crypto/framing/native refusal order retained; assess never raises ordinary operational/input failures and never echoes input. Process-control BaseExceptions remain exceptional, not fabricated health.",
+    "readonly_vs_writer": "assess/status/generation/check/fetch/exists/names use the retained unlocked bounded read; no ambient Clock needed for assessment. create/store/delete/rotate/backup/restore/export own the actual lock and all filesystem writes. Export needs ROOT-authorized destination metadata and a distinct checked ciphertext-only destination policy; it never accepts a user path as backup source authority."
   },
   "retained_filevault_ast_anchors": {
     "_ReplaceOutcome": {

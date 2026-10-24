@@ -118,6 +118,21 @@ proposal = {
         "error_coordination": "errors.py candidate fixed FileAbsent/Corrupt/Format/KeyMissing/KeyWrong/Permission/Storage classes must be present before format imports become runnable; ROOT coordinates this shared checkpoint rather than each author editing errors.py.",
     },
     "public_surface_proposal": {
+        "exact_signature_proposal_not_implemented": [
+            "FileVault(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock)",
+            "FileVault.create(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock) -> FileVault",
+            "FileVault.open(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock) -> FileVault",
+            "assess(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str) -> VaultHealth",
+            "FileVault.status(self) -> VaultHealth",
+            "FileVault.generation(self) -> int",
+            "FileVault.check(self) -> VaultCheck",
+            "FileVault.rotate(self) -> CommitReceipt",
+            "FileVault.backup(self) -> BackupRef",
+            "FileVault.restore(self, source: BackupSelector) -> CommitReceipt",
+            "FileVault.export_backup(self, destination_directory: str, *, destination_uid: int) -> BackupRef",
+        ],
+        "bounded_constructor_and_extra_types": "Constructor captures configuration only, never creates storage. open performs a bounded authenticated read and returns only if OPEN; explicit create is the only first-primary path. Clock is trusted composition, not a request. Native entropy/wait and fixed names are held internal dependencies; no public arbitrary transform/nonce/wait/FD interface. Extra dataclasses/StrEnums live in filevault.py: VaultHealth, VaultCheck (counts only), CommitReceipt (closed stage/generation/committed facts), BackupRef (fixed generation/name, not ciphertext), BackupSelector (prev or exact native u64 generation, never an arbitrary source path). Public write-method errors distinguish precommit/uncertain/committed-cleanup. Signature details remain ROOT-reviewable before claim; no encoded implementation claim.",
+        "readonly_vs_writer": "assess/status/generation/check/fetch/exists/names use the retained unlocked bounded read; no ambient Clock needed for assessment. create/store/delete/rotate/backup/restore/export own the actual lock and all filesystem writes. Export needs ROOT-authorized destination metadata and a distinct checked ciphertext-only destination policy; it never accepts a user path as backup source authority.",
         "FileVault": "Explicit trusted composition of directory + FileKeys + namespace + expected native UID + existing Clock + held native nonce/token/wait implementation. No raw master, environment lookup, borrowed FD, arbitrary filesystem path/transform callback or request-supplied authentication token.",
         "Vault_protocol": ["namespace", "target_name(name)", "store(name, Secret)->None", "fetch(name)->new Secret", "exists(name)->bool", "delete(name)->bool", "names(prefix='')->sorted tuple[str,...]"],
         "extra_operations": [

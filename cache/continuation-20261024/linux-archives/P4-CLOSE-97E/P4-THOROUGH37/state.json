@@ -679,6 +679,74 @@
         "raw_text": "\n  - during generate phase (147.62 seconds):\n    - Typical runtimes: ~ 5-19 ms, of which ~ 1-5 ms in data generation\n    - 10000 passing, 0 failing, and 540 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 148.49s (0:02:28)\n\n"
       },
       "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 21,
+      "log_sha256": "ea6f699b882a31c94f7d4349e3c6ab3210e02b846c7500f79b32489d938794da",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P21\\run-0001\\summary.json",
+      "native_summary_sha256": "ab40b53e23efde1c5a8e63ff0e5b1d0c5a4e5630f00ad06bdc0943f501a2fd67",
+      "node": "tests/unit/risk/test_risk_math_properties.py::test_kr12_components_and_residuals_follow_independent_fraction_bounds",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          0
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (43.53 seconds):\n    - Typical runtimes: ~ 3-4 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 0 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 44.57s\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 22,
+      "log_sha256": "3fcb8d9b5d2d12bb2365dea1d200cc03b2f47e390145674f7ce7929d9565e3fb",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P22\\run-0001\\summary.json",
+      "native_summary_sha256": "09061911796eb884190459641257cd2bfefa53c3a3916d2cbc54804bb6c3829c",
+      "node": "tests/unit/risk/test_risk_math_properties.py::test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          0
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (14.12 seconds):\n    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 0 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 15.27s\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
     }
   ],
   "status": "RUNNING",

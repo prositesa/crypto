@@ -617,6 +617,27 @@ AGENTS.md "Shared memory" and the memory note reference_codex-claude-cross-memor
 memory store, checkout or task lane.
 
 
+## 2026-10-23 — R11 completion defaults D1-D12 (standing rule "take the recommended defaults")
+
+Taken by Claude 85437152 under the user's standing instruction (continue without asking; take the
+recommended defaults), from .cache/p4-impl/R11/claude-completion-20261022/PLAN.md section 6 plus
+two lead decisions found in batch 1 review:
+- D1 close R11 at the plan text; Codex's extra items return to their owners (P5, SI, LE, P17).
+- D2 R11 tests use a test-local StaticGuard until SI6's frozen FakeGuard exists.
+- D3 an ephemeral (paper/simulation) account read is stamped with the owned clock's current time.
+- D4 recheck also fires on a change of the instrument's state.
+- D5 the H-5 authority half is a separate chunk-B task before P4-H1 (done in batch 1).
+- D6 the Kraken P4 amendment is appended later under a new number.
+- D7 non-LIVE registered authorities come from an injected source, empty until the brain journal.
+- D8 release identity = sha256 of the sorted risk source bytes, computed in the composition root.
+- D9 a reduction whose audit write fails is still returned, journaled and counted.
+- D10 recheck of a dispatched reservation is refused; per-slice recheck belongs to P5.
+- D11 LIVE leverage per family = min(core family cap, the user's LEVERAGE ceiling): a ceiling only
+  bounds, it never raises a working cap (also used by R13's `exchange status` leverage check).
+- D12 a ceiling above a working cap keeps the working cap and never makes a LIVE entry fail.
+D11 and D12 affect LIVE only (not reachable before GO LIVE). The user may change any of them.
+
+
 ## 2026-10-23 — Every product on Binance, Bybit, OKX and Kraken
 
 المستخدم: «نعدل الخطة رسميًا ونضيف مراحل/مهام خاصة بـ OKX وكراكن وBybit وبايننس، كامل الخيارات فيهم،
@@ -630,13 +651,6 @@ ever". Unchanged: one Risk Engine and his SAFE BOX ceilings over everything, not
 the brains, every phase gate, withdrawals stay HUMAN, no DeFi/MEV. The phases, tasks, order and
 safety defaults (for example how short options and margin borrowing are bounded) are written in
 .cache/fv-design/PLAN.md and listed here when it is accepted; he may change any default.
-
-Clarification the same day (user): «احنا نبيه بالفيوتشر يلعب بس لكن ضيف كل المنصات بس برضو ضيف كل الخيارات،
-لكن انا اللي احدد من البوابه وش يلعب فيه يعني اطفي كذا واشغل كذا ... الفكره ضيف كل المنصات الاربع بشكل كامل».
-So: all four exchanges are BUILT completely with every product, but the bot TRADES FUTURES ONLY by
-default. Every other product (spot, margin, options, ...) is built and stays OFF; only the user
-turns a product on or off per exchange in the portal (a HUMAN switch the AI can never change). The
-bot trades only what he has switched on, and only after that product's own checks pass.
 
 Clarification the same day (user): «احنا نبيه بالفيوتشر يلعب بس لكن ضيف كل المنصات بس برضو ضيف كل الخيارات،
 لكن انا اللي احدد من البوابه وش يلعب فيه يعني اطفي كذا واشغل كذا ... الفكره ضيف كل المنصات الاربع بشكل كامل».
@@ -676,6 +690,33 @@ recommended defaults; he may change any). The main ones:
   for options history; estimated +1 to 3 weeks. Alternative B: futures first. Asked again on
   2026-10-23; A applies unless he chooses B.
 Every other question takes the default written in PLAN section 14.
+
+
+
+## 2026-10-23 — R11 batch 3 defaults D13-D18 (standing rule "take the recommended defaults")
+
+Taken by Claude 85437152 (R11 batch 3, wf_bfb265a1-009); the user may change any.
+- D13 the decision terms that have no key of their own come from existing keys or stated
+  constants (unkeyed_terms_from_settings; no new key class, no default changed): price age =
+  min(data.max_age_ms.mark, data.max_age_ms.mark_rest) = 4 s; operating age = min(recon.account_max_age_ms,
+  risk.guard.facts_max_age_ms) = 3 s; bracket age = min(data.max_age_ms.instrument_spec, 1 h, the
+  safe box's instrument age); schedule age = data.max_age_ms.instrument_spec; stop slippage 20 bps
+  (the guard's slippage allowance 0.002, owner the composition root until P5 measures stop fills);
+  entry slippage 15 bps (the smallest family cap of the offline ceiling copy, owner P5); market
+  integrity gate inactive (P4 AMENDMENT 2, a HUMAN row not registered yet).
+- D14 the PAPER/SIMULATION/BACKTEST leverage bound uses the HIGHEST maintenance rate of the tier
+  table (never looser than LIVE; stricter for small orders: at a 1.5% stop crypto allows leverage 8
+  instead of 13); an order-aware bound comes with SI9/P5.
+- D15 a recheck whose facts cannot be read or compared revokes the prior reservation and records
+  the refusal; it never keeps the prior. D16 a committed prior with nothing to dispatch (a refusal
+  or a reduction) is returned unchanged. D17 the recheck refusals of a dispatched/unknown/released
+  prior or an unknown prior commit nothing. The guard's blocking facts count as a "kill state"
+  change; symbol-state triggers follow the GLOSSARY states (REDUCE_ONLY, EXCLUDED, FROZEN).
+- D18 when the audit write of a resume fails, automatic resumes of that book stop (a per-book latch,
+  counted and journaled) until his own act on the safe-box page (P4:1571 reading: an audit failure
+  is an ENGINE_FAULT, a HUMAN-only stop). The alternative (retry at the next run, no latch) is his
+  to choose.
+
 
 ## 2026-10-23 — Q-FV-29 answered: A (everything built before GO LIVE)
 
@@ -765,3 +806,87 @@ safe-box vault directly. The user chose 1 («1: the program uses its own vault u
 opening any lock»). So: no TMP-SB-L6 shim, no ignore_imports on AR-SB-02, the LOCKED INVARIANT
 assertion and test_boundary.py stay untouched; L6 builds a program-side vault until SI9 and SI9
 migrates its data; no risk limit or the 5-second vault budget changes.
+
+## 2026-10-23 — Defaults taken for MV14b and R12-1 (Claude 85437152, continue-without-asking rule)
+
+Two open choices from the MV14b and R12-1 reviews were settled with the safer default; the user may
+change either.
+- MV14b C26 vs P4 AMENDMENT 7: the mv-design trip table lets his one tap resume the other venues
+  after a withdraw/transfer permission is seen on one venue, while AMENDMENT 7 (risk_state.py,
+  WITHDRAWALS_ENABLED engaged AGGREGATE-scoped) stops every venue until he clears it. Kept AMENDMENT
+  7, the stricter reading: once the trip engages his tap does not release the other venues; the tap
+  only clears the raw-fact pause (permission unknown, operating row missing or stale) before or
+  without the trip. Option (b), a VENUE-scoped trip, stays available if he asks for it.
+- R12-1 offline ceilings (extension of D-R12-1): `ctl risk limits` offline reads the ceiling copy
+  of the limit set in force (the file's when one is given), as paper_guard repeats configured_limits,
+  so offline only the ten fixed ceilings bound a file. D-R12-2 applied: `python -m trader.admin.ctl
+  risk ...` goes straight to trader.admin.ctl.risk.main and loads no Vault, store, signing or adapter.
+
+## 2026-10-24 — Continue parallel task branches without repeating finished work
+
+User: «تاكد انك مخلص كل شئ بدون ماتعيد الشغل تاكد ميه بالمهي», then «كمل الى ان ينتهي رصيد صلاحيتك انجز شوي»,
+then clarified «مو نفس الفرع كل الفروع اشتغل بالتوازي مثل ماكان كلاودي يشتغل».
+Continue useful implementation and verification throughout the available session, on multiple
+claimed independent branches in parallel. Preserve the unfinished current PR first; reuse valid
+completed work and saved verification, rerunning only changed, failed or concretely unresolved
+scope. This supersedes the earlier single-branch/single-checkout continuation restriction for
+these parallel task branches. The original CRYPTO checkout still owns coordination, sync/cache
+and the SAME shared Claude memory; temporary isolated task worktrees do not become new projects
+or memories. Keep disjoint file ownership, exact recovery/handoffs and review PRs; the user
+still merges into main. Never present focused passes or missing evidence as 100% completion.
+
+
+## 2026-10-24 — Continue the phases without a new permission pause
+
+- User: «وليس متكملت عالمرحله الخامسه ليش وقفت واخذت أذن».
+- Reaffirms the existing authorization to continue unfinished tasks and chain the phases
+  without a routine handover or permission question. Preserve passed evidence and continue
+  independent claimed branches in parallel. This does not declare an unpassed gate green,
+  merge a review branch into main, or authorize LIVE trading.
+- Handling: finish unexecuted P4-H4/V work and prepare independent P5-E0 guardrail tests on
+  a separate review branch; reuse the completed P5-P1/P2 preparation. Enter dependent work
+  when its recorded prerequisite passes, without asking the user again.
+
+
+## 2026-10-24 — Finish every remaining Phase4 obligation before continuing Phase5
+
+- User: «خلص كل شئ باقي ومتبقي بالرابعه الى اقفاله بشكل رسمي».
+- Priority is full Phase4 completion and formal gate closure. Preserve the unfinished Phase5
+  guardrail preparation, then concentrate parallel work on the remaining Phase4 obligations.
+- This does not mark partial mutation evidence or draft PRs as phase acceptance, waive a gate,
+  request another routine permission pause, or change the existing user-merge rule for main.
+
+
+## 2026-10-24 — Leave Phase 5, start Phase 6 (ChatGPT provider)
+
+- User: «شوف مرحله خمسه وش انجزت وابدا فيها وكمل عليها» then «طيب اترك خمسه ابدا ب 6».
+- Kimi inspected Phase 5 (order management + reconciliation): its plan and P1/P2 verification
+  are done (Claude lane B), the P5-E0 guardrail draft is preserved deferred on
+  codex/p5-e0-guardrails with Codex01a16a93; then the user redirected Kimi to Phase 6.
+- Phase 6 of the master prompt (M§84) is the ChatGPT provider, which the brain plan builds as
+  wave 2.1 `codex_cli` in task B13. Kimi claims the B13 Codex slice on branch
+  kimi/p6-chatgpt-provider. Phase 4 closure stays with Codex unchanged; the earlier Phase5
+  priority row above is not cancelled for the lanes that own it.
+- This does not mark any phase accepted, merge anything into main (the user merges), waive the
+  missing codex captures 1b/2/3 (they need his router-write permission), or authorize LIVE.
+
+## 2026-10-24 — Complete Phase 4 and publish its verified result
+
+User: «كمل الى ان تقفلها رسميا وتنشرها».
+Continue the existing Phase4 work through its required acceptance gates, formal closure evidence
+and GitHub publication. Reuse completed evidence; finish remaining original obligations and
+independent reviews in parallel. Do not declare acceptance from mutation counts or waive a failed
+gate. Existing main-merge ownership and router deployment rules remain in force.
+
+## 2026-10-24 — Automatically merge completed, verified pull requests
+
+User: «عدلها على اساس اذا خلصو يندمجون هم». User separately approved the persistent
+GitHub repository setting: «نعم، فعّل إعداد GitHub أيضًا».
+This supersedes the previous user-only main-merge ownership rule. Assistants merge a PR
+without another approval after its actual task scope, independent review and required
+authoritative gates are complete and GREEN on the source being merged. Respect dependency
+order, exact head identity, conflicts and preserved shared history. An empty CI list or
+GitHub mergeability is not verification. Reuse valid completed checks. Enable GitHub's
+Allow auto-merge when available; if unsupported, perform the verified merge directly.
+Do not leave a completed PR waiting for manual user action. Prove full inclusion before
+closing an obsolete/superseded PR. No gate waiver or router/LIVE deployment is authorized.

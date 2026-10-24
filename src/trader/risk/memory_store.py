@@ -1,22 +1,34 @@
 """Phase 4 memory repository; durable recovery belongs to Phase 5.
 
 One injected instance owns the book admission locks and the shared audit head.
-It publishes one private root after all validation and copying. A decision commit
-only reserves. Supplied lifecycle facts (dispatch, fill, UNKNOWN, terminal, revoke)
-and TTL expiry change the stored ledger by the same CAS, with no audit row: those
-rows, their producer and the dispatch caller are Phase 5 (E8, H5-08). It does not
-implement recheck replacement, settlement or source authority.
+It publishes one private root after all validation and copying. An evaluation
+commit only reserves. A recheck commit (RecheckRequest, task R11-C8) names its
+intent's latest committed record and revokes exactly that prior's own never-
+dispatched reservation in the same unit that reserves its replacement. Supplied
+lifecycle facts (dispatch, fill, UNKNOWN, terminal, revoke) and TTL expiry change
+the stored ledger by the same CAS, with no audit row: those rows, their producer
+and the dispatch caller are Phase 5 (E8, H5-08). It does not implement
+settlement or source authority.
 Every novel ENTRY also needs its full opening cash at captured original financial
-facts, held atomically with H1. This is no proof those facts remain fresh at final
+facts, held atomically with H1. A decision at another epoch (a later read) charges
+each retained hold the larger of its original amount and its re-derivation at the
+decision's own facts. This is no proof those facts remain fresh at final
 publication: the internal owned clock is a prerequisite; governing producer
 composition and final temporal evidence are still missing.
+An optional audit tap (an AuditSink) sees each record of a decision unit before its
+publication; its failure publishes nothing (INV-20, task R11-C7).
+A state unit (PreparedStateEvents, task P4-15) publishes one audited risk-state
+transition outside a decision, a resume: its kill-switch events, then its state
+records, by the same CAS and tap; no trip leaves or joins a state slot without its event,
+and the tap must stand at the store's head (a refusal is AuditTapRefused).
 It grants no runtime allocation, dispatch or durable restoration authority.
 """
 
 from asyncio import Lock as AdmissionLock
+from collections import Counter
 from collections.abc import Callable, Mapping
 from contextlib import AbstractAsyncContextManager
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, fields, is_dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 from math import gcd
@@ -30,6 +42,7 @@ from trader.risk.cash import (
     OpeningCashRequirement,
     PayingPool,
     opening_cash_requirement_from_context,
+    rederived_native_amount,
 )
 from trader.risk.clock_source import (
     ClockInstallStale,
@@ -74,7 +87,13 @@ from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import Count, FeeRates, ReservationView
 from trader_domain.risk_intent import NEW_TRADE, IntentEffect, RiskBook, TradeIntent
-from trader_domain.risk_ports import AuditWriteError, GateAnswer, GuardUnavailable, RiskStoreError
+from trader_domain.risk_ports import (
+    AuditSink,
+    AuditWriteError,
+    GateAnswer,
+    GuardUnavailable,
+    RiskStoreError,
+)
 from trader_domain.risk_records import (
     GENESIS_HASH,
     KillSwitchEngaged,
@@ -99,6 +118,7 @@ from trader_domain.risk_reservations import (
     expire,
     reservation_views,
     reserve,
+    revoke,
 )
 from trader_domain.risk_state import RiskState, StateStatus
 from trader_domain.risk_verdict import check_record
@@ -119,7 +139,9 @@ if TYPE_CHECKING:
 
 
 type AuditItem = RiskEventRecord | RiskStateRecord | RiskCheckRecord
+type StateItem = RiskEventRecord | RiskStateRecord
 type RequestKey = tuple[RiskBook, str]
+type DecisionRequest = EvaluationRequest | RecheckRequest
 
 _COUNT = TypeAdapter(Count)
 _HASH = TypeAdapter(Sha256Hex)
@@ -135,11 +157,30 @@ class RequestConflict(RiskStoreError):  # noqa: N818 - adopted repository contra
     """An existing intent key was supplied with different original request bytes."""
 
 
+class AuditTapRefused(AuditWriteError):  # noqa: N818 - named like the store's other refusals
+    """The audit tap did not take a state unit (task P4-15): its head was unreadable or was not
+    the store's head (an earlier unit was partly written), or it refused a record. Nothing of the
+    unit is published. Any other AuditWriteError of commit_state_events is the store's own
+    refusal of an inconsistent unit, before the tap runs."""
+
+
 @dataclass(frozen=True, slots=True)
 class EvaluationRequest:
     """One initial EVALUATE request; its existing intent ID supplies the key."""
 
     intent: TradeIntent
+
+
+@dataclass(frozen=True, slots=True)
+class RecheckRequest:
+    """One RECHECK of an intent's committed answer, named by that answer's final record hash.
+
+    Its key is the intent id and the prior record hash, so each committed answer is rechecked
+    into at most one successor and a retry answers that successor (RK-13, task R11-C8).
+    """
+
+    intent: TradeIntent
+    prior_record_hash: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,9 +226,14 @@ class ContextBinding:
 
 @dataclass(frozen=True, slots=True)
 class PreparedDecision:
-    """An uncommitted candidate; a caller's proposed ledger is never trusted."""
+    """An uncommitted candidate; a caller's proposed ledger is never trusted.
 
-    request: EvaluationRequest
+    A RecheckRequest supersedes its prior's own reservation, found by the store from the
+    prior's committed receipt (a unit cannot name another): the commit revokes it at the
+    final record's moment before it reserves the replacement.
+    """
+
+    request: DecisionRequest
     expected: AdmissionStamp
     answer: GateAnswer
     state_updates: tuple[RiskState, ...]
@@ -199,7 +245,11 @@ class PreparedDecision:
 
 @dataclass(frozen=True, slots=True)
 class CashPublication:
-    """Supplemental captured-budget evidence, not part of baseline v2 replay."""
+    """Supplemental captured-budget evidence, not part of baseline v2 replay.
+
+    prior_holds carry the native amount this decision charged each proven hold:
+    its original amount, or the larger re-derivation at this decision's epoch.
+    """
 
     before: AdmissionStamp
     baseline_record_hash: str
@@ -214,7 +264,7 @@ class CashPublication:
 class DecisionReceipt:
     """The original committed result. Retry never renews its TTL or coordinates."""
 
-    request: EvaluationRequest
+    request: DecisionRequest
     request_content: bytes
     before: AdmissionStamp
     after: AdmissionStamp
@@ -260,14 +310,46 @@ class LifecycleApplied:
 
 
 @dataclass(frozen=True, slots=True)
+class PreparedStateEvents:
+    """One audited risk-state transition outside a decision (an automatic or safe-box resume,
+    task P4-15): its event records first, then one state record per updated scope, chained from
+    ``expected``'s audit head as risk_state.transition_records seals them (KS-03).
+
+    The store publishes it by the same CAS as a decision, and only when every trip that leaves
+    or joins a stored state slot of the book is released or engaged by its own event in the
+    unit: one event per slot (an AGGREGATE stop standing in two venue states under one id
+    leaves both by two release events).
+    """
+
+    expected: AdmissionStamp
+    state_updates: tuple[RiskState, ...]
+    records: tuple[StateItem, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class StateEventsCommitted:
+    """A published state unit: its stamps, its detached records and the book's states after it.
+
+    The book revision moves by one and the audit head becomes the unit's last record; the
+    ledger, cash holds, receipts and contexts stay the same objects.
+    """
+
+    before: AdmissionStamp
+    after: AdmissionStamp
+    records: tuple[StateItem, ...]
+    states_after: tuple[RiskState, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class CashBudgetRejected:
     """No publication or executable payload; future engine owns honest refusal audit.
 
-    SOURCE_CHANGED denotes an unsupported financial epoch or missing owner
+    SOURCE_CHANGED denotes a retained hold that cannot be re-derived at this
+    decision's epoch (another release, a missing source) or missing owner
     history, not a RiskCode. Refusals are not cached as committed decisions.
     """
 
-    request: EvaluationRequest
+    request: DecisionRequest
     current: AdmissionStamp
     reason: RiskCode | Literal["SOURCE_CHANGED"]
     detail: str
@@ -293,6 +375,7 @@ class _CashHold:
     record_hash: str
     requirement: OpeningCashRequirement
     after: AdmissionStamp
+    key: RequestKey  # the receipt that holds it: its evaluation or the recheck that replaced it
 
 
 @dataclass(frozen=True, slots=True)
@@ -523,15 +606,67 @@ def _stamp(value: AdmissionStamp) -> AdmissionStamp:
     return AdmissionStamp(value.book, revision, head)
 
 
-def _request(value: EvaluationRequest) -> tuple[EvaluationRequest, RequestKey, bytes]:
-    if type(value) is not EvaluationRequest:
-        raise InvalidCommit("exact evaluation request required")
+def _recheck_key(intent: TradeIntent, prior_record_hash: str) -> RequestKey:
+    """An intent id never holds ``@`` (``ti_`` and Crockford base32), so no key collides."""
+    return intent.book, f"{intent.intent_id}@{prior_record_hash}"
+
+
+def _request(value: DecisionRequest) -> tuple[DecisionRequest, RequestKey, bytes]:
+    if type(value) is EvaluationRequest:
+        intent = _model(TradeIntent, value.intent)
+        return (
+            EvaluationRequest(intent),
+            (intent.book, intent.intent_id),
+            canonical_bytes(plain_object(intent)),
+        )
+    if type(value) is not RecheckRequest:
+        raise InvalidCommit("exact evaluation or recheck request required")
     intent = _model(TradeIntent, value.intent)
+    try:
+        prior = _HASH.validate_python(value.prior_record_hash, strict=True)
+    except ValueError as exc:
+        raise InvalidCommit("invalid prior record reference") from exc
     return (
-        EvaluationRequest(intent),
-        (intent.book, intent.intent_id),
+        RecheckRequest(intent, prior),
+        _recheck_key(intent, prior),
         canonical_bytes(plain_object(intent)),
     )
+
+
+def _prior_receipt(root: _Root, request: RecheckRequest, content: bytes) -> DecisionReceipt | None:
+    """The committed receipt a recheck names: along its intent's chain (the evaluation, then the
+    recheck of each latest answer) the one whose final record is the prior; None when no
+    committed answer of exactly this request content has it."""
+    intent = request.intent
+    receipt = root.receipts.get((intent.book, intent.intent_id))
+    while receipt is not None and receipt.request_content == content:
+        final = receipt.records[-1].record_hash
+        if final == request.prior_record_hash:
+            return receipt
+        receipt = root.receipts.get(_recheck_key(intent, final))
+    return None
+
+
+def _supersession(
+    base: _Root, request: DecisionRequest, content: bytes, at_utc_ns: int
+) -> ReservationLedger:
+    """The ledger a decision builds on. An evaluation builds on the stored ledger. A recheck
+    supersedes exactly its prior's own reservation, revoked at the decision record's moment; a
+    DISPATCHED, UNKNOWN or terminal one is refused and keeps every unit (D10). Its key is
+    novel (commit answered an existing one), so its prior is the intent's latest answer."""
+    ledger = base.books[request.intent.book].ledger
+    if not isinstance(request, RecheckRequest):  # an exact EvaluationRequest (_request)
+        return ledger
+    prior = _prior_receipt(base, request, content)
+    if prior is None:
+        raise InvalidCommit("a recheck names a committed answer of its own intent")
+    approval = prior.answer.approval
+    if approval is None or approval.reservation_id is None:
+        return ledger
+    try:
+        return revoke(ledger, approval.reservation_id, at_utc_ns).ledger
+    except ValueError as exc:
+        raise InvalidCommit(f"the prior's reservation cannot be revoked: {exc}") from exc
 
 
 def _context(value: ContextBinding | None) -> ContextBinding | None:
@@ -648,7 +783,7 @@ def _receipt(value: DecisionReceipt) -> DecisionReceipt:
 
 def _audit(
     proposed: tuple[AuditItem, ...],
-    request: EvaluationRequest,
+    request: DecisionRequest,
     expected: AdmissionStamp,
     content: bytes,
     answer: GateAnswer,
@@ -705,15 +840,17 @@ def _audit(
 
 
 def _states(
-    book: _Book, updates: tuple[RiskState, ...], records: tuple[AuditItem, ...]
+    book: _Book, updates: tuple[RiskState, ...], audited: tuple[AuditItem, ...]
 ) -> tuple[RiskState, ...]:
+    """The book's states with ``updates`` applied, each paired with its one state record among
+    ``audited``: a decision's records before its check record, or a state unit's records."""
     _tuple(updates)
     copied = tuple(_state(state) for state in updates)
     old = {state.scope: state for state in book.states}
     if len({state.scope for state in copied}) != len(copied):
         raise InvalidCommit("duplicate updated scope")
     state_records: dict[RiskScope, RiskStateRecord] = {}
-    for record in records[:-1]:
+    for record in audited:
         if isinstance(record, RiskStateRecord):
             try:
                 recorded = _state(RiskState.model_validate(record.state))
@@ -729,7 +866,7 @@ def _states(
             raise InvalidCommit("foreign or unconfigured state slot")
         matches = tuple(
             record
-            for record in records[:-1]
+            for record in audited
             if isinstance(record, RiskStateRecord)
             and record.book is state.book
             and canonical_bytes(record.state) == canonical_bytes(plain_object(state))
@@ -740,9 +877,81 @@ def _states(
     return tuple(old.values())
 
 
+def _state_items(records: tuple[AuditItem, ...]) -> tuple[StateItem, ...]:
+    """Detached copies of a state unit's records; a decision check record is not one."""
+    items: list[StateItem] = []
+    for record in records:
+        copied = _record(record)
+        if isinstance(copied, RiskCheckRecord):
+            raise AuditWriteError("a state unit holds no decision check")
+        items.append(copied)
+    return tuple(items)
+
+
+def _state_audit(
+    proposed: tuple[StateItem, ...], expected: AdmissionStamp
+) -> tuple[StateItem, ...]:
+    """The unit's records, chained from the expected head: kill-switch events of this book
+    first, then at least one state record of this book (audit events before state, KS-03)."""
+    try:
+        _tuple(proposed)
+        records = _state_items(proposed)
+        verify_chain(records, start=expected.audit_head)
+        first = next(
+            (index for index, record in enumerate(records) if type(record) is RiskStateRecord),
+            len(records),
+        )
+        if first == len(records):
+            raise AuditWriteError("a state unit ends in its state records")
+        for record in records[:first]:
+            if not isinstance(record, RiskEventRecord):
+                raise AuditWriteError("a state unit's events precede its state records")
+            event = record.event
+            if (
+                not isinstance(event, KillSwitchEngaged | KillSwitchReleased)
+                or event.book is not expected.book
+            ):
+                raise AuditWriteError("unsupported or foreign state event")
+        for record in records[first:]:
+            if not isinstance(record, RiskStateRecord) or record.book is not expected.book:
+                raise AuditWriteError("a state unit ends in this book's state records")
+    except (ValueError, TypeError, InvalidCommit) as exc:
+        raise AuditWriteError("invalid state audit batch") from exc
+    return records
+
+
+def _trip_events(
+    old: tuple[RiskState, ...], new: tuple[RiskState, ...], records: tuple[StateItem, ...]
+) -> None:
+    """Refuse a silent change of the trips, slot by slot: a HUMAN-only stop is AGGREGATE-scoped,
+    so one engagement in two venue states stands under one id in both. Each slot a trip leaves
+    has its own release event and each slot it joins its own engage event, and no event is left
+    over: none names a trip that stays or never stood (released), already stood or is absent
+    (engaged), or repeats. No L0 transition engages and releases one trip at once."""
+    before = {(state.scope, trip.trip_id) for state in old for trip in state.trips}
+    after = {(state.scope, trip.trip_id) for state in new for trip in state.trips}
+    left = Counter(trip_id for _scope, trip_id in before - after)
+    joined = Counter(trip_id for _scope, trip_id in after - before)
+    engaged: Counter[str] = Counter()
+    released: Counter[str] = Counter()
+    for record in records:
+        if isinstance(record, RiskEventRecord):
+            event = record.event
+            if isinstance(event, KillSwitchEngaged):
+                engaged[event.trip_id] += 1
+            elif isinstance(event, KillSwitchReleased):
+                released[event.trip_id] += 1
+    if engaged != joined or released != left:
+        raise AuditWriteError("every trip that leaves or joins a state has its own audited event")
+
+
 def _reserve_for(
-    unit: PreparedDecision, book: _Book, answer: GateAnswer, request: EvaluationRequest
+    unit: PreparedDecision,
+    ledger: ReservationLedger,
+    answer: GateAnswer,
+    request: DecisionRequest,
 ) -> ReservationLedger:
+    """Reserve on ``ledger``: the stored one, or a recheck's after its prior's revocation."""
     proposed = _ledger(unit.proposed_ledger)
     if answer.verdict.dry_run:
         raise InvalidCommit("dry runs never commit")
@@ -750,7 +959,7 @@ def _reserve_for(
     if (approval is None) != (spec is None):
         raise InvalidCommit("an entry payload has exactly one reservation specification")
     if spec is None:
-        result = book.ledger
+        result = ledger
     else:
         checked = _spec(spec)
         original = checked.original
@@ -785,7 +994,7 @@ def _reserve_for(
         )
         if not all(identity):
             raise InvalidCommit("reservation identity differs from the approved entry")
-        transition = reserve(book.ledger, checked)
+        transition = reserve(ledger, checked)
         if transition.duplicate or transition.faults or not transition.changed:
             raise InvalidCommit("a novel decision requires a novel nonfaulted reservation")
         result = transition.ledger
@@ -898,10 +1107,13 @@ def _owned_requirement(
 ) -> OpeningCashRequirement | None:
     """Reconstruct from actual independent owner indexes, never a summary/hash alone."""
     original = item.spec.original
-    previous = base.receipts.get((original.book, original.intent_id))
+    # The hold's own receipt: its intent's evaluation, or the recheck that reserved it.
+    previous = base.receipts.get(hold.key)
     anchor = base.contexts.get(hold.record_hash)
     if (
         previous is None
+        or hold.key[0] is not original.book
+        or previous.request.intent.intent_id != original.intent_id
         or previous.cash is None
         or previous.context is None
         or anchor is None
@@ -950,13 +1162,20 @@ def _available_native(context: DecisionContextV2, pool: PayingPool) -> Decimal:
 
 def _cash_for(
     base: _Root,
-    request: EvaluationRequest,
+    request: DecisionRequest,
     expected: AdmissionStamp,
     binding: ContextBinding,
     final: AuditItem,
     installed: ReservationLedger,
+    *,
+    prior: ReservationLedger | None = None,
 ) -> CashPublication | CashBudgetRejected:
-    """Mandatory supplemental budget at captured facts; final freshness is NOT proved."""
+    """Mandatory supplemental budget at captured facts; final freshness is NOT proved.
+
+    The retained holds are those of ``prior``, the ledger the decision builds on (the stored
+    one when omitted): a recheck's revoked prior holds nothing, so its replacement is not
+    charged twice.
+    """
     try:
         requirement = opening_cash_requirement_from_context(
             binding.context_bytes,
@@ -992,9 +1211,10 @@ def _cash_for(
         )
 
     book = base.books[expected.book]
-    proven: list[_CashHold] = []
+    retained = book.ledger if prior is None else prior
+    proven: list[CashHoldView] = []
     held = Fraction(0)
-    for item in book.ledger.items:
+    for item in retained.items:
         if item.retained_units == 0:
             continue
         holds = tuple(
@@ -1008,20 +1228,28 @@ def _cash_for(
         actual = _owned_requirement(base, holds[0], item)
         if actual is None:
             return incompatible("positive reservation lacks its full independently bound originals")
+        charged = actual.native_amount
         if actual.financial_projection != requirement.financial_projection:
-            return incompatible("original financial epoch differs, including timestamps or release")
-        proven.append(holds[0])
+            # Every later read is another epoch (D3). The hold is derived again
+            # at this decision's sources and charged the larger amount, once: a
+            # new read never lowers it. The stored hold itself never changes.
+            try:
+                charged = max(charged, rederived_native_amount(actual, requirement))
+            except (ValueError, TypeError) as exc:
+                return incompatible(f"retained hold cannot be re-derived at this epoch: {exc}")
+        proven.append(replace(_hold_view(holds[0]), native_amount=charged))
         if actual.paying_pool == pool:
             # H stays whole while ANY retained native units remain. Native IM
             # is a separate baseline check and is never charged again here.
-            held += Fraction(actual.native_amount)
+            held += Fraction(charged)
     total = held + Fraction(requirement.native_amount)
     if total > Fraction(available):
         return CashBudgetRejected(
             request,
             expected,
             RiskCode.INSUFFICIENT_MARGIN,
-            "full original cash holds plus new opening cost exceed raw available balance",
+            "retained cash holds (each the larger of its original and its re-derived amount) "
+            "plus new opening cost exceed raw available balance",
             _pool(pool),
             available,
             held,
@@ -1029,13 +1257,7 @@ def _cash_for(
             final.record_hash,
         )
     return CashPublication(
-        expected,
-        final.record_hash,
-        requirement,
-        tuple(_hold_view(hold) for hold in proven),
-        available,
-        held,
-        total,
+        expected, final.record_hash, requirement, tuple(proven), available, held, total
     )
 
 
@@ -1262,12 +1484,22 @@ class MemoryRiskRepository:
         ledgers: tuple[ReservationLedger, ...],
         clock_config: OwnedClockConfig,
         pending_virtual: tuple[VirtualAccountConfig, ...] = (),
+        audit_tap: AuditSink | None = None,
     ) -> None:
-        """Configure explicit scopes and one ledger per book; never invent history."""
+        """Configure explicit scopes and one ledger per book; never invent history.
+
+        ``audit_tap`` (task R11-C7) is handed each record of a decision unit, in order, inside
+        the publication section after the CAS check and before the swap; its AuditWriteError
+        (any other error is raised as one) aborts the swap and propagates, so nothing of the
+        unit is published. A tap may keep the records it accepted before it raised. It runs
+        under the publication lock: it must not call back into this repository.
+        """
         from trader.risk.paper_guard import PaperGuardOwner  # noqa: PLC0415 - circular owned source types
 
         if hasattr(self, "_root"):
             raise InvalidCommit("an existing memory repository cannot be reinitialized")
+        if audit_tap is not None and not isinstance(audit_tap, AuditSink):
+            raise InvalidCommit("the audit tap is an AuditSink")
         configured = _copy_clock_config(clock_config)
         _tuple(states)
         _tuple(ledgers)
@@ -1307,6 +1539,7 @@ class MemoryRiskRepository:
             None,
         )
         self._publication = Lock()
+        self._audit_tap = audit_tap
         self._admissions = {book: AdmissionLock() for book in books}
         self._clock_controller = OwnedClockController(self, configured)
         self._market_controller = OwnedMarketController(self)
@@ -1392,8 +1625,11 @@ class MemoryRiskRepository:
             _cash_views(current),
         )
 
-    def lookup(self, request: EvaluationRequest) -> DecisionReceipt | None:
-        """Return the original exact-request result, never a refreshed approval."""
+    def lookup(self, request: DecisionRequest) -> DecisionReceipt | None:
+        """Return the original exact-request result, never a refreshed approval.
+
+        A RecheckRequest answers the recheck committed for that prior record, if any.
+        """
         _, key, content = _request(request)
         root = self._capture_root()
         receipt = self._find(root, key, content)
@@ -1454,6 +1690,12 @@ class MemoryRiskRepository:
             raise VirtualGenesisUnavailable("the virtual account has not been initialized")
         candidate, returned = self._prepare(base, unit, request, key, content, expected)
         fee_association = associate(self, base, candidate, key)
+        # Separate copies for the tap, made before the lock: it never holds the stored graph.
+        tapped = (
+            None
+            if candidate is None or self._audit_tap is None
+            else tuple(_record(record) for record in candidate.receipts[key].records)
+        )
         with self._publication:
             latest = self._root
             previous = latest.receipts.get(key)
@@ -1476,6 +1718,8 @@ class MemoryRiskRepository:
                 )
             ):
                 if candidate is not None:
+                    if tapped is not None:
+                        self._write_tap(tapped)  # an AuditWriteError aborts the swap
                     self._root = candidate
                 decided = True
             else:
@@ -1490,11 +1734,24 @@ class MemoryRiskRepository:
             return Committed(_receipt(previous), duplicate=True)
         return Stale(self._current(latest, key[0]))
 
+    def _write_tap(self, records: tuple[AuditItem, ...]) -> None:
+        """Hand the unit's records to the tap in order; any failure is an AuditWriteError."""
+        tap = self._audit_tap
+        if tap is None:
+            return
+        try:
+            for record in records:
+                tap.append(record)
+        except AuditWriteError:
+            raise
+        except Exception as exc:
+            raise AuditWriteError("the audit tap could not write the unit") from exc
+
     @staticmethod
     def _prepare(
         base: _Root,
         unit: PreparedDecision,
-        request: EvaluationRequest,
+        request: DecisionRequest,
         key: RequestKey,
         content: bytes,
         expected: AdmissionStamp,
@@ -1502,21 +1759,22 @@ class MemoryRiskRepository:
         book = base.books[key[0]]
         answer = _model(GateAnswer, unit.answer)
         records = _audit(unit.records, request, expected, content, answer, book)
-        states = _states(book, unit.state_updates, records)
-        ledger = _reserve_for(unit, book, answer, request)
+        states = _states(book, unit.state_updates, records[:-1])
+        prior = _supersession(base, request, content, records[-1].at_utc_ns)
+        ledger = _reserve_for(unit, prior, answer, request)
         binding = _context(unit.context)
-        _check_context(binding, records, answer, states, book.ledger, ledger)
+        _check_context(binding, records, answer, states, prior, ledger)
         after = AdmissionStamp(key[0], expected.revision + 1, records[-1].record_hash)
         cash = None
         holds = book.cash_holds
         if answer.approval is not None:
             if binding is None:
                 raise InvalidCommit("entry cash requires its full actual context")
-            prepared = _cash_for(base, request, expected, binding, records[-1], ledger)
+            prepared = _cash_for(base, request, expected, binding, records[-1], ledger, prior=prior)
             if isinstance(prepared, CashBudgetRejected):
                 return None, prepared
             cash = prepared
-            holds = (*holds, _CashHold(records[-1].record_hash, cash.requirement, after))
+            holds = (*holds, _CashHold(records[-1].record_hash, cash.requirement, after, key))
         receipt = DecisionReceipt(
             request, content, expected, after, answer, records, binding, states, ledger, cash
         )
@@ -1584,6 +1842,72 @@ class MemoryRiskRepository:
             if published:
                 self._root = candidate
         return applied if published else Stale(self._current(latest, book))
+
+    def commit_state_events(self, unit: PreparedStateEvents) -> StateEventsCommitted | Stale:
+        """Publish one audited state transition of a book by CAS, like commit (task P4-15).
+
+        Validated off-lock: the records chain from the expected head, events first; each update
+        has its one exact state record; every trip that leaves or joins a state slot of the book
+        has its own event (an AuditWriteError otherwise). The audit tap gets the records inside
+        the publication section, before the swap, only while its own head is the store's: a
+        refusal raises AuditTapRefused and publishes nothing, so a partly written earlier unit
+        never forks the chain. A moved book revision, audit head or root answers Stale and
+        publishes nothing; a replayed unit is therefore always Stale.
+        """
+        if type(unit) is not PreparedStateEvents:
+            raise InvalidCommit("exact prepared state events required")
+        expected = _stamp(unit.expected)
+        base = self._capture_root()
+        current = self._current(base, expected.book)
+        if expected != current:
+            return Stale(current)
+        book = base.books[expected.book]
+        records = _state_audit(unit.records, expected)
+        states = _states(book, unit.state_updates, records)
+        _trip_events(book.states, states, records)
+        after = AdmissionStamp(expected.book, expected.revision + 1, records[-1].record_hash)
+        # Distinct copies for the caller and the tap, made before the lock.
+        returned = StateEventsCommitted(
+            expected, after, _state_items(records), tuple(_state(state) for state in states)
+        )
+        tapped = None if self._audit_tap is None else _state_items(records)
+        books = dict(base.books)
+        books[expected.book] = _Book(
+            after.revision, states, book.ledger, book.cash_holds, book.virtual
+        )
+        candidate = _Root(
+            after.audit_head,
+            MappingProxyType(books),
+            base.receipts,
+            base.contexts,
+            (*base.records, *(record.to_json().encode("ascii") for record in records)),
+            base.clock,
+            base.market,
+        )
+        with self._publication:
+            latest = self._root
+            published = latest is base
+            if published:
+                if tapped is not None:
+                    self._tap_state_unit(tapped, expected.audit_head)  # a refusal aborts the swap
+                self._root = candidate
+        return returned if published else Stale(self._current(latest, expected.book))
+
+    def _tap_state_unit(self, records: tuple[StateItem, ...], head: str) -> None:
+        """Hand a state unit to the tap when the tap stands at ``head``; else AuditTapRefused."""
+        tap = self._audit_tap
+        if tap is None:
+            return
+        try:
+            tapped_head = tap.head_hash()
+        except Exception as exc:
+            raise AuditTapRefused("the audit tap head is unreadable") from exc
+        if tapped_head != head:
+            raise AuditTapRefused("the audit tap does not stand at the store's head")
+        try:
+            self._write_tap(records)
+        except AuditWriteError as exc:
+            raise AuditTapRefused("the audit tap could not write the unit") from exc
 
     def expire_due(self, book: RiskBook, now_utc_ns: int) -> LifecycleApplied | None:
         """Tombstone each never-dispatched approval at or past its TTL; None: none due.

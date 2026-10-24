@@ -132,6 +132,14 @@ and ask for access to the existing source, rather than claiming automatic contin
 
 ## 3. Rules while working
 
+- User 2026-10-24: «مو نفس الفرع كل الفروع اشتغل بالتوازي مثل ماكان كلاودي يشتغل».
+  Continue multiple independent task branches in parallel, preserving the current PR's unfinished
+  work first. This supersedes the earlier no-new-branch/no-new-checkout restriction ONLY for
+  claimed parallel tasks. The original CRYPTO remains the coordination, cache and shared-memory
+  owner; isolated task worktrees are temporary review copies, never separate project memories.
+  Each branch has disjoint ownership, its own HANDOFF claim and review evidence; no concurrent
+  edits to the same file, no lost patches, no automatic merge into main, no repeated passed work.
+
 - Claude, Codex and Kimi Code balance the work (user, 2026-10-23: «انت وياه تتوازنون مع بعض كافي هالكلام وحتى هو
   لازم تعلمه هالشي»; Kimi Code added the same day: «حدث الذاكرة وعلمهم انك بتنطلق معهم وانطلق»): all work
   IN PARALLEL on the same project and split the work between them WITHOUT asking the user for hand-overs. Each takes unclaimed tasks from the plans (ROADMAP and the
@@ -141,8 +149,21 @@ and ask for access to the existing source, rather than claiming automatic contin
   same time; when both need one file, the later one waits or works on a branch/PR. Before starting,
   read the other assistant's latest "Now" entries and last messages (cross-memory rule below).
 
-- Pull requests (user, 2026-10-23): work under review goes to a branch and a GitHub PR into main;
-  main does not get that work until the user merges the PR. At session start run
+- Pull requests (user, 2026-10-24, supersedes the 2026-10-23 user-only merge rule):
+  work under review still goes to a branch and a GitHub PR into main. When the PR's actual
+  scope is complete, independent review is closed and all required authoritative gates are
+  GREEN on the source being merged, the responsible assistant merges it without another
+  permission question. Resolve dependency order and conflicts first; never treat focused
+  passes, mergeable=true or an empty CI list as whole-gate acceptance. Reuse valid evidence;
+  do not repeat completed checks without a changed, failed or concretely unresolved scope.
+  Preserve shared history with ordinary merge commits, verify the expected PR head at merge,
+  and sync the merged result to the canonical checkout and existing shared memory. Close
+  superseded PRs only after their complete changes are proven included and linked.
+  The user explicitly also authorized the repository's persistent Allow auto-merge setting;
+  enable GitHub auto-merge for a ready PR when supported. If the account cannot provide that
+  feature, the assistant performs the same verified merge itself. Never queue unfinished
+  work merely because GitHub has no required checks. This does not authorize router/LIVE.
+  At session start run
   `gh pr list --repo prositesa/crypto --state open` (gh is `C:\Program Files\GitHub CLI\gh.exe` on
   the laptop, signed in as prositesa); if a PR is open for your task, fetch its branch, continue
   ON it and push to it, and record each step in HANDOFF on that branch plus a pointer on main.

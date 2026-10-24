@@ -1,0 +1,101 @@
+{
+  "authority_sha256": {
+    ".cache/brain-design/PLAN.md": "7dd80579f4d6d50981e9c91d34a91c0c7002010e7c1905bcc8d7fa7533e04b08",
+    ".cache/brain-design/captures/grok/02c-strict-tools.txt": "95acf9c6b67acd31a50dba4550bf2f48ed5e01a61e807a51cb3889614b72c8bb",
+    ".cache/brain-design/captures/grok/04-invalid-flag.txt": "d83ebdde350f551e367b98a777234f179f1c5cdf285f35dac2265e4473c2b15f",
+    ".cache/brain-design/captures/grok/04b-invalid-value.txt": "1c6cf47f3b28f9d58b25678959f8351cd83d85bf567fcaffc9f865a10125abe2",
+    ".cache/brain-design/captures/grok/05-version.txt": "f182575e11dd62c462b606b5186788eee61ffa23abe05d79c0a86dd8a99b0f05",
+    ".cache/brain-design/captures/grok/README.md": "b93bd11dedf4ada27aa34d51e59730faeb58b9dfdd1b87dfca408a96aef27abe",
+    ".cache/brain-design/captures/grok/s11-signed-out-models.txt": "5ccab77eb02af2aae056d40fee315081065614c61160927897914d902648a099",
+    ".cache/si-design/PLAN.md": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f"
+  },
+  "findings_in_six_file_delta": [],
+  "full_phase_acceptance": false,
+  "old_committed_source_sha256": {
+    "src/trader/config/keys.py": "1b935809df96600535a16af26b3c0f4228b330e96aa0054f42c8ad390e1ec9d7",
+    "src/trader_domain/brain_specs.py": "82ed529533e24dda817481f5897819cef2af35b90a78a87d02a8e08b5092af20",
+    "tests/unit/brain/test_specs.py": "5918419338a7fc03349b4a130ed47348c404d94c57070ab7a8d66c97ba17a4e7",
+    "tests/unit/brain/test_specs_grok.py": null,
+    "tests/unit/config/test_defaults.py": "bee998184d07dd5c9a66548ec1bfea55715dd3f091a522d1a588af0978fc0e3b",
+    "tests/unit/config/test_loader_fail_closed.py": "2ccf780c87be54fd73c4a5d26f09e4f8bbf3efe1c07dc37ee76efd452482eb47"
+  },
+  "owned_source_edited_by_reviewer": false,
+  "parser_integration_read_only_pins": {
+    "src/trader_domain/brain_cli.py": "2626f97851e0169b3ad507df2c17070014c992ff82a1b19829fe6aedc50f6ec5",
+    "tests/unit/brain/test_cli_parsers.py": "147ecc33270b6035e1252bddbdbc593865d735d38c7da5c388d0eac0e7c008e9",
+    "tests/unit/brain/test_cli_parsers_grok.py": "8a3aaef6ebc7c244e363334bc27601565e0549eaa8bf6986d13568d0032267c3"
+  },
+  "pytest_or_product_imports": 0,
+  "runtime_dependencies_not_accepted": [
+    {
+      "detail": "No live tool observer/runner exists. JSON envelope has no observed tool field, so pinned argv alone does not fulfill any-tool-event real stop; do not add RunnerStop just to satisfy fixture. Wire lockdown_ok must derive from actual breach reason/evidence.",
+      "id": "B6-GROK-S09",
+      "status": "OPEN"
+    },
+    {
+      "detail": "MAX_ARG_BYTES131071 is the generic OS single-argument ceiling, not the later privileged whole-rendered-prompt limit. SI PLAN791 refuses >=126976bytes (131072-4096); actual max126975, including charter/system prefix and UTF8. No current runner exists; no runtime bypass execution claimed. Keep old global constant/AGY semantics unchanged absent a dedicated claim.",
+      "id": "PC2-14",
+      "status": "REQUIRED_AT_ATTESTD_RENDERED_PROMPT_BOUNDARY"
+    },
+    {
+      "detail": "B6 brn runners1131-1139 call attestd1120, never directly spawn decisionCLIs. SAFE_BOX attestd owns immutable launch profiles/hash/charter; IMAGE root helper owns UID/process-group/RSS kill. Current attestd/native helper absent in inspected source.",
+      "id": "AMENDMENT6",
+      "status": "REAL_CUSTODY_DEPENDENCY"
+    },
+    {
+      "detail": "Grok corpus/checkpoint/gates and genuine mutation obligations remain; source component review is not providerREADY, phase6complete or account activation.",
+      "id": "B13-ACCEPTANCE",
+      "status": "OPEN"
+    }
+  ],
+  "source_sha256": {
+    "src/trader/config/keys.py": "3bb49858ccf1c0efdd4fc96015b9a9243eef5ea6df009d274f9e3bc1aeff541e",
+    "src/trader_domain/brain_specs.py": "918ae69dc67a3e4912d24ea0776859a6f4e69ba7361e80e1993588f6ee4461ce",
+    "tests/unit/brain/test_specs.py": "5d857e47d133fd4f489a42374e95a75473b48b0359ee1dd1be663c36179315fa",
+    "tests/unit/brain/test_specs_grok.py": "b04af5a1bd2b8c8851b6ae3c6e525df62c28e3aa1728e86759b79c4becc4b960",
+    "tests/unit/config/test_defaults.py": "c2b2a66be3b264cf0650bf093d9bc75616f1a0290983655355f4ac21c4ee1574",
+    "tests/unit/config/test_loader_fail_closed.py": "bda414f4ae7da74c89c7d95f50846ac0ef180271d94e33e8fce5d3406b2bfcfa"
+  },
+  "source_stable_during_review": true,
+  "status": "SOURCE_SCOPE_REVIEW_CLOSED_WITH_EXPLICIT_RUNTIME_DEPENDENCIES",
+  "unchanged_old_module_functions": {
+    "src/trader/config/keys.py": {
+      "changed_or_renamed": [],
+      "old_count": 26,
+      "unchanged": 26
+    },
+    "src/trader_domain/brain_specs.py": {
+      "changed_or_renamed": [],
+      "old_count": 10,
+      "unchanged": 10
+    },
+    "tests/unit/brain/test_specs.py": {
+      "changed_or_renamed": [
+        "test_the_runner_can_call_claude_gemini_and_chatgpt_now_and_nothing_else"
+      ],
+      "old_count": 26,
+      "unchanged": 25
+    },
+    "tests/unit/config/test_defaults.py": {
+      "changed_or_renamed": [],
+      "old_count": 30,
+      "unchanged": 30
+    },
+    "tests/unit/config/test_loader_fail_closed.py": {
+      "changed_or_renamed": [
+        "test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row"
+      ],
+      "old_count": 69,
+      "unchanged": 68
+    }
+  },
+  "unchanged_other_provider_tables_and_enum_members": true,
+  "verified_contracts": [
+    "Grok-only spec append and HUMAN enable admission; all defaults stay false, other API/provider holds unchanged",
+    "argv explicitly DERIVED from captured02c recommendation, not falsely verbatimCAPTURED; no guessed hidden flags",
+    "constant child env and no API key; exact GROK_MEMORY0/autoupdater1",
+    "unproven login hosts/code matcher and tree digest fail closed; no actual subscription claim",
+    "captured version/status/argument errors match exact parser dispatch; unknown quota/call auth stayCLI_ERROR",
+    "new tests retain literal pins and old source functions except declared provider census/pending-list update"
+  ]
+}

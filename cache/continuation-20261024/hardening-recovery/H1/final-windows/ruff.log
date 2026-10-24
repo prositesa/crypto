@@ -1,0 +1,98 @@
+function-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> tests\unit\risk\test_hardening_bypass.py:136:31
+    |
+136 | def _held(quantity: Decimal = D(1)) -> Any:
+    |                               ^^^^
+137 |     """The trade's held BTC long from 100, its stop at 95, isolated at leverage 1."""
+138 |     return make_position(
+    |
+
+unused-lambda-argument: Unused lambda argument: `intent`
+   --> tests\unit\risk\test_hardening_bypass.py:216:64
+    |
+214 | def _unguarded_targets(monkeypatch: pytest.MonkeyPatch) -> None:
+215 |     """Inject the defect: decide without the position-conflict rules of its target."""
+216 |     monkeypatch.setattr(risk_evaluate, "_target_codes", lambda intent, inputs: [])
+    |                                                                ^^^^^^
+
+unused-lambda-argument: Unused lambda argument: `inputs`
+   --> tests\unit\risk\test_hardening_bypass.py:216:72
+    |
+214 | def _unguarded_targets(monkeypatch: pytest.MonkeyPatch) -> None:
+215 |     """Inject the defect: decide without the position-conflict rules of its target."""
+216 |     monkeypatch.setattr(risk_evaluate, "_target_codes", lambda intent, inputs: [])
+    |                                                                        ^^^^^^
+
+unused-lambda-argument: Unused lambda argument: `self`
+   --> tests\unit\risk\test_hardening_bypass.py:221:69
+    |
+219 | def _unverified_pending(monkeypatch: pytest.MonkeyPatch) -> None:
+220 |     """Inject the defect in the verifier too: no independent sole-pending check."""
+221 |     monkeypatch.setattr(risk_verify._Check, "_sole_pending", lambda self: None)  # noqa: SLF001
+    |                                                                     ^^^^
+
+unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)
+   --> tests\unit\risk\test_hardening_bypass.py:221:82
+    |
+219 | def _unverified_pending(monkeypatch: pytest.MonkeyPatch) -> None:
+220 |     """Inject the defect in the verifier too: no independent sole-pending check."""
+221 |     monkeypatch.setattr(risk_verify._Check, "_sole_pending", lambda self: None)  # noqa: SLF001
+    |                                                                                  ^^^^^^^^^^^^^^
+help: Remove unused `noqa` directive
+    |
+220 |     """Inject the defect in the verifier too: no independent sole-pending check."""
+    -     monkeypatch.setattr(risk_verify._Check, "_sole_pending", lambda self: None)  # noqa: SLF001
+221 +     monkeypatch.setattr(risk_verify._Check, "_sole_pending", lambda self: None)
+222 |
+    |
+
+yoda-conditions: [*] Yoda condition detected
+   --> tests\unit\risk\test_hardening_bypass.py:363:12
+    |
+361 |     assert _codes(answer) == (RiskCode.POSITION_CONFLICT,)
+362 |     assert answer.approval is None
+363 |     assert (4 + 5) * UNIT_RISK > _budget(case)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Rewrite as `_budget(case) < (4 + 5) * UNIT_RISK`
+    |
+362 |     assert answer.approval is None
+    -     assert (4 + 5) * UNIT_RISK > _budget(case)
+363 +     assert _budget(case) < (4 + 5) * UNIT_RISK
+364 |
+    |
+
+unused-unpacked-variable: Unpacked variable `rest` is never used
+   --> tests\unit\risk\test_hardening_bypass.py:472:22
+    |
+471 | def test_h1_a_move_on_a_position_without_a_known_stop_is_a_widening() -> None:
+472 |     intent, inputs, *rest = management_case()
+    |                      ^^^^
+473 |     account = inputs.accounts[0]
+474 |     naked = account.model_copy(
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_hardening_bypass.py:779:101
+    |
+777 |     assert policy.guard is not None
+778 |     loose = replace(policy.ceiling, sha256="e" * 64)
+779 |     policy = replace(policy, ceiling=loose, guard=replace(policy.guard, ceiling_set_sha256="e" * 64))
+    |                                                                                                     ^
+780 |     answer = evaluate(intent, inputs, limits, current, derived, policy)
+781 |     assert answer.verdict.decision is VerdictDecision.REJECTED
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\risk\test_hardening_bypass.py:921:101
+    |
+919 |     answer = evaluate(*family_case(_usdc_spec(), price=PRICE, notional=D(100)))
+920 |     assert _codes(answer) == (RiskCode.INSUFFICIENT_MARGIN,)
+921 |     control = evaluate(*family_case(_usdc_spec(), price=PRICE, notional=D(100), pools=_usdc_pools()))
+    |                                                                                                     ^
+922 |     assert control.approval is not None
+923 |     assert control.approval.margin_asset == "USDC"
+    |
+
+Found 9 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,75 @@
+{
+  "baseline": {
+    "passed": 1,
+    "assertion_failures": 10,
+    "collection_or_type_errors": 0,
+    "cases": [
+      {
+        "name": "test_a_market_add_is_held_to_rk55_at_the_limit_it_becomes_not_at_one_step_at_the_mark",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
+      },
+      {
+        "name": "test_a_limit_add_above_the_mark_is_clipped_where_its_combined_entry_reaches_the_mark",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
+      },
+      {
+        "name": "test_an_add_whose_first_step_already_passes_the_mark_is_refused_with_rk55",
+        "status": "PASS",
+        "message_prefix": null
+      },
+      {
+        "name": "test_a_declared_stop_beyond_the_combined_entry_is_measured_not_a_calc_failure",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
+      },
+      {
+        "name": "test_the_open_position_row_counts_instruments_not_quantity",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: assert Fraction(17, 1) == 3"
+      },
+      {
+        "name": "test_an_rk54_clip_that_ties_a_cap_is_named_before_the_caps",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: assert <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'> is <RiskCode.INV_LOSS_CHASING: 'RISK.INV_LOSS_CHASING'>"
+      },
+      {
+        "name": "test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
+      },
+      {
+        "name": "test_the_lowest_leverage_is_judged_exactly_not_on_per_unit_rounded_stress",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)"
+      },
+      {
+        "name": "test_a_fast_add_charges_its_whole_risk_to_the_fast_budget_of_a_non_fast_position",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: assert (Fraction(59283, 25000) + Fraction(59283, 6250)) <= (Fraction(10, 1) * Fraction(49, 50))"
+      },
+      {
+        "name": "test_the_verifier_holds_a_market_entry_to_his_max_slippage_ceiling",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: assert not True"
+      },
+      {
+        "name": "test_the_g8_open_count_refuses_with_the_open_positions_code",
+        "status": "FAILURE",
+        "message_prefix": "AssertionError: assert (<RiskCode.CE...G_HEADROOM'>,) == (<RiskCode.LI..._POSITIONS'>,)"
+      }
+    ],
+    "source_pins": "baseline-source-pins.json",
+    "unchanged_receipt": "baseline-result.json",
+    "junit_sha256": "ae5c715ddb3ae299ef8ebf810c627a06a144cbb7d7c0942d916bb19e53226b1d",
+    "raw_log_sha256": "1b266b792162f7aaaa187a53c0125f668c815b9bba31ee9554273a84649c9cdc"
+  },
+  "compatibility_scaffold_required": false,
+  "shared_proposal": {
+    "MARKET": "Build native cap_candidate with effective LIMIT pool-kind once, preserving original MARKET step afterward, so reported and exact pool_cost/pool_slack share one builder result. Preserve original MARKET min/max/joint-step gates.",
+    "management": "After substituting held-unit margin/delta and zero pool-cost, set exact=None explicitly to retain prior conservative rounded management caps; remove stale unit_margin_exact field."
+  },
+  "owned_reuse_receipt": "owned-source-reuse.json",
+  "status": "OWNED_THREE_APPLIED_WAITING_SHARED_PATCH_COMPLETION_NO_POSTFIX_CHECK_YET"
+}

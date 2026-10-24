@@ -1,0 +1,44 @@
+unformatted: File would be reformatted
+   --> tests\unit\risk\test_hardening_bypass.py:704:17
+    |
+703 |     stopped = evaluate_trips(
+    -         state(), RiskObservation(now_ns=state().last_observed_ns, equity=D(200),
+    -                                  active_conditions=(kind,)), RiskPolicy()
+704 +         state(),
+705 +         RiskObservation(now_ns=state().last_observed_ns, equity=D(200), active_conditions=(kind,)),
+706 +         RiskPolicy(),
+707 |     ).state
+708 |     trip = stopped.trip(kind)
+709 |     assert trip is not None
+    -     facts = ResumeFacts(now_ns=stopped.last_observed_ns + DAY_NS, condition_holds=False,
+    -                         reconciled=True, positions_flat=True)
+710 +     facts = ResumeFacts(
+711 +         now_ns=stopped.last_observed_ns + DAY_NS,
+712 +         condition_holds=False,
+713 +         reconciled=True,
+714 +         positions_flat=True,
+715 +     )
+716 |     with pytest.raises(ResumeRefusedError):
+--------------------------------------------------------------------------------
+722 |     latched = evaluate_trips(
+    -         state(now_ns=DAY_NS - NS_PER_S), observation(now_ns=DAY_NS - 1, equity=D(170)),
+    -         RiskPolicy()
+723 +         state(now_ns=DAY_NS - NS_PER_S), observation(now_ns=DAY_NS - 1, equity=D(170)), RiskPolicy()
+724 |     ).state
+--------------------------------------------------------------------------------
+782 |     loose = replace(policy.ceiling, sha256="e" * 64)
+    -     policy = replace(policy, ceiling=loose, guard=replace(policy.guard, ceiling_set_sha256="e" * 64))
+783 +     policy = replace(
+784 +         policy, ceiling=loose, guard=replace(policy.guard, ceiling_set_sha256="e" * 64)
+785 +     )
+786 |     answer = evaluate(intent, inputs, limits, current, derived, policy)
+--------------------------------------------------------------------------------
+926 |     assert _codes(answer) == (RiskCode.INSUFFICIENT_MARGIN,)
+    -     control = evaluate(*family_case(_usdc_spec(), price=PRICE, notional=D(100), pools=_usdc_pools()))
+927 +     control = evaluate(
+928 +         *family_case(_usdc_spec(), price=PRICE, notional=D(100), pools=_usdc_pools())
+929 +     )
+930 |     assert control.approval is not None
+    |
+
+1 file would be reformatted, 1 file already formatted

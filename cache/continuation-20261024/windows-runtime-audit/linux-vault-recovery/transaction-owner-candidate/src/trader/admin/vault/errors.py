@@ -41,8 +41,7 @@ class SecretWipedError(VaultError):
 
 
 class VaultUnavailableError(VaultError):
-    """The underlying store refused. Only fixed safe operation or state text is exposed.
-    """
+    """The underlying store refused. Only fixed safe operation or state text is exposed."""
 
 
 class KeyStoreError(VaultError):
@@ -125,6 +124,7 @@ class VaultStorageError(VaultUnavailableError):
     def __init__(self) -> None:
         super().__init__("STORAGE_UNAVAILABLE")
 
+
 class VaultExistsError(VaultUnavailableError):
     """Explicit initialization refused existing vault state."""
 
@@ -153,4 +153,3 @@ class VaultCommittedCleanupError(VaultUnavailableError):
 
     def __init__(self) -> None:
         super().__init__("COMMITTED_CLEANUP_FAILED")
-

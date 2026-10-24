@@ -1,0 +1,20 @@
+# grok_cli capture: s11-signed-out-models
+purpose: status command (grok models) with a fresh empty HOME, i.e. signed out (no model call; the real login is not touched)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/lib/node_modules/@xai-official/grok/bin/grok-native (grok 1.0.52)
+captured: 2026-10-24T15:16:42Z (Kimi, with the codex capture kit pattern; the user authorized router writes for captures)
+command: timeout -k 5 60 env -i PATH=... HOME=<fresh empty dir> LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC TERM=dumb NO_COLOR=1 TMPDIR=<run>/tmp GROK_DISABLE_AUTOUPDATER=1 GROK_MEMORY=0 grok models
+exit: 0
+note: exit is 0 in BOTH states; the TEXT carries the sign-in state (signed-in case 01 prints "You are logged in with grok.com." and lists grok-4.7). Side effect: grok created ~/.grok (config.toml, logs, ...) in the fresh home.
+===== stdout (107 bytes) =====
+You are not authenticated.
+
+Default model: grok-4.6
+
+Available models:
+  * grok-4.6 (default)
+  - grok-4.5
+===== stderr (0 bytes) =====
+
+===== end =====
+redactions: none needed (no e-mail, token, id or query value in either stream)

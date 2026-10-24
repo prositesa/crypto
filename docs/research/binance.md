@@ -1,5 +1,8 @@
 # BX - Binance USDⓈ-M Futures: execution, reconciliation and data facts
 
+> **Historical platform research:** Windows-specific findings and commands below describe the original 2026-10-08/09 investigation. They are not current runtime or deployment instructions, and their probe results are not Linux evidence. All product runtime belongs on Linux in the CCR2116 router containers; the laptop is a development, test, sync and browser client. [Rules precedence](../spec/RULES-PRECEDENCE.md) and [current architecture](../ARCHITECTURE.md) govern current platform work. This annotation makes no new claim about provider capabilities or completed deployment.
+
+
 Research note for the architecture documents (EXECUTION, RECONCILIATION, TOOLS, SECURITY). Date of reading: 2026-10-08. Scope: Binance USDⓈ-M Futures only (spec 30, UD-05). No implementation code.
 
 ## 0. How to read

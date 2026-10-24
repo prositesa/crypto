@@ -167,6 +167,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT + handoff_audit / win-naji: native lifetime-weight source checkpoint.
+  Claimed two files after successful sync51677 at canonical7bd17d76 (state1255up/0conflicts).
+  WeightBudget adds readonly lifetime_charged_weight: native admitted weights minus once-only
+  proved-never-sent refunds, including expired tickets; foreign/rebuilt/altered receipts do not
+  adjust this telemetry. Window/IP headers do not erase it. No quota/expiry/response changes;
+  frozen _Charge/BudgetSnapshot and original32 test functions exact by reversible AST proof.
+  Ticket keeps four positional arguments, __match_args__, repr/equality/hash; private receipt
+  is keyword-only. Scoped Ruff/format2 GREEN; strictmypy2 GREEN with exact AST-only style reuse.
+  NEXT native16 cases in final/native-selection.json (new8+directly affected8), no oldH4 replay.
+  R12 metric consumer remains kr4_review's ownership: capture after hub AND resources stop,
+  because async teardown can admit requests. Do not call a pre-stop rolling snapshot cumulative.
+  Clock focused383 checkpoint yielded3PASS/1assertionFAIL; new offset clock fixture was unsupported
+  by native runtime identity checks. Keep raw0f0c3de9; correcting only that fixture to real owned
+  repository invalidation with unchanged supported SystemClock, no age/clock identity relaxation.
+  Source-only H4 old991 applicability sealed241e17e1; final-source root rebind still pending.
+  A70 ARM1102 GREEN reused; V1/thorough still running. Phase4/public/gates/finalreview OPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: corrected-clock refresh repair source checkpoint.
   PR9 cf698 test-only baseline actual1 assertionFAIL/1PASS (no INFRA), raw a251e900;
   fresh unavailable-clock refresh case exposed CLI4 while unavailable-endpoint control stayed4.

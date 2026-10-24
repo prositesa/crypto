@@ -1360,8 +1360,10 @@ def _assert_exact_linux_port_rows(rows: tuple[Grant, ...]) -> None:
             "src/trader/admin/vault/fileformat.py",
             "SCOPE-CRED",
             "imports cryptography",
-            "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
-            "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02",
+            (
+                "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
+                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
+            ),
             "AES-256-GCM sealing of the encrypted local vault",
         )
     ]
@@ -1377,7 +1379,7 @@ def test_linux_port_table_has_only_its_literal_owned_crypto_row() -> None:
 def test_a_second_linux_port_grant_cannot_pass_the_literal_pin(path: str) -> None:
     extra = Grant(path, "SCOPE-CRED", "imports cryptography", "unapproved", "unapproved")
     with pytest.raises(AssertionError):
-        _assert_exact_linux_port_rows(LINUX_PORT_GRANTS + (extra,))
+        _assert_exact_linux_port_rows((*LINUX_PORT_GRANTS, extra))
 
 
 @pytest.mark.parametrize(

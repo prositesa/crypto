@@ -509,8 +509,10 @@ def test_linux_port_grants_are_exactly_the_single_literal_file_vault_import() ->
             "src/trader/admin/vault/fileformat.py",
             "SCOPE-CRED",
             "imports cryptography",
-            "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
-            "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02",
+            (
+                "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
+                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
+            ),
             "AES-256-GCM sealing of the encrypted local vault",
         )
     ]

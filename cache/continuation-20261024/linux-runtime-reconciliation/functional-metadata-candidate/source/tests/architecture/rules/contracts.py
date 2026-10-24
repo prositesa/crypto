@@ -210,7 +210,11 @@ CONTRACTS: tuple[ContractSpec, ...] = (
             ),
         },
         fixture={
-            "trader/adapters/binance/leak.py": "import win32crypt\nfrom cryptography.hazmat.primitives.ciphers.aead import AESGCM\nfrom cryptography.hazmat.primitives.kdf.hkdf import HKDF\n"
+            "trader/adapters/binance/leak.py": (
+                "import win32crypt\n"
+                "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n"
+                "from cryptography.hazmat.primitives.kdf.hkdf import HKDF\n"
+            )
         },
         scalars={"allow_indirect_imports": True},
     ),

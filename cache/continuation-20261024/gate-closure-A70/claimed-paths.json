@@ -1,0 +1,30 @@
+{
+  "heads": {
+    "codex/phase4-integration": "b6997d368c65e633d2da2dea076e3f763c9d55d5",
+    "claude/project-status-remaining-dd262f": "dfcff62fe16716a2de8b23da7a3d8b668ff3499f"
+  },
+  "paths": {
+    "handoff_audit": [
+      "src/trader_domain/risk_replay.py",
+      "tests/unit/risk/test_r10_replay_context.py",
+      "tests/unit/risk/test_r11_context_v2.py",
+      "tests/unit/risk/test_inputs.py",
+      "tests/unit/risk/test_risk_aggregate.py"
+    ],
+    "mv14c_review": [
+      "tests/unit/risk/test_verify_independence.py",
+      "src/trader_safebox/data/allowlist/__init__.py",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ],
+    "ROOT": [
+      "src/trader_domain/risk_state.py",
+      "src/trader/risk/settlement.py",
+      "tests/unit/risk/test_kr12_composition.py"
+    ],
+    "kr4_review": [
+      "tests/unit/ctl/test_risk_command.py",
+      "tests/unit/ctl/risk_support.py"
+    ]
+  },
+  "code_release": "WAIT_SUCCESSFUL_SYNC"
+}

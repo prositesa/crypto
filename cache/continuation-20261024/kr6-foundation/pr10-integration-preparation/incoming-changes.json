@@ -1,0 +1,438 @@
+{
+  "changes": [
+    {
+      "path": "AGENTS.md",
+      "status": "M"
+    },
+    {
+      "path": "docs/GLOSSARY.md",
+      "status": "M"
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "status": "M"
+    },
+    {
+      "path": "docs/evidence/phase-4/report.md",
+      "status": "M"
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "status": "M"
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader/adapters/binance/budget.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_wiring.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader/risk/settlement.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_domain/risk_aggregate.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/__init__.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/kraken.json",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/data/ceilings.default.json",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/data/ladders.json",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/__init__.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/accounting.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/cover.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/latches.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/money.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/nav.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/rules.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/staleness.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/steps.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/fixtures/risk/r10-approved-check-v2.json",
+      "status": "A"
+    },
+    {
+      "path": "tests/integration/risk/test_guard_independence.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/invariants/fakes/__init__.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/invariants/fakes/fake_guard.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/safebox/frozen/test_guard_properties.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/safebox/guard_support.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/safebox/test_guard_rules.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/binance_read/test_budget.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/ctl/risk_support.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/ctl/test_market_scope.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_boundaries.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_hardening_gates.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/risk/test_inputs.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_kr12_aggregate.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/risk/test_kr12_composition.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/risk/test_r10_record_golden.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_r11_context_v2.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_risk_aggregate.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_risk_math_properties.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_verify_independence.py",
+      "status": "M"
+    }
+  ],
+  "common_base": "61e0779420724c05fb7285732558bba768c7e846",
+  "counts": {
+    "A": 24,
+    "M": 32
+  },
+  "source_head": "3bc1572ba05ef020090270cdf0a56e8a3e15bf76",
+  "source_paths": [
+    {
+      "path": "src/trader/adapters/binance/budget.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_wiring.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader/risk/settlement.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_domain/risk_aggregate.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_replay.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "status": "M"
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/__init__.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/data/allowlist/kraken.json",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/data/ceilings.default.json",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/data/ladders.json",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/__init__.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/accounting.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/cover.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/latches.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/money.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/nav.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/rules.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/staleness.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader_safebox/guard/steps.py",
+      "status": "A"
+    }
+  ],
+  "test_paths": [
+    {
+      "path": "tests/architecture/test_venue_static.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/fixtures/risk/r10-approved-check-v2.json",
+      "status": "A"
+    },
+    {
+      "path": "tests/integration/risk/test_guard_independence.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/invariants/fakes/__init__.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/invariants/fakes/fake_guard.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/safebox/frozen/test_guard_properties.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/safebox/guard_support.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/safebox/test_guard_rules.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/binance_read/test_budget.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/ctl/risk_support.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/ctl/test_market_scope.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_boundaries.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_limit_properties.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_hardening_gates.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/risk/test_inputs.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_kr12_aggregate.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/risk/test_kr12_composition.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/risk/test_r10_record_golden.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_r10_replay_context.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_r11_context_v2.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_risk_aggregate.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_risk_math_properties.py",
+      "status": "M"
+    },
+    {
+      "path": "tests/unit/risk/test_verify_independence.py",
+      "status": "M"
+    }
+  ]
+}

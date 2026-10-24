@@ -1,0 +1,165 @@
+{
+  "actions": {
+    "new_mutants": 0,
+    "new_tests": 0,
+    "raw_overwrites": 0,
+    "source_or_docs_or_git_edits": 0
+  },
+  "all_source_pins_rehashed_at_seal": true,
+  "archive_sha256": "6957b2f92d0960a31b8b7c155364e985c6fcc7364d8c865366160a7085d4e6b7",
+  "audit_note": "Initial seal-only attempt rejected rehashing capped400-character diagnostic lines before writing any receipt. Final proof hashes full raw traceback groups and matches native-ledger fingerprints; no source/raw/test rerun.",
+  "gate_GREEN_is_exact_transition_ledger_GREEN_not_zero_failures": true,
+  "head": "97e636807182ccfc19058232b848c98509e4faf6",
+  "inner_head_unknown_qualified_by_manifest_and_outer_binding": true,
+  "known_debt_per_leg": {
+    "collection_errors": 3,
+    "mypy_diagnostics": 6,
+    "pytest_failures": 5,
+    "skips": 115
+  },
+  "manifest_sha256": "5992d00f3390c82410b767a27d87c12caa97ed539e61d645153915de0b85afe3",
+  "old_v1_verified_preserved_sha256": "4cac1caa8db148057a2a3f0632ac19773c67e5e57c09edb7e3e08b16bcf3f1ef",
+  "phase_acceptance": false,
+  "remaining": [
+    "ROOT report/docs adoption",
+    "final integrated peer eligibility",
+    "formal phase API and verified publication"
+  ],
+  "runs": [
+    {
+      "all_other_tools_exit0": true,
+      "all_raw_failure_fingerprints_recomputed": true,
+      "artifacts_sha256": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\gate-P4-CLOSE-V1-process.json": "032c0ef377f5914e7783be7ef03c9a01e2bdb9dcf00ea1d126273e95bda86973",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\gate-P4-CLOSE-V1-result.json": "96b64b4111033928e3fb0601bcfe20d4202579f7b3e4f8c376306b37276daff6",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\gate-P4-CLOSE-V1.log": "f5a687e0710bd6422819ed6aa5cd0a1f05b0041e04e3a791d2707bf3ea9d0a1c",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V1\\run-0001\\failures.json": "5577e60a1242b9f9a145a72cbba541b2f44c9933f545da6a16363edefc16c376",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V1\\run-0001\\observed-ledger.json": "edfae00ae8d997189859de139c7c9e580a11e5b0afe9646857d0d25512ad9409",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V1\\run-0001\\summary.json": "db44d65d3109900b6b7add4a05f36dc35bfd2e6166c493201e27811ca1e9afaf",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V1\\run-0001\\tools.log": "73195c684b33bbf25784fe41d0ea234dc0bae4918e7666e6feb61df486639ce8"
+      },
+      "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+      "findings": [],
+      "image": {
+        "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "tag": "trader-linux-test:c4c2f8cdce5c"
+      },
+      "inner_head": "unknown",
+      "known_mypy_diagnostics": 6,
+      "label": "P4-CLOSE-V1",
+      "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "legs": {
+        "A": {
+          "counts": {
+            "collect": 3,
+            "failed": 5,
+            "passed": 33493,
+            "skipped": 115
+          },
+          "deselected": 0,
+          "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V1\\run-0001\\pytest-A.log",
+          "raw_log_sha256": "4632a0279167f8938768f8eddb693efb485d8e6bb630eeb043be24fc203944d0",
+          "runtime": {
+            "machine": "x86_64",
+            "python": "3.14.8"
+          }
+        },
+        "B": {
+          "counts": {
+            "collect": 3,
+            "failed": 5,
+            "passed": 33493,
+            "skipped": 115
+          },
+          "deselected": 0,
+          "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V1\\run-0001\\pytest-B.log",
+          "raw_log_sha256": "76201e14097671973cf2c2c4922e974e984b0176089a631718c4411ac8f90579",
+          "runtime": {
+            "machine": "x86_64",
+            "python": "3.14.8"
+          }
+        }
+      },
+      "locks": {
+        "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+        "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+      },
+      "observed_ledger_exact_all_three_categories": true,
+      "official_notes_preserved": [
+        "owner order not checked: 'P4-CLOSE-V1' is not a task label (L<n>)"
+      ],
+      "official_verdict": "GREEN",
+      "outer_exit": 0,
+      "source_unchanged": true
+    },
+    {
+      "all_other_tools_exit0": true,
+      "all_raw_failure_fingerprints_recomputed": true,
+      "artifacts_sha256": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\gate-P4-CLOSE-V2-process.json": "861da529fbd0cd2082c8c3ada14c26e3f6c156f855900afeb9a474081630d788",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\gate-P4-CLOSE-V2-result.json": "2133b71b0c254a0cc3e4c60f7c38ab17872fb47f5875d4221c3733f99c8aac6d",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\gate-P4-CLOSE-V2.log": "56b6f71b97352c9503b2b9f268ebf8eca802849ec15e6a4493684ca050591433",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V2\\run-0001\\failures.json": "43b47b3a7c4f649505b1a1f793e1445035a0ee16cc65b5d10c3377dd8381d2ee",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V2\\run-0001\\observed-ledger.json": "0a4c3dc19234940b4f282e020f654fdfc859e0d93b78912a5d8daac645970634",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V2\\run-0001\\summary.json": "7e2678d82e07062dff6ce0027ee07fb1d0d77d7ea8dcdc339bc1939a5e16d685",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V2\\run-0001\\tools.log": "d548178520ae8d531a7b88dec7f868dc0d22187437670ee18b69de482dbf05bf"
+      },
+      "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+      "findings": [],
+      "image": {
+        "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "tag": "trader-linux-test:c4c2f8cdce5c"
+      },
+      "inner_head": "unknown",
+      "known_mypy_diagnostics": 6,
+      "label": "P4-CLOSE-V2",
+      "ledger_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "legs": {
+        "A": {
+          "counts": {
+            "collect": 3,
+            "failed": 5,
+            "passed": 33493,
+            "skipped": 115
+          },
+          "deselected": 0,
+          "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V2\\run-0001\\pytest-A.log",
+          "raw_log_sha256": "366c469796e988ce6366b3d1bf631355468c9093f586425b1c92e642385a44a2",
+          "runtime": {
+            "machine": "x86_64",
+            "python": "3.14.8"
+          }
+        },
+        "B": {
+          "counts": {
+            "collect": 3,
+            "failed": 5,
+            "passed": 33493,
+            "skipped": 115
+          },
+          "deselected": 0,
+          "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-CLOSE-V2\\run-0001\\pytest-B.log",
+          "raw_log_sha256": "1e1811a190d59033bc418cf6c7ad45688adcd4fa26816288b1371c0392d89161",
+          "runtime": {
+            "machine": "x86_64",
+            "python": "3.14.8"
+          }
+        }
+      },
+      "locks": {
+        "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+        "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+      },
+      "observed_ledger_exact_all_three_categories": true,
+      "official_notes_preserved": [
+        "owner order not checked: 'P4-CLOSE-V2' is not a task label (L<n>)"
+      ],
+      "official_verdict": "GREEN",
+      "outer_exit": 0,
+      "source_unchanged": true
+    }
+  ],
+  "same_test_cohort_repetitions_not_added_as_distinct_passes": true,
+  "source_files": 1279,
+  "status": "AUTHORITATIVE_SAME_SOURCE_PAIR_GREEN_LEDGER_EXACT"
+}

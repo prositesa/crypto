@@ -1,0 +1,249 @@
+{
+  "PR10_gate_complete": false,
+  "both_sides_changed": [
+    {
+      "base_sha256": "d57cd0ac5106702c752451c7c7690a6a143a90261b91e0f4799990c1d249268d",
+      "incoming_sha256": "808c3d50c6338cdf76ed54c75dbca184ae09e61f6fb39d356d3d5283be9c891b",
+      "path": "docs/HANDOFF.md",
+      "pr10_sha256": "ce7fd4b9aa3bb1fad13f87f93200435e91d05760d322941d5ab49b87beb08210",
+      "same_final_bytes": false
+    }
+  ],
+  "candidate_accepted_PR9_head": "3bc1572ba05ef020090270cdf0a56e8a3e15bf76",
+  "common_base": "61e0779420724c05fb7285732558bba768c7e846",
+  "current_main_ref": "270653e74cfe4a5d63a47f6a66523940f96ed571",
+  "directory_file_conflicts": [],
+  "full_KR6_acceptance": false,
+  "gate_required_selectors": {
+    "authoritative_command": "C:/Python314/python.exe -I scripts/linux_gate.py gate --label KR6-FOUNDATION-FINAL",
+    "cwd": "existing PR10 worktree after ordinary accepted-main merge",
+    "extra_pre_gate_focused_run": false,
+    "foundation_paths_automatically_included": [
+      "tests/unit/adapters/kraken/test_outcomes.py",
+      "tests/unit/adapters/kraken/test_budget.py"
+    ],
+    "keep_unchanged_A_B_leg_resources_profiles_and_ledger": true,
+    "whole_gate_unchanged": true
+  },
+  "git_mutations": 0,
+  "incoming_exact_inventory": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\pr10-integration-preparation\\incoming-changes.json",
+    "path_count": 56,
+    "sha256": "1ae9486ab65b0b684a0becca9911fdca88427c2082dd5a32586a447cbdeeb5b3",
+    "status_counts": {
+      "A": 24,
+      "M": 32
+    },
+    "top_level_counts": {
+      "AGENTS.md": 1,
+      "docs": 4,
+      "scripts": 1,
+      "src": 25,
+      "tests": 25
+    }
+  },
+  "main9_merge_not_yet_inferred": true,
+  "merge_plan": [
+    "ROOT finishes/merges reviewed PR9 into main under existing authorization. Before PR10 mutation re-read actual main OID and compare its non-doc tree with the pinned accepted PR9 source; rebind only genuine new deltas.",
+    "ROOT performs ONE ordinary merge of accepted main into the existing codex/kr6-public-foundation branch/worktree. No reset/rebase/force push/new branch. HANDOFF is the only overlapping changed path in this pinned comparison; preserve latest main Phase4 closure and append the standalone foundation claim/status without duplicated Now blocks.",
+    "After merge, prove all12 foundation blobs equal this receipt/native5ad including five raw captured fixtures and their exact local -text rules. Review actual merge conflict list; any unexpected non-doc conflict is report-first, not an automatic ours/theirs resolution.",
+    "Freeze ONE merged-source archive and run ONE authoritative full linux_gate.py gate label KR6-FOUNDATION-FINAL. Its normal tools and A/B pytest legs include the foundation117 and the accepted main source. Do not first replay standalone117 or K6-5; reuse native117/actual mutation proof as retained bounded evidence.",
+    "After the combined full gate and final source/API/review requirements are satisfied, ROOT can publish/merge PR10 explicitly as the offline KR6 foundation. Remaining fullKR6 clients/parsers/config/runtime/LA-KR1 work is recorded separately and is not invented as a prerequisite for this narrowly described preparatory PR."
+  ],
+  "minimal_standalone_scope": "Exactly2 offline modules (native public outcome classifier and injected-clock shared public governor),2 focused test modules,package init,fixture README,5 byte-exact captured fixtures and scoped .gitattributes. No adapter runtime adoption, config registry, grants, URLs, private/signing/account/write calls or fullKR6 acceptance.",
+  "new_imports": 0,
+  "new_mutants": 0,
+  "new_tests": 0,
+  "old_fsmonitor_note": "First read-only status emitted fsmonitor IPC warning; repeated with --no-optional-locks and core.fsmonitor=false returned empty clean status. No claim based on warning output.",
+  "own_diff_from_common_base": [
+    {
+      "path": "docs/HANDOFF.md",
+      "status": "M"
+    },
+    {
+      "path": "src/trader/adapters/kraken/budget.py",
+      "status": "A"
+    },
+    {
+      "path": "src/trader/adapters/kraken/outcomes.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/__init__.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/.gitattributes",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/README.md",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_unknown_path.json",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/test_budget.py",
+      "status": "A"
+    },
+    {
+      "path": "tests/unit/adapters/kraken/test_outcomes.py",
+      "status": "A"
+    }
+  ],
+  "pr10_head": "c7a1c250d3baa43b91fc599004d5795cb685d177",
+  "preserved_12_foundation_blobs": [
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+      "path": "src/trader/adapters/kraken/budget.py",
+      "pr10_sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+      "path": "src/trader/adapters/kraken/outcomes.py",
+      "pr10_sha256": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1",
+      "path": "tests/unit/adapters/kraken/__init__.py",
+      "pr10_sha256": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433",
+      "path": "tests/unit/adapters/kraken/data/.gitattributes",
+      "pr10_sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+      "path": "tests/unit/adapters/kraken/data/README.md",
+      "pr10_sha256": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "path": "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+      "pr10_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "path": "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+      "pr10_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "path": "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+      "pr10_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "path": "tests/unit/adapters/kraken/data/error_unknown_path.json",
+      "pr10_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "path": "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json",
+      "pr10_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+      "path": "tests/unit/adapters/kraken/test_budget.py",
+      "pr10_sha256": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16"
+    },
+    {
+      "incoming_changed_since_common_base": false,
+      "incoming_identical_to_foundation": false,
+      "incoming_pr9_sha256": null,
+      "native_5ad_sha256": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+      "path": "tests/unit/adapters/kraken/test_outcomes.py",
+      "pr10_sha256": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b"
+    }
+  ],
+  "refs_after": {
+    "refs/remotes/origin/codex/phase4-integration": "3bc1572ba05ef020090270cdf0a56e8a3e15bf76",
+    "refs/remotes/origin/main": "270653e74cfe4a5d63a47f6a66523940f96ed571"
+  },
+  "refs_before": {
+    "refs/remotes/origin/codex/phase4-integration": "3bc1572ba05ef020090270cdf0a56e8a3e15bf76",
+    "refs/remotes/origin/main": "270653e74cfe4a5d63a47f6a66523940f96ed571"
+  },
+  "refs_changed_during_preparation": false,
+  "retained_evidence": {
+    "independent_preservation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\independent-preservation-review.json",
+      "sha256": "f2308824ea7d1cae57849ca14c4a86c4f0657d5183173167855151926d178ef7"
+    },
+    "native117_no_new_credit": true,
+    "native_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION\\manifest.json",
+      "sha256": "d389a2cf25c069e78502931b629826d0f29b7eebdf030682b032c48fb68cdd44"
+    },
+    "native_raw_log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION\\run.log",
+      "sha256": "3d9f3c832bef865d81cdf1741591f5bf93e84c62b457677905f2f78a1c432c8e"
+    },
+    "native_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION\\result.json",
+      "sha256": "c4a91c91de14e220576cdeaca15747fcba5748020eccdf0349280a0d8c6cd149"
+    },
+    "real_K6_5": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\final-verification.json",
+      "sha256": "2ba14f0a2d38c810d21cbb8da15f350dba361b2e504c73b366304c2b7b7ca6ba"
+    }
+  },
+  "reviewer": "/root/kr4_review",
+  "source_conflicts_detected": [],
+  "status": "READ_ONLY_PR10_MAIN9_INTEGRATION_PREPARATION_READY",
+  "tracked_worktree_clean": true,
+  "tracked_writes": 0,
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation"
+}

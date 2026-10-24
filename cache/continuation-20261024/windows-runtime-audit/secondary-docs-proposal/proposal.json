@@ -1,0 +1,1034 @@
+{
+  "all_before_after_exact": true,
+  "canonical_head_observed": "8fe96c29da539195a3e6913891e6f5e2987334a4",
+  "exact_hotspots": {
+    "docs/DEPLOYMENT_DESKTOP.md": {
+      "correct_current_binding_header": [
+        3,
+        16
+      ],
+      "current_looking_conflicts": [
+        26,
+        27,
+        30,
+        31,
+        34,
+        35,
+        42,
+        47,
+        49,
+        50,
+        56,
+        59,
+        65,
+        69,
+        125,
+        130,
+        132,
+        150,
+        257,
+        263,
+        266,
+        273,
+        281,
+        292,
+        298,
+        299,
+        335,
+        345,
+        400,
+        409,
+        411,
+        460
+      ],
+      "note": "Header already supersedes Windows paragraphs, but contradictory DECIDED rows/body remain easy to read as current; make local status unambiguous and preserve historical Windows evidence/source dates."
+    },
+    "docs/GLOSSARY.md": {
+      "Vault_rows_exact": [
+        {
+          "line": 507,
+          "text": "| `Vault` | core | Reads exchange secrets from Credential Manager or the DPAPI file; used by `core` only | SECURITY |"
+        }
+      ],
+      "note": "Platform-only reconciliation; no new financial defaults or rewriting root master clauses.",
+      "other_required_platform_review_regions": [
+        "D-02 dashboard/watch process placement",
+        "D-27 Windows/L1-L3 risk sentence/isolation mechanism",
+        "1.9 Windows crash/restart responsibilities405ff",
+        "2.2 component/IPC platform definitions496ff"
+      ],
+      "supervisor_rows_exact": [
+        {
+          "line": 410,
+          "text": "| `harness` or CLI crash or hang | Gateway deadline, Windows Job Object | `Gateway`, `Recon` | Kill the process tree; write tools report UNKNOWN_OUTCOME; no resend; reconcile before the next ENTRY cycle; classify the provider outcome | AI_PROVIDERS, EXECUTION |"
+        },
+        {
+          "line": 1468,
+          "text": "| G-RV-05 | Job Object kill semantics and orphan processes for provider CLIs on native Windows | PRB-06 |"
+        }
+      ]
+    },
+    "docs/SECURITY.md": {
+      "current_looking_conflicts": [
+        7,
+        15,
+        23,
+        28,
+        33,
+        43,
+        48,
+        49,
+        72,
+        76,
+        78,
+        86,
+        92,
+        99,
+        100,
+        101,
+        103,
+        105,
+        107,
+        109,
+        111,
+        233
+      ],
+      "later_Linux_email_amendment": [
+        545,
+        550
+      ],
+      "note": "Do not delete/change governance/financial/liability clauses to repair platform text. Same-user Windows residuals are historical mechanisms, not current Linux boundary proofs."
+    },
+    "pyproject.toml": {
+      "literal_contract_guidance_locations": [
+        350,
+        377,
+        386,
+        459
+      ],
+      "safety": "Retain literal prohibited Windows module identifiers in forbidden_modules until separately reviewed native Linux boundary replacement; no weakening of import contracts."
+    }
+  },
+  "frozen_E0_diagnostic": {
+    "applied": false,
+    "native_runs": 0,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v2\\proposal.json",
+    "sha256": "eb93eddbde960f9f1b3e1d72f9468d7750f06a835a51874c4d12c695a765aca4"
+  },
+  "ownership_groups": [
+    {
+      "authority": "RULES-PRECEDENCE45, later Linux port and SAFE_BOX/brainAMEND6; ROOT owns rule/spec decisions, no financial/master clauses changed by this proposal",
+      "id": "DOCS-PLATFORM",
+      "proposed_exclusive_paths": [
+        "docs/SECURITY.md",
+        "docs/DEPLOYMENT_DESKTOP.md",
+        "docs/GLOSSARY.md"
+      ],
+      "work": [
+        "SECURITY needs a visible current Linux/router target and section-level errata for Windows credential stores, named pipes/DACL, Job Objects, WSL/HyperV isolation, Windows startup/power/toasts; retain old IDs/evidence in clearly historical text, not active in-force requirements.",
+        "DEPLOYMENT already has correct binding Linux header3\u201316. Align still-current-looking DP decisions/installation table/diagrams and mark retired Windows operations historical locally; preserve current Linux lock pins, wizard obligations and required e-mail amendment. Do not claim deployment complete.",
+        "GLOSSARY update only platform mechanisms in Vault/ProcSupervisor/IPC and recovery definitions, plus exact conflicting decision rows where necessary; preserve append-only canonical names/IDs, financial numbers, H5 types and non-platform invariants. Concrete Linux secret custody/implemented status must be checked against recovered SI3/L7 first."
+      ]
+    },
+    {
+      "Windows_words_as_prohibited_legacy_module_identifiers_are_allowed": true,
+      "id": "PYPROJECT-TEXT",
+      "proposed_exclusive_paths": [
+        "pyproject.toml"
+      ],
+      "work": [
+        "Align only stale import-contract display names/guidance/comments with target Linux and actual legacy deny fences. Do not remove win32cred/win32crypt or cryptography/keyring bans, change source_modules/forbidden_modules/types/allow_indirect_imports, or install pywin32.",
+        "Distribution trader-desktop is explicitly a placeholder; rename only if ROOT judges packaging migration necessary. A cosmetic name is not a Windows dependency; no unsolicited package rename here.",
+        "If display name changes require exact contract-name expectation updates, inventory/claim those tests explicitly before edits; no blanket scanner or contract suppression."
+      ]
+    },
+    {
+      "id": "CLI-PUBLIC-LAZY-ROOT",
+      "inspect_or_extend_only_if_needed": [
+        "src/trader/admin/ctl/__main__.py",
+        "src/trader/admin/ctl/app.py",
+        "tests/unit/ctl/test_entry.py",
+        "tests/unit/ctl/test_market_entry.py",
+        "tests/unit/ctl/test_key_model_wiring.py"
+      ],
+      "ownership": "ROOT assigns after KR4 existing SI3/LinuxVault recovery and active claims review; this audit claims no source file.",
+      "suggested_source_paths_for_ROOT_to_confirm": [
+        "src/trader/admin/ctl/entry.py"
+      ],
+      "work": [
+        "Public route dispatch/usage must not import or construct a secret backend. entry36 eagerly imports WindowsVault before public market handling; entry72 constructs it for every non-market/non-risk route before usage, which is an actual defect on Linux.",
+        "Prefer the existing public market/risk native composition and portable output types. __main__ already dispatches risk before entry; do not duplicate R12 extraction or change its exit/gate behavior. Keep source roles/actual signatures, not a fake argparse shortcut.",
+        "Move credential-specific imports/construction behind exact credential-requiring command dispatch and the verified native Linux backend factory, once that real backend is recovered/adopted. Until then typed explicit unavailability for commands requiring it; no dummy LinuxVault, in-memory success substitute or Windows fallback.",
+        "No catch of ModuleNotFoundError/ImportError or general parsing error that silently turns real command/backend failures into usage/success. Preserve original wrong-argument exit rules and error sanitization, real failure propagation and no-secret-output tests.",
+        "Collect exact affected entry/market/key-model controls. Known old Linux collection failures are original evidence; ROOT must handle ledger disposition honestly after a real fix, never simply suppress/skip them."
+      ]
+    },
+    {
+      "id": "SECRET-BACKEND-RECOVERY",
+      "owner": "Existing KR4/LinuxSI3-L7 recovery task (do not duplicate)",
+      "paths": "Determined from KR4's retained artifact inventory, not invented by this docs proposal.",
+      "work": [
+        "Reuse preserved Linux vault protocol/profile/storage evidence and actual L7 entry composition; do not reimplement former L6 from a stale entry docstring.",
+        "Preserve no-secret handling, native ownership/identity checks and authenticated/verified storage. Public CLI portability is independently deliverable; it does not certify full secret migration, SAFE_BOX deployment or LIVE."
+      ]
+    }
+  ],
+  "product_module_imports_or_tests_run": 0,
+  "raw_platform_term_inventory": {
+    "docs/DEPLOYMENT_DESKTOP.md": [
+      {
+        "heading": "## Current deployment target (binding; reaffirmed 2026-10-19)",
+        "line": 7,
+        "text": "portal through a browser; the product has no Windows runtime dependency. The laptop's"
+      },
+      {
+        "heading": "## Current deployment target (binding; reaffirmed 2026-10-19)",
+        "line": 12,
+        "text": "wizard. It does not build a Windows installer, tray shell, Windows service or logon task."
+      },
+      {
+        "heading": "## Current deployment target (binding; reaffirmed 2026-10-19)",
+        "line": 14,
+        "text": "Windows mechanisms below wherever they conflict. The filename and DP identifiers stay"
+      },
+      {
+        "heading": "## Current deployment target (binding; reaffirmed 2026-10-19)",
+        "line": 15,
+        "text": "unchanged so existing cross-references remain valid; old Windows paragraphs record the"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 26,
+        "text": "| DP-01 | Per-user setup without administrator, then the 10-step wizard. Administrator rights only for optional, individually approved elevated steps, each shown with its exact commands and audited: Windows Time (E-TIME), lid and power (E-PWR), isolation level L2 (E-L2) and L3 (E-L3, DP-11). Neither phase trades. A user who cannot or will not elevate stays at L1. USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): GO LIVE is allowed at L1; the elevated steps for L2 and L3 are no longer part of the first-run wizard and remain an optional hardening path that the user can start later from Settings (DP-PG9; PROPOSED), never required for GO LIVE; no separate L1 acceptance dialog exists, the package prints the L1 line instead (DP-CT2) | M\u00a779, RT-D11, RT-D04, RT-OQ-02; user answer 2026-10-09 | DECIDED (install model); DECIDED by the user (GO LIVE at L1, replacing the PROPOSED L1-acceptance clause and the conflict DP-AL08) |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 27,
+        "text": "| DP-02 | UI = local web dashboard from `dash` on 127.0.0.1; PySide6 stays an optional tray and toast shell from Phase 17. Deviates from M\u00a760; Q-01. USER DEPARTURE 2026-10-09 (RD-Q-40, DEP-03): confirmed by the user; English now, Arabic (right-to-left) later through the string catalogue (Q-DP-06) | GL:D-03 | DECIDED by the user |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 31,
+        "text": "| DP-06 | Autostart = Task Scheduler at logon, `InteractiveToken`; no service, no auto-logon (the gap against M\u00a71 is Q-DP-09). Every start is a RUN: OBSERVE, `live_authorized=false` (restart rule of GL:D-15, Q-03) | RT-D12, GL:D-15 | DECIDED: the user accepted the recommended defaults of Q-03 and Q-DP-09 on 2026-10-09 (RD-Q-13, RD-Q-43) |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 35,
+        "text": "| DP-10 | Hold-awake default `AC_ALWAYS`: on AC `core` keeps Windows awake in every book; on battery only with a real position or the LIVE book (GL:D-24 is the minimum). Q-DP-02. Real entries only on AC power; lid-close or sleep counts as an outage (RD-Q-42, default adopted 2026-10-09) | GL:D-24 | DECIDED: user accepted the default (RD-Q-42) |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 36,
+        "text": "| DP-11 | The isolation levels L2 and L3 are set up by guided wizard sub-steps (DP-W3a..W3j, section 3.1), not by hand, if the user chooses them: one approved elevated step per level, harness-visible files outside user A's profile at L2, level-dependent profile paths (section 9), one health check per level (DP-HC18, DP-HC19) and the VP-09 red-team run. USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): the default and the level GO LIVE requires is L1; L2 and L3 are optional hardening that is never required, the first-run wizard creates no second Windows user, and the sub-steps start only if the user chooses L2 or L3 later from Settings (DP-PG9; PROPOSED) | GL:D-27, RT ISO-1, ISO-5, SC 5, Q-05, Q-DP-10; user answer 2026-10-09 | DECIDED by the user (level L1); PROPOSED (the optional L2 and L3 paths) |"
+      },
+      {
+        "heading": "## 2. What is installed and where (M\u00a71, A\u00a72, A\u00a722)",
+        "line": 51,
+        "text": "| Local Windows user B (L2 only; OPTIONAL, not created unless the user picks L2: USER DEPARTURE 2026-10-09, RD-Q-17/18/19 resolution) | wizard, elevated step E-L2 (DP-W3b): standard user, generated password kept only in `Vault`. `New-LocalUser` creates local accounts (DP-S4 VERIFIED); that creating one needs elevation is standard Windows behaviour, REQUIRES_VERIFICATION (DP-RV16) | the user's own provider sign-ins, as B (DP-W3d) | yes, one approved step |"
+      },
+      {
+        "heading": "## 2. What is installed and where (M\u00a71, A\u00a72, A\u00a722)",
+        "line": 52,
+        "text": "| WSL2 and one Linux distribution (L3 only; OPTIONAL, same departure) | wizard, elevated step E-L3 (DP-W3f): `wsl --install` in an administrator PowerShell, then restart (DP-S1 VERIFIED, extract) | the user's own provider sign-ins, inside the distro (DP-W3i) | yes, plus a restart |"
+      },
+      {
+        "heading": "## 2. What is installed and where (M\u00a71, A\u00a72, A\u00a722)",
+        "line": 57,
+        "text": "  INST --> TASKS[\"Task Scheduler: core at logon, watch every minute\"]"
+      },
+      {
+        "heading": "## 2. What is installed and where (M\u00a71, A\u00a72, A\u00a722)",
+        "line": 61,
+        "text": "  WIZ -.-> ELEV[\"Optional elevated steps: Windows Time, power (L2 account and L3 WSL2 only later from Settings, never required)\"]"
+      },
+      {
+        "heading": "## 2. What is installed and where (M\u00a71, A\u00a72, A\u00a722)",
+        "line": 77,
+        "text": "| Crypto | `cryptography` 50.0.2 (install on 3.14 REQUIRES_VERIFICATION). `pywin32` REMOVED 2026-10-15: the product is Linux only (readme-answers \"Windows dropped\"); it left `pyproject.toml` and every lock |"
+      },
+      {
+        "heading": "## 2. What is installed and where (M\u00a71, A\u00a72, A\u00a722)",
+        "line": 78,
+        "text": "| Optional / excluded | Ollama, PostgreSQL profile / Redis, `keyring`, pandas, PyYAML. PySide6 REMOVED 2026-10-15 with the `ui-shell` group: the GUI toolkit follows the dashboard decision, a web portal (RULES-PRECEDENCE.md, amendment of M\u00a761) |"
+      },
+      {
+        "heading": "## 2. What is installed and where (M\u00a71, A\u00a72, A\u00a722)",
+        "line": 81,
+        "text": "Release artifact: code, migrations, vendored dashboard assets (no CDN) and a hash-pinned wheels-only wheelhouse; the venv builds offline (flags REQUIRES_VERIFICATION, VP-08). Linux service deployment and update packaging: Phase20 (DP-RV01 as amended by RULES-PRECEDENCE.md); Windows installer and Windows code-signing work are withdrawn."
+      },
+      {
+        "heading": "## 3. First-run wizard (M\u00a779) and provider setup states (M\u00a780)",
+        "line": 89,
+        "text": "| DP-W1 Create local encryption key | Types the recovery passphrase at the hidden prompt of `ctl`, never in the browser (DP-03). USER DEPARTURE 2026-10-09 (RD-Q-19): no TOTP, passkey or other second factor is enrolled anywhere (the former `ctl totp enroll` step and its authenticator code are removed); the recovery passphrase is a backup key (DP-W1, section 9), not a second factor | `Vault` round trip: Credential Manager canary with `CRED_PERSIST_LOCAL_MACHINE` (CRED-01), DPAPI (CRED-03); 256-bit data key wrapped by DPAPI (daily) and by a passphrase-derived key (recovery; KDF in SECURITY.md); data-dir ACL | \"Windows credential store unusable in this session. Secrets are never written to plain files, so setup stops.\" No plaintext fallback |"
+      },
+      {
+        "heading": "## 3. First-run wizard (M\u00a779) and provider setup states (M\u00a780)",
+        "line": 91,
+        "text": "| DP-W3 Configure AI providers | Sees the isolation level first (DP-W3a): the wizard fixes L1 and creates no second Windows user (USER DEPARTURE 2026-10-09, RD-Q-17/18/19 resolution); L2 or L3 stay an optional hardening path that the user can start later from Settings, with the guided sub-steps of section 3.1 (DP-W3b..W3j), and changing the level later means signing in again (RT ISO-1). Per provider, in the harness identity (user A at L1, user B at L2, the distro at L3): Install (exact command shown), Sign in (provider's own flow, dedicated profile; at L2 and L3 through `ctl harness shell`), records the plan held (Claude Max with the exact tier 5x or 20x; ChatGPT Plus; RD-Q-25), records the terms-gate acceptance (USER DEPARTURE 2026-10-09, RD-Q-22: accepted from the start, no second factor; for ChatGPT only after the user has read OpenAI's terms and usage-policy pages, PRB-10; AP-40), Enable | CLI at pinned version (Claude 2.1.259, PRV-09); subscription auth method (PRV-03); no API-key variables (PRB-18); Claude auto-update off (CL-16); user confirms usage credits OFF (not readable by the program); DP-HC14 and DP-HC18 or DP-HC19 for the chosen level | \"An API key is set in the environment; remove it or usage is billed per token.\" Card states below |"
+      },
+      {
+        "heading": "## 3. First-run wizard (M\u00a779) and provider setup states (M\u00a780)",
+        "line": 97,
+        "text": "| DP-W9 Mode and start-up | Sees the ladder; chooses start at logon, hold-awake scope, notification channels. Toast is on. USER DEPARTURE 2026-10-09 (RD-Q-44): no off-PC channel is configured; the wizard shows the statement \"alerts reach you only at this PC; silence is never evidence of health\" and records the user's acceptance (`notify.offpc.accepted`, one explicit confirmation, no second factor). Telegram or e-mail stay available as optional adapters (section 7), off. Data sources: all listed external sources are allowed (RD-Q-36: Binance announcements with the static FOMC calendar, CoinGecko, DefiLlama, alternative.me, Coin Metrics, a FRED macro key); a key for a keyed source is entered by the user through `ctl secret set`, never in the browser (DP-03; the `sec.target.*` names are alignment request DP-AL10). Reads the restart statement: after a Windows restart nothing runs until the next logon (Q-DP-09) | Mode fixed to OBSERVE; UNDECIDED-FIRST-LIVE (RD-Q-48, RD-Q-49): whether GO LIVE appears only after a strategy reaches SHADOW is not decided (GL 1.4 item (6); Amendments); the acceptance record exists (DP-HC17); a source key, when entered, round-trips through `Vault` | \"Autostart not registered; use the Run shortcut.\" / \"Acceptance not recorded: GO LIVE stays disabled (DP-HC17).\" |"
+      },
+      {
+        "heading": "### 3.1 Isolation sub-steps of DP-W3 (M\u00a757, A\u00a731, A\u00a732: setup side)",
+        "line": 102,
+        "text": "USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): the user dropped the isolation requirement. GO LIVE is allowed at the lowest level L1, with no second factor, which resolves the earlier conflict between GL:D-27 and Q-05 (L2 or L3, or a recorded L1 acceptance) and SC 5 and SC-D10 (a non-stale passing attestation at L2 or L3 and no L1 acceptance; Q-SC-06, DP-AL08). The sub-steps below are therefore OPTIONAL hardening and no longer part of the first-run wizard flow: they stay documented as a path that the user can start later from Settings (PROPOSED), they are never required, and nothing creates a second Windows user or a WSL distribution unless the user chooses L2 or L3. Every branch below that waited for a recorded L1 acceptance now reads: the system runs at L1 and the GO LIVE package prints the L1 line (DP-CT2). The control SC-T01 relies on against same-user key theft is not in force at L1; that residual risk is the user's decision and is stated plainly in ARCHITECTURE 11.5 (AR-UR-01). If the user chooses L2 or L3, the guided path below is unchanged. Mechanisms, pipe DACLs and red-team tests belong to SC 5 and VP-09; this section is the installer side."
+      },
+      {
+        "heading": "### 3.1 Isolation sub-steps of DP-W3 (M\u00a757, A\u00a731, A\u00a732: setup side)",
+        "line": 104,
+        "text": "Elevated steps (E-TIME, E-PWR, E-L2, E-L3) follow one rule set: each is approved individually after its exact commands are shown; a fixed helper from the release runs them (hash checked, no network; code signing DP-RV01) behind the Windows elevation prompt, which only Windows handles. Instead of the helper the user may choose \"print the commands\": the wizard shows them, the user runs them in an administrator PowerShell, and the program observes the result and records it; for the one Hyper-V firewall rule of L3 this printed form is the one SC-D11(3) prescribes (the software never elevates itself), so DP offers both forms (DP-AL05). If user A is not an administrator, Windows asks for an administrator's credentials in its own dialog and the program never sees or types them (standard behaviour, REQUIRES_VERIFICATION, DP-RV16). Every step is written to the audit log with the list of changes, so uninstall can offer to undo them (section 9). Whether user A is an administrator on this PC is unknown; DP-W3a reads the token and shows the result."
+      },
+      {
+        "heading": "### 3.1 Isolation sub-steps of DP-W3 (M\u00a757, A\u00a731, A\u00a732: setup side)",
+        "line": 125,
+        "text": "| DP-W3a Choose level | Sees a plain comparison; L1 stays the default and is enough for GO LIVE (USER DEPARTURE 2026-10-09; the choice of L2 or L3 is made later from Settings): L1 is policy, not an OS boundary; L2 is a second Windows user B, one elevated step, separate provider sign-ins as B; L3 is a WSL2 VM, one elevated step plus a restart, Linux CLIs, separate sign-ins, VM memory | Reads whether user A is an administrator and the Windows build; stores `sec.isolation.level` (class H, SC) as chosen, not as effective; offers L3 only on Windows 11 22H2 or later (mirrored networking, DP-S3 VERIFIED) | Level is \"effective\" only after its VP-09 passes | \"Elevation unavailable: ask an administrator to approve the prompt, or stay at L1 (GO LIVE is allowed at L1; the package prints the L1 line).\" |"
+      },
+      {
+        "heading": "### 3.1 Isolation sub-steps of DP-W3 (M\u00a757, A\u00a731, A\u00a732: setup side)",
+        "line": 130,
+        "text": "| DP-W3f Enable WSL2 (E-L3) | Approves the prompt; restarts Windows when told; logs on again (the wizard resumes from `setup.step`) | E: `wsl --install` in an administrator PowerShell, then restart. Default distribution Ubuntu; `wsl --list --online` and `wsl --install -d <distro>` choose another and are the form to use when WSL is already installed (the plain command then prints help). Needs Windows 10 build 19041 or later, or Windows 11 (DP-S1 VERIFIED, extract) | `wsl --list --verbose` shows the distro at VERSION 2 (DP-S1); the distro is registered under user A | \"Restart pending.\" / \"Distro registered under another Windows user: reinstall it as A\" (DP-RV18) |"
+      },
+      {
+        "heading": "### 3.1 Isolation sub-steps of DP-W3 (M\u00a757, A\u00a731, A\u00a732: setup side)",
+        "line": 131,
+        "text": "| DP-W3g Distro hardening | Creates the distro's first account at its first launch (DP-S1); it is kept for maintenance and never used by the harness | In the distro: a second, non-root harness user without sudo, created by the program (how it runs commands in the distro as root: DP-RV18; automount off does not stop a root user mounting a Windows drive by hand: \"you could still mount them manually or via fstab\", DP-S2); `/etc/wsl.conf` with `[automount] enabled=false`, `[interop] enabled=false`, `appendWindowsPath=false`, `[user] default=<harness user>` (keys VERIFIED, DP-S2); `wsl --terminate <distro>` or `wsl --shutdown` and a wait of about 8 seconds before relaunch (DP-S2 VERIFIED) | No `/mnt/c`; no Windows executable can be started from the distro; the harness user has no sudo (REQUIRES_VERIFICATION, VP-09) | \"Interop still on: configuration not applied; shut the distro down and recheck.\" |"
+      },
+      {
+        "heading": "### 3.1 Isolation sub-steps of DP-W3 (M\u00a757, A\u00a731, A\u00a732: setup side)",
+        "line": 132,
+        "text": "| DP-W3h VM network and memory | none | In `%UserProfile%\\.wslconfig` of the Windows user that runs WSL: `[wsl2] networkingMode=mirrored` (Windows 11 22H2 or later; the VM then reaches Windows servers at `127.0.0.1`, DP-S3 VERIFIED) and `memory=` set to `runtime.harness.wsl_memory_gib` (the default is 50% of RAM, about 15.9 GiB here, DP-S2 VERIFIED, my arithmetic); `wsl --shutdown` applies the change (DP-S2). Before writing the file the wizard shows the exact change and its blast radius: `.wslconfig` is global to every WSL 2 distribution on the PC, including any Docker Desktop WSL backend (DP-S2 VERIFIED), and the user confirms (SC-D11 (2)). Core listens on loopback TCP with a token for L3 (SC-D01), bound to `127.0.0.1` only (SC-D11 (1)); the preflight also checks that `[wsl2] firewall` is not false (default true, DP-S2). The pages read document admin commands only for inbound connections to the VM (`Set-NetFirewallHyperVVMSetting`, `New-NetFirewallHyperVRule`, DP-S3); whether VM-to-Core needs a Windows or Hyper-V firewall rule is not stated. If VP-09 shows one is needed, the only permitted form is the one inbound TCP rule scoped to the WSL VM creator id and Core's single TOOL port that SC-D11(3) specifies, printed for the user to run in an administrator PowerShell or run by the approved helper (section 3.1), never `-DefaultInboundAction Allow` or any broader rule (DP-RV18) | The distro reaches Core's port with the token and is refused without it (VP-09); `free` inside the distro shows the cap | \"Mirrored mode unavailable on this build: L3 unavailable; choose L2.\" Effect on Docker Desktop's WSL backend: DP-RV18 |"
+      },
+      {
+        "heading": "### 3.1 Isolation sub-steps of DP-W3 (M\u00a757, A\u00a731, A\u00a732: setup side)",
+        "line": 136,
+        "text": "If the chosen level fails its VP-09 run it stays \"not effective\" and the system runs at L1 (USER DEPARTURE 2026-10-09: GO LIVE needs no attestation). L1 is never hidden: the header shows the level on every page, DP-HC14 warns while L1 is in force and real money is in play, and every GO LIVE package prints the line \"isolation level L1: code running as your Windows account can read the exchange trade key and can call GO LIVE; no second factor\" (SC-T01; ARCHITECTURE 11.5, AR-UR-01). Lowering the level invalidates `live_authorization` (SC 5). The rest of this paragraph applies only if the user chose L2 or L3: the attestation is stale after a change of level, harness identity, CLI version or Core build (SC-D10), and VP-09 is re-run then, because flag behaviour can drift between versions (SC-RV-06); the GO LIVE package shows the attestation age, and a stale or failed attestation means the level is not effective and the L1 line is printed instead; it does not block GO LIVE."
+      },
+      {
+        "heading": "## 4. Dashboard (M\u00a762, M\u00a763, A\u00a743)",
+        "line": 150,
+        "text": "Technology (DP-02): local web UI. `dash` is separate and keyless, closing the tab never touches `core`, controls share the AdminApi path of `ctl`, assets are vendored, headless verification is possible. Cost: loopback hardening (Host allow-list, no CORS, Origin plus custom header plus SameSite=Strict cookie, SSE; RT \u00a710.2, VP-10). USER DEPARTURE 2026-10-09 (RD-Q-19): the TOTP step-up of the research design is dropped, no second factor exists; a loosening needs a second typed confirmation (section 6). UI language: English now, Arabic (right-to-left) later through the string catalogue (RD-Q-40). PySide6 6.11.2 [PIN MOVED 2026-10-09 per D2; was 6.12.0] lists Python 3.14 (its import passed VP-08 on 3.14.6, 2026-10-09) but is otherwise untested here and adds a second UI runtime; it has better tray and toast integration, so it stays optional."
+      },
+      {
+        "heading": "## 5. Control surface: RUN, GO LIVE, STOP LIVE, emergency (M\u00a754, M\u00a777, A\u00a742)",
+        "line": 202,
+        "text": "| DP-CT2 GO LIVE (RESUME) | Shows the GL 1.4 package (exchange, masked account, balance, AI-authored limit set with diff, withdrawal check, promotion policy, isolation level, provider assurance, clock, AC power, pre-existing orders) plus the DP additions (DP-AL01) and the lines that the user's departures of 2026-10-09 require (USER DEPARTURE; ARCHITECTURE 11.5): the alert-channel line (\"alerts reach only this PC, accepted on DATE\", RD-Q-44; the form \"verified off-PC channel and age of its last test\" appears only if the user adds a channel later); the availability line of section 12 (nothing runs between a Windows restart and the next logon, Q-DP-09); the isolation line \"isolation level L1: code running as your Windows account can read the exchange trade key and can call GO LIVE; no second factor\" (RD-Q-17/18/19 resolution; at L2 or L3 the attestation record instead), followed in the same line by the consequence sentence the user required (RD-Q-19), printed verbatim: \"anything running as the user's Windows account can reach the local admin API, so without isolation or a second factor nothing separates a malicious local program from GO LIVE and from the exchange keys\" (review finding DA-06; SC-X09 asserts it); the line \"real money from the first run, no staged allocation, code never ran against a real exchange\" (RD-Q-29); the entry-to-stop window line (EX-65) with the statement that resting limit entries are allowed and can fill while the PC is offline before a stop exists (RD-Q-33); per provider the terms-gate state (\"risk accepted by the user, no second factor\") and the line \"no per-decision human review exists in this design\" (RD-Q-22); and the exchange behaviours that stay UNPROVEN (AR-DEMO-02). Disabled, with each reason listed, until the single list of GL 1.4 holds (this control cites it and adds none; review finding DA-09): (1) RUNNING and consistent; (2) a limit set and policy exist; (3) the software live lock is open (phase gates 1 to 19, AR-D-04, RD-Q-03); (4) AC power is present (DP-HC11); (5) the absence of an off-PC alert channel is accepted and recorded (RD-Q-44, DP-12, DP-HC17; a channel the user might add later is the not-built appendix 7.1); (6) UNDECIDED-FIRST-LIVE (RD-Q-48, RD-Q-49): whether a version must hold SHADOW with gate evidence is not decided, so the control neither requires nor drops it until the user answers (open item U-1). The isolation level never blocks GO LIVE (L1 is enough) | allowed inside the current limits, with no staged allocation (RD-Q-29) | unchanged | unchanged | typed `LIVE TRADING CONFIRMATION` only (M\u00a777); no second factor exists anywhere (RD-Q-19) |"
+      },
+      {
+        "heading": "### 7.1 Off-PC channels: NOT BUILT IN v1 (reference appendix; review finding DA-09, 2026-10-09)",
+        "line": 253,
+        "text": "Notification secrets and a dead `core` (moot while no off-PC channel exists, RD-Q-44). Per GL 1.1 `ctl` holds nothing, so `ctl watch` could raise only a toast when `core` is down, and the user away from the PC would never hear of it. DP proposes that `ctl watch`, a process of user A, may read the Telegram token and SMTP secret (class S0 but with no exchange authority) from `Vault`, and never any exchange key, which stays in `core` (PROPOSED; DP-AL03, Q-DP-12; whether `Vault` entries are readable by `ctl watch` under `InteractiveToken` is REQUIRES_VERIFICATION, DP-RV21). Without this proposal N3 \"core down\" and N8 cannot leave the PC."
+      },
+      {
+        "heading": "## 8. Running on a Windows laptop",
+        "line": 257,
+        "text": "## 8. Running on a Windows laptop"
+      },
+      {
+        "heading": "### 8.1 Autostart, recovery, heartbeat",
+        "line": 263,
+        "text": "| Task `<app>-core` | at log on of user A, `InteractiveToken` (`S4U` has no network or encrypted-file access, SVC-01); `DisallowStartIfOnBatteries` false (default true, SVC-02); `StopIfGoingOnBatteries` false (default unverified, RV-18); venv `pythonw.exe`; one instance (mutex plus lock file) |"
+      },
+      {
+        "heading": "### 8.1 Autostart, recovery, heartbeat",
+        "line": 266,
+        "text": "| Reboot, update restart, logoff | Nothing runs until logon (no auto-logon: it stores a password), including `ctl watch` and every notifier, so no alert leaves the PC during the gap (and with no off-PC channel, RD-Q-44, none ever leaves it); the gap shows only when the user returns. The next start reports the gap and position state; protection stayed on the exchange. M\u00a71 asks for automatic restart and safe recovery after a Windows restart: this design restarts automatically after a crash and at logon, not at boot. The trade-off is Q-DP-09; Task Scheduler logon types are SVC-01, a service with a stored password is SVC-03 (stored-password tasks and services not researched, DP-RV22) |"
+      },
+      {
+        "heading": "### 8.2 Power, lid, time, network",
+        "line": 273,
+        "text": "| AC, lid open | `SetThreadExecutionState` `ES_CONTINUOUS` plus `ES_SYSTEM_REQUIRED` keeps the system working; display may turn off | normal |"
+      },
+      {
+        "heading": "### 8.2 Power, lid, time, network",
+        "line": 277,
+        "text": "| Windows Update restart | not controllable | treated as reboot; a guided active-hours check is offered (DP-RV12) |"
+      },
+      {
+        "heading": "### 8.2 Power, lid, time, network",
+        "line": 281,
+        "text": "Time (elevated step E-TIME): Windows Time was stopped on this PC (offset unknown, RV-17). Step 10 and the System page offer one elevated, individually approved sequence: make `W32Time` start automatically, set two or three peers, `w32tm /resync`, record `w32tm /query /status` in the audit log (`w32tm` forms VERIFIED, TIME-01; start-type command REQUIRES_VERIFICATION, VP-06). Independently, entries are blocked above `time.offset_alarm_ms` against `GET /fapi/v1/time` (BX-DC-10). Network loss follows GL 1.9 and M\u00a766."
+      },
+      {
+        "heading": "### 8.3 Health checks (step 10, `ctl doctor`, System page, RUN preflight)",
+        "line": 293,
+        "text": "| DP-HC05 | Clock offset; Windows Time state | BLOCKER for entries |"
+      },
+      {
+        "heading": "## 9. Files, backups, logs, upgrade, uninstall",
+        "line": 335,
+        "text": "| Uninstall | With real positions open: CLOSE ALL or a typed acknowledgement that only exchange stops remain. Then STOP LIVE, quit; remove tasks and shortcuts; delete Credential Manager targets of `sec.*` (including B's password if L2 was chosen, and the keys of keyed data sources, RD-Q-36), the DPAPI file, notification secrets if any were stored; `claude auth logout`, `codex logout` (CL-17, CX-11) in the harness identity, then delete the profile directories of the level in use (`profiles\\`, B's profile directories, or the distro profile). Offer, each as its own approved elevated step listed in the audit log: delete user B and `%PROGRAMDATA%\\<app>\\harness\\` (L2); unregister the distro and, only if the user wants it, undo `.wslconfig` changes (L3; WSL itself is left installed). Ask whether to keep `data\\`, `backups\\`, `logs\\` (default keep). Print what only the user can do: delete the Binance API keys at Binance, remove Ollama, models and CLIs, remove the Telegram bot and the e-mail app secret at their providers |"
+      },
+      {
+        "heading": "## 10. Resource budget (RTX 4060 Laptop 8 GiB VRAM, 31.7 GiB RAM)",
+        "line": 345,
+        "text": "| `lab` workers | 4 GiB total, one worker, below-normal priority | none | Job Object limits (ISO-3) |"
+      },
+      {
+        "heading": "## 10. Resource budget (RTX 4060 Laptop 8 GiB VRAM, 31.7 GiB RAM)",
+        "line": 347,
+        "text": "| Windows, browser, user apps | `runtime.mem.system_reserve_gib` 10 | display share | - |"
+      },
+      {
+        "heading": "## 10. Resource budget (RTX 4060 Laptop 8 GiB VRAM, 31.7 GiB RAM)",
+        "line": 348,
+        "text": "| Docker engine | stopped by default | none | WSL2 VM defaults to 50% of RAM, about 15.9 GiB (DKR-04); start only for the PostgreSQL profile and cap in `.wslconfig` |"
+      },
+      {
+        "heading": "## 10. Resource budget (RTX 4060 Laptop 8 GiB VRAM, 31.7 GiB RAM)",
+        "line": 350,
+        "text": "The first five rows total 25.5 of 31.7 GiB. At L2 nothing changes in the budget (a second process tree under user B). At L3 the harness, CLI children and `shim` run inside the WSL2 VM, whose cap `runtime.harness.wsl_memory_gib` (6) replaces the 4 GiB of the second row, so the first five rows total 27.5 GiB (my arithmetic); `.wslconfig` is global to all WSL 2 distributions (DP-S2 VERIFIED), so the L3 VM and Docker's WSL backend share it and need one combined cap (DP-RV18). A model is \"fast tier\" only if `size_vram == size` at the context it needs (PRB-14); usable VRAM is below 8 GiB when the GPU drives the display (inference). Candidates are 2 to 9.5 GB downloads (providers.md 6.3); 14B-class models exceed VRAM. Ollama advises 64k context for agents but defaults to 4,096 below 24 GiB VRAM (OL-05); on 8 GiB long contexts probably force CPU offload (inference), so local episodes use compact Evidence Packs sized to the measured fast-tier context and local Form T stays the reduce-only POSITION_MANAGER (GL:D-33). Hybrid graphics can silently put Ollama on the iGPU or CPU (OL-03): residency is checked after start, every resume and on battery."
+      },
+      {
+        "heading": "## 11. Testing and CI (M\u00a778)",
+        "line": 354,
+        "text": "Unit, risk, database, backtest and paper tests run locally without network. Integration, reconciliation and crash-recovery tests run on `SimExchange` with fault injection and include the M\u00a778 critical test: crash after submission and before the response; the system reconnects, queries, detects the real state and does not duplicate. USER DEPARTURE 2026-10-09 (RD-Q-29): no Binance demo account, demo key or demo host exists, so exchange-adapter contract tests run on `SimExchange` and the loopback fault-injecting server (ARCHITECTURE AR-DEMO-01); of BX-PROBE-01..22 only 12, 14, 15 and 22 run, read-only on the production host with the user's own read-only key, and the others are SIM cases or NOT_APPLICABLE (AR-DEMO-02). Provider tests are PRB-01..19; security tests are VP-09, VP-10, PRB-18. Desktop tests (install, upgrade, rollback, uninstall, autostart VP-12, power VP-05, time VP-06, isolation setup DP-W3a..W3j with VP-09 at L2 and L3 when the user chooses those optional levels, off-PC channel test round trip DP-HC17 when a channel is added, backup and restore of RECORDED tables) run in a clean Windows environment, Windows Sandbox or a VM (DP-RV14). One local gate command stores a result record per phase. Hosted CI, if used, runs non-secret unit tests only; no provider or exchange credential is ever in CI. A phase starts only with the user's approval and a green previous gate (M\u00a784, M\u00a785, GL:D-36)."
+      },
+      {
+        "heading": "## 12. What this cannot guarantee",
+        "line": 362,
+        "text": "| Always-on availability | A powered-off, asleep, logged-off, battery-drained or offline PC, a Windows Update restart or a `core` crash means no decisions and no management. Only exchange-side protection remains, and it is not a guaranteed exit: no margin check before trigger, possible REJECTED, gaps can pass the trigger (BX-ALG-02, BX-ALG-08, BX-DC-07). There is no off-PC watchdog; the exchange dead-man switch is gated by BX-PROBE-05 and off. After a Windows restart nothing runs until the next logon (Q-DP-09) |"
+      },
+      {
+        "heading": "## 12. What this cannot guarantee",
+        "line": 366,
+        "text": "| Local security | USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): GO LIVE at L1 with no second factor. Code running as the user's Windows account can read the exchange trade key and can call GO LIVE, so nothing separates a malicious local program from GO LIVE and from the exchange keys |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 390,
+        "text": "Assumptions: GL A-01, A-04, A-07, A-08 hold (one user, one Windows 11 Pro laptop, native Python 3.14.x; research facts of 2026-10-08 current; UD-17 accepted with its residual risk; class H edits in setup and maintenance are not operating decisions). The L1-acceptance branches of the first draft are replaced by the user's decision of 2026-10-09: GO LIVE at L1, no second factor (RD-Q-17/18/19 resolution; DP-AL08 is closed by it, and GL and SC are asked to follow in DP-AL10). `<app>` is a placeholder name."
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 394,
+        "text": "| DP-RV01 | Installer toolkit; per-user install without administrator; code signing and Windows warnings; Python install manager offline behaviour | Phase 20 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 400,
+        "text": "| DP-RV07 | Task Scheduler defaults, repeating `ctl watch`, Credential Manager under `InteractiveToken` | VP-12 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 401,
+        "text": "| DP-RV08 | Modern Standby or S3; lid-action behaviour; Windows Time start type | VP-05, VP-06 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 405,
+        "text": "| DP-RV12 | Windows Update restart control (active hours) | Phase 20 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 407,
+        "text": "| DP-RV14 | Windows Sandbox availability on this edition | Phase 20 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 409,
+        "text": "| DP-RV16 | Elevation: the need is documented only for `wsl --install` (DP-S1); that creating a local account (DP-S4 is silent) and setting ACLs under `%PROGRAMDATA%` need it is standard Windows behaviour, not read from a source. Also: whether user A is an administrator on this PC; the Windows prompt for a standard user; handoff of B's generated password from the elevated helper to `Vault` (one-time pipe whose DACL names only A); Credential Manager visibility between the elevated and the filtered token | VP-09, VP-12 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 411,
+        "text": "| DP-RV18 | L3 mechanics: which Windows user owns the distro when A is not the elevated user; how the program runs commands in the distro as root and as the harness user (the `wsl.exe` user option was not read); Windows or Hyper-V firewall rule for VM-to-Core (pages read cover only inbound-to-VM commands, DP-S3); effect of mirrored mode and one global `.wslconfig` on Docker Desktop's WSL backend; root cannot be reached by the harness user (no sudo, no manual drive mount); Core's loopback port reachable from the VM only with the token | RV-11, VP-09 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 414,
+        "text": "| DP-RV21 | `ctl watch` reading notification secrets from `Vault` under `InteractiveToken`; Telegram and SMTP delivery failure reporting; the test-code round trip | VP-12, Phase 17 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 421,
+        "text": "| DP-S1 | https://learn.microsoft.com/en-us/windows/wsl/install (page dated 2025-06-09, updated 2026-06-02) | `wsl --install` in an administrator PowerShell then restart; prerequisites; `--list --online`, `--install -d`; `--list --verbose` |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 422,
+        "text": "| DP-S2 | https://learn.microsoft.com/en-us/windows/wsl/wsl-config (RT S63; updated 2026-09-16) | `wsl.conf` `[automount]`, `[interop]`, `[user]` keys and defaults; `.wslconfig` in `%UserProfile%`, `memory` default 50%, `networkingMode`, `firewall`; 8-second rule; `wsl --shutdown`; manual drive mount still possible |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 423,
+        "text": "| DP-S3 | https://learn.microsoft.com/en-us/windows/wsl/networking (page dated 2024-07-16, updated 2026-06-02) | mirrored mode needs Windows 11 22H2 or later; Windows and the VM connect through `127.0.0.1`; admin commands for Hyper-V firewall inbound rules |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 424,
+        "text": "| DP-S4 | https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/new-localuser (Windows PowerShell 5.1 view) | `New-LocalUser` creates a local account; name at most 20 characters; password at most 127 characters; the page does not say whether elevation is required |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 425,
+        "text": "| DP-S5 | https://code.claude.com/docs/en/setup | WSL install uses the Linux installer inside the distro; `curl -fsSL https://claude.ai/install.sh \\| bash`; Ubuntu 20.04+ and Debian 10+; native installs auto-update; `DISABLE_AUTOUPDATER`; WSL 2 supports sandboxing; native Windows install needs no Administrator |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 426,
+        "text": "| DP-S6 | https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-createprocesswithlogonw (RT S62) | clear-text password parameter; Log On Locally right; caller must grant the user access to the window station and desktop; `LOGON_WITH_PROFILE`; not callable from LocalSystem |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 436,
+        "text": "| DP-AL05 | SC 5, SC-R06, SC-D01 | The setup side of L2 and L3 is DP-W3a..W3j: harness files outside A's profile at L2, `runtime.harness.*` keys beside `sec.isolation.level`, B's SID in the TOOL pipe DACL; DP offers the printed-command form beside the approved helper for elevated steps (3.1), where SC-D11(3) prescribes only the printed form for the Hyper-V rule; TOTP enrolment through `ctl` (DP-W1) met SC-R06 (b); since 2026-10-09 no TOTP exists (RD-Q-19), so SC-R06 (b) is moot (DP-AL10). SC 5 and SC 13 cite A\u00a733 for isolation and for DISABLE PROVIDER; in `ai-native-spec.md` A\u00a733 is BROWSER AUTOMATION, so the isolation header probably means M\u00a757 with A\u00a731 and A\u00a732 |"
+      },
+      {
+        "heading": "## Open questions for the user",
+        "line": 459,
+        "text": "| Q-DP-09 | M\u00a71 asks for automatic restart and safe recovery after a Windows restart. This design restarts after a crash and at logon, not at boot, because auto-logon stores a Windows password and a boot-time task or service with a stored password is not researched (DP-RV22). After a Windows Update restart overnight nothing manages positions and nothing alerts until you log on; protective orders stay on the exchange. Accept this, or choose auto-logon, or ask for research into a boot-time start? | Accept, with three mitigations: the guided active-hours check (DP-RV12), the GO LIVE package line that states the gap, and the optional N8 status line (Q-DP-11). Revisit only if you want unattended operation across restarts |"
+      },
+      {
+        "heading": "## Open questions for the user",
+        "line": 460,
+        "text": "| Q-DP-10 | (a) Require, before GO LIVE, one verified off-PC alert channel or a recorded acceptance (DP-12), and which channel first? (b) May the wizard create the second Windows user for L2 and, only if you choose L3, enable WSL2, each as one approved elevated step you can undo at uninstall (DP-11)? GL Q-05 already asks what GO LIVE demands about the isolation level and is not repeated; this asks only about consent for the elevated steps | (a) Yes: Telegram first (single bot API, partly verified), e-mail second; \"no off-PC channel\" stays possible with the second factor and is shown in every package. (b) Yes for L2, recommended; L3 only on request, because it adds a VM, a second Linux toolchain and open verifications (DP-RV18, DP-RV19) |"
+      },
+      {
+        "heading": "## Amendments 2026-10-09 (alignment to the user's recorded answers)",
+        "line": 470,
+        "text": "| RD-Q-17, RD-Q-18, RD-Q-19 and the resolution row \"GO LIVE gate\" | 1 (DP-01, DP-11), 2 (rows for user B and WSL2), 3 (DP-W1, DP-W3, DP-W9), 3.1 (intro, flowchart, DP-W3a, closing paragraph), 3 provider cards, 4 (technology, header), 5 (flowchart, DP-CT2), 6 (step-up), 8.3 (DP-HC14, DP-HC18, DP-HC19), 9 (uninstall), 12, Spec coverage, Assumptions, DP-RV05, DP-AL05, DP-AL08, DP-AL10 | GO LIVE at isolation level L1, no second factor anywhere: the TOTP enrolment of DP-W1 is removed, the TOTP step-up becomes a second typed confirmation, GO LIVE is the typed phrase only, L2 and L3 and their sub-steps leave the first-run wizard and stay as an optional hardening path started later from Settings (PROPOSED), never required, and the attestation and L1-acceptance blockers are removed; the package prints the L1 line |"
+      },
+      {
+        "heading": "## Amendments 2026-10-09 (alignment to the user's recorded answers)",
+        "line": 490,
+        "text": "| Step 1b close-out D2 (2026-10-09; user answer: release-age cooldown of 3 days) | 2 (Stack table), DP-02 (the PySide6 sentence) | PIN MOVED 2026-10-09 per D2: four pins of the table moved to the newest release at least 3 days old, because the version named before was younger: FastAPI 0.143.0 to 0.142.2, Pydantic 2.14.0 to 2.13.5, SQLAlchemy Core 2.1.4 to 2.1.3, PySide6 6.12.0 to 6.11.2 (the other pins of the table were old enough and stay). Every transitive pin is in the lock files; the list of all moves is `docs/evidence/step-1b/pin-moves.md`. The other documents that repeated these versions (GLOSSARY D-03, D-17 and G-RV-01, README G-RV-01, `research/runtime.md` PKG-03, PKG-04 and RT-R11) were amended with the same label by the Step 1b close-out documentation pass; ARCHITECTURE section 7 names no pin and carries a note only |"
+      }
+    ],
+    "docs/GLOSSARY.md": [
+      {
+        "heading": "## 1. Decisions",
+        "line": 103,
+        "text": "| D-01 | Process model on one Windows PC: `core` (resident, single instance; the only holder of exchange keys and the only database writer; hosts Tool Gateway, Risk Engine, Execution Engine, OMS, Recon, Guard, Scheduler, Event Bus, AdminApi); `harness` (Provider Gateway and Ollama bridge; spawns provider CLIs); `shim` (per-episode stdio MCP server, stateless, keyless); `ctl`; `dash`; `lab` workers. Provider CLIs and Ollama are external programs. All AI-side processes (`harness`, CLI children, `shim`) hold no exchange credential, and the harness handles no provider credential. See 1.1 | MCP stdio servers are launched per client invocation and are stateless (MCP-06, MCP-07 VERIFIED); a SIGTERM leaves a `claude -p` turn unfinished with exit 143 (CLI-13 VERIFIED); so keys, risk, order state and reconciliation need a resident process (RT-D01). Credential non-touch (PRV-02) | DECIDED | No |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 105,
+        "text": "| D-03 | Dashboard = local web UI served by `dash` on 127.0.0.1 only: vendored static assets (no CDN), SSE for push, Host allow-list, no CORS, Origin plus custom-header plus SameSite=Strict cookie (RT \u00a710.2; its TOTP step-up for loosening is NOT_APPLICABLE: there is no second factor, USER DEPARTURE 2026-10-09, RD-Q-19). PySide6 is NOT the primary UI. It stays available as an optional tray/toast shell from Phase 17 on. This deviates from M\u00a760 (recommended PySide6). ANSWERED 2026-10-09 (RD-Q-40): the user adopts the local web UI on 127.0.0.1, English now with a string catalogue, Arabic (right-to-left) later (DEP-03) | PySide6 is installable on Python 3.14 on paper: PyPI project page shows 6.12.0 (2026-10-08), Python 3.14 classifier, wheel `cp310-abi3-win_amd64` (VERIFIED, extract; installation untested, REQUIRES_VERIFICATION). PIN MOVED 2026-10-09 per D2: 6.12.0 was younger than the 3-day release-age cooldown, so the optional shell is pinned to PySide6 6.11.2 (DEPLOYMENT_DESKTOP section 2); the VP-08 import check passed with 6.11.2 on CPython 3.14.6 on 2026-10-09 (3 of 3 imports; `docs/evidence/step-1b/vp08-d2/ui-shell.json`). It is not chosen because: a second UI runtime next to a key-holding system adds supply-chain and packaging weight; the web UI reuses the AdminApi, can be verified headlessly during development, and closing the window does not touch Core; the security controls for a loopback web UI are already specified (RT \u00a710.2, VP-10) | DECIDED (user, RD-Q-40) | No (answered) |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 124,
+        "text": "| D-22 | Windows recovery responsibilities are fixed in 1.9 (crash, restart, reboot, sleep, network loss, exchange outage, clock skew, battery, DB corruption, login expiry) | M\u00a71, M\u00a765, M\u00a766, RT \u00a711 | DECIDED | No |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 125,
+        "text": "| D-23 | Clock: measure offset against exchange time at start, after every resume and periodically; block entries above the alarm threshold; the installer offers a consented Windows Time step; `-1021` is handled by resync, never by resend loops | BX-TIME-01..04 (VERIFIED), BX-DC-10, RT-D11. The Windows Time service was stopped on this PC (machine fact) | DECIDED | No |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 126,
+        "text": "| D-24 | Power: while any real position or LIVE book exists, `core` holds a hold-awake request; LIVE entries require AC power; lid-close or sleep is an outage, not a mode, covered by exchange-side protection and the resume protocol. A lid-closed \"do nothing on AC\" configuration is allowed only after VP-05 passes and the user approves it. ANSWERED 2026-10-09 (RD-Q-42, README default adopted): real entries only on AC power, lid-close or sleep counts as an outage, and the PC is kept awake on AC in the non-live modes (`AC_ALWAYS`) | `SetThreadExecutionState` cannot block lid-close or power-button sleep; Modern Standby delays entry up to 5 minutes on battery (PWR-01, PWR-04 VERIFIED) | DECIDED (user, RD-Q-42) | No (answered) |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 129,
+        "text": "| D-27 | Credential posture: L0 always (withdrawals disabled, separate read and trade keys, keys only in `core` memory, Risk Engine in `core`); L1 harness capability restriction in all modes. USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution, which supersedes the answers RD-Q-17 and RD-Q-18; DEP-06): the user dropped the isolation requirement. GO LIVE does not require L2 or L3, needs no attestation and has no second factor; it is available at L1 and is confirmed by the typed phrase only. The GO LIVE package must print: \"isolation level L1: code running as your Windows account can read the exchange trade key and can call GO LIVE; no second factor\". This reverses revision 2 (F-05), which had withdrawn the L1 path. L2 (second local Windows user) and L3 (WSL2 with mirrored networking) with a VP-09 attestation (SECURITY SC-D10) stay specified as optional hardening and are not a GO LIVE precondition. No OS-level secrecy exists against code running as the same user (CRED-02, CRED-03, CRED-05 VERIFIED), so without isolation or a second factor nothing separates a malicious local program from GO LIVE and from the exchange keys (SECURITY 5, 8) | RT-D04, RT \u00a78; RSK-04 | DECIDED (levels); DECIDED (what GO LIVE demands: user, RD-Q-17/18/19 resolution) | No (answered) |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 137,
+        "text": "| D-35 | Stack baseline: Python 3.14.x, venv with hash-pinned wheels-only lock file, `mcp` 2.3.0 pinned exactly (fallback `mcp<2` or a minimal hand-written shim), `httpx2` as the only HTTP client, Pydantic, FastAPI/Starlette and plain `uvicorn` for `dash`, `websockets`, `cryptography` (Ed25519 or RSA signing), `pywin32` for Credential Manager, SQLAlchemy Core. No keyring, no pandas in the core path, no Docker dependency | RT-D13, RT \u00a712 (PKG-02..PKG-16 VERIFIED/RV as tagged); pandas cp314 wheel, pydantic wheels, Alembic availability are REQUIRES_VERIFICATION (RV-19) | PROPOSED | No |"
+      },
+      {
+        "heading": "## 1. Decisions",
+        "line": 140,
+        "text": "| D-38 | Notifications are optional adapters (Windows toast, Telegram, email) for the events in M\u00a782; no third-party service is contacted before the user names a channel; audit-chain anchors and missed-heartbeat notices default to a Windows notification plus a local file. USER DEPARTURE 2026-10-09 (RD-Q-44, DEP-09): the user accepts NO off-PC alerts and names no channel; every notification is a Windows toast and the dashboard at the PC; the Telegram and e-mail adapters stay unused interface; no off-PC status line exists; alerts reach the user only at the PC and silence is never evidence of health; the GO LIVE package prints this line | M\u00a782, RT-OQ-12 default | DECIDED (user, RD-Q-44) | No (answered) |"
+      },
+      {
+        "heading": "### 1.1 Process model",
+        "line": 146,
+        "text": "| `core` | user A | exchange keys in memory (read from Credential Manager), data-source keys (RD-Q-36), AdminApi secret; no TOTP seed (NOT_APPLICABLE: there is no second factor, RD-Q-19) | resident, one instance (mutex plus lock file) | Task Scheduler at logon, `InteractiveToken`, battery flags off, restart on failure; or `ctl run` |"
+      },
+      {
+        "heading": "### 1.1 Process model",
+        "line": 147,
+        "text": "| `dash` | user A | nothing but a per-start cookie-signing key; DB opened read-only | resident, restartable | `core` or Task Scheduler |"
+      },
+      {
+        "heading": "### 1.1 Process model",
+        "line": 148,
+        "text": "| `ctl` | user A | nothing; talks to AdminApi | on demand; `ctl watch` scheduled every minute | user or Task Scheduler |"
+      },
+      {
+        "heading": "### 1.1 Process model",
+        "line": 149,
+        "text": "| `harness` | harness identity: L1 user A restricted (the level in force, also at GO LIVE: RD-Q-17/18/19 resolution), optionally L2 second local user B or L3 WSL2 | no exchange key; never reads provider credential files (PRV-02) | resident or per wake | `core` |"
+      },
+      {
+        "heading": "### 1.1 Process model",
+        "line": 157,
+        "text": "  subgraph TRUSTED[\"Trusted zone: Windows user A\"]"
+      },
+      {
+        "heading": "### 1.1 Process model",
+        "line": 163,
+        "text": "    VAULT[\"Credential Manager: exchange keys\"]"
+      },
+      {
+        "heading": "### 1.1 Process model",
+        "line": 165,
+        "text": "  subgraph HARNESS[\"Harness zone: L1 restricted, L2 user B, or L3 WSL2\"]"
+      },
+      {
+        "heading": "### 1.1 Process model",
+        "line": 187,
+        "text": "Two IPC channels, both local (named pipe with an explicit DACL, or loopback TCP with a token for L3; the choice is SECURITY's, RT \u00a78.6):"
+      },
+      {
+        "heading": "### 1.2 The two AI call forms",
+        "line": 223,
+        "text": "| `codex_cli` | `--json` events `thread.started`, `turn.started`, `turn.completed`, `turn.failed`, `item.*`, `error` (VERIFIED, providers.md 4.2): no tool inventory; payload fields REQUIRES_VERIFICATION. The config reference has no `apply_patch` switch and no general switch for built-in tools (CX-06 VERIFIED; the gap REQUIRES_VERIFICATION) | (i) before spawn: the Gateway generates the lockdown for each run from a pinned template (a per-run configuration in the dedicated `CODEX_HOME` and `-c` overrides, VERIFIED flag; whether they can express the whole lockdown including the MCP server table REQUIRES_VERIFICATION, PRB-08), checks that the generated argv and configuration equal the template and stores their hash in the episode audit record; (ii) during the run: every `item.*` event that records an action must be an MCP tool call to the `trader` server for an allowed tool; the only other kinds accepted are the benign ones (the model's own message and reasoning items), enumerated from the PRB-08 capture; an item of any other or unrecognised kind is a violation, so the check fails closed (item type names and the benign set REQUIRES_VERIFICATION, PRB-08) | DETECTIVE: the event is seen after the call ran | kill the process tree at the first violating `item.*`, discard the output, `PROV.LOCKDOWN_VIOLATION`, `SECURITY_EVENT`; reconcile the tool-call log with Core's records | LOWER: the only preventive layers are the read-only sandbox and the empty working directory, both version-dependent and unproven on native Windows (CX-10 REQUIRES_VERIFICATION) | PRB-08 including refusal evidence (rule C-1), repeated as a canary on every Codex CLI version change |"
+      },
+      {
+        "heading": "### 1.4 Human role, authority matrix, RUN, GO LIVE, STOP LIVE",
+        "line": 298,
+        "text": "RUN (D-14), in order: 1 acquire the single-instance lock; 2 preflight (SQLite version and integrity, audit-chain tail, free disk, clock skew, power state, network, config validity); 3 load exchange keys from Credential Manager into `core` memory; 4 connect to the exchange, measure the clock offset, run the Binance preflight (BX-DC-13); 5 provider status probes (read-only checks such as `claude auth status`; no episode yet); 6 reconcile (RECOVERING); 7 enter RUNNING with `live_authorized=false` and ceiling SHADOW; no system mode is set: every strategy version keeps its recorded stage (`StageRecord`) and runs on the book min(stage, ceiling) for new entries, and LIVE-book trades found by reconciliation stay on the LIVE book (BK-01), so a first run (versions at OBSERVE only) starts on book OBSERVE and a restart never resets PAPER or SHADOW versions or their dwell windows; 8 arm triggers and the hold-awake request; 9 queue the bootstrap GOVERN cycle if no `RiskLimitSet` or `PromotionPolicy` exists; 10 `Promo` advances stages OBSERVE, PAPER, SHADOW automatically as policy evidence accrues, and moves into a live tier only while `live_authorized` is true (LR-26), so the effective rung never exceeds SHADOW without GO LIVE. UNDECIDED-FIRST-LIVE (RD-Q-48, RD-Q-49): steps 7 and 10 describe the ladder mechanics; whether a first-run version is exempt from them at its first live entry is not decided (0.2). RUN on a running system is a no-op that shows status."
+      },
+      {
+        "heading": "### 1.4 Human role, authority matrix, RUN, GO LIVE, STOP LIVE",
+        "line": 302,
+        "text": "Lines the GO LIVE package must print (USER DEPARTURE 2026-10-09; procedure and test in SECURITY 7.2, SC-X09): (1) \"isolation level L1: code running as your Windows account can read the exchange trade key and can call GO LIVE; no second factor\" whenever the effective isolation level is L1 (RD-Q-17/18/19 resolution), and, in the same line, the consequence sentence the user required (RD-Q-19, `spec/readme-answers.md`), printed verbatim: \"anything running as the user's Windows account can reach the local admin API, so without isolation or a second factor nothing separates a malicious local program from GO LIVE and from the exchange keys\" (review finding DA-06: until now only prose carried it; SC-X09 asserts both strings); (2) \"real money from the first run, no staged allocation, code never ran against a real exchange\" (RD-Q-29 clarification); (3) \"no per-decision human review exists in this design\" (RD-Q-22, 1.5 item 7); (4) the entry-protection window line with the resting-limit statement (RD-Q-33); (5) that no off-PC alert exists, that alerts reach the user only at the PC and that silence is never evidence of health (RD-Q-44); (6) the terms-gate state per provider; (7) ANSWERED 2026-10-09 (RD-Q-53, accepted): the exchange behaviours that stay UNPROVEN because no demo account exists, namely the NOT_APPLICABLE items of ARCHITECTURE AR-DEMO-02 (the armed stop, the dead-man switch, client id reuse, the not-found windows, the algo order lifecycle, the partial-fill statuses and the other order-placing probes) and any live read probe whose answer is not recorded (BX-PROBE-12 NOT RUN with its reason; BX-PROBE-14 or BX-PROBE-15 only under a named `user_approval` waiver); the line says that nothing was probed with real orders, that the conservative branch of each rule applies (no armed stop, dead-man switch off, cancel-place-verify) and that the code has never run against a real exchange."
+      },
+      {
+        "heading": "### 1.5 Residual risk of AI-owned limits (plain statement; restate in RISK_PORTFOLIO and SECURITY)",
+        "line": 317,
+        "text": "8. USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution, DEP-06): GO LIVE runs at isolation level L1 with no second factor. Code running as the user's Windows account (malware, a bad dependency, a CLI exploit) can read the exchange trade key, can call GO LIVE and every other ADMIN verb, and can edit class H configuration and the local audit log and anchors; the typed phrase confirms intent and authenticates nobody. Nothing in this design separates a malicious local program from GO LIVE and from the exchange keys. The bounds that remain: a trade-only key with withdrawals disabled, the funded capital and exchange-side protection."
+      },
+      {
+        "heading": "### 1.5 Residual risk of AI-owned limits (plain statement; restate in RISK_PORTFOLIO and SECURITY)",
+        "line": 328,
+        "text": "| DEP-03 | M\u00a760 (PySide6 recommended) | Local web dashboard is the primary UI; PySide6 stays an optional shell (from Phase 17) | D-03; adopted by the user 2026-10-09 (RD-Q-40) | English now with a string catalogue, Arabic (right-to-left) later |"
+      },
+      {
+        "heading": "### 1.7 Promotion policy keys and evidence integrity",
+        "line": 379,
+        "text": "| `promo.gate.lab_to_*.require` | OOS, walk-forward windows, Monte Carlo percentile, parameter stability, leakage flags equal to zero |"
+      },
+      {
+        "heading": "### 1.8 Provider performance learning and AUTO router honesty",
+        "line": 399,
+        "text": "| R-08 | A preferred-provider change needs the lower bound of the advantage above `router.min_effect`, the same sign in `router.persistence_windows` consecutive windows, and hysteresis. The time-weighted estimate (`router.half_life_days`) and the all-time estimate must agree in sign (M\u00a740) |"
+      },
+      {
+        "heading": "### 1.9 Windows crash, restart and network recovery responsibilities",
+        "line": 405,
+        "text": "### 1.9 Windows crash, restart and network recovery responsibilities"
+      },
+      {
+        "heading": "### 1.9 Windows crash, restart and network recovery responsibilities",
+        "line": 409,
+        "text": "| `core` crash, kill or hang | Task Scheduler restart (`runtime.restart.interval_s`, `runtime.restart.count`), `ctl watch` heartbeat age | `Sys`, `Recon` | Exchange-side protection holds. Start sequence STARTING then RECOVERING per M\u00a765: connect, balance, positions, open orders in BOTH stores (normal and algo), recent fills, reconcile the database, verify protection, restore strategy state, resume. Intents journaled SENT without terminal evidence become UNKNOWN and are resolved before any new intent | RECONCILIATION |"
+      },
+      {
+        "heading": "### 1.9 Windows crash, restart and network recovery responsibilities",
+        "line": 410,
+        "text": "| `harness` or CLI crash or hang | Gateway deadline, Windows Job Object | `Gateway`, `Recon` | Kill the process tree; write tools report UNKNOWN_OUTCOME; no resend; reconcile before the next ENTRY cycle; classify the provider outcome | AI_PROVIDERS, EXECUTION |"
+      },
+      {
+        "heading": "### 1.9 Windows crash, restart and network recovery responsibilities",
+        "line": 411,
+        "text": "| Reboot, Windows Update, logoff | nothing runs until logon (no auto-logon by default) | Task Scheduler, `Sys` | Protection stays on the exchange; missed-heartbeat notice and the full start sequence at next logon; LIVE not auto-resumed | DEPLOYMENT_DESKTOP |"
+      },
+      {
+        "heading": "### 1.9 Windows crash, restart and network recovery responsibilities",
+        "line": 416,
+        "text": "| Clock skew | `Power` against exchange time | `Power`, `Sys` | Block entries above `time.offset_alarm_ms`; resync; offer the consented Windows Time step | DEPLOYMENT_DESKTOP |"
+      },
+      {
+        "heading": "### 1.9 Windows crash, restart and network recovery responsibilities",
+        "line": 423,
+        "text": "USER DEPARTURE 2026-10-09 (RD-Q-44): every \"notify\" and \"notice\" in this table means a Windows toast and the dashboard at the PC; no off-PC channel exists, so an event that happens while the PC is off, asleep or logged off is noticed only when the user is back at the PC."
+      },
+      {
+        "heading": "### 2.2 Components (use exactly these names)",
+        "line": 507,
+        "text": "| `Vault` | core | Reads exchange secrets from Credential Manager or the DPAPI file; used by `core` only | SECURITY |"
+      },
+      {
+        "heading": "### 2.2 Components (use exactly these names)",
+        "line": 511,
+        "text": "| `Notify` | core | Notifications: Windows toast and dashboard in use; the Telegram and e-mail adapters are interface only and unused (USER DEPARTURE 2026-10-09, RD-Q-44: no off-PC alerts) | DEPLOYMENT_DESKTOP |"
+      },
+      {
+        "heading": "### 2.14 Configuration namespaces and AI reach",
+        "line": 1111,
+        "text": "| `trigger.*`, `intel.*` | ARCHITECTURE, MARKET_INTELLIGENCE | H | NEVER | scan and manage intervals, candle-close timeframes, detector thresholds, regime classifier settings; the optional session filter `trigger.session_filter.enabled` (default false) and `trigger.session_filter.windows_utc` (default empty), defined in MI-W8 (UD-03; review F4, 2026-10-09) |"
+      },
+      {
+        "heading": "### 2.14 Configuration namespaces and AI reach",
+        "line": 1126,
+        "text": "| `notify.*`, `ui.*` | DEPLOYMENT_DESKTOP | H | NEVER | channels (Windows toast and dashboard only; no off-PC channel, RD-Q-44), dashboard preferences (locale: English now, Arabic right-to-left later, RD-Q-40) |"
+      },
+      {
+        "heading": "### 2.14 Configuration namespaces and AI reach",
+        "line": 1153,
+        "text": "Linux port (task L5, 2026-10-15; the user dropped Windows, the product runs in a container on the router): removed `runtime.power.hold_awake` and `runtime.power.live_requires_ac` (the laptop's power plan and AC state, RD-Q-42; a name of either is now refused as unknown) and `runtime.harness.wsl_memory_gib` (the WSL memory cap of L3); redefined `runtime.harness.identity` (the Linux account of the AI tools, default `trader`; never root, core, portal or deploy) and `runtime.harness.root` (the directory the AI tools can write, default `/home/trader`; no directory of `bootstrap.toml` may lie in it); the rule \"harness keys empty at L1, set at L2 and L3\" left with the Windows isolation setup; `bootstrap.toml` `[ipc] kind` is `unix_socket` (the socket `run_dir/core.sock`) or `loopback_tcp`, no longer `named_pipe`. The deferred `runtime.power.gap_detect_s` (a wall-clock gap, Phase 19) stays."
+      },
+      {
+        "heading": "### 2.14 Configuration namespaces and AI reach",
+        "line": 1159,
+        "text": "Risk engine keys (Phase 4, task R1, 2026-10-15; the proposed defaults and their reasons are section 5 of the Phase 4 plan, every source starts with \"proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2)\"; real money uses a limit set only after the user's M\u00a777 LIVE TRADING CONFIRMATION binds its hash). The hard limits, class H, AI reach NEVER, HUMAN rows only, decimals unless stated: `risk.limits.max_risk_per_trade_fraction` (0.005), `risk.limits.initial_risk_fraction` (0.0025), `risk.limits.probe_risk_fraction` (0.001), `risk.limits.kelly_fraction` (0.25, at most 0.5), `risk.limits.vol_multiplier_floor` (0.25), `risk.limits.max_position_notional_fraction` (0.25), `risk.limits.max_underlying_notional_fraction` (0.25), `risk.limits.max_gross_exposure_fraction` (1.5), `risk.limits.max_net_exposure_fraction` (1.0), `risk.limits.max_open_risk_fraction` (0.015), `risk.limits.max_cluster_risk_fraction` (0.010), `risk.limits.max_sector_risk_fraction` (0.0075), `risk.limits.allowed_families` (all five `ContractFamily` members), `risk.limits.max_open_positions` (6), `risk.limits.max_portfolio_cvar_fraction` (0.04), `risk.limits.max_stress_loss_fraction` (0.12), `risk.limits.max_position_stress_fraction` (0.03), `risk.limits.max_margin_fraction` (0.60), per family `risk.limits.family.<family>.max_risk_fraction` (crypto_perpetual 0.015, quarterly_delivery 0.005, tradifi_perpetual 0.0075, coin_m_perpetual 0.0075, coin_m_delivery 0.005), `risk.limits.family.<family>.max_leverage` (integers 5, 5, 3, 3, 3) and `risk.limits.family.<family>.max_spread_bps` (15, 25, 30, 20, 20), `risk.limits.max_leverage` (integer 5, 1 to 125), `risk.limits.min_liq_buffer_ratio` (3.0, above 1), `risk.limits.min_liq_sigma_multiple` (4.0), `risk.limits.min_liq_distance_fraction` (0.08), `risk.limits.allowed_margin_types` (`ISOLATED`), `risk.limits.daily_loss_fraction` (0.02), `risk.limits.max_drawdown_fraction` (0.10), `risk.limits.drawdown_breach_action` (`FLATTEN` or `BLOCK_ONLY`, default `FLATTEN`), `risk.limits.loss_velocity_fraction` (0.015) within `risk.limits.loss_velocity_window_s` (3600), `risk.limits.max_consecutive_losses` (10), `risk.limits.data_outage_trip_s` (1800), `risk.limits.data_outage_trip_episodes` (6), `risk.limits.ai_invalid_trip_count` (5), `risk.limits.ai_malformed_trip_count` (3), `risk.limits.engine_fault_trip_count` (20), `risk.limits.min_time_to_delivery_s` (172800), `risk.limits.tradfi_closed_session_entries` (false), `risk.limits.tradfi_pre_close_cutoff_s` (1800), `risk.limits.controlled_live_capital_fraction` (0.10), and the liquidity limits of the plan's amendment 1 `risk.limits.min_quote_volume_24h` (5000000), `risk.limits.max_notional_share_of_volume_24h` (0.001), `risk.limits.max_notional_share_of_depth` (0.10) and `risk.limits.new_listing_cooldown_hours` (72). Ranges are technical only: fractions in (0, 1], exposure fractions in (0, 125], counts and durations integers of at least 1, lists non-empty subsets. The loader refuses ten orderings between them as `CONTRADICTION` (probe <= initial <= per trade; per trade <= cluster <= open risk; per trade <= daily loss <= drawdown; per trade <= each family risk cap, the position stress and the portfolio CVaR, and position stress <= total stress; position notional and net <= gross; gross <= leverage cap x margin fraction; each family leverage <= the leverage cap; `data.max_age_ms.depth_snapshot` <= `exec.risk.max_verdict_age_ms`). The method constants `risk.inv.*` (class C, AI reach READ): `risk.inv.stats_timeframe` (1h), `risk.inv.vol_half_life_bars` (24), `risk.inv.vol_reference_days` (30), `risk.inv.min_1h_bars` (720), `risk.inv.max_zero_range_share` (0.20), `risk.inv.sigma_floor.crypto` (0.005), `risk.inv.sigma_floor.tradfi` (0.003), `risk.inv.corr_1h_bars` (720), `risk.inv.corr_1h_min_bars` (500), `risk.inv.corr_1d_bars` (180), `risk.inv.corr_1d_min_bars` (120), `risk.inv.cluster_rho` (0.60), `risk.inv.cvar_alpha` (0.975), `risk.inv.cvar_max_days` (499), `risk.inv.cvar_min_days` (250), `risk.inv.lambda_d` (0.94), `risk.inv.cvar_tail_multiplier` (1.4), `risk.inv.stress_floor.crypto` (0.30), `.equity` (0.12), `.commodity` (0.10), `.fx` (0.10), `.premarket` (0.30), `risk.inv.slippage_k` (2.0), `risk.inv.funding_intervals` (3), `risk.inv.stop_min_atr_multiple` (1.5, the plan's AMENDMENT 6; was 0.5 until 2026-10-18), `risk.inv.stop_min_cost_multiple` (4), `risk.inv.kelly_n_min` (50), `risk.inv.kelly_confidence` (0.90), `risk.inv.kelly_step_up_fraction` (0.25), `risk.inv.kelly_step_up_period_s` (604800), `risk.inv.kelly_recent_trades` (100), `risk.inv.martingale_window_s` (86400), `risk.inv.verdict_max_age_ms` (3000), the brakes `risk.inv.brake.drawdown_start` (0.03), `.drawdown_floor` (0.25), `.day_multiplier` (0.5), `.day_trigger_share` (0.5), `.streak_losses` (5), `.streak_multiplier` (0.5), `.resume_multiplier` (0.5), `.resume_trades` (5), `.session_multiplier` (0.5), `.session_window_s` (3600), and the trip windows `risk.inv.trip.ai_window_s` (3600) and `risk.inv.trip.engine_window_s` (600). Other namespaces, class H, AI reach NEVER: `paper.starting_equity_usd` (10000), `paper.fee.taker_rate` (0.0005), `paper.fee.maker_rate` (0.0002), `data.max_age_ms.depth_snapshot` (5000), `data.max_age_ms.instrument_spec` (3600000), `recon.account_max_age_ms` (10000); `exec.risk.max_verdict_age_ms` (5000) and `exec.intent.ttl_s` (60) moved from the deferred table with their EXECUTION section 13 defaults."
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 1445,
+        "text": "| A-01 | One user, one Windows 11 Pro laptop, Python 3.14.6, native runtime; the machine facts of user-decisions.md hold. |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 1453,
+        "text": "| A-09 | PySide6 and SQLAlchemy availability for Python 3.14 comes from PyPI project pages read through a fetch extract on 2026-10-08. |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 1454,
+        "text": "| A-10 | A Windows Update, crash or power loss can restart `core` at any time while real positions are open, so continued management of those positions must not depend on an operator action or on the ceiling: the BK rules and INV-19 (b) provide it (review F-04, F01). |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 1464,
+        "text": "| G-RV-01 | PySide6 6.12.0 and SQLAlchemy 2.1.4 install and import on Python 3.14.6; Alembic support for 3.14. PIN MOVED 2026-10-09 per D2: the pins are now PySide6 6.11.2 and SQLAlchemy 2.1.3 (cooldown of 3 days). Evidence 2026-10-09 (`docs/evidence/step-1b/vp08-d2/`): VP-08 install and import PASSED for the pinned set on CPython 3.14.6 in clean venvs built from the locks (runtime lock: 20 of 20 imports, including SQLAlchemy 2.1.3, Alembic 1.20.0 and Pydantic 2.13.5; ui-shell lock: PySide6 6.11.2, 3 of 3). The Alembic `create_table` and `add_column` behavioural check was run by hand for the earlier lock (SQLAlchemy 2.1.4) and was not repeated for 2.1.3 in this record | VP-08 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 1468,
+        "text": "| G-RV-05 | Job Object kill semantics and orphan processes for provider CLIs on native Windows | PRB-06 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 1471,
+        "text": "| G-RV-08 | `ctl watch` as a repeating Task Scheduler task; Task Scheduler defaults and DPAPI/Credential Manager under `InteractiveToken` | RV-18, VP-12 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 1478,
+        "text": "| G-RV-15 | Codex lockdown on native Windows: that the sandbox plus configuration refuse every built-in (shell, web, `apply_patch`, plan and update tools) in `codex exec` with an MCP server; that per-run `-c` overrides and the dedicated `CODEX_HOME` can express the whole lockdown including `[mcp_servers.trader]`; the `item.*` payload fields, item type names and the set of benign kinds (model message, reasoning) the fail-closed watch accepts; whether a Codex update adds built-in tools | PRB-08 (refusal evidence, C-1), CX-10 |"
+      },
+      {
+        "heading": "## Open questions for the user",
+        "line": 1487,
+        "text": "| Q-01 | ANSWERED 2026-10-09 (RD-Q-40): yes; English now, Arabic (right-to-left) later. Use a local web dashboard on 127.0.0.1 (a browser tab or app window) instead of a native PySide6 window as the main UI (D-03)? | Web dashboard now; consider a PySide6 tray and toast shell at Phase 17 |"
+      },
+      {
+        "heading": "## Open questions for the user",
+        "line": 1491,
+        "text": "| Q-05 | ANSWERED 2026-10-09, AGAINST the recommended default (RD-Q-17/18/19 resolution; USER DEPARTURE, DEP-06): nothing; GO LIVE runs at L1 with no second factor and the package prints the L1 line. What must the GO LIVE package demand about isolating the AI harness from your Windows profile (D-27)? | L2 (second local Windows user) or L3 (WSL2, mirrored networking) in place with a passing VP-09 attestation; no L1 risk-acceptance path (SECURITY Q-SC-06). If neither level is workable on this PC, the system stays at SHADOW until a verifier-only second factor (passkey) exists and you decide again |"
+      },
+      {
+        "heading": "## Amendments 2026-10-09",
+        "line": 1533,
+        "text": "| Step 1b close-out D2 (2026-10-09; user answer: release-age cooldown of 3 days) | PIN MOVED 2026-10-09 per D2: PySide6 6.12.0 to 6.11.2 and SQLAlchemy 2.1.4 to 2.1.3 (the versions these rows named were younger than 3 days); the dated observations of 2026-10-08 are kept and the label is added; G-RV-01 records the VP-08 import evidence for the pinned set. The pin location stays DEPLOYMENT_DESKTOP section 2 (GL 4.1) | 1 (D-03 and D-17 evidence cells), G-RV-01 |"
+      }
+    ],
+    "docs/SECURITY.md": [
+      {
+        "heading": "# SECURITY - threat model, secrets, isolation, authority, audit",
+        "line": 3,
+        "text": "Document ID: SC. Date: 2026-10-08; revised 2026-10-09 (review round: governance sequencing, authority state, GO LIVE isolation, L3 networking, Codex credential store, EmergencyJournal, secret entry path; verification pass: Hyper-V rule form corrected to the cmdlet reference and made conditional on `LoopbackEnabled`, EmergencyJournal torn-tail rule and EXECUTION alignment, evidence-ref and confirmation details aligned with TOOLS and AI_AGENT); amended 2026-10-09 to apply the user's recorded answers (`spec/readme-answers.md`; every changed passage carries the label USER DEPARTURE 2026-10-09 and its answer row, and the list is in \"Amendments 2026-10-09\" at the end). Phase 1 of 20 (M\u00a784): architecture only, no implementation code. Vocabulary: GLOSSARY.md (binding). Owner sections: see Spec coverage. The assistant that wrote this document never trades and never touches credentials (UD-07); the designed software does."
+      },
+      {
+        "heading": "# SECURITY - threat model, secrets, isolation, authority, audit",
+        "line": 7,
+        "text": "USER DEPARTURES 2026-10-09 in force in this document (answers in `spec/readme-answers.md`; they win over the earlier text of this document wherever the two differ). (1) GO LIVE runs at isolation level L1 with NO second factor (RD-Q-17/18/19 resolution): it is confirmed by the typed phrase LIVE TRADING CONFIRMATION only. Stated plainly: anything running as the user's Windows account can read the exchange trade key, reach the local ADMIN channel and call GO LIVE, and nothing in this design separates a malicious local program from GO LIVE or from the exchange keys; the typed phrase confirms intent and authenticates nobody. (2) Real money from the first run, no staged allocation and no Binance demo account anywhere (RD-Q-29 and its clarification): the code will never have run against a real exchange when it first trades, and the amount the user funds is the cap on loss. The software live lock of RD-Q-03 (the build's own phase gates 1 to 19) still stands. (3) The provider terms gate is accepted by the user from the start, with no second factor (RD-Q-22). (4) Resting limit entries are allowed from the start (RD-Q-33). (5) No off-PC alerts (RD-Q-44). Unchanged and still non-negotiable: withdrawals disabled, the rule of exchange-side protection (a stop within the deadline, emergency reduce-only close on failure; its guarantee is weakened for fills while the PC is offline, RD-Q-33, and while no armed stop can be proven, RD-Q-29: GL INV-01, EX 9.6 W5), STOP LIVE and the emergency kill, the audit-before-effect rule, the invariants of GL 1.6 (GL 1.6 lists where a departure touches one), the software live lock, and the procedural guardrails on AI-owned limits (RD-Q-06, RD-Q-10)."
+      },
+      {
+        "heading": "## 1. Principles",
+        "line": 15,
+        "text": "| SC-P03 | Tightening is cheap and immediate. AI loosening is sequenced: evidence-checked, confirmed where a second family exists, rate-limited and pending before it takes effect (6.3). Human class H loosening needs a separate typed confirmation on ADMIN. USER DEPARTURE 2026-10-09 (RD-Q-19, RD-Q-17/18/19 resolution): there is no second factor anywhere, and isolation is not required, so no control in this design separates code running as the user's Windows account from ADMIN (5). |"
+      },
+      {
+        "heading": "## 2. Threat model",
+        "line": 23,
+        "text": "Assets: AS1 funded capital (futures wallet); AS2 exchange keys; AS3 authority (limits, policy, GO LIVE state); AS4 provider accounts; AS5 audit and state integrity; AS6 personal financial data; AS7 the Windows profile of user A."
+      },
+      {
+        "heading": "## 2. Threat model",
+        "line": 28,
+        "text": "| SC-T01 | AS2 | Key theft by same-user code | Trade-only key, withdrawals off, IP restriction where the exchange allows it [V: BX-SEC-04]; keys only in `core` memory; pinned supply chain (11); harness isolation L2/L3 only if the user configures it (5) | Same-user code can read Credential Manager and `core` memory [V: CRED-02, CRED-03; RV: SC-RV-01]. USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): GO LIVE runs at L1, so the trade key is readable by any code running as the user, including the harness's own CLI children, and no isolation or second factor stands between that code and GO LIVE. A stolen trade key trades until revoked; it cannot withdraw. Loss is bounded by the futures-wallet balance |"
+      },
+      {
+        "heading": "## 2. Threat model",
+        "line": 33,
+        "text": "| SC-T06 | AS1, AS7 | Runaway loops: tool, wake and order storms, revision spam | `episode.max_turns`, `.max_tool_calls`, `.wall_clock_s`; Job Object kill; Budget Governor, event TTL; `exec.intent.max_revisions`; INV-07; rate governor (BX-DC-12) | Slow loops under the caps use subscription capacity |"
+      },
+      {
+        "heading": "## 2. Threat model",
+        "line": 43,
+        "text": "| SC-T16 | AS2, AS6 | Lost or stolen laptop | Credential Manager and DPAPI bound to the Windows logon; disk-encryption health check requested of DEPLOYMENT_DESKTOP (SC-R06); revoke keys at the exchange; no auto-logon (RT-D12) | Encryption state unverified [RV: SC-RV-13] |"
+      },
+      {
+        "heading": "## 2. Threat model",
+        "line": 48,
+        "text": "| SC-T21 | AS3, AS1 | TOOL listener exposed beyond loopback to make L3 work (NAT-mode workaround, bind to `0.0.0.0`) | L3 only with mirrored networking; Core binds `127.0.0.1` only at every level; preflight rejects any other listener; at most one scoped Hyper-V rule for the single TOOL port (SC-D11) | The episode token is the only gate for a process inside the VM; mirrored mode also makes the VM reachable from the LAN [V: SC-V1], so the VM runs no listener of ours [RV: SC-RV-15] |"
+      },
+      {
+        "heading": "## 2. Threat model",
+        "line": 49,
+        "text": "| SC-T22 | AS1, AS5 | USER DEPARTURE 2026-10-09 (RD-Q-44): a failure nobody is told about (Core dead, PC off, asleep or logged off, provider outage, a security event, a position unmanaged under HOLD_PROTECTED) | Exchange-side protection; Windows toast and dashboard at the PC; `ctl watch` while the PC runs; anchors and notices are local | No off-PC channel and no off-PC status line exist: alerts reach the user only at the PC, and silence is never evidence of health. The GO LIVE package prints this line (7.2) |"
+      },
+      {
+        "heading": "## 3. Trust zones, channels, tokens",
+        "line": 72,
+        "text": "  H -. \"no path\" .-> VAULT[\"Credential Manager\"]"
+      },
+      {
+        "heading": "## 3. Trust zones, channels, tokens",
+        "line": 76,
+        "text": "USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): the dotted edge \"no path at L2 and L3\" holds only where the user configured L2 or L3. At L1, the level in force, zone H runs as the same Windows account as zone A; the CLI flags are a policy restriction, not an OS boundary, so code that gains execution inside zone H has a path to Core and to the Credential Manager."
+      },
+      {
+        "heading": "## 3. Trust zones, channels, tokens",
+        "line": 78,
+        "text": "SC-D01 (IPC, decided here, RT \u00a78.6): ADMIN = named pipe whose explicit DACL names only user A and rejects remote clients; TOOL = a second named pipe naming user A and the harness identity (L1, L2). Core creates both pipes with the explicit descriptor at every start, and preflight checks them (a connection attempt from the harness identity must fail on ADMIN at L2/L3, SC-X03); creating the descriptor from Python is [RV: SC-RV-03]. The default pipe DACL grants read to Everyone [V: S61], so an explicit descriptor is mandatory. L3 (WSL2): pipes are not shared with the VM, so TOOL = TCP on `127.0.0.1` with the episode token, and L3 is valid only under mirrored networking (SC-D11). In the default NAT mode a WSL2 guest cannot reach a Windows listener on `127.0.0.1`: it must use the host address, and the Windows application must accept LAN-style connections, for example bound to `0.0.0.0` [V: SC-V1]. That binding is forbidden here, so NAT-mode L3 does not exist. ADMIN is never exposed to the VM."
+      },
+      {
+        "heading": "## 4. Secrets and exchange keys (M\u00a756, A\u00a731, A\u00a732)",
+        "line": 86,
+        "text": "| Binance read key and trade key (two keys) | Credential Manager generic credentials, `CRED_PERSIST_LOCAL_MACHINE`, target names namespaced in `sec.target.*` (names only) [V: CRED-01]; a private key above the 2,560-byte blob limit goes to a DPAPI file with entropy [V: CRED-01, CRED-03]; `keyring` unused [V: CRED-04] | `core` (user A token); at L1 also any code running as user A (5) | Read key serves the data path, trade key only the `ExecEngine` signer; same process, so hygiene, not isolation. Entered at the hidden prompt of `ctl secret set` (SC-D03); a self-generated private key never leaves Core |"
+      },
+      {
+        "heading": "## 4. Secrets and exchange keys (M\u00a756, A\u00a731, A\u00a732)",
+        "line": 92,
+        "text": "SC-D03 (exchange key policy): (1) Trade key = self-generated Ed25519, fallback RSA (confirmed by the user, RD-Q-28): an HMAC key without an IPv4 allowlist is read-only [V: BX-SEC-04] and a home IP may change; REST acceptance of Ed25519 [RV: SC-RV-04]; BX-PROBE-14 is a signed read, and with no demo account (RD-Q-29) it can run only against the live host, the demo-host half being NOT_APPLICABLE. IP restriction is applied whenever the exchange allows it for the key type (documented for HMAC [V: BX-SEC-04]; for self-generated keys [RV: SC-RV-04]); without it a stolen key works from any IP. (2) Trade key: Futures trading on; withdrawals, internal transfer, spot and margin trading off. Read key: reading only. (3) The user enters exchange secrets, and the keys of keyed data sources (RD-Q-36), only at the hidden prompt of `ctl secret set` (DP-03, DP-W2): write-only, never echoed; `ctl` forwards the value over ADMIN to `Vault` and keeps nothing, and `dash` is never in the path and has no ADMIN verb that carries a secret (SC-X08). A self-generated private key never leaves Core; only the public key is shown. A secret is never in a URL, chat, prompt, environment, configuration, database or repository. The value sits in `ctl` process memory while the prompt is open, a same-user residual (SC-T01). (4) Loaded at RUN step 3; no key in the argument list or environment of any child; `lab` workers hold none. (5) Rotation is a user action at the exchange plus `ctl secret set` for the new value (it replaces the stored one); a key change invalidates `live_authorization`. (6) `Adapter` re-reads key restrictions every `sec.keycheck.interval_min` with whichever key BX-PROBE-15 shows may call it; `enableWithdrawals=true` or a `WITHDRAW` account event [V: BX-SEC-08] raises `NTC.WITHDRAWAL_PERMISSION_DETECTED` and HALTED. (7) The account is the user's main account (carried-over decision); funded capital means the futures-wallet balance, moved only by the user at the exchange. DPAPI entropy adds little against same-user code [V: CRED-03]."
+      },
+      {
+        "heading": "## 5. Process isolation between harness and tool server (A\u00a733, M\u00a757)",
+        "line": 99,
+        "text": "| L1 all modes | CLI flags remove built-in tools, strict MCP config, allow only `mcp__trader__*`, empty working directory, allow-listed environment, dedicated profile, `python -I` shim, Job Object, init-report abort (PRV-04) | injection-driven tool misuse | a compromised CLI, flag drift between versions; no OS sandbox on native Windows [V: CL-11]; flag combinations unproven [RV: SC-RV-06]; the same SID: forged ADMIN calls and direct writes to `core.db` (authority is in memory, SC-D09). USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): L1 is the level at which GO LIVE runs, and the user accepted that it is not an OS boundary |"
+      },
+      {
+        "heading": "## 5. Process isolation between harness and tool server (A\u00a733, M\u00a757)",
+        "line": 100,
+        "text": "| L2 (OPTIONAL, not required for GO LIVE) | harness runs as local user B: separate token, profile and Credential Manager set [V: ISO-1 mechanism] | B reading A's credentials, files, memory | a local administrator; sign-in flow and default ACLs [RV: SC-RV-05] |"
+      },
+      {
+        "heading": "## 5. Process isolation between harness and tool server (A\u00a733, M\u00a757)",
+        "line": 101,
+        "text": "| L3 (OPTIONAL, not required for GO LIVE) | harness in WSL2: per-distribution `/etc/wsl.conf` with `[automount] enabled=false` and `[interop] enabled=false` [V: ISO-5 keys, SC-V2], and mirrored networking so the guest reaches Core on `127.0.0.1` (SC-D11) | the same, by VM boundary | Core's TCP endpoint is reachable from the VM, so it needs the token; host user reads the distro disk; `.wslconfig` is global to every WSL 2 distribution [V: SC-V2] [RV: SC-RV-05, SC-RV-15] |"
+      },
+      {
+        "heading": "## 5. Process isolation between harness and tool server (A\u00a733, M\u00a757)",
+        "line": 103,
+        "text": "Not usable: Credential Guard (absent on Windows Pro [V: CRED-05]); restricted token, AppContainer and TPM-backed keys (behaviour or algorithm support undocumented [RV: SC-RV-05]). A Job Object is a lifecycle control only."
+      },
+      {
+        "heading": "## 5. Process isolation between harness and tool server (A\u00a733, M\u00a757)",
+        "line": 105,
+        "text": "Plainly: on one Windows user, nothing keeps exchange keys or the AdminApi secret from code running as that user, and reading `core` memory is assumed possible [V: CRED-06 mechanism; RV: SC-RV-01]. Enforceable: the identity boundary of L2/L3 where the user configured it, the pipe DACLs, the exchange side."
+      },
+      {
+        "heading": "## 5. Process isolation between harness and tool server (A\u00a733, M\u00a757)",
+        "line": 107,
+        "text": "USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution, which supersedes the earlier answers RD-Q-17 and RD-Q-18): the user dropped the isolation requirement and chose GO LIVE at the lowest level, L1, with no second factor. GO LIVE therefore needs neither L2 or L3 nor an attestation (SC-D10), and the earlier consequence \"GO LIVE requires L2 or L3 with a passing, non-stale VP-09 attestation\" is withdrawn. This reverses the withdrawal of the L1 path made by the previous revision of this document and by GL revision 2 (F-05), and it restores the RT-D04 and RT OQ-01 position without a separate recorded risk acceptance: the GO LIVE package prints the L1 line instead (7.2). What this means, stated once and plainly: code running as the user's Windows account (a malicious dependency, a CLI exploit, flag drift SC-RV-06, a malicious update, any malware) can read the exchange trade key, can call GO LIVE and every other ADMIN verb, and can edit class H configuration; the typed phrase is a confirmation of intent and not an authentication boundary. What still bounds the loss: the trade-only key without withdrawal permission, the funded capital and exchange-side protection; the user's STOP LIVE and the emergency path remain available, and that same code can call them too. The audit trail does not bound it, because a same-user writer can also rewrite the log and its local anchors (9). L2 and L3 stay specified below as OPTIONAL hardening the user may configure; nothing in this design requires them. `sec.isolation.level` is class H; lowering it invalidates `live_authorization`."
+      },
+      {
+        "heading": "## 5. Process isolation between harness and tool server (A\u00a733, M\u00a757)",
+        "line": 109,
+        "text": "SC-D10 (isolation attestation; OPTIONAL: it runs only where the user configured L2 or L3, and it is not a GO LIVE precondition, USER DEPARTURE 2026-10-09, RD-Q-17/18/19 resolution): Core runs the VP-09 set from the harness identity at the configured level: `CredReadW` of a decoy credential that Core writes beside the real ones (same store and same access rules, CRED-02, so the probe never touches a real secret, including the AdminApi secret; no TOTP seed exists, RD-Q-19), `OpenProcess(PROCESS_VM_READ)` on Core, opening `core.db`, connecting to ADMIN (open attempts only; no data is read or sent), spawning a shell from the CLI with the production flags. At L3 the Windows-API probes cannot run inside the VM; their equivalents are the checks of SC-D11 (5) (no Windows drive mounted, no Windows executable starts, ADMIN and every other host port unreachable, TOOL reachable only with a token). It writes the audit row `ISOLATION_ATTESTED` (level, harness SID or distro, CLI version, Core build, per-probe result). One failed probe means no attestation. The attestation is stale after a change of level, harness identity, CLI version or Core build. Where L2 or L3 is configured, the GO LIVE package shows the attestation record; a missing, stale or failed attestation is shown as such and the package prints the L1 line, because the boundary is then unproven (7.2). The attestation does not refuse GO LIVE. It proves the boundary for this machine at that moment only; it is the probe that closes SC-RV-01 and SC-RV-05 for the tested configuration."
+      },
+      {
+        "heading": "## 5. Process isolation between harness and tool server (A\u00a733, M\u00a757)",
+        "line": 111,
+        "text": "SC-D11 (L3 network rules; they apply only where the user configures L3, which is optional). (1) Core's TOOL listener binds `127.0.0.1` only and never `0.0.0.0`, at every level; there is no NAT-mode workaround. (2) L3 requires `networkingMode=mirrored` under `[wsl2]` in `%UserProfile%\\.wslconfig` (Windows 11 22H2 or later) [V: SC-V1]. That file is global to every WSL 2 distribution on the machine, including any Docker Desktop WSL backend, and applies after `wsl --shutdown` [V: SC-V2]; the L3 sub-wizard shows the exact change and its blast radius, and the user confirms. (3) No Hyper-V firewall rule is created by default. The Hyper-V firewall page states that loopback traffic between the host and the WSL container is allowed without any Hyper-V firewall rule while the VM setting `LoopbackEnabled` is on, and that WSL enables it by default in both directions [V: SC-V4]. The administrator commands on the WSL networking page (SC-V1) are for inbound connections to the VM, which this design does not need. Only if VP-09 from inside the VM (5) shows that the guest cannot reach `127.0.0.1:<tool_port>` may one rule be added, scoped to the WSL VM creator id and the single TOOL port. The connection leaves the VM, so the candidate form is an Outbound allow rule on the remote port, not the inbound example of the page: `New-NetFirewallHyperVRule -Name TraderToolPort -DisplayName 'Trader TOOL port (WSL2 to Core)' -Direction Outbound -Action Allow -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -RemotePorts <tool_port>`. Parameters, with `-DisplayName` mandatory and `-Name` optional, and the meaning of Outbound for traffic leaving the VM are [V: SC-V4]; that this form is the right one, and whether any rule is needed on this machine, is [RV: SC-RV-15]. `Set-NetFirewallHyperVVMSetting -DefaultInboundAction Allow` is never used. A rule is an administrator step: the software prints the command, the user runs it elevated, the software observes the result and records it in the attestation (the software never elevates itself). (4) Preflight at start, and before each Form T episode at L3: mirrored networking is in effect, established by behaviour (the guest-side connectivity probe of (5)) and not by the file alone, because an unknown or failing `networkingMode` value silently yields NAT, or Consomme from WSL 2.3.25 [V: SC-V2] (a direct way to read the effective mode [RV: SC-RV-15]); `[wsl2] firewall` is not false (default true [V: SC-V2]); our listeners are loopback only; the VM setting `LoopbackEnabled` is on and `DefaultInboundAction` is not Allow, and no Hyper-V rule broader than (3) is present, read with `Get-NetFirewallHyperVVMSetting -PolicyStore ActiveStore` and `Get-NetFirewallHyperVRule -VMCreatorId` [V: SC-V4 for the cmdlets; whether an unprivileged call can read them, RV: SC-RV-15]. A failure sets `NTC.PREFLIGHT_FAILED` and the L3 harness is not started. (5) VP-09 from inside the VM: a connection to `127.0.0.1:<tool_port>` succeeds only with a valid episode token; ADMIN and every other host port are unreachable; Windows drives are not mounted and Windows executables do not run."
+      },
+      {
+        "heading": "### 7.2 GO LIVE is the M\u00a777 \"LIVE TRADING CONFIRMATION\"",
+        "line": 233,
+        "text": "| 1 | \"isolation level L1: code running as your Windows account can read the exchange trade key and can call GO LIVE; no second factor\", followed in the same line by the consequence sentence the user required, printed verbatim: \"anything running as the user's Windows account can reach the local admin API, so without isolation or a second factor nothing separates a malicious local program from GO LIVE and from the exchange keys\" | the effective isolation level is L1, which includes L2/L3 configured but not attested | RD-Q-17/18/19 resolution, RD-Q-19 (the sentence is the consequence required by the RD-Q-19 row of `spec/readme-answers.md`; review finding DA-06) |"
+      },
+      {
+        "heading": "### 7.2 GO LIVE is the M\u00a777 \"LIVE TRADING CONFIRMATION\"",
+        "line": 239,
+        "text": "| 7 | ANSWERED 2026-10-09 (RD-Q-53, accepted): the exchange behaviours that stay UNPROVEN because no demo account exists: the NOT_APPLICABLE items of ARCHITECTURE AR-DEMO-02 (armed stop, dead-man switch, client id reuse, not-found windows, algo order lifecycle, partial-fill statuses, the other order-placing probes) and any live read probe whose answer is not recorded (BX-PROBE-12 NOT RUN with its reason; BX-PROBE-14 or BX-PROBE-15 only under a named `user_approval` waiver, SC-T13); the line states that nothing was probed with real orders and that the conservative branch of each rule applies (no armed stop, dead-man switch off, cancel-place-verify) | always | RD-Q-53 |"
+      },
+      {
+        "heading": "### 7.3 Kill switch as an independent path",
+        "line": 248,
+        "text": "SC-D06: (1) Dashboard button or `ctl emergency` to AdminApi in the running Core, independent of AI, harness and Scheduler. (2) If Core is hung or dead, `ctl emergency` starts `core --emergency` (EmergencyBoot): same code, loads keys, runs STOP or CLOSE_ALL only; no harness, dashboard or AI. (3) Exchange-side protection persists; the exchange's own app is the last resort, and reconciliation records foreign changes. Paths 1 and 2 need user A's PC, keys and network. `pause_trading` cannot lift a gate and no AI tool resumes anything. Notification channels are output-only: no remote GO LIVE in v1. USER DEPARTURE 2026-10-09 (RD-Q-44): no off-PC notification channel exists, so every \"notified\" in this document means a Windows toast and the dashboard at the PC; if the PC is off, asleep, logged off or the dashboard is closed, nobody is told, and the user's last resort away from the PC is the exchange's own app."
+      },
+      {
+        "heading": "## 8. What stays outside the AI, and the residual risk",
+        "line": 276,
+        "text": "| GO LIVE at L1, no second factor (RD-Q-17/18/19 resolution) | The isolation requirement, TOTP and passkey, the attestation as a GO LIVE gate | Code running as the user's Windows account (malware, a bad dependency, a CLI exploit) can read the trade key, call GO LIVE and every other ADMIN verb, edit class H keys, and rewrite the log and its local anchors. The typed phrase is not authentication | Trade-only key with withdrawals off; funded capital; exchange-side protection. None of these stops a same-user program from placing trades with the key it can read; STOP LIVE and the emergency path are reachable by that code as well |"
+      },
+      {
+        "heading": "### 9.1 Chain, anchors, verification",
+        "line": 294,
+        "text": "| Anchors every `runtime.audit.anchor_interval_min`: head `seq` and hash to a Windows notification, a local file under a separate ACL, the user's channel once named (D-38; none is named, RD-Q-44), optionally a Windows Event Log entry [RV: SC-RV-10] | a rewrite after the last anchor | a writer running as user A when the anchor is only a local file; USER DEPARTURE 2026-10-09 (RD-Q-44): every anchor stays on the PC |"
+      },
+      {
+        "heading": "## 10. Dashboard and AdminApi (M\u00a762 security side, D-03)",
+        "line": 330,
+        "text": "`dash` is keyless and opens the database read-only; it sends commands only through ADMIN, and Core, not `dash`, verifies every ADMIN call (step-up is NOT_APPLICABLE, RD-Q-19). Controls [V: DASH-01..DASH-04 mechanisms; behaviour RV: SC-RV-07]: bind 127.0.0.1; vendored assets; Host allow-list (`127.0.0.1`, `localhost`, else 400); no CORS; `Origin` must equal the dashboard origin on every state-changing request (else 403); `Sec-Fetch-Site: same-origin` when present; `X-Trader-CSRF` header; JSON only; no state change on GET; launch token (`runtime.dash.token_bytes`) passed in the URL fragment, single use, then an `HttpOnly; SameSite=Strict` cookie with idle timeout; strict CSP; AI, news and exchange text via `textContent` only; SSE for push. USER DEPARTURE 2026-10-09 (RD-Q-19): the step-up lockout (`sec.stepup.max_failures`) has no function without a second factor, and the controls above are then the only barrier between a web-origin attacker and the ADMIN verbs the dashboard can issue, GO LIVE included (SC-T09). Language (RD-Q-40): English now, Arabic (right-to-left) later; the string catalogues are vendored static assets and none of the controls above depends on the locale. Preflight enumerates listening sockets of our processes and Ollama; a non-loopback listener sets `NTC.PREFLIGHT_FAILED`, with no exception for L3: Core's TOOL listener stays on `127.0.0.1` and the WSL2 guest reaches it only under mirrored networking (SC-D11). No Windows Defender Firewall rule is created, and no inbound firewall rule of any kind is needed for loopback listeners; the only firewall change the design can contain is the single scoped Hyper-V rule of SC-D11 (3), conditional on VP-09 showing it is needed, an administrator step the user runs at L3."
+      },
+      {
+        "heading": "## 13. Provider compliance and DISABLE PROVIDER (M\u00a74, A\u00a73, A\u00a733)",
+        "line": 370,
+        "text": "SC-D12 (Codex credential store). The Codex CLI caches credentials in a plaintext `auth.json` under `CODEX_HOME` or in the OS credential store; `cli_auth_credentials_store` takes `file`, `keyring`, `auto` (OS store when available, else file) or `ephemeral`, and the page does not state the default [V: SC-V3, CX-12]. On Windows `auto` could therefore put the token in a Credential Manager set outside `profiles\\codex`, where deleting the profile removes nothing and the L1 \"dedicated profile\" gives no separation. Rules: (1) the dedicated `CODEX_HOME\\config.toml` pins `cli_auth_credentials_store = \"file\"` and the directory ACL admits only the harness identity (and user A at L1); (2) `--ignore-user-config` skips `$CODEX_HOME/config.toml` while auth still comes from `CODEX_HOME` [V: providers.md 4.2], so the harness also passes `-c cli_auth_credentials_store=\"file\"` on every Codex invocation (`-c key=value` exists [V: providers.md 4.2]; its effect on the auth lookup [RV: SC-RV-16]); (3) check, added to PRB-08 (requirement SC-R01): at sign-in the wizard compares the Credential Manager target names of the harness identity (names only, `cmdkey /list`, never a credential blob) and the file list of the profile root before and after `codex login`, with `codex login status` exit 0 proving that credentials exist [V: CX-11]; a new Credential Manager target, or no new file in the profile root, is a violation. The check names no provider credential file, so the CI rule of SC-D08 and PRV-02 stand; (4) uninstall and provider removal: `codex logout` [V: CX-11], then confirm that no new target remains, then delete `profiles\\codex`; for Claude delete `profiles\\claude` (its token is a file, [V: CL-18]); revoking a session at the provider is a user action and its mechanism is not verified here."
+      },
+      {
+        "heading": "## 13. Provider compliance and DISABLE PROVIDER (M\u00a74, A\u00a73, A\u00a733)",
+        "line": 372,
+        "text": "Effects: queued episodes cancelled, running ones killed through the Job Object, AAL and router updated (D-13), audit row first, notification; credentials untouched. Re-enable is human only, after re-reading the terms, with the typed confirmation of 7.1 (no second factor, RD-Q-19), followed by probes. The AI has no tool to enable or disable a provider. `agy_cli` is DISABLED in v1 (D-05; user-accepted, RD-Q-24)."
+      },
+      {
+        "heading": "## 14. Events, keys, requirements on other documents",
+        "line": 409,
+        "text": "| SC-R06 | DEPLOYMENT_DESKTOP | (a) Secrets (exchange keys, and the keys of keyed data sources, RD-Q-36) only through the hidden prompt of `ctl secret set` (DP-03, DP-W2: met); (b) NOT_APPLICABLE (USER DEPARTURE 2026-10-09, RD-Q-19): TOTP enrolment (DP-W1) and every step-up page, prompt or setting vanish with the second factor; (c) a disk-encryption health check, WARN level (Q-SC-04; not in DP-HC01..16 today; mechanism [RV: SC-RV-13]); (d) OPTIONAL, not a GO LIVE precondition: L3 sub-wizard in DP-W3 (DP-W3h, DP-HC19 exist): the `.wslconfig` change with its global blast radius, VP-09 run from inside the VM, and the Hyper-V firewall step only as the conditional, administrator-run, printed command of SC-D11 (3) (no rule by default; Outbound on the remote TOOL port with `-DisplayName`, not the inbound example), plus the preflight reads of SC-D11 (4); (e) the `sec.*` editor writes through AdminApi only; (f) USER DEPARTURE 2026-10-09 (RD-Q-17/18/19 resolution): the L1 branches (DP-01, DP-W3a and its diagram, DP-HC14, DP-CT2, Q-DP-10) become the GO LIVE path at L1, with no separate recorded acceptance and no second factor: the package line of 7.2 replaces the acceptance. A user who does not configure L2 or L3 is no longer held at SHADOW; DEPLOYMENT_DESKTOP aligns its wizard and health checks. Pipe DACLs are not a setup step: Core creates them at every start and preflight checks them (SC-D01) |"
+      },
+      {
+        "heading": "## 14. Events, keys, requirements on other documents",
+        "line": 427,
+        "text": "| SC-X05 | Only where L3 is configured. L3 network: the shim in the VM connects to `127.0.0.1:<tool_port>` in mirrored mode with a valid token and fails without one; with NAT mode the preflight refuses L3; a listener on `0.0.0.0` anywhere in our processes fails preflight; ADMIN is unreachable from the VM | As stated; with `LoopbackEnabled` on, the connection works without any Hyper-V rule or, if VP-09 showed one was needed, with no rule broader than SC-D11 (3); no `DefaultInboundAction Allow` |"
+      },
+      {
+        "heading": "## 14. Events, keys, requirements on other documents",
+        "line": 429,
+        "text": "| SC-X07 | Codex store: sign in with the pinned configuration, then repeat with `auto` | The pinned run adds no Credential Manager target and one file in the profile root; the `auto` run is flagged `CRED_STORE_VIOLATION` and the provider stays UNPROBED |"
+      },
+      {
+        "heading": "## 14. Events, keys, requirements on other documents",
+        "line": 431,
+        "text": "| SC-X09 | USER DEPARTURE 2026-10-09. GO LIVE package lines: build the package with each applicable line of 7.2 removed in turn, and once with the effective isolation level L1 | A package without an applicable line is not built and GO LIVE is refused with `SYS.POLICY_INCOMPLETE`; the verbatim L1 line AND the consequence sentence of line 1 (\"anything running as the user's Windows account can reach the local admin API, so without isolation or a second factor nothing separates a malicious local program from GO LIVE and from the exchange keys\", asserted as a substring of the package text, so a package with only the short L1 line fails), the \"real money from the first run\" line and the \"no per-decision human review\" line appear exactly as written in 7.2; the no-off-PC-alert line and the entry-protection window line (resting limit entries) are present; line 7 (the UNPROVEN exchange behaviours, RD-Q-53) is present and names every NOT_APPLICABLE item of AR-DEMO-02 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 456,
+        "text": "Assumptions: SC-A1 one user, one Windows 11 Pro PC, no local-administrator compromise; SC-A2 the user does the one-time setup (keys, sign-ins, and only if chosen L2 or L3 with the administrator steps of SC-D11); SC-A3 research facts dated 2026-10-08, plus SC-V1..SC-V4 dated 2026-10-09; SC-A4 NOT_APPLICABLE (USER DEPARTURE 2026-10-09, RD-Q-19: there is no second factor, so no TOTP app); SC-A5 superseded (RD-Q-17/18/19 resolution: GO LIVE does not need L2 or L3, so their achievability on this PC no longer decides GO LIVE); SC-A6 a confirmation by a second model family is an agreement check, not independent proof; SC-A8 DP-W1 attributes the key-derivation function of the recovery passphrase to this document, and none is specified here: this gap lies outside the findings of the review round and is left open as SC-RV-17 for the lead architect; SC-A7 state of the other documents when this revision was written (read 2026-10-09; they are revised in parallel, so this is a snapshot). Added 2026-10-09: SC-A9 the plans held are Claude Max (5x or 20x, recorded in the setup wizard) and ChatGPT Plus (RD-Q-25), which fixes the budget classes of AI_PROVIDERS; SC-A10 the user accepted the departures listed in the header and in section 8 (RD-Q-17/18/19 resolution, RD-Q-22, RD-Q-29 and its clarification, RD-Q-33, RD-Q-44); SC-A11 no Binance demo account exists or will be created (RD-Q-29). Adopted: ARCHITECTURE AR-DB-01 and AR-FM-07 (safety-exit exemption, SC-D09 authority in memory), EXECUTION EX-15..EX-18 (9.2 row shape, replay, torn tail), RECONCILIATION RC-10, RC-14, RC-A07, RC-U05, AI_PROVIDERS (Codex pin and PRB-08 step, SC-R01), TOOLS TL-27, TL-V13, TL-E8 (pending, evidence class, rate limit, confirmation), AI_AGENT AG-14, GV-4 and GV-5 (timing, confirming episode), DEPLOYMENT_DESKTOP DP-03, DP-W1, DP-W2, DP-W3h (secret entry through `ctl`, seed shown through `ctl`, mirrored networking), GLOSSARY INV-20, D-18, 2.2 `EmergencyJournal`, 2.10 `SECURITY_EVENT`. Still open: RISK_PORTFOLIO RK-22 (\"current for evaluations that start afterwards\", for every change) and the closing note of AI_AGENT (\"recommended default Off\" for Q-SC-03) (SC-R07); DEPLOYMENT_DESKTOP has no disk-encryption check (DP-AL09, SC-R06 c) and still carries the L1 recorded-acceptance branches, marked PROPOSED (SC-R06 f, Q-SC-06); GLOSSARY D-27, 1.4 and Q-05 are amended by this revision and again on 2026-10-09 to match the user's L1 decision (Amendments); EXECUTION EX-R01, EX-R06, EX-RV-11 (SC-R08)."
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 460,
+        "text": "| SC-RV-01 | Same-user read of `core` memory and Credential Manager from the harness identity | VP-09 only where L2 or L3 is configured; at L1 the read is assumed possible and needs no closure (RD-Q-17/18/19 resolution) |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 469,
+        "text": "| SC-RV-10 | Windows Event Log anchor permissions | implementation probe |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 474,
+        "text": "| SC-RV-15 | Only if the user chooses L3. L3 under mirrored networking: guest-to-host connection to `127.0.0.1:<tool_port>`; that `LoopbackEnabled` is on by default on this machine and makes a Hyper-V rule unnecessary (the page says so, SC-V4, but it is not tested here); if a rule proves necessary, that the Outbound `-RemotePorts` form of SC-D11 (3) is the right one (the pages document only an inbound example for traffic to the VM); the default inbound and outbound actions (not stated by the page); whether unprivileged read-only queries of the effective networking mode and of the Hyper-V settings and rules exist for preflight; effect of the global `.wslconfig` change on other WSL 2 users such as a Docker Desktop backend; that the VM runs no listener reachable from the LAN | VP-09 from inside the VM (SC-X05) |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 475,
+        "text": "| SC-RV-16 | Codex: `cli_auth_credentials_store = \"file\"` honoured through `CODEX_HOME\\config.toml` and through `-c` with `--ignore-user-config`; the default store on native Windows; that no Credential Manager target is created; target-name diff detects it | PRB-08, PRB-09 (CX-12), SC-X07 |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 482,
+        "text": "| SC-V1 | WSL2 networking defaults to NAT. From the Linux guest a Windows server is reached at the host address (default gateway from `ip route show`), and the Windows application must accept LAN-style connections, for example bound to `0.0.0.0` rather than `127.0.0.1`. In mirrored mode (Windows 11 22H2 or later, `networkingMode=mirrored` under `[wsl2]` in `.wslconfig`) the guest connects to Windows servers at `127.0.0.1` (`::1` unsupported) and the LAN can connect to WSL. The page gives administrator commands to allow inbound connections through the Hyper-V firewall: `Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow` or `New-NetFirewallHyperVRule -Name ... -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts <port>`; the Hyper-V firewall is on by default on Windows 11 22H2+ with WSL 2.0.9+ | https://learn.microsoft.com/en-us/windows/wsl/networking (page updated 2026-06-02) | VERIFIED (extract) |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 483,
+        "text": "| SC-V2 | `.wslconfig` (`%UserProfile%\\.wslconfig`) holds global settings for all WSL 2 distributions and applies after the VM restarts (`wsl --shutdown`); `networkingMode` accepts `none`, `nat` (default), `bridged` (deprecated), `mirrored` and `consomme`, and `mirrored` needs Windows 11 22H2+; `nat` or an unknown value gives NAT, and from WSL 2.3.25 a failing NAT falls back to Consomme; `localhostForwarding` is ignored in mirrored mode; `[wsl2] firewall` defaults to true and lets Windows Firewall and Hyper-V rules filter WSL traffic. Per-distribution `/etc/wsl.conf` holds `[automount] enabled` (default true, mounts fixed drives under `/mnt`) and `[interop] enabled` (default true, launching Windows processes) | https://learn.microsoft.com/en-us/windows/wsl/wsl-config (page updated 2026-09-16) | VERIFIED (extract) |"
+      },
+      {
+        "heading": "## Assumptions and REQUIRES_VERIFICATION",
+        "line": 485,
+        "text": "| SC-V4 | Hyper-V firewall (Windows 11 22H2+): rules and settings are per VM creator id, the WSL id being `{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}`. `Get-NetFirewallHyperVVMSetting -PolicyStore ActiveStore -Name '{...}'` returns the applied `Enabled`, `DefaultInboundAction`, `DefaultOutboundAction`, `LoopbackEnabled` and `AllowHostPolicyMerge`; `LoopbackEnabled` \"tracks if loopback traffic between the host and the container is allowed, without requiring any Hyper-V Firewall rules\", and WSL enables it by default so that the Windows host and WSL can talk in both directions. The page states no default for the inbound and outbound actions. `Get-NetFirewallHyperVRule -VMCreatorId '{...}'` lists the rules. Cmdlet reference of `New-NetFirewallHyperVRule`: `-DisplayName` is mandatory, `-Name` is optional (random default), `-Direction` is Inbound (default) or Outbound, `-Action` defaults to Allow, parameters `-Protocol`, `-LocalPorts`, `-RemotePorts`, `-VMCreatorId`; its examples describe Outbound rules as traffic from the VMs (one with `-RemotePorts 443`). The WSL networking page's example is an inbound rule with `-LocalPorts`, described as allowing TCP traffic to WSL | https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/hyper-v-firewall (updated 2026-10-08); https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallhypervrule (updated 2025-05-14) | VERIFIED (extract); that guest-to-host loopback works as described on this machine is REQUIRES_VERIFICATION (SC-RV-15) |"
+      },
+      {
+        "heading": "## Open questions for the user",
+        "line": 496,
+        "text": "| Q-SC-06 | ANSWERED 2026-10-09, AGAINST the recommended default (RD-Q-17/18/19 resolution; USER DEPARTURE): the user dropped the isolation requirement; GO LIVE runs at L1 with no second factor. Was: RT OQ-01 and the earlier text of GL D-27, GL 1.4 and Q-05 allowed GO LIVE at L1 with a recorded risk acceptance. This document had withdrawn that path and GL was amended to match (same question as GL Q-05), because at L1 the harness identity can read the TOTP seed and open ADMIN. Consequence then: no GO LIVE until L2 (second local Windows account) or L3 (WSL2, mirrored) passed VP-09. Confirm? | Was: Yes. If neither L2 nor L3 was workable on this PC, the system stayed at SHADOW until a passkey existed and you decided again. Superseded: see the departure statement in 5 and the package line in 7.2 |"
+      },
+      {
+        "heading": "## Open questions for the user",
+        "line": 497,
+        "text": "| Q-SC-07 | MOOT 2026-10-09 (RD-Q-18 and the resolution row: L2 and L3 are not required; the wizard creates no second Windows user and changes no `.wslconfig` unless the user chooses to). L3 only: accept a change of `.wslconfig` to mirrored networking (global to every WSL 2 distribution, including any Docker Desktop backend) and, only if VP-09 shows it is needed, an administrator-run Hyper-V firewall rule for the one TOOL port? | Prefer L2; use L3 only if L2 fails VP-09 or user-B sign-ins prove impractical (SC-RV-05). If L3, yes, with the scoped rule only and only if needed |"
+      }
+    ],
+    "pyproject.toml": [
+      {
+        "heading": "# The ui-shell group (PySide6 tray and toast shell, AR-T-11) and pywin32 (AR-T-08) left on",
+        "line": 77,
+        "text": "# The ui-shell group (PySide6 tray and toast shell, AR-T-11) and pywin32 (AR-T-08) left on"
+      },
+      {
+        "heading": "# portal (readme-answers \"Windows dropped\"; RULES-PRECEDENCE.md amendment of M\u00a761).",
+        "line": 79,
+        "text": "# portal (readme-answers \"Windows dropped\"; RULES-PRECEDENCE.md amendment of M\u00a761)."
+      },
+      {
+        "heading": "# Markers are also applied automatically by directory in tests/conftest.py.",
+        "line": 258,
+        "text": "  \"windows_only: needs Windows APIs; skipped elsewhere\","
+      },
+      {
+        "heading": "# Markers are also applied automatically by directory in tests/conftest.py.",
+        "line": 259,
+        "text": "  \"windows_credman: touches the real Windows Credential Manager under a random trader-test-<hex> namespace and always cleans up (tests/unit/vault)\","
+      },
+      {
+        "heading": "# --- process boundaries: ARCHITECTURE.md section 2 (AR-B-01..09) and section 6 (AR-R-01) ---",
+        "line": 349,
+        "text": "forbidden_modules = [\"win32cred\", \"win32crypt\", \"keyring\", \"cryptography\"]"
+      },
+      {
+        "heading": "# --- process boundaries: ARCHITECTURE.md section 2 (AR-B-01..09) and section 6 (AR-R-01) ---",
+        "line": 350,
+        "text": "broken_contract_guidance = \"GLOSSARY 1.1 / SECURITY 3-4: exchange keys live in core (Vault) only; harness, shim, ctl, dash and lab hold none and never read the Credential Manager or a DPAPI file. trader_domain is listed too: every process imports it.\""
+      },
+      {
+        "heading": "# --- inside the process core: AR-D-01, AR-R-01, AR-D-07 (SW-1), SECURITY section 4 ---",
+        "line": 377,
+        "text": "name = \"AR-B-01: only the admin package may reach the Credential Manager\""
+      },
+      {
+        "heading": "# --- inside the process core: AR-D-01, AR-R-01, AR-D-07 (SW-1), SECURITY section 4 ---",
+        "line": 384,
+        "text": "forbidden_modules = [\"win32cred\", \"win32crypt\"]"
+      },
+      {
+        "heading": "# --- inside the process core: AR-D-01, AR-R-01, AR-D-07 (SW-1), SECURITY section 4 ---",
+        "line": 386,
+        "text": "broken_contract_guidance = \"GLOSSARY 2.2 / SECURITY 4: Vault (trader.admin) reads the exchange secrets from the Credential Manager or the DPAPI file; no other package imports win32cred or win32crypt.\""
+      },
+      {
+        "heading": "# --- libraries the stack documents rule out: ARCHITECTURE.md section 7 ---",
+        "line": 459,
+        "text": "broken_contract_guidance = \"ARCHITECTURE section 7 'Not used': keyring (CRED-04). Credential Manager is called through win32cred in trader.admin only.\""
+      }
+    ]
+  },
+  "required_edit_discipline": "ROOT publishes task claim/commits/sync before any tracked edits; re-read latest shared files. Each actual repair/terminal/review/merge updates one Now+row+summary SAMEcommit under PR16 rule. Preserve old financial/evidence bytes and concurrent claims. Product runtime routerLinux; Windows development/test/sync/browser only.",
+  "runtime_source_docs_tests_Git_index_network_or_credential_file_mutations": 0,
+  "small_exact_before_after_proposals_not_applied": [
+    {
+      "after": "## 8. Historical Windows laptop deployment (superseded; not product runtime)",
+      "before": "## 8. Running on a Windows laptop",
+      "path": "docs/DEPLOYMENT_DESKTOP.md",
+      "reason": "Local section status must match existing binding Linux header; existing prose preserved as historical evidence."
+    },
+    {
+      "after": "All product services and persistent runtime state target Linux on the user's router, in the separately specified VPS, brain, SAFE_BOX and workshop roles. The laptop is development/test/sync tooling and a browser client; its sleep, logoff or shutdown does not define product availability. Deployment of every planned role is not yet complete; current router-service evidence must be stated separately.",
+      "before": "Everything runs on the user's PC: no VPS, no cloud component. A powered-off, asleep, logged-off or offline PC runs no autonomous loop; only exchange-side protection continues (section 12).",
+      "path": "docs/DEPLOYMENT_DESKTOP.md",
+      "reason": "Remove the direct noVPS/PC runtime contradiction without claiming services already deployed or inventing secret custody."
+    }
+  ],
+  "source_pins": {
+    "docs/DEPLOYMENT_DESKTOP.md": "9d44986fc85310394058a81f5323a518a430a2300ebcfa914ae7753b85b08f26",
+    "docs/GLOSSARY.md": "1a7e75acebd49be1786a0d7e0e694e41bdf5fa4ed749772fc62f62725dba40e8",
+    "docs/SECURITY.md": "8d9b0e69eb59e1d376bd201198a151f84793bb969cabb6d27f5e39ccf68412b9",
+    "pyproject.toml": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+    "src/trader/admin/ctl/__main__.py": "7372b02006aa173387139dd98e0832c4804841d1ba75b982ba73fa07a5083a1c",
+    "src/trader/admin/ctl/app.py": "96134d9c8f12ba0448565d96ad8e402b720b78a20fec68eb01ff1d02b2978943",
+    "src/trader/admin/ctl/entry.py": "1c57999b1acbe8e7e8758240061eb1863e922c5838c1fe044cc01efc4635f6f4",
+    "src/trader/admin/ctl/real_wiring.py": "b9128ea68df4cadbf88794c359f146b527efc669acc2cff860aa18eafaf51b17"
+  },
+  "status": "READONLY_INVENTORY_AND_OWNERSHIP_PROPOSAL_READY_NO_CLAIM_OR_EDITS",
+  "unknowns": [
+    "Exact final Linux Vault process/backend API belongs to retained SI3/L7 authority and KR4 recovery; do not invent from Windows names.",
+    "A mechanical Windows\u2192Linux substitution would preserve wrong IPC/custody/startup semantics; individual mechanisms need current authority, not just new nouns.",
+    "Current UI deployment/access routing and full four-role product deployment remain incomplete, not Windows-dependent by design."
+  ]
+}

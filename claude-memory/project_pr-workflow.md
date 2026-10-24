@@ -1,4 +1,61 @@
 ---
+
+## 2026-10-25 current handoff policy, Linux-only runtime defect and frozen continuation
+
+This CURRENT note supersedes older dated checkpoint statuses below; read the single current
+HANDOFF Now/work board after sync before coding. User explicitly wants all bots to use the
+same receive/claim/commit/sync/evidence/NEXT handoff, with disjoint files and no passed replay.
+PR16 actually MERGED main0d8f68d6e628ebb01eb3db890d1b0097cbca88b6: every meaningful repair,
+terminal check, review or merge updates current summary/Now/row in SAMEcommit; historical
+claims cannot remain current. Rule received all4sourcebranches with allnon-doc entries exact;
+all3agents notified. No other active CRYPTO app thread found, no imaginary Claude/Kimi channel.
+
+USER PRIORITY now: fix ALL misleading Windows runtime claims AND actual reachable dependency.
+RULES-PRECEDENCE45-49/readme116 already require ALLproductruntime on LinuxCCR2116 (separate
+vps/brain/sbox/workshop), Windowsdev/build/LinuxDocker-tests/sync/browseronly; laptopoff must
+notstop deployedproduct. Fullproductdeployment is incomplete, not a Windowsarchitecture.
+Audit a4761f4a confirms CLI entry.py/windows.py and vault/__main__.py hard WindowsVault/Win32
+dependency (not just prose). Docs55b363b7 identify7ARCHclusters and originalmasterWindows;
+deploy/locks c6d46092 Linuxactualtarget but not a cure. User explicitly authorizes correcting
+operative master-prompt OSclauses too; preserve originals in Git/cache, no unrelated rule edits.
+ROOTcreated/claimed codex/linux-runtime-reconciliation at managed reviewworktree
+C:/Users/NSDAA/.codex/worktrees/linux-runtime-reconciliation/CRYPTO; originalCRYPTO owns cache/
+coordination/THISsame memory. MV owns ONLY docs/spec/master-prompt.md+docs/ARCHITECTURE.md
+AFTER successfulclaimsync (currently pending). Handoff_audit secondarydocs/CLI seam proposals
+read-only; KR4 recovers existing SI3 vaultwork/evidence, no rebuild or adoption of stale copies.
+CRITICAL lateruserdecision Q-SI3-1/readme800-808/decisions179-199: A3 explicitly authorizes
+COREprogramLinuxvault+KeyManager untilSI9 AND separateSI3SBvault, sharedformatKAT/no crossimport,
+noTMP-SB-L6/noLOCKEDboundaryassertionedit. SI9migrates/deletescorevault. ROOTcorrected its initial
+over-broad duplicate-vault ban beforeimplementation. CurrentSBcandidatefilevault READ-ONLY;
+atomicwriter mechanics evidence is not a complete production writer. Reuse recoveredsources,
+keep remaining reviews/gates explicit, never read/migrate real credentials or installWin32onLinux.
+
+Phase4 remains formallyCLOSED/PUBLISHED/MERGED PR9 mainbcdf167c2; retain source97e nativepair,
+all40properties10k, H4/ARM source qualification, finalreviews/literalAPIpassed. No oldquicklist
+or Phase4proof replay. Actual publicCHECK stillREJECTED documented, noLIVEauthority.
+PR10 originalfullgate18911 TERMINALRED6newStageA/sourceb3dd/all1291unchanged/raw02377b77,
+triage2fc2b6fa. Diagnostic-only5c918/all332production and alloldassertions exact: only6focused
+nativePASS/all1291unchanged/rawda5b9e7a, NOTREPRODUCED/no failurecontext/no productfix/fullGREEN.
+PR14 originalfullgate53913 TERMINALRED2uniqueR12/3legfindings/source1b1/all1283unchanged/raw4b1b5;
+triagec6eb4864 has no proved clock/load cause. One-test failureobserver proposal eb93eddb in
+phase5-continuation/E0/r12-diagnostic-proposal/v2 is CACHEONLY/unclaimed/notrun; preserve it.
+PR13 source7083411d server65actualPASS(53new12affected)/1360unchanged/raw7d379cc0/peer39d5;
+SI6Apure149/B5migration8/B6component70/Grok145+97/Codex2327 retained underoldlabels, no sum/replay.
+FullIMAGE/SF1/charter/attestation/authorityledger/toolwatcherS09/contextadapter/Phase6 remainOPEN.
+PR15 latest08e1bec48: IDs94/write426+2OP4x10k retained; models/ports qualified148union(132new16
+affected)=143oldPASS3be+only5correctedfixturePASS4dc/raw6d85, both1292unchanged; no143replay.
+Original5RED retained, fix onlyrepository-filepathinputs/message, prod/scanner/scopeunchanged.
+UserEvent2 source-ready9c0276d9 frozen c46eb815/a574dfb6, peer58054ea2 CLOSED/staticGREEN,
+133staticexpected/native0. ExacttypeSTREAMscope raw3a760cda =4occurrences/3details:
+exportliteralListenKeyExpired, class+unionidentifierListenKeyExpired, kindliteral'listenKeyExpired'.
+Rootmetadata3grantproposal78c4b21f and VenueEvents portproposal97534bb0/cachepatch01462588
+remain UNAPPLIED; no hiddennames/Any/emptyProtocol. E1mutations/finalgate/fullPhase5 OPEN.
+
+Accounts/subscriptions activation user-deferred untilend. No login/switch/paidcall/fakecapture/
+releasepin/attestation/LOCKDOWN/LIVE. Router deploy only syncdeploy. Preserve refused7697cache
+deletions/1338recoveryblobs, no lockbreak/bulkrestore. Allfrozen unfinished tasks/proofs stay
+saved while Linuxruntimecorrection priority is handled, not restarted or called complete.
+
 name: pr-workflow
 description: Since 2026-10-23 the user wants new work reviewed through GitHub pull requests; where the open PR is and how Claude/Codex continue it
 metadata:

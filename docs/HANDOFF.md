@@ -167,6 +167,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / handoff_audit / win-naji: SAME PR13 B5 subset migration CLAIM.
+  SI6A8 committed4833b6fe5 and acceptedmain integratedd0679be6c; 8FILE rows added without any
+  frozenkind/grant change. ONE SI6A native session22906 on immutable1356file source is RUNNING,
+  not yetGREEN; all8source/staticpeer retained. Exact4agentpaths: src/trader_domain/brain_specs.py;
+  tests/unit/brain/{test_specs_codex.py,test_specs.py}; tests/safebox/attestd/test_spawn_profile.py.
+  Remove only Codex-o/{last_file} perAMD6, add non-authoritative rawprofile/canonical8field subset
+  literalpins; directB5/profile equality replaces temporarydelta. All other ProviderSpec ABI,
+  env/status/version/login/parser/prep/B6/profileproduction bytes preserved. L0 no SAFE_BOX read.
+  ROOT owns MANIFEST update of this1existingFILE testrow only. Source afterclaimcommit+sync.
+  No2327/145/97/70/whole128 replay for thisdelta; only changedargv/binding/native controls.
+  PR10 finalgate18911 and E0 finalgate53913 eachRUNNING once, priorfocusedproofs retained.
+  Phase4 CLOSED/PUBLISHED/MERGED; realIMAGE/server/release/custody/attestation/full5/6 OPEN.
+
 - 2026-10-24, Codex01a16a93 ROOT / mv14c_review / win-naji: SAME PR15 E1 write-vocabulary CLAIM.
   Accepted Phase4 mainbcdf167c2 integrated ordinarily; Phase4 CLOSED/MERGED, no replay. Preserve
   all3 IDs sourceblobs from actual94native/independentpeer; no IDs replay. Exact6 agentpaths:
@@ -8393,6 +8406,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Decision-quality uplift (existing B2/B3/B6/B8/LE owners) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
 | Linux SAFE BOX foundation (existing SI3/SI7) | win-naji; next writer Codex (handover 23:55); previous writer Claude 85437152 since 2026-10-23 ~14:15 (taken over at the user's word; previous Codex01a16039, who balances with Claude per AGENTS.md section 3) | HANDED TO CODEX 2026-10-23 ~23:55 (user's word; Claude 85437152 stopped, usage ending); see Now |
 | Phase6 B6/SI6A protocol/profile preparation | win-naji; Codex01a16a93 ROOT / handoff_audit; SAME PR13 | Exact8newpaths CLAIMED; ROOT MANIFEST rows only. Pure peer-bound protocol/trustedprofiles; source release aftersync, actualserver/IMAGE/SI6/B10/fullacceptance OPEN. |
+| Phase6 B5 profile subset migration | win-naji; Codex01a16a93 ROOT / handoff_audit; SAME PR13 | Exact4paths CLAIMED; ROOT1MANIFEST row only; AMD6 no-output-file and literalmirrorpins. Source aftersync; no wholecohort replay. |
 | three-way sync, handoff docs, merge check | laptop win-naji, Codex successor 01a15a21-a1e7-7a20-af71-fa75846e9445 | SAME-task bounded scanner continuity repair +5path R11 gate hygiene GREEN SYNC-OPENAI-BOUNDARY/run-0002;174Linux sync/16new Windows sync/139affected Windows PASS; filter3 full rescan and normalSYNC0 done; exact63/63 originalrisk +58/58 maintenanceSAFE selected publication COMPLETE incl6cache+SAME2; rawWindowsXML localblocked positivefixture names, exactoutcome derivativepublished; same-task continuity maintenance DONE. Original RED/INFRA preserved; no ledger edits. Earlier three-way work DONE. |
 | MERGE-1 reviews (both-sides, hazards, mutation) on `697b659` | cloud `cloud-funny-noether` | DONE (`d810992`) |
 | Phase 4 R5, R6, R7, then the chunk A reviews (A-limits, A-math, A-mutation) | laptop `win-naji` (claimed 2026-10-18: R7, then the reviews; router NOT touched, the Kraken deploy is with the user and the cloud) | R5 DONE (`64dbea0`, gate GREEN run-0003), R6 DONE (`620bfb3`, gate GREEN run-0001); R7 DONE (`43047c0`, `risk_book.py`, 63 tests, 16 of 16 mutants, gate GREEN P4-R7 run-0001); A-limits review DONE (1 major F1: L0 `RiskLimitSet` accepts contradictory sets; minors F2 status not covered by the record hash, F3 `RiskLimitSetRecord` hash field unchecked, F4 effectively unlimited values accepted = user's choice); F1-F3 FIXED (`c6356bf`, gate GREEN P4-AFIX); A-math (9 findings: F1 stop 1.5 x ATR and swing per AMENDMENT 6, F2 averaging down by a LIMIT ADD, F3 COIN-M exit fee, F4 FHS z floor dropped per plan, F5/F6 pool and total-stress rows leverage-free, F7/F8 two property tests red at random = real defects in liquidation_price and the CVaR bisection) and A-mutation (115 mutants, 23 survivors) DONE and all fixed (gate GREEN P4-AMFIX; 32 of 34 re-run mutants killed, 2 argued equivalent). CHUNK A DONE. Open for R9: choose_leverage's position-stress term leaves out the taker fee and an ADD's held stress (cap_headroom includes them); F6 chose leverage-free rows (conservative), the alternative is feeding stress/pool room into choose_leverage. Not done: arm64 leg (not required by the plan's laws for risk math) |

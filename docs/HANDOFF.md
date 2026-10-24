@@ -145,6 +145,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: CLAIM exact coherent review assembly BEFORE merges:
+  codex/phase4-integration at .claude/worktrees/codex-phase4-integration, started from published
+  canonical9e0a31583. This is a review copy inside originalCRYPTO, SAME memory/cache/sync,
+  main untouched. Taskbranches/PR4/5/6/7/8 remain preserved and independently reviewable.
+  Shared native Linux now49distinctPASS:48valid originalcases reused +onlyfailedprivateURL
+  node1PASS on9e0a31583,1185sourcepinsunchanged. Full49 NOT replayed; originalRED/INFRA retained.
+  Inputrefs: canonical9e0a31583, KR1bf0451556, MV8335dfc5bc, KR5ec8d8b5f7, H1/H2856dc85d0.
+  Native shared fixes complete; exactadf1 configrows reused. AST preflight identifies onlyone
+  jointlychanged financialfunction, risk_money.cost_to_open: preserve KR1rowmaps/refusals and
+  H2rawopening_cost +oneouterround, normalize onlydocumented refusalwording. Other financial
+  methods are disjoint; retain MV8tiercapacity128 and KR1typedinputs. HANDOFF conflicts must
+  retain bothbranchupdates/claims/evidence; no discarded source, reset/rebase/forcepush.
+  Root owns integration git/semanticresolution and currentHANDOFF; reviewers read-only until
+  a specific disjoint assignment. NEXT merge published taskrefs in reviewcopy, inspect semantic
+  overlap/unsupportedKraken cost boundaries, focused affectednativechecks, then ONE unchanged
+  authoritative combined full gate. R14thorough still running;925ARM source0525 is bounded
+  prior evidence, not integratedapproval. No phaseacceptance/mainmerge claim.
+
 - 2026-10-24, Codex01a16a93 / win-naji: first shared native Linux onffdfe8a44 finished
   48PASS/1FAIL/0skip, all1185pinsunchanged; original rawRED under SHARED-GATE-REPAIRS.
   Only NEW negative /private fixture expectedone rule while native scanner correctly produced
@@ -6523,6 +6541,7 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration | CLAIMED before merges; base9e0a31583 +published KR1/MV8/KR5/H1H2 refs. Shared49LinuxPASS; one costkernel semantic overlap under review. Focused resolution then ONE combined full gate; user merges main. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT + handoff_audit/H1 + kr4_review/H2; codex/p4-hardening-recovery | Claim f6424c666 before source edits. SOURCE FROZEN; independent reviews CLOSED; Windows755distinct causal union, scoped toolsPASS. First focused Linux next; full gate/ARM/phase acceptance OPEN. Canonical gate sources unchanged; user merges main. |
 | KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93 / mv14c_review, branch codex/kr1-risk-recovery | Source336f8432f, independent20/20 secondmutants and1091file identity complete. DraftPR7 dependsPR4; full gate PID46756/exec69186 RUNNING. Do not repeat/restart it. |

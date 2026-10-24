@@ -1,0 +1,50 @@
+{
+  "status": "SOURCE_FROZEN_TEST_API_CORRECTION_SCOPED_STATIC_GREEN_NATIVE_PENDING",
+  "source_pins": {
+    "src/trader_domain/venue_models.py": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+    "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+    "tests/unit/execution/test_venue_models.py": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+    "tests/unit/execution/test_venue_ports.py": "b2c5c985b450ae0ec167e4b32a2533c171798b74870dcbc0af002477daf20833"
+  },
+  "applied_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\token-owner-correction\\applied.json",
+    "sha256": "38597edf06b1ade4fb2459f9b7a95d8585fb50940e528cd11464bfbd4ce05fb0"
+  },
+  "patch_sha256": "feb0f72e99db17a7539887930a0fb9652537eeb01b0a8d8cdb4ffb0d616c389b",
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r5-token-owner-only\\receipt.json",
+    "sha256": "3187c5326fb642a2f03a3e8d56d1665e9e33e17935f88fcdad57c884b8612ca6",
+    "tools": "Ruff format unchanged / Ruff check PASS / strict mypy PASS; one changed test file only"
+  },
+  "native_red_preserved": {
+    "head": "3be56eda54c62cc3a90812a30c26febeeb8900ca",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-MODELS-SCOPE-V2\\P5-E1-MODELS-SCOPE-NATIVE\\result.json",
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-MODELS-SCOPE-V2\\P5-E1-MODELS-SCOPE-NATIVE\\run.log",
+    "log_sha256": "9dfddd79a9d78a37ddc9af3c13568cfc253b963222ac54d94709411abd2a2d75",
+    "passed": 143,
+    "failed": 5,
+    "source_unchanged": true
+  },
+  "exact_assertion_conditions_ast_preserved": true,
+  "positive_exact_dispatcher_and_four_forbidden_homes_preserved": true,
+  "old_to_new_parameter_labels": {
+    "trader.execution.dispatch": "src/trader/execution/dispatch.py",
+    "trader.execution.engine": "src/trader/execution/engine.py",
+    "trader_domain.venue_models": "src/trader_domain/venue_models.py",
+    "trader.adapters.binance.trade_face": "src/trader/adapters/binance/trade_face.py",
+    "trader.sys.service": "src/trader/sys/service/__init__.py"
+  },
+  "new_nodeids": [
+    "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[src/trader/execution/dispatch.py]",
+    "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[src/trader/execution/engine.py]",
+    "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[src/trader_domain/venue_models.py]",
+    "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[src/trader/adapters/binance/trade_face.py]",
+    "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[src/trader/sys/service/__init__.py]"
+  ],
+  "native_selection": [
+    "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token"
+  ],
+  "reuse": "143 original native successful cases retained. No native or pytest run by this author. Root must checkpoint/archive before native five failed cases only.",
+  "other_three_owned_paths_byte_exact": true,
+  "no_product_scanner_grants_policy_changes": true
+}

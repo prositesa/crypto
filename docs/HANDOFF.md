@@ -155,6 +155,32 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: H4 FIRST TWO NATIVE PACKS RELEASED AND RUNNING.
+  Cache-only driver source/root review closed; bounded runtime validation independently closed
+  fe863ed9: one green6-case baseline, four fresh PIDs17/24/31/38, genuine4callAssertionErrors,
+  AST-equivalent survivor6PASS, actual import-error child3/0credit. All3 byte/inventory restores,
+ 21 successful /work origins and complete1257 before/after maps verified; immutable source0431127.
+  Intentional validation host launcher3 is expected; Docker inner process0 is a separate status.
+  Validation earns0 H4 credit. Original raw and frozen bundle9a83048e remain preserved.
+
+  Own20 source/witness/novelty review c1dbf507 independently CLOSED, root read all exact edits.
+  Rebound catalogue2720047a retains24 rows:20 direct READY,3 conditional reserves+OWN08 BLOCKED.
+  R10 reviewer repaired provenance dispositions (2 original SESSION-NS E/V equivalents stay0),
+  preserved all58 rows, reviewed52 current primary functions and exact P5 reanchors:56READY.
+  Both packs use source0431127/1257 archivef8b3537, unchanged6slots/7200/300/gate profile,
+  separate offline containers/private /work, fresh Python per baseline/mutant and exact restores.
+  ACTUAL JOBS: OWN20-0431127 PID28460/exec35314, frozen bundled78496fe;
+  R10-0431127 PID14236/exec64762, frozen bundle4a9eafa3. Do not start duplicates.
+  Read h4-execution/launchers/<label>-result.json and runs/<label>/results.json first;
+  terminal receipts supersede this running checkpoint. MV14 owns independent own20 raw audit,
+  handoff_audit owns independent R10 raw audit; root owns Git/HANDOFF/publication.
+  All actual H4 kills remain unaccepted until causal raw review; this is not H4/full phase GREEN.
+  Other static inventories preserved: R0-R8 206 pending final review; R9 normalization ongoing;
+  R11 bounded11READY/457BLOCKED +41 historical exclusion witnesses, no resurrection;
+  remaining102main rows98READY/4numeric-trap BLOCKED, plus8 duplicate report witnesses0credit.
+  NEXT await only these two native results, review real failures and full restores, then continue
+  genuinely unexecuted packs. Never repeat closed234/H3177/R14three10000 or obsolete whole gates.
+
 - 2026-10-24, Codex01a16a93 / win-naji: residual integration closure GREEN focused234.
   Source0431127aa1b6b7889d03898bb63f9b39ac77c50a, native Linux3.14.8 x86_64:234 PASS,
   zero failures/errors/skips/deselected; pytest29.94s. All1257 source pins unchanged.
@@ -7165,7 +7191,7 @@ also answers U-KR-4 and half of U-KR-1).
 | Task | Machine | State |
 |---|---|---|
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | ACTIVE cache catalogues; root reviewed frozen harness and releases only three-row zero-credit validation after sync on corrected0431127 archive. All campaigns HOLD until independent native validation audit; >=20 new and task reapplication/gate pending. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | ACTIVE actual native own20 PID28460/exec35314 and R10 PID14236/exec64762 on immutable0431127, driver validation independently closed. Read terminal results before starting anything; fresh kills/remaining tables/H4 gate and V still pending. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT; PR9 | H3+R14 merged with file pins preserved; focused residual closure234PASS source0431127 and independent audit closed. Old180 whole terminalRED retained; ARM926 bounded. H4/final V pending, main user merge only. |

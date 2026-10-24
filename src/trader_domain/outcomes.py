@@ -34,6 +34,7 @@ class OutcomeClass(StrEnum):
     AUTH_OR_CLOCK = "AUTH_OR_CLOCK"
     STATE_CONFLICT = "STATE_CONFLICT"
     INDETERMINATE = "INDETERMINATE"
+    NOT_SENT = "NOT_SENT"
 
 
 class TransportPhase(StrEnum):

@@ -1,0 +1,158 @@
+{
+  "actual_image": {
+    "Architecture": "amd64",
+    "Id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "Os": "linux",
+    "RepoDigests": [
+      "trader-linux-test@sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    ]
+  },
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\launch-plan.json",
+    "sha256": "469f352dab3ecaf63cb04a474a6b35e0317bca5999efe4302d38d13d47507b3b"
+  },
+  "selected": {
+    "child_context": {
+      "cwd": "/work",
+      "environment": {
+        "HOME": "/home/tester",
+        "LANG": "C.UTF-8",
+        "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "PYTHONUTF8": "1",
+        "TZ": "UTC"
+      },
+      "install": [
+        "/opt/venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--isolated",
+        "--no-index",
+        "--no-deps",
+        "--no-build-isolation",
+        "--disable-pip-version-check",
+        "--quiet",
+        "-e",
+        "/work"
+      ]
+    },
+    "create_argv_template": [
+      "docker",
+      "create",
+      "--name",
+      "trader-linux-slot-DIAGNOSTIC-PREPARE-ONLY",
+      "--rm",
+      "--init",
+      "--pull=never",
+      "--platform",
+      "linux/amd64",
+      "--network",
+      "bridge",
+      "--user",
+      "1000:1000",
+      "--memory",
+      "4g",
+      "--workdir",
+      "/work",
+      "--label",
+      "trader.linux-gate=1",
+      "--label",
+      "trader.linux-gate.label=P4-R12-FAILURE-DIAGNOSTIC-59AC",
+      "--label",
+      "trader.linux-gate.step=run",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source,target=/src,readonly",
+      "--mount",
+      "type=volume,target=/scratch",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\bootstrap.public.toml,target=/etc/trader/bootstrap.toml,readonly",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py,target=/diagnostic/trace_cli.py,readonly",
+      "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "python",
+      "/diagnostic/trace_cli.py"
+    ],
+    "diagnostic_command": [
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "python",
+      "/diagnostic/trace_cli.py"
+    ],
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "memory": "4g",
+    "mounts": [
+      {
+        "kind": "bind",
+        "readonly": true,
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source",
+        "target": "/src"
+      },
+      {
+        "kind": "volume",
+        "readonly": false,
+        "source": "",
+        "target": "/scratch"
+      },
+      {
+        "kind": "bind",
+        "readonly": true,
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\bootstrap.public.toml",
+        "target": "/etc/trader/bootstrap.toml"
+      },
+      {
+        "kind": "bind",
+        "readonly": true,
+        "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py",
+        "target": "/diagnostic/trace_cli.py"
+      }
+    ],
+    "network": true,
+    "no_native_resource_clock_limits_source_test_or_exception_policy_changes": true,
+    "not_original_operator_acceptance_or_timing_weight_proof": true,
+    "original_actual_red_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\runs\\check\\result.json",
+      "sha256": "8283436c8a08b3842ecc9be0cce2ba2276bbd9af393030b8c2c912d317d75f7a"
+    },
+    "original_command": [
+      "python",
+      "-m",
+      "trader.admin.ctl",
+      "risk",
+      "check",
+      "--intent",
+      "tests/integration/risk/data/intent_btc_long.json"
+    ],
+    "original_runner": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\runner.py",
+      "sha256": "dc27d08a4a39e29bc498e9685dea65372171e3e7df64ab057142cb84ec1c7f7d"
+    },
+    "platform": "linux/amd64",
+    "runner": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\launch.py",
+      "sha256": "fea5d73af5c1ec60bf544bc0911e6ca654c5e8a775d7e32625506395fcac7f40"
+    },
+    "slots": 6,
+    "source_head": "59ac6ae2515365fbd17cb19191cd3c356742e8d4",
+    "source_manifest_sha256": "734ca39ea3440ba233c93efc56ed031593c0514b081596baf92f2dd8f8660d86",
+    "source_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\source-review.json",
+      "sha256": "9d261412fd1447ff9f10e56171e883dcbd5be8daf97dce809e2f00165a7f0040"
+    },
+    "timeout_s": 7200,
+    "trace": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py",
+      "sha256": "937ce59a36d8a94b162cd358be7f8d3333de58248ec5f67ad5fcc2d24e7ccf02"
+    },
+    "user": "1000:1000"
+  }
+}

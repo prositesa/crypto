@@ -1,0 +1,122 @@
+{
+  "src/trader_domain/risk_aggregate.py": [
+    {
+      "name": "pool_equity_agg",
+      "line": 213,
+      "source": "def pool_equity_agg(\n    rows: SettlementPool,\n    quote: SettlementQuote | None,\n    p_last: Decimal | None,\n    now_ms: int,\n    limits: SettlementLimits,\n) -> Decimal:\n    \"\"\"KR12 component equity: USDT haircut quantity plus the adverse USD residual.\n\n    ``rows`` keeps the original account totals AND currency rows: rows alone cannot give\n    marginEquity/open losses. A negative residual is a positive LOSS converted and negated,\n    so adverse rounding never improves equity. The live haircut is never a code constant.\n    \"\"\"\n    rows = SettlementPool.model_validate(rows.model_dump())\n    usdt = Fraction(0)\n    collateral = Fraction(0)\n    for row in rows.currencies:\n        if row.asset is SettlementAsset.USDT:\n            collateral += Fraction(row.collateral)\n            if row.quantity:\n                usdt += Fraction(row.quantity) * Fraction(row.collateral) / Fraction(row.value)\n    residual = _EXACT.subtract(\n        min(rows.collateral_value, rows.margin_equity),\n        _total(row.collateral for row in rows.currencies if row.asset is SettlementAsset.USDT),\n    )\n    role = FxRole.EQUITY if residual >= 0 else FxRole.LOSS\n    converted = to_aggregate_unit(\n        residual.copy_abs(), SettlementAsset.USD, role, quote, p_last, now_ms, limits\n    )\n    signed = Fraction(converted) if residual >= 0 else -Fraction(converted)\n    return _money_down(usdt + signed)"
+    },
+    {
+      "name": "pool_equity_last",
+      "line": 246,
+      "source": "def pool_equity_last(rows: SettlementPool, p_last: Decimal | None) -> Decimal:\n    \"\"\"Total-loss valuation at the last fresh p (par before the first), without forging age.\"\"\"\n    rows = SettlementPool.model_validate(rows.model_dump())\n    price = Fraction(1) if p_last is None else Fraction(p_last)\n    if price <= 0:\n        raise AggregateError(\"last fresh p is positive\")\n    usdt = sum(\n        (\n            Fraction(row.quantity) * Fraction(row.collateral) / Fraction(row.value)\n            for row in rows.currencies\n            if row.asset is SettlementAsset.USDT and row.quantity\n        ),\n        Fraction(0),\n    )\n    collateral = sum(\n        (Fraction(row.collateral) for row in rows.currencies if row.asset is SettlementAsset.USDT),\n        Fraction(0),\n    )\n    residual = Fraction(min(rows.collateral_value, rows.margin_equity)) - collateral\n    factor = min(Fraction(1), 1 / price) if residual >= 0 else max(Fraction(1), 1 / price)\n    return _money_down(usdt + residual * factor)"
+    }
+  ],
+  "src/trader_domain/risk_evaluate.py": [
+    {
+      "name": "evaluate",
+      "line": 975,
+      "source": "def evaluate(  # noqa: PLR0913 - the six operands, the prior and the AGGREGATE scope (MV14b)\n    intent: TradeIntent,\n    inputs: RiskInputs,\n    limits: RiskLimitSet | None,\n    state: RiskState | None,\n    derived: DerivedInputs | None,\n    policy: EvaluationPolicy | None,\n    *,\n    prior: GateAnswer | None = None,\n    aggregate: AggregateContext | None = None,\n) -> GateAnswer:\n    \"\"\"Stage B; every entry exception fails closed while reductions need no entry facts.\n\n    ``aggregate`` adds the AGGREGATE layer (module docstring): a risk-increasing intent is\n    approved only within both layers. A reduction never reads it (INV-20).\n    \"\"\"\n    effect = classify_effect(intent, inputs)\n    if effect is IntentEffect.RISK_REDUCING:\n        codes = () if reduce_only_valid(intent, inputs) else (RiskCode.REDUCE_ONLY_REQUIRED,)\n        return GateAnswer(\n            verdict=_verdict(intent, inputs, limits, effect=effect, codes=codes, policy=policy),\n            approval=None,\n        )\n    try:\n        inputs = inputs.canonical_snapshot()\n    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):\n        return _invalid_snapshot_answer(intent, inputs)\n    return _evaluate_increasing(\n        intent, inputs, limits, state, derived, policy, prior=prior, aggregate=aggregate\n    )"
+    },
+    {
+      "name": "evaluate_gates",
+      "line": 1870,
+      "source": "def evaluate_gates(\n    intent: TradeIntent,\n    inputs: RiskInputs,\n    limits: RiskLimitSet,\n    state: RiskState,\n    policy: EvaluationPolicy,\n    *,\n    aggregate: AggregateContext | None = None,\n) -> GateReport:\n    \"\"\"Recompute every entry gate from one immutable snapshot; reductions bypass all facts.\n    ``aggregate`` adds the raw refusals of the AGGREGATE layer.\"\"\"\n    if classify_effect(intent, inputs) is IntentEffect.RISK_REDUCING:\n        return GateReport(codes=(), notes=())\n    if policy.gate_policy is None:\n        return GateReport(\n            codes=catalogue_order((*policy.gate_codes, RiskCode.CALC_FAILURE)),\n            notes=(\"gate policy: UNKNOWN\",),\n        )\n    try:\n        inputs = inputs.canonical_snapshot()\n        return _GateRun(intent, inputs, limits, state, policy, aggregate).run()\n    except (ArithmeticError, ValueError, TypeError, KeyError, AttributeError):\n        return GateReport(\n            codes=catalogue_order((*policy.gate_codes, RiskCode.CALC_FAILURE)),\n            notes=(\"gate inputs or policy: INVALID\",),\n        )"
+    },
+    {
+      "name": "settlement",
+      "line": 1774,
+      "source": "def settlement(self) -> None:\n        \"\"\"KR12 basis scope and conservative aggregate total-loss headroom, never a venue pause.\"\"\"\n        if self.inputs.account(VenueId.KRAKEN) is None:\n            return\n        limits = self.policy.settlement_limits\n        if limits is None:\n            self.codes.add(RiskCode.SETTLEMENT_FX_UNKNOWN)\n            return\n        reading = settlement_reading(self.inputs, limits)\n        if self.venue is VenueId.KRAKEN:\n            code = entry_code(reading.state)\n            if code is not None:\n                self.codes.add(code)\n        context = self.scope\n        if context is None:\n            return\n        total = _present(self.policy.settlement_total_loss_fraction)\n        state = _present(context.state_of(RiskScope.aggregate()))\n        values = aggregate_valuation(\n            self.inputs,\n            self.policy.book_terms,\n            limits,\n            max_state_age_ns=_present(self.settings.operating_max_age_ns),\n        )\n        floor = Fraction(state.ledger.reference_capital) * (1 - Fraction(total))\n        if (\n            not quote_is_fresh(self.inputs.settlement, self.inputs.now_utc_ns // 1_000_000, limits)\n            and Fraction(values.approval_equity) <= floor\n        ):\n            self.codes.add(RiskCode.SETTLEMENT_FX_UNKNOWN)"
+    }
+  ],
+  "src/trader_domain/settlement.py": [
+    {
+      "name": "basis_state",
+      "line": 414,
+      "source": "def basis_state(\n    quote: SettlementQuote | None,\n    now_ms: int,\n    limits: SettlementLimits,\n    previous: BasisState,\n    since_ms: int | None,\n) -> BasisReading:\n    \"\"\"The basis state at ``now_ms`` after the held level ``previous`` and its clear clock\n    ``since_ms`` (module docstring; start with OK and None).\n\n    A stale or missing quote: UNKNOWN, ``previous`` still held, the clock stopped. A fresh quote\n    whose level ``_level_of(|1 - p|)`` is at or above ``previous``: that level, held, clock\n    stopped. Below a held level: while ``|1 - p|`` is at or above half the held level's entering\n    limit the clock stops; below it the clock runs from ``since_ms`` (or starts now), and once it\n    has run ``clear_s`` the held level clears ONE level, whose own clock starts now when ``|1 -\n    p|`` is already below its half.\n\n    Raises:\n        ValueError: ``previous`` is UNKNOWN or not a BasisState, ``since_ms`` is after\n            ``now_ms``, or an argument of the wrong kind.\n    \"\"\"\n    previous = _held_level(previous)\n    now = _time(now_ms, \"now\")\n    if since_ms is not None and _time(since_ms, \"the clear clock\") > now:\n        raise ValueError(\"the clear clock starts no later than now\")\n    settled = _limits(limits)\n    known = _quote(quote)\n    if known is None or not quote_is_fresh(known, now, settled):\n        return BasisReading(BasisState.UNKNOWN, previous, None)\n    distance = abs(_ONE - Fraction(known.usdt_usd))\n    level = _level_of(distance, settled)\n    if _RANK[level] >= _RANK[previous]:\n        return BasisReading(level, level, None)\n    if distance >= _entering(previous, settled) * _HALF:\n        return BasisReading(previous, previous, None)\n    start = now if since_ms is None else since_ms\n    if now - start < settled.clear_s * _MS_PER_S:\n        return BasisReading(previous, previous, start)\n    cleared = _BELOW[previous]\n    runs = cleared is not BasisState.OK and distance < _entering(cleared, settled) * _HALF\n    return BasisReading(cleared, cleared, now if runs else None)"
+    }
+  ],
+  "accepted_settlement_kernel": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\acceptance\\first990.json",
+    "sha256": "99f96a70967f314442c54d288b446ecda7ca45dc68f6a850f2c5d08e7cbef4f4",
+    "rows": [
+      {
+        "id": "H4-KR1-second-K1-1",
+        "path": "src/trader_domain/settlement.py",
+        "status": "ACCEPTED_CAUSAL_H4_KILL",
+        "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+        "mutant_sha256": "4e6db5d3e8290fb37764cb3cf5698a61eddda985a466404a8136e545015541e0",
+        "primary_nodes": [
+          "tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range"
+        ],
+        "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-KR1-second-K1-1-0c8af646e765.log",
+        "peer_review_sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+        "scope_limit": "actual retained named financial/report/validation contract; evaluator omissions still safely refused by verifier are not unsafe approvals"
+      },
+      {
+        "id": "H4-KR1-second-K1-2",
+        "path": "src/trader_domain/settlement.py",
+        "status": "ACCEPTED_CAUSAL_H4_KILL",
+        "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+        "mutant_sha256": "89fda2841e333f80992b802a8a813561924683e65100c29e9484a9b717ef1a36",
+        "primary_nodes": [
+          "tests/unit/risk/test_settlement.py::test_factors_match_fraction_oracle_across_the_full_basis_range"
+        ],
+        "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-KR1-second-K1-2-d0c7c64a8b7b.log",
+        "peer_review_sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+        "scope_limit": "actual retained named financial/report/validation contract; evaluator omissions still safely refused by verifier are not unsafe approvals"
+      },
+      {
+        "id": "H4-KR1-second-K1-3",
+        "path": "src/trader_domain/settlement.py",
+        "status": "ACCEPTED_CAUSAL_H4_KILL",
+        "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+        "mutant_sha256": "0f1e1ac6423fb99fa807a03b319dbde944499542406ff03c807c7da73f719971",
+        "primary_nodes": [
+          "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+        ],
+        "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-KR1-second-K1-3-c6684f8430f4.log",
+        "peer_review_sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+        "scope_limit": "actual retained named financial/report/validation contract; evaluator omissions still safely refused by verifier are not unsafe approvals"
+      },
+      {
+        "id": "H4-KR1-second-K1-4",
+        "path": "src/trader_domain/settlement.py",
+        "status": "ACCEPTED_CAUSAL_H4_KILL",
+        "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+        "mutant_sha256": "348e428317395339fd096a477d0d4aa9c5fc64a71b1aab204a042c8dd9b2a678",
+        "primary_nodes": [
+          "tests/unit/risk/test_settlement.py::test_manual_clock_hysteresis_clears_one_level_and_restarts_at_each_boundary"
+        ],
+        "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-KR1-second-K1-4-1014a7a7b8fa.log",
+        "peer_review_sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+        "scope_limit": "actual retained named financial/report/validation contract; evaluator omissions still safely refused by verifier are not unsafe approvals"
+      },
+      {
+        "id": "H4-KR1-second-K1-13",
+        "path": "src/trader_domain/settlement.py",
+        "status": "ACCEPTED_CAUSAL_H4_KILL",
+        "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+        "mutant_sha256": "7b8aa176dcaf0de7ccc11d366eb7f7cfe5f8645880ad71dad5ff6e177876b5f5",
+        "primary_nodes": [
+          "tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"
+        ],
+        "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-KR1-second-K1-13-ded040d69e4a.log",
+        "peer_review_sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+        "scope_limit": "actual retained named financial/report/validation contract; evaluator omissions still safely refused by verifier are not unsafe approvals"
+      },
+      {
+        "id": "H4-KR1-second-K1-14",
+        "path": "src/trader_domain/settlement.py",
+        "status": "ACCEPTED_CAUSAL_H4_KILL",
+        "base_sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+        "mutant_sha256": "d1262a6df839128451fe2325adc97d3a45a5ba30cd0606072adf7c463701c014",
+        "primary_nodes": [
+          "tests/unit/risk/test_settlement.py::test_flow_and_reference_have_the_equity_factor_not_the_loss_factor"
+        ],
+        "native_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\row-H4-KR1-second-K1-14-34d0b661fccb.log",
+        "peer_review_sha256": "2243c6eaacd7b9447815691822624f5a6683770e1dc2cd36a8f7423e264cdd3d",
+        "scope_limit": "actual retained named financial/report/validation contract; evaluator omissions still safely refused by verifier are not unsafe approvals"
+      }
+    ]
+  }
+}

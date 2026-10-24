@@ -151,6 +151,21 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: residual golden scope extension BEFORE edits:
+  handoff_audit owns tests/unit/risk/test_r10_record_golden.py AND new
+  tests/fixtures/risk/r10-approved-check-v2.json on PR9. The original v1 stays byte-exact
+  (4015B, SHA34ed528f/bodyef77487e) with literal and typed-readback coverage retained.
+  Independent fresh native probe and separate stdlib proof agree: ONLY VENUE open-position
+  used0.001->1/headroom5.999->5 atlimit6, plus dependent record hash. All operands, prices,
+  fees, quantity0.001, decision and input/policy/derived/limit hashes match exactly.
+  This is the approved H2 instrument-count correction (RK-S4b), not a new arithmetic change.
+  V2 is a prewritten literal4007B/SHA46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec,
+  body0a0fc932e75c7e5adedd2993f593bcae22397a0efa8b5ab4c908a961da264e9d. Current comparison adds
+  explicit count-row assertions; both editions get independent stdlib file/body and typed
+  readback checks. No expected fixture/hash generated during tests, no product edits.
+  NEXT sync this scope, apply reviewed two-leaf literal edition and test-only update, five
+  focused cases/static checks, independent review then root immutable Linux repair union.
+
 - 2026-10-24, Codex01a16a93 / win-naji: source180 whole gate TERMINAL RED, exec76400 closed.
   Both legs: 32819 PASS/131 FAIL/3 collection/115 SKIP. The exact old ledger accounts for
   5 failures+3 collection per leg; 126 new unique nodes produce252 leg findings, not252 defects.

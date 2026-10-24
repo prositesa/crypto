@@ -1,0 +1,256 @@
+"""SI6A peer/admission server component; actual execution and attestation are trusted ports.
+
+This is attestd.sock, not sbox's attest.sock. Its body uses the existing CallRun 512KiB bound.
+The listener must be bound by trusted composition. That composition must supply a finite
+whole-frame timeout: no sbox timeout, call deadline, episode or role mapping is guessed here.
+No CLI, account file, release verification, charter or authority ledger is implemented here.
+"""
+
+import asyncio
+import hashlib
+import math
+import re
+import socket
+import struct
+from contextlib import suppress
+from typing import Protocol, cast
+
+from trader_safebox import wire
+from trader_safebox.attestd.protocol import (
+    MAX_CALL_BYTES,
+    BoundCall,
+    CallRun,
+    ProtocolError,
+    bind_call,
+    decode_call,
+)
+from trader_safebox.attestd.slots import SlotPool, SlotRefused
+from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileError, ProfileTable
+
+_LENGTH_BYTES = 4
+_CREDENTIALS = struct.Struct("3i")
+_HASH = re.compile(r"[0-9a-f]{64}")
+
+
+class ServiceRefused(ValueError):
+    """A constant local refusal; never includes a prompt, backend exception or credential."""
+
+
+class ExecutionPort(Protocol):
+    """Future SAFE_BOX/IMAGE backend owns charter, actual pipe bytes and execution limits.
+
+    An implementation must cancel its operation when this await is cancelled. A test double
+    demonstrates coordination only; returning a frame is not proof of an actual CLI call.
+    """
+
+    async def execute(self, call: BoundCall) -> wire.AttestFrame: ...
+
+
+class AttestationPort(Protocol):
+    """Return exactly True only after the actual trusted receiver acknowledges these fields."""
+
+    async def submit(self, frame: wire.AttestFrame) -> bool: ...
+
+
+class _PeerSocket(Protocol):
+    @property
+    def family(self) -> int: ...
+
+    def getsockopt(self, level: int, option: int, size: int) -> bytes: ...
+
+
+def _seconds(milliseconds: int | None) -> float:
+    if type(milliseconds) is not int or milliseconds <= 0:
+        raise ServiceRefused("whole-frame timeout is not configured")
+    try:
+        seconds = milliseconds / 1000
+    except OverflowError:
+        raise ServiceRefused("invalid whole-frame timeout") from None
+    if not math.isfinite(seconds):
+        raise ServiceRefused("invalid whole-frame timeout")
+    return seconds
+
+
+def peer_uid(writer: asyncio.StreamWriter) -> int:
+    """Use Linux kernel credentials of this AF_UNIX connection, never a JSON field."""
+    option = getattr(socket, "SO_PEERCRED", None)
+    raw_socket = writer.get_extra_info("socket")
+    if type(option) is not int or raw_socket is None:
+        raise ServiceRefused("peer credentials unavailable")
+    peer = cast(_PeerSocket, raw_socket)
+    if peer.family != socket.AF_UNIX:
+        raise ServiceRefused("local socket required")
+    try:
+        credentials = peer.getsockopt(socket.SOL_SOCKET, option, _CREDENTIALS.size)
+        pid, uid, gid = _CREDENTIALS.unpack(credentials)
+    except (OSError, struct.error):
+        raise ServiceRefused("invalid peer credentials") from None
+    if pid <= 0 or uid < 0 or gid < 0:
+        raise ServiceRefused("invalid peer credentials")
+    return int(uid)
+
+
+async def read_call(reader: asyncio.StreamReader, *, frame_timeout_ms: int) -> CallRun:
+    """One timeout covers prefix AND body, so another byte never renews the allowance."""
+    async with asyncio.timeout(_seconds(frame_timeout_ms)):
+        header = await reader.readexactly(_LENGTH_BYTES)
+        length = int.from_bytes(header, "big")
+        if not 0 < length <= MAX_CALL_BYTES:
+            raise ProtocolError("invalid call frame size")
+        body = await reader.readexactly(length)
+        return decode_call(body)
+
+
+def _checked_frame(call: BoundCall, value: wire.AttestFrame) -> wire.AttestFrame:
+    if type(value) is not wire.AttestFrame:
+        raise ServiceRefused("invalid backend result")
+    frame = wire.decode(wire.AttestFrame, wire.encode(value))
+    request = call.request
+    if (
+        frame.provider_id,
+        frame.call_id,
+        frame.episode_id,
+        frame.call_kind,
+        frame.role,
+        frame.model,
+        frame.cli_version,
+    ) != (
+        call.profile.provider,
+        request.call_id,
+        request.episode_id,
+        request.kind,
+        request.role,
+        request.model,
+        call.profile.version,
+    ):
+        raise ServiceRefused("backend result is not bound to this call")
+    digests = (
+        frame.charter_core_sha256,
+        frame.system_sha256,
+        frame.prompt_sha256,
+        frame.answer_sha256,
+    )
+    if any(_HASH.fullmatch(digest) is None for digest in digests):
+        raise ServiceRefused("invalid backend digest")
+    if hashlib.sha256(frame.answer_bytes.encode("utf-8")).hexdigest() != frame.answer_sha256:
+        raise ServiceRefused("answer bytes differ from their digest")
+    if frame.t_end_ns < frame.t_start_ns:
+        raise ServiceRefused("invalid backend interval")
+    return frame
+
+
+class AttestServer:
+    """One-frame connections with an explicitly shared authoritative lease pool.
+
+    Unknown profile pins and missing trusted dependencies refuse. This component does not
+    turn an injected fake backend/receiver into a verified service or an authority.
+    """
+
+    def __init__(
+        self,
+        profiles: ProfileTable,
+        slots: SlotPool,
+        *,
+        execution: ExecutionPort | None = None,
+        attestation: AttestationPort | None = None,
+        frame_timeout_ms: int | None = None,
+    ) -> None:
+        if type(profiles) is not ProfileTable or type(slots) is not SlotPool:
+            raise ServiceRefused("invalid admission domain")
+        if not slots.matches(profiles):
+            raise ServiceRefused("pool and profiles differ")
+        if frame_timeout_ms is not None:
+            _seconds(frame_timeout_ms)
+        self._profiles = profiles
+        self._slots = slots
+        self._execution = execution
+        self._attestation = attestation
+        self._frame_timeout_ms = frame_timeout_ms
+
+    def _ready(self) -> int:
+        if self._execution is None or self._attestation is None:
+            raise ServiceRefused("trusted backend unavailable")
+        _seconds(self._frame_timeout_ms)
+        return cast(int, self._frame_timeout_ms)
+
+    async def start(self, listener: socket.socket) -> asyncio.AbstractServer:
+        """Use an already-bound trusted listener; create no path, chmod or release state."""
+        self._ready()
+        if (
+            listener.family != socket.AF_UNIX
+            or listener.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE) != socket.SOCK_STREAM
+            or listener.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) != 1
+        ):
+            raise ServiceRefused("bound local stream listener required")
+        return await asyncio.start_unix_server(self.handle_connection, sock=listener)
+
+    async def _produce(self, call: BoundCall) -> bytes:
+        self._ready()
+        execution, attestation = self._execution, self._attestation
+        if execution is None or attestation is None:
+            raise ServiceRefused("trusted backend unavailable")
+        try:
+            frame = _checked_frame(call, await execution.execute(call))
+            payload = wire.encode(frame)
+            if len(payload) > MAX_CALL_BYTES:
+                raise ServiceRefused("backend frame exceeds transport bound")
+            acknowledged = await attestation.submit(frame)
+        except Exception:
+            raise ServiceRefused("trusted backend refused") from None
+        if acknowledged is not True or wire.encode(frame) != payload:
+            raise ServiceRefused("attestation not acknowledged for these bytes")
+        return payload
+
+    async def _admitted_connection(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, profile: LaunchProfile
+    ) -> None:
+        """Internal path after kernel authentication; unit fixtures may supply synthetic profiles."""
+        timeout_ms = self._ready()
+        lease = self._slots.acquire(profile.provider)
+        try:
+            request = await read_call(reader, frame_timeout_ms=timeout_ms)
+            call = bind_call(request, peer_uid=profile.runner_uid, profiles=self._profiles)
+            if call.profile is not profile:
+                raise ServiceRefused("profile changed during admission")
+            work = asyncio.create_task(self._produce(call))
+            disconnect = asyncio.create_task(reader.read(1))
+            try:
+                done, _ = await asyncio.wait(
+                    (work, disconnect), return_when=asyncio.FIRST_COMPLETED
+                )
+                if disconnect in done:
+                    raise ServiceRefused("peer closed or sent another frame")
+                payload = work.result()
+                writer.write(len(payload).to_bytes(_LENGTH_BYTES, "big") + payload)
+                async with asyncio.timeout(_seconds(timeout_ms)):
+                    await writer.drain()
+            finally:
+                work.cancel()
+                disconnect.cancel()
+                await asyncio.gather(work, disconnect, return_exceptions=True)
+        finally:
+            self._slots.release(lease)
+
+    async def handle_connection(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
+        """Only this listener callback authenticates a network peer; refusal sends no body."""
+        try:
+            self._ready()
+            profile = self._profiles.for_peer(peer_uid(writer))
+            await self._admitted_connection(reader, writer, profile)
+        except (
+            ServiceRefused,
+            ProtocolError,
+            ProfileError,
+            SlotRefused,
+            wire.WireError,
+            asyncio.IncompleteReadError,
+            ConnectionError,
+            TimeoutError,
+        ):
+            return
+        finally:
+            writer.close()
+            with suppress(ConnectionError, OSError):
+                await writer.wait_closed()

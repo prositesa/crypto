@@ -1,20 +1,25 @@
-# CLI fixture corpus of the brain (task B5)
+# CLI fixture corpus of the brain (tasks B5 and B13)
 
-One JSON file per provider and scenario of the S01-S26 matrix (brain plan task B5), for the two
-wave-1 providers `claude_cli` (Claude Code 2.1.292) and `agy_cli` (Antigravity agy 1.3.5), plus
-three CAPTURED controls (`k01`, `k02`). `tests/unit/brain/test_fixture_conformance.py` runs every
+One JSON file per provider and scenario of the S01-S26 matrix (brain plan task B5), for the
+providers `claude_cli` (Claude Code 2.1.292), `agy_cli` (Antigravity agy 1.3.5) and, since task
+B13's Codex slice, `codex_cli` (Codex CLI 0.162.1), plus the CAPTURED controls (`k01`, `k02`).
+`tests/unit/brain/test_fixture_conformance.py` runs every
 file through `trader_domain.brain_cli` and checks the outcome it names, its provenance and that no
 secret is in it; the fake CLIs of task B6 replay the same files. The tests never read `.cache`.
 
 ## Provenance
 
-* **CAPTURED**: trimmed copies of the redacted O2 transcripts of 2026-10-15, recorded on the
+* **CAPTURED**: trimmed copies of the redacted O2 transcripts, recorded on the
   router container (Debian 13, arm64) with the plan's production flags by the capture kit:
   `.cache/brain-design/captures/claude/` (`s01-schema-valid.txt`, `s02-schema-fail.txt`,
   `s10-signed-out.txt`, `c01-status-in.txt`, `c01b-status-out.txt`, `c04-invalid-flag.txt`,
-  `c05-version.txt`) and `.cache/brain-design/captures/agy/` (`02-success.txt`,
+  `c05-version.txt`), `.cache/brain-design/captures/agy/` (`02-success.txt`,
   `03-schema-unsatisfiable.txt`, `04-invalid-flag.txt`, `05-version.txt`,
-  `s10-signed-out.txt`). Those folders are git-ignored; each fixture names its file and the
+  `s10-signed-out.txt`) and, from 2026-10-24, `.cache/brain-design/captures/codex/`
+  (`runB2-out.txt` the success call, `runC-out.txt` the schema-constrained answer,
+  `runB-out.txt` the dead-token call, `case1-login-status-20261024.txt`,
+  `case1b-login-status-signed-out.txt`, `case4-exec-invalid-flag.txt`, `case5-version.txt`).
+  Those folders are git-ignored; each fixture names its file and the
   first 16 hex digits of the file's sha256. Only standard output and standard error are kept
   (blank lines dropped); the capture headers (environment, argv, memory samples) are not.
 * **DOC**: a vendor text the brain plan cites (code.claude.com/docs/en/errors).

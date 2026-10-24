@@ -100,6 +100,17 @@ R14wholegate24696/exec95598, ARM46084/exec11785, thorough22320/exec80035 queued6
 Original3wholegates stillactive: KR1 46756/exec69186 source336f; MV8 21556/exec31832 sourcec414;
 KR5 39176/exec90055 sourcebf377. Read resultJSONs in canonicalcache beforepolling/restarting.
 No duplicatejob/repeatedsuccessfulcohort. HANDOFFNow has exactpaths+NEXT, branchdocsupdated.
-H1/H2savedpartialdelta inventories read-onlyunderway, no hardeningcodeapplied/newcampaign.
+H1/H2savedpartial recovery now CLAIMED before edits in f6424c666, separate branch
+codex/p4-hardening-recovery under canonical .claude/worktrees/codex-p4-hardening.
+Root owns shared evaluate/verify; handoff_audit owns state+bypass test, kr4_review owns
+book/money/sizing+arithmetic test. Frozen baselines H1 44PASS15actualFAIL, H2 1PASS10actualFAIL,
+zero collection/import errors. Selective fixes now H1 64distinctPASS + H2 11PASS. H1cleanup
+20affected rechecks no new unique credit, Ruff/format/strictmypyPASS. Shared compatibility
+300PASS5FAIL + owned368PASS1FAIL expose saved unconditional moneyquantum reservation bug;
+inverse100/3asset-per-contract counterexample also causally reproduced (2 allowed,3 valid).
+Native PoolCost whole-order rounded-margin+exact-fee inversion under implementation/review,
+no limit/default relaxation. Read newest HANDOFF/actual source pins before continuing;
+6oldboundaryFAIL and originalINFRA/staticRED preserved, full Linux hardening acceptanceOPEN.
+Canonical docs checkpoint4e124f10d publishedPR4; gate sources/archives unchanged.
 SI1frozenguardfileexistsinsavedpartialandneedsadoption; don'tinventoraddmissingARMpath.
 All PR4/5/6/7 unmerged; user'smainmerge. Existingsharedmemory ONLY. No allow-deletions.

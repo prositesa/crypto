@@ -14,7 +14,9 @@ module and sends core only the result: an answer text (still to be validated by
   item type, known or not, is recorded as a tool use), and the last completed ``agent_message``
   text of the one ``turn.completed``/``turn.failed`` final event is the schema answer. The codex
   stream is not captured end to end yet (O2 cases 2/3): the parsers fail closed on anything
-  outside that documented item model. All three give a
+  outside that documented item model. ``parse_grok_envelope`` reads the one captured Grok
+  envelope, taking its answer only from ``structuredOutput`` and keeping no cost estimate.
+  All four give a
   ``StreamParse``. Every line is strict JSON: numbers with a fraction are ``Decimal`` (never a
   float), ``NaN`` and a duplicate key are refused, nesting is judged before parsing. The answer
   is ONLY ``structured_output``: the ``result`` or ``response`` text is never parsed for an answer
@@ -805,6 +807,78 @@ def parse_codex_stream(lines: Iterable[str]) -> StreamParse:
     return reading.frozen()
 
 
+# --- grok JSON envelope ---------------------------------------------------------------------------
+
+_GROK_END_TURN: Final = "end_turn"
+"""The one success stopReason seen (O2 grok 02/02b/02c, CAPTURED); anything else is not an answer."""
+
+
+def _grok_usage(envelope: Mapping[str, object]) -> CallUsage:
+    """Tokens of the call (O2 grok 02, CAPTURED key names); ``total_cost_usd`` is never kept (the
+    corpus forbids captured cost figures, and the value is an estimate)."""
+    usage = _mapping(envelope, "usage") or {}
+    return CallUsage(
+        input_tokens=_count(usage, "input_tokens"),
+        cached_input_tokens=_count(usage, "cache_read_input_tokens"),
+        output_tokens=_count(usage, "output_tokens"),
+        reasoning_tokens=_count(usage, "reasoning_tokens"),
+        cost_usd_estimate=None,
+    )
+
+
+def _on_grok_envelope(reading: _Reading, envelope: Mapping[str, object]) -> None:
+    """The one grok envelope: the answer is ONLY the ``structuredOutput`` object; ``text`` is the
+    same answer as a string and ``thought`` a reasoning summary — neither is ever parsed for an
+    answer (O2 grok 02 key list, finding 3)."""
+    stop = _text(envelope, "stopReason")
+    reading.finals = 1
+    reading.final_subtype = stop
+    reading.final_ok = stop == _GROK_END_TURN
+    if not reading.final_ok:
+        reading.failure_text = _failure_text(_text(envelope, "error"))
+    if "structuredOutput" in envelope:
+        structured = envelope["structuredOutput"]
+        if not isinstance(structured, dict):
+            reading.structured_fault = _NOT_OBJECT
+        else:
+            compact = _json_text(structured)
+            if len(compact) > MAX_OUTPUT_JSON_BYTES:
+                reading.structured_fault = _TOO_LARGE
+            else:
+                reading.structured_output_json = compact
+    reading.num_turns = _count(envelope, "num_turns")
+    reading.usage = _grok_usage(envelope)
+    models = _mapping(envelope, "modelUsage") or {}
+    if len(models) > 1:
+        reading.refuse(ParseFault.BAD_EVENT, 1)
+    elif models:
+        reading.model_reported = _name(next(iter(models)))
+
+
+def parse_grok_envelope(text: str) -> StreamParse:
+    """Read Grok Build's ``--output-format json``: exactly one strict JSON object (O2 grok 02,
+    CAPTURED pretty-printed; a second object is TWO_FINALS). An unsatisfiable schema never
+    reaches here: grok hangs (O2 03b), and the runner's outer timeout is the answer (ABSTAIN).
+    """
+    reading = _Reading(ProviderId.GROK_CLI)
+    body = text.strip()
+    if not body:
+        reading.refuse(ParseFault.EMPTY, None)
+    elif len(text) > MAX_STDOUT_CHARS:
+        reading.refuse(ParseFault.TOO_LARGE, None)
+    else:
+        try:
+            envelope, rest = _first_object(body)
+        except _StrictJsonError as error:
+            reading.refuse(error.fault, 1)
+        else:
+            if rest.strip():
+                reading.refuse(_agy_rest_fault(rest.strip()), None)
+            else:
+                _on_grok_envelope(reading, envelope)
+    return reading.frozen()
+
+
 def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
     """The parse of one call's standard output, by the provider's ``output_kind``.
 
@@ -816,6 +890,8 @@ def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
         return parse_claude_stream(text.splitlines())
     if spec.output_kind is OutputKind.CODEX_JSONL:
         return parse_codex_stream(text.splitlines())
+    if spec.output_kind is OutputKind.GROK_JSON_ENVELOPE:
+        return parse_grok_envelope(text)
     return parse_agy_envelope(text)
 
 
@@ -945,6 +1021,50 @@ def parse_codex_login_status(text: str) -> AuthStatus:
     )
 
 
+_GROK_SIGNED_IN: Final = "You are logged in with grok.com."
+"""O2 grok 01 (CAPTURED, grok 1.0.52): the signed-in line of ``grok models``."""
+_GROK_SIGNED_OUT: Final = "You are not authenticated."
+"""O2 grok s11 (CAPTURED 2026-10-24): the signed-out line of ``grok models`` (exit 0 both ways:
+the TEXT carries the state)."""
+_GROK_AUTH_METHOD: Final = "grok.com"
+"""The account kind the signed-in line proves: a grok.com account sign-in, never an API key."""
+
+
+def parse_grok_models_status(text: str) -> AuthStatus:
+    """Read ``grok models`` (O2 CAPTURED 01 and s11): the state is in the TEXT on standard out
+    and the exit code is 0 in both. Signed in with grok.com: no reason. 'You are not
+    authenticated.': NOT_SIGNED_IN. Any other text is UNKNOWN with CLI_ERROR, never a guess (the
+    binary's 'No cached credentials found' string is UNVERIFIED output and is not used). The
+    account and the model list are never read.
+    """
+    lines = _anchored_lines(text)
+    signed_in = _GROK_SIGNED_IN in lines
+    signed_out = _GROK_SIGNED_OUT in lines
+    if signed_in and not signed_out:
+        return AuthStatus(
+            signed_in=True,
+            auth_method=_GROK_AUTH_METHOD,
+            api_provider=None,
+            plan=None,
+            reason=None,
+        )
+    if signed_out and not signed_in:
+        return AuthStatus(
+            signed_in=False,
+            auth_method=None,
+            api_provider=None,
+            plan=None,
+            reason=BrainReason.NOT_SIGNED_IN,
+        )
+    return AuthStatus(
+        signed_in=None,
+        auth_method=None,
+        api_provider=None,
+        plan=None,
+        reason=BrainReason.CLI_ERROR,
+    )
+
+
 def parse_status(provider: ProviderId, text: str) -> AuthStatus:
     """The status probe of ``provider``; a provider without a status command is UNKNOWN.
 
@@ -956,6 +1076,8 @@ def parse_status(provider: ProviderId, text: str) -> AuthStatus:
         return parse_claude_auth_status(text)
     if spec.status_parser is StatusParser.CODEX_LOGIN_STATUS:
         return parse_codex_login_status(text)
+    if spec.status_parser is StatusParser.GROK_MODELS_STATUS:
+        return parse_grok_models_status(text)
     return _UNKNOWN_STATUS
 
 

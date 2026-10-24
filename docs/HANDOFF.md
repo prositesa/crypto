@@ -161,6 +161,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: PR12 FULL DELIVERY HISTORY PRESERVED IN PR9.
+  Included final HANDOFF-only head 0e475029b7b7898c24277d47de6111c4983aaccb by ordinary merge; all product/test
+  blobs unchanged. Original complete HANDOFF and exact39addition/3replacement tail are
+  retained in this merge parent and pr-auto-merge-policy/preserved-tails; no update lost.
+  Current facts supersede that historical checkpoint's running-gate/user-only-merge wording.
+  Focused proof remains bounded: PR11 three properties exactly10000each, PR12 H3native177.
+  This permits closing duplicate delivery PR12 asSUPERSEDED intoPR9, notmain acceptance.
+  Current guardrepairf6a2364 native174PASS/cfbff546/full1272pinsunchanged; KR12/INDEP02 and
+  H4/finalV remain open. Preserve all producer-scoped evidence; do not rerun for docs-only merge.
+
 - 2026-10-24, Codex01a16a93 / win-naji: PR11 FULL DELIVERY HISTORY PRESERVED IN PR9.
   Included final HANDOFF-only head bdeb7d867b4cc732eaa4301ff02d3d969686fb59 by ordinary merge; all product/test
   blobs unchanged. Original complete HANDOFF and exact39addition/3replacement tail are

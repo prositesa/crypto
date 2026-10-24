@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="4.658" timestamp="2026-10-24T08:54:09.009842+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.ctl.test_paper_engine_end_to_end" name="test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]" time="0.822"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}&#10; +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='2b45bbab967a11ee4e2da1fd880f7383ed25a05695109b53c32ac8e98d43ea23', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='09f331ac6c777b5e7efd58df5f33ac076e66e27cbece5be2f14aa48446ca1464', gates=GateReport(codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)'))).decision">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+
+    @pytest.mark.parametrize("book", BOOKS, ids=[book.value for book in BOOKS])
+    def test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults(
+        defaults: Settings, book: RiskBook
+    ) -&gt; None:
+        """The engine reads the book's own PaperLeverageBound and D13's terms; the entry is APPROVED
+        (or clipped) with an executable approval, committed before the answer with its reservation
+        in the book's ledger; the inactive integrity gate says so on the verdict."""
+        runtime = _runtime(book=book)
+        assert _live_reservations(runtime, book) == {}
+        rig = _rig(runtime)
+        engine = _engine(runtime, defaults, rig)
+        collector = _collector_of(engine)
+        source = dict(collector._guards.virtual_leverage or {})[book]
+        assert type(source) is PaperLeverageBound
+        assert source._guard is runtime.guard
+        assert collector._terms == policy_terms_from_settings(
+            defaults, unkeyed=unkeyed_terms_from_settings(defaults)
+        )
+        intent = _btc_entry(rig)
+        answer = _evaluate(engine, intent)
+        verdict = answer.verdict
+        assert verdict.book is book
+&gt;       assert verdict.decision in APPROVED, verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}
+E        +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=&lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='2b45bbab967a11ee4e2da1fd880f7383ed25a05695109b53c32ac8e98d43ea23', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='09f331ac6c777b5e7efd58df5f33ac076e66e27cbece5be2f14aa48446ca1464', gates=GateReport(codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), notes=('guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)'))).decision
+
+tests/unit/ctl/test_paper_engine_end_to_end.py:112: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_paper_engine_end_to_end" name="test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]" time="0.663"><failure message="AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}&#10; +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='f1122768bf1875199b2b4296b20a7039caf91c0ba49aa4819f17f7c28b3394ff', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='913cfefb50ce1920b3a694c1021b6b9cc6e12c105ea14a03c850c6869b99d8e5', gates=GateReport(codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))).decision">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+book = &lt;RiskBook.PAPER: 'PAPER'&gt;
+
+    @pytest.mark.parametrize("book", BOOKS, ids=[book.value for book in BOOKS])
+    def test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults(
+        defaults: Settings, book: RiskBook
+    ) -&gt; None:
+        """The engine reads the book's own PaperLeverageBound and D13's terms; the entry is APPROVED
+        (or clipped) with an executable approval, committed before the answer with its reservation
+        in the book's ledger; the inactive integrity gate says so on the verdict."""
+        runtime = _runtime(book=book)
+        assert _live_reservations(runtime, book) == {}
+        rig = _rig(runtime)
+        engine = _engine(runtime, defaults, rig)
+        collector = _collector_of(engine)
+        source = dict(collector._guards.virtual_leverage or {})[book]
+        assert type(source) is PaperLeverageBound
+        assert source._guard is runtime.guard
+        assert collector._terms == policy_terms_from_settings(
+            defaults, unkeyed=unkeyed_terms_from_settings(defaults)
+        )
+        intent = _btc_entry(rig)
+        answer = _evaluate(engine, intent)
+        verdict = answer.verdict
+        assert verdict.book is book
+&gt;       assert verdict.decision in APPROVED, verdict.reason_codes
+E       AssertionError: (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E       assert &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; in {&lt;VerdictDecision.APPROVED: 'APPROVED'&gt;, &lt;VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'&gt;}
+E        +  where &lt;VerdictDecision.REJECTED: 'REJECTED'&gt; = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=&lt;RiskBook.PAPER: 'PAPER'&gt;, venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, effect=&lt;IntentEffect.RISK_INCREASING: 'RISK_INCREASING'&gt;, decision=&lt;VerdictDecision.REJECTED: 'REJECTED'&gt;, reason_codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=&lt;LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'&gt;, valid_until_utc_ns=None, inputs_hash='f1122768bf1875199b2b4296b20a7039caf91c0ba49aa4819f17f7c28b3394ff', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='913cfefb50ce1920b3a694c1021b6b9cc6e12c105ea14a03c850c6869b99d8e5', gates=GateReport(codes=(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))).decision
+
+tests/unit/ctl/test_paper_engine_end_to_end.py:112: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant" time="0.091"><failure message="AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=True, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)&#10;  &#10;  Matching attributes:&#10;  ['max_price_age_ns',&#10;   'stop_slippage_bps',&#10;   'entry_slippage_bps',&#10;   'operating_max_age_ns',&#10;   'bracket_max_age_ns',&#10;   'schedule_max_age_ns',&#10;   'integrity_max_age_ns']&#10;  Differing attributes:&#10;  ['integrity_enabled']&#10;  &#10;  Drill down into differing attribute integrity_enabled:&#10;    integrity_enabled: True != False">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
+        defaults: Settings,
+    ) -&gt; None:
+        """From the default settings: the price age is the shorter mark age (4 s, not the REST
+        6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+        schedule age the instrument metadata age (1 h) and the bracket age the shorter of it and
+        the guard's tier-table age (1 h too), the slippages 20 and 15 bps, the integrity gate
+        inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
+        for key, value in D13_DEFAULTS:
+            assert defaults.get(key) == value, key.name
+        terms = unkeyed_terms_from_settings(defaults)
+&gt;       assert terms == UnkeyedTerms(
+            max_price_age_ns=4000 * MS,
+            stop_slippage_bps=D(20),
+            entry_slippage_bps=D(15),
+            operating_max_age_ns=3000 * MS,
+            bracket_max_age_ns=3_600_000 * MS,
+            schedule_max_age_ns=3_600_000 * MS,
+            integrity_enabled=False,
+            integrity_max_age_ns=None,
+        )
+E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=True, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)
+E         
+E         Matching attributes:
+E         ['max_price_age_ns',
+E          'stop_slippage_bps',
+E          'entry_slippage_bps',
+E          'operating_max_age_ns',
+E          'bracket_max_age_ns',
+E          'schedule_max_age_ns',
+E          'integrity_max_age_ns']
+E         Differing attributes:
+E         ['integrity_enabled']
+E         
+E         Drill down into differing attribute integrity_enabled:
+E           integrity_enabled: True != False
+
+tests/unit/ctl/test_risk_engine_wiring.py:984: AssertionError</failure></testcase></testsuite></testsuites>

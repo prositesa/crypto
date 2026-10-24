@@ -1,0 +1,18 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_without_a_registered_guard_builds_a_closed_engine",
+   "kind": "failed",
+   "fingerprint": "ccf5d07fd96506f35c2624099665be6dfe62035f5ddb1a1f79a16bccb8eb0f84",
+   "lines": [
+    "E           TypeError: the bound reads the book's virtual guard, brackets and owned clock"
+   ]
+  }
+ ],
+ "skips": {}
+}

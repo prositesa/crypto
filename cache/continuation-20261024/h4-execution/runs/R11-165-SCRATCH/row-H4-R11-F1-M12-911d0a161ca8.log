@@ -1,0 +1,58 @@
+.....F.                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_rederivation_reads_every_financial_source_from_the_later_epoch[101-fee5-LIMIT-MARKET-later_entry5-500.25] _
+
+price = '101', fee = Decimal('0.0005'), held_kind = <OrderKind.LIMIT: 'LIMIT'>
+later_kind = <OrderKind.MARKET: 'MARKET'>
+later_entry = (Decimal('100'), Decimal('500')), native = '500.25'
+
+    @pytest.mark.parametrize(
+        ("price", "fee", "held_kind", "later_kind", "later_entry", "native"),
+        [
+            ("99", _FEE, _LIMIT, _LIMIT, _SAME, "505.25"),  # mark below a long's price: loss added
+            ("99.5", _FEE, _LIMIT, _LIMIT, _SAME, "502.75"),
+            ("101", _FEE, _LIMIT, _LIMIT, _SAME, "500.25"),  # a long LIMIT never gains from a mark
+            ("100", D(0), _LIMIT, _LIMIT, _SAME, "500"),  # cheaper: the caller keeps the original
+            ("99.5", _FEE, _MARKET, _LIMIT, _SAME, "503.740999"),
+            # The hold keeps its own LIMIT kind under a later MARKET entry (as MARKET: 506.76787875).
+            ("101", _FEE, _LIMIT, _MARKET, _SAME, "500.25"),
+            # The later entry differs in size and price (6 at 50): the hold keeps its own 5 at 100.
+            ("99", _FEE, _LIMIT, _LIMIT, (D(50), D(300)), "505.25"),
+        ],
+    )
+    def test_rederivation_reads_every_financial_source_from_the_later_epoch(
+        price: str,
+        fee: Decimal,
+        held_kind: OrderKind,
+        later_kind: OrderKind,
+        later_entry: tuple[Decimal, Decimal],
+        native: str,
+    ) -> None:
+        held_case, later_case = _held_epoch(
+            D(price), fee=fee, held_kind=held_kind, later_kind=later_kind, later_entry=later_entry
+        )
+        held, answer = _produce(held_case)
+        assert held_case[0].order_kind is held_kind
+        assert later_case[0].order_kind is later_kind
+        assert held.native_amount == (D("500.25") if held_kind is _LIMIT else D("501.245999"))
+        epoch, later = _produce(later_case)
+        assert later.approval is not None
+        if later_entry != _SAME:
+            view = held.reservation_spec.original
+            assert (view.quantity, view.entry_price) == (D(5), D(100))
+            assert (later.approval.quantity, later.approval.entry_price) == (D(6), D(50))
+        assert epoch.financial_projection != held.financial_projection
+        # Independent oracle: the HELD approval at the LATER read's instrument, market and fee.
+        e, v, index = _oracles((held_case[0], later_case[1], *held_case[2:]), answer)
+        actual = rederived_native_amount(held, epoch)
+        assert type(actual) is Decimal
+>       assert Fraction(actual) == _up(max(e, v) / index) == Fraction(D(native))
+E       AssertionError: assert Fraction(405414303, 800000) == Fraction(2001, 4)
+E        +  where Fraction(405414303, 800000) = Fraction(Decimal('506.76787875'))
+E        +  and   Fraction(2001, 4) = _up((Fraction(2001, 4) / Fraction(1, 1)))
+E        +    where Fraction(2001, 4) = max(Fraction(2001, 4), Fraction(2001, 4))
+
+tests/unit/risk/test_cash_requirement.py:535: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[101-fee5-LIMIT-MARKET-later_entry5-500.25]
+1 failed, 6 passed in 18.50s

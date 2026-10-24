@@ -1,0 +1,71 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant ____
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
+        defaults: Settings,
+    ) -> None:
+        """From the default settings: the price age is the shorter mark age (4 s, not the REST
+        6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+        schedule age the instrument metadata age (1 h) and the bracket age the shorter of it and
+        the guard's tier-table age (1 h too), the slippages 20 and 15 bps, the integrity gate
+        inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
+        for key, value in D13_DEFAULTS:
+            assert defaults.get(key) == value, key.name
+        terms = unkeyed_terms_from_settings(defaults)
+>       assert terms == UnkeyedTerms(
+            max_price_age_ns=4000 * MS,
+            stop_slippage_bps=D(20),
+            entry_slippage_bps=D(15),
+            operating_max_age_ns=3000 * MS,
+            bracket_max_age_ns=3_600_000 * MS,
+            schedule_max_age_ns=3_600_000 * MS,
+            integrity_enabled=False,
+            integrity_max_age_ns=None,
+        )
+E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('30'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)
+E         
+E         Matching attributes:
+E         ['max_price_age_ns',
+E          'stop_slippage_bps',
+E          'operating_max_age_ns',
+E          'bracket_max_age_ns',
+E          'schedule_max_age_ns',
+E          'integrity_enabled',
+E          'integrity_max_age_ns']
+E         Differing attributes:
+E         ['entry_slippage_bps']
+E         
+E         Drill down into differing attribute entry_slippage_bps:
+E           entry_slippage_bps: Decimal('30') != Decimal('15')
+
+tests/unit/ctl/test_risk_engine_wiring.py:984: AssertionError
+______ test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy ______
+
+runtime = VirtualAccountRuntime(clock_bundle=<trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7e08733aa660>, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(622793, 622793))))
+
+    def test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy(
+        runtime: VirtualAccountRuntime,
+    ) -> None:
+        """The two slippage constants are the guard's own numbers in the runtime's offline ceiling
+        view: 10^4 x its stop allowance a, and its smallest family entry cap; the integrity gate is
+        the plan's inactive default (P4:1548); the tier-table age is the safe box's fixed
+        INSTRUMENTS_MAX_AGE_S 3600 (si-design G7), stated."""
+        guard = runtime.guard
+        assert guard is not None
+        view = guard.ceilings()
+        assert view.slippage_allowance * 10_000 == D13_STOP_SLIPPAGE_BPS == D(20)
+>       assert min(view.max_slippage_bps.values()) == D13_ENTRY_SLIPPAGE_BPS == D(15)
+E       AssertionError: assert Decimal('15') == Decimal('30')
+E        +  where Decimal('15') = min(dict_values([Decimal('15'), Decimal('25'), Decimal('30'), Decimal('20'), Decimal('20')]))
+E        +    where dict_values([Decimal('15'), Decimal('25'), Decimal('30'), Decimal('20'), Decimal('20')]) = <built-in method values of mappingproxy object at 0x7e08735ade10>()
+E        +      where <built-in method values of mappingproxy object at 0x7e08735ade10> = mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('15'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('25'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('30'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')}).values
+E        +        where mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('15'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('25'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('30'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')}) = CeilingView(values=mappingproxy({<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('50'), <CeilingKey.LIQ_BUFFER_MULT: 'LIQ_BUFFER_MULT'>: Decimal('3'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.10'), <CeilingKey.OPEN_POSITIONS: 'OPEN_POSITIONS'>: Decimal('10'), <CeilingKey.MARGIN_MODE: 'MARGIN_MODE'>: <MarginMode.ISOLATED: 'ISOLATED'>}), liquidity=LiquidityLimits(min_quote_volume_24h=Decimal('5000000'), max_notional_share_of_volume_24h=Decimal('0.001'), new_listing_cooldown_hours=72, max_spread_bps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('15'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('25'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('30'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')})), max_slippage_bps=mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('15'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('25'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('30'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')}), allowed_families=(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>), gap_budget_on=True, f_v=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: Decimal('0.0006')}), slippage_allowance=Decimal('0.002'), m_min=Decimal('0.005'), band_tol_bps=BandToleranceRule(min_bps=Decimal('5'), min_ticks=2), version=1, sha256='f5e13c4208491293ab200e58ad0b8f93fba3a7425042a661a466df5616f5ec2f', as_of_ns=1792832035231820964).max_slippage_bps
+
+tests/unit/ctl/test_risk_engine_wiring.py:1090: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy
+2 failed in 3.50s

@@ -1,0 +1,73 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+   "kind": "failed",
+   "fingerprint": "de973271ba2427af67d5b4ee5f49193fc45c392b1c560d35431911536723591c",
+   "lines": [
+    "E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=None, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), ope",
+    "E",
+    "E         Matching attributes:",
+    "E         ['max_price_age_ns',",
+    "E          'stop_slippage_bps',",
+    "E          'entry_slippage_bps',",
+    "E          'operating_max_age_ns',",
+    "E          'bracket_max_age_ns',",
+    "E          'integrity_enabled',",
+    "E          'integrity_max_age_ns']",
+    "E         Differing attributes:",
+    "E         ['schedule_max_age_ns']",
+    "E",
+    "E         Drill down into differing attribute schedule_max_age_ns:",
+    "E           schedule_max_age_ns: None != 3600000000000"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter]",
+   "kind": "failed",
+   "fingerprint": "70cee73ac28e652f5c2916126733b4efe071e4cce4d61180083158a3e9e8327d",
+   "lines": [
+    "E       AssertionError: assert {'gate_policy.instrument_max_age_ns': 1800000000000, 'gate_policy.bracket_max_age_ns': 1800000000000} == {'gate_policy.instrument_max_age_ns': 1800000000000, 'gate_policy.bracket_max_age_ns': 1800000000000, 'gate_policy.schedule_max_age_ns': 1800000000000}",
+    "E",
+    "E         Common items:",
+    "E         {'gate_policy.bracket_max_age_ns': 1800000000000,",
+    "E          'gate_policy.instrument_max_age_ns': 1800000000000}",
+    "E         Right contains 1 more item:",
+    "E         {'gate_policy.schedule_max_age_ns': 1800000000000}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'gate_policy.instrument_max_age_ns': 1800000000000,",
+    "E               'gate_policy.bracket_max_age_ns': 1800000000000,",
+    "E         -     'gate_policy.schedule_max_age_ns': 1800000000000,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]",
+   "kind": "failed",
+   "fingerprint": "06c9c5d3ceb60ee3c4e92b65c681bca6d3e2bb389356e89686e42c48ab3e15c0",
+   "lines": [
+    "E       AssertionError: assert {'gate_policy.instrument_max_age_ns': 21600000000000} == {'gate_policy.instrument_max_age_ns': 21600000000000, 'gate_policy.schedule_max_age_ns': 21600000000000}",
+    "E",
+    "E         Common items:",
+    "E         {'gate_policy.instrument_max_age_ns': 21600000000000}",
+    "E         Right contains 1 more item:",
+    "E         {'gate_policy.schedule_max_age_ns': 21600000000000}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'gate_policy.instrument_max_age_ns': 21600000000000,",
+    "E         -     'gate_policy.schedule_max_age_ns': 21600000000000,",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

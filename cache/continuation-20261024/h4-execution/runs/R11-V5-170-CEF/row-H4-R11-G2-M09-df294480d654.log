@@ -1,0 +1,117 @@
+F......FF                                                                [100%]
+=================================== FAILURES ===================================
+___ test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant ____
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
+        defaults: Settings,
+    ) -> None:
+        """From the default settings: the price age is the shorter mark age (4 s, not the REST
+        6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+        schedule age the instrument metadata age (1 h) and the bracket age the shorter of it and
+        the guard's tier-table age (1 h too), the slippages 20 and 15 bps, the integrity gate
+        inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
+        for key, value in D13_DEFAULTS:
+            assert defaults.get(key) == value, key.name
+        terms = unkeyed_terms_from_settings(defaults)
+>       assert terms == UnkeyedTerms(
+            max_price_age_ns=4000 * MS,
+            stop_slippage_bps=D(20),
+            entry_slippage_bps=D(15),
+            operating_max_age_ns=3000 * MS,
+            bracket_max_age_ns=3_600_000 * MS,
+            schedule_max_age_ns=3_600_000 * MS,
+            integrity_enabled=False,
+            integrity_max_age_ns=None,
+        )
+E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=None, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)
+E         
+E         Matching attributes:
+E         ['max_price_age_ns',
+E          'stop_slippage_bps',
+E          'entry_slippage_bps',
+E          'operating_max_age_ns',
+E          'bracket_max_age_ns',
+E          'integrity_enabled',
+E          'integrity_max_age_ns']
+E         Differing attributes:
+E         ['schedule_max_age_ns']
+E         
+E         Drill down into differing attribute schedule_max_age_ns:
+E           schedule_max_age_ns: None != 3600000000000
+
+tests/unit/ctl/test_risk_engine_wiring.py:984: AssertionError
+_ test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter] _
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='data.max_age_ms.instrument_spec', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotati...2). An instrument's filters are at most this old for an entry", check=None, restrictable=False, secret_reference=False)
+text = '1800000'
+changed = {'gate_policy.instrument_max_age_ns': 1800000000000, 'gate_policy.bracket_max_age_ns': 1800000000000, 'gate_policy.schedule_max_age_ns': 1800000000000}
+
+    @pytest.mark.parametrize(
+        ("key", "text", "changed"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]
+    )
+    def test_each_key_d13_reads_moves_exactly_the_terms_it_governs(
+        defaults: Settings, key: AnyKey, text: str, changed: dict[str, object]
+    ) -> None:
+        """One HUMAN row of a key D13 reads changes exactly its own terms, to the shorter age where
+        two bounds meet: a longer REST mark age or account age leaves them as they were, and a
+        longer metadata age leaves the bracket age at the guard's 1 h."""
+        settings = _settings((row(key, text, actor=HUMAN),))
+        before, after = _d13_values(defaults), _d13_values(settings)
+>       assert {name: after[name] for name in before if before[name] != after[name]} == changed
+E       AssertionError: assert {'gate_policy.instrument_max_age_ns': 1800000000000, 'gate_policy.bracket_max_age_ns': 1800000000000} == {'gate_policy.instrument_max_age_ns': 1800000000000, 'gate_policy.bracket_max_age_ns': 1800000000000, 'gate_policy.schedule_max_age_ns': 1800000000000}
+E         
+E         Common items:
+E         {'gate_policy.bracket_max_age_ns': 1800000000000,
+E          'gate_policy.instrument_max_age_ns': 1800000000000}
+E         Right contains 1 more item:
+E         {'gate_policy.schedule_max_age_ns': 1800000000000}
+E         
+E         Full diff:
+E           {
+E               'gate_policy.instrument_max_age_ns': 1800000000000,
+E               'gate_policy.bracket_max_age_ns': 1800000000000,
+E         -     'gate_policy.schedule_max_age_ns': 1800000000000,
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:1074: AssertionError
+_ test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer] _
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='data.max_age_ms.instrument_spec', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotati...2). An instrument's filters are at most this old for an entry", check=None, restrictable=False, secret_reference=False)
+text = '21600000'
+changed = {'gate_policy.instrument_max_age_ns': 21600000000000, 'gate_policy.schedule_max_age_ns': 21600000000000}
+
+    @pytest.mark.parametrize(
+        ("key", "text", "changed"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]
+    )
+    def test_each_key_d13_reads_moves_exactly_the_terms_it_governs(
+        defaults: Settings, key: AnyKey, text: str, changed: dict[str, object]
+    ) -> None:
+        """One HUMAN row of a key D13 reads changes exactly its own terms, to the shorter age where
+        two bounds meet: a longer REST mark age or account age leaves them as they were, and a
+        longer metadata age leaves the bracket age at the guard's 1 h."""
+        settings = _settings((row(key, text, actor=HUMAN),))
+        before, after = _d13_values(defaults), _d13_values(settings)
+>       assert {name: after[name] for name in before if before[name] != after[name]} == changed
+E       AssertionError: assert {'gate_policy.instrument_max_age_ns': 21600000000000} == {'gate_policy.instrument_max_age_ns': 21600000000000, 'gate_policy.schedule_max_age_ns': 21600000000000}
+E         
+E         Common items:
+E         {'gate_policy.instrument_max_age_ns': 21600000000000}
+E         Right contains 1 more item:
+E         {'gate_policy.schedule_max_age_ns': 21600000000000}
+E         
+E         Full diff:
+E           {
+E               'gate_policy.instrument_max_age_ns': 21600000000000,
+E         -     'gate_policy.schedule_max_age_ns': 21600000000000,
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:1074: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter]
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]
+3 failed, 6 passed in 5.14s

@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_reads_every_financial_source_from_the_later_epoch[99-fee6-LIMIT-LIMIT-later_entry6-505.25]",
+   "kind": "failed",
+   "fingerprint": "39ddc7d0afcddd75220016cf74772428b5bb5b004a55768a1eecb82170c35463",
+   "lines": [
+    "E       AssertionError: assert Fraction(3001, 4) == Fraction(2021, 4)",
+    "E        +  where Fraction(3001, 4) = Fraction(Decimal('750.25'))",
+    "E        +  and   Fraction(2021, 4) = _up((Fraction(2021, 4) / Fraction(1, 1)))",
+    "E        +    where Fraction(2021, 4) = max(Fraction(2021, 4), Fraction(2021, 4))"
+   ]
+  }
+ ],
+ "skips": {}
+}

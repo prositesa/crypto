@@ -1,0 +1,58 @@
+{
+  "status": "PREPARED_ALL206_ORIGINALS_IN205_PHYSICAL_TRIALS_NOT_RELEASED",
+  "bundle_sha256": "f983e4d1e29f5711fc9ec9554609006cb939ca1bf1afad1cad3715ca0dae1f7b",
+  "originals": 206,
+  "selected_trials": 205,
+  "original169payloads_unchanged": true,
+  "duplicate_aliases": [
+    {
+      "canonical": "R2.R2-M4",
+      "target_key": [
+        "src/trader_domain/canonical_json.py",
+        "51bd4d74fc642518df067bbcb091998040dd7fd59893969207f9bd7b748eff34"
+      ],
+      "originals": [
+        {
+          "id": "R2.R2-M4",
+          "origin": {
+            "task": "R2",
+            "id": "R2-M4",
+            "catalogue": ".cache/p4-impl/R2/mutations.json",
+            "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+            "row_index": 4
+          },
+          "tests": [
+            "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+            "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_records.py::test_the_canonical_text_sorts_keys_and_has_no_white_space",
+            "tests/unit/risk/test_records.py::test_the_content_hash_is_the_sha256_of_the_canonical_text"
+          ]
+        },
+        {
+          "id": "R2.R2-M4b",
+          "origin": {
+            "task": "R2",
+            "id": "R2-M4b",
+            "catalogue": ".cache/p4-impl/R2/mutations.json",
+            "sha256": "6db2252c034fb8b0cb634efb33522c93f820f20c16faa743cbd9bd78e810cc94",
+            "row_index": 5
+          },
+          "tests": [
+            "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+            "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id"
+          ],
+          "primary_nodes": [
+            "tests/unit/risk/test_intent_schema.py::test_the_golden_intent_id",
+            "tests/unit/risk/test_intent_schema.py::test_every_key_field_changes_the_id"
+          ]
+        }
+      ],
+      "extra_distinct_credit": 0
+    }
+  ],
+  "old175_prepared_only_never_executed": true,
+  "no_automatic_semantic_exception_credit": true,
+  "phase_acceptance": false
+}

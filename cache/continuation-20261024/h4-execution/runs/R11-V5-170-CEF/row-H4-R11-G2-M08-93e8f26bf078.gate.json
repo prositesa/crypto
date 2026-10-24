@@ -1,0 +1,52 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "080a5d1b44de10bf5d91d42dadc8c8abbb93bbae5fdb62831dc6affa550bf718",
+   "lines": [
+    "E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_qua"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]",
+   "kind": "failed",
+   "fingerprint": "be6387fe964b5144502e10bf1028d32bfe84d8b5266ffb6b4d8b88daa4ad32ff",
+   "lines": [
+    "E       AssertionError: (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E       assert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+   "kind": "failed",
+   "fingerprint": "8e4be0769e814b8e5e573ea4a23844eced628d950ac3cef9e9dfa32a924b6c2d",
+   "lines": [
+    "E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=True, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('1",
+    "E",
+    "E         Matching attributes:",
+    "E         ['max_price_age_ns',",
+    "E          'stop_slippage_bps',",
+    "E          'entry_slippage_bps',",
+    "E          'operating_max_age_ns',",
+    "E          'bracket_max_age_ns',",
+    "E          'schedule_max_age_ns',",
+    "E          'integrity_max_age_ns']",
+    "E         Differing attributes:",
+    "E         ['integrity_enabled']",
+    "E",
+    "E         Drill down into differing attribute integrity_enabled:",
+    "E           integrity_enabled: True != False"
+   ]
+  }
+ ],
+ "skips": {}
+}

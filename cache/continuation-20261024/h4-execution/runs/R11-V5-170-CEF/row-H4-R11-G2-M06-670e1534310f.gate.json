@@ -1,0 +1,44 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+   "kind": "failed",
+   "fingerprint": "fba4044b8967746d4ef317a08a11ea04f8c82fc9e1b0a08884e415ff7630925a",
+   "lines": [
+    "E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('30'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('",
+    "E",
+    "E         Matching attributes:",
+    "E         ['max_price_age_ns',",
+    "E          'stop_slippage_bps',",
+    "E          'operating_max_age_ns',",
+    "E          'bracket_max_age_ns',",
+    "E          'schedule_max_age_ns',",
+    "E          'integrity_enabled',",
+    "E          'integrity_max_age_ns']",
+    "E         Differing attributes:",
+    "E         ['entry_slippage_bps']",
+    "E",
+    "E         Drill down into differing attribute entry_slippage_bps:",
+    "E           entry_slippage_bps: Decimal('30') != Decimal('15')"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy",
+   "kind": "failed",
+   "fingerprint": "6dff3a3cdfea404481779e7ca7666a978c49f4c199cd3f8c2aa2193221ff8276",
+   "lines": [
+    "E       AssertionError: assert Decimal('15') == Decimal('30')",
+    "E        +  where Decimal('15') = min(dict_values([Decimal('15'), Decimal('25'), Decimal('30'), Decimal('20'), Decimal('20')]))",
+    "E        +    where dict_values([Decimal('15'), Decimal('25'), Decimal('30'), Decimal('20'), Decimal('20')]) = <built-in method values of mappingproxy object at 0x?>()",
+    "E        +      where <built-in method values of mappingproxy object at 0x?> = mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('15'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('25'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('30'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_",
+    "E        +        where mappingproxy({<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('15'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('25'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('30'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')}) = Ceili"
+   ]
+  }
+ ],
+ "skips": {}
+}

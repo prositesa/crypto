@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.712" timestamp="2026-10-24T08:55:05.770241+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_decision_d13_refuses_settings_it_cannot_read" time="0.081"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'exact Settings'&#10;  Actual message: &quot;'builtin_function_or_method' object is not subscriptable&quot;">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_decision_d13_refuses_settings_it_cannot_read(defaults: Settings) -&gt; None:
+&gt;       with pytest.raises(TypeError, match="exact Settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'exact Settings'
+E         Actual message: "'builtin_function_or_method' object is not subscriptable"
+
+tests/unit/ctl/test_risk_engine_wiring.py:1096: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,47 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant ____
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
+        defaults: Settings,
+    ) -> None:
+        """From the default settings: the price age is the shorter mark age (4 s, not the REST
+        6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+        schedule age the instrument metadata age (1 h) and the bracket age the shorter of it and
+        the guard's tier-table age (1 h too), the slippages 20 and 15 bps, the integrity gate
+        inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
+        for key, value in D13_DEFAULTS:
+            assert defaults.get(key) == value, key.name
+        terms = unkeyed_terms_from_settings(defaults)
+>       assert terms == UnkeyedTerms(
+            max_price_age_ns=4000 * MS,
+            stop_slippage_bps=D(20),
+            entry_slippage_bps=D(15),
+            operating_max_age_ns=3000 * MS,
+            bracket_max_age_ns=3_600_000 * MS,
+            schedule_max_age_ns=3_600_000 * MS,
+            integrity_enabled=False,
+            integrity_max_age_ns=None,
+        )
+E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('0'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)
+E         
+E         Matching attributes:
+E         ['max_price_age_ns',
+E          'entry_slippage_bps',
+E          'operating_max_age_ns',
+E          'bracket_max_age_ns',
+E          'schedule_max_age_ns',
+E          'integrity_enabled',
+E          'integrity_max_age_ns']
+E         Differing attributes:
+E         ['stop_slippage_bps']
+E         
+E         Drill down into differing attribute stop_slippage_bps:
+E           stop_slippage_bps: Decimal('0') != Decimal('20')
+
+tests/unit/ctl/test_risk_engine_wiring.py:984: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant
+1 failed in 2.86s

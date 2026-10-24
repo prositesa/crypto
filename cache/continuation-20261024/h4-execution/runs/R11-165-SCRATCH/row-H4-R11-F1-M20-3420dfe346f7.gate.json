@@ -1,0 +1,46 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.75-True]",
+   "kind": "failed",
+   "fingerprint": "d1d56969005dcd260a1b501bedf92e454fca99bf9fb7d1e1abb7b51d6650ad20",
+   "lines": [
+    "E           assert Fraction(2001, 2) == Fraction(2011, 2)",
+    "E            +  where Fraction(2001, 2) = CashPublication(before=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=2, audit_head='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92'), baseline_record_hash='60d5bf4246c592f15e6b2aa8001326792e2c251d7f57ddef7840d09b19391acf', requirement=OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.74999999-False]",
+   "kind": "failed",
+   "fingerprint": "43b1a6205b6725c4bee552a1155e5902fce4862542e9971fb215ff57c13fc541",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#0000000d', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', reference_symbol"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_only_the_second_holds_missing_source_keeps_the_entry_refused[missing]",
+   "kind": "failed",
+   "fingerprint": "386c56b5ee22fb45df29c9a6899dd1e85ece33380468796a069bacfbcf724764",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#0000000d', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', reference_symbol"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_only_the_second_holds_missing_source_keeps_the_entry_refused[stale]",
+   "kind": "failed",
+   "fingerprint": "8fb3d4e9f859e6db4c89dc11ab75955a9b7d2ba83659339bf3397a78bc27e17e",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#0000000d', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', reference_symbol"
+   ]
+  }
+ ],
+ "skips": {}
+}

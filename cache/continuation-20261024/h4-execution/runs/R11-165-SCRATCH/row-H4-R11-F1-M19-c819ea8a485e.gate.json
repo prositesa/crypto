@@ -1,0 +1,47 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_charged_higher_at_one_read_is_charged_at_each_later_read_again[2001-True]",
+   "kind": "failed",
+   "fingerprint": "010f9e26cf698eb24ee89198b55d27c28fabe6c9fd6e578ce67428059689b641",
+   "lines": [
+    "E           assert Fraction(2001, 4) == (3 * Fraction(2001, 4))",
+    "E            +  where Fraction(2001, 4) = CashPublication(before=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=3, audit_head='60d5bf4246c592f15e6b2aa8001326792e2c251d7f57ddef7840d09b19391acf'), baseline_record_hash='e972854774626393693604508910ce9a0fc82e61f25f59b5b9f4f6d52d92b949', requirement=OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id",
+    "E            +  and   Fraction(2001, 4) = Fraction(2001, 4)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_a_hold_charged_higher_at_one_read_is_charged_at_each_later_read_again[2000.99999999-False]",
+   "kind": "failed",
+   "fingerprint": "c3b6dda045032c7e0a43862272a0776cbae9d583aaeb4f089389ba19c182bb91",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#0000000e', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', reference_symbol"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.75-True]",
+   "kind": "failed",
+   "fingerprint": "ee44e722e82c33aaf1196db8e906c8f5150fac6302baa11138491261bd92afa5",
+   "lines": [
+    "E           assert Fraction(2021, 4) == Fraction(2011, 2)",
+    "E            +  where Fraction(2021, 4) = CashPublication(before=AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=2, audit_head='49cf8a0f5060208881f2269f613a3c4e85b051415d2fd8434d3794dcfaa83d92'), baseline_record_hash='60d5bf4246c592f15e6b2aa8001326792e2c251d7f57ddef7840d09b19391acf', requirement=OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once[1505.74999999-False]",
+   "kind": "failed",
+   "fingerprint": "90dbe44ed1ae4f1a7a418ae3df3a5562e70b86ef4e2b01a188ce95c598ded0de",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = isinstance(Committed(receipt=DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#0000000d', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT', reference_symbol"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.759" timestamp="2026-10-24T08:53:44.591507+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant" time="0.087"><failure message="AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('0'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)&#10;  &#10;  Matching attributes:&#10;  ['max_price_age_ns',&#10;   'entry_slippage_bps',&#10;   'operating_max_age_ns',&#10;   'bracket_max_age_ns',&#10;   'schedule_max_age_ns',&#10;   'integrity_enabled',&#10;   'integrity_max_age_ns']&#10;  Differing attributes:&#10;  ['stop_slippage_bps']&#10;  &#10;  Drill down into differing attribute stop_slippage_bps:&#10;    stop_slippage_bps: Decimal('0') != Decimal('20')">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
+        defaults: Settings,
+    ) -&gt; None:
+        """From the default settings: the price age is the shorter mark age (4 s, not the REST
+        6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+        schedule age the instrument metadata age (1 h) and the bracket age the shorter of it and
+        the guard's tier-table age (1 h too), the slippages 20 and 15 bps, the integrity gate
+        inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
+        for key, value in D13_DEFAULTS:
+            assert defaults.get(key) == value, key.name
+        terms = unkeyed_terms_from_settings(defaults)
+&gt;       assert terms == UnkeyedTerms(
+            max_price_age_ns=4000 * MS,
+            stop_slippage_bps=D(20),
+            entry_slippage_bps=D(15),
+            operating_max_age_ns=3000 * MS,
+            bracket_max_age_ns=3_600_000 * MS,
+            schedule_max_age_ns=3_600_000 * MS,
+            integrity_enabled=False,
+            integrity_max_age_ns=None,
+        )
+E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('0'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)
+E         
+E         Matching attributes:
+E         ['max_price_age_ns',
+E          'entry_slippage_bps',
+E          'operating_max_age_ns',
+E          'bracket_max_age_ns',
+E          'schedule_max_age_ns',
+E          'integrity_enabled',
+E          'integrity_max_age_ns']
+E         Differing attributes:
+E         ['stop_slippage_bps']
+E         
+E         Drill down into differing attribute stop_slippage_bps:
+E           stop_slippage_bps: Decimal('0') != Decimal('20')
+
+tests/unit/ctl/test_risk_engine_wiring.py:984: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,58 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "54b8620fc1f6f91d5bfdad9057310620658ee2249d7105b8f897a737c2d83691",
+   "lines": [
+    "E       KeyError: <RiskBook.SIMULATION: 'SIMULATION'>"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]",
+   "kind": "failed",
+   "fingerprint": "87e1e60ca030b2116e62f58d3622f2057c657f4caff6b1d24a09f38ce9ba5c9b",
+   "lines": [
+    "E       KeyError: <RiskBook.PAPER: 'PAPER'>"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "7221c08be2dfebe6ba3183984b4b03119426f0173382b88f6baf5336f5130b0e",
+   "lines": [
+    "E       AssertionError: assert [] == [<RiskBook.SIMULATION: 'SIMULATION'>]",
+    "E",
+    "E         Right contains one more item: <RiskBook.SIMULATION: 'SIMULATION'>",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     <RiskBook.SIMULATION: 'SIMULATION'>,",
+    "E         - ]"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]",
+   "kind": "failed",
+   "fingerprint": "557ae9baf46f89eb0e60620abad912ff80a177443cecffcdc9e24a5a4a542bff",
+   "lines": [
+    "E       AssertionError: assert [] == [<RiskBook.PAPER: 'PAPER'>]",
+    "E",
+    "E         Right contains one more item: <RiskBook.PAPER: 'PAPER'>",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     <RiskBook.PAPER: 'PAPER'>,",
+    "E         - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

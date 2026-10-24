@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_decision_d13_refuses_settings_it_cannot_read _______________
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_decision_d13_refuses_settings_it_cannot_read(defaults: Settings) -> None:
+>       with pytest.raises(TypeError, match="exact Settings"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'exact Settings'
+E         Actual message: "'builtin_function_or_method' object is not subscriptable"
+
+tests/unit/ctl/test_risk_engine_wiring.py:1096: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_refuses_settings_it_cannot_read
+1 failed in 2.79s

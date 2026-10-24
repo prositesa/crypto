@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.437" timestamp="2026-10-24T08:53:08.539003+00:00" hostname="2aac68ac0e45"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_a_runtime_without_a_registered_guard_builds_a_closed_engine" time="0.585"><failure message="TypeError: the bound reads the book's virtual guard, brackets and owned clock">runtime = VirtualAccountRuntime(clock_bundle=&lt;trader.admin.ctl.clock_service.BinanceClockBundle object at 0x7aaaa3d39550&gt;, accou...ection_stable=True, usable_membership_stable=True, state_reasons_stable=True, uncertainty_bounds_ns=(621296, 621296))))
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7aaaa4f1e9e0&gt;
+
+    def test_a_runtime_without_a_registered_guard_builds_a_closed_engine(
+        runtime: VirtualAccountRuntime, defaults: Settings, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """A guard owner not registered in the current root (``paper_guard`` None) gives no guard
+        and no derived bound: the engine is still built, and it closes every entry (CALC_FAILURE,
+        the guard source unknown), never a default guard or bound."""
+        rig = _rig(runtime)
+        monkeypatch.setattr(runtime.clock_bundle.repository, "paper_guard", lambda _book: None)
+        assert runtime.guard is None
+        ports = {name: port for name, port in rig.ports.items() if name != "leverage"}
+&gt;       engine = build_risk_engine(defaults, runtime, unkeyed=rig.unkeyed, **ports)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/ctl/test_risk_engine_wiring.py:949: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/ctl/virtual_account.py:3025: in build_risk_engine
+    leverage = PaperLeverageBound(book, guard=guard, brackets=brackets, clock=clock)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;trader.risk.paper_leverage.PaperLeverageBound object at 0x7aaaa4a21010&gt;
+book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;, guard = None
+brackets = &lt;trader.risk.inputs.SyntheticBrackets object at 0x7aaaa4a21e80&gt;
+clock = &lt;trader.risk.inputs.RepositoryClock object at 0x7aaaa3dcb610&gt;
+
+    def __init__(
+        self,
+        book: RiskBook,
+        *,
+        guard: VirtualGuardSource,
+        brackets: BracketReader,
+        clock: DecisionClock,
+    ) -&gt; None:
+        if type(book) is not RiskBook or book is RiskBook.LIVE:
+            raise TypeError("a virtual leverage bound serves one non-LIVE book")
+        if not (
+            _serves(guard, VirtualGuardSource)
+            and _serves(brackets, BracketReader)
+            and _serves(clock, DecisionClock)
+        ):
+&gt;           raise TypeError("the bound reads the book's virtual guard, brackets and owned clock")
+E           TypeError: the bound reads the book's virtual guard, brackets and owned clock
+
+src/trader/risk/paper_leverage.py:108: TypeError</failure></testcase></testsuite></testsuites>

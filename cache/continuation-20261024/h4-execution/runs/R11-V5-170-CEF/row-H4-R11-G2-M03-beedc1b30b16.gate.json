@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 7
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[rest-shorter]",
+   "kind": "failed",
+   "fingerprint": "468d8c154ddd7c8b3824824e8c4745a201afabd10c909889b10f71c986f25fad",
+   "lines": [
+    "E       AssertionError: assert {} == {'book_terms.max_price_age_ns': 3500000000}",
+    "E",
+    "E         Right contains 1 more item:",
+    "E         {'book_terms.max_price_age_ns': 3500000000}",
+    "E",
+    "E         Full diff:",
+    "E         + {}",
+    "E         - {",
+    "E         -     'book_terms.max_price_age_ns': 3500000000,",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

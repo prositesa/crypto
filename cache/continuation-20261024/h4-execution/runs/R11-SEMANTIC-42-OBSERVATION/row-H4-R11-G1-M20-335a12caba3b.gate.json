@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector[time-beyond-int64]",
+   "kind": "failed",
+   "fingerprint": "607809fe34e9b0931b1dbb0abf100c3a10ca0f4339cc51604b7db373bed04223",
+   "lines": [
+    "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for GuardLeverageBound",
+    "E           as_of_utc_ns",
+    "E             Input should be less than or equal to 9223372036854775807 [type=less_than_equal, input_value=9223372036854775808, input_type=int]",
+    "E               For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal"
+   ]
+  }
+ ],
+ "skips": {}
+}

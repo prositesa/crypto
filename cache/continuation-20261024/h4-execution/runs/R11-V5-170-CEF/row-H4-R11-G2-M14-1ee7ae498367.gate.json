@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_refuses_settings_it_cannot_read",
+   "kind": "failed",
+   "fingerprint": "9a28b016314c28c81a68c41a20ba6fa94811fcb3e9d35d43652e0ff43113ee99",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'exact Settings'",
+    "E         Actual message: \"'builtin_function_or_method' object is not subscriptable\""
+   ]
+  }
+ ],
+ "skips": {}
+}

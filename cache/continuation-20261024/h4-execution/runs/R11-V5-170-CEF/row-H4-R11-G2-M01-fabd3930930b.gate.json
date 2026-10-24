@@ -1,0 +1,86 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+   "kind": "failed",
+   "fingerprint": "7da75ea250e891a8f321dd58ba803b27e91c40071412b6ad2775296edd5721c5",
+   "lines": [
+    "E       AssertionError: assert UnkeyedTerms(max_price_age_ns=6000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('",
+    "E",
+    "E         Matching attributes:",
+    "E         ['stop_slippage_bps',",
+    "E          'entry_slippage_bps',",
+    "E          'operating_max_age_ns',",
+    "E          'bracket_max_age_ns',",
+    "E          'schedule_max_age_ns',",
+    "E          'integrity_enabled',",
+    "E          'integrity_max_age_ns']",
+    "E         Differing attributes:",
+    "E         ['max_price_age_ns']",
+    "E",
+    "E         Drill down into differing attribute max_price_age_ns:",
+    "E           max_price_age_ns: 6000000000 != 4000000000"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[mark-shorter]",
+   "kind": "failed",
+   "fingerprint": "69d678540a9194e7e50bdd7da9f7b57f5daab8fa970bae3b030b35596029a7ea",
+   "lines": [
+    "E       AssertionError: assert {} == {'book_terms.max_price_age_ns': 3999000000}",
+    "E",
+    "E         Right contains 1 more item:",
+    "E         {'book_terms.max_price_age_ns': 3999000000}",
+    "E",
+    "E         Full diff:",
+    "E         + {}",
+    "E         - {",
+    "E         -     'book_terms.max_price_age_ns': 3999000000,",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[rest-shorter]",
+   "kind": "failed",
+   "fingerprint": "7c6a69a32289c88cb60a658bfaed31c57e0a8fc2d8189669357117f342339a23",
+   "lines": [
+    "E       AssertionError: assert {'book_terms.max_price_age_ns': 4000000000} == {'book_terms.max_price_age_ns': 3500000000}",
+    "E",
+    "E         Differing items:",
+    "E         {'book_terms.max_price_age_ns': 4000000000} != {'book_terms.max_price_age_ns': 3500000000}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E         -     'book_terms.max_price_age_ns': 3500000000,",
+    "E         ?                                    ^^",
+    "E         +     'book_terms.max_price_age_ns': 4000000000,",
+    "E         ?                                    ^^",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[rest-longer]",
+   "kind": "failed",
+   "fingerprint": "1fdcc5628577230fb36770bb5e553c69606be5586244fbe24b8a1e9369da7a14",
+   "lines": [
+    "E       AssertionError: assert {'book_terms.max_price_age_ns': 6001000000} == {}",
+    "E",
+    "E         Left contains 1 more item:",
+    "E         {'book_terms.max_price_age_ns': 6001000000}",
+    "E",
+    "E         Full diff:",
+    "E         - {}",
+    "E         + {",
+    "E         +     'book_terms.max_price_age_ns': 6001000000,",
+    "E         + }"
+   ]
+  }
+ ],
+ "skips": {}
+}

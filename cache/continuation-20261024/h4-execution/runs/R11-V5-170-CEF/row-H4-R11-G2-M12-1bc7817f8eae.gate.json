@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+   "kind": "failed",
+   "fingerprint": "3edf5c13d9a218962273f2fe61e3fee6c03f0ac43a3c8a62f050b86684695ec0",
+   "lines": [
+    "E       AssertionError: assert PolicyTerms(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decima",
+    "E        +  where PolicyTerms(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.975'), c"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_settings_keys_become_the_terms_in_their_units",
+   "kind": "failed",
+   "fingerprint": "655ff1976c38c33ad7b42244dc872fa12e1d8c62b2e428c7b9ec22b59d966b67",
+   "lines": [
+    "E       AssertionError: assert 4000000000 == 7000000000",
+    "E        +  where 4000000000 = BookTerms(max_account_age_ns=10000000000, max_price_age_ns=4000000000, stress_moves=mappingproxy({}), clusters=()).max_price_age_ns",
+    "E        +    where BookTerms(max_account_age_ns=10000000000, max_price_age_ns=4000000000, stress_moves=mappingproxy({}), clusters=()) = PolicyTerms(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, co",
+    "E        +  and   7000000000 = UnkeyedTerms(max_price_age_ns=7000000000, stop_slippage_bps=Decimal('1'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=9000000000, bracket_max_age_ns=None, schedule_max_age_ns=11000000000, integrity_enabled=True, integrity_max_age_ns=8000000000).max_price_age_ns"
+   ]
+  }
+ ],
+ "skips": {}
+}

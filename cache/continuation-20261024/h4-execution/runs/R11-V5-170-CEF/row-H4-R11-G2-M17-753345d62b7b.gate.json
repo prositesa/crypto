@@ -1,0 +1,39 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]",
+   "kind": "failed",
+   "fingerprint": "b62d580b13013ddfe83d22a58c80c11fe92b3edb238ee476dbcb52302f899945",
+   "lines": [
+    "E       AssertionError: assert {'gate_policy.instrument_max_age_ns': 21600000000000, 'gate_policy.bracket_max_age_ns': 7200000000000, 'gate_policy.schedule_max_age_ns': 21600000000000} == {'gate_policy.instrument_max_age_ns': 21600000000000, 'gate_policy.schedule_max_age_ns': 21600000000000}",
+    "E",
+    "E         Common items:",
+    "E         {'gate_policy.instrument_max_age_ns': 21600000000000,",
+    "E          'gate_policy.schedule_max_age_ns': 21600000000000}",
+    "E         Left contains 1 more item:",
+    "E         {'gate_policy.bracket_max_age_ns': 7200000000000}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'gate_policy.instrument_max_age_ns': 21600000000000,",
+    "E         +     'gate_policy.bracket_max_age_ns': 7200000000000,",
+    "E               'gate_policy.schedule_max_age_ns': 21600000000000,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy",
+   "kind": "failed",
+   "fingerprint": "d009842cff25cd654844069610b83aa7d17192c42cc01cabd39701eb90a6219e",
+   "lines": [
+    "E       assert 7200000 == (3600 * 1000)"
+   ]
+  }
+ ],
+ "skips": {}
+}

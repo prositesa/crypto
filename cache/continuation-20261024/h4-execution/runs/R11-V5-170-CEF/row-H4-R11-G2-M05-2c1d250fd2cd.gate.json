@@ -1,0 +1,32 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+   "kind": "failed",
+   "fingerprint": "7290802b2c0208d03915c28958d39d951bb4b4bfc655a06ccab1c816e8a1bd95",
+   "lines": [
+    "E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('0'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('1",
+    "E",
+    "E         Matching attributes:",
+    "E         ['max_price_age_ns',",
+    "E          'entry_slippage_bps',",
+    "E          'operating_max_age_ns',",
+    "E          'bracket_max_age_ns',",
+    "E          'schedule_max_age_ns',",
+    "E          'integrity_enabled',",
+    "E          'integrity_max_age_ns']",
+    "E         Differing attributes:",
+    "E         ['stop_slippage_bps']",
+    "E",
+    "E         Drill down into differing attribute stop_slippage_bps:",
+    "E           stop_slippage_bps: Decimal('0') != Decimal('20')"
+   ]
+  }
+ ],
+ "skips": {}
+}

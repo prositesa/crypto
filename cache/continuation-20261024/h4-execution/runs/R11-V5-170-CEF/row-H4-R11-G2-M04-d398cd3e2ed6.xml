@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="9" time="3.529" timestamp="2026-10-24T08:53:36.374874+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant" time="0.086"><failure message="AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=10000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)&#10;  &#10;  Matching attributes:&#10;  ['max_price_age_ns',&#10;   'stop_slippage_bps',&#10;   'entry_slippage_bps',&#10;   'bracket_max_age_ns',&#10;   'schedule_max_age_ns',&#10;   'integrity_enabled',&#10;   'integrity_max_age_ns']&#10;  Differing attributes:&#10;  ['operating_max_age_ns']&#10;  &#10;  Drill down into differing attribute operating_max_age_ns:&#10;    operating_max_age_ns: 10000000000 != 3000000000">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+
+    def test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant(
+        defaults: Settings,
+    ) -&gt; None:
+        """From the default settings: the price age is the shorter mark age (4 s, not the REST
+        6 s), the operating age the shorter of the account and the guard-facts ages (3 s), the
+        schedule age the instrument metadata age (1 h) and the bracket age the shorter of it and
+        the guard's tier-table age (1 h too), the slippages 20 and 15 bps, the integrity gate
+        inactive with no age. Omitting ``unkeyed`` is stating exactly these."""
+        for key, value in D13_DEFAULTS:
+            assert defaults.get(key) == value, key.name
+        terms = unkeyed_terms_from_settings(defaults)
+&gt;       assert terms == UnkeyedTerms(
+            max_price_age_ns=4000 * MS,
+            stop_slippage_bps=D(20),
+            entry_slippage_bps=D(15),
+            operating_max_age_ns=3000 * MS,
+            bracket_max_age_ns=3_600_000 * MS,
+            schedule_max_age_ns=3_600_000 * MS,
+            integrity_enabled=False,
+            integrity_max_age_ns=None,
+        )
+E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=10000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None)
+E         
+E         Matching attributes:
+E         ['max_price_age_ns',
+E          'stop_slippage_bps',
+E          'entry_slippage_bps',
+E          'bracket_max_age_ns',
+E          'schedule_max_age_ns',
+E          'integrity_enabled',
+E          'integrity_max_age_ns']
+E         Differing attributes:
+E         ['operating_max_age_ns']
+E         
+E         Drill down into differing attribute operating_max_age_ns:
+E           operating_max_age_ns: 10000000000 != 3000000000
+
+tests/unit/ctl/test_risk_engine_wiring.py:984: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_each_key_d13_reads_moves_exactly_the_terms_it_governs[mark-shorter]" time="0.087" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_each_key_d13_reads_moves_exactly_the_terms_it_governs[rest-shorter]" time="0.089" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_each_key_d13_reads_moves_exactly_the_terms_it_governs[rest-longer]" time="0.089" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_each_key_d13_reads_moves_exactly_the_terms_it_governs[account-shorter]" time="0.089" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_each_key_d13_reads_moves_exactly_the_terms_it_governs[account-longer]" time="0.088"><failure message="AssertionError: assert {'book_terms.max_account_age_ns': 10001000000, 'gate_policy.operating_max_age_ns': 10001000000} == {'book_terms.max_account_age_ns': 10001000000}&#10;  &#10;  Common items:&#10;  {'book_terms.max_account_age_ns': 10001000000}&#10;  Left contains 1 more item:&#10;  {'gate_policy.operating_max_age_ns': 10001000000}&#10;  &#10;  Full diff:&#10;    {&#10;        'book_terms.max_account_age_ns': 10001000000,&#10;  +     'gate_policy.operating_max_age_ns': 10001000000,&#10;    }">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='recon.account_max_age_ms', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=None...account state older than this gives CALC_FAILURE for an entry', check=None, restrictable=False, secret_reference=False)
+text = '10001', changed = {'book_terms.max_account_age_ns': 10001000000}
+
+    @pytest.mark.parametrize(
+        ("key", "text", "changed"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]
+    )
+    def test_each_key_d13_reads_moves_exactly_the_terms_it_governs(
+        defaults: Settings, key: AnyKey, text: str, changed: dict[str, object]
+    ) -&gt; None:
+        """One HUMAN row of a key D13 reads changes exactly its own terms, to the shorter age where
+        two bounds meet: a longer REST mark age or account age leaves them as they were, and a
+        longer metadata age leaves the bracket age at the guard's 1 h."""
+        settings = _settings((row(key, text, actor=HUMAN),))
+        before, after = _d13_values(defaults), _d13_values(settings)
+&gt;       assert {name: after[name] for name in before if before[name] != after[name]} == changed
+E       AssertionError: assert {'book_terms.max_account_age_ns': 10001000000, 'gate_policy.operating_max_age_ns': 10001000000} == {'book_terms.max_account_age_ns': 10001000000}
+E         
+E         Common items:
+E         {'book_terms.max_account_age_ns': 10001000000}
+E         Left contains 1 more item:
+E         {'gate_policy.operating_max_age_ns': 10001000000}
+E         
+E         Full diff:
+E           {
+E               'book_terms.max_account_age_ns': 10001000000,
+E         +     'gate_policy.operating_max_age_ns': 10001000000,
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:1074: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_each_key_d13_reads_moves_exactly_the_terms_it_governs[facts]" time="0.088"><failure message="AssertionError: assert {'max_guard_age_ns': 2999000000} == {'max_guard_age_ns': 2999000000, 'gate_policy.operating_max_age_ns': 2999000000}&#10;  &#10;  Common items:&#10;  {'max_guard_age_ns': 2999000000}&#10;  Right contains 1 more item:&#10;  {'gate_policy.operating_max_age_ns': 2999000000}&#10;  &#10;  Full diff:&#10;    {&#10;        'max_guard_age_ns': 2999000000,&#10;  -     'gate_policy.operating_max_age_ns': 2999000000,&#10;    }">defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+key = Key(name='risk.guard.facts_max_age_ms', cls=&lt;KeyClass.H: 'H'&gt;, annotation=typing.Annotated[int, FieldInfo(annotation=N...Plan amendment 8: the oldest guard snapshot an entry may cite', check=None, restrictable=False, secret_reference=False)
+text = '2999'
+changed = {'max_guard_age_ns': 2999000000, 'gate_policy.operating_max_age_ns': 2999000000}
+
+    @pytest.mark.parametrize(
+        ("key", "text", "changed"), [row[1:] for row in D13_ROWS], ids=[row[0] for row in D13_ROWS]
+    )
+    def test_each_key_d13_reads_moves_exactly_the_terms_it_governs(
+        defaults: Settings, key: AnyKey, text: str, changed: dict[str, object]
+    ) -&gt; None:
+        """One HUMAN row of a key D13 reads changes exactly its own terms, to the shorter age where
+        two bounds meet: a longer REST mark age or account age leaves them as they were, and a
+        longer metadata age leaves the bracket age at the guard's 1 h."""
+        settings = _settings((row(key, text, actor=HUMAN),))
+        before, after = _d13_values(defaults), _d13_values(settings)
+&gt;       assert {name: after[name] for name in before if before[name] != after[name]} == changed
+E       AssertionError: assert {'max_guard_age_ns': 2999000000} == {'max_guard_age_ns': 2999000000, 'gate_policy.operating_max_age_ns': 2999000000}
+E         
+E         Common items:
+E         {'max_guard_age_ns': 2999000000}
+E         Right contains 1 more item:
+E         {'gate_policy.operating_max_age_ns': 2999000000}
+E         
+E         Full diff:
+E           {
+E               'max_guard_age_ns': 2999000000,
+E         -     'gate_policy.operating_max_age_ns': 2999000000,
+E           }
+
+tests/unit/ctl/test_risk_engine_wiring.py:1074: AssertionError</failure></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-shorter]" time="0.087" /><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_each_key_d13_reads_moves_exactly_the_terms_it_governs[instrument-longer]" time="0.085" /></testsuite></testsuites>

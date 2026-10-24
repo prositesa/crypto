@@ -1,0 +1,180 @@
+{
+  "schema": "h4-composite-driver-independent-source-review-v1",
+  "status": "CLOSED_SOURCE_APPROVAL_NATIVE_CONTROLS_PENDING",
+  "reviewer": "mv14c_review",
+  "utc": "2026-10-24T08:54:27.542843+00:00",
+  "author_source_review_sha256": "b0fc991e3324050888b7262f5de404aced41d1983ad43b8a55fe0d3f6b31af91",
+  "base_driver_pins": {
+    "common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+    "host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "inner.py": "23b12e2af35e3a62b986f5107574a2e121a304e59a088b1a48ac9c211a99f4b0"
+  },
+  "proposal_driver_pins": {
+    "common.py": "55b011a86a8629021e5eb8879706f70db4df46815007386a986ae7eb2feb5d90",
+    "fresh_pytest.py": "438e8455378206fea8ee403dbdca33f0e318be102533b15da3a24e633c433c54",
+    "host.py": "6958988caa844f45135de6de622fd64fad194a8f6b1896cf133a37f822850b77",
+    "inner.py": "cd13b68c313d49f6cd82df49c2b1db8471c0dbe37b946ee856f8a0bffda35b17"
+  },
+  "source_patch_sha256": "08208a3a2de2dfede343c107cd5d2c3d473730cb7dc64620fd799524479582bd",
+  "unchanged_function_AST_independently_verified": {
+    "common.py": [
+      "sha",
+      "encoded",
+      "save",
+      "read",
+      "relative",
+      "inside",
+      "check_manifest",
+      "inventory",
+      "bytecode",
+      "clean_private_bytecode",
+      "_scopes",
+      "changed_bytes",
+      "node_matches",
+      "module_name",
+      "label_for"
+    ],
+    "fresh_pytest.py": [
+      "main.origins",
+      "main.RuntimeProof.pytest_collection_finish",
+      "main.RuntimeProof.pytest_runtest_makereport"
+    ],
+    "host.py": [
+      "load_gate",
+      "workspace",
+      "project_path",
+      "main"
+    ],
+    "inner.py": [
+      "load_gate",
+      "processes",
+      "run_command",
+      "junit",
+      "classify"
+    ]
+  },
+  "container_spec_and_environment_AST_exact": true,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_files": 1257,
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "review_checks": [
+    {
+      "layer": "separate schemas/input",
+      "locations": [
+        "common.py:149-223",
+        "host.py:45-101,106-129",
+        "inner.py:124-146",
+        "fresh_pytest.py:20-34"
+      ],
+      "finding": "Pack/bundle/request/result/journal schemas separate; old top-level single-target path/base/application/kind refused; exactly2 sorted distinct native python_module targets. Each source/candidate/aggregate SHA bound; missing/invalidsecond target fails before output/native dispatch."
+    },
+    {
+      "layer": "compile/apply",
+      "locations": [
+        "host.py:65-78",
+        "inner.py:285-320"
+      ],
+      "finding": "Both current originals/one scoped anchor pertarget rederived and compile guarded; exact prepared descriptors+aggregate compared. Both backups and exclusive journal saved before first targetwrite. No child until both writes readback-hash verify; application_complete defaultsFalse."
+    },
+    {
+      "layer": "fresh actual imports",
+      "locations": [
+        "inner.py:155-188",
+        "fresh_pytest.py:20-34,80-100,113-125,146-154"
+      ],
+      "finding": "Everybaseline/mutant/restored child carries both original/current pins and fullprivateinventory; both actual modules imported and targetpins/origins verified before configured flag, checked again sessionfinish. Aggregate/pertarget before/after mustequal request; either importfailure remainsintegrity INFRA under unchangedclassifier."
+    },
+    {
+      "layer": "restore/isolation",
+      "locations": [
+        "inner.py:190-206,209-235,322-348,354-366",
+        "host.py:184-198"
+      ],
+      "finding": "Per-row finally attempts every original even if firstrestore fails; verifies eachrawbyte hash plusfullprivateinventory; keepsjournal onrestoredebt and refusesnextrow. Outerfinally reattemptsall originals and flagsINFRA onanyrestore/sourceinventorydebt. Recoveryvalidates bothbackup+readonlysource+bundle/completepayload before anyrestore, thenrecordsdebt and stops rather than continuingoldrun."
+    },
+    {
+      "layer": "unchanged assertion/resource policy",
+      "locations": [
+        "inner.py:84-117",
+        "fresh_pytest.py:pytest_runtest_makereport",
+        "host.py:131-172"
+      ],
+      "finding": "Exact classifier/hook AST samevalidatedscratch, profile500/native3.14.8/Linux/hash1/UTF8 gate environment preserved. ContainerSpec andenvironment ASTexact;6slots/7200 gatebound/pertest<=300/memory/networknone/pullnever preserved. No reuse branch, rawsemantic exception registry orcompilebypass."
+    },
+    {
+      "layer": "native control release boundary",
+      "locations": [
+        "control-harmless-two-comments.json",
+        "control-wrong-second-pin.json",
+        "control-expectations.json"
+      ],
+      "finding": "Harmless two target comments are fullmoduleASTidentical, oneexisting native evaluate+verify witness, restoredrecheckTrue. Expect1baselinePASS/1SURVIVED/1restoredPASS withdistinct freshPIDs, bothtargetbefore/after aggregate proofs andfull1257restore. Wrongsecondbasepin onlyoneJSONleaf differs and mustrefuseprepare beforeoutput/Docker. Both0H4credit; actualoutcomes pending."
+    }
+  ],
+  "control_artifact_pins": {
+    "composite8-static-map-review.json": "2e13d24c4789c004edb3424773f3402d00f7db06e6703b693b4c006875ee1812",
+    "control-authority.json": "48b10c5e9913c8fcd6a0a1332d4b14494cd5c9d035ea02aed8c6750325735627",
+    "control-expectations.json": "09384815d9e814527559f772ae6a09d7a46653fb2a79b7c176285c9ca878ece6",
+    "control-harmless-two-comments.json": "b0307ed0bc801ce5ee0fbce11347c05a0043c9ce96a74f80f6eb7ea718dbb6ba",
+    "control-wrong-second-pin.json": "784c8d5b706159076838cc660dc64a3dde391cb6a1d976749bb5e65502d3ed43"
+  },
+  "harmless_control_targets": [
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "mutant_sha256": "3ce3715dd0365c8d09d1dc9e574759ba719aef8db16a5ffda6e9eebdcc9678b6",
+      "full_module_AST_identical": true
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "951c9c0d47e46c837ddbc38813f0f3ada4c7848c2f11bcfd519c8c4193a5bb42",
+      "full_module_AST_identical": true
+    }
+  ],
+  "harmless_complete_payload_sha256": "870bbf7d85d32462c956971b23a95b818ed53dc083e71de8322d6218cb6b2030",
+  "wrong_pin_only_json_difference": [
+    ".mutations[0].targets[1].base_sha256"
+  ],
+  "control_native_witness": {
+    "selector": "tests/unit/risk/test_engine_boundaries.py::test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order",
+    "file_sha256": "8d0e252bc5f8a67a35727127d8f06370f8b2c6bddf693f788b1ce0b0520e5186",
+    "lines": [
+      212,
+      222
+    ],
+    "helper_lines": [
+      42,
+      46
+    ],
+    "direct_native_evaluate_and_verify_calls": true
+  },
+  "complete_eight_payload_review_reused": {
+    "path": ".cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\holds-resolution-v2\\mv14-single-source-review.json",
+    "sha256": "13245d7bc2ca64d059989e07ef882ec203bd6783017b66799b4bd434724d3120",
+    "rows": 8,
+    "historical_second_site_execution": "NOT_PROVEN_NO_CREDIT",
+    "old_v3_half_fault_execution": "PROHIBITED"
+  },
+  "findings": [],
+  "acceptance_boundary": {
+    "source_approval_only": true,
+    "native_good_and_bad_controls_required_before_eight_release": true,
+    "actual_native_control_verdicts": "PENDING_ROOT_EXECUTION",
+    "H4_credit": 0,
+    "phase4_complete": false
+  },
+  "activity": {
+    "project_imports": 0,
+    "harness_imports_or_calls": 0,
+    "pytest": 0,
+    "mutant_executions": 0,
+    "Docker": 0,
+    "Git": 0,
+    "source_docs_handoff_edits": 0,
+    "frozen_driver_edits": 0,
+    "static_AST_control_candidates": 2
+  }
+}

@@ -1,0 +1,41 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+   "kind": "failed",
+   "fingerprint": "7b4972f41beffb1bc996abd46db8e50fd0d410104627d128e1f7f295cffb78cf",
+   "lines": [
+    "E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('10'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=3000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('",
+    "E",
+    "E         Matching attributes:",
+    "E         ['max_price_age_ns',",
+    "E          'entry_slippage_bps',",
+    "E          'operating_max_age_ns',",
+    "E          'bracket_max_age_ns',",
+    "E          'schedule_max_age_ns',",
+    "E          'integrity_enabled',",
+    "E          'integrity_max_age_ns']",
+    "E         Differing attributes:",
+    "E         ['stop_slippage_bps']",
+    "E",
+    "E         Drill down into differing attribute stop_slippage_bps:",
+    "E           stop_slippage_bps: Decimal('10') != Decimal('20')"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_d13_constants_are_the_numbers_of_the_offline_ceiling_copy",
+   "kind": "failed",
+   "fingerprint": "d6d940de1605d10f243dfa99181c8a1f6eba0f17e2f71be6e27d84bbb8ded5bb",
+   "lines": [
+    "E       AssertionError: assert (Decimal('0.002') * 10000) == Decimal('10')",
+    "E        +  where Decimal('0.002') = CeilingView(values=mappingproxy({<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAG"
+   ]
+  }
+ ],
+ "skips": {}
+}

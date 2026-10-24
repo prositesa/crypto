@@ -1,0 +1,75 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_an_underivable_bound_is_unknown_to_the_collector[time-beyond-int64] ___
+
+case = 'time-beyond-int64'
+
+    @pytest.mark.parametrize("case", sorted(UNKNOWN_SOURCES))
+    def test_an_underivable_bound_is_unknown_to_the_collector(case: str) -> None:
+        """Every missing operand raises GuardUnavailable (never a default): C5 reads it as no bound
+        (``_read_bound`` None), so L0 closes the entry it would serve."""
+        eth = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+        tables = {
+            "BTC": _synthetic(BTC, ContractFamily.CRYPTO_PERPETUAL),
+            "ETH": _synthetic(eth, ContractFamily.CRYPTO_PERPETUAL),
+        }
+        given = UNKNOWN_SOURCES[case]
+        source = PaperLeverageBound(
+            RiskBook.PAPER,
+            guard=_ViewOnly(given.get("view", quiet_ceiling())),
+            brackets=_AnyTables(tuple(tables[name] for name in given.get("tables", ("BTC",)))),
+            clock=FixedClock((given.get("reading", AT),)),
+        )
+        with pytest.raises(GuardUnavailable, match=given["why"]):
+>           source.leverage_bound(BTC)
+
+tests/unit/risk/test_paper_guard_source.py:915: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.risk.paper_leverage.PaperLeverageBound object at 0x798ed6c8da90>
+key = InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')
+
+    def leverage_bound(self, key: InstrumentKey) -> GuardLeverageBound:
+        """The bound of ``key`` now: the guard's view and the table read first, then one read
+        of the owned clock, which stamps it (the collector judges its age at its pin).
+    
+        Raises:
+            TypeError: ``key`` is not an InstrumentKey.
+            PaperLeverageUnavailable (GuardUnavailable): no bound can be derived now.
+        """
+        if type(key) is not InstrumentKey:
+            raise TypeError("key must be an InstrumentKey")
+        view = self._guard.ceilings()
+        if type(view) is not CeilingView:
+            raise PaperLeverageUnavailable("the virtual guard answered no ceiling view")
+        try:
+            table = best_bracket_table(self._book, self._brackets.bracket_tables(key))
+        except ValueError as exc:
+            raise PaperLeverageUnavailable("the brackets answered several instruments") from exc
+        if table is None or table.key != key:
+            raise PaperLeverageUnavailable("no admissible bracket table of this instrument")
+        cap = view.values[CeilingKey.LEVERAGE]
+        if type(cap) is not Decimal or not cap.is_finite() or cap < 1:
+            raise PaperLeverageUnavailable("the LEVERAGE ceiling admits no leverage")
+        m_eff = virtual_m_eff(table, view, key.venue)
+        now = self._clock.now_utc_ns()
+        if type(now) is not int or now < 0:
+            raise PaperLeverageUnavailable("no owned exchange-corrected time")
+        try:
+>           return GuardLeverageBound(
+                symbol=key.symbol,
+                venue=key.segment,
+                m_eff=m_eff,
+                bracket_sha256=content_hash(table),
+                max_leverage=min(int(cap), LEVERAGE_MAX),
+                as_of_utc_ns=now,
+            )
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for GuardLeverageBound
+E           as_of_utc_ns
+E             Input should be less than or equal to 9223372036854775807 [type=less_than_equal, input_value=9223372036854775808, input_type=int]
+E               For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal
+
+src/trader/risk/paper_leverage.py:141: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector[time-beyond-int64]
+1 failed in 1.02s

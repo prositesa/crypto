@@ -1,0 +1,93 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4,
+  "passed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_decision_d13_gives_each_unkeyed_term_from_its_keys_or_its_constant",
+   "kind": "failed",
+   "fingerprint": "cdc0644408f392b966aa4eee1ddcb517a43fbcc3ecfeb0eda22a561b069b189a",
+   "lines": [
+    "E       AssertionError: assert UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal('15'), operating_max_age_ns=10000000000, bracket_max_age_ns=3600000000000, schedule_max_age_ns=3600000000000, integrity_enabled=False, integrity_max_age_ns=None) == UnkeyedTerms(max_price_age_ns=4000000000, stop_slippage_bps=Decimal('20'), entry_slippage_bps=Decimal(",
+    "E",
+    "E         Matching attributes:",
+    "E         ['max_price_age_ns',",
+    "E          'stop_slippage_bps',",
+    "E          'entry_slippage_bps',",
+    "E          'bracket_max_age_ns',",
+    "E          'schedule_max_age_ns',",
+    "E          'integrity_enabled',",
+    "E          'integrity_max_age_ns']",
+    "E         Differing attributes:",
+    "E         ['operating_max_age_ns']",
+    "E",
+    "E         Drill down into differing attribute operating_max_age_ns:",
+    "E           operating_max_age_ns: 10000000000 != 3000000000"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[account-shorter]",
+   "kind": "failed",
+   "fingerprint": "6d55a639d4a149dc378ff1c66f33830dcfc5f91c1800e431fde1b20779023989",
+   "lines": [
+    "E       AssertionError: assert {'book_terms.max_account_age_ns': 2999000000, 'gate_policy.operating_max_age_ns': 3000000000} == {'book_terms.max_account_age_ns': 2999000000, 'gate_policy.operating_max_age_ns': 2999000000}",
+    "E",
+    "E         Common items:",
+    "E         {'book_terms.max_account_age_ns': 2999000000}",
+    "E         Differing items:",
+    "E         {'gate_policy.operating_max_age_ns': 3000000000} != {'gate_policy.operating_max_age_ns': 2999000000}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'book_terms.max_account_age_ns': 2999000000,",
+    "E         -     'gate_policy.operating_max_age_ns': 2999000000,",
+    "E         ?                                         ^^^^",
+    "E         +     'gate_policy.operating_max_age_ns': 3000000000,",
+    "E         ?                                         ^^^^",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[account-longer]",
+   "kind": "failed",
+   "fingerprint": "8a549fefc5f43e46c21758d8f276422eb6ec36fc9d5aae66774441d6e9291d6b",
+   "lines": [
+    "E       AssertionError: assert {'book_terms.max_account_age_ns': 10001000000, 'gate_policy.operating_max_age_ns': 10001000000} == {'book_terms.max_account_age_ns': 10001000000}",
+    "E",
+    "E         Common items:",
+    "E         {'book_terms.max_account_age_ns': 10001000000}",
+    "E         Left contains 1 more item:",
+    "E         {'gate_policy.operating_max_age_ns': 10001000000}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'book_terms.max_account_age_ns': 10001000000,",
+    "E         +     'gate_policy.operating_max_age_ns': 10001000000,",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_engine_wiring.py::test_each_key_d13_reads_moves_exactly_the_terms_it_governs[facts]",
+   "kind": "failed",
+   "fingerprint": "9a296a3290c2457f226a3f91d5e0d2caefb9e34540cc68231ab37864b1ebca3b",
+   "lines": [
+    "E       AssertionError: assert {'max_guard_age_ns': 2999000000} == {'max_guard_age_ns': 2999000000, 'gate_policy.operating_max_age_ns': 2999000000}",
+    "E",
+    "E         Common items:",
+    "E         {'max_guard_age_ns': 2999000000}",
+    "E         Right contains 1 more item:",
+    "E         {'gate_policy.operating_max_age_ns': 2999000000}",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'max_guard_age_ns': 2999000000,",
+    "E         -     'gate_policy.operating_max_age_ns': 2999000000,",
+    "E           }"
+   ]
+  }
+ ],
+ "skips": {}
+}

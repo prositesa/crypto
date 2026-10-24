@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_cash_memory.py::test_other_pool_is_not_charged_but_its_positive_hold_is_still_rederived[timestamp]",
+   "kind": "failed",
+   "fingerprint": "bf4875f76a585c4f9c585f527be0146275747a81d5f16eca80ee89a59e6e48f0",
+   "lines": [
+    "E       assert Decimal('100.05') == Decimal('0.0010005')",
+    "E        +  where Decimal('100.05') = CashHoldView(reservation_id='mixed-1', record_hash='d3a775b897c0365b224b1c0abe28ce4a150bf670aeda4ecef9cc80a860e31720', context_hash='103e10aa1d55b9016a23bd7f32e9961de5858199aea688f7253a0821083e2cd1', release_sha256='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', paying_pool=PayingPool(book=<RiskBook.PAPER: 'PAPER'>, venue=<VenueId.BINANCE: ",
+    "E        +  and   Decimal('0.0010005') = OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='mixed-1', intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('1'), entry_price=Decimal('100000'), s",
+    "E        +    where OpeningCashRequirement(reservation_spec=ReservationSpec(original=ReservationView(reservation_id='mixed-1', intent_id='ti_FW9PC8GEYTM1GNX2SFW386R34Q', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSD_PERP', venue=<ContractVenue.COIN_M: 'COIN_M'>, trade_ref=None, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('1'), entry_price=Decimal('100000'), stop_price=Decimal('99"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_cash_requirement.py::test_rederivation_refuses_another_release_or_book_and_a_missing_source[pool-exactly its original paying pool]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {}
+}

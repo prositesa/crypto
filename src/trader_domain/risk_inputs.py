@@ -919,6 +919,83 @@ class PoolBalance(_Input):
     available_balance: Number
 
 
+class SettlementCollateral(_Input):
+    """An original wallet currency row; values/collateral are USD, quantity is its asset.
+
+    KR12 keeps the live haircut ``collateral/value`` rather than assigning one.
+    Only the two collateral assets admitted by KR1's separate-wallet contract are supported.
+    """
+
+    asset: SettlementAsset
+    quantity: NotNegative
+    value: NotNegative
+    collateral: NotNegative
+
+    @model_validator(mode="after")
+    def _currency_row(self) -> Self:
+        if self.asset not in {SettlementAsset.USD, SettlementAsset.USDT}:
+            raise ValueError("settlement collateral is USD or USDT")
+        if self.collateral > self.value:
+            raise ValueError("collateral cannot exceed the reported currency value")
+        if (self.quantity == 0) != (self.value == 0):
+            raise ValueError("zero quantity has zero value, and a held currency has a value")
+        return self
+
+
+class SettlementPool(_Input):
+    """Original KR12 account totals and currency rows, before component conversion.
+
+    ``margin_equity`` includes open losses/funding; portfolioValue is never a substitute.
+    The account validator binds these totals and this moment to its native USD pool.
+    """
+
+    as_of_utc_ns: TimeNs
+    collateral_value: NotNegative
+    margin_equity: Number
+    currencies: Annotated[tuple[SettlementCollateral, ...], Field(max_length=2)]
+
+    @model_validator(mode="after")
+    def _totals(self) -> Self:
+        _distinct((row.asset for row in self.currencies), "a settlement currency")
+        total = _ZERO
+        for row in self.currencies:
+            total = _ARITHMETIC.add(total, row.collateral)
+        if total != self.collateral_value:
+            raise ValueError("collateralValue equals the sum of the original currency collateral")
+        return self
+
+
+class SettlementHistory(_Input):
+    """The retained basis level/clear clock and last fresh quote, not a new observation.
+
+    ``held`` and ``since_ms`` precede the current quote. KR1's native basis_state applies it
+    at the decision moment; stale quote age never becomes stale account equity.
+    """
+
+    as_of_utc_ns: TimeNs
+    held: BasisState
+    since_ms: TimeMs | None
+    last_fresh: SettlementQuote | None
+
+    @model_validator(mode="after")
+    def _history(self) -> Self:
+        now_ms = self.as_of_utc_ns // 1_000_000
+        if self.held is BasisState.UNKNOWN:
+            raise ValueError("UNKNOWN is not a retained basis level")
+        if self.since_ms is not None and self.since_ms > now_ms:
+            raise ValueError("a basis clear clock is not from the future")
+        if self.last_fresh is not None and self.last_fresh.as_of_ms > now_ms:
+            raise ValueError("the last fresh quote is not from the future")
+        return self
+
+
+class SettlementSourceView(_Input):
+    """One read port's original quote and retained history; neither is made fresh by reading."""
+
+    quote: SettlementQuote | None
+    history: SettlementHistory | None
+
+
 class HeldPosition(_Input):
     """One open position (one-way mode: one per instrument), with what the exchange says of it.
 
@@ -1153,6 +1230,7 @@ class AccountState(_Input):
     positions: tuple[HeldPosition, ...]
     working_entries: tuple[WorkingEntry, ...]
     modes: AccountModes
+    settlement_pool: SettlementPool | None = Field(default=None, exclude_if=_absent)
 
     @field_serializer("pools", "positions", "working_entries", mode="wrap")
     def _canonical_rows(
@@ -1206,6 +1284,18 @@ class AccountState(_Input):
         _distinct(((pool.venue, pool.asset) for pool in self.pools), "a margin pool")
         _distinct((position.key for position in self.positions), "a position instrument")
         _distinct((entry.client_order_id for entry in self.working_entries), "a client order id")
+        if self.settlement_pool is not None:
+            observed = self.settlement_pool
+            if self.venue_id is not VenueId.KRAKEN or len(self.pools) != 1:
+                raise ValueError("component settlement belongs to one Kraken USD pool")
+            pool = self.pools[0]
+            if (
+                pool.asset != SettlementAsset.USD.value
+                or pool.wallet_balance != observed.collateral_value
+                or pool.margin_balance != observed.margin_equity
+                or observed.as_of_utc_ns != self.as_of_utc_ns
+            ):
+                raise ValueError("component settlement must match the original account pool and moment")
         return self
 
     def position(self, key: InstrumentKey) -> HeldPosition | None:
@@ -1967,6 +2057,7 @@ class RiskInputs(_Input):
     coin_mappings: tuple[CoinMappingFacts, ...]
     settlement: SettlementQuote | None = Field(default=None, exclude_if=_absent)
     basis: BasisState | None = Field(default=None, exclude_if=_absent)
+    settlement_history: SettlementHistory | None = Field(default=None, exclude_if=_absent)
 
     @field_serializer(
         "accounts",

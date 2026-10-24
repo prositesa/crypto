@@ -1,0 +1,71 @@
+{
+  "schema": "h4-harness-validation-proposal-v1",
+  "status": "STATIC_PROPOSAL_NOT_EXECUTED_REQUIRES_ROOT_REVIEW_AND_CORRECTED_SOURCE_PINS",
+  "H4_credit": 0,
+  "source_reference_only": {
+    "head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+    "archive": ".cache/continuation-20261024/linux-archives/P4-H4-ASSEMBLED",
+    "execution_held": true,
+    "reason": "Known source closure repairs must be assembled and every pack pin refreshed before native execution. Preserve this old archive."
+  },
+  "target_path": "src/trader_domain/settlement.py",
+  "target_kind": "python_module",
+  "tests": ["tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"],
+  "primary_nodes": ["tests/unit/risk/test_settlement.py::test_quote_age_boundaries_and_worse_last_price"],
+  "baseline_group_expected": 1,
+  "baseline_cases_by_static_decorators": 6,
+  "mutations": [
+    {
+      "id": "HARNESS-VALIDATION-ASSERTION",
+      "scope": "quote_is_fresh",
+      "old": "return known is not None and 0 <= now - known.as_of_ms <= maximum",
+      "new": "return known is not None",
+      "expected": "KILLED_CANDIDATE",
+      "expected_assertion": {"any_message_contains": []},
+      "historical_selection_rationale": {
+        "id": "K1-3",
+        "payload_source": ".cache/continuation-20261024/kr1/mutate.py CASES",
+        "independent_previous_result": ".cache/continuation-20261024/kr1-independent/campaign-336f8432f63b/result.json",
+        "credit_reused": false
+      },
+      "causal_oracle": "The named test independently computes freshness for old, future and exact-boundary quotes using Fraction worse-price expectations. Omitting age checks must trigger its actual value assertion."
+    },
+    {
+      "id": "HARNESS-VALIDATION-SURVIVOR",
+      "scope": "quote_is_fresh",
+      "old": "return known is not None and 0 <= now - known.as_of_ms <= maximum",
+      "new": "return (known is not None and 0 <= now - known.as_of_ms <= maximum)",
+      "expected": "SURVIVED",
+      "expected_assertion": {"any_message_contains": []},
+      "equivalence_rationale": "Parentheses preserve the identical expression AST and evaluation order; bytes change. The native named test must actually pass; equivalence gives zero kill credit."
+    },
+    {
+      "id": "HARNESS-VALIDATION-IMPORTERROR",
+      "scope": null,
+      "old": "import math\n",
+      "new": "raise ImportError('H4 harness intentional zero-credit import error')\nimport math\n",
+      "expected": "INFRA",
+      "expected_assertion": {"any_message_contains": []},
+      "causal_oracle": "Valid Python syntax raises during the actual target module import in the fresh child. It must produce zero kill credit and host exit 3, with raw output and exact restore proof."
+    }
+  ],
+  "release_conditions": [
+    "Independent review of frozen harness source and schema",
+    "Root-approved corrected immutable source, image ID and refreshed validation catalogue pins",
+    "Exact existing selectors and unique anchors verified statically against that corrected source",
+    "Separate validation purpose; no H4 listed-row acceptance or fresh own20 credit",
+    "One green fresh-process baseline before any edit",
+    "Actual log/JUnit/import-origin classifications agree with all three expected outcomes",
+    "All source pins unchanged and every mutant target/full private inventory byte-exact restored"
+  ],
+  "execution_proposed_only": {
+    "containers": 1,
+    "offline_installs": 1,
+    "fresh_pytest_processes": 4,
+    "shared_slot_limit_unchanged": 6,
+    "pack_timeout_s_at_most": 7200,
+    "per_pytest_timeout_s_at_most": 300,
+    "profile": "gate",
+    "no_existing_gate_or_whole_campaign_rerun": true
+  }
+}

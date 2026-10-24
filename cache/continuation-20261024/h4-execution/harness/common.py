@@ -52,11 +52,13 @@ def inside(root: Path, value: str) -> Path:
 
 def check_manifest(root: Path, manifest: dict) -> dict[str, str]:
     files = manifest.get("files")
-    if not isinstance(files, dict) or not files or not isinstance(manifest.get("head"), str):
+    if not isinstance(files, dict) or not files or not isinstance(manifest.get("head"), str) or not re.fullmatch(r"[0-9a-f]{40}", manifest["head"]):
         raise ValueError("Missing immutable source manifest")
+    if not isinstance(manifest.get("archive_sha256"), str) or not HEX.fullmatch(manifest["archive_sha256"]):
+        raise ValueError("Missing external source archive pin")
     for name, expected in files.items():
         path = inside(root, name)
-        if not HEX.fullmatch(expected) or not path.is_file() or sha(path.read_bytes()) != expected:
+        if not isinstance(expected, str) or not HEX.fullmatch(expected) or not path.is_file() or sha(path.read_bytes()) != expected:
             raise ValueError(f"Source pin differs or is missing: {name}")
     return files
 
@@ -176,14 +178,18 @@ def validate_pack(pack: dict, manifest: dict, manifest_sha: str) -> list[dict]:
         if manifest["files"].get(name) != row.get("base_sha256"):
             raise ValueError(f"{ident}: wrong target source pin")
         application = row.get("application", {})
-        if application.get("kind") != "scoped_replace" or application.get("expected_matches") != 1:
+        if application.get("kind") != "scoped_replace" or type(application.get("expected_matches")) is not int or application["expected_matches"] != 1:
             raise ValueError(f"{ident}: unsupported application protocol")
         if not isinstance(application.get("old"), str) or not application["old"] or not isinstance(application.get("new"), str):
             raise ValueError(f"{ident}: missing exact edit")
-        if application.get("scope") is not None and not isinstance(application["scope"], str):
+        if "scope" not in application or (application["scope"] is not None and (not isinstance(application["scope"], str) or not application["scope"].strip())):
             raise ValueError(f"{ident}: invalid AST scope")
         if row.get("target_kind") not in {"python_module", "source_text", "metadata"}:
             raise ValueError(f"{ident}: missing target interpretation")
+        if row["target_kind"] == "python_module":
+            if not name.endswith(".py"):
+                raise ValueError(f"{ident}: imported targets must be Python source")
+            module_name(name)
         for field in ("tests", "primary_nodes"):
             targets = row.get(field)
             if not isinstance(targets, list) or not targets or not all(isinstance(t, str) for t in targets):

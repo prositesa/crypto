@@ -1,0 +1,92 @@
+{
+  "Docker_runs": 0,
+  "H4_credit": 0,
+  "acceptance_complete": false,
+  "harness_commands": 0,
+  "harness_imports": 0,
+  "interpreter": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "mutant_executions": 0,
+  "pins": {
+    "README.md": {
+      "bytes": 8832,
+      "sha256": "4f169a93654e1acd8fd393c25151ae8e6030fb2ffe8db3c57b4a03d8576ace20"
+    },
+    "catalogue.schema.json": {
+      "bytes": 3042,
+      "sha256": "e4fbc24a7ad272fb9e9df4e61cb4acb6a963af8448d34b2b47d0ee47a49a0355"
+    },
+    "common.py": {
+      "bytes": 9976,
+      "sha256": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321"
+    },
+    "fresh_pytest.py": {
+      "bytes": 7888,
+      "sha256": "a06ef6dcb3236173b3c0be093d36df78e11f3e13d706ad26bfd4cc4f20f7becf"
+    },
+    "host.py": {
+      "bytes": 12370,
+      "sha256": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43"
+    },
+    "inner.py": {
+      "bytes": 18066,
+      "sha256": "7c3c4cbe41048a9daaee44fe219608cacc3a7af93b0e813d4e881a76627e8bf8"
+    },
+    "smoke-proposal.json": {
+      "bytes": 3690,
+      "sha256": "bb215d2cead42e927d1d10855e73dd769198b107dc139f0f50047cf2ebc09d93"
+    },
+    "static_check.py": {
+      "bytes": 4935,
+      "sha256": "68e65ca63a5b78c2bac15500881202f4d671a9fb58e1cde731f4aa62a05579c3"
+    }
+  },
+  "proposed_smoke_static_checks": [
+    {
+      "anchor_count": 1,
+      "expected_runtime_disposition_unverified": "KILLED_CANDIDATE",
+      "id": "HARNESS-VALIDATION-ASSERTION",
+      "mutant_sha256_static_only": "0f1e1ac6423fb99fa807a03b319dbde944499542406ff03c807c7da73f719971",
+      "scope_unique": true,
+      "syntax_valid": true
+    },
+    {
+      "anchor_count": 1,
+      "expected_runtime_disposition_unverified": "SURVIVED",
+      "id": "HARNESS-VALIDATION-SURVIVOR",
+      "mutant_sha256_static_only": "69d3cffee1bb017f040ef122d89f213f2a46babdbe8ba30f900b33016ac586fb",
+      "scope_unique": true,
+      "syntax_valid": true,
+      "whole_module_AST_identical": true
+    },
+    {
+      "anchor_count": 1,
+      "expected_runtime_disposition_unverified": "INFRA",
+      "id": "HARNESS-VALIDATION-IMPORTERROR",
+      "mutant_sha256_static_only": "e2a327b31355bb6f85fc1eb4be942868e20fbd7a8a5b80b4696b4ec686e9562b",
+      "scope_unique": true,
+      "syntax_valid": true
+    }
+  ],
+  "pytest_runs": 0,
+  "schema": "h4-harness-static-check-v1",
+  "source_reference_only": {
+    "head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+    "manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
+    "not_released_for_execution": true,
+    "source_pins": {
+      "scripts/linux_gate.py": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95",
+      "src/trader_domain/settlement.py": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a",
+      "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "tests/unit/risk/test_settlement.py": "3dc6d0fb386c6acc34d9657a0cf6a697c8319704e33ad7038f7303ace1377ce3"
+    }
+  },
+  "static_reference_target_unchanged": true,
+  "status": "STATIC_ONLY_RUNTIME_UNVERIFIED_PENDING_ROOT_REVIEW",
+  "syntax": {
+    "common.py": "AST_PARSED_AND_BUILTIN_COMPILED_NOT_EXECUTED",
+    "fresh_pytest.py": "AST_PARSED_AND_BUILTIN_COMPILED_NOT_EXECUTED",
+    "host.py": "AST_PARSED_AND_BUILTIN_COMPILED_NOT_EXECUTED",
+    "inner.py": "AST_PARSED_AND_BUILTIN_COMPILED_NOT_EXECUTED",
+    "static_check.py": "AST_PARSED_AND_BUILTIN_COMPILED_NOT_EXECUTED"
+  }
+}

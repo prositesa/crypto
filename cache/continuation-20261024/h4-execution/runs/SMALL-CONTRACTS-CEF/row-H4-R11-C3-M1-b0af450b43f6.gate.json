@@ -1,0 +1,34 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]",
+   "kind": "failed",
+   "fingerprint": "fe868ac0e5507451d47149753d61fa6ebe7a2e7fa264ba58e090239cebf27966",
+   "lines": [
+    "declared guard differs from this root's derived source",
+    "The above exception was the direct cause of the following exception:",
+    "configured fees are not this actual source",
+    "During handling of the above exception, another exception occurred:",
+    "commit refused: configured fees are not this actual source (cause: declared guard differs from this root's derived source)"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+   "kind": "failed",
+   "fingerprint": "fe868ac0e5507451d47149753d61fa6ebe7a2e7fa264ba58e090239cebf27966",
+   "lines": [
+    "declared guard differs from this root's derived source",
+    "The above exception was the direct cause of the following exception:",
+    "configured fees are not this actual source",
+    "During handling of the above exception, another exception occurred:",
+    "commit refused: configured fees are not this actual source (cause: declared guard differs from this root's derived source)"
+   ]
+  }
+ ],
+ "skips": {}
+}

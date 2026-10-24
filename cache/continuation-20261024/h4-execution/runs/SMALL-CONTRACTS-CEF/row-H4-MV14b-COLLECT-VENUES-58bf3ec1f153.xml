@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.798" timestamp="2026-10-24T05:18:29.823943+00:00" hostname="91672472290e"><testcase classname="tests.unit.risk.test_collector" name="test_the_collector_decides_both_layers_through_the_engine" time="0.026"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;) == (&lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;&#10;  Left contains one more item: &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;        &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;,&#10;    )">def test_the_collector_decides_both_layers_through_the_engine() -&gt; None:
+        """RiskEngine.dry_run end to end with the RiskCollector on two venues: Bybit holds BTC, so
+        the scoped collector's Binance BTC entry is refused by the one-bet rule and its ETH entry is
+        approved; without the aggregate keys the entry is refused CALC_FAILURE (the collection
+        fails closed), never the venue's own P4 approval."""
+        case, repository = _aggregate_world(held=(aggregate_btc_long(D(1)),))
+        venues = _two_venues(case)
+        refused = _preview(
+            repository, _scoped(repository, case, venues=venues, aggregate=aggregate_policy()), case[0]
+        )
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;) == (&lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;
+E         Left contains one more item: &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;
+E         
+E         Full diff:
+E           (
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E               &lt;RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'&gt;,
+E           )
+
+tests/unit/risk/test_collector.py:2303: AssertionError</failure></testcase></testsuite></testsuites>

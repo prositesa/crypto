@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_paper_selects_and_binds_the_copied_safe_box_canary ____________
+a canary scope needs a copied canary
+
+The above exception was the direct cause of the following exception:
+the current virtual state has no guard projection
+
+The above exception was the direct cause of the following exception:
+configured fees are not this actual source
+
+During handling of the above exception, another exception occurred:
+commit refused: configured fees are not this actual source (cause: the current virtual state has no guard projection)
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary
+1 failed in 8.75s

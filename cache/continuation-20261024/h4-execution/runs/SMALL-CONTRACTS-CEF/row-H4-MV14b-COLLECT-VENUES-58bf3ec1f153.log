@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_the_collector_decides_both_layers_through_the_engine ___________
+
+    def test_the_collector_decides_both_layers_through_the_engine() -> None:
+        """RiskEngine.dry_run end to end with the RiskCollector on two venues: Bybit holds BTC, so
+        the scoped collector's Binance BTC entry is refused by the one-bet rule and its ETH entry is
+        approved; without the aggregate keys the entry is refused CALC_FAILURE (the collection
+        fails closed), never the venue's own P4 approval."""
+        case, repository = _aggregate_world(held=(aggregate_btc_long(D(1)),))
+        venues = _two_venues(case)
+        refused = _preview(
+            repository, _scoped(repository, case, venues=venues, aggregate=aggregate_policy()), case[0]
+        )
+        assert refused.verdict.decision is VerdictDecision.REJECTED
+>       assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>) == (<RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>
+E         Left contains one more item: <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>
+E         
+E         Full diff:
+E           (
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E               <RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE: 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE'>,
+E           )
+
+tests/unit/risk/test_collector.py:2303: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine
+1 failed in 1.86s

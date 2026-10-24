@@ -1,0 +1,31 @@
+{
+  "initial_lint": "too-many-returns and import/cast style corrected by helper extraction; no functional pytest run claimed",
+  "mypy": {
+    "chunk": "e0b254",
+    "exit": 0,
+    "stdout": "Success: no issues found in 8 source files"
+  },
+  "provenance": "actual tool responses observed, not runtime pytest output",
+  "ruff_check": {
+    "chunk": "b0e22c",
+    "exit": 0,
+    "stdout": "All checks passed!"
+  },
+  "ruff_format": {
+    "chunk": "b0e22c",
+    "equivalent_to_check": true,
+    "exit": 0,
+    "stdout": "8 files left unchanged"
+  },
+  "source_sha256": {
+    "src/trader_harness/supervisor/__init__.py": "47da79ad004a8298abbc4568736a985c290dabf919eb730452069d12312a03d1",
+    "src/trader_harness/supervisor/env.py": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+    "src/trader_harness/supervisor/runner.py": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+    "tests/architecture/rules/scope_brain.py": "01c30998290f92238d095b314e05924320fc486665212e5e1d338d772afed8e9",
+    "tests/architecture/test_tripwires.py": "6911c229fd5ddd2432bfb36b0188b7cbd22e0ac7436c7d3aba9a700d2355ae6a",
+    "tests/unit/brain/test_env.py": "40c3fee0802178cfafd37fd8e2c049ed3577cc8fe1872d427378a3991e3427a9",
+    "tests/unit/brain/test_prep_grok.py": "a1254998a6e0e811c6ef6f68f0f83676b4cac2f74a14f453a9c1ae6f0e8f5577",
+    "tests/unit/brain/test_runner.py": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d"
+  },
+  "status": "PASS_ON_FINAL_EIGHT_PINS"
+}

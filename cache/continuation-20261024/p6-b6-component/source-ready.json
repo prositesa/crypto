@@ -1,0 +1,52 @@
+{
+  "actual_pytest_executed": 0,
+  "all_grants_and_restricted_rows_unchanged": true,
+  "api": {
+    "AdmissionRefusal": "frozen(reason:existingBrainReason,detail_code:str), no output/exception text/fabricated CLI metadata",
+    "BrainRunner.run": "async(request:BrainCallRequest,*,run_dir:Path)->BrainCallResult|AdmissionRefusal",
+    "CallPort.execute": "async(BrainCallRequest)->BrainCallResult; no env/argv/profile/attestation overrides",
+    "RunnerScope": "frozen(spec:ProviderSpec,account_id:AccountId,account_home:Path)",
+    "build_env": "(spec,account_home,run_dir,*,api_timeout_ms=None)->freshdict; pure preflight, actual privileged profile remains authoritative"
+  },
+  "boundaries": [
+    "No concrete backend/attestation/peer protocol or authentication is implemented. Missing backend is a real typed refusal, not a simulated success.",
+    "Profile tree pin text is a local preflight requirement, not an actual verified executable tree; backend must independently pin/verify it.",
+    "Known system+user UTF8 lower bound is checked at PC2-14 boundary; actual charter-prefixed rendered argument remains attestd's obligation.",
+    "One in-flight call per coordinator instance is not global SlotPool/resource enforcement.",
+    "Original raw call results still require core B2 validation and SI6A authority. No watcher/Grok tool-event/S09 evidence is fabricated.",
+    "Ordinary cancellation propagates into the port; real backend owns physical process cancellation/cleanup."
+  ],
+  "execution_call_sites": 1,
+  "execution_request_only_no_keyword_overrides": true,
+  "existing_ast_reuse": {
+    "tests/architecture/test_tripwires.py": {
+      "old_top_level_functions": 44,
+      "sole_changed_function": "test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+      "unchanged": 43
+    },
+    "tests/unit/brain/test_prep_grok.py": {
+      "old_top_level_functions": 16,
+      "sole_changed_function": "test_scope_adds_only_grok_and_keeps_existing_grants_empty",
+      "unchanged": 15
+    }
+  },
+  "full_B6_or_phase6_or_S09_acceptance": false,
+  "git_or_index_mutations_by_agent": false,
+  "native_plan_sha256": "f3cfd18e38574a3803533f5946a7d4335052af2ea1d2b6fadb588a59ab5bb415",
+  "preimage_manifest_sha256": "5f8dc77b86358707a11fd4114a03b7b668b808b579ab3a090a0aeb85fda0f539",
+  "source_no_process_network_environment_or_authfile_io": true,
+  "source_sha256": {
+    "src/trader_harness/supervisor/__init__.py": "47da79ad004a8298abbc4568736a985c290dabf919eb730452069d12312a03d1",
+    "src/trader_harness/supervisor/env.py": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+    "src/trader_harness/supervisor/runner.py": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+    "tests/architecture/rules/scope_brain.py": "01c30998290f92238d095b314e05924320fc486665212e5e1d338d772afed8e9",
+    "tests/architecture/test_tripwires.py": "6911c229fd5ddd2432bfb36b0188b7cbd22e0ac7436c7d3aba9a700d2355ae6a",
+    "tests/unit/brain/test_env.py": "40c3fee0802178cfafd37fd8e2c049ed3577cc8fe1872d427378a3991e3427a9",
+    "tests/unit/brain/test_prep_grok.py": "a1254998a6e0e811c6ef6f68f0f83676b4cac2f74a14f453a9c1ae6f0e8f5577",
+    "tests/unit/brain/test_runner.py": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d"
+  },
+  "source_stable_during_seal": true,
+  "status": "FROZEN_STATIC_EIGHT_GREEN_NATIVE_PENDING",
+  "tracked_source_paths_owned": 8,
+  "tripwire_reversal_exact_one_registration_assertion": true
+}

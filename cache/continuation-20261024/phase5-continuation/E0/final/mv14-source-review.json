@@ -1,0 +1,41 @@
+{
+  "status": "INDEPENDENT_BOUNDED_SOURCE_REVIEW_CLOSED_NO_CONCRETE_BLOCKER_NATIVE_PENDING",
+  "reviewer": "/root/mv14c_review",
+  "author_final_receipt": {"path": ".cache/continuation-20261024/phase5-continuation/E0/final/final-verification.json", "sha256": "c1e86b4f2ec5e31099a72e162d153b945b4bbe827f6b323f53022f1880b1b189"},
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e0-guardrails",
+  "source_pins_rechecked_from_bytes": {
+    "pyproject.toml": "0b300df89b17ed35c78c8248512aa95a4e48463ff51ae95fe05e8dad154bb842",
+    "tests/architecture/rules/contracts.py": "c35c168f00d6fdc372d267a2b053ecc1a0658e970784a60cbc0b4d1bd6690e95",
+    "tests/architecture/rules/exec_static.py": "a5d9879e983feca08965a94db303acadbd9406cf30a82675514a7b98bb3f6f8c",
+    "tests/architecture/rules/scope.py": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+    "tests/architecture/test_import_contracts.py": "e773bc3a26e3ccecc909407c70f6b6789401e70058856e30f56860af7a33b0c4",
+    "tests/architecture/test_tripwires.py": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc",
+    "tests/security/test_no_withdraw_path.py": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+    "tests/security/test_write_path_confinement.py": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d"
+  },
+  "root_owned_paper_doc": {"path": "src/trader/adapters/paper/__init__.py", "sha256": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e", "meaning": "C07 PaperVenue v1 belongs to Phase5/internal validation; calibrated realism and PaperBroker remain Phase13; no runtime code or void SHADOW mode."},
+  "authority": ["P5 PLAN4.1(a-d), E0 lines1007-1038", "P5 AMENDMENT3 durable LiveAuthorization", "P5 AMENDMENT5 signer/gate ownership", "P5 AMENDMENT FV exact product task homes only"],
+  "findings": [],
+  "source_review": {
+    "scope_and_grants": "Exactly the eight named Phase5 packages open. PHASE_5_GRANTS and PINNED_PHASE_5_RESTRICTED remain empty. Existing earlier grant objects and scope scanner functions are unchanged; copying an earlier restricted Grant is explicitly rejected by identity. Stream findings equal actual pinned earlier+P5 rows, preventing stale/extra grants. No SCOPE-CRED/PROC/NET authority was added.",
+    "old_contract_preservation": "Independent tomllib comparison against before-pyproject.toml proves all non-contract TOML values equal and all original22 contracts equal. Exactly five P5 contracts append; each uses allow_indirect_imports=false. No ignore_imports or unmatched-alert weakening is added.",
+    "native_wildcards": "Read the installed importlinter forbidden.py, domain/helpers.py and fields.py without imports. Native ModuleExpressionField accepts whole-segment recursive **; module_expression_to_modules delegates to graph.find_matching_modules. Missing wildcard sources yield an empty set instead of a missing literal-source exception. ForbiddenContract skips absent forbidden nodes, so the independent exact P5_FUTURE_MODULES pin correctly makes that debt explicit. Native future-leaf negative fixtures are required, not inferred passing here.",
+    "trade_face_frontier": "as_packages=false scopes trader.sys and trader root to their modules while explicit ** frontiers cover every other actual core module. A dedicated complete-source frontier assertion fails on an uncovered new non-service module. Only the actual trader.sys.service package composes private Binance faces; service_extra receives no silent coverage exemption. Each of the five private modules has a native ctl negative and the legitimate service positive.",
+    "five_contracts": "DISPATCH covers all five future leaf names and indirect imports; GUARD closes trader.risk to guard/recon; TRADEFACE closes private composition outside service; VENUES closes Binance/database imports to sim/paper; INV03 closes execution/private-face reachability to AI-facing packages. Original contract oracles remain AST-exact; additional independent literal lists pin options separately from ContractSpec.",
+    "three_legacy_read_exceptions": "Only binance/endpoints.py module-level annotated POSITION_MODE, MULTI_ASSETS_MODE and API_RESTRICTIONS declarations to the existing _endpoint factory, with exact purpose/path and a closed keyword set, suppress their own literal node. Copied paths, a different factory, a write method keyword and extended paths remain refused. These are existing GET rows, not generic /sapi or endpoint-family exemptions.",
+    "signing_legacy_identity": "Exactly four pre-E7 read signer holders have whole normalized AST hash exceptions. Raw signing findings must still exist, the native label clears only exact AST bytes, a copied label fails and an added statement fails. No package-wide signing exemption. All other source modules are scanned for cryptography/sign/HMAC/header/listenKey construction. Scrubbing header names is a positive non-construction control.",
+    "write_and_withdraw_security": "Real WRITE_TABLE literals must remain empty and current HttpMethod exactly GET; optional current write-target fields remain empty. Gate row parsing rejects unknown shapes. Future builder pairs must be subsets of every real allowlist row union, with financial/bulk/withdraw/transfer paths refused independently. Only four exact gate stream-session POST/PUT rows are allowed in the gate, never in core source or core egress. The permission GET is not a /sapi write exemption. Present allowlist JSON absence is honestly recorded, not operational gate evidence.",
+    "durable_authorization": "The obsolete blanket live_authorized persistence-name ban is absent under AMD3. Positive fixtures permit a durable LiveAuthorization record and injected clocks; authority construction and literal true assignment remain confined. LiveLockOpen requires the actual native phase_gate.live_lock_open call with configured PHASE_LIVE_REQUIRES reference, not a caller boolean.",
+    "existing_test_changes": "Compared ASTs to saved preimages: no old definitions removed, contracts.py and scope.py functions unchanged, all old import-contract tests unchanged. Six existing tripwire bodies only reconcile the explicit E0 package opening and strengthen empty/exact grant sets; old restricted grants remain. The static component retains historical controls and expands negative/positive evidence rather than donating the recorded53Windows result."
+  },
+  "five_unexecuted_mutation_review": [
+    {"id": "P5-E0-M01", "cause": "Add actual restricted Grant; unchanged named primary asserts PHASE_5_GRANTS empty."},
+    {"id": "P5-E0-M02", "cause": "Add batchOrders WRITE_TABLE in existing empty sim module; source-text named primary inspects actual mutated table and asserts all builders empty."},
+    {"id": "P5-E0-M03", "cause": "Remove store from actual DISPATCH contract; unchanged native fixture injects planned dispatch import and requires exactly that contract BROKEN."},
+    {"id": "P5-E0-M04", "cause": "Remove risk from actual GUARD contract; unchanged native fixture injects planned guard import and requires exactly that contract BROKEN."},
+    {"id": "P5-E0-M05", "cause": "Remove broad-exception ban only; unchanged direct/aliased BaseException negative assertions must detect this, while bare except remains independently banned."}
+  ],
+  "qualification": "Source eligibility only. Native linter/pytest outcomes, five actual mutation kills and full authoritative E0 gate are still required. Empty packages and allowlists do not establish a write implementation, durable execution, signed transport migration, real egress campaign or Phase5 acceptance. The historical53Windows evidence was not replayed or relabeled.",
+  "actions": {"project_imports": 0, "pytest_or_statics_runs": 0, "mutants_executed": 0, "source_edits": 0, "git_writes": 0, "network_or_provider_calls": 0, "fresh_acceptance_credit": 0}
+}

@@ -951,6 +951,40 @@
         "raw_text": "\n  - during generate phase (752.10 seconds):\n    - Typical runtimes: ~ 4-100 ms, of which ~ 1-5 ms in data generation\n    - 10000 passing, 0 failing, and 625 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 753.49s (0:12:33)\n\n"
       },
       "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 29,
+      "log_sha256": "0ef5fe24c43617a9c6ee31964477abffd62da97e921fb68e0daf3c4de33234c7",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P29\\run-0001\\summary.json",
+      "native_summary_sha256": "9e2e5659356310c5d67b48fe5d5a61062166feea904ca32dbc6ef8bede96770c",
+      "node": "tests/unit/risk/test_engine_limit_properties.py::test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          1299
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (1069.51 seconds):\n    - Typical runtimes: ~ 2-134 ms, of which ~ 1-5 ms in data generation\n    - 10000 passing, 0 failing, and 1299 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 1071.44s (0:17:51)\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
     }
   ],
   "status": "RUNNING",

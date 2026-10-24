@@ -1,0 +1,480 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_tripwires.py tests/security/test_write_path_confinement.py tests/security/test_no_withdraw_path.py
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+.............................................FF..........FFFFF.......... [ 65%]
+........................................................................ [ 87%]
+........................................                                 [100%]
+=================================== FAILURES ===================================
+_____ test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH] _____
+
+spec = ContractSpec(contract_id='AR-P-05-DISPATCH', name='AR-P-05: dispatch and emergency never reach durable services or eng....api'})}, fixture={'trader/execution/dispatch.py': 'import trader.store\n'}, scalars={'allow_indirect_imports': False})
+tmp_path = PosixPath('/scratch/basetemp/test_violating_fixture_breaks_22')
+
+    @pytest.mark.parametrize("spec", CONTRACTS, ids=lambda spec: spec.contract_id)
+    def test_violating_fixture_breaks_exactly_its_contract(spec: ContractSpec, tmp_path: Path) -> None:
+        project = build_fixture_project(tmp_path, spec.fixture)
+        run = run_import_linter(project)
+        assert set(run.verdicts) == {contract.name for contract in CONTRACTS}, run.output
+>       assert run.broken() == {spec.name}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 27 kept, 0 broken.
+E         
+E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}
+E         
+E         Extra items in the right set:
+E         'AR-P-05: dispatch and emergency never reach durable services or engines'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',
+E         - }
+
+tests/architecture/test_import_contracts.py:168: AssertionError
+______ test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD] _______
+
+spec = ContractSpec(contract_id='AR-P-05-GUARD', name='AR-P-05: protection and reconciliation never call the risk engine', ki...der.risk'})}, fixture={'trader/execution/guard.py': 'import trader.risk\n'}, scalars={'allow_indirect_imports': False})
+tmp_path = PosixPath('/scratch/basetemp/test_violating_fixture_breaks_23')
+
+    @pytest.mark.parametrize("spec", CONTRACTS, ids=lambda spec: spec.contract_id)
+    def test_violating_fixture_breaks_exactly_its_contract(spec: ContractSpec, tmp_path: Path) -> None:
+        project = build_fixture_project(tmp_path, spec.fixture)
+        run = run_import_linter(project)
+        assert set(run.verdicts) == {contract.name for contract in CONTRACTS}, run.output
+>       assert run.broken() == {spec.name}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 27 kept, 0 broken.
+E         
+E       assert set() == {'AR-P-05: protection and reconciliation never call the risk engine'}
+E         
+E         Extra items in the right set:
+E         'AR-P-05: protection and reconciliation never call the risk engine'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-P-05: protection and reconciliation never call the risk engine',
+E         - }
+
+tests/architecture/test_import_contracts.py:168: AssertionError
+_ test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency] _
+
+module = 'emergency'
+tmp_path = PosixPath('/scratch/basetemp/test_each_future_dispatch_home0')
+
+    @pytest.mark.parametrize("module", ["emergency", "ejournal", "volatile", "emergency_mode"])
+    def test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter(
+        module: str, tmp_path: Path
+    ) -> None:
+        relative = f"trader/execution/{module}.py"
+        files = {}
+        if module == "emergency_mode":
+            relative = "trader/sys/control/emergency_mode.py"
+            files["trader/sys/control/__init__.py"] = ""
+        files[relative] = "import trader.store\n"
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+>       assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 27 kept, 0 broken.
+E         
+E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}
+E         
+E         Extra items in the right set:
+E         'AR-P-05: dispatch and emergency never reach durable services or engines'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',
+E         - }
+
+tests/architecture/test_import_contracts.py:389: AssertionError
+_ test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal] _
+
+module = 'ejournal'
+tmp_path = PosixPath('/scratch/basetemp/test_each_future_dispatch_home1')
+
+    @pytest.mark.parametrize("module", ["emergency", "ejournal", "volatile", "emergency_mode"])
+    def test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter(
+        module: str, tmp_path: Path
+    ) -> None:
+        relative = f"trader/execution/{module}.py"
+        files = {}
+        if module == "emergency_mode":
+            relative = "trader/sys/control/emergency_mode.py"
+            files["trader/sys/control/__init__.py"] = ""
+        files[relative] = "import trader.store\n"
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+>       assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 27 kept, 0 broken.
+E         
+E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}
+E         
+E         Extra items in the right set:
+E         'AR-P-05: dispatch and emergency never reach durable services or engines'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',
+E         - }
+
+tests/architecture/test_import_contracts.py:389: AssertionError
+_ test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile] _
+
+module = 'volatile'
+tmp_path = PosixPath('/scratch/basetemp/test_each_future_dispatch_home2')
+
+    @pytest.mark.parametrize("module", ["emergency", "ejournal", "volatile", "emergency_mode"])
+    def test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter(
+        module: str, tmp_path: Path
+    ) -> None:
+        relative = f"trader/execution/{module}.py"
+        files = {}
+        if module == "emergency_mode":
+            relative = "trader/sys/control/emergency_mode.py"
+            files["trader/sys/control/__init__.py"] = ""
+        files[relative] = "import trader.store\n"
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+>       assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 27 kept, 0 broken.
+E         
+E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}
+E         
+E         Extra items in the right set:
+E         'AR-P-05: dispatch and emergency never reach durable services or engines'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',
+E         - }
+
+tests/architecture/test_import_contracts.py:389: AssertionError
+_ test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode] _
+
+module = 'emergency_mode'
+tmp_path = PosixPath('/scratch/basetemp/test_each_future_dispatch_home3')
+
+    @pytest.mark.parametrize("module", ["emergency", "ejournal", "volatile", "emergency_mode"])
+    def test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter(
+        module: str, tmp_path: Path
+    ) -> None:
+        relative = f"trader/execution/{module}.py"
+        files = {}
+        if module == "emergency_mode":
+            relative = "trader/sys/control/emergency_mode.py"
+            files["trader/sys/control/__init__.py"] = ""
+        files[relative] = "import trader.store\n"
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+>       assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 45 files, 1 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 27 kept, 0 broken.
+E         
+E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}
+E         
+E         Extra items in the right set:
+E         'AR-P-05: dispatch and emergency never reach durable services or engines'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',
+E         - }
+
+tests/architecture/test_import_contracts.py:389: AssertionError
+_____ test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_phase_5_dispatch_indirect0')
+
+    def test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole(tmp_path: Path) -> None:
+        files = {
+            "trader/execution/dispatch.py": "import trader\n",
+            "trader/__init__.py": "import trader.store\n",
+        }
+        run = run_import_linter(build_fixture_project(tmp_path, files))
+>       assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+E       AssertionError: 
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 44 files, 2 dependencies.
+E         ----------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: only the admin package may reach the Credential Manager KEPT
+E         AR-D-01: core sub-packages form no import cycle KEPT
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 27 kept, 0 broken.
+E         
+E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}
+E         
+E         Extra items in the right set:
+E         'AR-P-05: dispatch and emergency never reach durable services or engines'
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',
+E         - }
+
+tests/architecture/test_import_contracts.py:399: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]
+FAILED tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]
+FAILED tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency]
+FAILED tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal]
+FAILED tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile]
+FAILED tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode]
+FAILED tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole
+7 failed, 321 passed in 134.99s (0:02:14)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T17:55:45.643551+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80372, "steps": {"snapshot": {"exit": 0, "seconds": 11.9, "tail": "{\"files\": 1261, \"directories\": 132, \"skipped\": 0}", "files": 1261, "directories": 132, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 136.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 321}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]", "kind": "failed", "fingerprint": "62dddf521ac0a2811fd9c96a01efaf6b4a8dc996645000928a7635846737c15b", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 44 files, 1 dependencies.", "E         ----------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 27 kept, 0 broken.", "E", "E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}", "E", "E         Extra items in the right set:", "E         'AR-P-05: dispatch and emergency never reach durable services or engines'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',", "E         - }"]}, {"id": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]", "kind": "failed", "fingerprint": "8997db4b069d7d34a0d4442c8007af01ad4bb1f4c3185d04cebef8d96110fb90", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 44 files, 1 dependencies.", "E         ----------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 27 kept, 0 broken.", "E", "E       assert set() == {'AR-P-05: protection and reconciliation never call the risk engine'}", "E", "E         Extra items in the right set:", "E         'AR-P-05: protection and reconciliation never call the risk engine'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'AR-P-05: protection and reconciliation never call the risk engine',", "E         - }"]}, {"id": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency]", "kind": "failed", "fingerprint": "62dddf521ac0a2811fd9c96a01efaf6b4a8dc996645000928a7635846737c15b", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 44 files, 1 dependencies.", "E         ----------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 27 kept, 0 broken.", "E", "E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}", "E", "E         Extra items in the right set:", "E         'AR-P-05: dispatch and emergency never reach durable services or engines'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',", "E         - }"]}, {"id": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal]", "kind": "failed", "fingerprint": "62dddf521ac0a2811fd9c96a01efaf6b4a8dc996645000928a7635846737c15b", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 44 files, 1 dependencies.", "E         ----------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 27 kept, 0 broken.", "E", "E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}", "E", "E         Extra items in the right set:", "E         'AR-P-05: dispatch and emergency never reach durable services or engines'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',", "E         - }"]}, {"id": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile]", "kind": "failed", "fingerprint": "62dddf521ac0a2811fd9c96a01efaf6b4a8dc996645000928a7635846737c15b", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 44 files, 1 dependencies.", "E         ----------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 27 kept, 0 broken.", "E", "E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}", "E", "E         Extra items in the right set:", "E         'AR-P-05: dispatch and emergency never reach durable services or engines'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',", "E         - }"]}, {"id": "tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode]", "kind": "failed", "fingerprint": "c2e26257c9c44c3439f1aff83967281e18c1a8e54479c3dab924221cd3cc1d04", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 45 files, 1 dependencies.", "E         ----------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 27 kept, 0 broken.", "E", "E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}", "E", "E         Extra items in the right set:", "E         'AR-P-05: dispatch and emergency never reach durable services or engines'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',", "E         - }"]}, {"id": "tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole", "kind": "failed", "fingerprint": "713fb674e661a7c164216291fa2ba450bb0583acfcdd722b16dd17838341bdc5", "lines": ["E       AssertionError:", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 44 files, 2 dependencies.", "E         ----------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: only the admin package may reach the Credential Manager KEPT", "E         AR-D-01: core sub-packages form no import cycle KEPT", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 27 kept, 0 broken.", "E", "E       assert set() == {'AR-P-05: dispatch and emergency never reach durable services or engines'}", "E", "E         Extra items in the right set:", "E         'AR-P-05: dispatch and emergency never reach durable services or engines'", "E", "E         Full diff:", "E         + set()", "E         - {", "E         -     'AR-P-05: dispatch and emergency never reach durable services or engines',", "E         - }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]
+  - failed: tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]
+  - failed: tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency]
+  - failed: tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[ejournal]
+  - failed: tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[volatile]
+  - failed: tests/architecture/test_import_contracts.py::test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter[emergency_mode]
+  - failed: tests/architecture/test_import_contracts.py::test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole
+RED P5-E0-FOCUSED: pytest-B: 8 finding(s)

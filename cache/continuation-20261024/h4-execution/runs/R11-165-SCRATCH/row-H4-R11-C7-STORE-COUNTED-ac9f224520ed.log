@@ -1,0 +1,51 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_store_refusal_that_is_not_an_audit_failure_refuses_the_increase_uncounted _
+
+    def test_a_store_refusal_that_is_not_an_audit_failure_refuses_the_increase_uncounted() -> None:
+        """A pending virtual book: the store refuses every increase until its genesis
+        (VirtualGenesisUnavailable), the decision and its fault record alike. The entry is
+        REJECTED CALC_FAILURE with nothing written, and no audit failure is counted or journaled:
+        the audit sink is healthy."""
+        world = _simulation_world(1)
+        tap = TapSpy()
+        pending = VirtualAccountConfig(
+            book=RiskBook.SIMULATION,
+            starting_equity_usd=D(10_000),
+            origin=VirtualSeedOrigin(
+                key="paper.starting_equity_usd",
+                version=0,
+                source="REGISTRY_DEFAULT",
+                row_timestamp_utc_ns=None,
+                actor_kind=None,
+            ),
+        )
+        repository = MemoryRiskRepository(
+            states=(),
+            ledgers=(empty_ledger(RiskBook.SIMULATION),),
+            clock_config=_clock_config(),
+            pending_virtual=(pending,),
+            audit_tap=tap,
+        )
+        journal = MemoryEmergencyJournal()
+        engine = RiskEngine(
+            repository, Source(world, repository), journal=journal, release_sha256=RELEASE
+        )
+        intent = world.intents[0]
+        answer = asyncio.run(engine.evaluate(intent))
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E         
+E         Left contains one more item: <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>
+E         
+E         Full diff:
+E           (
+E               <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E         +     <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,
+E           )
+
+tests/unit/risk/test_engine_evaluate.py:1694: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_store_refusal_that_is_not_an_audit_failure_refuses_the_increase_uncounted
+1 failed in 1.33s

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.433" timestamp="2026-10-24T09:07:41.321524+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_the_canary_policy_of_the_terms_scopes_the_canary_paper_copies[PAUSE]" time="0.013"><failure message="AssertionError: assert [None] == [&lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;]&#10;  &#10;  At index 0 diff: None != &lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;&#10;  &#10;  Full diff:&#10;    [&#10;  -     &lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;,&#10;  +     None,&#10;    ]">policy = &lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;
+
+    @pytest.mark.parametrize(
+        "policy", [CanaryOtherVenues.PAUSE, CanaryOtherVenues.TRADE_AT_CAP, None], ids=str
+    )
+    def test_the_canary_policy_of_the_terms_scopes_the_canary_paper_copies(
+        policy: CanaryOtherVenues | None,
+    ) -&gt; None:
+        """C4 open item F: the collector hands SI28's canary.other_venues policy (PolicyTerms) to
+        the guard read; PAPER copies the active live canary with exactly that scope, and reads
+        the safe box for nothing else (no ceiling, no leverage bound)."""
+        case = _referenced(entry_case())
+        assert case[5].ceiling is not None
+        repository = _repository(case)
+        venues = dict(quiet_guard().venues)
+        venues[BINANCE] = replace(venues[BINANCE], canary=_active_canary())
+        copied = MappingProxyType({venue: facts.canary for venue, facts in venues.items()})
+        live = StaticGuard(snapshot=quiet_guard(venues=venues))
+        forbidden: Any = _Forbidden()
+        virtual = StaticVirtualGuard(account=_account(), view=case[5].ceiling, steps=STEPS)
+        guards = GuardSources(
+            live_ceilings=forbidden,
+            live_facts=live,
+            live_leverage=forbidden,
+            virtual={RiskBook.PAPER: virtual},
+            virtual_leverage={RiskBook.PAPER: _bounds(case)},
+        )
+        terms = _terms(case[5], canary_other_venues=policy)
+        collector = _collector(repository, case, guards=guards, terms=terms)
+        packet = _collect(repository, collector, case[0])
+&gt;       assert virtual.scopes == [policy]
+E       AssertionError: assert [None] == [&lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;]
+E         
+E         At index 0 diff: None != &lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;
+E         
+E         Full diff:
+E           [
+E         -     &lt;CanaryOtherVenues.PAUSE: 'PAUSE'&gt;,
+E         +     None,
+E           ]
+
+tests/unit/risk/test_collector.py:1569: AssertionError</failure></testcase></testsuite></testsuites>

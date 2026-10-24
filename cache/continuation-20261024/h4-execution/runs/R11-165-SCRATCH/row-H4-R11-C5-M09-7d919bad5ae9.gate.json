@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only[stale]",
+   "kind": "failed",
+   "fingerprint": "2149c4836ed8f4c549929cacd197a9d64bea9eafb0bcf20915231af885d03bb5",
+   "lines": [
+    "E       AssertionError: assert (AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_",
+    "E",
+    "E         Right contains one more item: AccountState(as_of_utc_ns=1791615601000000000, venue_id=<VenueId.BYBIT: 'BYBIT'>, durable=False, reconciled=True, pool...odes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None))",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, t",
+    "E         -     AccountState(as_of_utc_ns=1791615601000000000, venue_id=<VenueId.BYBIT: 'BYBIT'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, asset='USDT', wallet_balance=Decimal('5000'), margin_balance=Decimal('5000'), available_balance=Decimal('5000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

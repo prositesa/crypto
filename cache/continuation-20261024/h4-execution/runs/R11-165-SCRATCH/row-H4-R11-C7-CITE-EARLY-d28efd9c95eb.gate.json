@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_fault_before_the_decision_policy_is_bound_still_cites_the_facts",
+   "kind": "failed",
+   "fingerprint": "5d2a9a43657cf45a2a54ee5096cb35ab9a9475f9c169148840afbf537a12d1e1",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = _cites(RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='0000000000000000000000000000000000000000000000000000000000000000', at_utc_ns=1791619201000000000, record_hash='fa1d73eef64caff720e1727a8f93d168aec6346e84fe94a3d7463116b127467c', book=<RiskBook.SIMULATION: 'SIMULATION'>, intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', intent={'action': 'ENTER_L",
+    "E        +    where EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_without_a_release_an_executable_answer_is_refused_and_recorded",
+   "kind": "failed",
+   "fingerprint": "cd48724e94c5a5d6cde8555afeb1123f80b8de5b9ad00b422bbea60a2b476958",
+   "lines": [
+    "E       AssertionError: assert False",
+    "E        +  where False = _cites(RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='0000000000000000000000000000000000000000000000000000000000000000', at_utc_ns=1791619201000000000, record_hash='ecaf1b98a8bd340640d7a5f803c3b721a643acb8fc6d3d214ae03fddf8fcf931', book=<RiskBook.SIMULATION: 'SIMULATION'>, intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', intent={'action': 'ENTER_L",
+    "E        +    where EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9",
+    "E        +      where World(intents=(TradeIntent(book=<RiskBook.SIMULATION: 'SIMULATION'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='CAUSDT', reference_symbol='CAUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>,"
+   ]
+  }
+ ],
+ "skips": {}
+}

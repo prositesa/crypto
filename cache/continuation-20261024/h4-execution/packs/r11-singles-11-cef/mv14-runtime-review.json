@@ -1,0 +1,1058 @@
+{
+  "acceptance_boundary": "Root decides exact bounded acceptance and global complete-payload deduplication; this receipt does not relabel H5A INFRA, donate historical credit, or declare full H4/Phase4 complete.",
+  "bundle_sha256": "94971e8794ad6c42635b7ac236ddd31dfa3860065fa322e5fbc4cf78cb34f585",
+  "catalogue_sha256": "0744feb168d220a1471895806c88abfc36c9818e87453f8dcdbd21bae3d1cbc9",
+  "causal_reviews": [
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "a5528ecce269b4031d95207ebf2041055ad32f0085deb197dea14cf7d37bd695",
+          "longrepr_sha256": "680eb377f9986efc90a5aed92e148a044ec046fe7e8ddf159abc73ec9e6fb3b4",
+          "message_excerpt": "assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+          "native_source_location": "tests/unit/risk/test_verify_independence.py:1641: AssertionError",
+          "nodeid": "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-False]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": false,
+          "exception_type": "ValueError",
+          "full_message_sha256": "c2d0cc5b4caeff4df155a01daacd16d88d6e393d80bc088c39f8db681557bf8e",
+          "longrepr_sha256": "90728de7ab01ad9f435a39b3871156b72228030201f0d5ee2c439d0bf6eb9eab",
+          "message_excerpt": "list.index(x): x not in list",
+          "native_source_location": "tests/unit/risk/test_verify_independence.py:1738: ValueError",
+          "nodeid": "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "candidate_sha256": "5191fc357f2e8600f052e4330361792c5982d209d0baea9902ff3892599823dc",
+      "causal_review": "Actual LAB_ASSUMED_ARMED/PAPER resealed approval verifiesTrue and original behavior assertion1641 fails. Separate original AST-form lookup raises ValueError at1738. Strict raw INFRA stays unchanged pending narrow manual qualification; no generic exception-policy expansion.",
+      "id": "H4-R11-H5A-M5",
+      "original_row_index": 76,
+      "qualifies_current_strict_causal_review": false,
+      "raw_status_preserved": "INFRA",
+      "recovery_sha256": "9e90f51494b7be88b72db851e24e78f63c517f48f0ab7fb759dcc8020c1500e4",
+      "source_lines": [
+        2143,
+        2210
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "2901541baac335a7bff707ff82b48e4051bea4c1eb1856e693131c628362b839",
+          "longrepr_sha256": "fa3a199df4e40a3cfd898feddb8035e69f50393eb1e6fbf5e215e8ce3535277a",
+          "message_excerpt": "assert ['depth', 'stage-a', 'pin', 'guard', 'bound'] == ['depth', 'guard', 'bound', 'stage-a', 'pin']\n  \n  At index 1 diff: 'stage-a' != 'guard'\n  \n  Full diff:\n    [\n        'depth',\n  +     'stage-a',\n  +     'pin',\n        'guard',\n        'bound',\n  -     'stage-a',\n  -     'pin',\n    ]",
+          "native_source_location": "tests/unit/risk/test_collector.py:1131: AssertionError",
+          "nodeid": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "cdb577931835f267999d779ed09d668eda115cdbdddef1a99ad9c9089aa11079",
+          "longrepr_sha256": "7948e994b2070e8cd66794d19cba2c6d2a86b2fecb90c5d0ff02846b3c6df917",
+          "message_excerpt": "assert ['depth', 'stage-a', 'guard', 'bound'] == ['depth', 'guard', 'bound', 'stage-a']\n  \n  At index 1 diff: 'stage-a' != 'guard'\n  \n  Full diff:\n    [\n        'depth',\n  +     'stage-a',\n        'guard',\n        'bound',\n  -     'stage-a',\n    ]",
+          "native_source_location": "tests/unit/risk/test_collector.py:1128: AssertionError",
+          "nodeid": "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[stage-a]",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_sha256": "11badadfc6bdd5d2401fcb3d91b5db751e6856a2dbf06af9824ec3181262eb28",
+      "causal_review": "Actual log order moved Stage A (and own-clock pin where applicable) before guard/bound: both current stage-a and own-clock literal ordering assertions failed at1128/1131.",
+      "id": "H4-R11-C5-M02",
+      "original_row_index": 109,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "69ec7be7270886ae9bb736d1df64db0ca8d5a6ca65bc3a73b58e874314f21ee3",
+      "source_lines": [
+        1466,
+        1557
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "cdcb460e1f2da0d48f334fe107d98c0d983d9b5c267810dbb54ca70af9846e1a",
+          "longrepr_sha256": "a32f9c79db86d3d21973ed2d0cd61f7d205c8d343c451b18a120aae7ecf8b966",
+          "message_excerpt": "assert <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> not in (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)\n +  where <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE\n +  and   (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_no",
+          "native_source_location": "tests/unit/risk/test_engine_limit_properties.py:1686: AssertionError",
+          "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "candidate_sha256": "0b701d0e84de08a5478c5f8d369798d7da69e28c101af216eeaf4b8b1e36ab53",
+      "causal_review": "Pinned MARKET case uses family5bp below policy20bp. Native result became CALC_FAILURE, violating original valid-case assertion1686. This proves a behavioral regression; it does not claim an unsafe approval escaped the independent verifier.",
+      "id": "H4-R11-G4-ceiling-slippage",
+      "original_row_index": 146,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "48d7ae3fd8e0cf3e2644abb9447e4703664cb71078140cff7510b2fa8e723612",
+      "source_lines": [
+        1924,
+        1943
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "4829b7db987bd162026df4f19103a4bc7515a50d5460ed9b7494c5955edaf53f",
+          "longrepr_sha256": "3224d212e78c89185dcd45ca02050061e462d036c5a66f549d20f47c47d9512b",
+          "message_excerpt": "assert _Root(head='74894317bb6cab34f0519156151a5a271f8d6a453355ac41a698f9341a8cfa7b', books=mappingproxy({<RiskBook.SIMULATION: 'SIMULATION'>: _Book(revision=1, states=(RiskState(book=<RiskBook.SIMULATION: 'SIMULATION'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), durable=False, status=<StateStatus.FRESH: 'FRESH'>, ledger=NavLedger(equity=Decimal('10000'), reference_capital=Decimal('10000'), units=Rational(numerator=10000, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(num",
+          "native_source_location": "tests/unit/risk/test_engine_evaluate.py:886: AssertionError",
+          "nodeid": "tests/unit/risk/test_engine_evaluate.py::test_dry_run_equals_evaluate_on_the_same_snapshot_and_leaves_no_trace",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_sha256": "a1f18cbc8fe600e46c50cc75427ec26cf83c69cf6f4d96067686abfb06de03a4",
+      "causal_review": "Original dry_run call changed the memory repository root before any later executable evaluation; identity assertion886 failed. Actual captured root contains committed reservation/cash-hold state; no fabricated trace or fixture mutation.",
+      "id": "H4-R11-R11-DRYRUN-RESERVES",
+      "original_row_index": 245,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "99ca1fb9a9db01147a9a8c842d08023f434b7934229b4b6deb1af8b540b4225b",
+      "source_lines": [
+        957,
+        966
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "9509d48930c3fc05018f2ea0d61fa683bd51b1e02a2d02a4655735d3666557aa",
+          "longrepr_sha256": "fa986ec6617ed39d6384f432a294a26142b14a0d0328fa9f867b409e0317ec4e",
+          "message_excerpt": "assert <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> is <VerdictDecision.REJECTED: 'REJECTED'>\n +  where <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'> = RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>, reason_codes=(<RiskCode.SIZE_CLIPPED: 'RISK.SIZE_CLIPPED'>, <RiskCode.LIMIT_STRESS_LOSS: 'RISK.LIMIT_STRESS_LOSS'>), binding_constraint=<RiskCode.LIMIT_STRESS_LOSS: 'RISK.",
+          "native_source_location": "tests/unit/risk/test_engine_evaluate.py:1406: AssertionError",
+          "nodeid": "tests/unit/risk/test_engine_evaluate.py::test_an_approval_the_independent_verifier_refuses_is_rejected_and_recorded",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "candidate_sha256": "ffc899d3be00942713bfd3adc27b5efca30adbc9969ae3e646bae76a36aad63d",
+      "causal_review": "Current recording verifier hook is still invoked, returnsFalse, but orTrue ignores it. Actual answer APPROVED_CLIPPED instead of REJECTED, caught at1406.",
+      "id": "H4-R11-C7-M09",
+      "original_row_index": 249,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "43c40e0ab0c6876bfc1381ff8292730d21ff054770e42dd2bda3914b733cca77",
+      "source_lines": [
+        1291,
+        1339
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "1473e59068ab4964ce575f714e0c3fe8ed478f59b18d29b2895db59166752a25",
+          "longrepr_sha256": "5d51244ad0efb75e2f1e995e2daac5f2117df18df65806bbb3708c2b1f8b5b3f",
+          "message_excerpt": "assert {'max_risk_per_trade_fraction': Decimal('0.004'), 'daily_loss_fraction': Decimal('0.03'), 'max_drawdown_fraction': Decimal('0.12'), 'max_leverage': 6, 'max_open_positions': 5, 'min_liq_buffer_ratio': Decimal('4.0'), 'allowed_margin_types': (<MarginType.ISOLATED: 'ISOLATED'>, <MarginType.CROSSED: 'CROSSED'>), 'allowed_families': (<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,), 'min_quote_volume_24h': Decimal('1'), 'max_notional_share_of_volume_24h': Decimal('0.5'), 'new_listing_cooldown_hours': 1} == {'max_risk_per_trade_fraction': Decimal('0.004'), 'daily_loss_fraction': Decima",
+          "native_source_location": "tests/unit/risk/test_guard_selection.py:874: AssertionError",
+          "nodeid": "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[other]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "c28d817b52588f44623d071f15ebe1d3851b355b24f84ccbc17a8872f1079fad",
+          "longrepr_sha256": "d098bf7afca2761dfb596e5effa3b9e513e54a3bae90d5d6d7b020918e31d529",
+          "message_excerpt": "assert {'max_risk_per_trade_fraction': Decimal('0.005'), 'daily_loss_fraction': Decimal('0.02'), 'max_drawdown_fraction': Decimal('0.10'), 'max_leverage': 5, 'max_open_positions': 6, 'min_liq_buffer_ratio': Decimal('3.0'), 'allowed_margin_types': (<MarginType.ISOLATED: 'ISOLATED'>,), 'allowed_families': (<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>), 'min_quote_vol",
+          "native_source_location": "tests/unit/risk/test_guard_selection.py:874: AssertionError",
+          "nodeid": "tests/unit/risk/test_guard_selection.py::test_live_limit_set_is_the_tighter_of_the_view_and_the_offline_copy_on_every_m1_key[registry]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "6273cb7e838d9b1d9e8d349365fecbca993602bc08a3dda2086c0f0e22ecf2b8",
+          "longrepr_sha256": "9ff84eb5de03b47046be9e47cf619311a59379a2fed8d648414d81a891aff52f",
+          "message_excerpt": "assert RiskLimitSet(status=<LimitSetStatus.LIVE_CONFIRMED: 'LIVE_CONFIRMED'>, max_risk_per_trade_fraction=Decimal('0.005'), initial_risk_fraction=Decimal('0.0025'), probe_risk_fraction=Decimal('0.001'), kelly_fraction=Decimal('0.25'), vol_multiplier_floor=Decimal('0.25'), max_position_notional_fraction=Decimal('0.25'), max_underlying_notional_fraction=Decimal('0.25'), max_gross_exposure_fraction=Decimal('1.5'), max_net_exposure_fraction=Decimal('1.0'), max_coin_collateral_fraction=Decimal('1.0'), max_open_risk_fraction=Decimal('0.015'), max_cluster_risk_fraction=Decimal('0.010'), max_sector_ri",
+          "native_source_location": "tests/unit/risk/test_guard_selection.py:1106: AssertionError",
+          "nodeid": "tests/unit/risk/test_guard_selection.py::test_live_view_that_cannot_compose_with_the_core_numbers_gives_no_limit_set[per-trade-above-his-daily]",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_sha256": "d95014f9d18b8b4caed9543addfc228c53b70754db9596f193f23f74923cc766",
+      "causal_review": "Current registry/other tighter-M1 value assertions874 and contradictory-view CALC_FAILURE assertion1106 all fail. These are approved NEW current witnesses, not recovered old selectors or obsolete every-M1-from-view behavior.",
+      "id": "H4-R11-C4-M06",
+      "original_row_index": 47,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "5e58460378439f24296ad3c51fca69e12afdb29dab57173059fb0a68902a8aec",
+      "source_lines": [
+        863,
+        901
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "d7b24e0068773272e7c434d9c2c3802329b163ecb78aa0ea6133d7523ba9d422",
+          "longrepr_sha256": "99fe8bf64eb6b744bcd22654de9813ce342a8277fcce2a50ec34a687c35bc4f2",
+          "message_excerpt": "assert <enum 'RiskCode'> is RiskLimitSet\n +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)",
+          "native_source_location": "tests/unit/risk/test_guard_selection.py:943: AssertionError",
+          "nodeid": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "d7b24e0068773272e7c434d9c2c3802329b163ecb78aa0ea6133d7523ba9d422",
+          "longrepr_sha256": "85dcd02f1bc46e086599ee9250b3ea6795369e7cef556e6746d0cbbd80b7758b",
+          "message_excerpt": "assert <enum 'RiskCode'> is RiskLimitSet\n +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)",
+          "native_source_location": "tests/unit/risk/test_guard_selection.py:943: AssertionError",
+          "nodeid": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[2]",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_sha256": "b2e9a918b921d2bcbaee99c3de17dd86e578ad0a00858f3f02f639ce0c4642fe",
+      "causal_review": "Both leverage1/2 valid current cases return CALC_FAILURE instead of RiskLimitSet, caught at943. No unsafe-approval claim or obsolete gross4/gross5 expectation.",
+      "id": "H4-R11-C4-M22",
+      "original_row_index": 62,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "e48a2e23bb435d5223067d7ab75cc75f5c53d835d3e72a0b63394ef939d62fde",
+      "source_lines": [
+        738,
+        786
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "d7b24e0068773272e7c434d9c2c3802329b163ecb78aa0ea6133d7523ba9d422",
+          "longrepr_sha256": "99fe8bf64eb6b744bcd22654de9813ce342a8277fcce2a50ec34a687c35bc4f2",
+          "message_excerpt": "assert <enum 'RiskCode'> is RiskLimitSet\n +  where <enum 'RiskCode'> = type(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)",
+          "native_source_location": "tests/unit/risk/test_guard_selection.py:943: AssertionError",
+          "nodeid": "tests/unit/risk/test_guard_selection.py::test_a_tighter_live_leverage_ceiling_lowers_the_leverage_instead_of_closing_live[1]",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_sha256": "340e4b62ccd578f46858532998aa5b52310aceb1751e1bdd874351d146d58577",
+      "causal_review": "Current leverage1 valid tightened case returns CALC_FAILURE instead of RiskLimitSet, caught at943. The valid expected gross/net.60/.60 witness remains unchanged.",
+      "id": "H4-R11-C4-M24",
+      "original_row_index": 64,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "1c3e08a5764d711c9a8f9c0370d18815485cf6a0cdcb32d10b45ac4f4ef2962b",
+      "source_lines": [
+        738,
+        786
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "450aa62b99d1ed6abe46cb6e70d94aef3258e1017706368ec2ae6f04f488e28f",
+          "longrepr_sha256": "b61585276189eda256ba0657ca7af3dc2c95d398c45de76d32e29b211eaf9691",
+          "message_excerpt": "assert [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT')] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')]\n  \n  Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')\n  \n  Full diff:\n    [\n        InstrumentKey(\n            segment=<ContractVenue.USD_M: 'USD_M'>,\n            symbol=",
+          "native_source_location": "tests/unit/risk/test_collector.py:1754: AssertionError",
+          "nodeid": "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[none]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "450aa62b99d1ed6abe46cb6e70d94aef3258e1017706368ec2ae6f04f488e28f",
+          "longrepr_sha256": "34ebfd83638a425792941815223360c3c3b1407e469e3d99060ee3a111ecaf18",
+          "message_excerpt": "assert [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT')] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')]\n  \n  Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')\n  \n  Full diff:\n    [\n        InstrumentKey(\n            segment=<ContractVenue.USD_M: 'USD_M'>,\n            symbol=",
+          "native_source_location": "tests/unit/risk/test_collector.py:1754: AssertionError",
+          "nodeid": "tests/unit/risk/test_collector.py::test_collect_book_reads_every_book_instrument_with_the_statistics_of_an_entry[other]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "56611fe9030af54b81c75a180f5fac76bcea7ac187906e4935667f21bfa3414c",
+          "longrepr_sha256": "e5e6e7d7c59315ece2e263a7f959774a1b11e34dd6b9e4168a365947bdbc0e70",
+          "message_excerpt": "assert [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT')] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')]\n  \n  Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M",
+          "native_source_location": "tests/unit/risk/test_collector.py:643: AssertionError",
+          "nodeid": "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_sha256": "5812131ed60e39bd01e58f28f165cf9c1ae592176dd5905ef004d0450a4506c9",
+      "causal_review": "Omitting held position keys drops actual XRP from asked candidate/held ports at643 and both whole-book markets assertions1754. Original held XRP fixture, working SOL and reserved ETH retained.",
+      "id": "H4-R11-C5-M06",
+      "original_row_index": 193,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "38ec6dc0b8e2566858f4345b5d770c19fba54ba54dfb46d18dc3f2e89a7b3624",
+      "source_lines": [
+        1335,
+        1347
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "f3158e0d4704a60a91aa1f076c4d1f1dd1f271308a6cc345ea7338c08a270356",
+          "longrepr_sha256": "410a6d7fb9a2a9578633dd53d76060db2ff3730148e0181fcfd57882205f9bf3",
+          "message_excerpt": "assert ['depth', 'depth', 'depth', 'book-stage-a', 'pin', 'depth', 'depth', 'depth', 'book-stage-a', 'pin'] == ['depth', 'depth', 'depth', 'book-stage-a', 'pin']\n  \n  Left contains 5 more items, first extra item: 'depth'\n  \n  Full diff:\n    [\n        'depth',\n        'depth',\n        'depth',\n        'book-stage-a',\n        'pin',\n  +     'depth',\n  +     'depth',\n  +     'depth',\n  +     'book-stage-a',\n  +     'pin',\n    ]",
+          "native_source_location": "tests/unit/risk/test_collector.py:1795: AssertionError",
+          "nodeid": "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "candidate_sha256": "015ed65db66461eb29ec7ffdb8c1bf483251108a8e630b71269b3ceaaebfe877",
+      "causal_review": "Wrong expected stamp still raises CollectorUnavailable at the later fence, but actual depth/depth/depth/book-stage-a/pin reads happen again. Original no-additional-reads assertion1795 fails; not an unsafe-approval claim.",
+      "id": "H4-R11-RV-M08",
+      "original_row_index": 127,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "2974d329021f368093ef87b7cb1b043c86e4897244d47779633e605cc047989e",
+      "source_lines": [
+        1597,
+        1639
+      ]
+    },
+    {
+      "actual_named_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "full_message_sha256": "210ad35143d814e4e4abb43029bbcd541511d6d54299c581dd78c459338abef9",
+          "longrepr_sha256": "4daefa801346122538a242d60c9b38f07c49ef3d68a8a8c6b476870c57342372",
+          "message_excerpt": "(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>, <RiskCode.INSTRUMENT_UNMAPPED: 'RISK.INSTRUMENT_UNMAPPED'>)\nassert <VerdictDecision.REJECTED: 'REJECTED'> in {<VerdictDecision.APPROVED: 'APPROVED'>, <VerdictDecision.APPROVED_CLIPPED: 'APPROVED_CLIPPED'>}\n +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_KD1YSXBRQ4FEMEHP7YR7YXANC7', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>",
+          "native_source_location": "tests/unit/ctl/test_risk_engine_wiring.py:233: AssertionError",
+          "nodeid": "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+          "when": "call"
+        }
+      ],
+      "backup_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "candidate_sha256": "5476245066e213ae85a343657a27e5524d97cabcbbe66bae09e9a6c2b77990b0",
+      "causal_review": "Original valid default simulation wiring now returns REJECTED; assertion233 expects APPROVED or APPROVED_CLIPPED. Observed reasons exactly CALC_FAILURE, LIQUIDITY_UNKNOWN, INSTRUMENT_UNMAPPED. No claim identifies a single deciding listing field: this is the actual complete result after ignoring the injected source.",
+      "id": "H4-R11-C6-M19",
+      "original_row_index": 236,
+      "qualifies_current_strict_causal_review": true,
+      "raw_status_preserved": "KILLED_CANDIDATE",
+      "recovery_sha256": "6c69a6518f0a797f39ff80f444f5e75372d74d6b412fd1e63285012fba8baa4e",
+      "source_lines": [
+        2974,
+        3053
+      ]
+    }
+  ],
+  "counts": {
+    "actual_call_assertion_failures": 17,
+    "actual_call_semantic_exceptions": 1,
+    "fresh_baseline_groups": 11,
+    "fresh_baseline_pass_cases": 21,
+    "fresh_native_processes": 24,
+    "import_collection_setup_errors_or_skips": 0,
+    "mixed_H5A_raw_INFRA": 1,
+    "mutant_case_executions": 21,
+    "native_trials": 11,
+    "restored_pass_cases": 6,
+    "strict_actual_assertion_kills": 10,
+    "survivors": 0
+  },
+  "evidence_sha256": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-SINGLES-11-CEF\\bundle.json": "94971e8794ad6c42635b7ac236ddd31dfa3860065fa322e5fbc4cf78cb34f585",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-SINGLES-11-CEF\\catalogue.json": "0744feb168d220a1471895806c88abfc36c9818e87453f8dcdbd21bae3d1cbc9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\R11-SINGLES-11-CEF\\source-manifest.json": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\launchers\\R11-SINGLES-11-CEF-result.json": "1a4deccc91ce53f157f2438023acdcd2afcdb0b6bf1bc5a9871e7d9cb9ea8996",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-singles-11-cef\\mv14-runtime-audit.py": "34493e121ffa52ae2895e72265eae543648f945c39b76c53aaaa8ccc12948086",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SINGLES-11-CEF\\host-request.json": "d9d2b939877163047fb9180e90b104eb2eeea1662929d0c3c0d72aff07923b4b",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SINGLES-11-CEF\\host-result.json": "f2db43af92d7fdccfaf300426af0db6bb63676478321f3c7485ae513c66af8b4",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SINGLES-11-CEF\\host-validation.json": "618dabdd5704616d0415b67dcabce995e9a2092df73d6620f87975104ddd4ccb",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\R11-SINGLES-11-CEF\\results.json": "3abebbf310d6a37f7ad7cfc831b39441ea7843df911f7354128c99346049b47f"
+  },
+  "full_H4_complete": false,
+  "outcomes": {
+    "C6_M19": "Actual original witness fails with exact reason tuple CALC_FAILURE, LIQUIDITY_UNKNOWN, INSTRUMENT_UNMAPPED; no invented deciding field, no new witness required to establish this observed detection.",
+    "H5A_policy": "Actual behavioral AssertionError plus raw structural ValueError; preserve INFRA pending root narrow manual qualification. No general semantic-exception approval.",
+    "native_container_exit": 0,
+    "raw_summary": {
+      "INFRA": 1,
+      "KILLED_CANDIDATE": 10
+    },
+    "strict_wrapper_exit": 3
+  },
+  "phase_complete": false,
+  "phases": [
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 97,
+      "native_pid": 17,
+      "phase": "baseline-2b7c6fdf99c243097e90bc8c",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-2b7c6fdf99c243097e90bc8c.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "baseline-2b7c6fdf99c243097e90bc8c.imports.json": "31e479575b2f55960e7fbc08dd9f96403214e9006b23c198f39108252aa19290",
+        "baseline-2b7c6fdf99c243097e90bc8c.log": "172896570462eb33dfe37e808a819a44f06f79fc7b2e06eb2074dd578202a8aa",
+        "baseline-2b7c6fdf99c243097e90bc8c.request.json": "62b5a9839244954dadbb3b3cba9a26295b91efdba0ed668be4e06f5fbde7c09e",
+        "baseline-2b7c6fdf99c243097e90bc8c.xml": "246813a1357eafaf1466d90c2c7707c3d62075456877d4a8c0ddcb8296b27b0f"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 203,
+      "native_pid": 19,
+      "phase": "baseline-6708c3e3719292b32d8b9dab",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-6708c3e3719292b32d8b9dab.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "baseline-6708c3e3719292b32d8b9dab.imports.json": "8c709d3f65ada0967f723a63b59424217f84a844005e56f24e92858b713692fd",
+        "baseline-6708c3e3719292b32d8b9dab.log": "6fe006d7b5bd47f576d5f062b22ff46c4010890d4c719dc20488da0cc6e378a8",
+        "baseline-6708c3e3719292b32d8b9dab.request.json": "9d8395ce2c8d92ee2ff3844964bb7b742ee8de045af4337815be71b78f53a4bb",
+        "baseline-6708c3e3719292b32d8b9dab.xml": "11d2807f442d49e8d16845d7321336493da35ff0c60fd5c7601a436ac5101819"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 3,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 89,
+      "native_pid": 21,
+      "phase": "baseline-6d0f93f51f791443148bd4af",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-6d0f93f51f791443148bd4af.gate.json": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
+        "baseline-6d0f93f51f791443148bd4af.imports.json": "7d87f32700a94f23808a6363f0f2b2ab24892fa6bca2621184ce273b4a1521ff",
+        "baseline-6d0f93f51f791443148bd4af.log": "5b65a1b195f8e7cc458cc0e4d951297b884f04e530598b1915036b8100e5954f",
+        "baseline-6d0f93f51f791443148bd4af.request.json": "2f5a17327d19a2c7c28ef5f2fcf084fe9b34f74e18291d8494fd07fb96015f5f",
+        "baseline-6d0f93f51f791443148bd4af.xml": "12036c0400b1efc0e28b0394736f0be4293c9dbae7b8ff3874671f4ee97fd64e"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 97,
+      "native_pid": 25,
+      "phase": "baseline-78e2ab227246dc241f843bbb",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-78e2ab227246dc241f843bbb.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "baseline-78e2ab227246dc241f843bbb.imports.json": "54c5d591ee3956b75df445a21d145ec7a3c734bd2f156e0e463160e5ce012dcf",
+        "baseline-78e2ab227246dc241f843bbb.log": "f0f6b60bd0564c33d85f0a4824a8470857ccf43076cfc041966e4d7460786c00",
+        "baseline-78e2ab227246dc241f843bbb.request.json": "ded10b56484b2c58c67cd93c2035749fcfcc0114fe664aad73c98e0881254ca5",
+        "baseline-78e2ab227246dc241f843bbb.xml": "95dac774701a0035d9bdb07b9c6c029ac889346d1778d7fc2e4a2e83e4c11fc6"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 2,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 193,
+      "native_pid": 27,
+      "phase": "baseline-7bc4408c9e3f30c1c13709ad",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-7bc4408c9e3f30c1c13709ad.gate.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+        "baseline-7bc4408c9e3f30c1c13709ad.imports.json": "5e49fa331da1c1dbdddee425aa80c5ed2e8668712d761c10aa57efb76f38af4b",
+        "baseline-7bc4408c9e3f30c1c13709ad.log": "3c8e81b55112cdcd16ed089d31e6c86f0f94c27fdedb7fbff6cf9f883e3de983",
+        "baseline-7bc4408c9e3f30c1c13709ad.request.json": "01d3bde65b189017de34f863160890f019ca881de1f4acf9013cbcc30939f262",
+        "baseline-7bc4408c9e3f30c1c13709ad.xml": "4d837d1f8a16b31258ece5316d97884424bdbaba5459a5c7532ffbbe46652b33"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 3,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 193,
+      "native_pid": 30,
+      "phase": "baseline-7c7f53de8b5c50e3957d6de3",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-7c7f53de8b5c50e3957d6de3.gate.json": "f3f86d55bc3fa187860df6504f6c7a5ceb1090308e290f68842e359d98c632c2",
+        "baseline-7c7f53de8b5c50e3957d6de3.imports.json": "396d2ff69b582a7e82f45cf3cb5fa6c3a7affa3943207153b7ffc6aa85509fae",
+        "baseline-7c7f53de8b5c50e3957d6de3.log": "7e1755e1d91eaed7cb3f7d6bedf1bfc511f04a989a7d882750831a2b841ef077",
+        "baseline-7c7f53de8b5c50e3957d6de3.request.json": "668912e18b040f63f0e9aa4e1e50a8f9edaca0cf189983970337544409e3be12",
+        "baseline-7c7f53de8b5c50e3957d6de3.xml": "584f66d1a9275a7202d5f654c6e5a1ec053c5e43cce87ad4c926173556e811c7"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 5,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 69,
+      "native_pid": 34,
+      "phase": "baseline-821d9ae44c71798f9b31e869",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-821d9ae44c71798f9b31e869.gate.json": "a783c2ed41e91686ec7ce3b06fcdc4e22aa2132fd39625578fbcd26fdd11d5c2",
+        "baseline-821d9ae44c71798f9b31e869.imports.json": "1311dd188081cd2119d42a5688fb7c9338ad7f1fe285272b7f78eec15f61216b",
+        "baseline-821d9ae44c71798f9b31e869.log": "d3cac3dbe894f005cff631bc2778c071b785bbaeafc2d2cc098a49c774c44ce5",
+        "baseline-821d9ae44c71798f9b31e869.request.json": "942c4b89520e2f47dd49dc04f08ace07a797ef98fea6a701f3abdd0f281c18e8",
+        "baseline-821d9ae44c71798f9b31e869.xml": "8837efb12effb84092eb803926c521ce8131ba38b145dbe39ac03c5523a13202"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence": {
+          "database": null,
+          "deadline": "None",
+          "derandomize": true,
+          "max_examples": 500
+        }
+      },
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 71,
+      "native_pid": 40,
+      "phase": "baseline-93c14a19d243934365055c5f",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-93c14a19d243934365055c5f.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "baseline-93c14a19d243934365055c5f.imports.json": "125883434bb6b07de43ed0e4a52a74ce47b9ccd1e67e0ac61083b94f7aeedb1a",
+        "baseline-93c14a19d243934365055c5f.log": "35183bea72a2f84fbf5226a4d5d933685578928f02667fcf6a3c5e8c57bfb7eb",
+        "baseline-93c14a19d243934365055c5f.request.json": "8bb6c74edec8f8bbae34a94f714022fb456afc07dfbbc42465c44119a6ec064f",
+        "baseline-93c14a19d243934365055c5f.xml": "d03309018684ac619e374fba9e9548f79178fd46529d0d303a79296cfb2d6957"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 2,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 89,
+      "native_pid": 42,
+      "phase": "baseline-c816f64ad88138f66412bf89",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-c816f64ad88138f66412bf89.gate.json": "589dfef9dd196e9544c2a60d1a8913aed6faee800cefbeffcf2ba8a4685197dd",
+        "baseline-c816f64ad88138f66412bf89.imports.json": "314ed6f65ca4cb357e74f3c35863a4caa91e8662e9b856b7a549017db050a5b0",
+        "baseline-c816f64ad88138f66412bf89.log": "e310cdd63a8c70c913b47759eb9ee7c1db83be874db234095ac21000c3912e0d",
+        "baseline-c816f64ad88138f66412bf89.request.json": "4b8343e1b0718c1b34c759ebc4c223397f25c1a0388e3256bb1b8dd24adaad8c",
+        "baseline-c816f64ad88138f66412bf89.xml": "ee393d46da2b4d7e7b6db6b2a6fa5cef3ddf19883f9dbbc961960d8d8b36fc4b"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 193,
+      "native_pid": 45,
+      "phase": "baseline-dda0c89c90cd6d92de02d02d",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-dda0c89c90cd6d92de02d02d.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "baseline-dda0c89c90cd6d92de02d02d.imports.json": "e0d159968834de0ab73127ed2e1699acd47a213e79fcd54ccb4951caa8f8d270",
+        "baseline-dda0c89c90cd6d92de02d02d.log": "6b578ad4c9ad22940163b97f8111cb49e3c7616fd88a5706893e08e7c5f15aae",
+        "baseline-dda0c89c90cd6d92de02d02d.request.json": "d0904b930483f3dc97c319526952368b6c5662e04437fd580a525362856de8f9",
+        "baseline-dda0c89c90cd6d92de02d02d.xml": "77e5cfac68aa23bce67d86ab9e7f7700c6719d142d06171cb1ffd1e8c054b6ae"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 89,
+      "native_pid": 47,
+      "phase": "baseline-fe9245c5930fe9883ccdb55c",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "baseline-fe9245c5930fe9883ccdb55c.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "baseline-fe9245c5930fe9883ccdb55c.imports.json": "258aba5c6b2c6280d8d77499b885a6385be453106d3874eff07f05d7b0964ccb",
+        "baseline-fe9245c5930fe9883ccdb55c.log": "3dd8a455f93386b2d78b9d5605f1c2f52fd55f0962f89b0bd7d602cae0ead952",
+        "baseline-fe9245c5930fe9883ccdb55c.request.json": "c2c98c570a7176a380972b52521b682224b2431dc82565fcaf00fe666673935e",
+        "baseline-fe9245c5930fe9883ccdb55c.xml": "5c7d1deb779364f73163d88cc32bddc1f9a97015c50c377e876922f08b3ab257"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 1,
+      "call_semantic_exceptions": 1,
+      "cases": 5,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 69,
+      "native_pid": 49,
+      "phase": "H4-R11-H5A-M5",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-H5A-M5-9e04a4176c81.gate.json": "e4bbca09ca62d7de67c38a0fa7d4b0d78623b19fe52b856c7f6afecd9d54d00d",
+        "row-H4-R11-H5A-M5-9e04a4176c81.imports.json": "dadb93752420195879e01204f30d7992d85f2d05477b15013ce3bc7031721063",
+        "row-H4-R11-H5A-M5-9e04a4176c81.log": "5215a05066f646ce8ed578a3f1a547d2d70e444d34c9083e6bc05a05ff4d3ac5",
+        "row-H4-R11-H5A-M5-9e04a4176c81.request.json": "ad7971608cc5a211434e1aef0d545c4f5fca1549fd94289eed3ae577bb9e546c",
+        "row-H4-R11-H5A-M5-9e04a4176c81.xml": "709846df261951eb68ca5de8047aa0078c2d69e06df3fe1e8abe60bb31615ff8"
+      },
+      "raw_status": "INFRA"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 5,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 69,
+      "native_pid": 55,
+      "phase": "H4-R11-H5A-M5-restored",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-H5A-M5-9e04a4176c81-restored.gate.json": "a783c2ed41e91686ec7ce3b06fcdc4e22aa2132fd39625578fbcd26fdd11d5c2",
+        "row-H4-R11-H5A-M5-9e04a4176c81-restored.imports.json": "a770c2197283f86ed7f340b40347ba5c5e4c3b1ade587df2fe5aa54082ccaf9d",
+        "row-H4-R11-H5A-M5-9e04a4176c81-restored.log": "50f58ac0ec6d19174107e8aee7cf056cbb76ae70a0f92357e59525f21eee28a4",
+        "row-H4-R11-H5A-M5-9e04a4176c81-restored.request.json": "942c4b89520e2f47dd49dc04f08ace07a797ef98fea6a701f3abdd0f281c18e8",
+        "row-H4-R11-H5A-M5-9e04a4176c81-restored.xml": "b513eb69b2f35eb1cd1a23a284e4cd3ba51bd2a9b807724b9d3146970edca939"
+      },
+      "raw_status": "BASELINE_PASS"
+    },
+    {
+      "call_assertions": 2,
+      "call_semantic_exceptions": 0,
+      "cases": 2,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 193,
+      "native_pid": 61,
+      "phase": "H4-R11-C5-M02",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-C5-M02-46e0d5f3c08e.gate.json": "fc0b22376234eb133ce5b7ad2a2bd0c9ca8d748ae40f305e07171a44017565c9",
+        "row-H4-R11-C5-M02-46e0d5f3c08e.imports.json": "6e99b2cc8bfa6a012e65e0088ff4fe5c5263ad122c7c3526630d8932db9bf26b",
+        "row-H4-R11-C5-M02-46e0d5f3c08e.log": "c11d62bb4e3bcce3ddfd7ef134c66b9cda6fdf7c8f94a59dba486dc0bad370bd",
+        "row-H4-R11-C5-M02-46e0d5f3c08e.request.json": "f17e0103257a278e401787b737eb6decd47d2a7d82056e11efd9d2388cae4cb9",
+        "row-H4-R11-C5-M02-46e0d5f3c08e.xml": "01a91fa19c59fe5f5f1138eeac033ab7e544bd2a7e8a8f482da09d7a8a0e6a9c"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 1,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {
+        "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence": {
+          "database": null,
+          "deadline": "None",
+          "derandomize": true,
+          "max_examples": 500
+        }
+      },
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 71,
+      "native_pid": 64,
+      "phase": "H4-R11-G4-ceiling-slippage",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-G4-ceiling-slippage-13992f823ecc.gate.json": "956a691f62c7429949b75cd4540a5858563787f4f9fbe61f40f9bb450a978e59",
+        "row-H4-R11-G4-ceiling-slippage-13992f823ecc.imports.json": "ecc4d2d139ad69104d26af218afe78313611aa6c70e81d0b58bf531f9cbd0637",
+        "row-H4-R11-G4-ceiling-slippage-13992f823ecc.log": "e28be0b7e9b2bbbf6ecb6806d258926fa049cf209db8a1caf9fc6b418ca1b866",
+        "row-H4-R11-G4-ceiling-slippage-13992f823ecc.request.json": "948a056db5401691ca98466dc8f686cdc8cec9598faf6d39dfe29ae875b805da",
+        "row-H4-R11-G4-ceiling-slippage-13992f823ecc.xml": "1a28a67bfc8c21505b5749a883c1836d33e0f0fec9db288e136ce0b6ed2cf73a"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 1,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 97,
+      "native_pid": 66,
+      "phase": "H4-R11-R11-DRYRUN-RESERVES",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-R11-DRYRUN-RESERVES-572735007014.gate.json": "b260a6dcd3016f8bfa7e758cea50043393c1c2dae021e1699db2c3d038bf8d81",
+        "row-H4-R11-R11-DRYRUN-RESERVES-572735007014.imports.json": "18bc9b24cd41e863f609cf71e94b5a5136260ed61b347a92e29ad27b833d6714",
+        "row-H4-R11-R11-DRYRUN-RESERVES-572735007014.log": "8bc4c20e4e13b83d6b3cd4abc25a7e2252d7866770db769abb47d6239d04bd23",
+        "row-H4-R11-R11-DRYRUN-RESERVES-572735007014.request.json": "002688145e046f07cc1ba20a94421ba0ccb29e2c5bf6c4734656a611755672ba",
+        "row-H4-R11-R11-DRYRUN-RESERVES-572735007014.xml": "f9e2dac3f59abf112ded0ef7a21eddfa83c082ebfb3cc9bc997bc3a6d7f85a86"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 1,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 97,
+      "native_pid": 68,
+      "phase": "H4-R11-C7-M09",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-C7-M09-e2ecc6a2d30e.gate.json": "d87ffe73a96eb5ccbabe8cd0952710ae12099fb357fdbae48e7bddd037ba0537",
+        "row-H4-R11-C7-M09-e2ecc6a2d30e.imports.json": "42fc2180ceaa0970ad3fe94a32040be554c5f3b75a2d2172ec33b4fabfedc740",
+        "row-H4-R11-C7-M09-e2ecc6a2d30e.log": "479689c50684bb38aff6dce9d0b3e4cc8cf47300789499a4eb31a573d7d82dba",
+        "row-H4-R11-C7-M09-e2ecc6a2d30e.request.json": "f8c591cefa69e3fcb01af02e6aa625e01eadb4be26024721a2dbbaff800c3d81",
+        "row-H4-R11-C7-M09-e2ecc6a2d30e.xml": "e4f6a77531872803e8e532a11a960a33a1955a252dbeebd70e58a103fb98b4a9"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 3,
+      "call_semantic_exceptions": 0,
+      "cases": 3,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 89,
+      "native_pid": 70,
+      "phase": "H4-R11-C4-M06",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-C4-M06-eadc651b1d77.gate.json": "bc76e530b38388cf8aa3487961e8fecf9423bee2778419882b5e8d5e2290496d",
+        "row-H4-R11-C4-M06-eadc651b1d77.imports.json": "8197bcbe13040949f9ce7384c02dda175a9aa95bf6565d32be74a8ff73ea92ef",
+        "row-H4-R11-C4-M06-eadc651b1d77.log": "30e68b4c545bc94eec505aa987fe790a069b03391db6316c776558ea8d691e36",
+        "row-H4-R11-C4-M06-eadc651b1d77.request.json": "a5e21f8f8f19d5117cc37e8e6f72973370b0cf7d286b920c8d42e089df9bda55",
+        "row-H4-R11-C4-M06-eadc651b1d77.xml": "c3c54ca38db465a8f798d7f14dabba4636d43e863c588ea739ceb354d1fdc2ea"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 2,
+      "call_semantic_exceptions": 0,
+      "cases": 2,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 89,
+      "native_pid": 74,
+      "phase": "H4-R11-C4-M22",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-C4-M22-1e4879f9ee2e.gate.json": "a99cac1c4f81d7ea328b527eb2c83087efd9a7866f79a55e6162c5bf335244db",
+        "row-H4-R11-C4-M22-1e4879f9ee2e.imports.json": "2028dfbbed625923f067cee4db678f5cec9b3ec6edb5b02bc84daec924261ef3",
+        "row-H4-R11-C4-M22-1e4879f9ee2e.log": "6f8bb7b86700e4277324f49818c52730f8ca73aa03087c558f9e598767f7c3d4",
+        "row-H4-R11-C4-M22-1e4879f9ee2e.request.json": "3853ebb0523d5a9d369867557147a6334dc8e421b2bc73ab98e2e6af352eed01",
+        "row-H4-R11-C4-M22-1e4879f9ee2e.xml": "ce8ba55e888994dfebdedb1e8477ce73dc3808404802eba271af49a1e18e0056"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 1,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 89,
+      "native_pid": 77,
+      "phase": "H4-R11-C4-M24",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-C4-M24-b612ea096adf.gate.json": "84d72e77eb85052171ee94fa57eaa90676ee384c58561fca08136bf859af5822",
+        "row-H4-R11-C4-M24-b612ea096adf.imports.json": "a744345185527188820ff0f7074ad3a7f305f990d3898ebe86c4b64fe8314057",
+        "row-H4-R11-C4-M24-b612ea096adf.log": "136c764a62bb8ef10092fe9a1d555cd784e485a9d84f472a8ed014e27e1e9c11",
+        "row-H4-R11-C4-M24-b612ea096adf.request.json": "3bb6c6eb8c83f3002fd72a4b1861ab2c7e9c12c90f62418a810566ded549e99e",
+        "row-H4-R11-C4-M24-b612ea096adf.xml": "91b072c649a53ad1e84eb9dfdebfab1fe115433e42fce1d562ae733dd2cc396e"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 3,
+      "call_semantic_exceptions": 0,
+      "cases": 3,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 193,
+      "native_pid": 79,
+      "phase": "H4-R11-C5-M06",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-C5-M06-86954f5cf828.gate.json": "e1697dd5ff14e69e11aa9724114ecfc96a1bf28b47c3ae3ba6d230c4e27023b8",
+        "row-H4-R11-C5-M06-86954f5cf828.imports.json": "e214025475d2040bb3839a91d2848164df241d1a94315cb056d9bfa88a9532b2",
+        "row-H4-R11-C5-M06-86954f5cf828.log": "eee389d3bff91e48a401671e027cb6e9afa36da49a9d326a83776e97a69dc89e",
+        "row-H4-R11-C5-M06-86954f5cf828.request.json": "502dea6768dcc19e69c4aa8d6e9d408ea5d558769d64517dae9816568b173090",
+        "row-H4-R11-C5-M06-86954f5cf828.xml": "91ac4275be6edd6aa88a7b353204d52a5ea2e069730f8d5745e129b5a1120ca8"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 1,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 193,
+      "native_pid": 83,
+      "phase": "H4-R11-RV-M08",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-RV-M08-7cb5f46e5756.gate.json": "ee2cfe88928ad17cd167e10646024d7432eab9e32e6b2fa1675db7079b8cdf2c",
+        "row-H4-R11-RV-M08-7cb5f46e5756.imports.json": "c107daf670cbde2fe25c23d59975124e2ab002be3dee5b5523d9963ff3ee9b8e",
+        "row-H4-R11-RV-M08-7cb5f46e5756.log": "24ba106cd22ada2dcdbad400615f76e72f465e2f8b68cc1f2ebab79d94a399e7",
+        "row-H4-R11-RV-M08-7cb5f46e5756.request.json": "e8eb1507c3bfc1d16af4a98bc5cb838c160973a32070425aaf2f6751e87864d5",
+        "row-H4-R11-RV-M08-7cb5f46e5756.xml": "1800cd8f800b97f697bc672bf17961d858af27daa92282a94c1f1fc894a359ed"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 1,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 203,
+      "native_pid": 85,
+      "phase": "H4-R11-C6-M19",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-C6-M19-d4e3be58097c.gate.json": "887c5f1af1cdcb233801b98ea015a438fabcb1c57242fae2f8167ee4ceca451d",
+        "row-H4-R11-C6-M19-d4e3be58097c.imports.json": "a663eea9da83f1232cf96b543e4ea3a11faf99353408e6f370ebdca03d99e5e9",
+        "row-H4-R11-C6-M19-d4e3be58097c.log": "9d97544fa4c2ba507a5ef4249dd9d7055b15dd7c451ab23a5356072a3be162ad",
+        "row-H4-R11-C6-M19-d4e3be58097c.request.json": "769a15dab839dc3c9f988286579d33ebc41d9737b79b78369b21f3ec233312d1",
+        "row-H4-R11-C6-M19-d4e3be58097c.xml": "5ce352f6cc6474df9668839a871670e411c3fb836ec8a9261d999733c13aacdf"
+      },
+      "raw_status": "KILLED_CANDIDATE"
+    },
+    {
+      "call_assertions": 0,
+      "call_semantic_exceptions": 0,
+      "cases": 1,
+      "effective_settings": {},
+      "errors_collection_skips": 0,
+      "full1257_request_inventory_and_actual_origins_match": true,
+      "native_origins": 203,
+      "native_pid": 87,
+      "phase": "H4-R11-C6-M19-restored",
+      "profile": {
+        "database_is_none": true,
+        "deadline_is_none": true,
+        "derandomize": true,
+        "max_examples": 500,
+        "name": "gate"
+      },
+      "raw_artifact_sha256": {
+        "row-H4-R11-C6-M19-d4e3be58097c-restored.gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+        "row-H4-R11-C6-M19-d4e3be58097c-restored.imports.json": "3bb2a6ebbd6d4f4867a78fd434bc5b967cd652e48154c113c1f7a8a6436bc5af",
+        "row-H4-R11-C6-M19-d4e3be58097c-restored.log": "324f383d9aa30329f3edae1bc6b553366ae70cf2c7513417c9e5f5bb830fd07e",
+        "row-H4-R11-C6-M19-d4e3be58097c-restored.request.json": "9d8395ce2c8d92ee2ff3844964bb7b742ee8de045af4337815be71b78f53a4bb",
+        "row-H4-R11-C6-M19-d4e3be58097c-restored.xml": "e04dc42f7bdae0de8e36979892dd1953ae953fa7da02b3a04708ab45248fcf78"
+      },
+      "raw_status": "BASELINE_PASS"
+    }
+  ],
+  "resources": {
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "network": "none",
+    "pack_timeout": 7200,
+    "per_test_timeout": 300,
+    "profile_500_unchanged": true
+  },
+  "restoration": {
+    "active_journal_absent": true,
+    "all11_target_backups_and_recoveries_exact": true,
+    "all1257_host_before_after_and_native_private_base_exact": true,
+    "native_full_source_private_restored": true
+  },
+  "reviewer_project_imports_pytest_mutants_Docker_Git_source_edits": 0,
+  "schema": "h4-r11-eleven-single-independent-runtime-review-v1",
+  "source_files": 1257,
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "status": "CLOSED_TEN_STRICT_CAUSAL_KILLS_ONE_MIXED_H5A_OBSERVATION_RAW_PRESERVED"
+}

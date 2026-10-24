@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.286" timestamp="2026-10-24T09:06:37.121731+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_an_unconfigured_book_refuses_the_increase_uncounted" time="0.054"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;  &#10;  Left contains one more item: &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  +     &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;,&#10;    )">def test_an_unconfigured_book_refuses_the_increase_uncounted() -&gt; None:
+        rig = _rig(_simulation_world(1))
+        intent = TradeIntent.model_validate(
+            {**plain_object(rig.world.intents[0]), "book": RiskBook.PAPER.value}
+        )
+        answer = asyncio.run(rig.engine.evaluate(intent))
+&gt;       assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E         
+E         Left contains one more item: &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;
+E         
+E         Full diff:
+E           (
+E               &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E         +     &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;,
+E           )
+
+tests/unit/risk/test_engine_evaluate.py:1712: AssertionError</failure></testcase></testsuite></testsuites>

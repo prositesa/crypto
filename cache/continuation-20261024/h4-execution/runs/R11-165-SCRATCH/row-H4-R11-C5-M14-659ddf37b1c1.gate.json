@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_the_reference_equity_is_the_stored_state_reference_without_a_virtual_account",
+   "kind": "failed",
+   "fingerprint": "f9dc16ae2af61095afae368c5c194ed4ddf586293f2f1baaad8ab3b7d5f6b8ef",
+   "lines": [
+    "E       AssertionError: assert None == Decimal('12345')",
+    "E        +  where None = EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal",
+    "E        +    where EvaluationPolicy(method=RiskMethod(stats_timeframe=<Timeframe.H1: '1h'>, vol_half_life_bars=24, vol_reference_days=30, min_1h_bars=720, max_zero_range_share=Decimal('0.20'), sigma_floor_crypto=Decimal('0.005'), sigma_floor_tradfi=Decimal('0.003'), corr_1h_bars=720, corr_1h_min_bars=500, corr_1d_bars=180, corr_1d_min_bars=120, cluster_rho=Decimal('0.60'), cvar_alpha=Decimal('0.9",
+    "E        +  and   Decimal('12345') = D(12345)"
+   ]
+  }
+ ],
+ "skips": {}
+}

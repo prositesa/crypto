@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.530" timestamp="2026-10-24T09:07:26.984479+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_a_virtual_book_never_reads_the_live_switches" time="0.009"><failure message="assert (1, 0) == (0, 0)&#10;  &#10;  At index 0 diff: 1 != 0&#10;  &#10;  Full diff:&#10;    (&#10;  -     0,&#10;  ?     ^&#10;  +     1,&#10;  ?     ^&#10;        0,&#10;    )">def test_a_virtual_book_never_reads_the_live_switches() -&gt; None:
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        sources = venue_sources_of(case[1], BINANCE, case[5].funding)
+        status = sources.status
+        assert isinstance(status, FakeVenueStatus)
+        consent = FakeLiveAuthorization()
+        collector = _collector(repository, case, venues={BINANCE: sources}, authorization=consent)
+        _collect(repository, collector, case[0])
+&gt;       assert (status.activation_reads, consent.reads) == (0, 0)
+E       assert (1, 0) == (0, 0)
+E         
+E         At index 0 diff: 1 != 0
+E         
+E         Full diff:
+E           (
+E         -     0,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E               0,
+E           )
+
+tests/unit/risk/test_collector.py:1643: AssertionError</failure></testcase></testsuite></testsuites>

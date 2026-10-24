@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_root_replaced_during_a_successful_collection_is_collected_again[publication]",
+   "kind": "failed",
+   "fingerprint": "717cda52c20c9d3ae13b3672affc2bbe49d2b92f175b3a64eca372e6585297c0",
+   "lines": [
+    "E       assert 1 == 2"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_root_replaced_during_a_successful_collection_is_collected_again[reduction]",
+   "kind": "failed",
+   "fingerprint": "717cda52c20c9d3ae13b3672affc2bbe49d2b92f175b3a64eca372e6585297c0",
+   "lines": [
+    "E       assert 1 == 2"
+   ]
+  }
+ ],
+ "skips": {}
+}

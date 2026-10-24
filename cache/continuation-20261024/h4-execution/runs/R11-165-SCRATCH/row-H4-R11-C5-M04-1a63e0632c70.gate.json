@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_working_value_above_his_ceiling_is_routed_into_the_verdict",
+   "kind": "failed",
+   "fingerprint": "cd82284212349526e64702de8630ff357b684d5615d3fa13c671a2af8d59c276",
+   "lines": [
+    "E       AssertionError: assert () == (<RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>,)",
+    "E",
+    "E         Right contains one more item: <RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>",
+    "E",
+    "E         Full diff:",
+    "E         + ()",
+    "E         - (",
+    "E         -     <RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>,",
+    "E         - )"
+   ]
+  }
+ ],
+ "skips": {}
+}

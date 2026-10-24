@@ -1,0 +1,25 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_an_unconfigured_book_refuses_the_increase_uncounted ___________
+
+    def test_an_unconfigured_book_refuses_the_increase_uncounted() -> None:
+        rig = _rig(_simulation_world(1))
+        intent = TradeIntent.model_validate(
+            {**plain_object(rig.world.intents[0]), "book": RiskBook.PAPER.value}
+        )
+        answer = asyncio.run(rig.engine.evaluate(intent))
+>       assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)
+E         
+E         Left contains one more item: <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>
+E         
+E         Full diff:
+E           (
+E               <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E         +     <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,
+E           )
+
+tests/unit/risk/test_engine_evaluate.py:1712: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_an_unconfigured_book_refuses_the_increase_uncounted
+1 failed in 1.35s

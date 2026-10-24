@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="2.632" timestamp="2026-10-24T09:05:46.268114+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_root_replaced_during_a_successful_collection_is_collected_again[publication]" time="1.358"><failure message="assert 1 == 2">mover = 'publication'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x73c2e2bff6f0&gt;
+
+    @pytest.mark.parametrize("mover", ["reduction", "publication"])
+    def test_a_root_replaced_during_a_successful_collection_is_collected_again(
+        mover: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """The entry's first collection succeeds while the root is replaced under it: by a
+        lock-free reduction of the same book (the book's stamp moves), or by a clock publication
+        (the stamp stays). Either way the entry is collected again under the same lock and decided
+        on the current root: a genuine verdict, never a fault."""
+        world = _close_world() if mover == "reduction" else _simulation_world(1)
+        intent = world.intents[-1]
+        rig = _rig(world)
+        before = rig.repository.read(intent.book)
+        assert before is not None
+        original = rig.source.collect
+        reduced: list[GateAnswer] = []
+        moved: list[str] = []
+    
+        async def collect(request: TradeIntent, expected: AdmissionStamp) -&gt; PreviewPacket:
+            if request.intent_id == intent.intent_id and not moved:
+                moved.append(mover)
+                if mover == "reduction":
+                    reduced.append(await rig.engine.evaluate(world.intents[0]))
+                else:
+                    rig.repository.clock_source().invalidate()
+            return await original(request, expected)
+    
+        monkeypatch.setattr(rig.source, "collect", collect)
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        assert moved == [mover]
+&gt;       assert rig.source.calls[intent.intent_id] == 2
+E       assert 1 == 2
+
+tests/unit/risk/test_engine_evaluate.py:1545: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_root_replaced_during_a_successful_collection_is_collected_again[reduction]" time="0.028"><failure message="assert 1 == 2">mover = 'reduction'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x73c2e1c7eb10&gt;
+
+    @pytest.mark.parametrize("mover", ["reduction", "publication"])
+    def test_a_root_replaced_during_a_successful_collection_is_collected_again(
+        mover: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """The entry's first collection succeeds while the root is replaced under it: by a
+        lock-free reduction of the same book (the book's stamp moves), or by a clock publication
+        (the stamp stays). Either way the entry is collected again under the same lock and decided
+        on the current root: a genuine verdict, never a fault."""
+        world = _close_world() if mover == "reduction" else _simulation_world(1)
+        intent = world.intents[-1]
+        rig = _rig(world)
+        before = rig.repository.read(intent.book)
+        assert before is not None
+        original = rig.source.collect
+        reduced: list[GateAnswer] = []
+        moved: list[str] = []
+    
+        async def collect(request: TradeIntent, expected: AdmissionStamp) -&gt; PreviewPacket:
+            if request.intent_id == intent.intent_id and not moved:
+                moved.append(mover)
+                if mover == "reduction":
+                    reduced.append(await rig.engine.evaluate(world.intents[0]))
+                else:
+                    rig.repository.clock_source().invalidate()
+            return await original(request, expected)
+    
+        monkeypatch.setattr(rig.source, "collect", collect)
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        assert moved == [mover]
+&gt;       assert rig.source.calls[intent.intent_id] == 2
+E       assert 1 == 2
+
+tests/unit/risk/test_engine_evaluate.py:1545: AssertionError</failure></testcase></testsuite></testsuites>

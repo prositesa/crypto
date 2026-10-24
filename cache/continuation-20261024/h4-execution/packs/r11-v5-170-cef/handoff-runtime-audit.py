@@ -220,6 +220,19 @@ def audit():
             prior_records.append({"run": label, "id": old_id, "observed_status": None if observed is None else observed["status"], "mutation_execution_observed": observed is not None, "results_sha256": digest(old_path.read_bytes()) if old_path.exists() else None, "no_inferred_prior_acceptance": True})
         extensions.append({"id": ext["id"], "target_key": ext["target_key"], "prior_records": prior_records, "current_trial_status": None if actual is None else actual["status"], "new_primaries": ext["new_primary_witnesses"], "actual_new_named_failures": [] if actual is None else [f for f in actual["all_failures"] if f["when"] == "call" and f["actual_assertion"] and any(match(f["nodeid"], p) for p in ext["new_primary_witnesses"])], "extra_global_planned_fault_credit": 0, "counts_limit": "Four globally planned same-payload rows have new named witnesses; actual prior execution/acceptance is listed per raw run, never inferred from planning."})
 
+    semantic_holds = []
+    for row in row_reviews:
+        if row["status"] != "INFRA":
+            continue
+        if row["id"] == "H4-R11-P415-STORE-INLOCK-CAS":
+            failure = row["all_failures"]
+            assert len(failure) == 1 and failure[0]["when"] == "call"
+            assert not failure[0]["actual_assertion"] and failure[0]["exception_type"] == "AuditTapRefused"
+            assert failure[0]["message"] == "the audit tap does not stand at the store's head"
+            assert "src/trader/risk/memory_store.py:1906" in failure[0]["longrepr"]
+            semantic_holds.append({"id": row["id"], "raw_status": "INFRA", "disposition": "EXACT_SEMANTIC_CALL_EXCEPTION_REVIEW_ZERO_STRICT_CREDIT", "exception_qualified_name": "trader.risk.memory_store.AuditTapRefused", "message": failure[0]["message"], "named_call": failure[0]["nodeid"], "native_trace": "commit_state_events -> _tap_state_unit -> AuditTapRefused at memory_store.py1906", "causal_limit": "Valid baseline race returns Stale after competitor commits. Forced published=True bypasses root identity check and reaches tap-head refusal. The tap independently prevents publication; no actual competitor-root overwrite or completed later equality assertion is proven.", "credit": 0})
+        else:
+            semantic_holds.append({"id": row["id"], "raw_status": "INFRA", "disposition": "NEW_NON_ASSERTION_MANUAL_CAUSE_PENDING", "credit": 0})
     terminal = terminal_path.exists() and result.get("completed_selected_rows") is True and result.get("source_unchanged") is True and result.get("private_fully_restored") is True
     status = "INCREMENTAL_SAVED_CHILD_AUDIT_TERMINAL_AND_WHOLE_RESTORE_PENDING"
     final_proof = None
@@ -236,6 +249,8 @@ def audit():
         status = "RAW_NATIVE170_AUDITED_MANUAL_CAUSAL_CLOSURE_PENDING"
     output = {"status": status, "phase_acceptance": False, "H4_credit": 0, "reused_frozen_review": {"path": "handoff-incremental-review.json", "sha256": digest(prior_raw), "children": 147, "baseline_groups": 120, "raw_pins_unchanged": True, "new_children_audited_here": len(row_reviews) - 147}, "result_snapshot_sha256": digest(raw_result), "source_head": manifest["head"], "source_files": len(inv), "bundle_sha256": result["bundle_sha256"], "catalogue_sha256": digest(cat_raw), "dedup_sha256": digest(dedup_raw), "observed_native_status": result["status"], "selected_payload_trials": 170, "new_global_planned_faults": 166, "original_ready_rows_in_aliases": 180, "completed_child_rows_audited": len(row_reviews), "pending_rows": sorted(set(ready) - set(by_id)), "observed_summary": dict(Counter(row["status"] for row in row_reviews)), "baseline_groups_audited": len(baseline_rows), "baselines": baseline_rows, "fresh_child_pids": pids, "distinct_case_count": len(distinct), "execution_counts": dict(executions), "rows": row_reviews, "original_alias_specific_evidence": aliases, "global_planned_same_fault_new_witness_rows": extensions, "terminal_proof": final_proof, "whole_run_acceptance_pending": not terminal, "raw_artifact_sha256": pins, "review_limits": "Saved completed child artifacts only. Prior147 reviews and120 baselines reused by frozen receipt+raw byte pins; only remaining23 children newly audited. Per-row call-phase named primary/XML/source/profile/import/backups/restore checked; original aliases require their own actual parameter failure. No rerun, process poll, project imports, producer/test edits or repeated361 audit. Final H4 credit requires manual exact causal review/root ledger acceptance; planning overlap is never accepted execution.", "helper_sha256": digest(Path(__file__).read_bytes())}
     assert terminal, "Final output requires completed host/source/private proof"
+    output["strict_call_candidates"] = sum(row["strict_primary_call_valid"] for row in row_reviews)
+    output["semantic_exception_holds"] = semantic_holds
     name = "handoff-runtime-review.json"
     (PACK / name).write_bytes((json.dumps(output, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     print(json.dumps({"receipt": name, "sha256": digest((PACK / name).read_bytes()), "status": status, "rows": len(row_reviews), "baselines": len(baseline_rows), "summary": output["observed_summary"], "alias_holds": [a["alias"] for a in aliases if a["witness_status"] == "ALIAS_NO_ACTUAL_NAMED_FAILURE_HOLD"]}))

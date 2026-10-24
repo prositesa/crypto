@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_the_canary_policy_of_the_terms_scopes_the_canary_paper_copies[PAUSE]",
+   "kind": "failed",
+   "fingerprint": "81b417eeec0c77fdeaa3adc2dc4613666fb41fe1e096ca7ce95760389bd7c38c",
+   "lines": [
+    "E       AssertionError: assert [None] == [<CanaryOtherVenues.PAUSE: 'PAUSE'>]",
+    "E",
+    "E         At index 0 diff: None != <CanaryOtherVenues.PAUSE: 'PAUSE'>",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E         -     <CanaryOtherVenues.PAUSE: 'PAUSE'>,",
+    "E         +     None,",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

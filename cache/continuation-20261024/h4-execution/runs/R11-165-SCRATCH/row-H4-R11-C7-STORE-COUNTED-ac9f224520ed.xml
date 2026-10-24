@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.258" timestamp="2026-10-24T09:06:11.827136+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_store_refusal_that_is_not_an_audit_failure_refuses_the_increase_uncounted" time="0.069"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)&#10;  &#10;  Left contains one more item: &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  +     &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;,&#10;    )">def test_a_store_refusal_that_is_not_an_audit_failure_refuses_the_increase_uncounted() -&gt; None:
+        """A pending virtual book: the store refuses every increase until its genesis
+        (VirtualGenesisUnavailable), the decision and its fault record alike. The entry is
+        REJECTED CALC_FAILURE with nothing written, and no audit failure is counted or journaled:
+        the audit sink is healthy."""
+        world = _simulation_world(1)
+        tap = TapSpy()
+        pending = VirtualAccountConfig(
+            book=RiskBook.SIMULATION,
+            starting_equity_usd=D(10_000),
+            origin=VirtualSeedOrigin(
+                key="paper.starting_equity_usd",
+                version=0,
+                source="REGISTRY_DEFAULT",
+                row_timestamp_utc_ns=None,
+                actor_kind=None,
+            ),
+        )
+        repository = MemoryRiskRepository(
+            states=(),
+            ledgers=(empty_ledger(RiskBook.SIMULATION),),
+            clock_config=_clock_config(),
+            pending_virtual=(pending,),
+            audit_tap=tap,
+        )
+        journal = MemoryEmergencyJournal()
+        engine = RiskEngine(
+            repository, Source(world, repository), journal=journal, release_sha256=RELEASE
+        )
+        intent = world.intents[0]
+        answer = asyncio.run(engine.evaluate(intent))
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert _codes(answer) == (RiskCode.CALC_FAILURE,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,)
+E         
+E         Left contains one more item: &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;
+E         
+E         Full diff:
+E           (
+E               &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E         +     &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;,
+E           )
+
+tests/unit/risk/test_engine_evaluate.py:1694: AssertionError</failure></testcase></testsuite></testsuites>

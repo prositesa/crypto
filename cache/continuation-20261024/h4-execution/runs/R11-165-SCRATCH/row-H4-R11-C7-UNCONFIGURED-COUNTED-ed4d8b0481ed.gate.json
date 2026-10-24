@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_an_unconfigured_book_refuses_the_increase_uncounted",
+   "kind": "failed",
+   "fingerprint": "b1fb7ab20b2c07437bec8b4d03da86bad5afbc5976d830551638e321691cd8b0",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,)",
+    "E",
+    "E         Left contains one more item: <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E         +     <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

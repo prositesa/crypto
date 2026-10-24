@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="2.809" timestamp="2026-10-24T09:06:49.882578+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures[entry]" time="0.077"><failure message="assert (2, 2) == (0, 2)&#10;  &#10;  At index 0 diff: 2 != 0&#10;  &#10;  Full diff:&#10;    (&#10;  -     0,&#10;  ?     ^&#10;  +     2,&#10;  ?     ^&#10;        2,&#10;    )">kind = 'entry'
+
+    @pytest.mark.parametrize("kind", ["entry", "protection", "integrity"])
+    def test_binance_only_answer_equals_the_existing_dry_run_on_the_same_fixtures(kind: str) -&gt; None:
+        """With Binance alone the collector recomposes exactly the packet the existing dry-run
+        fixture hands the engine (MV:1406), so the answers are equal, field for field."""
+        if kind == "protection":
+            case = _referenced(management_case())
+        else:
+            case = _referenced(entry_case() if kind == "entry" else _with_integrity(entry_case()))
+        baseline = _preview(_repository(case), Source(case), case[0])
+        assert baseline.verdict.decision in APPROVED
+        repository = _repository(case)
+        clock, stage = FixedClock((case[1].now_utc_ns,)), _stage_a(case)
+        collector = _collector(repository, case, clock=clock, stage_a=stage)
+        assert _preview(repository, collector, case[0]) == baseline
+        packet = _collect(repository, collector, case[0])
+        assert packet.inputs == case[1]
+        assert packet.policy == case[5]
+        assert packet.limits is case[2]
+        assert packet.derived is None
+        assert packet.stage_a is not None
+        assert packet.stage_a.derived is case[4]
+        # Stage A's own owned-clock reading pins the moment: the decision clock is never read.
+&gt;       assert (clock.reads, len(stage.log)) == (0, 2)
+E       assert (2, 2) == (0, 2)
+E         
+E         At index 0 diff: 2 != 0
+E         
+E         Full diff:
+E           (
+E         -     0,
+E         ?     ^
+E         +     2,
+E         ?     ^
+E               2,
+E           )
+
+tests/unit/risk/test_collector.py:583: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_collector" name="test_the_moment_is_pinned_once_after_every_read[stage-a]" time="0.009"><failure message="AssertionError: assert ['depth', 'guard', 'bound', 'stage-a', 'pin'] == ['depth', 'guard', 'bound', 'stage-a']&#10;  &#10;  Left contains one more item: 'pin'&#10;  &#10;  Full diff:&#10;    [&#10;        'depth',&#10;        'guard',&#10;        'bound',&#10;        'stage-a',&#10;  +     'pin',&#10;    ]">stage = 'stage-a'
+
+    @pytest.mark.parametrize("stage", ["stage-a", "own-clock"])
+    def test_the_moment_is_pinned_once_after_every_read(stage: str) -&gt; None:
+        """Stage A's own owned-clock reading pins the moment when Stage A is collected; without
+        it the decision clock is read exactly once. Either way the pin follows the awaited depth
+        read, the guard read (a virtual guard derives its facts at its own clock read) and the
+        read of the candidate's leverage bound."""
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        log: list[str] = []
+        later = NOW_UTC_NS + 1_000_000_000
+        clock = LoggedClock(log, (later,))
+        producer = _stage_a(case, log=log, unavailable=stage == "own-clock")
+        collector = _collector(
+            repository,
+            case,
+            venues={BINANCE: _logged(case, log)},
+            clock=clock,
+            stage_a=producer,
+            guards=_guards(case, LoggedGuard(log, _virtual(case)), LoggedLeverage(log, _bounds(case))),
+        )
+        packet = _collect(repository, collector, case[0])
+        if stage == "stage-a":
+&gt;           assert log == ["depth", "guard", "bound", "stage-a"]
+E           AssertionError: assert ['depth', 'guard', 'bound', 'stage-a', 'pin'] == ['depth', 'guard', 'bound', 'stage-a']
+E             
+E             Left contains one more item: 'pin'
+E             
+E             Full diff:
+E               [
+E                   'depth',
+E                   'guard',
+E                   'bound',
+E                   'stage-a',
+E             +     'pin',
+E               ]
+
+tests/unit/risk/test_collector.py:1128: AssertionError</failure></testcase></testsuite></testsuites>

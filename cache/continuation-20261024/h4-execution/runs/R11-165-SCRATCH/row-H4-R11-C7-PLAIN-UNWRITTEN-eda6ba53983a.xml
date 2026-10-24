@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="1.580" timestamp="2026-10-24T09:06:18.421124+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_payload_free_refusal_whose_record_cannot_be_written_is_refused_and_counted[no-release]" time="0.107"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;)&#10;  &#10;  Right contains one more item: &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  -     &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;,&#10;    )">kind = 'no-release'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7559c9ae36f0&gt;
+
+    @pytest.mark.parametrize("kind", ["no-release", "verify-refused"])
+    def test_a_payload_free_refusal_whose_record_cannot_be_written_is_refused_and_counted(
+        kind: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """INV-20 on the payload-free path: the refusal keeps its codes, adds
+        SYS.AUDIT_WRITE_FAILED and is counted; nothing is committed or journaled."""
+        rig = _rig(
+            _simulation_world(1),
+            tap=TapSpy(failing=True),
+            release=None if kind == "no-release" else RELEASE,
+        )
+        if kind == "verify-refused":
+            _refuse_verification(monkeypatch)
+        intent = rig.world.intents[0]
+        root = rig.repository._capture_root()
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert _codes(answer) == (RiskCode.CALC_FAILURE, RiskCode.AUDIT_WRITE_FAILED)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;)
+E         
+E         Right contains one more item: &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;
+E         
+E         Full diff:
+E           (
+E               &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E         -     &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;,
+E           )
+
+tests/unit/risk/test_engine_evaluate.py:1125: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_payload_free_refusal_whose_record_cannot_be_written_is_refused_and_counted[verify-refused]" time="0.047"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;)&#10;  &#10;  Right contains one more item: &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;  -     &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;,&#10;    )">kind = 'verify-refused'
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7559c8ca6780&gt;
+
+    @pytest.mark.parametrize("kind", ["no-release", "verify-refused"])
+    def test_a_payload_free_refusal_whose_record_cannot_be_written_is_refused_and_counted(
+        kind: str, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """INV-20 on the payload-free path: the refusal keeps its codes, adds
+        SYS.AUDIT_WRITE_FAILED and is counted; nothing is committed or journaled."""
+        rig = _rig(
+            _simulation_world(1),
+            tap=TapSpy(failing=True),
+            release=None if kind == "no-release" else RELEASE,
+        )
+        if kind == "verify-refused":
+            _refuse_verification(monkeypatch)
+        intent = rig.world.intents[0]
+        root = rig.repository._capture_root()
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert _codes(answer) == (RiskCode.CALC_FAILURE, RiskCode.AUDIT_WRITE_FAILED)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;, &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;)
+E         
+E         Right contains one more item: &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;
+E         
+E         Full diff:
+E           (
+E               &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E         -     &lt;RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'&gt;,
+E           )
+
+tests/unit/risk/test_engine_evaluate.py:1125: AssertionError</failure></testcase></testsuite></testsuites>

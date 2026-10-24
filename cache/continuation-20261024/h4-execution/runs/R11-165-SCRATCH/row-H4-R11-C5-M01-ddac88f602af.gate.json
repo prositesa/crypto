@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[LIVE-REDUCE]",
+   "kind": "failed",
+   "fingerprint": "a5a48b52d1fcb0f763fda2cb81361ebd3f56ed2cb2a44265034172d8d8183cef",
+   "lines": [
+    "E       AssertionError: a reduction read the stored book (<RiskBook.LIVE: 'LIVE'>,) {}"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_reduction_reads_the_accounts_only_and_never_selects_a_guard_or_limits[PAPER-CLOSE]",
+   "kind": "failed",
+   "fingerprint": "8980211f69ab4a398e87f1db8bb82bbbc31647f5d6dd7dd9dd7969f13964ef29",
+   "lines": [
+    "E       AssertionError: a reduction read the stored book (<RiskBook.PAPER: 'PAPER'>,) {}"
+   ]
+  }
+ ],
+ "skips": {}
+}

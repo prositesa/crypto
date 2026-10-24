@@ -1,0 +1,41 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only[stale] _
+
+age_s = 3600, aggregate = Decimal('10000')
+
+    @pytest.mark.parametrize(
+        ("age_s", "aggregate"), [(3600, D(10_000)), (0, D(15_000))], ids=["stale", "fresh"]
+    )
+    def test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only(
+        age_s: int, aggregate: Decimal
+    ) -> None:
+        """A Bybit account read an hour ago is carried as read (never dropped, never zeroed) and
+        L0's rule MV-0 gives it 0 in the aggregate equity; a fresh one counts (the control). With
+        Bybit connected the entry is decided on both layers (task MV14b: the aggregate keys, the
+        book's Bybit and AGGREGATE slots, Bybit's operating row); a flat Bybit binds nothing, so the
+        Binance entry's economics are the Binance-only answer either way. Without the aggregate keys
+        the entry is not collected (fail closed)."""
+        case = _referenced(entry_case())
+        repository = _repository(case, states=_book_slots(case))
+        alone = _preview(repository, _collector(repository, case), case[0])
+        stale = _bybit_account(NOW_UTC_NS - age_s * 1_000_000_000)
+        bybit = replace(_bybit(stale), status=FakeVenueStatus(make_venue_operating(venue_id=BYBIT)))
+        venues = {BINANCE: venue_sources_of(case[1], BINANCE, case[5].funding), BYBIT: bybit}
+        collector = _scoped(repository, case, venues=venues, aggregate=aggregate_policy())
+        packet = _collect(repository, collector, case[0])
+>       assert packet.inputs.accounts == (*case[1].accounts, stale)
+E       AssertionError: assert (AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)),) == (AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)), AccountState(as_of_utc_ns=1791615601000000000, venue_id=<VenueId.BYBIT: 'BYBIT'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, asset='USDT', wallet_balance=Decimal('5000'), margin_balance=Decimal('5000'), available_balance=Decimal('5000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)))
+E         
+E         Right contains one more item: AccountState(as_of_utc_ns=1791615601000000000, venue_id=<VenueId.BYBIT: 'BYBIT'>, durable=False, reconciled=True, pool...odes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None))
+E         
+E         Full diff:
+E           (
+E               AccountState(as_of_utc_ns=1791619201000000000, venue_id=<VenueId.BINANCE: 'BINANCE'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)),
+E         -     AccountState(as_of_utc_ns=1791615601000000000, venue_id=<VenueId.BYBIT: 'BYBIT'>, durable=False, reconciled=True, pools=(PoolBalance(venue=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, asset='USDT', wallet_balance=Decimal('5000'), margin_balance=Decimal('5000'), available_balance=Decimal('5000')),), positions=(), working_entries=(), modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False, unified_wallet=None, pnl_usd_symbols=None)),
+E           )
+
+tests/unit/risk/test_collector.py:846: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_a_stale_second_venue_contributes_nothing_and_the_entry_stays_binance_only[stale]
+1 failed in 3.05s

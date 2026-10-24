@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_a_virtual_book_never_reads_the_live_switches",
+   "kind": "failed",
+   "fingerprint": "92773e822751439c1343be4bb9c6e7c9c944016c321ed2e9c432acbb7c55e018",
+   "lines": [
+    "E       assert (1, 0) == (0, 0)",
+    "E",
+    "E         At index 0 diff: 1 != 0",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     0,",
+    "E         ?     ^",
+    "E         +     1,",
+    "E         ?     ^",
+    "E               0,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

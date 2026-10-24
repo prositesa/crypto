@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_a_virtual_book_never_reads_the_live_switches _______________
+
+    def test_a_virtual_book_never_reads_the_live_switches() -> None:
+        case = _referenced(entry_case())
+        repository = _repository(case)
+        sources = venue_sources_of(case[1], BINANCE, case[5].funding)
+        status = sources.status
+        assert isinstance(status, FakeVenueStatus)
+        consent = FakeLiveAuthorization()
+        collector = _collector(repository, case, venues={BINANCE: sources}, authorization=consent)
+        _collect(repository, collector, case[0])
+>       assert (status.activation_reads, consent.reads) == (0, 0)
+E       assert (1, 0) == (0, 0)
+E         
+E         At index 0 diff: 1 != 0
+E         
+E         Full diff:
+E           (
+E         -     0,
+E         ?     ^
+E         +     1,
+E         ?     ^
+E               0,
+E           )
+
+tests/unit/risk/test_collector.py:1643: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_a_virtual_book_never_reads_the_live_switches
+1 failed in 2.60s

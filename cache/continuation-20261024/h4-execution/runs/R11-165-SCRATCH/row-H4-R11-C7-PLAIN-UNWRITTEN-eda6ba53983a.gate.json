@@ -1,0 +1,42 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_payload_free_refusal_whose_record_cannot_be_written_is_refused_and_counted[no-release]",
+   "kind": "failed",
+   "fingerprint": "449fd2a00edd528cca07f67c17e44ff6ed2add1dc9cd098ab90f8344e1a174a3",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>)",
+    "E",
+    "E         Right contains one more item: <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E         -     <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,",
+    "E           )"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_payload_free_refusal_whose_record_cannot_be_written_is_refused_and_counted[verify-refused]",
+   "kind": "failed",
+   "fingerprint": "449fd2a00edd528cca07f67c17e44ff6ed2add1dc9cd098ab90f8344e1a174a3",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>)",
+    "E",
+    "E         Right contains one more item: <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E               <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E         -     <RiskCode.AUDIT_WRITE_FAILED: 'SYS.AUDIT_WRITE_FAILED'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

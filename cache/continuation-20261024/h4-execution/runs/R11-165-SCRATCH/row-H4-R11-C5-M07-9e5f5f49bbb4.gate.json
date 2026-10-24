@@ -1,0 +1,41 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_collector.py::test_the_candidate_and_every_held_instrument_are_collected_from_their_own_ports",
+   "kind": "failed",
+   "fingerprint": "27fbf7d909d1f894af5863998c3de5b0fe658f932c38c5f8bcf38693d343d305",
+   "lines": [
+    "E       AssertionError: assert [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')] == [InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='ETHUSDT'),",
+    "E",
+    "E         At index 2 diff: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT') != InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='SOLUSDT')",
+    "E         Right contains one more item: InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               InstrumentKey(",
+    "E                   segment=<ContractVenue.USD_M: 'USD_M'>,",
+    "E                   symbol='BTCUSDT',",
+    "E               ),",
+    "E               InstrumentKey(",
+    "E                   segment=<ContractVenue.USD_M: 'USD_M'>,",
+    "E                   symbol='ETHUSDT',",
+    "E               ),",
+    "E               InstrumentKey(",
+    "E                   segment=<ContractVenue.USD_M: 'USD_M'>,",
+    "E         -         symbol='SOLUSDT',",
+    "E         -     ),",
+    "E         -     InstrumentKey(",
+    "E         -         segment=<ContractVenue.USD_M: 'USD_M'>,",
+    "E                   symbol='XRPUSDT',",
+    "E               ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.796" timestamp="2026-10-24T09:06:57.309556+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_collector" name="test_a_working_value_above_his_ceiling_is_routed_into_the_verdict" time="0.012"><failure message="AssertionError: assert () == (&lt;RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'&gt;,)&#10;  &#10;  Right contains one more item: &lt;RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'&gt;&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     &lt;RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'&gt;,&#10;  - )">def test_a_working_value_above_his_ceiling_is_routed_into_the_verdict() -&gt; None:
+        """C4 open item D: assemble_limits' SYS.CLASS_VIOLATION reaches the verdict through
+        EvaluationPolicy.gate_codes, with the offline set as a carrier that never approves."""
+        case = _referenced(entry_case())
+        assert case[5].ceiling is not None
+        cap = case[5].ceiling.values[CeilingKey.RISK_PER_TRADE]
+        assert type(cap) is Decimal
+        state = case[3].model_copy(
+            update={"working": case[3].working.model_copy(update={"risk_per_trade": cap * 2})}
+        )
+        case = (*case[:3], state, *case[4:])
+        repository = _repository(case)
+        collector = _collector(repository, case)
+        packet = _collect(repository, collector, case[0])
+        assert packet.policy is not None
+&gt;       assert packet.policy.gate_codes == (RiskCode.CLASS_VIOLATION,)
+E       AssertionError: assert () == (&lt;RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'&gt;,)
+E         
+E         Right contains one more item: &lt;RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'&gt;
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     &lt;RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'&gt;,
+E         - )
+
+tests/unit/risk/test_collector.py:1323: AssertionError</failure></testcase></testsuite></testsuites>

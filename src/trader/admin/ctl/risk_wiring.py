@@ -9,7 +9,7 @@ in particular Phase 3 currently supplies neither rolling quote volume nor both f
 The resource and projection factories are offline test seams, never verdict providers.
 """
 
-from collections.abc import AsyncIterator, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -65,7 +65,7 @@ from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, SystemClock
 from trader_domain.contract_family import SessionGroup
 from trader_domain.market_models import StreamHost, TradingSchedule
-from trader_domain.market_ports import Waiter
+from trader_domain.market_ports import MarketRestError, MarketRestFault, Waiter
 from trader_domain.risk_inputs import (
     DEPTH_BAND_FRACTION,
     DepthSample,
@@ -194,6 +194,7 @@ class HubRiskInputs:
         self.owned_clock = RepositoryClock(runtime.clock_bundle.repository)
         self.schedule: TradingSchedule | None = None
         self.depths: dict[InstrumentKey, DepthSample | None] = {}
+        self.public_read_gaps: list[str] = []
 
     def now(self) -> int:
         now = self.owned_clock.now_utc_ns()
@@ -323,6 +324,50 @@ class HubRiskInputs:
         return None if self.schedule is None else self.schedule.fetched_utc_ns
 
 
+async def _optional_public[T](
+    inputs: HubRiskInputs, operation: str, read: Awaitable[T]
+) -> T | None:
+    """Keep declared public failures unknown; never manufacture a verdict or input."""
+    try:
+        return await read
+    except MarketRestError as error:
+        # A native local argument refusal is a programming/precondition fault, not an
+        # exchange outage. Keep that and unrelated ValueError/TypeError on the exit4 path.
+        if error.fault is MarketRestFault.REJECTED and error.http_status is None:
+            raise
+        inputs.public_read_gaps.append(f"{operation}: {error.fault.value}")
+        return None
+
+
+async def _bootstrap_risk_listings(
+    keys: set[InstrumentKey],
+    deadline: int,
+    resources: CheckResources,
+    runtime: VirtualAccountRuntime,
+    inputs: HubRiskInputs,
+) -> None:
+    rest = runtime.clock_bundle.market
+    owned = OwnedInstruments(runtime.clock_bundle.repository.market_source())
+    for venue in sorted({key.segment for key in keys}):
+        required = tuple(key for key in keys if key.segment is venue)
+        for _attempt in range(MAX_RISK_LISTING_READ_ATTEMPTS):
+            listing = await _optional_public(
+                inputs, "risk_listing", rest.fetch_instrument_risk(venue)
+            )
+            if listing is None:
+                break
+            if all(owned.instrument(key) is not None for key in required):
+                break
+            # A concurrent native publication may consume this read as STALE. Its parsed
+            # rows are not authority: only a fresh read can reopen the owned scope. Missing
+            # vendor rows cannot be repaired by retrying, and every attempt spends the same
+            # shared pool. Never carry retries beyond the original bootstrap deadline.
+            if any(listing.spec(key.symbol) is None for key in required):
+                break
+            if resources.clock.monotonic_ns() >= deadline:
+                break
+
+
 async def _bootstrap_market(
     request: CheckRequest,
     resources: CheckResources,
@@ -357,23 +402,9 @@ async def _bootstrap_market(
         await resources.waiter.wait_until(
             min(deadline, resources.clock.monotonic_ns() + CHECK_POLL_NS)
         )
+    await _bootstrap_risk_listings(keys, deadline, resources, runtime, inputs)
     rest = runtime.clock_bundle.market
-    owned = OwnedInstruments(runtime.clock_bundle.repository.market_source())
-    for venue in sorted({key.segment for key in keys}):
-        required = tuple(key for key in keys if key.segment is venue)
-        for _attempt in range(MAX_RISK_LISTING_READ_ATTEMPTS):
-            listing = await rest.fetch_instrument_risk(venue)
-            if all(owned.instrument(key) is not None for key in required):
-                break
-            # A concurrent native publication may consume this read as STALE. Its parsed
-            # rows are not authority: only a fresh read can reopen the owned scope. Missing
-            # vendor rows cannot be repaired by retrying, and every attempt spends the same
-            # shared pool. Never carry retries beyond the original bootstrap deadline.
-            if any(listing.spec(key.symbol) is None for key in required):
-                break
-            if resources.clock.monotonic_ns() >= deadline:
-                break
-    inputs.schedule = await rest.fetch_trading_schedule()
+    inputs.schedule = await _optional_public(inputs, "schedule", rest.fetch_trading_schedule())
     for key in keys:
         store = hub.candles
         coverage = None if store is None else store.coverage(key.symbol, Timeframe.D1)
@@ -382,31 +413,38 @@ async def _bootstrap_market(
             and coverage is not None
             and coverage.count < resources.market.history.min_days
         ):
-            bars = await rest.fetch_klines(
-                key.segment,
-                key.symbol,
-                Timeframe.D1,
-                resources.market.history.min_days,
-                end_ms=inputs.now() // NS_PER_MS - 1,
-            )
-            store.add_history(
-                key.symbol,
-                Timeframe.D1,
-                tuple(
-                    Candle.from_bar(
-                        symbol=key.symbol,
-                        timeframe=Timeframe.D1,
-                        bar=bar,
-                        kind=CandleKind.TRADE,
-                        source=CandleSource.REST,
-                        closed=True,
-                    )
-                    for bar in bars.bars
+            bars = await _optional_public(
+                inputs,
+                "klines",
+                rest.fetch_klines(
+                    key.segment,
+                    key.symbol,
+                    Timeframe.D1,
+                    resources.market.history.min_days,
+                    end_ms=inputs.now() // NS_PER_MS - 1,
                 ),
             )
+            if bars is not None:
+                store.add_history(
+                    key.symbol,
+                    Timeframe.D1,
+                    tuple(
+                        Candle.from_bar(
+                            symbol=key.symbol,
+                            timeframe=Timeframe.D1,
+                            bar=bar,
+                            kind=CandleKind.TRADE,
+                            source=CandleSource.REST,
+                            closed=True,
+                        )
+                        for bar in bars.bars
+                    ),
+                )
         snapshot = hub.view.symbol(key.symbol)
-        if snapshot is not None:
-            read = await hub.depth_snapshot(key.symbol, 1000)
+        if snapshot is not None and snapshot.record.is_trading:
+            read = await _optional_public(inputs, "depth", hub.depth_snapshot(key.symbol, 1000))
+            if read is None:
+                continue
             inputs.depths[key] = depth_sample(
                 key.symbol,
                 inputs.moment(read.taken_mono_ns),
@@ -543,7 +581,7 @@ class R12CheckWiring:
         return CheckResult(
             verdict=answer.verdict,
             used_request_weight=pool.snapshot().own_in_window,
-            public_data_gaps=inputs.public_data_gaps,
+            public_data_gaps=(*inputs.public_data_gaps, *inputs.public_read_gaps),
         )
 
 

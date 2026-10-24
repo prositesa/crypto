@@ -124,11 +124,11 @@ def test_dispatch_token_is_an_immutable_detached_native_key_without_durability_c
 @pytest.mark.parametrize(
     "label",
     [
-        "trader.execution.dispatch",
-        "trader.execution.engine",
-        "trader_domain.venue_models",
-        "trader.adapters.binance.trade_face",
-        "trader.sys.service",
+        "src/trader/execution/dispatch.py",
+        "src/trader/execution/engine.py",
+        "src/trader_domain/venue_models.py",
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/sys/service/__init__.py",
     ],
 )
 def test_only_the_real_dispatcher_home_may_construct_a_dispatch_token(label: str) -> None:
@@ -136,8 +136,8 @@ def test_only_the_real_dispatcher_home_may_construct_a_dispatch_token(label: str
     findings = scan_exec_boundaries(ast.parse(source), label)
     expected = (
         []
-        if label == "trader.execution.dispatch"
-        else [("EXC-6", "DispatchToken belongs to trader.execution.dispatch")]
+        if label == "src/trader/execution/dispatch.py"
+        else [("EXC-6", "DispatchToken belongs to src/trader/execution/dispatch.py")]
     )
     assert [(finding.rule, finding.detail) for finding in findings] == expected
 

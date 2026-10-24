@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_all_early_failures_are_reported_in_catalogue_order ____________
+
+    def test_all_early_failures_are_reported_in_catalogue_order() -> None:
+        from trader_domain.risk_state import StateStatus  # noqa: PLC0415
+    
+        intent, inputs, limits, state, derived, policy = entry_case()
+        intent = intent.model_copy(update={"protection": None, "created_utc_ns": 0})
+        state = state.model_copy(update={"status": StateStatus.UNRESTORED})
+        policy = replace(policy, gate_codes=(RiskCode.STATS_UNAVAILABLE, RiskCode.FAMILY_NOT_ALLOWED))
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        expected = {
+            RiskCode.NO_STOP,
+            RiskCode.STALE_INTENT,
+            RiskCode.STATE_NOT_RESTORED,
+            RiskCode.STATS_UNAVAILABLE,
+            RiskCode.FAMILY_NOT_ALLOWED,
+        }
+>       assert answer.verdict.reason_codes == catalogue_order(expected)
+E       AssertionError: assert (<RiskCode.NO_STOP: 'RISK.NO_STOP'>, <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>, <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>) == (<RiskCode.NO_STOP: 'RISK.NO_STOP'>, <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>, <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>, <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>)
+E         
+E         At index 1 diff: <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'> != <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>
+E         Right contains 2 more items, first extra item: <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>
+E         
+E         Full diff:
+E           (
+E               <RiskCode.NO_STOP: 'RISK.NO_STOP'>,
+E         -     <RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,
+E               <RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'>,
+E               <RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'>,
+E         -     <RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'>,
+E           )
+
+tests/unit/risk/test_engine_rules.py:299: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_rules.py::test_all_early_failures_are_reported_in_catalogue_order
+1 failed in 0.35s

@@ -1,0 +1,24 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_guard_position_and_canary_counts_allow_the_last_slot_only[True] _____
+
+canary = True
+
+    @pytest.mark.parametrize("canary", [False, True])
+    def test_guard_position_and_canary_counts_allow_the_last_slot_only(*, canary: bool) -> None:
+        case = replace(
+            _headroom_case("none"),
+            open_count=0 if canary else 9,
+            canary_active=canary,
+            canary_open_count=0,
+            canary_max_positions=1,
+        )
+>       assert fence_headroom(case).allowed
+E       AssertionError: assert False
+E        +  where False = FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=1).allowed
+E        +    where FenceHeadroomResult(allowed=False, risk_headroom_usd=Decimal('98.00000000'), fast_headroom_usd=Decimal('98.00000000'), positions_remaining=10, canary_positions_remaining=1) = fence_headroom(FenceHeadroomCase(loss_usd=Decimal('1.291052'), next_funding_usd=Decimal('0'), daily_usd=Decimal('100'), drawdown_usd=Decimal('100'), total_usd=Decimal('100'), fast_venue_usd=Decimal('100'), fast_total_usd=Decimal('100'), fence_margin=Decimal('0.02'), reserved_risk_usd=Decimal('0'), reserved_fast_usd=Decimal('0'), is_fast=False, open_count=0, open_count_max=10, reserved_new_positions=0, candidate_new_position=True, canary_active=True, canary_open_count=0, canary_max_positions=1, canary_reserved_new_positions=0, collateral_increment_usd=Decimal('0')))
+
+tests/unit/risk/test_engine_mutation_guards.py:183: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_position_and_canary_counts_allow_the_last_slot_only[True]
+1 failed, 1 passed in 0.45s

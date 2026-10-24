@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_guard_gap_budget_includes_exact_margin_plus_fee_boundary _________
+
+    def test_guard_gap_budget_includes_exact_margin_plus_fee_boundary() -> None:
+        case = FenceGapCase(
+            notional_usd=D(98),
+            target_leverage=1,
+            fee_rate=D(".0006"),
+            headroom_gap_usd=D("100.12"),
+            fence_margin=D(".02"),
+            reserved_gap_usd=ZERO,
+            gap_budget_on=True,
+        )
+        exposure = Fraction(98) * (1 + 2 * Fraction(".0006"))
+        assert exposure == Fraction("100.12") * FACTOR
+        result = fence_gap(case)
+        assert Fraction(result.exposure_usd) == exposure == Fraction(result.budget_usd)
+>       assert result.allowed
+E       AssertionError: assert False
+E        +  where False = FenceGapResult(allowed=False, exposure_usd=Decimal('98.11760000'), budget_usd=Decimal('98.11760000')).allowed
+
+tests/unit/risk/test_engine_mutation_guards.py:353: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_mutation_guards.py::test_guard_gap_budget_includes_exact_margin_plus_fee_boundary
+1 failed in 0.44s

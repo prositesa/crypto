@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_indep01_a_double_sizing_defect_is_caught_before_approval",
+   "kind": "failed",
+   "fingerprint": "0d21c813445f7fe1e667ab28a9b72cf9fb906db157b14b02c77f5e8a40df237f",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.002'), approved_notional_usd=Decimal('",
+    "E        +    where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.002'), approved_notional_usd=Decimal('165.52000000'), approved_notional_fract",
+    "E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED"
+   ]
+  }
+ ],
+ "skips": {}
+}

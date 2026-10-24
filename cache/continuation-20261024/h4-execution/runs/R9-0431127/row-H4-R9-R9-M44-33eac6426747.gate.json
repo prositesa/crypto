@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[held-loss-LONG]",
+   "kind": "failed",
+   "fingerprint": "1b73fd43116470e4881854b27dff32e0ba3756689c678c34f6766322888ec56f",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,)",
+    "E",
+    "E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.INV_NO_MARTINGALE: 'RISK.INV_NO_MARTINGALE'>,",
+    "E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

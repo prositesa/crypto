@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_final_controls.py::test_management_verifier_catches_an_injected_producer_that_forgets_a_brake",
+   "kind": "failed",
+   "fingerprint": "802d082afc8a91c49d9605b75c6199b8f75c11e96c1981884b8d676750f085ae",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>",
+    "E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('1'), approved_notional_usd=None, approve",
+    "E        +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('1'), approved_notional_usd=None, approved_notional_fraction=None, effective_lev",
+    "E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED"
+   ]
+  }
+ ],
+ "skips": {}
+}

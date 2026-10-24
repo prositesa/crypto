@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.398" timestamp="2026-10-24T04:35:23.214789+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_mutation_guards" name="test_guard_gap_budget_includes_exact_margin_plus_fee_boundary" time="0.001"><failure message="AssertionError: assert False&#10; +  where False = FenceGapResult(allowed=False, exposure_usd=Decimal('98.11760000'), budget_usd=Decimal('98.11760000')).allowed">def test_guard_gap_budget_includes_exact_margin_plus_fee_boundary() -&gt; None:
+        case = FenceGapCase(
+            notional_usd=D(98),
+            target_leverage=1,
+            fee_rate=D(".0006"),
+            headroom_gap_usd=D("100.12"),
+            fence_margin=D(".02"),
+            reserved_gap_usd=ZERO,
+            gap_budget_on=True,
+        )
+        exposure = Fraction(98) * (1 + 2 * Fraction(".0006"))
+        assert exposure == Fraction("100.12") * FACTOR
+        result = fence_gap(case)
+        assert Fraction(result.exposure_usd) == exposure == Fraction(result.budget_usd)
+&gt;       assert result.allowed
+E       AssertionError: assert False
+E        +  where False = FenceGapResult(allowed=False, exposure_usd=Decimal('98.11760000'), budget_usd=Decimal('98.11760000')).allowed
+
+tests/unit/risk/test_engine_mutation_guards.py:353: AssertionError</failure></testcase></testsuite></testsuites>

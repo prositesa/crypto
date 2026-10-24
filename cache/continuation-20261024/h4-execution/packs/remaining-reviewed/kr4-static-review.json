@@ -1,0 +1,240 @@
+{
+  "status": "INDEPENDENT_STATIC_DEDUP_BINDING_UNION_REVIEW_CLOSED",
+  "issues": [],
+  "scope": "Only root combination/dedup/current binding/union collection and obvious preserved witness gaps. Existing102-row static source/oracle mapping was reused, not repeated.",
+  "catalogue": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-reviewed\\catalogue.json",
+    "sha256": "6a5951d745a71eadf23b3747c92f248e91fa563ffd276fb83bc7db59cd040622",
+    "rows": 110
+  },
+  "bundle": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\bundles\\REMAINING-0431127\\bundle.json",
+    "sha256": "1640eb0122b8c22f66c30119934da260ba77c8e0e20cfa13e6d4d74c4779a618",
+    "catalogue_and_all_frozen_harness_files_pin_verified": true
+  },
+  "source": {
+    "head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+    "manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+    "archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+    "files": 1257,
+    "referenced27_source_test_pins_match_retained_review": true
+  },
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\review.json",
+    "sha256": "2dcdc6493c5af78d515a27946c18f1d7c605d20821460223f745813e17315657",
+    "five_catalogues_and110_ordered_original_rows_preserved": true
+  },
+  "counts": {
+    "original_rows": 110,
+    "ready_unique_complete_target_edits": 94,
+    "shared_payload_aliases_zero_credit": 4,
+    "exact_report_duplicates_zero_credit": 8,
+    "numeric_context_blocked": 4,
+    "fresh_baselines": 0,
+    "fresh_kills": 0
+  },
+  "bounded_changed_field_audit": {
+    "H4-MV14-M14-2": [
+      "primary_nodes",
+      "shared_original_row_ids",
+      "tests"
+    ],
+    "H4-MV14-M14-3": [
+      "primary_nodes",
+      "shared_original_row_ids",
+      "tests"
+    ],
+    "H4-MV14-M14-4": [
+      "primary_nodes",
+      "shared_original_row_ids",
+      "tests"
+    ],
+    "H4-MV14-M14-6": [
+      "primary_nodes",
+      "shared_original_row_ids",
+      "tests"
+    ],
+    "H4-MV14b-M14-2a": [
+      "disposition",
+      "shared_execution_id",
+      "status"
+    ],
+    "H4-MV14b-M14-3a": [
+      "disposition",
+      "shared_execution_id",
+      "status"
+    ],
+    "H4-MV14b-M14-4": [
+      "disposition",
+      "shared_execution_id",
+      "status"
+    ],
+    "H4-MV14b-M14-6a": [
+      "disposition",
+      "shared_execution_id",
+      "status"
+    ]
+  },
+  "shared_groups": [
+    {
+      "leader": "H4-MV14-M14-2",
+      "alias": "H4-MV14b-M14-2a",
+      "complete_target_sha256": "56f42a7ca7ad446ed07c8dad8558c0f9d06e863e337fbbc6e13496213b4aab05",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "tests": [
+        "tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_adds_no_equity_to_the_aggregate_caps",
+        "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+        "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_aggregate.py::test_a_stale_venue_adds_no_equity_to_the_aggregate_caps",
+        "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+        "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval"
+      ],
+      "source_and_oracles_byte_pins_reused": true,
+      "one_trial_zero_alias_credit": true
+    },
+    {
+      "leader": "H4-MV14-M14-3",
+      "alias": "H4-MV14b-M14-3a",
+      "complete_target_sha256": "de82cdd68041638808da3e2c4929bc360989dbaf5052522fabb55f2555256766",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "tests": [
+        "tests/unit/risk/test_engine_aggregate.py::test_another_venues_reservation_counts_in_the_aggregate_layer",
+        "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_aggregate.py::test_another_venues_reservation_counts_in_the_aggregate_layer",
+        "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting"
+      ],
+      "source_and_oracles_byte_pins_reused": true,
+      "one_trial_zero_alias_credit": true
+    },
+    {
+      "leader": "H4-MV14-M14-4",
+      "alias": "H4-MV14b-M14-4",
+      "complete_target_sha256": "2735325dd45060078f1c47efb893802cbdd10a061df4bcf8ef2dd156f4b89c25",
+      "path": "src/trader/risk/engine.py",
+      "tests": [
+        "tests/unit/risk/test_engine_aggregate.py::test_one_admission_lock_per_book_serializes_the_entries_of_every_venue",
+        "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_aggregate.py::test_one_admission_lock_per_book_serializes_the_entries_of_every_venue",
+        "tests/unit/risk/test_engine_evaluate.py::test_rk_t06_twenty_gathered_entries_on_three_venues_are_decided_one_at_a_time"
+      ],
+      "source_and_oracles_byte_pins_reused": true,
+      "one_trial_zero_alias_credit": true
+    },
+    {
+      "leader": "H4-MV14-M14-6",
+      "alias": "H4-MV14b-M14-6a",
+      "complete_target_sha256": "1562c76002f293e576e61a48c18e587f819a03fe663aa162238da230e37b5379",
+      "path": "src/trader_domain/risk_evaluate.py",
+      "tests": [
+        "tests/unit/risk/test_engine_aggregate.py::test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it",
+        "tests/unit/risk/test_engine_aggregate.py::test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved",
+        "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_aggregate.py::test_a_trip_on_another_venues_slot_stops_binance_only_when_its_scope_covers_it",
+        "tests/unit/risk/test_engine_aggregate.py::test_a_venue_latch_at_its_exact_boundary_leaves_the_other_venue_approved",
+        "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes"
+      ],
+      "source_and_oracles_byte_pins_reused": true,
+      "one_trial_zero_alias_credit": true
+    }
+  ],
+  "report_duplicates": [
+    {
+      "alias": "H4-MV14c-witness-M14-1",
+      "original": "H4-MV14-M14-1",
+      "same_original_application_and_test_selection": true,
+      "distinct_credit": 0
+    },
+    {
+      "alias": "H4-MV14c-witness-M14-2",
+      "original": "H4-MV14-M14-2",
+      "same_original_application_and_test_selection": true,
+      "distinct_credit": 0
+    },
+    {
+      "alias": "H4-MV14c-witness-M14-3",
+      "original": "H4-MV14-M14-3",
+      "same_original_application_and_test_selection": true,
+      "distinct_credit": 0
+    },
+    {
+      "alias": "H4-MV14c-witness-M14-4",
+      "original": "H4-MV14-M14-4",
+      "same_original_application_and_test_selection": true,
+      "distinct_credit": 0
+    },
+    {
+      "alias": "H4-MV14c-witness-M14-5",
+      "original": "H4-MV14-M14-5",
+      "same_original_application_and_test_selection": true,
+      "distinct_credit": 0
+    },
+    {
+      "alias": "H4-MV14c-witness-M14-6",
+      "original": "H4-MV14-M14-6",
+      "same_original_application_and_test_selection": true,
+      "distinct_credit": 0
+    },
+    {
+      "alias": "H4-MV14c-witness-M14-7",
+      "original": "H4-MV14-M14-7",
+      "same_original_application_and_test_selection": true,
+      "distinct_credit": 0
+    },
+    {
+      "alias": "H4-MV14c-witness-M14-8",
+      "original": "H4-MV14-M14-8",
+      "same_original_application_and_test_selection": true,
+      "distinct_credit": 0
+    }
+  ],
+  "collection_semantics": {
+    "runtime_selector_field": "tests",
+    "runtime_assertion_witness_field": "primary_nodes",
+    "all_original_shared_tests_and_primary_nodes_preserved_by_union": true,
+    "no_parameterized_selector_removed_in_this_actual_catalogue": true,
+    "namedprimary_nodes_and_test_oracles_preserve_original_row_metadata": "They remain the original per-origin metadata; the canonical runtime primary_nodes is the full union. Added witnesses are retained on the linked alias rows, and both original oracle metadata sets were verified byte-identical to frozen review.",
+    "baseline_must_collect_every_union_primary": "inner.py:233-235 enforces node_matches for every canonical primary; common.py:134-135 matches exact node or parameterization of exact named function.",
+    "mutant_collection_must_match_baseline": "inner.py:90-99 rejects duplicate/missing nodes, collection/setup errors, skip/xfail/xpass/deselection, changed inventory/profile/settings.",
+    "candidate_kill_is_not_acceptance": "inner.py:105-117 requires an actual designated-primary call assertion, never import/compile/collection failures; only one distinct edit gets candidate credit. Raw per-oracle results and independent causal review are still required."
+  },
+  "blocked_policy": {
+    "ids": [
+      "H4-KR1-second-CTX-1",
+      "H4-KR1-second-CTX-2",
+      "H4-KR1-second-CTX-3",
+      "H4-KR1-second-CTX-4"
+    ],
+    "unchanged_from_original_review": true,
+    "reason": "Explicit decimal.Inexact numeric-context witnesses remain outside current assertion-only classifier; no policy waiver, test rewrite or donated old kill."
+  },
+  "preparation_helper_read_only_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\prepare_h4_remaining_pack.py",
+    "sha256": "222b61e381d62edf96417bd87429b4868ecf9230dbe4e38d8ea0850ce11d8020",
+    "complete_byte_identity_key": [
+      "path",
+      "sha256(complete changed target bytes)",
+      "target_kind"
+    ],
+    "union_preserved_before_alias_demotion": true,
+    "helper_not_executed_by_reviewer": true
+  },
+  "activity": {
+    "stdlib_file_json_hash_ast_only": true,
+    "project_imports": 0,
+    "tests": 0,
+    "mutants_executed": 0,
+    "docker": 0,
+    "git": 0,
+    "source_or_handoff_edits": 0,
+    "only_four_duplicate_pairs_reconstructed_in_memory_for_hash_comparison": true
+  },
+  "limitation": "Static review closes preparation only. It does not supply native GREEN baselines, actual causal kills, restoration evidence or H4 acceptance."
+}

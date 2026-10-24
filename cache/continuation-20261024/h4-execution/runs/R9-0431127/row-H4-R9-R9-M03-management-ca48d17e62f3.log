@@ -1,0 +1,59 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_management_verifier_catches_an_injected_producer_that_forgets_a_brake __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7cf6e7ef7360>
+
+    def test_management_verifier_catches_an_injected_producer_that_forgets_a_brake(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        case = _management_case()
+        control = evaluate(*case)
+        assert control.verdict.decision is VerdictDecision.APPROVED, control.verdict.reason_codes
+        assert control.protection_approval is not None
+        assert control.protection_approval.held_quantity == D(1)
+        intent, inputs, limits, state, derived, policy = case
+        policy = replace(policy, downward_multipliers=(D(".01"),))
+        case = intent, inputs, limits, state, derived, policy
+        braked = evaluate(*case)
+        assert braked.verdict.decision is VerdictDecision.REJECTED
+        assert braked.verdict.reason_codes == (RiskCode.LIMIT_RISK_PER_TRADE,)
+        # Raw stop risk is $2. Cold-start Kelly permits $25; the .01 brake
+        # permits only $.25. A producer that omits that brake must be caught
+        # by a second implementation, rather than by malformed hashes or quantity.
+        held = inputs.accounts[0].positions[0]
+        assert intent.protection is not None
+        assert intent.protection.stop is not None
+        mark = inputs.markets[0].mark
+        assert mark is not None
+        raw_loss = Fraction(held.quantity) * abs(
+            Fraction(mark.mark_price) - Fraction(intent.protection.stop.trigger_price)
+        )
+        budget = Fraction(
+            min(
+                limits.initial_risk_fraction,
+                limits.max_risk_per_trade_fraction,
+                state.working.risk_per_trade,
+            )
+        ) * Fraction(inputs.accounts[0].pools[0].wallet_balance)
+        assert raw_loss == 2
+        assert budget == 25
+        assert budget * Fraction(".01") < raw_loss < budget
+        original = _EntryCase._risk_fraction
+    
+        def lost_brake(self: _EntryCase) -> tuple[Decimal, RiskCode | None]:
+            fraction, binding = original(self)
+            return fraction * 100, binding
+    
+        monkeypatch.setattr(_EntryCase, "_risk_fraction", lost_brake)
+        answer = evaluate(*case)
+>       assert answer.verdict.decision is VerdictDecision.REJECTED
+E       AssertionError: assert <VerdictDecision.APPROVED: 'APPROVED'> is <VerdictDecision.REJECTED: 'REJECTED'>
+E        +  where <VerdictDecision.APPROVED: 'APPROVED'> = RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('1'), approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.000200000000'), worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619206000000000, inputs_hash='c06dc8c7fc99b9f06385f8e5d084e604096755209418b064e40330a767230702', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=<ScopeKind.VENUE: 'VENUE'>, management_action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, policy_hash='254f7cfc127d80a7e474b06ac0d5496b4289ab87e5c555be24cf0551934e75c3', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))).decision
+E        +    where RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('1'), approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.000200000000'), worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619206000000000, inputs_hash='c06dc8c7fc99b9f06385f8e5d084e604096755209418b064e40330a767230702', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=<ScopeKind.VENUE: 'VENUE'>, management_action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, policy_hash='254f7cfc127d80a7e474b06ac0d5496b4289ab87e5c555be24cf0551934e75c3', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))) = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('1'), approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=1, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.000200000000'), worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619206000000000, inputs_hash='c06dc8c7fc99b9f06385f8e5d084e604096755209418b064e40330a767230702', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=<ScopeKind.VENUE: 'VENUE'>, management_action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, policy_hash='254f7cfc127d80a7e474b06ac0d5496b4289ab87e5c555be24cf0551934e75c3', gates=GateReport(codes=(), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)'))), approval=None, protection_approval=ApprovedProtectionIntent(action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', verdict_hash='ec1925fa4da543f393b8f1ef489107fe242261a89933aff8a4a1992d458cf3f4', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, trade_ref='trd_01JA0000000000000000000000', position_side=<PositionDirection.LONG: 'LONG'>, held_quantity=Decimal('1'), quantity_step=Decimal('0.001'), price_tick=Decimal('0.01'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('98.00'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), take_profits=(), held_leverage=1, held_margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', inputs_hash='c06dc8c7fc99b9f06385f8e5d084e604096755209418b064e40330a767230702', valid_until_utc_ns=1791619206000000000, provenance=ApprovalProvenance(origin=<IntentOrigin.MANUAL: 'MANUAL'>, reference_symbol='BTCUSDT', authority_ref=None, authority_kind=None, declared_stop=Decimal('98'), worst_entry_price=Decimal('100'), ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_snapshot_sha256='a605d655936b78d274fe3c9f0f15652eb258e0a18dabbf9b20c77e00a51719b8', guard_facts_seq=1, mark_event_ms=1791619201000, bracket_sha256='abd47119ffaba726652dd746d19fbe2acba850bf1f51591677dd20240a9f1033'), approval_hash='248a2554b99b451dffd6f03e51b55c7f811675413c090dee6ca2cc0b8e6eaf3f')).verdict
+E        +  and   <VerdictDecision.REJECTED: 'REJECTED'> = VerdictDecision.REJECTED
+
+tests/unit/risk/test_engine_final_controls.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_final_controls.py::test_management_verifier_catches_an_injected_producer_that_forgets_a_brake
+1 failed in 0.27s

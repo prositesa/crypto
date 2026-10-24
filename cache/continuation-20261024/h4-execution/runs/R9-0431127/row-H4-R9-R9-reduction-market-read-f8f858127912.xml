@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.275" timestamp="2026-10-24T04:36:03.735345+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_rules" name="test_protection_does_not_even_read_entry_fields" time="0.002"><failure message="AssertionError: assert 'markets' not in {'markets', 'live_authorization', 'global_quality', 'operating', 'reservations', 'instruments', 'outcomes', 'fees', 'brackets'}">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fbd3cb77360&gt;
+
+    def test_protection_does_not_even_read_entry_fields(monkeypatch: pytest.MonkeyPatch) -&gt; None:
+        intent = protective("CLOSE")
+        inputs = make_inputs(accounts=(make_account(positions=(make_position(),)),))
+        original = RiskInputs.__getattribute__
+    
+        def guarded(self: RiskInputs, name: str) -&gt; Any:
+            assert name not in {
+                "markets",
+                "instruments",
+                "brackets",
+                "fees",
+                "global_quality",
+                "operating",
+                "reservations",
+                "outcomes",
+                "live_authorization",
+            }
+            return original(self, name)
+    
+        monkeypatch.setattr(RiskInputs, "__getattribute__", guarded)
+        assert (
+&gt;           evaluate(intent, inputs, None, None, None, None).verdict.decision
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            is VerdictDecision.APPROVED
+        )
+
+tests/unit/risk/test_engine_rules.py:95: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_evaluate.py:969: in evaluate
+    _ = inputs.markets
+        ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RiskInputs(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...rvations=(), outcomes=(), live_authorization=None, venue_activations=(), coin_mappings=(), settlement=None, basis=None)
+name = 'markets'
+
+    def guarded(self: RiskInputs, name: str) -&gt; Any:
+&gt;       assert name not in {
+            "markets",
+            "instruments",
+            "brackets",
+            "fees",
+            "global_quality",
+            "operating",
+            "reservations",
+            "outcomes",
+            "live_authorization",
+        }
+E       AssertionError: assert 'markets' not in {'markets', 'live_authorization', 'global_quality', 'operating', 'reservations', 'instruments', 'outcomes', 'fees', 'brackets'}
+
+tests/unit/risk/test_engine_rules.py:80: AssertionError</failure></testcase></testsuite></testsuites>

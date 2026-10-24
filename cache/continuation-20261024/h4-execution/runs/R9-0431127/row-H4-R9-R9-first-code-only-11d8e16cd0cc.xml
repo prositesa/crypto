@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.296" timestamp="2026-10-24T04:36:06.801229+00:00" hostname="910348b6480c"><testcase classname="tests.unit.risk.test_engine_rules" name="test_all_early_failures_are_reported_in_catalogue_order" time="0.009"><failure message="AssertionError: assert (&lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;, &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;, &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;) == (&lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;, &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;, &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;, &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;, &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;)&#10;  &#10;  At index 1 diff: &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt; != &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;&#10;  Right contains 2 more items, first extra item: &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;        &lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;,&#10;  -     &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;,&#10;        &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;,&#10;        &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;,&#10;  -     &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,&#10;    )">def test_all_early_failures_are_reported_in_catalogue_order() -&gt; None:
+        from trader_domain.risk_state import StateStatus  # noqa: PLC0415
+    
+        intent, inputs, limits, state, derived, policy = entry_case()
+        intent = intent.model_copy(update={"protection": None, "created_utc_ns": 0})
+        state = state.model_copy(update={"status": StateStatus.UNRESTORED})
+        policy = replace(policy, gate_codes=(RiskCode.STATS_UNAVAILABLE, RiskCode.FAMILY_NOT_ALLOWED))
+        answer = evaluate(intent, inputs, limits, state, derived, policy)
+        expected = {
+            RiskCode.NO_STOP,
+            RiskCode.STALE_INTENT,
+            RiskCode.STATE_NOT_RESTORED,
+            RiskCode.STATS_UNAVAILABLE,
+            RiskCode.FAMILY_NOT_ALLOWED,
+        }
+&gt;       assert answer.verdict.reason_codes == catalogue_order(expected)
+E       AssertionError: assert (&lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;, &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;, &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;) == (&lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;, &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;, &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;, &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;, &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;)
+E         
+E         At index 1 diff: &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt; != &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;
+E         Right contains 2 more items, first extra item: &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;
+E         
+E         Full diff:
+E           (
+E               &lt;RiskCode.NO_STOP: 'RISK.NO_STOP'&gt;,
+E         -     &lt;RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'&gt;,
+E               &lt;RiskCode.STATS_UNAVAILABLE: 'RISK.STATS_UNAVAILABLE'&gt;,
+E               &lt;RiskCode.FAMILY_NOT_ALLOWED: 'RISK.FAMILY_NOT_ALLOWED'&gt;,
+E         -     &lt;RiskCode.STATE_NOT_RESTORED: 'RISK.STATE_NOT_RESTORED'&gt;,
+E           )
+
+tests/unit/risk/test_engine_rules.py:299: AssertionError</failure></testcase></testsuite></testsuites>

@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Protocol
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import (
     ContractFamily,
+    ContractVenue,
     QuantityUnit,
     SessionGroup,
     UnderlyingKind,
@@ -938,14 +939,22 @@ class _Check:
             )
             self.equity += sum(
                 (
-                    _down(self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance))))
+                    _down(
+                        self._usd(
+                            p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue
+                        )
+                    )
                     for p in own.pools
                 ),
                 _ZERO,
             )
         paying_equity = sum(
             (
-                _down(self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance))))
+                _down(
+                    self._usd(
+                        p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue
+                    )
+                )
                 for p in account.pools
             ),
             _ZERO,
@@ -1086,11 +1095,16 @@ class _Check:
         _require(self._fresh(market.mark.as_of_utc_ns, self.policy.book_terms.max_price_age_ns))
         return _f(market.mark.mark_price)
 
-    def _usd(self, asset: str, amount: Fraction) -> Fraction:
+    def _usd(self, asset: str, amount: Fraction, *, venue: ContractVenue) -> Fraction:
         if asset in _STABLE:
             return amount
         account = self.inputs.account(VenueId.KRAKEN)
-        if asset == "USD" and account is not None and account.settlement_pool is not None:
+        if (
+            asset == "USD"
+            and venue_of(venue) is VenueId.KRAKEN
+            and account is not None
+            and account.settlement_pool is not None
+        ):
             return amount  # native venue USD; converted separately at AGGREGATE
         at, index = self.indexes[asset]
         _require(self._fresh(at, self.policy.book_terms.max_price_age_ns))
@@ -1126,7 +1140,9 @@ class _Check:
             # A9 removes the combined COLLATERAL row from ordinary caps. Restore the
             # actual held contract hedge here, without changing its separate measured D_c.
             reference = _f(_known(row.delta_reference)) if carried else price
-            delta = sign * n * self._usd(spec.margin_asset, Fraction(1)) / reference
+            delta = (
+                sign * n * self._usd(spec.margin_asset, Fraction(1), venue=spec.venue) / reference
+            )
         stress = n * (min(move, Fraction(1, lever)) if isolated else move) + fee * n
         if row.unverified:
             risk = max(risk, _up(n) * move)
@@ -1189,7 +1205,9 @@ class _Check:
                         * self._size(spec, _f(position.quantity), Fraction(1))
                         / _f(position.entry_price)
                     )
-            collateral[pool.asset] = collateral.get(pool.asset, _ZERO) + self._usd(pool.asset, coin)
+            collateral[pool.asset] = collateral.get(pool.asset, _ZERO) + self._usd(
+                pool.asset, coin, venue=pool.venue
+            )
         return collateral
 
     def _rows(
@@ -1208,7 +1226,9 @@ class _Check:
             for position in account.positions:
                 spec = self.specs[position.key]
                 margin = (
-                    self._usd(position.margin_asset, _f(position.isolated_wallet))
+                    self._usd(
+                        position.margin_asset, _f(position.isolated_wallet), venue=position.venue
+                    )
                     if position.isolated_wallet is not None
                     else None
                 )
@@ -1262,7 +1282,7 @@ class _Check:
                     price=_f(item.entry_price),
                     stop=item.stop_price,
                     lever=1,
-                    margin=self._usd(item.margin_asset, _f(item.margin)),
+                    margin=self._usd(item.margin_asset, _f(item.margin), venue=item.venue),
                     isolated=False,
                     carried=False,
                 )
@@ -1628,7 +1648,9 @@ class _Check:
         delta = self.side * n
         if self.spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE:
             reference = _f(_known(self.held).entry_price) if self.management else self.price
-            delta *= self._usd(self.spec.margin_asset, Fraction(1)) / reference
+            delta *= (
+                self._usd(self.spec.margin_asset, Fraction(1), venue=self.spec.venue) / reference
+            )
         coin = self._coin(self.spec)
         move = _f(self.policy.book_terms.stress_moves[(coin, self.direction)])
         stress = n * min(move, Fraction(1, self.leverage)) + self.fee * n
@@ -1636,7 +1658,7 @@ class _Check:
         margin = n / self.leverage
         if self.management:
             held = _known(self.held)
-            margin = self._usd(held.margin_asset, _f(held.isolated_wallet))
+            margin = self._usd(held.margin_asset, _f(held.isolated_wallet), venue=held.venue)
         sectors = (
             (self.spec.underlying_type.value,)
             if self.spec.family is ContractFamily.TRADIFI_PERPETUAL
@@ -1798,7 +1820,13 @@ class _Check:
                     continue
                 equity += sum(
                     (
-                        _down(self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance))))
+                        _down(
+                            self._usd(
+                                p.asset,
+                                min(_f(p.wallet_balance), _f(p.margin_balance)),
+                                venue=p.venue,
+                            )
+                        )
                         for p in account.pools
                     ),
                     _ZERO,
@@ -1844,14 +1872,14 @@ class _Check:
             for p in account.pools
             if p.venue is self.spec.venue and p.asset == self.spec.margin_asset
         )
-        available = self._usd(pool.asset, _f(pool.available_balance))
+        available = self._usd(pool.asset, _f(pool.available_balance), venue=pool.venue)
         for reserve in self.inputs.reservations:
             if (
                 not reserve.dispatched
                 and reserve.venue is self.spec.venue
                 and reserve.margin_asset == pool.asset
             ):
-                available -= self._usd(pool.asset, _f(reserve.margin))
+                available -= self._usd(pool.asset, _f(reserve.margin), venue=pool.venue)
         model = self.spec.margin_model.value
         market = self.markets[self.spec.key]
         if model in {"BINANCE_USDM", "BINANCE_COINM"}:
@@ -1871,7 +1899,7 @@ class _Check:
             mark_price=_known(market.mark).mark_price,
             last_price=market.last_price,
             nonnegative_taker_fee_rate=max(self.fees[self.spec.key].taker_rate, Decimal(0)),
-            collateral_usd_price=self._usd(pool.asset, Fraction(1)),
+            collateral_usd_price=self._usd(pool.asset, Fraction(1), venue=pool.venue),
         )
         _require(amount <= available)
 
@@ -2280,7 +2308,7 @@ class _Check:
                     pending.append(self.declared)
                 if not pending:
                     continue
-                index = self._usd(pool.asset, Fraction(1))
+                index = self._usd(pool.asset, Fraction(1), venue=pool.venue)
                 old = max(_ZERO, index - min(before)) if before else _ZERO
                 after = max(_ZERO, index - min([*before, *pending]))
                 wallet = _f(pool.wallet_balance)
@@ -2478,7 +2506,10 @@ class _Check:
                     _sign(item.direction) * _f(funding.last_rate),
                 )
                 reserved += _up(self._size(spec, iq, self._mark(item.key)) * rate)
-            reserved_gap += self._usd(item.margin_asset, _f(item.margin)) + 2 * item_fee * face
+            reserved_gap += (
+                self._usd(item.margin_asset, _f(item.margin), venue=item.venue)
+                + 2 * item_fee * face
+            )
             reserved_keys.add(item.key)
         self.reserved, self.reserved_gap, self.reserved_keys = reserved, reserved_gap, reserved_keys
 

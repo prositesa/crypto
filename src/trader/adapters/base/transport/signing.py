@@ -35,6 +35,8 @@ the source cannot answer (never measured, stale, over the alarm) the request is 
 """
 
 import base64
+from collections.abc import Callable, Mapping
+from types import MappingProxyType
 from typing import Final, Protocol, Self
 
 from cryptography.hazmat.primitives import hashes
@@ -316,3 +318,27 @@ class RequestSigner:
         if isinstance(reported, bool) or not isinstance(reported, int) or reported <= 0:
             raise SigningRefusedError("exchange clock returned an invalid time")
         return reported
+
+
+def _capture_native_exports() -> Callable[[], Mapping[str, object]]:
+    """Retain the original public objects before any caller can replace module attributes."""
+    exports: Mapping[str, object] = MappingProxyType(
+        {
+            "API_KEY_HEADER": API_KEY_HEADER,
+            "Base64SigningKey": Base64SigningKey,
+            "Ed25519SigningKey": Ed25519SigningKey,
+            "ExchangeTimeSource": ExchangeTimeSource,
+            "RawSigner": RawSigner,
+            "RequestSigner": RequestSigner,
+            "SigningKey": SigningKey,
+            "SigningRefusedError": SigningRefusedError,
+        }
+    )
+
+    def captured() -> Mapping[str, object]:
+        return exports
+
+    return captured
+
+
+_native_signing_exports = _capture_native_exports()

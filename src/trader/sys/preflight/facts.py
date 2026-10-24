@@ -76,9 +76,9 @@ class StatusOptions(BaseModel):
     ``symbols`` are the symbols the program is going to trade (BX-DC-13: "traded symbols"). Empty
     means the universe is not narrowed yet (``universe.active_set`` unset means every admissible
     symbol, GL 2.14): then every position and order of the account counts as foreign, and the
-    margin type is read for the symbols the account is using. ``max_leverage`` is the hard cap
-    (BX-DC-13); the cap is a Risk limit that does not exist yet (RISK_PORTFOLIO RK-L09), so it is
-    only checked when the user passes it.
+    margin type is read for the symbols the account is using. ``max_leverage`` is the user's
+    ``--max-leverage`` (BX-DC-13): one cap for every family that wins over the limit set's caps,
+    which ``exchange status`` hands in with ``report.ConfiguredStatusOptions`` (Phase 4 plan R13).
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)

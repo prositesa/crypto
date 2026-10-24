@@ -22,8 +22,9 @@ wire record and bytes that are not exactly the canonical form of the value they 
 refused with ``WireError``.
 
 The venue dimension: ``Venue`` holds the venues of ``trader_domain.venues.VenueId`` (BINANCE,
-BYBIT, OKX). Kraken (si-design C25, 6.D) is added here when ``VenueId`` gains it; the parity test
-keeps the two sets equal.
+BYBIT, OKX, KRAKEN). Kraken (si-design C25, 6.D) joined when ``VenueId`` gained it (Kraken task
+KR0); the parity test keeps the two sets equal. Until KR15 builds its rows, the guard refuses every
+Kraken write (fail closed, si-design C25).
 """
 
 import json
@@ -76,6 +77,7 @@ class Venue(StrEnum):
     BINANCE = "BINANCE"
     BYBIT = "BYBIT"
     OKX = "OKX"
+    KRAKEN = "KRAKEN"
 
 
 class Family(StrEnum):

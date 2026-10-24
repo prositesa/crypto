@@ -1,0 +1,201 @@
+{
+  "status": "BOUNDED_6D8_TO_97E_ADDENDUM_SOURCE_AND_NATIVE7_QUALIFIED_FINAL_PHASE_OPEN",
+  "before": {
+    "head": "6d8ed76a85e13ef929e2555a122c38b305b0094e",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-REPAIR13-6D8\\manifest.json",
+      "sha256": "5440f9167b3ce75b13ac85083644b10e5968eb8c03502c185e4c9c16a1481e72"
+    }
+  },
+  "after": {
+    "head": "97e636807182ccfc19058232b848c98509e4faf6",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\manifest.json",
+      "sha256": "5992d00f3390c82410b767a27d87c12caa97ed539e61d645153915de0b85afe3"
+    },
+    "files": 1279
+  },
+  "parent_qualified_impact": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\qualified-impact.json",
+    "sha256": "8875e83bed5a808b9cee866fe47fc02da1561ea5ce3e4eebe81be9a64e68ba65"
+  },
+  "root_checkpoint": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-A70\\final-evidence-fixes-checkpoint.json",
+    "sha256": "c4e6df71698eb40ddee9d068d5a1d1d778e33afe081fe3c20ec1f30ededf083b"
+  },
+  "exact_delta": [
+    {
+      "path": "docs/HANDOFF.md",
+      "before_sha256": "11d439ea50be2979aed22427cb368dbf5641a435790cad59df9b88938769a41c",
+      "after_sha256": "0af397257f3a383020d54e79b0005b2b925b767b203de7ab0c802c67d65345ca"
+    },
+    {
+      "path": "docs/evidence/phase-4/report.md",
+      "before_sha256": "078d901e35d08b3c0addf8073589814ce4d47ad4d79bbbfdde11223b645fe578",
+      "after_sha256": "f440b72d20518280ed48ed3e9c02bfcafcc56c11cef38ec8df8f837a77182f90"
+    },
+    {
+      "path": "tests/unit/ctl/risk_support.py",
+      "before_sha256": "22c35d6868995514c640c56b6336788f5592ea1e81df0461bc68cba28a039d8a",
+      "after_sha256": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5"
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "before_sha256": "92f01d32bcb5c23c8f1f755ba246d150180e1132f71c08d3f965ebcc804df48e",
+      "after_sha256": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad"
+    },
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "before_sha256": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+      "after_sha256": "2b170a975e98e0023477946f73c45cdc6c482e2e50961fba10d90b487d67ca55"
+    },
+    {
+      "path": "tests/unit/risk/test_risk_math_properties.py",
+      "before_sha256": "54868db8ac5178cba0a797edfb413e6c065cb0c7a2cf2624e14c64a6a87a0cfa",
+      "after_sha256": "17ef0ef27dad29e71ee6282879fc13558d0471686d547768e91206ab02ff53b5"
+    }
+  ],
+  "production": {
+    "all330_src_files_byte_exact_6d8": true,
+    "new_or_removed_src_paths": 0,
+    "prior1005_target_inventory_replayed": false,
+    "prior1031_dispositions_and_source-bound_target_qualifications_preserved": true
+  },
+  "catalog_contract": {
+    "support_all_original_callable_ASTs_exact": 25,
+    "only_added_support_method": "ScenarioRiskWiring.catalog_contract",
+    "native_preparation": "Real build_virtual_account_runtime, normal clock/service/repository, native market source/hub binding and two ordinary USD-M/COIN-M fetch_listing calls before the separate helper retry window.",
+    "no_donated_financial_judgment": "No risk listing/spec/clock sample/verdict is fabricated by the added method. Native _bootstrap_risk_listings and actual concurrent refresh publications remain the judge; no readiness jobs are started inside the helper-contract test.",
+    "witness_split": "Three original conflict/missing shapes now directly assert exact native listing publication/no-publication,2/3/1 reads, actual root-conflict refreshes and no ledger/record writes. Two full-command adverse controls preserve EXIT_CHECK_FAILED and INSTRUMENT_UNMAPPED plus no reservation/ledger/record. The two original PAPER/SIM native full-command previews are AST exact.",
+    "precise_limit": "The recovered one-conflict helper case proves listing publication, not a new full-command APPROVED result for that conflict shape. Existing actual full-command positive previews remain separate and unchanged. Product deadline/default/wiring bytes are unchanged.",
+    "teardown": "Added catalog_contract always awaits native hub.stop; resources context closes real fixture HTTP and fake stream transport; tests assert both closed.",
+    "native7": {
+      "result": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\P4-CATALOG-CONTRACT7\\result.json",
+        "sha256": "0f84d3057af991e31d4482b23cd5cffae2058e3df52f7aa61e9fb86355901dac"
+      },
+      "log": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\P4-CATALOG-CONTRACT7\\run.log",
+        "sha256": "56920a4b6495ca3e03c91ab95fc9717ed10fe77598f58b74d4a355aef3557c4a"
+      },
+      "exit": 0,
+      "passed": 7,
+      "pytest_reported_seconds": 27.02,
+      "source_unchanged": true,
+      "full_native_result": {
+        "started_utc": "2026-10-24T16:14:30.632409+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 149740,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 10.9,
+            "tail": "{\"files\": 1279, \"directories\": 135, \"skipped\": 0}",
+            "files": 1279,
+            "directories": 135,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.5,
+            "tail": ""
+          },
+          "pytest-B": {
+            "exit": 0,
+            "seconds": 28.9,
+            "tail": "",
+            "report": {
+              "exit_status": 0,
+              "outcomes": {
+                "passed": 7
+              },
+              "deselected": 0,
+              "failures": [],
+              "skips": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "property_density_only": [
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "function": "test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis",
+      "all_other_definitions_AST_exact": true,
+      "entire_target_AST_exact_after_reversing_only_documented_integer_grid_and_scale": true,
+      "old_tick_bounds": [
+        9000,
+        11000
+      ],
+      "new_tick_bounds": [
+        90000,
+        110000
+      ],
+      "old_price_quantum": "1e-4",
+      "new_price_quantum": "1e-5",
+      "physical_price_bounds_and_explicit_examples_exact": true,
+      "old_grid_is_subset_of_new_grid": true,
+      "old_finite_domain_size": 2001,
+      "new_finite_domain_size": 20001,
+      "money_assertions_and_original_fixture_calls_exact": true,
+      "actual_final_10000_statistics_required_not_inferred_from_domain": true
+    },
+    {
+      "path": "tests/unit/risk/test_risk_math_properties.py",
+      "function": "test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws",
+      "all_other_definitions_AST_exact": true,
+      "entire_target_AST_exact_after_reversing_only_documented_integer_grid_and_scale": true,
+      "old_tick_bounds": [
+        9500,
+        10500
+      ],
+      "new_tick_bounds": [
+        95000,
+        105000
+      ],
+      "old_price_quantum": "1e-4",
+      "new_price_quantum": "1e-5",
+      "physical_price_bounds_and_explicit_examples_exact": true,
+      "old_grid_is_subset_of_new_grid": true,
+      "old_finite_domain_size": 4004,
+      "new_finite_domain_size": 40004,
+      "money_assertions_and_original_fixture_calls_exact": true,
+      "actual_final_10000_statistics_required_not_inferred_from_domain": true
+    }
+  ],
+  "old_H4_primary_oracle_subset": {
+    "previous_index": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\primary-oracle-applicability.json",
+      "sha256": "7b41b281d2405e44f1b0bb9ae809b76748a22e9714f32193069d45526bd3c62f"
+    },
+    "only_four_changed_test_files_inspected": true,
+    "selected_primary_selectors_in_these_files": 13,
+    "all_selected_primary_functions_AST_exact": true,
+    "actually_changed_property_functions_are_not_old1005_primary_selectors": true
+  },
+  "inherited_runtime_bounds": {
+    "ARM1102": "Still historical A70 ARM evidence;97E is not a new ARM run. Production exact6d8 and bounded prior delta qualifications remain; two new generator grids need actual final property statistics.",
+    "public_CHECK56": "Still actual DDD CLI1 REJECTED/weight56. All production transport/budget/wiring bytes match6d8/DDD where previously qualified; no new network run or below40 claim.",
+    "whole_gate_resource_concern": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\final-integrated-batch-review\\dddaf3b505\\qualified-impact-6d8\\whole-gate-resource-concern.json",
+      "sha256": "a6c3a9c6181e817593e5ee849be9cdedfdb72f67be8b1aadaf9d17ed9834b89f"
+    },
+    "no_OOM_or_memory_fix_claim": true
+  },
+  "open": [
+    "Required final coherent-source authoritative gate pair and actual final10k property statistics.",
+    "OldDDD -9/no report near4GiB remains observed, with no causal source or kernel OOM proof.",
+    "Final report and one integrated batch formal closure; old RED/INFRA outcomes stay preserved."
+  ],
+  "new_mutant_executions": 0,
+  "new_mutation_credit": 0,
+  "old1005_replay": 0,
+  "project_imports": 0,
+  "tests_executed_by_this_review": 0,
+  "source_writes": 0,
+  "Git_or_Docker_actions": 0,
+  "H4_full_gate_acceptance": false,
+  "phase4_acceptance": false
+}

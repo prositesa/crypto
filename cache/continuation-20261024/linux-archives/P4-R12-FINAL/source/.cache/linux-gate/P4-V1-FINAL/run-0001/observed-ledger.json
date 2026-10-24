@@ -1,0 +1,256 @@
+{
+ "format": 1,
+ "label": "P4-V1-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "pytest": [
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L7",
+   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/agent/scheduler.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "4c5463eff0da92fa336e080c840406bd53b1681693cbc4c29d037f5a2174f9a4"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/config/loader.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "bf5579e54ceaf6078beda8b61ed2d0c48401958f000e61e5bdb9b1764aa4ce16"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/learn/governance.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "f363487639db39599043c864afc4925c89ae2f212a23289839edafcbc9d0a7a7"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/risk/engine.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "b418d35d37cd7f66163be7f72972cf3f295e422350bd6f80726456e04af559e7"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader/tools/gateway.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "31bad57b29884897afa48cc60b60c5c793fe0272353290ba8be709cd842ea53b"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_ctl/limits.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "f2f9b01b23610e252ce3af2f44ff2f28a75421a82cac2918ad7673b2fb942b48"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_domain/risk_evaluate.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "4cb3ef5e6f9f7cf0f207cd46ff11d361d93aee1dcaab76a4bed0feda85febe15"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_harness/providers/claude/tools.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "6b5d3d9a9646bd3c1e5eaf1e6135ec8f6e37e33f5dee38ac00167ff3333f78d4"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_a_seeded_writer_anywhere_but_r8_survives_the_allow_lists[src/trader_shim/server.py]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "254e54fa5715be0b836b05f375d5fdd0965b8d44092044dc1a6f8bc9ddb1448a"
+  },
+  {
+   "id": "tests/architecture/test_working_limits_writers.py::test_only_r8_writes_the_working_limits",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "c8781d07e9c6721843bfbf73cd5423a4d96e3737daea1a68efe0a949be4707e0"
+  },
+  {
+   "id": "tests/unit/ctl/test_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+  },
+  {
+   "id": "tests/unit/ctl/test_key_model_wiring.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+  },
+  {
+   "id": "tests/unit/ctl/test_market_entry.py",
+   "kind": "collect",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "the ctl entry imports the Windows vault at module level (entry.py:28; L6 adds a lazy factory)",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+  },
+  {
+   "id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "028209ce8c021d84cabc2d2a216a3286f2645cc0d1201570bcc4faec399bd1dc"
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_no_input_field_has_a_default_or_a_float",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "7749e4db11677d7741decf8ddfe4550917391e8d24f1b8d55ebb39833a3c1e16"
+  },
+  {
+   "id": "tests/unit/risk/test_inputs.py::test_the_input_fields_of_the_example_cover_every_field_of_the_inputs",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "89858c957a43a9552623c5222537cf494641ba04019fd9e77d677cd1aeaf6a39"
+  },
+  {
+   "id": "tests/unit/risk/test_r10_replay_context.py::test_all_policy_and_quantized_derived_fields_survive_typed_reconstruction",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "a5d52c50f30d03d7653842d8f0b1aa4b65a589db973d03ad2a09ba9da2b4cf35"
+  },
+  {
+   "id": "tests/unit/risk/test_risk_aggregate.py::test_the_layer_never_sizes_on_the_aggregate_equity",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "b646856a17a07da4b6c45778cfd505dd922653eaaa0f6fd270daa8283a5c2e56"
+  },
+  {
+   "id": "tests/unit/risk/test_verify_independence.py::test_verifier_uses_no_risk_calculation_imports",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "3c9277cea78e1d944fc110f97d5e0fb804efb69e75ccd9dcea3a03fa62f2d996"
+  },
+  {
+   "id": "tests/unit/scaffold/test_layout.py::test_every_source_directory_is_a_regular_package",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "e68dea1fd8697cec1c69b4a6a6271b35b0effb08c91ebd38803521b6f4fabe82"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+   "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+   "fingerprint": "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L6",
+   "reason": "python -m trader.admin.vault imports the Windows vault (pywintypes) at start (L6: the composition root builds the file vault lazily)",
+   "fingerprint": "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+  }
+ ],
+ "mypy": [
+  {
+   "file": "src/trader/admin/vault/console.py",
+   "code": "name-defined",
+   "message": "Name \"msvcrt\" is not defined",
+   "count": 1,
+   "owner": "L6",
+   "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+  },
+  {
+   "file": "src/trader/admin/vault/console.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L6",
+   "reason": "the console guard uses msvcrt (L6: os.isatty only)"
+  },
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  },
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unused-ignore",
+   "message": "Unused \"type: ignore\" comment",
+   "count": 3,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  }
+ ],
+ "skips": [
+  {
+   "reason": "needs the Windows APIs",
+   "ceiling": 113,
+   "owner": "L7",
+   "why": "Windows-only vault and wiring tests (test_keypairs_rsa windows_only, the windows_credman and Credential Manager tests, ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the Windows vault tests)"
+  },
+  {
+   "reason": "the Windows Credential Manager exists on Windows only",
+   "ceiling": 2,
+   "owner": "L7",
+   "why": "the real Credential Manager tests (L7 deletes them with windows.py)"
+  }
+ ]
+}

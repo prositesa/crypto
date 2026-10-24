@@ -151,6 +151,22 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: residual source checkpoints on PR9:
+  GLOSSARY recovery published49bd550a: full0525 and fullKR1 are both verbatim ordered
+  subsequences of the253289-byte union; independent review closed. Original guard states,
+  namespaces, data/history/brain terms and all KR1 additions retained; damaged raw preserved.
+  R10 literal v2 now ready and independently reviewed: exactly the two approved count-report
+  leaves and dependent hash differ. Legacy v1 bytes and typed readback remain intact. Five
+  actual Windows PASS/0errors/skips, Ruff/format/strictmypy1 PASS, all316 production pins
+  unchanged; source and69 native module origins verified. Root read the complete diff and
+  retained every original hash/typed/current-byte assertion. Native joint closure still pending.
+  Architecture source remains separately owned by kr4_review. Peer reviews found two escapes
+  in its proposed typed exception (name shadowing and same-line branch masking); ten genuine
+  new failures were demonstrated before narrowing. Do not commit/relabel that part until its
+  final checks and independent review close. H4 execution remains unreleased, no full gate runs.
+  NEXT finish architecture review, commit exact test-only scope, archive complete repaired tree,
+  run122 glossary failures plus three edited test modules once on native Linux. Preserve180RED.
+
 - 2026-10-24, Codex01a16a93 / win-naji: residual golden scope extension BEFORE edits:
   handoff_audit owns tests/unit/risk/test_r10_record_golden.py AND new
   tests/fixtures/risk/r10-approved-check-v2.json on PR9. The original v1 stays byte-exact

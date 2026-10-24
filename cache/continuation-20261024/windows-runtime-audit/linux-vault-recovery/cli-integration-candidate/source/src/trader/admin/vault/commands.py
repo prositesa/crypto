@@ -80,13 +80,13 @@ TIMESTAMP_FORMAT: Final = "%Y-%m-%dT%H:%M:%SZ"
 CONFIRM_ACTION: Final = "deleting a key or a secret cannot be undone"
 """Starts the refusal printed when a delete is not run at an interactive console (SAFE-01)."""
 CLIPBOARD_NOTE: Final = (
-    "Copy the public key from this window, or pipe it with '| clip'. Do not save it with '>' in",
-    "Windows PowerShell: that adds a byte-order mark or writes UTF-16, so the file no longer",
-    "starts with '-----BEGIN' and the exchange may refuse it (SAFE-09).",
+    "Copy this PUBLIC key from the container terminal to the exchange. Keep its PEM lines",
+    "unchanged, including BEGIN and END. If redirected, use plain UTF-8/ASCII without a BOM;",
+    "never copy or export the private half (SAFE-09).",
 )
 """For the user who is about to put the public key into the exchange's page. ``key generate`` prints
 it with the key; ``key public`` prints it on stderr, so that stdout stays the PEM alone (a pipe to
-``clip`` or a redirect carries nothing else)."""
+a clipboard client or redirect carries nothing else)."""
 _MODEL_FULL: Final = ExchangeKeyModel.SINGLE_KEY_FULL_TRADING.value
 _MODEL_FUTURES: Final = ExchangeKeyModel.SINGLE_KEY_FUTURES.value
 _MODEL_SEPARATE: Final = ExchangeKeyModel.SEPARATE_READ_TRADE.value
@@ -129,10 +129,11 @@ class CommandContext:
 
     @classmethod
     def create(
-        cls, vault: Vault, clock: Clock, console: Console, stdout: TextIO, stderr: TextIO
+        cls, vault: Vault, clock: Clock, console: Console, stdout: TextIO, stderr: TextIO,
+        *, masker: Masker | None = None
     ) -> "CommandContext":
         """Wire a vault, clock, console and two streams into a context with one masker."""
-        masker = Masker()
+        masker = Masker() if masker is None else masker
         return cls(
             vault=vault,
             clock=clock,
@@ -410,6 +411,8 @@ def _secret_delete(ctx: CommandContext, args: Sequence[str]) -> int:
 
 def command_registry() -> Mapping[tuple[str, str], Command]:
     """The commands by ``(group, name)``, read-only."""
+    from trader.admin.vault.vault_commands import vault_commands  # noqa: PLC0415
+
     commands = (
         Command(
             "key",
@@ -443,7 +446,9 @@ def command_registry() -> Mapping[tuple[str, str], Command]:
         Command("secret", "list", "", "list secret names (never values)", _secret_list),
         Command("secret", "delete", "<name>", "delete a secret after confirmation", _secret_delete),
     )
-    return MappingProxyType({(command.group, command.name): command for command in commands})
+    return MappingProxyType(
+        {(command.group, command.name): command for command in (*commands, *vault_commands())}
+    )
 
 
 def usage_lines() -> tuple[str, ...]:

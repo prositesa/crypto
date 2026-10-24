@@ -10,6 +10,7 @@ import json
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, overload
@@ -38,7 +39,14 @@ from trader.admin.ctl.virtual_account import VirtualAccountRuntime
 from trader.marketdata.session import MarketHub
 from trader.risk.inputs import MarketQuote
 from trader_domain.candles import Timeframe
-from trader_domain.clock import NS_PER_MS, Clock, SystemClock
+from trader_domain.clock import (
+    NS_PER_MS,
+    NS_PER_S,
+    Clock,
+    ClockBracketRead,
+    SystemClock,
+    utc_datetime_from_ns,
+)
 from trader_domain.market_models import StreamHost
 from trader_domain.risk_inputs import (
     FundingSample,
@@ -61,10 +69,39 @@ def _raw_body(name: str) -> bytes:
 
 
 @dataclass
+class ElapsedPublicClock:
+    """Real elapsed time plus an explicit test jump of both UTC and monotonic observations."""
+
+    source: SystemClock = field(default_factory=SystemClock)
+    elapsed_ns: int = 0
+
+    def now_utc_ns(self) -> int:
+        return self.source.now_utc_ns() + self.elapsed_ns
+
+    def now_utc(self) -> datetime:
+        return utc_datetime_from_ns(self.now_utc_ns())
+
+    def monotonic_ns(self) -> int:
+        return self.source.monotonic_ns() + self.elapsed_ns
+
+    def read_bracket(self) -> ClockBracketRead:
+        reading = self.source.read_bracket()
+        return ClockBracketRead(
+            monotonic_before_ns=reading.monotonic_before_ns + self.elapsed_ns,
+            host_utc_ns=reading.host_utc_ns + self.elapsed_ns,
+            monotonic_after_ns=reading.monotonic_after_ns + self.elapsed_ns,
+        )
+
+    def elapse(self, duration_ns: int) -> None:
+        assert duration_ns > 0
+        self.elapsed_ns += duration_ns
+
+
+@dataclass
 class PublicScenarioHttp:
     """Captured listings plus explicit synthetic public price/depth/bar wire observations."""
 
-    clock: SystemClock
+    clock: Clock
     requests: list[HttpRequest] = field(default_factory=list)
     depth_ids: dict[str, int] = field(default_factory=dict)
     depth_snapshots: list[tuple[str, int]] = field(default_factory=list)
@@ -75,6 +112,10 @@ class PublicScenarioHttp:
     failure_status: int = 503
     nontrading_symbol: bool = False
     failed_operations: list[str] = field(default_factory=list)
+    schedule_boundary: Callable[[], None] | None = None
+    clock_expired: bool = False
+    fail_clock_after_expiry: bool = False
+    time_requests_after_expiry: int = 0
     closed: bool = False
 
     def optional_response(self, operation: str) -> HttpResponse | None:
@@ -118,6 +159,18 @@ class PublicScenarioHttp:
             document["symbols"] = [row for row in document["symbols"] if row["symbol"] != "BTCUSDT"]
         return response(document)
 
+    def time_response(self, now_ms: int) -> HttpResponse:
+        if self.clock_expired:
+            self.time_requests_after_expiry += 1
+            if self.fail_clock_after_expiry:
+                return response(b"CANARY-R12-PUBLIC-TIME-UNAVAILABLE", status=503)
+        return response({"serverTime": now_ms})
+
+    def schedule_response(self) -> HttpResponse:
+        if self.schedule_boundary is not None:
+            self.schedule_boundary()
+        return response(_raw_body("trading_schedule.json"))
+
     async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:  # noqa: PLR0911 - distinct public wire routes
         del deadlines
         assert request.method == "GET"
@@ -129,14 +182,14 @@ class PublicScenarioHttp:
         if (failed := self.failure_for_path(path)) is not None:
             return failed
         if path == "/fapi/v1/time":
-            return response({"serverTime": now_ms})
+            return self.time_response(now_ms)
         label = "dapi" if path.startswith("/dapi/") else "fapi"
         if path.endswith("/exchangeInfo"):
             if self.catalog_boundary is not None:
                 await self.catalog_boundary()
             return self.catalog_response(label)
         if path.endswith("/tradingSchedule"):
-            return response(_raw_body("trading_schedule.json"))
+            return self.schedule_response()
         symbols = ("BTCUSD_PERP",) if label == "dapi" else ("BTCUSDT", "ETHUSDT")
         if path.endswith("/premiumIndex"):
             return response(
@@ -302,6 +355,11 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     optional_failure: str | None = None
     failure_status: int = 503
     nontrading_symbol: bool = False
+    expire_clock_after_schedule: bool = False
+    fail_clock_after_expiry: bool = False
+    elapsed_clock: ElapsedPublicClock | None = None
+    clock_expired: bool = False
+    clock_was_unavailable_after_expiry: bool = False
     opened: int = 0
     http: PublicScenarioHttp | None = None
     streams: FakeStreamTransport | None = None
@@ -386,13 +444,15 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
     @asynccontextmanager
     async def resources(self) -> AsyncIterator[CheckResources]:
         self.opened += 1
-        clock = SystemClock()
+        self.elapsed_clock = ElapsedPublicClock() if self.expire_clock_after_schedule else None
+        clock: Clock = self.elapsed_clock if self.elapsed_clock is not None else SystemClock()
         self.http = PublicScenarioHttp(
             clock,
             missing_risk_symbol=self.missing_risk_symbol,
             optional_failure=self.optional_failure,
             failure_status=self.failure_status,
             nontrading_symbol=self.nontrading_symbol,
+            fail_clock_after_expiry=self.fail_clock_after_expiry,
         )
         catalog_open: asyncio.Queue[asyncio.Event] = asyncio.Queue()
 
@@ -427,6 +487,21 @@ class ScenarioRiskWiring(OfflineLimitsWiring):
             futures_origin="https://risk-offline.example.invalid",
             coin_m_origin="https://risk-coin-offline.example.invalid",
         )
+
+        def expire_clock_once() -> None:
+            if self.clock_expired or self.projections is None:
+                return
+            assert self.elapsed_clock is not None
+            assert self.http is not None
+            self.elapsed_clock.elapse((read.clock_policy.max_sample_age_s + 1) * NS_PER_S)
+            self.clock_expired = True
+            self.http.clock_expired = True
+            self.clock_was_unavailable_after_expiry = (
+                self.projections.owned_clock.now_utc_ns() is None
+            )
+
+        if self.expire_clock_after_schedule:
+            self.http.schedule_boundary = expire_clock_once
         resources = CheckResources(
             bootstrap=valid_bootstrap(),
             http=self.http,

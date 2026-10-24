@@ -1,0 +1,1047 @@
+{
+  "status": "REMAINING21_CONDITIONAL_FIXTURE_SOURCE_REVIEW_CLOSED_ROOT_REBIND_PENDING",
+  "integrated_head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+  "integrated_inventory_sha256": "d5084038f3e2e1fc08c361c6870d197898240366e59fed0ecd84865decb71cb9",
+  "group_inventory_sha256": "0bd5c5f62901c4881f14a1c403b3a449f7c8ca3dc8441558494a7cd8bc7950b6",
+  "default_path_proof_sha256": "d66596d7f16422f752ac236e339d075d8ce2d7adce1fb8379fa02308a0250f9a",
+  "selected_group_keys": [
+    "OWN20-0431127|tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+    "OWN20-0431127|tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+    "R0-R8-205-ALL-CEF|tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero",
+    "R0-R8-205-ALL-CEF|tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm",
+    "R0-R8-205-ALL-CEF|tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive",
+    "R10-0431127|tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract",
+    "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit",
+    "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+    "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior",
+    "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound",
+    "R10-0431127|tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs",
+    "R11-165-SCRATCH|tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics",
+    "R11-165-SCRATCH|tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+    "R11-SEMANTIC-42-OBSERVATION|tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral",
+    "R11-V5-170-CEF|tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+    "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection",
+    "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row",
+    "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+    "R9-0431127|tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps",
+    "R9-0431127|tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid",
+    "R9-0431127|tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget"
+  ],
+  "primary_function_count": 21,
+  "function_proofs": [
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "function": "test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "lines": [
+        243,
+        299
+      ],
+      "AST_sha256": "fa08aa8ee84cc50a5922819c80ad9ecec2f9e2c84a2375a0cd4dbdaa311a9815",
+      "historical": [
+        {
+          "group": "R11-165-SCRATCH|tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics",
+          "native_pack": "R11-165-SCRATCH",
+          "original_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+          "selectors": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_the_collected_policy_is_the_settings_terms_with_the_entrys_own_statistics"
+          ],
+          "payload_ids": [
+            "H4-R11-C6-M01"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "Original runtime/_args uses native BinanceClockBundle and no custom venue rows. _rig derives entry_case, retimes only owned clock/book, constructs venue_sources_of(inputs,BINANCE,...), and supplies only Binance entry ports. The native runtime owns its Binance genesis account. No settlement reader is supplied. _collect retains no actual KrakenUSD pool, removes optional FX terms and supplies old None settlement/basis plus absent None history. The two tests preserve actual native SIMULATION dry_run/collected settings behavior."
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "function": "test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "lines": [
+        222,
+        240
+      ],
+      "AST_sha256": "85d26ee52622bf8719781f87ad0f78e9d68a0533c7065247f2cf96a25dea1043",
+      "historical": [
+        {
+          "group": "R11-165-SCRATCH|tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry",
+          "native_pack": "R11-165-SCRATCH",
+          "original_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+          "selectors": [
+            "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_built_from_the_default_settings_dry_runs_one_simulation_entry"
+          ],
+          "payload_ids": [
+            "H4-R11-C6-M01"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "Original runtime/_args uses native BinanceClockBundle and no custom venue rows. _rig derives entry_case, retimes only owned clock/book, constructs venue_sources_of(inputs,BINANCE,...), and supplies only Binance entry ports. The native runtime owns its Binance genesis account. No settlement reader is supplied. _collect retains no actual KrakenUSD pool, removes optional FX terms and supplies old None settlement/basis plus absent None history. The two tests preserve actual native SIMULATION dry_run/collected settings behavior."
+    },
+    {
+      "path": "tests/unit/risk/test_book.py",
+      "function": "test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero",
+      "current_file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+      "lines": [
+        456,
+        465
+      ],
+      "AST_sha256": "0c49151b4436dd067fea11514ccfac23fa05d2bc171997ba77db75a602dfe924",
+      "historical": [
+        {
+          "group": "R0-R8-205-ALL-CEF|tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero",
+          "native_pack": "R0-R8-205-ALL-CEF",
+          "original_file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+          "selectors": [
+            "tests/unit/risk/test_book.py::test_a_short_of_fifty_contracts_brings_the_collateral_delta_to_zero"
+          ],
+          "payload_ids": [
+            "R7.R7-O8"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "btc_inputs uses explicit make_account (default BINANCE), ordinary USDT pool and coin_pool(COIN_M,BTC,.05); coin_short uses the BTCUSD_PERP instrument, BTC isolated margin and SHORT50. Other BTC_SPECS are Binance USD_M/COIN_M, not a Kraken account. Coin index and exact inverse delta remain the old path; required converter owner context is COIN_M, so the new KrakenUSD parity clause is false."
+    },
+    {
+      "path": "tests/unit/risk/test_engine_family_gates.py",
+      "function": "test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract",
+      "current_file_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+      "lines": [
+        143,
+        171
+      ],
+      "AST_sha256": "edd66e086ea03db9a94dcead213df04d405fa0b909bc3ce8e4f51ee43671fe26",
+      "historical": [
+        {
+          "group": "R10-0431127|tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract",
+          "native_pack": "R10-0431127",
+          "original_file_sha256": "1edcd736d4d420340842d15187758ea264a7e02eafca14c607ca7fab9811ca8e",
+          "selectors": [
+            "tests/unit/risk/test_engine_family_gates.py::test_real_captured_saturday_schedule_blocks_a_trading_tradfi_contract"
+          ],
+          "payload_ids": [
+            "H4-R10-R10-M36-E"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The selected Saturday witness calls family_case(family_spec(XAU,TRADIFI_PERPETUAL)). That factory uses BinanceUSD_M/USDT; only the original real captured trading schedule changes. No aggregate override or Kraken component exists, so new settlement gates return before changing the original SESSION_CLOSED refusal."
+    },
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "function": "test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+      "current_file_sha256": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+      "lines": [
+        795,
+        830
+      ],
+      "AST_sha256": "58ba754671ea07ceae36c6c3eb1370e879e3375ff572fdd6090d73a3e0b55a73",
+      "historical": [
+        {
+          "group": "R11-V5-170-CEF|tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+          "native_pack": "R11-V5-170-CEF",
+          "original_file_sha256": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+          "selectors": [
+            "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved"
+          ],
+          "payload_ids": [
+            "H4-R11-AMD3-M15"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The selected @given uses flawed_entries: only action/side/book/authority kind/authority flaw vary. SPEC is family_spec(BTC,CRYPTO_PERPETUAL). ai_entry constructs family_case(SPEC) with optional same-symbol Binance held or working entry; flawed changes only intent/registry/guard timing/margin. No account venue or margin asset is generated. All books/actions keep the original BinanceUSD_M/USDT inputs, absent settlement metadata and default policy flags."
+    },
+    {
+      "path": "tests/unit/risk/test_families.py",
+      "function": "test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps",
+      "current_file_sha256": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+      "lines": [
+        205,
+        237
+      ],
+      "AST_sha256": "041d2999e1da517589f45d36d76882885f952209761aab5b52f776977dc3fb19",
+      "historical": [
+        {
+          "group": "R9-0431127|tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps",
+          "native_pack": "R9-0431127",
+          "original_file_sha256": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+          "selectors": [
+            "tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps"
+          ],
+          "payload_ids": [
+            "H4-R9-R9-A9-hedge-delta"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The inverse grid witness decorators are COIN_M_PERPETUAL/COIN_M_DELIVERY x BTC/ETH x LONG/SHORT; family_case creates Binance stable USDT and own BTC/ETH collateral pools. The zero collateral delta witness explicitly uses ETH linear + BTC inverse and _collateral_wallets(USD_M/USDT,COIN_M/BTC). Held inverse rows carry BTC margin, no KrakenUSD component or aggregate argument."
+    },
+    {
+      "path": "tests/unit/risk/test_families.py",
+      "function": "test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid",
+      "current_file_sha256": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+      "lines": [
+        47,
+        64
+      ],
+      "AST_sha256": "ea880424d14234bb75a8f33c9c2ace34cc874e4c75936dc27c4d097fad22bfd3",
+      "historical": [
+        {
+          "group": "R9-0431127|tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid",
+          "native_pack": "R9-0431127",
+          "original_file_sha256": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+          "selectors": [
+            "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]"
+          ],
+          "payload_ids": [
+            "H4-R9-R9-A9-collateral-in-cluster"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The inverse grid witness decorators are COIN_M_PERPETUAL/COIN_M_DELIVERY x BTC/ETH x LONG/SHORT; family_case creates Binance stable USDT and own BTC/ETH collateral pools. The zero collateral delta witness explicitly uses ETH linear + BTC inverse and _collateral_wallets(USD_M/USDT,COIN_M/BTC). Held inverse rows carry BTC margin, no KrakenUSD component or aggregate argument."
+    },
+    {
+      "path": "tests/unit/risk/test_hardening_arithmetic.py",
+      "function": "test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+      "current_file_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "lines": [
+        497,
+        507
+      ],
+      "AST_sha256": "516dbee28bb96e65301c9ec7b03fc11f187cbb8b078639a07993f4e0504d7eb7",
+      "historical": [
+        {
+          "group": "OWN20-0431127|tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+          "native_pack": "OWN20-0431127",
+          "original_file_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+          "selectors": [
+            "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin"
+          ],
+          "payload_ids": [
+            "H4-OWN-15"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "_third_coin_case is Binance COIN_M BTC face100 price3 with USD_M/USDT9700 plus COIN_M/BTC100. The two original whole-margin/fee Fraction oracles vary only the exact fee/candidate arithmetic; _third_coin_pool_cap uses that spec and original venue equity10000. No USD margin asset or Kraken account can activate the new parity branch."
+    },
+    {
+      "path": "tests/unit/risk/test_hardening_arithmetic.py",
+      "function": "test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+      "current_file_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "lines": [
+        510,
+        522
+      ],
+      "AST_sha256": "4f00543f2cfbcbfa3e313dea254a3b5315d39f8ff64a3c17207a85f23a2ffc3d",
+      "historical": [
+        {
+          "group": "OWN20-0431127|tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+          "native_pack": "OWN20-0431127",
+          "original_file_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+          "selectors": [
+            "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee"
+          ],
+          "payload_ids": [
+            "H4-OWN-14"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "_third_coin_case is Binance COIN_M BTC face100 price3 with USD_M/USDT9700 plus COIN_M/BTC100. The two original whole-margin/fee Fraction oracles vary only the exact fee/candidate arithmetic; _third_coin_pool_cap uses that spec and original venue equity10000. No USD margin asset or Kraken account can activate the new parity branch."
+    },
+    {
+      "path": "tests/unit/risk/test_kill_switch.py",
+      "function": "test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm",
+      "current_file_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+      "lines": [
+        423,
+        449
+      ],
+      "AST_sha256": "bf49fc7688cac3fefd981a2d7b79fd078f2dfe9cee76e191b31b5833ca7ee027",
+      "historical": [
+        {
+          "group": "R0-R8-205-ALL-CEF|tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm",
+          "native_pack": "R0-R8-205-ALL-CEF",
+          "original_file_sha256": "12f7e0415db08db1aaefd3a0ab0ee8d03415607c664a5f5dcba9df45c2f3fc83",
+          "selectors": [
+            "tests/unit/risk/test_kill_switch.py::test_stale_mark_cannot_reset_floor_or_establish_a_flattening_hwm"
+          ],
+          "payload_ids": [
+            "R8.R8-M60"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The selected stale-mark witness constructs RiskObservation and NavLedger directly, without RiskInputs, accounts or FX policy. reference_flow is omitted/None. The separately sealed default-path AST reduction proves old _observe/NavLedger behavior for that exact omitted optional value; stale/reconciled/floor/HWM assertions remain unchanged."
+    },
+    {
+      "path": "tests/unit/risk/test_portfolio.py",
+      "function": "test_metrics_refuse_a_book_that_moves_during_the_collection",
+      "current_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "lines": [
+        341,
+        360
+      ],
+      "AST_sha256": "0951417c1c89a23b80bb673e5ceb56ea2ef244b48f9d13e2bc13ff21e4cf52fc",
+      "historical": [
+        {
+          "group": "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection",
+          "native_pack": "R11-V5-170-CEF",
+          "original_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+          "selectors": [
+            "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_that_moves_during_the_collection"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-MOVED"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The first three selected portfolio witnesses use the already sealed original _held_case/_collector/_terms graph: BinanceUSD_M/USDT SOL entry, XRP position and ETH reservation. The static-book witness builds pending_world from a native BinanceClockBundle; _usd_row is BTCUSDT/USDT and _coin_row is BinanceCOIN_M BTCUSD_PERP/BTC. Its explicit venues map has only BINANCE:owner; no Kraken account/settlement port is read. Source file also contains unrelated realBybit tests: no whole-file Binance-only claim is made."
+    },
+    {
+      "path": "tests/unit/risk/test_portfolio.py",
+      "function": "test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row",
+      "current_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "lines": [
+        363,
+        376
+      ],
+      "AST_sha256": "e0ac3628a345721810c6e7b3e0b2dea9a24f9fd7bb13fca3749af695ba5c142e",
+      "historical": [
+        {
+          "group": "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row",
+          "native_pack": "R11-V5-170-CEF",
+          "original_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+          "selectors": [
+            "tests/unit/risk/test_portfolio.py::test_metrics_refuse_a_book_without_its_statistics_and_never_drop_a_row"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-NO-SOURCE"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The first three selected portfolio witnesses use the already sealed original _held_case/_collector/_terms graph: BinanceUSD_M/USDT SOL entry, XRP position and ETH reservation. The static-book witness builds pending_world from a native BinanceClockBundle; _usd_row is BTCUSDT/USDT and _coin_row is BinanceCOIN_M BTCUSD_PERP/BTC. Its explicit venues map has only BINANCE:owner; no Kraken account/settlement port is read. Source file also contains unrelated realBybit tests: no whole-file Binance-only claim is made."
+    },
+    {
+      "path": "tests/unit/risk/test_portfolio.py",
+      "function": "test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+      "current_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "lines": [
+        128,
+        158
+      ],
+      "AST_sha256": "03025957443de2c8c880ecf3c80758e3e51b890b27acf69d8a45de5b4b76ce47",
+      "historical": [
+        {
+          "group": "R11-V5-170-CEF|tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones",
+          "native_pack": "R11-V5-170-CEF",
+          "original_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+          "selectors": [
+            "tests/unit/risk/test_portfolio.py::test_metrics_use_the_statistics_of_the_books_own_graph_not_the_configured_ones"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-CONFIGURED"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The first three selected portfolio witnesses use the already sealed original _held_case/_collector/_terms graph: BinanceUSD_M/USDT SOL entry, XRP position and ETH reservation. The static-book witness builds pending_world from a native BinanceClockBundle; _usd_row is BTCUSDT/USDT and _coin_row is BinanceCOIN_M BTCUSD_PERP/BTC. Its explicit venues map has only BINANCE:owner; no Kraken account/settlement port is read. Source file also contains unrelated realBybit tests: no whole-file Binance-only claim is made."
+    },
+    {
+      "path": "tests/unit/risk/test_portfolio.py",
+      "function": "test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral",
+      "current_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+      "lines": [
+        230,
+        279
+      ],
+      "AST_sha256": "96e84f2247eee5da42ef0285aafa0afd4ca33fd8f7e0040f44588cea829c666d",
+      "historical": [
+        {
+          "group": "R11-SEMANTIC-42-OBSERVATION|tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral",
+          "native_pack": "R11-SEMANTIC-42-OBSERVATION",
+          "original_file_sha256": "8548d6d3a5303d77d4a1bf9e3f53c4d847d7d518a205a968f2596902aae1b7d2",
+          "selectors": [
+            "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+          ],
+          "payload_ids": [
+            "H4-R11-C9A-G3-MOMENT"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The first three selected portfolio witnesses use the already sealed original _held_case/_collector/_terms graph: BinanceUSD_M/USDT SOL entry, XRP position and ETH reservation. The static-book witness builds pending_world from a native BinanceClockBundle; _usd_row is BTCUSDT/USDT and _coin_row is BinanceCOIN_M BTCUSD_PERP/BTC. Its explicit venues map has only BINANCE:owner; no Kraken account/settlement port is read. Source file also contains unrelated realBybit tests: no whole-file Binance-only claim is made."
+    },
+    {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function": "test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit",
+      "current_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+      "lines": [
+        765,
+        795
+      ],
+      "AST_sha256": "d155671a8d6a12c692f4e1b28554b74bb3548ba92fbe88f6963fc390248860fe",
+      "historical": [
+        {
+          "group": "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit",
+          "native_pack": "R10-0431127",
+          "original_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "selectors": [
+            "tests/unit/risk/test_r10_gate_contracts.py::test_approved_downward_factor_permutations_keep_multiplicity_and_full_audit"
+          ],
+          "payload_ids": [
+            "H4-R10-R10-BRAKE-DEDUP",
+            "H4-R10-R10-BRAKE-TIE"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "_approved_case explicitly builds BTC/ETH/XRP CRYPTO_PERPETUAL (BinanceUSD_M), USDT9000 plus USDC1000 pools, original held positions and ETH/XRP reservations. The four selected tests change only duplicate downward factors, explicit old gate fields, guard-origin and virtual-identity metadata. No settlement policy keyword/component is supplied. Conditional old policy_hash reduction applies; added optional fields are excluded when None."
+    },
+    {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function": "test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+      "current_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+      "lines": [
+        745,
+        761
+      ],
+      "AST_sha256": "642a91433240a69045b1325daaea128c0a32778ec265b92daab926768bf4a409",
+      "historical": [
+        {
+          "group": "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors",
+          "native_pack": "R10-0431127",
+          "original_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "selectors": [
+            "tests/unit/risk/test_r10_gate_contracts.py::test_downward_factor_hash_normal_form_retains_numeric_equal_duplicate_factors"
+          ],
+          "payload_ids": [
+            "H4-R10-R10-BRAKE-TIE"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "_approved_case explicitly builds BTC/ETH/XRP CRYPTO_PERPETUAL (BinanceUSD_M), USDT9000 plus USDC1000 pools, original held positions and ETH/XRP reservations. The four selected tests change only duplicate downward factors, explicit old gate fields, guard-origin and virtual-identity metadata. No settlement policy keyword/component is supplied. Conditional old policy_hash reduction applies; added optional fields are excluded when None."
+    },
+    {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function": "test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior",
+      "current_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+      "lines": [
+        704,
+        718
+      ],
+      "AST_sha256": "962137df4c3f7da9322b25be71321c7dddd4a1f5437875e1d8936aa4e689b7cb",
+      "historical": [
+        {
+          "group": "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior",
+          "native_pack": "R10-0431127",
+          "original_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "selectors": [
+            "tests/unit/risk/test_r10_gate_contracts.py::test_every_explicit_gate_setting_is_bound_and_a_changed_policy_cannot_reuse_prior"
+          ],
+          "payload_ids": [
+            "H4-R10-R10-POLICY-GATES-HASH"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "_approved_case explicitly builds BTC/ETH/XRP CRYPTO_PERPETUAL (BinanceUSD_M), USDT9000 plus USDC1000 pools, original held positions and ETH/XRP reservations. The four selected tests change only duplicate downward factors, explicit old gate fields, guard-origin and virtual-identity metadata. No settlement policy keyword/component is supplied. Conditional old policy_hash reduction applies; added optional fields are excluded when None."
+    },
+    {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "function": "test_guard_source_and_virtual_identity_metadata_are_policy_bound",
+      "current_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+      "lines": [
+        731,
+        741
+      ],
+      "AST_sha256": "13155804349b829fb6c5e0373cc16e6497071f27a535159426611cb2fb64400f",
+      "historical": [
+        {
+          "group": "R10-0431127|tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound",
+          "native_pack": "R10-0431127",
+          "original_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+          "selectors": [
+            "tests/unit/risk/test_r10_gate_contracts.py::test_guard_source_and_virtual_identity_metadata_are_policy_bound"
+          ],
+          "payload_ids": [
+            "H4-R10-R10-POLICY-ORIGIN-HASH"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "_approved_case explicitly builds BTC/ETH/XRP CRYPTO_PERPETUAL (BinanceUSD_M), USDT9000 plus USDC1000 pools, original held positions and ETH/XRP reservations. The four selected tests change only duplicate downward factors, explicit old gate fields, guard-origin and virtual-identity metadata. No settlement policy keyword/component is supplied. Conditional old policy_hash reduction applies; added optional fields are excluded when None."
+    },
+    {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "function": "test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs",
+      "current_file_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "lines": [
+        88,
+        106
+      ],
+      "AST_sha256": "f7dc62881e853fad5b36bfeaac16265e17f8336dc95934018c61ba2101074d1a",
+      "historical": [
+        {
+          "group": "R10-0431127|tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs",
+          "native_pack": "R10-0431127",
+          "original_file_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+          "selectors": [
+            "tests/unit/risk/test_r10_mutation_controls.py::test_benchmark_names_and_unvalidated_display_extras_cannot_enter_risk_inputs"
+          ],
+          "payload_ids": [
+            "H4-R10-R10-M43-SCHEMA"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "_flat_case is family_case(family_spec(BTC,CRYPTO_PERPETUAL),100), hence BinanceUSD_M/USDT. The selected original schema-extra control adds only benchmark/goal/objective aliases to model documents; the new typed fields do not admit any alias or weaken extra=forbid. Old class-body default reduction and original forbidden fields remain exact."
+    },
+    {
+      "path": "tests/unit/risk/test_state.py",
+      "function": "test_withdrawn_profits_may_make_reference_capital_nonpositive",
+      "current_file_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+      "lines": [
+        277,
+        285
+      ],
+      "AST_sha256": "02debbb93c123d7a9836346d36e5b6f3e5dccbbed3257a74256cae40f15b3b7a",
+      "historical": [
+        {
+          "group": "R0-R8-205-ALL-CEF|tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive",
+          "native_pack": "R0-R8-205-ALL-CEF",
+          "original_file_sha256": "e517f15ed83b6393c02fed1b336c37caa6fb9e42df0644b501e8ea2a64b3de19",
+          "selectors": [
+            "tests/unit/risk/test_state.py::test_withdrawn_profits_may_make_reference_capital_nonpositive"
+          ],
+          "payload_ids": [
+            "R8.R8-M72"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "The selected withdrawal property uses NavLedger.start(200).mark(300).flow(withdrawal) with the old one-argument API, no reference_delta argument. Existing flow defaults reference_delta to the original delta, preserving R/E/unit/NAV arithmetic and exact old serialization for omitted optional fields. No settlement valuation is invoked."
+    },
+    {
+      "path": "tests/unit/risk/test_verify_independence.py",
+      "function": "test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget",
+      "current_file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+      "lines": [
+        1050,
+        1212
+      ],
+      "AST_sha256": "847e8ee7f66965e89dfcafb93449e545b5b8a0a65a3df9c6d01d721ff0a75774",
+      "historical": [
+        {
+          "group": "R9-0431127|tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget",
+          "native_pack": "R9-0431127",
+          "original_file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+          "selectors": [
+            "tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget"
+          ],
+          "payload_ids": [
+            "H4-R9-R9-Q24-reserve-in-G6"
+          ]
+        }
+      ],
+      "concrete_fixture_and_branch_reasoning": "_case uses make_inputs(default BinanceUSD_M/USDT), VenueActivationFacts(BINANCE), manually built old EvaluationPolicy with no settlement values. The selected coin-wallet witness adds a BinanceCOIN_M BTC pool and BTC reservation, and publishes only VenueId.BINANCE in PaperAccount. It varies account headroom and exact BTC index conversion, not USD parity. Required converter owner kwargs follow original pool/reservation/spec COIN_M; new KrakenUSD predicate is false."
+    }
+  ],
+  "direct_helper_proofs": [
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "name": "runtime",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "lines": [
+        111,
+        112
+      ],
+      "AST_sha256": "48e4948e6e7087a0947f3bb693c7dcde4bb1ad12cb51c76166ae0a1dbd1e8d14",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d"
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "name": "defaults",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "lines": [
+        131,
+        132
+      ],
+      "AST_sha256": "45d1938541a51408eeeff0c342b50eb2b24b1bfe091b346a2d5e10dfcd87eab4",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d"
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "name": "_runtime",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "lines": [
+        99,
+        102
+      ],
+      "AST_sha256": "99bb4239145dacd2db77c531fff571ba5357db394a59e2b7e151059f61075b8a",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d"
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "name": "_settings",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "lines": [
+        105,
+        107
+      ],
+      "AST_sha256": "699a78a6eae8072955e813f74b9376bc8a61a1f5a978b3d5e9095d33a690fd39",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d"
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "name": "_rig",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "lines": [
+        162,
+        198
+      ],
+      "AST_sha256": "14ff8ca9aca7821f737560a40fc58831221347db571ee44ab87ad8d5a9857c6c",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d"
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "name": "_engine",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "lines": [
+        201,
+        202
+      ],
+      "AST_sha256": "e945666145d8e584e7f2400c81c1461acd1652754748369eae3fcbd1e6a1d6fd",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d"
+      }
+    },
+    {
+      "path": "tests/unit/ctl/test_paper_config_wiring.py",
+      "name": "_args",
+      "current_file_sha256": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+      "lines": [
+        113,
+        128
+      ],
+      "AST_sha256": "b381a3f746143635b3ab86651c97f9119da054be626ee5b2829a84baa308e7e1",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "7dc626a37e4ac80411c97736c9ac08ef82b6c375e7bd4c5e83fea74c84acb9d4"
+      }
+    },
+    {
+      "path": "tests/unit/ctl/virtual_account_support.py",
+      "name": "config",
+      "current_file_sha256": "daf774cc5b9269920265e07f65bd6ab179b36b24a6f3876ff78dd073c4ea0efe",
+      "lines": [
+        76,
+        94
+      ],
+      "AST_sha256": "1d6ea1e2e84b2aa6b4461def6c2211496fa860f863e39ad4755954d1b893a6a9",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "daf774cc5b9269920265e07f65bd6ab179b36b24a6f3876ff78dd073c4ea0efe",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "daf774cc5b9269920265e07f65bd6ab179b36b24a6f3876ff78dd073c4ea0efe"
+      }
+    },
+    {
+      "path": "tests/unit/ctl/virtual_account_support.py",
+      "name": "pending_world",
+      "current_file_sha256": "daf774cc5b9269920265e07f65bd6ab179b36b24a6f3876ff78dd073c4ea0efe",
+      "lines": [
+        144,
+        179
+      ],
+      "AST_sha256": "2a46e22477ed5eb0fe63459e3a9f5c19055c88055a75242682e0b4f7bce21b45",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "daf774cc5b9269920265e07f65bd6ab179b36b24a6f3876ff78dd073c4ea0efe",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "daf774cc5b9269920265e07f65bd6ab179b36b24a6f3876ff78dd073c4ea0efe"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "name": "_usd_row",
+      "current_file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "lines": [
+        289,
+        297
+      ],
+      "AST_sha256": "25fe9d040e23685235b56b698250aedf2ad809a6b6a922f72fea951b5a6f85c9",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_virtual_account.py",
+      "name": "_coin_row",
+      "current_file_sha256": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+      "lines": [
+        300,
+        320
+      ],
+      "AST_sha256": "adf6af0311dd988ba50a19a490f089be76dae499d9ecc43215fe6ed9b3744293",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "617f5e570e5c1390e01fb0037d5447157c07ce8d225bb9046d6992b9b0e4f4ec"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_book.py",
+      "name": "coin_pool",
+      "current_file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+      "lines": [
+        119,
+        127
+      ],
+      "AST_sha256": "ba26cd47c995ebd4516bcc3897bbdb1932a69387644d7e17d495bd7f07f3647c",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_book.py",
+      "name": "coin_short",
+      "current_file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+      "lines": [
+        130,
+        140
+      ],
+      "AST_sha256": "87eb4972c4e79c0085bc09ae99c2afdbc47d6c7de0bb9d64b58b2ed019e50e7a",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_book.py",
+      "name": "btc_inputs",
+      "current_file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+      "lines": [
+        143,
+        144
+      ],
+      "AST_sha256": "0aa38e4fdc230b6a0b2a39fb719a561f29ee5e0b5bb667ee09d617b2508c3ca4",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68"
+      }
+    },
+    {
+      "path": "tests/unit/risk/book_support.py",
+      "name": "held",
+      "current_file_sha256": "a1563c4ed47146e0fb1cca287f2aa6f0f1495279d2ae0fe2e1d98da7b9632528",
+      "lines": [
+        128,
+        143
+      ],
+      "AST_sha256": "3894865a21e839fc7f01cd8657abe18e600ad199452c41a034cfb3c5de3142ec",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "a1563c4ed47146e0fb1cca287f2aa6f0f1495279d2ae0fe2e1d98da7b9632528",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "a1563c4ed47146e0fb1cca287f2aa6f0f1495279d2ae0fe2e1d98da7b9632528"
+      }
+    },
+    {
+      "path": "tests/unit/risk/book_support.py",
+      "name": "book_inputs",
+      "current_file_sha256": "a1563c4ed47146e0fb1cca287f2aa6f0f1495279d2ae0fe2e1d98da7b9632528",
+      "lines": [
+        146,
+        169
+      ],
+      "AST_sha256": "d5a8471dbc9ee3c2f6d8036c8d8f096ba850f20bbb3e0c64e1db943b9be2cd53",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "a1563c4ed47146e0fb1cca287f2aa6f0f1495279d2ae0fe2e1d98da7b9632528",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "a1563c4ed47146e0fb1cca287f2aa6f0f1495279d2ae0fe2e1d98da7b9632528"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "name": "FlawedEntry",
+      "current_file_sha256": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+      "lines": [
+        158,
+        163
+      ],
+      "AST_sha256": "f91f4376ecd0b8c3e6e34a18b0d0b61e4cbbd4f42c89e99165d6fd8499cf2ca1",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "name": "flawed_entries",
+      "current_file_sha256": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+      "lines": [
+        440,
+        451
+      ],
+      "AST_sha256": "bf480c41e80a6dd953d604a047ce53fa5304bfa084eccd0a4c760c26978f542f",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "name": "ai_entry",
+      "current_file_sha256": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+      "lines": [
+        455,
+        531
+      ],
+      "AST_sha256": "2b99c2aff15c8950fde59fd685c89140b1c156747b19b600507e57c1c12251cc",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "name": "flawed",
+      "current_file_sha256": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810",
+      "lines": [
+        534,
+        557
+      ],
+      "AST_sha256": "2b32e15dff0dfc285bdc5a0eb4017135b99818b9a9b90c0721a4e441c4503c94",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "7d109396fc6e59b2a4c11ed9fa44dc9bb3c55ffa154c1240c88a76f692438168"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_families.py",
+      "name": "_collateral_wallets",
+      "current_file_sha256": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+      "lines": [
+        118,
+        128
+      ],
+      "AST_sha256": "7ff5d8a12d851d7dbc3c8277b0027166763c32b204d7861444d9d9ea99344376",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_hardening_arithmetic.py",
+      "name": "_third_coin_case",
+      "current_file_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "lines": [
+        439,
+        454
+      ],
+      "AST_sha256": "13227f7a9f2442ba0d769c677392606bac7b8d6294fbb78333f52b5ef33b1136",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_hardening_arithmetic.py",
+      "name": "_third_coin_pool_cap",
+      "current_file_sha256": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+      "lines": [
+        457,
+        480
+      ],
+      "AST_sha256": "74b602860c42f2a4f989a82a6679e07812649cee50c7a5eb7868531034927729",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "7b59ac153fce76166f35279ef454c18ac3668b2c11e220737ef265de4a17b18c"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_r10_gate_contracts.py",
+      "name": "_approved_case",
+      "current_file_sha256": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+      "lines": [
+        70,
+        128
+      ],
+      "AST_sha256": "8a20b1913e68d815ed6a556f4ca4116472c831bdf29878f2a04ce607eb2536dc",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "8009951d0781dcbd4fbabe1cd1cebfb0f598147ea0daac4ea0280186043c8d2f"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_r10_mutation_controls.py",
+      "name": "_flat_case",
+      "current_file_sha256": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+      "lines": [
+        63,
+        64
+      ],
+      "AST_sha256": "226fe51920f3ba8daf596a0f7d48316738506d02ec63bc7382ca399fb552b314",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "659142e7f5c9d48a73e7a8ea3e6ee946267e11c81df63b69942b3313e6a8dc82"
+      }
+    },
+    {
+      "path": "tests/unit/risk/test_verify_independence.py",
+      "name": "_case",
+      "current_file_sha256": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+      "lines": [
+        165,
+        343
+      ],
+      "AST_sha256": "45d87518767a019762484e4c013dac4a2610fe0b7d134a9afb22186c4b9e86c2",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "05d7d41ac6053cb5437d540ccd30aa0eb7e9581835aad2f8c13e95b07ee5cf25"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "name": "make_pool",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "lines": [
+        232,
+        242
+      ],
+      "AST_sha256": "b9514df7590f5f868ac0cd66a3f3d1797121d298647cd87f2dbd9af190cfb731",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "name": "make_account",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "lines": [
+        311,
+        325
+      ],
+      "AST_sha256": "a6286955ef06f30bdda4415390c6dcf4cf730d3c4ad334b1e7aa91511d5accbb",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "name": "make_inputs",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "lines": [
+        546,
+        548
+      ],
+      "AST_sha256": "0807b06d628d2a463c6bd92a2dbcd14d10c0760fd66592768a3870449e78883e",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "name": "make_position",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "lines": [
+        245,
+        262
+      ],
+      "AST_sha256": "a3ef64c02ceb28ca61a74f2500772573deeddb69a36af7f8a15732268886827b",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/input_support.py",
+      "name": "make_reservation",
+      "current_file_sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+      "lines": [
+        282,
+        301
+      ],
+      "AST_sha256": "c469a0e7d7862f16788b3daebdafa4c54850a621eed91f6bd4610319fc9ffcda",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+      }
+    },
+    {
+      "path": "tests/unit/risk/family_support.py",
+      "name": "family_spec",
+      "current_file_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "lines": [
+        80,
+        99
+      ],
+      "AST_sha256": "7e8ad2262db255b9ab2907e542c753cbcb154f8d5e72b63082a2961d85fd6d22",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+      }
+    },
+    {
+      "path": "tests/unit/risk/family_support.py",
+      "name": "family_case",
+      "current_file_sha256": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+      "lines": [
+        117,
+        378
+      ],
+      "AST_sha256": "6bc713603acc438260c904850335d901d5d90768ea9bd9086428e0b704869bfd",
+      "historical_file_pins": {
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-H4-041-BOUNDARY\\source": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-RESIDUAL-CLOSURE\\source": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46"
+      }
+    }
+  ],
+  "finite_fixture_constants": [
+    {
+      "path": "tests/unit/risk/test_engine_gate_properties.py",
+      "name": "SPEC",
+      "AST_sha256": "3a1eba31ddeab0a8ac46ba6f623c411d13fb9a3288f583df26162ba916f04dd9",
+      "current_file_sha256": "8e7315664a97282f2266906ca5c3465837dfbc08717ac5e4061417404df98810"
+    },
+    {
+      "path": "tests/unit/risk/test_book.py",
+      "name": "BTC_PERP_COIN",
+      "AST_sha256": "bfe1098f3436548a65d7203c4115ae7e33319145aeb5caa2c5648cdb8a6f0ba5",
+      "current_file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68"
+    },
+    {
+      "path": "tests/unit/risk/test_book.py",
+      "name": "BTC_SPECS",
+      "AST_sha256": "7183293f60fe135bf253f86b5726ffc8258ce5d5f18f87b09f26f0319414071c",
+      "current_file_sha256": "521067a200555e92eb77a0c62b834cacb9a515c58dc3adc42c5440bab55f1e68"
+    },
+    {
+      "path": "tests/unit/risk/test_families.py",
+      "name": "INVERSE_FAMILIES",
+      "AST_sha256": "06fa20472aebdbc8f81192969e9af7d56458c6ef42f0318de313093161121b5d",
+      "current_file_sha256": "fafd8662cdd55ee85031586be66fc0e9e4f1da1f57289f5eb1019ea6ab104654"
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_engine_wiring.py",
+      "name": "BOOKS",
+      "AST_sha256": "d3514b5b7b436e5bb84ec799aaf46e3bb8902bf8db7719b0dacc9db9d4680290",
+      "current_file_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d"
+    }
+  ],
+  "manual_scope": "Only the21 remaining distinct actual original primary functions, their named constructors and finite domains. Source and decorated function ASTs compared against each historical native group. No whole-file domain inference and no new test strength/kill claim.",
+  "limitations": [
+    "Old native drivers did not record arbitrary fixture object values or per-branch coverage; this is explicit source conditional reasoning, not invented runtime telemetry.",
+    "Unchanged helper/primary source and inactive KrakenUSD predicates justify applicability only under the original selected fixture domains. Original acceptance sources/statuses remain untouched.",
+    "Final later R12 clock-only delta and authoritative whole-source gate remain root obligations; this receipt does not accept a new phase or replace a current mutation trial."
+  ],
+  "execution": {
+    "project_imports": 0,
+    "tests": 0,
+    "mutants": 0,
+    "docker": 0,
+    "tracked_writes": 0
+  }
+}

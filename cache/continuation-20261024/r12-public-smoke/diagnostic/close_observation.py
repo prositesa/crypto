@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SMOKE = HERE.parent
-ARCHIVE = HERE.parents[2] / 'linux-archives/P4-INDEP-BASELINE'
+ARCHIVE = HERE.parents[1] / 'linux-archives/P4-INDEP-BASELINE'
 SOURCE = ARCHIVE / 'source'
 
 
@@ -88,16 +88,16 @@ receipt = {
         },
     ],
     'bounded_repair_proposal_not_applied': {
-        'minimal_source_scope': ['src/trader/admin/ctl/risk_wiring.py', 'src/trader/admin/ctl/risk_render.py'],
+        'minimal_source_scope': ['src/trader/admin/ctl/risk_wiring.py'],
         'test_scope': ['tests/unit/ctl/test_risk_command.py', 'tests/unit/ctl/risk_support.py'],
-        'ABI': 'Retain CheckResult actual computed verdict branch. Add an explicit typed public-unavailable report branch (no invented RiskVerdict/input/hash/clock) with book identity, controlled reason labels and the actual already-owned pool snapshot. It alone returns EXIT_UNVERIFIED3; renderer prints unknown calculated fields and actual weight. The existing risk._check isinstance(CheckResult) need not change if representation remains in CheckResult.',
-        'public_reads': 'Handle only declared MarketRestError at the specific public read boundaries. Leave the corresponding input absent and record a fixed operation/fault label. Do not retry throttles/bans or reuse failed/consumed payloads. If native corrected time/graph exists, continue actual collector/evaluator so its existing reasons decide. If prerequisites prevent a genuine packet, use the explicit no-verdict unverified branch.',
-        'clock': 'Check RepositoryClock availability explicitly before computing offline paper-account facts/history endpoints. None leads to typed unverified report; never substitute SystemClock.now_utc_ns or default facts. Reuse the native corrected point when constructing facts without a second untrusted observation.',
+        'ABI': 'No CheckResult/risk.py/renderer/exit-code ABI changes. CheckResult still requires a genuine RiskVerdict. No verdict remains exit4. A missing public fact reaches the actual engine and only its real computed refusal/unchanged exit mapping can produce3.',
+        'public_reads': 'Handle only declared MarketRestError at the specific OPTIONAL public read boundaries. Leave the corresponding input absent and record a fixed operation/fault label in per-run inputs public-read gaps, combined with existing CheckResult.public_data_gaps. Missing risk listing stops its venue retry; missing schedule stays None; missing bars/depth is not converted to observations. Do not retry throttles/bans or reuse failed/consumed payloads. With native corrected clock/graph intact, continue actual collector/evaluator so existing reasons decide.',
+        'clock': 'Preserve RepositoryClock None as native unavailability/exit4 before real preview. Never substitute SystemClock.now_utc_ns/default facts or synthesize a verdict/report returning3. Root explicitly rejected the earlier draft no-verdict3 idea; it was never applied or run.',
         'depth': 'Require snapshot.record.is_trading before optional depth_snapshot; otherwise retain missing depth and let native instrument status/unknown facts refuse. Do not catch arbitrary ValueError from malformed levels/calculation or alter native depth validations.',
-        'fault_policy_root_decision_needed': 'MarketRestFault.REJECTED with no HTTP status can be local programmer/input precondition failure; do not blanket classify it as unavailable. Known public HTTP refusal/network/budget/parse faults need explicit native categories. Internal missing virtual guard/book/config identity failures and unrelated ValueError/TypeError stay CLI4.',
+        'fault_policy_boundary': 'Only the documented MarketRestError of optional reads may be retained as missing input, with exact controlled fault label. No blanket except Exception/ValueError or forced status3. Native initial clock/genesis/config establishment failures, internal missing virtual guard/book/config identity failures and unrelated ValueError/TypeError stay CLI4. Local MarketRestFault.REJECTED preconditions should have explicit policy/control so a programming error is not silently relabeled.',
         'meaningful_new_controls': [
-            'Native public-read outage/throttle/budget/parse shape yields explicit actual no-verdict3 or unchanged computed native rejection, actual weight retained, no favorable facts or state writes.',
-            'RepositoryClock None never calls paper_account_of/history with host time and emits unverified3; guard/book structural defects remain4.',
+            'Actual ScenarioRiskWiring with PublicScenarioHttp HTTP503/429/unreadable optional endpoint, initial clock/catalog valid, reaches actual computed native refusal with actual charged weight and no favorable facts/state writes.',
+            'RepositoryClock None remains4 and never uses host time; guard/book structural defects remain4.',
             'Existing nonTRADING listed row does not request depth and remains refused by native status.',
             'Unrelated ValueError or TypeError at native calculation remains masked CLI4; no broad normalization.',
             'Local MarketRestFault.REJECTED precondition is not silently accepted as a public availability result.',

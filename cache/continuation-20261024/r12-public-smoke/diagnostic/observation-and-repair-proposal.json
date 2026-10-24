@@ -1,0 +1,191 @@
+{
+  "all1275_immutable_source_files_unchanged_for_all_actual_runs": true,
+  "bounded_repair_proposal_not_applied": {
+    "ABI": "No CheckResult/risk.py/renderer/exit-code ABI changes. CheckResult still requires a genuine RiskVerdict. No verdict remains exit4. A missing public fact reaches the actual engine and only its real computed refusal/unchanged exit mapping can produce3.",
+    "clock": "Preserve RepositoryClock None as native unavailability/exit4 before real preview. Never substitute SystemClock.now_utc_ns/default facts or synthesize a verdict/report returning3. Root explicitly rejected the earlier draft no-verdict3 idea; it was never applied or run.",
+    "depth": "Require snapshot.record.is_trading before optional depth_snapshot; otherwise retain missing depth and let native instrument status/unknown facts refuse. Do not catch arbitrary ValueError from malformed levels/calculation or alter native depth validations.",
+    "fault_policy_boundary": "Only the documented MarketRestError of optional reads may be retained as missing input, with exact controlled fault label. No blanket except Exception/ValueError or forced status3. Native initial clock/genesis/config establishment failures, internal missing virtual guard/book/config identity failures and unrelated ValueError/TypeError stay CLI4. Local MarketRestFault.REJECTED preconditions should have explicit policy/control so a programming error is not silently relabeled.",
+    "meaningful_new_controls": [
+      "Actual ScenarioRiskWiring with PublicScenarioHttp HTTP503/429/unreadable optional endpoint, initial clock/catalog valid, reaches actual computed native refusal with actual charged weight and no favorable facts/state writes.",
+      "RepositoryClock None remains4 and never uses host time; guard/book structural defects remain4.",
+      "Existing nonTRADING listed row does not request depth and remains refused by native status.",
+      "Unrelated ValueError or TypeError at native calculation remains masked CLI4; no broad normalization.",
+      "Local MarketRestFault.REJECTED precondition is not silently accepted as a public availability result."
+    ],
+    "minimal_source_scope": [
+      "src/trader/admin/ctl/risk_wiring.py"
+    ],
+    "public_reads": "Handle only declared MarketRestError at the specific OPTIONAL public read boundaries. Leave the corresponding input absent and record a fixed operation/fault label in per-run inputs public-read gaps, combined with existing CheckResult.public_data_gaps. Missing risk listing stops its venue retry; missing schedule stays None; missing bars/depth is not converted to observations. Do not retry throttles/bans or reuse failed/consumed payloads. With native corrected clock/graph intact, continue actual collector/evaluator so existing reasons decide.",
+    "test_scope": [
+      "tests/unit/ctl/test_risk_command.py",
+      "tests/unit/ctl/risk_support.py"
+    ]
+  },
+  "diagnostic_payload": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\actual\\diagnostic.json",
+    "sha256": "cf4adf89ee02b9a2311512b36d6290167cf8205f57f0732980755941777eb2aa"
+  },
+  "launcher": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\launch.py",
+    "sha256": "fea5d73af5c1ec60bf544bc0911e6ca654c5e8a775d7e32625506395fcac7f40"
+  },
+  "limits_replays": 0,
+  "network_check_runs": {
+    "additional_after_diagnostic": 0,
+    "failure_only_diagnostic": 1,
+    "original_operator": 1
+  },
+  "one_failure_only_diagnostic": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\actual\\result.json",
+    "sha256": "d26148c9126f03ddfabfd63ec9e15eb49825d167aa08d73c7c55fec72cacc42e"
+  },
+  "original_check": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\runs\\check\\result.json",
+    "sha256": "8283436c8a08b3842ecc9be0cce2ba2276bbd9af393030b8c2c912d317d75f7a"
+  },
+  "original_limits": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\runs\\limits\\result.json",
+    "sha256": "a5bdf28aeaafddc9c67b30c7f8c593ac9abf2fd3d09b3f13e1b1a3cb1676e5d7"
+  },
+  "phase4_complete_or_user_personal_acceptance": false,
+  "proven_source_findings": [
+    {
+      "contract": "src/trader_domain/market_ports.py:383-410,450-455; market_client._fail/_get:621-708; run_risk:1089-1094",
+      "fact": "All four kinds of direct bootstrap public reads await declared native MarketRest methods without handling MarketRestError. That specific documented expected failure propagates through R12CheckWiring.check to run_risk generic exit4.",
+      "file": "src/trader/admin/ctl/risk_wiring.py",
+      "id": "PUBLIC_READ_FAILURE_ESCAPES",
+      "lines": [
+        365,
+        376,
+        385,
+        409
+      ],
+      "runtime_evidence_limit": "Diagnostic actual masked class matches MarketRestError; which read/fault/status failed was not captured by the deliberately ValueError-only observer."
+    },
+    {
+      "contract": "src/trader/risk/inputs.py:1911-1929; src/trader/risk/virtual_account.py:108-159",
+      "fact": "HubRiskInputs.now raises exact ValueError when its RepositoryClock legitimately returns None. Bootstrap history and pre-engine paper_account_of call now before RiskEngine can return its fail-closed preview. Native RepositoryClock deliberately never substitutes uncorrected host time.",
+      "file": "src/trader/admin/ctl/risk_wiring.py",
+      "id": "MISSING_CORRECTED_CLOCK_BEFORE_PREVIEW",
+      "lines": [
+        198,
+        201,
+        390,
+        528
+      ],
+      "runtime_evidence_limit": "Reachable typed-unavailability source path, not observed original cause."
+    },
+    {
+      "contract": "src/trader/marketdata/session.py:928-944",
+      "fact": "Caller checks only snapshot existence. Native MarketHub.depth_snapshot additionally requires a listed TRADING record and raises ValueError for a nontrading existing row. A known nontrading instrument should remain subject to native status refusal rather than crash optional depth collection.",
+      "file": "src/trader/admin/ctl/risk_wiring.py",
+      "id": "NONTRADING_DEPTH_PRECONDITION_MISSING",
+      "lines": [
+        407,
+        408,
+        409
+      ],
+      "runtime_evidence_limit": "Proven caller-contract mismatch by inspection, not observed original cause/BTC status assertion."
+    }
+  ],
+  "remaining_acceptance_debt": [
+    "Original ValueError exact cause remains unknown; do not claim reproduced/fixed without an actual causal offline witness or later fresh ordinary operator run.",
+    "Actual risk check must terminate with truthful native report and acceptable status; original CLI4 is not accepted exit3.",
+    "No actual weight line was printed; rolling60s own_in_window and cumulative whole-run<40 remain unknown, not0.",
+    "Production rolling24h volume/last price/independent funding pair gaps stay explicit.",
+    "Diagnostic-only loaded module origins are separate from exact original unwrapped CLI provenance."
+  ],
+  "results": {
+    "diagnostic_check": {
+      "ValueError_ValidationError_events": 0,
+      "all_origins_match_source": true,
+      "cli_exit": 4,
+      "loaded_native_module_origins": 154,
+      "masked_class": "MarketRestError",
+      "native_seconds": 78.3,
+      "observer_failures": 0
+    },
+    "limits": {
+      "accepted_local_command_only": true,
+      "cli_exit": 0,
+      "native_seconds": 1.0
+    },
+    "original_check": {
+      "cli_exit": 4,
+      "exact_cause_unknown": true,
+      "masked_class": "ValueError",
+      "native_seconds": 45.3,
+      "printed_weight": null
+    }
+  },
+  "scope_honesty": "Diagnostic run encountered a DIFFERENT native public-read failure. Its empty ValueError/ValidationError event lists do not diagnose the original ValueError or prove the observer captured a missing exception. No network rerun is authorized or performed after this observation. Original CLI4 and weight UNKNOWN remain RED/open. The diagnostic timing/origins cannot be donated to the exact original command.",
+  "sealed_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\launch-plan.json",
+    "sha256": "469f352dab3ecaf63cb04a474a6b35e0317bca5999efe4302d38d13d47507b3b"
+  },
+  "source_head": "59ac6ae2515365fbd17cb19191cd3c356742e8d4",
+  "source_manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\manifest.json",
+    "sha256": "734ca39ea3440ba233c93efc56ed031593c0514b081596baf92f2dd8f8660d86"
+  },
+  "source_pins": {
+    "src/trader/adapters/binance/market_client.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\adapters\\binance\\market_client.py",
+      "sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed"
+    },
+    "src/trader/admin/ctl/exit_codes.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\admin\\ctl\\exit_codes.py",
+      "sha256": "92036be8d43fd6f97087a3094304ef81c995c2349d586c143d3635ea3a01c6d9"
+    },
+    "src/trader/admin/ctl/risk.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\admin\\ctl\\risk.py",
+      "sha256": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab"
+    },
+    "src/trader/admin/ctl/risk_render.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\admin\\ctl\\risk_render.py",
+      "sha256": "658a4b4f3c3645f93b944d79d9c3357cbe3298a4dd92e5aea82bd0009f1754f0"
+    },
+    "src/trader/admin/ctl/risk_wiring.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\admin\\ctl\\risk_wiring.py",
+      "sha256": "9799ca8b87f3c2cef01e573977073d759ac56f240dffcd35ecf9b6157f8cb67b"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\admin\\ctl\\virtual_account.py",
+      "sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550"
+    },
+    "src/trader/marketdata/session.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\marketdata\\session.py",
+      "sha256": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf"
+    },
+    "src/trader/risk/engine.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\risk\\engine.py",
+      "sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2"
+    },
+    "src/trader/risk/inputs.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader\\risk\\inputs.py",
+      "sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090"
+    },
+    "src/trader_domain/market_ports.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\src\\trader_domain\\market_ports.py",
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0"
+    },
+    "tests/unit/ctl/risk_support.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\tests\\unit\\ctl\\risk_support.py",
+      "sha256": "c45cd102a0c9c6e521b78a3916af7f5c87d575c50222a9d69051db295939c43f"
+    },
+    "tests/unit/ctl/test_risk_command.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INDEP-BASELINE\\source\\tests\\unit\\ctl\\test_risk_command.py",
+      "sha256": "a1e9eef28f04025796c9af9670babdbdddad5078c31874cced747f4fd3f11bfc"
+    }
+  },
+  "source_test_gate_limit_default_router_or_credential_changes": 0,
+  "status": "SOURCE_PROPOSAL_OPEN_ORIGINAL_VALUEERROR_NOT_REPRODUCED_BY_ONE_DIAGNOSTIC",
+  "trace_source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py",
+    "sha256": "937ce59a36d8a94b162cd358be7f8d3333de58248ec5f67ad5fcc2d24e7ccf02"
+  },
+  "trace_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\source-review.json",
+    "sha256": "9d261412fd1447ff9f10e56171e883dcbd5be8daf97dce809e2f00165a7f0040"
+  }
+}

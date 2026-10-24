@@ -18,10 +18,23 @@ Nothing in this module stores or echoes a response body or an exchange message: 
 text (GL D-29) and may contain anything. ``rule`` is a short code naming the table row that matched.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Final
+
+from trader_domain.canonical_json import CanonicalJsonError, loads_strict
+from trader_domain.contract_family import ContractVenue
+from trader_domain.guard_wire import (
+    FaultPhase as GateFaultPhase,
+    GateOutcome,
+    GateOutcomeKind,
+    GuardCode,
+    NotReadyReason,
+    RefusalKind,
+    kind_of,
+)
+from trader_domain.risk_codes import RiskCode
 
 
 class OutcomeClass(StrEnum):
@@ -34,6 +47,7 @@ class OutcomeClass(StrEnum):
     AUTH_OR_CLOCK = "AUTH_OR_CLOCK"
     STATE_CONFLICT = "STATE_CONFLICT"
     INDETERMINATE = "INDETERMINATE"
+    NOT_SENT = "NOT_SENT"
 
 
 class TransportPhase(StrEnum):

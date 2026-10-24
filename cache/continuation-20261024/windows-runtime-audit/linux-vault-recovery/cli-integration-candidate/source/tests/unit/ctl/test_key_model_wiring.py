@@ -19,6 +19,9 @@ from trader.admin.ctl.wiring import ExchangeWiring
 from trader.admin.vault.commands import PERMISSION_NOTE
 from trader.admin.vault.keypairs import KeyManager
 from trader.admin.vault.memory import InMemoryVault
+from trader.admin.vault.fileformat import FileKeys
+from trader.admin.vault.production import ProductionVault
+from trader.admin.vault.scrub import Masker
 from trader.admin.vault.scrub import Masker
 from trader.config import ConfigError, IssueKind, build_settings
 from trader.config import keys as k
@@ -85,7 +88,13 @@ def test_the_entry_point_wires_the_production_model(monkeypatch: pytest.MonkeyPa
         seen.append(wiring)
         return 0
 
-    monkeypatch.setattr(entry, "WindowsVault", InMemoryVault)
+    monkeypatch.setattr(entry, "guard_process", lambda: None)
+    monkeypatch.setattr(
+        entry, "production_vault",
+        lambda clock, *, key_fd=None: ProductionVault(
+            InMemoryVault(), Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
+        ),
+    )
     monkeypatch.setattr(entry, "run", capture)
     assert entry.main(["exchange", "status"]) == 0
     assert [wiring.key_model() for wiring in seen] == [FULL]

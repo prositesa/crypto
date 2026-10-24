@@ -210,6 +210,7 @@ def test_guard_refusal_prevents_all_actual_custody_operations(
     monkeypatch.setattr(production, "derive_intake", forbidden)
     monkeypatch.setattr(FileVault, "__init__", forbidden)
     monkeypatch.setattr(VaultKey, "generate", forbidden)
+    monkeypatch.setattr(KeyManager, "generate", forbidden)
     monkeypatch.setattr(KeyManager, "signer", forbidden)
     assert root.main(["--vault-key-fd", "3", "vault", "new-key"]) == (
         4 if root_name == "ctl" else 1

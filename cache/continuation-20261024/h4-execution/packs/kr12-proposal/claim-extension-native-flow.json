@@ -1,0 +1,18 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE_EDIT_WAIT_SYNC",
+  "scope_added": [
+    "src/trader_domain/risk_state.py"
+  ],
+  "preimage_sha256": "8e081700dc87290fa0e924b61bf71830e5579dd2772591ba04c892065e03e151",
+  "owner": "Codex01a16a93 / handoff_audit / win-naji; codex/p4-kr12-aggregate",
+  "purpose": "Native typed audited separate reference_flow vs unit_flow; no donor/model-copy ledger surgery, no engine/store source changes. R booked by worst-case component delta remains fixed; trip NAV/DD units use p_last component delta. Same-arg default remains original.",
+  "property_scope": "Normal aggregate R-E uses approval equity; stored trip-ledger R-E is explicitly NOT claimed neutral for dual flows. Trip NAV/DD and aggregate approval R-E are separately flow-neutral. Existing same-arg original ledger invariant remains unchanged.",
+  "required_controls": [
+    "USD stale deposit/withdrawal",
+    "activation",
+    "exactly-once flow replay",
+    "p_last/par and no quote",
+    "old optional-field absence/serialized bytes",
+    "all prior held observation/fault conditions preserved"
+  ]
+}

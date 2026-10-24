@@ -1,0 +1,844 @@
+{
+  "status": "BOUNDED_STATIC_REVIEW_COMPLETE_CONCRETE_FINDINGS_UNACCEPTED_DRAFT",
+  "snapshot_receipt_sha256": "a12032db6b89c53d7e48b5511f27107067c96bea4195752f1012d4f534686e39",
+  "snapshot_claim": "9ce342953217653942d87218546eb57ee40b2230",
+  "source_pins": {
+    "src/trader/risk/inputs.py": {
+      "sha256": "5a35fd24382c1939a423dd85873747f585cc1f049a7d10cea9f6bea907735015",
+      "baseline_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "unchanged_function_asts": [
+        "NativeStageA.capture_context",
+        "AuthoritySource.registered_authorities",
+        "LeverageBoundSource.leverage_bound",
+        "VirtualGuardSource.ceilings",
+        "VirtualGuardSource.guard_snapshot",
+        "GuardSelection.__post_init__",
+        "GuardSelection.entry_cap_bps",
+        "GuardSelection.leverage_bound",
+        "GuardSelection.judge_leverage",
+        "_read_bound",
+        "_unavailable",
+        "_moment",
+        "GuardRead.__post_init__",
+        "GuardRead.read_leverage",
+        "GuardRead.select",
+        "_unknown",
+        "_read_ceiling",
+        "_current",
+        "_last_canary",
+        "_select_live",
+        "_select_virtual",
+        "read_guard",
+        "select_guard",
+        "offline_guard_selection",
+        "_offline_preview_read",
+        "registered_authorities_of",
+        "_working_code",
+        "_whole",
+        "_finite",
+        "_number",
+        "_tightened",
+        "_tighter",
+        "_live_values",
+        "assemble_limits",
+        "_optional",
+        "_exact",
+        "_serves",
+        "_callable_or_none",
+        "MarketQuote.__post_init__",
+        "QuoteReader.quote",
+        "FundingReader.funding",
+        "VenueStatusReader.operating",
+        "VenueStatusReader.activation",
+        "OperatingReader.operating",
+        "OperatingReader.global_quality",
+        "LiveAuthorizationSource.live_authorization",
+        "LiveAuthorizationSource.venue_authorization",
+        "DecisionClock.now_utc_ns",
+        "AggregateFactsReader.manual",
+        "AggregateFactsReader.fast_budget",
+        "AggregateFactsReader.pause_cleared",
+        "VenueSources.__post_init__",
+        "_book_ports",
+        "GuardSources.__post_init__",
+        "PolicyTerms.__post_init__",
+        "_collected_book_terms",
+        "_require",
+        "_of_key",
+        "_book_keys",
+        "RiskCollector.collect",
+        "RiskCollector.collect_preview",
+        "RiskCollector._collect",
+        "RiskCollector._aggregate_scope",
+        "RiskCollector.collect_book",
+        "RiskCollector._snapshot",
+        "RiskCollector._account",
+        "RiskCollector._accounts",
+        "RiskCollector._pin",
+        "RiskCollector._reduction_moment",
+        "RiskCollector._fee_model",
+        "RiskCollector._stage_a_of",
+        "RiskCollector._reference",
+        "RiskCollector._venue_facts",
+        "RiskCollector._instrument",
+        "OwnedInstruments.__init__",
+        "OwnedInstruments.instrument",
+        "SyntheticBrackets.__init__",
+        "SyntheticBrackets.bracket_tables",
+        "RepositoryClock.__init__",
+        "RepositoryClock.now_utc_ns"
+      ],
+      "changed_function_asts": [
+        {
+          "name": "PolicyTerms.policy",
+          "line": 1212
+        },
+        {
+          "name": "_inputs",
+          "line": 1310
+        },
+        {
+          "name": "RiskCollector.__init__",
+          "line": 1422
+        },
+        {
+          "name": "RiskCollector._read",
+          "line": 1797
+        }
+      ],
+      "new_functions": [
+        {
+          "name": "SettlementReader.settlement",
+          "line": 1059
+        }
+      ]
+    },
+    "src/trader/risk/settlement.py": {
+      "sha256": "e49c638ba856360b880b74bbac9343aba36df3048c083404eda94c37ace2d517",
+      "baseline_sha256": null,
+      "unchanged_function_asts": [],
+      "changed_function_asts": [],
+      "new_functions": [
+        {
+          "name": "SettlementFlow.__post_init__",
+          "line": 50
+        },
+        {
+          "name": "SettlementMail.send",
+          "line": 85
+        },
+        {
+          "name": "flow_amounts",
+          "line": 99
+        },
+        {
+          "name": "_records",
+          "line": 118
+        },
+        {
+          "name": "SettlementDriver.__init__",
+          "line": 135
+        },
+        {
+          "name": "SettlementDriver.undelivered",
+          "line": 150
+        },
+        {
+          "name": "SettlementDriver.observe",
+          "line": 154
+        }
+      ]
+    },
+    "src/trader_domain/risk_aggregate.py": {
+      "sha256": "2e84f02c8e609b73287135c1a36559a4000c9ed13bd5965add30b02b35681475",
+      "baseline_sha256": "5d2eb9df3ab020ab8362296c698b4d2ab245cd5702dccbeef08edb3391568bdd",
+      "unchanged_function_asts": [
+        "_flag",
+        "_count",
+        "_amount",
+        "_venue",
+        "_total",
+        "_in_venue_order",
+        "AggregatePolicy.__post_init__",
+        "AggregatePolicy.from_values",
+        "AggregatePolicy.to_values",
+        "AggregatePolicy.enabled",
+        "VenueStanding.__post_init__",
+        "_account_fresh",
+        "_state_unknown",
+        "aggregate_equity",
+        "CoinHolding.__post_init__",
+        "CoinHolding.venue",
+        "coin_holdings",
+        "AggregateCandidate.__post_init__",
+        "AggregateCandidate.venue",
+        "candidate_of",
+        "FastUse.__post_init__",
+        "FastBudget.__post_init__",
+        "FastBudget.trades",
+        "FastBudget.day_loss_usd",
+        "FastBudget.loss_cap_usd",
+        "FastBudget.venues_in_use",
+        "AggregateRefusal.code",
+        "_held_elsewhere",
+        "_manual_lock",
+        "_holdings",
+        "aggregate_refusals",
+        "refusal_codes",
+        "_ledger",
+        "activate_venue",
+        "remove_venue",
+        "venue_flow"
+      ],
+      "changed_function_asts": [
+        {
+          "name": "venue_standings",
+          "line": 441
+        }
+      ],
+      "new_functions": [
+        {
+          "name": "_money_down",
+          "line": 183
+        },
+        {
+          "name": "_money_away",
+          "line": 187
+        },
+        {
+          "name": "settlement_reading",
+          "line": 192
+        },
+        {
+          "name": "settlement_last_price",
+          "line": 205
+        },
+        {
+          "name": "pool_equity_agg",
+          "line": 214
+        },
+        {
+          "name": "pool_equity_last",
+          "line": 247
+        },
+        {
+          "name": "aggregate_exposures",
+          "line": 262
+        },
+        {
+          "name": "aggregate_valuation",
+          "line": 293
+        }
+      ]
+    },
+    "src/trader_domain/risk_book.py": {
+      "sha256": "1e5da9363ced542e29db71a5a0d478d5e18e0071f9eb55eaf7faeec8590e7c8b",
+      "baseline_sha256": "ce704b7c5fa540a33efef523d7f703b0d242974b233296e299462bd671fa908a",
+      "unchanged_function_asts": [
+        "BookError.__init__",
+        "_failure",
+        "_unavailable",
+        "_decimal",
+        "_not_negative",
+        "_positive",
+        "_whole",
+        "_sign",
+        "_grid",
+        "_away",
+        "_down",
+        "_ratio_up",
+        "RiskScope.__post_init__",
+        "RiskScope.of_venue",
+        "RiskScope.aggregate",
+        "RiskScope.venues",
+        "RiskScope.covers",
+        "_instrument_identity",
+        "instrument_coin",
+        "_coin_price_rows",
+        "coin_prices",
+        "coin_price_sources",
+        "BookTerms.__post_init__",
+        "BookTerms.stress_move",
+        "BookTerms.cluster_of",
+        "_fresh_account",
+        "_coin_price",
+        "_scope_accounts",
+        "_pools_usd",
+        "_sizing_amount",
+        "_marked_amount",
+        "equity_for_sizing",
+        "equity_marked",
+        "base_equity",
+        "Exposure.__post_init__",
+        "Exposure.key",
+        "Exposure.counted",
+        "Exposure.order_key",
+        "_spec_of",
+        "_coin_of",
+        "sectors_of",
+        "_size_usd",
+        "_taker",
+        "_stop_loss_usd",
+        "_row_exposure",
+        "_mark_of",
+        "_position_row",
+        "_entry_row",
+        "_reservation_row",
+        "_matched",
+        "book_exposures",
+        "candidate_unit",
+        "_unit_stress_and_margin",
+        "pool_available_usd",
+        "position_count",
+        "BookMetrics.position_count",
+        "BookMetrics.cvar_exposures",
+        "BookMetrics.fraction",
+        "BookMetrics.collateral_coins",
+        "_total",
+        "book_metrics",
+        "PoolCost.__post_init__",
+        "PoolCost.use",
+        "UnitUses.__post_init__",
+        "CapCandidate.__post_init__",
+        "cap_candidate",
+        "_last_of",
+        "pool_cost_per_unit_usd",
+        "_pool_cost_exact",
+        "_room",
+        "_net_room",
+        "_pool_room",
+        "cap_headroom",
+        "tightest"
+      ],
+      "changed_function_asts": [
+        {
+          "name": "_asset_usd",
+          "line": 439
+        },
+        {
+          "name": "_collateral",
+          "line": 853
+        }
+      ],
+      "new_functions": []
+    },
+    "src/trader_domain/risk_evaluate.py": {
+      "sha256": "af2aafa850b3448f11ec9fdb063bcef1a46cdf7441e647be58f92bfa055cc151",
+      "baseline_sha256": "0183a21fca02328e18e23d17c8c6ac3465aa496b88a145ee7fb47e1d2520ffa8",
+      "unchanged_function_asts": [
+        "_down",
+        "_up",
+        "_sign",
+        "DerivedInputs.__post_init__",
+        "DerivedInputs.instrument",
+        "DerivedInputs.derived_hash",
+        "GatePolicy.__post_init__",
+        "GatePolicy.canonical",
+        "_scheduled",
+        "_scope_order",
+        "_venues_of",
+        "AggregateContext.__post_init__",
+        "AggregateContext.state_of",
+        "AggregateContext.with_states",
+        "AggregateContext.to_record",
+        "AggregateContext.from_record",
+        "AggregateContext.content_hash",
+        "decision_policy_hash",
+        "_mapped_stage_a_key",
+        "_mapped_stage_a_bars",
+        "_mapped_stage_a_decisions",
+        "_mapped_stage_a_references",
+        "derive_inputs",
+        "_held",
+        "classify_effect",
+        "reduce_only_valid",
+        "_verdict",
+        "evaluate",
+        "evaluate_minimum",
+        "_minimum_increasing",
+        "_evaluate_increasing",
+        "_invalid_snapshot_answer",
+        "_GateRun.__init__",
+        "_GateRun.require",
+        "_GateRun.fresh",
+        "_GateRun.model_fees_match",
+        "_GateRun.system",
+        "_GateRun.account",
+        "_GateRun.activation",
+        "_GateRun.mappings",
+        "_GateRun.instrument",
+        "_GateRun.quality",
+        "_GateRun.held_instruments",
+        "_GateRun.sessions",
+        "_GateRun.liquidity",
+        "_GateRun.integrity",
+        "_GateRun.guard",
+        "_GateRun.authority",
+        "_GateRun.permission_states",
+        "_GateRun.aggregate_layer",
+        "_GateRun.c26_pause",
+        "_coin_holdings",
+        "evaluate_gates",
+        "decide",
+        "_RefusedError.__init__",
+        "_require",
+        "_present",
+        "_finite_ratio",
+        "_ratio",
+        "_exact",
+        "_away",
+        "_quantity_binding",
+        "_cap_use",
+        "_worst_entry_price",
+        "_joint_step",
+        "_early_codes",
+        "_state_codes",
+        "_target_codes",
+        "_geometry_codes",
+        "_unverified_risk",
+        "_EntryCase.__init__",
+        "_EntryCase._instrument_context",
+        "_EntryCase._statistics_context",
+        "_EntryCase._book_context",
+        "_EntryCase._cost_context",
+        "_EntryCase._add_risk_terms",
+        "_EntryCase._add_risk_quantity",
+        "_EntryCase._martingale_quantity",
+        "_EntryCase._trade_loss",
+        "_EntryCase._guard_inputs",
+        "_EntryCase._risk_fraction",
+        "_EntryCase._usd",
+        "_EntryCase._reservations",
+        "_EntryCase._published_coin_stops",
+        "_EntryCase._collateral_extra",
+        "_EntryCase._cap_candidate",
+        "_EntryCase._caps",
+        "_EntryCase._net_floor",
+        "_EntryCase._liquidity_quantity",
+        "_EntryCase._liquidation",
+        "_EntryCase._fences",
+        "_EntryCase._fence_leverage",
+        "_EntryCase.minimum",
+        "_EntryCase.search",
+        "_EntryCase._sized_at",
+        "_EntryCase._check_minimum",
+        "_EntryCase._management_size",
+        "_EntryCase.answer",
+        "_EntryCase._protection_answer",
+        "_entry",
+        "_refusal_scope",
+        "check_setting_change"
+      ],
+      "changed_function_asts": [
+        {
+          "name": "EvaluationPolicy.policy_hash",
+          "line": 377
+        },
+        {
+          "name": "EvaluationPolicy.__post_init__",
+          "line": 429
+        },
+        {
+          "name": "_GateRun.run",
+          "line": 1813
+        },
+        {
+          "name": "_EntryCase._aggregate_context",
+          "line": 2462
+        },
+        {
+          "name": "_EntryCase._usd_fraction",
+          "line": 2807
+        },
+        {
+          "name": "_EntryCase._aggregate_capped",
+          "line": 3097
+        }
+      ],
+      "new_functions": [
+        {
+          "name": "_GateRun.settlement",
+          "line": 1766
+        }
+      ]
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "04252e937a3fae48751ef4f51bb4814576b7838465f034ccda9f726f3fe7b8ac",
+      "baseline_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "unchanged_function_asts": [
+        "_in_range",
+        "_positive",
+        "_not_negative",
+        "_open_unit",
+        "_fee_rate",
+        "_label",
+        "GuardOrigin._book_source",
+        "CoinMappingFacts._matched_fields",
+        "CoinMappingFacts.key",
+        "_distinct",
+        "_paired",
+        "segment_families",
+        "InstrumentRiskSpec._consistent",
+        "InstrumentRiskSpec._segment_problems",
+        "InstrumentRiskSpec._filter_problems",
+        "InstrumentRiskSpec.status",
+        "InstrumentRiskSpec.is_trading",
+        "InstrumentRiskSpec.key",
+        "InstrumentRiskSpec.venue_id",
+        "InstrumentRiskSpec.margin_model",
+        "InstrumentRiskSpec.is_inverse",
+        "InstrumentRiskSpec.session_group",
+        "InstrumentRiskSpec.entry_side_blocked",
+        "InstrumentRiskListing._one_segment_one_spec_per_instrument",
+        "InstrumentRiskListing.spec",
+        "BracketTier._floor_below_cap",
+        "BracketTable._contiguous",
+        "BracketTable.max_size",
+        "BracketTable.key",
+        "_tier",
+        "synthetic_paper_table",
+        "bracket_admissible",
+        "best_bracket_table",
+        "FeeRates.key",
+        "HeldPosition._wallet_of_isolated",
+        "HeldPosition.key",
+        "WorkingEntry.key",
+        "ReservationView.key",
+        "_absent",
+        "_distinct_symbols",
+        "AccountModes.of_collateral_wallet",
+        "AccountModes.of_flags",
+        "wallet_modes_of",
+        "AccountState._canonical_rows",
+        "AccountState.position",
+        "AccountState.pool",
+        "AccountState.modes_supported",
+        "VenueOperatingFacts._canonical_symbols",
+        "VenueOperatingFacts._distinct_symbols",
+        "VenueOperatingFacts.position_unknown",
+        "FundingSample.key",
+        "GuardLeverageBound.key",
+        "SymbolQuality.of",
+        "SymbolQuality.key",
+        "GlobalQuality.of",
+        "SeriesCompleteness._consistent",
+        "SeriesCompleteness.complete",
+        "TopSample._not_crossed",
+        "TopSample.mid_price",
+        "TopSample.spread_bps",
+        "TopSample.spread_above",
+        "DepthSample._not_crossed",
+        "_usable",
+        "_side_ordered",
+        "_level_notional",
+        "_band_sum",
+        "depth_sample",
+        "liquidity_input_admissible",
+        "authority_admissible",
+        "LiquidityFacts._one_symbol",
+        "SessionSegment._well_formed",
+        "SessionSegment.is_no_trading",
+        "SessionSegment.contains",
+        "session_at",
+        "MarketFacts._one_instrument",
+        "MarketFacts.key",
+        "TradeOutcome._closed_after_opened",
+        "TradeOutcome.is_loss",
+        "TradeOutcome.key",
+        "VenueAuthorization._consistent",
+        "VenueAuthorization.bound_to",
+        "RiskInputs._canonical_rows",
+        "RiskInputs.canonical_snapshot",
+        "RiskInputs._one_per_instrument_and_venue",
+        "RiskInputs._basis_of_the_quote",
+        "RiskInputs.settlement_basis",
+        "RiskInputs.account",
+        "RiskInputs.activation_of",
+        "RiskInputs.coin_mapping",
+        "RiskInputs.operating_of",
+        "RiskInputs.venue_authorization",
+        "RiskInputs.instrument",
+        "RiskInputs.market",
+        "RiskInputs.fee_rates",
+        "RiskInputs.bracket_tables",
+        "RiskInputs.trade_segments",
+        "venue_binding_code"
+      ],
+      "changed_function_asts": [
+        {
+          "name": "AccountState._one_venue_one_of_each",
+          "line": 1267
+        }
+      ],
+      "new_functions": [
+        {
+          "name": "SettlementCollateral._currency_row",
+          "line": 935
+        },
+        {
+          "name": "SettlementPool._totals",
+          "line": 958
+        },
+        {
+          "name": "SettlementHistory._history",
+          "line": 981
+        }
+      ]
+    },
+    "src/trader_domain/risk_verify.py": {
+      "sha256": "24479498444a1dc1415e9f781f29ee8ae15cf6dc407cec71471c4138acb1ad13",
+      "baseline_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "unchanged_function_asts": [
+        "_HoldingView.key",
+        "_HoldingView.coin",
+        "_FastUseView.venue",
+        "_FastUseView.trades",
+        "_FastUseView.day_loss_usd",
+        "_FastView.max_trades",
+        "_FastView.daily_loss_fraction",
+        "_FastView.day_start_equity_usd",
+        "_FastView.uses",
+        "_AggregatePolicyView.one_venue_per_underlying",
+        "_AggregatePolicyView.lock_scope",
+        "_AggregatePolicyView.trading_enabled",
+        "_AggregateView.policy",
+        "_AggregateView.venues",
+        "_AggregateView.states",
+        "_AggregateView.manual",
+        "_AggregateView.fast",
+        "_AggregateView.pause_cleared",
+        "_AggregateView.content_hash",
+        "_require",
+        "_known",
+        "_f",
+        "_up",
+        "_down",
+        "_ratio_down",
+        "_sign",
+        "_native_notional",
+        "approval_pool_requirement_usd",
+        "_RawGates.__init__",
+        "_RawGates._fresh",
+        "_RawGates._model_fees",
+        "_RawGates._operating",
+        "_RawGates._mapping",
+        "_RawGates._extra_mappings",
+        "_RawGates._quality",
+        "_RawGates._instrument",
+        "_RawGates._session",
+        "_RawGates._guard",
+        "_RawGates._aggregate",
+        "_Check.__init__",
+        "_Check._configure",
+        "_Check._policy_hash",
+        "_Check._statistics",
+        "_Check._statistics_clusters",
+        "_Check._account",
+        "_Check._identity",
+        "_Check._coin",
+        "_Check._fresh",
+        "_Check._mark",
+        "_Check._size",
+        "_Check._cluster",
+        "_Check._row",
+        "_Check._duplicates",
+        "_Check._rows",
+        "_Check._table",
+        "_Check._loss",
+        "_Check._brake",
+        "_Check._trade_loss",
+        "_Check._budget",
+        "_Check._liquidity",
+        "_Check._cvar",
+        "_Check._candidate",
+        "_Check._portfolio",
+        "_Check._ordinary",
+        "_Check._venue_fresh",
+        "_Check._aggregate_rules",
+        "_Check._pool",
+        "_Check._liquidation_line",
+        "_Check._liquidation",
+        "_Check._authorization",
+        "_Check._shape",
+        "_Check._price_shape",
+        "_Check._minimum_quantity",
+        "_Check._sole_pending",
+        "_Check.run",
+        "_Check._lowest",
+        "_Check._old_coin_stops",
+        "_Check._coin_reserve",
+        "_Check._guard_snapshot",
+        "_Check._authority",
+        "_Check._guard_trade",
+        "_Check._guard_reserves",
+        "_Check._guard_headrooms",
+        "_Check._guard_counts",
+        "_Check._guard_geometry",
+        "_Check._guard_bound_tier",
+        "_Check._guard_leverage",
+        "_Check._fences",
+        "_ProtectionCheck.__init__",
+        "_ProtectionCheck._management_shape",
+        "_ProtectionCheck._management_loss",
+        "_ProtectionCheck._guard_trade",
+        "_ProtectionCheck._guard_headrooms",
+        "_ProtectionCheck.run",
+        "verify_approval",
+        "verify_minimum_approval"
+      ],
+      "changed_function_asts": [
+        {
+          "name": "_RawGates.run",
+          "line": 741
+        },
+        {
+          "name": "_Check._usd",
+          "line": 1015
+        },
+        {
+          "name": "_Check._collateral",
+          "line": 1096
+        },
+        {
+          "name": "_Check._aggregate_book",
+          "line": 1704
+        }
+      ],
+      "new_functions": [
+        {
+          "name": "_settlement_fresh",
+          "line": 188
+        },
+        {
+          "name": "_settlement_factor",
+          "line": 194
+        },
+        {
+          "name": "_settlement_equity",
+          "line": 209
+        },
+        {
+          "name": "_settlement_state",
+          "line": 221
+        },
+        {
+          "name": "_RawGates._settlement",
+          "line": 716
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "KR12-R1-FLOW-PURPOSE",
+      "severity": "high",
+      "status": "AUTHOR_ACKNOWLEDGED_REPAIR_PENDING_AUTHORITY_RESOLUTION",
+      "source": [
+        "src/trader/risk/settlement.py:99",
+        "src/trader/risk/settlement.py:165",
+        "src/trader_domain/risk_aggregate.py:293"
+      ],
+      "cause": "flow_amounts values the aggregate flow at worst-case approval equity, then observe books it into the p_last trip NAV ledger. Native ledger.flow updates both R and units by that one amount.",
+      "example": "At stale p_last=1 and b=.02, a pure USD100 deposit raises trip E by100 but R/units by98.03921568. Trip NAV and the stored R-E therefore move without PnL.",
+      "authority": [
+        ".cache/kr-design/PLAN.md:415-418",
+        ".cache/kr-design/PLAN.md:1553-1558",
+        ".cache/kr-design/PLAN.md:1570",
+        ".cache/p4-design/PLAN.md:1869-1872",
+        "src/trader_domain/settlement.py:275-310"
+      ],
+      "authority_caveat": "KR12 explicitly names FxRole FLOW/EQUITY for fixed booked R, while limiting worst-case valuation to approval/new-risk headroom and requiring p_last/par trips plus UNKNOWN flow neutrality. Do not silently substitute p_last R or redefine KR1 FLOW.",
+      "root_dual_flow_proposal_math": "R+=reference_flow(worst-case), units+=unit_flow(p_last)/NAV preserves approval-projection R-E and trip NAV independently, with no old-R revaluation. It does NOT preserve literal stored NavLedger.reference_capital-NavLedger.equity when these flows differ. A precise typed/audited per-purpose contract and scoped properties are required before acceptance; unchanged same-flow behavior must remain exact.",
+      "needed_controls": [
+        "stale USD deposit and withdrawal",
+        "USDT collateral flow",
+        "replayed id books R/units once",
+        "FX movement is never a flow",
+        "same-argument legacy flow invariants",
+        "separate approval R-E and stored trip-equity invariants"
+      ]
+    },
+    {
+      "id": "KR12-R1-NEGATIVE-TRIP",
+      "severity": "high",
+      "status": "AUTHOR_ACKNOWLEDGED_REPAIR_PENDING",
+      "source": [
+        "src/trader_domain/risk_inputs.py:945",
+        "src/trader_domain/risk_aggregate.py:293",
+        "src/trader_domain/risk_aggregate.py:441",
+        "src/trader/risk/settlement.py:165"
+      ],
+      "cause": "SettlementPool permits signed margin_equity. aggregate_valuation first constructs nonnegative VenueStanding sizing equity; negative fresh Kraken equity raises before the driver can clamp the final trip observation and publish TOTAL_LOSS.",
+      "needed_controls": [
+        "fresh collateral100/margin-1",
+        "negative Kraken contribution with another venue positive",
+        "signed sum before final ledger clamp",
+        "entry refusal remains fail-closed"
+      ]
+    },
+    {
+      "id": "KR12-R1-RAW-STATE-FRESHNESS",
+      "severity": "high",
+      "status": "AUTHOR_ACKNOWLEDGED_REPAIR_PENDING",
+      "source": [
+        "src/trader_domain/risk_verify.py:716",
+        "src/trader_domain/risk_aggregate.py:462"
+      ],
+      "cause": "Raw stale-FX total-loss headroom verifier checks account age/reconciliation but omits venue-state missing/UNKNOWN/age checks used by producer venue_standings. A forged approval can include that excluded account only in the mandatory threshold gate.",
+      "example": "R800/floor480, candidate USDT292+KrUSD190/1.02=478.27 must block. Another age-fresh/reconciled account100 with UNKNOWN venue state raises only raw threshold equity to578.27. A small candidate may satisfy independent portfolio caps on478.27, so those caps do not close the threshold bypass.",
+      "needed_controls": [
+        "forged approval with UNKNOWN other venue",
+        "missing/stale other venue activation",
+        "native coin index valuation rather than stable-only refusal"
+      ]
+    },
+    {
+      "id": "KR12-R1-PARTIAL-OBSERVATION",
+      "severity": "high",
+      "status": "SENT_TO_AUTHOR_REPAIR_PENDING",
+      "source": [
+        "src/trader/risk/settlement.py:165",
+        "src/trader_domain/risk_state.py:433",
+        "src/trader_domain/risk_state.py:789",
+        "src/trader_domain/risk_state.py:835"
+      ],
+      "cause": "SettlementDriver supplies only equity/flow/estimated to evaluate_trips. Defaults data_bad/no_brain/exchange_fault=False, positions_open=False and reconciled=True become fabricated clean/flat facts. Existing transient conditions can be cleared and automatic resume progressed by a settlement-only observation despite actual operating faults/open positions.",
+      "needed_controls": [
+        "existing exchange/AI/outage trip stays held while source condition fails",
+        "open positions and unreconciled source are retained",
+        "narrow settlement observation cannot authorize unrelated resume"
+      ]
+    },
+    {
+      "id": "KR12-R1-LEGACY-WIRING",
+      "severity": "compatibility",
+      "status": "WIRING_DEPENDENT_CONCERN_NOT_PROVED_PRODUCTION_REGRESSION",
+      "source": [
+        "src/trader/risk/inputs.py:1329",
+        "src/trader/risk/inputs.py:1803",
+        "src/trader_domain/risk_evaluate.py:424"
+      ],
+      "cause": "Default None extensions preserve old absence serialization, but configured global settlement port/terms are copied and policy-hashed even on a book with no Kraken/USD pool. Native wiring must scope irrelevant facts or otherwise prove the required old-venue byte identity.",
+      "needed_controls": [
+        "configured public FX reader/terms plus Kraken absent, exact legacy packet/verdict hash comparison"
+      ]
+    }
+  ],
+  "positive_source_observations": [
+    "Typed collateral totals bind to original Kraken USD pool wallet/margin balances and timestamp; collateral rows retain live haircut; zero quantity/value pairing avoids division by zero.",
+    "Component conversion leaves haircut-adjusted USDT quantity unconverted and applies adverse signed residual rounding; exposure conversion leaves nonKraken row identities untouched.",
+    "Independent verifier implements FX factors and basis hysteresis with Fraction rather than importing producer aggregate/evaluator helpers.",
+    "Existing memory-store commit_state_events performs stamp/root CAS, audit-before-swap, full state/event validation; driver notices occur only after actual StateEventsCommitted and mail failure does not roll back the publication.",
+    "New None fields use absence serialization. Policy hash extension is conditional on configured settlement fields; runtime old-byte preservation has not been established."
+  ],
+  "not_claimed": [
+    "tests",
+    "project imports",
+    "native execution",
+    "mutation kills",
+    "repair acceptance",
+    "complete KR12",
+    "old-venue runtime byte identity"
+  ],
+  "active_source_edited": false
+}

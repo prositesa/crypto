@@ -1,0 +1,1398 @@
+[
+  {
+    "id": "R9-M01-position",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_position_notional_fraction-RISK.LIMIT_POSITION_NOTIONAL]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-underlying",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-underlying-RISK.LIMIT_UNDERLYING]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-gross",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-gross-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-net",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_binding_notional_caps_clip_before_independent_verification[max_net_exposure_fraction-RISK.LIMIT_ACCOUNT_EXPOSURE]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-open-risk",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-open-RISK.LIMIT_OPEN_RISK]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-cluster",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-cluster-RISK.LIMIT_CORRELATION]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-position-stress",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_caps.py::test_position_stress_clips_at_the_lowest_feasible_leverage"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-total-stress",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_caps.py::test_total_stress_reservations_consume_the_leverage_free_book_budget[reserved0]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-margin",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_caps.py::test_margin_utilization_without_a_reservation_chooses_the_minimal_integer_leverage"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-positions",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_one_position_limit_counts_held_working_and_undispatched_symbols"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-family",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-family-RISK.LIMIT_FAMILY]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-sector",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_book_caps.py::test_book_cap_binds_at_its_raw_boundary_and_nets_own_reservation[one-step-above-False-sector-RISK.LIMIT_SECTOR]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-pool",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_only_the_paying_pool_available_balance_can_fund_the_order"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-cvar",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "explicit_qualified_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_caps.py::test_historical_cvar_binds_exactly_and_counts_undispatched_reservations[reserved0]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-exchange-quantity",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_lot_and_market_maxima_are_applied_before_the_executable_limit_is_sealed"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-stage",
+    "status": "READY",
+    "scope": "base_equity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_controlled_live_uses_the_smaller_capital_base_for_the_request"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-volume",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_volume_cap_clips_at_the_exact_measured_quote_share"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-depth",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_depth_cap_uses_only_the_side_that_will_be_taken"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-impact",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-collateral",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-hard-risk",
+    "status": "READY",
+    "scope": "_EntryCase._risk_fraction",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps[notional1-hard]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-working-risk",
+    "status": "READY",
+    "scope": "_EntryCase._risk_fraction",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps[notional1-working]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-kelly",
+    "status": "READY",
+    "scope": "_EntryCase._risk_fraction",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_controls.py::test_each_current_budget_binds_below_the_other_independent_caps[notional1-kelly]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-reentry-risk",
+    "status": "READY",
+    "scope": "_EntryCase._risk_fraction",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_controls.py::test_reentry_caps_are_independent_and_the_window_end_is_excluded[one-nanosecond-inside-risk]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-reentry-quantity",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_controls.py::test_reentry_caps_are_independent_and_the_window_end_is_excluded[one-nanosecond-inside-quantity]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-guard-daily",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-guard-drawdown",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-guard-total",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-guard-fast-venue",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-guard-fast-total",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_headroom_discrete_counts_canary_and_fast_budget_are_independent"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-guard-count",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_headroom_discrete_counts_canary_and_fast_budget_are_independent"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M01-canary-count",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_headroom_discrete_counts_canary_and_fast_budget_are_independent"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-001",
+    "status": "READY",
+    "scope": "_state_codes",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-drawdown-hard]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-002",
+    "status": "READY",
+    "scope": "_state_codes",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_controls.py::test_state_loss_limit_rejects_at_equality_with_the_specific_reason[0-day-hard]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-003",
+    "status": "READY",
+    "scope": "_geometry_codes",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-004",
+    "status": "READY",
+    "scope": "_geometry_codes",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-005",
+    "status": "READY",
+    "scope": "_geometry_codes",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_stop_and_take_profit_equalities_are_reported_with_other_early_failures"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-006",
+    "status": "READY",
+    "scope": "_geometry_codes",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-007",
+    "status": "READY",
+    "scope": "_geometry_codes",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-008",
+    "status": "READY",
+    "scope": "check_setting_change",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-009",
+    "status": "READY",
+    "scope": "check_setting_change",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_flat_setting_leverage_range_includes_one_and_its_exact_maximum"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-010",
+    "status": "READY",
+    "scope": "_EntryCase._instrument_context",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-011",
+    "status": "READY",
+    "scope": "_EntryCase._instrument_context",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-012",
+    "status": "READY",
+    "scope": "_EntryCase._instrument_context",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-013",
+    "status": "READY",
+    "scope": "_EntryCase._instrument_context",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-014",
+    "status": "EQUIVALENT",
+    "scope": "_worst_entry_price",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-015",
+    "status": "READY",
+    "scope": "_EntryCase._cost_context",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-016",
+    "status": "READY",
+    "scope": "_EntryCase._cost_context",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-017",
+    "status": "READY",
+    "scope": "_EntryCase._cost_context",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_one_funding_interval_is_valid_and_covers_the_next_payment"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-018",
+    "status": "READY",
+    "scope": "_EntryCase._add_risk_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-019",
+    "status": "READY",
+    "scope": "_EntryCase._add_risk_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-020",
+    "status": "EQUIVALENT",
+    "scope": "_EntryCase._add_risk_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-021",
+    "status": "READY",
+    "scope": "_EntryCase._add_risk_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_zero_effective_budget_refuses_an_add_even_with_locked_old_profit"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-022",
+    "status": "READY",
+    "scope": "_EntryCase._guard_inputs",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-023",
+    "status": "READY",
+    "scope": "_EntryCase._guard_inputs",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-024",
+    "status": "READY",
+    "scope": "_EntryCase._guard_inputs",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-025",
+    "status": "READY",
+    "scope": "_EntryCase._guard_inputs",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-026",
+    "status": "READY",
+    "scope": "_EntryCase._guard_inputs",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_and_leverage_read_age_include_zero_and_maximum"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-027",
+    "status": "EQUIVALENT",
+    "scope": "_EntryCase._guard_inputs",
+    "method": "explicit_operand_context",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-028",
+    "status": "READY",
+    "scope": "_EntryCase._guard_inputs",
+    "method": "explicit_operand_context",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_registered_authority_now_must_precede_deadline_by_one_nanosecond"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-029",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-030",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-031",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_budget_controls.py::test_reentry_quantity_tie_does_not_replace_the_constraint_that_really_clipped[previous_quantity1-expected1-RISK.LIMIT_RISK_PER_TRADE]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-032",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_a9_zero_measured_collateral_does_not_activate_its_separate_allowance"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-033",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-034",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-035",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_fresh_measured_impact_can_only_lower_the_order_size"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-036",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-037",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_zero_measured_impact_does_not_divide_by_zero_or_restrict_the_order"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-038",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-039",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-040",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-041",
+    "status": "READY",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_input_freshness_includes_the_exact_age_limit"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-042",
+    "status": "EQUIVALENT",
+    "scope": "_EntryCase._liquidity_quantity",
+    "method": "original_exact_scope",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-043",
+    "status": "READY",
+    "scope": "_EntryCase._liquidation",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-044",
+    "status": "EQUIVALENT",
+    "scope": "_EntryCase._liquidation",
+    "method": "minimal_original_delta",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-045",
+    "status": "READY",
+    "scope": "_EntryCase._liquidation",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exact_liquidation_distance_is_inclusive_and_a_tighter_limit_reduces_size"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-046",
+    "status": "READY",
+    "scope": "_EntryCase._fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-047",
+    "status": "READY",
+    "scope": "_EntryCase._fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-048",
+    "status": "READY",
+    "scope": "_EntryCase._fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-049",
+    "status": "READY",
+    "scope": "_EntryCase._fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-050",
+    "status": "READY",
+    "scope": "_EntryCase._sized_at",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_a9_collateral_over_its_allowance_refuses_an_addition_but_allows_a_hedge"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-051",
+    "status": "READY",
+    "scope": "_EntryCase._sized_at",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_quantity_search_never_revisits_a_candidate_at_one_leverage"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-052",
+    "status": "READY",
+    "scope": "_EntryCase._sized_at",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-053",
+    "status": "READY",
+    "scope": "_EntryCase._sized_at",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_equal_caps_preserve_the_first_binding_constraint"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-054",
+    "status": "READY",
+    "scope": "_EntryCase.search",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margin[1-False]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-055",
+    "status": "READY",
+    "scope": "_EntryCase.search",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exchange_percent_price_band_includes_both_exact_endpoints"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-056",
+    "status": "READY",
+    "scope": "_EntryCase._check_minimum",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_a9_equal_allowance_does_not_replace_the_already_binding_pool_cap"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-057",
+    "status": "READY",
+    "scope": "_EntryCase._check_minimum",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exact_minimum_quantity_and_notional_are_admissible"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-058",
+    "status": "READY",
+    "scope": "_EntryCase._check_minimum",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_exact_minimum_quantity_and_notional_are_admissible"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-059",
+    "status": "READY",
+    "scope": "_EntryCase._management_size",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-060",
+    "status": "READY",
+    "scope": "_EntryCase._management_size",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-061",
+    "status": "READY",
+    "scope": "_EntryCase._management_size",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-062",
+    "status": "READY",
+    "scope": "fence_risk",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_trade_and_funding_budget_includes_exact_equality"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-063",
+    "status": "EQUIVALENT",
+    "scope": "fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-064",
+    "status": "READY",
+    "scope": "fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_bound_uses_inclusive_new_tier_floor_and_exclusive_old_cap"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-065",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-066",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_position_and_canary_counts_allow_the_last_slot_only"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-067",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_each_guard_headroom_isolated_at_its_exact_cash_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-068",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_position_and_canary_counts_allow_the_last_slot_only"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-069",
+    "status": "READY",
+    "scope": "fence_gap",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_mutation_guards.py::test_guard_gap_budget_includes_exact_margin_plus_fee_boundary"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-070",
+    "status": "READY",
+    "scope": "_room",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_boundaries.py::test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M02-071",
+    "status": "BLOCKED",
+    "scope": "_room",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-072",
+    "status": "EQUIVALENT",
+    "scope": "_net_room",
+    "method": "minimal_original_delta",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-073",
+    "status": "EQUIVALENT",
+    "scope": "_net_room",
+    "method": "minimal_original_delta",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-074",
+    "status": "EQUIVALENT",
+    "scope": "_net_room",
+    "method": "minimal_original_delta",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-075",
+    "status": "EQUIVALENT",
+    "scope": "_net_room",
+    "method": "minimal_original_delta",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-076",
+    "status": "BLOCKED",
+    "scope": "_net_room",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [],
+    "historic_equivalent": true
+  },
+  {
+    "id": "R9-M02-077",
+    "status": "READY",
+    "scope": "cap_headroom",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M03-entry",
+    "status": "READY",
+    "scope": "_EntryCase.answer",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_indep01_a_double_sizing_defect_is_caught_before_approval"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M03-management",
+    "status": "READY",
+    "scope": "_EntryCase._protection_answer",
+    "method": "explicit_semantic_remap",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_final_controls.py::test_management_verifier_catches_an_injected_producer_that_forgets_a_brake"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M04",
+    "status": "READY",
+    "scope": "_down",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M05",
+    "status": "READY",
+    "scope": "_EntryCase._instrument_context",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_execution_caps.py::test_five_thousandths_lot_grid_cannot_be_replaced_by_three_decimal_precision"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M08",
+    "status": "READY",
+    "scope": "_sizing_amount",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_book.py::test_equity_for_sizing_takes_the_smaller_of_wallet_and_margin_per_pool"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M14",
+    "status": "READY",
+    "scope": "_EntryCase.search",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_joint_gap_and_leverage_search_picks_the_lowest_feasible_integer[100-1]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M15",
+    "status": "READY",
+    "scope": "_EntryCase._liquidation",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M16",
+    "status": "READY",
+    "scope": "_EntryCase._instrument_context",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_widened_protection_keeps_the_whole_position_and_creates_no_entry"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M44",
+    "status": "READY",
+    "scope": "_geometry_codes",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_final_controls.py::test_losing_add_reports_the_actual_no_martingale_reason[held-loss-LONG]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M96-reduce-only",
+    "status": "READY",
+    "scope": "_EntryCase.answer",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_small_manual_entry_passes_full_chain_and_independent_verification"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M96-stop",
+    "status": "READY",
+    "scope": "_EntryCase.answer",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_small_manual_entry_passes_full_chain_and_independent_verification"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-reduction-market-read",
+    "status": "READY",
+    "scope": "evaluate",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_protection_does_not_even_read_entry_fields"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-first-code-only",
+    "status": "READY",
+    "scope": "_early_codes",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_all_early_failures_are_reported_in_catalogue_order"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M97",
+    "status": "READY",
+    "scope": "_EntryCase._fences",
+    "method": "explicit_current_body_bypass",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_g7_bound_notional_exactly_at_next_tier_rejects_stale_smaller_maintenance"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M98",
+    "status": "READY",
+    "scope": "_EntryCase.answer",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_small_manual_entry_passes_full_chain_and_independent_verification"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M99",
+    "status": "READY",
+    "scope": "fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M100-fence_risk",
+    "status": "READY",
+    "scope": "fence_risk",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_m104_funding_is_added_to_w_and_guard_margin_reservations_only_tighten"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M100-fence_headroom",
+    "status": "READY",
+    "scope": "fence_headroom",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_headroom_charges_inverse_coin_k_increment_without_changing_g6_w"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M100-fence_gap",
+    "status": "READY",
+    "scope": "fence_gap",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M101",
+    "status": "READY",
+    "scope": "_EntryCase.answer",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_small_manual_entry_passes_full_chain_and_independent_verification"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M102",
+    "status": "READY",
+    "scope": "fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M103",
+    "status": "READY",
+    "scope": "fence_leverage",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_m99_m103_unified_leverage_uses_b_plus_one_and_the_numerator[99-.005-21]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M104",
+    "status": "READY",
+    "scope": "fence_risk",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_m104_funding_is_added_to_w_and_guard_margin_reservations_only_tighten"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M105",
+    "status": "READY",
+    "scope": "fence_gap",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_gap_uses_inverse_usd_margin_fees_and_own_undispatched_reserves"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M106",
+    "status": "READY",
+    "scope": "paper_guard_facts",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_m106_virtual_gap_counts_posted_margin_and_pending_margin_once_per_leg"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-M107",
+    "status": "READY",
+    "scope": "fence_funding",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_ceilings.py::test_m107_side_precedes_max_and_one_print_uses_inverse_usd_face[SHORT--.01--.001-.01]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-A9-collateral-in-cluster",
+    "status": "READY",
+    "scope": "_EntryCase._book_context",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_inverse_btc_and_eth_use_their_own_usd_face_and_contract_grid[LONG-BTC-100000-100-COIN_M_PERPETUAL]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-A9-sign",
+    "status": "READY",
+    "scope": "_EntryCase._caps",
+    "method": "minimal_original_delta",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_a9_same_sign_addition_is_exact_at_allowance_and_clips_one_quantity_step_above[1100-.010-True]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-A9-hedge-delta",
+    "status": "READY",
+    "scope": "_EntryCase._book_context",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_a9_zero_collateral_delta_still_keeps_the_inverse_hedge_in_ordinary_net_caps"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-ADD-whole-risk",
+    "status": "READY",
+    "scope": "_EntryCase.__init__",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_add_whole_trade_stop_risk_consumes_the_same_effective_budget[200-1]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-G9-positive-X-credit",
+    "status": "READY",
+    "scope": "_EntryCase._fences",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_families.py::test_g9_widening_credits_old_stop_loss_but_never_old_profit[102-1.7348-1-False]"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-Q24-reserve-in-G6",
+    "status": "READY",
+    "scope": "_EntryCase._reservations",
+    "method": "original_exact_scope",
+    "primary_nodes": [
+      "tests/unit/risk/test_verify_independence.py::test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget"
+    ],
+    "historic_equivalent": false
+  },
+  {
+    "id": "R9-management-raw-stop",
+    "status": "READY",
+    "scope": "_EntryCase._instrument_context",
+    "method": "explicit_insertion_context",
+    "primary_nodes": [
+      "tests/unit/risk/test_engine_rules.py::test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter"
+    ],
+    "historic_equivalent": false
+  }
+]

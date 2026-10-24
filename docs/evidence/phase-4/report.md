@@ -1,31 +1,31 @@
 # Phase 4 report: risk engine and public diagnostics
 
-2026-10-24 review checkpoint: integrated source `a70bb5ec662869300df12c7ccb26ac5d44cfc024`
-(KR12 `0691ca070`, R12 boundary repair `709822d407`). **Phase 4 remains OPEN.** These are scoped implementation and evidence
-checkpoints; acceptance must bind the final integrated source and its actual gate results.
+2026-10-24 verification checkpoint: repaired product source `6d8ed76a85e13ef929e2555a122c38b305b0094e`,
+1279 pinned files, archive SHA256 `5c89faab9da2119df82fe499ca7c4b1e523ea04d7b76d9bd4228ce3fe84cc1b8`.
+**Phase 4 remains OPEN at this draft checkpoint.** The final same-tree gate pair, thorough
+statistics and formal acceptance publication are pending; no pending result is treated as GREEN.
 
 ## What is implemented
 
-Pure risk kernels cover limits, inputs, statistics, portfolio loss, sizing, leverage,
-liquidity, state, reservations and independent approval verification. Venue and aggregate
-state stay separate; reductions retain their own path. `RiskEngine` supplies `evaluate`,
-`recheck`, `dry_run` and minimum-size `feasibility`, with serialized book admission and
-audited publication. Its risk-store/audit composition is memory-backed, without prohibiting
-existing durable virtual-account infrastructure.
+Pure kernels cover limits, inputs, statistics, portfolio loss, sizing, leverage, liquidity,
+state, reservations and independent approval verification. Venue and aggregate state stay
+separate; reductions retain their own path. `RiskEngine` supplies `evaluate`, `recheck`,
+`dry_run` and minimum-size feasibility with serialized book admission and audited publication.
+Its memory-backed risk-store composition does not prohibit existing durable virtual accounts.
 
-KR12 adds original Kraken component/FX facts and venue-scoped USD conversion. USDT haircut
-quantities do not borrow FX factors. Stale FX tightens entry headroom; total-loss decisions
-use the last fresh price or par. Reference flow uses adverse valuation; trip NAV units use
-last-price valuation. Their neutrality laws differ: stored trip-ledger R−E can change.
-Financial activation grants no state slot or trading authority. Missing accounts remain
-estimated, held faults remain held, and fixed-template mail is an injected port.
+KR12 adds typed Kraken collateral/FX facts and venue-scoped USD conversion. USDT haircut
+quantities do not borrow FX factors. Stale FX tightens entry headroom; loss trips use the last
+fresh price or par. Reference flow uses adverse valuation; trip NAV units use last-price
+valuation, so stored trip-ledger R−E can change. Activation grants no state slot or trading
+authority; missing accounts stay estimated, held faults stay held, and mail is an injected port.
 
 `ctl risk check` composes the native public hub, virtual account, owned sources and R11 engine
 over one repository/clock bundle, then calls `dry_run`, creating no executable approval or
-reservation. Static books validate before genesis. Listing recovery allows three fresh reads
-per segment within the original deadline/shared budget, never rebasing publications. Optional
-read failures stay missing for native judgment; nontrading symbols skip depth. Unexpected
-faults or missing required clock data remain not-run failures.
+reservation. Static books validate before genesis. Listing retries stay within the original
+deadline/shared budget and publication fences. Missing corrected time remains a not-run
+failure; a supported native invalidation now refreshes time through the native probe.
+The read-only lifetime meter preserves quotas and counts uncertain sends, subtracting each
+proved-never-sent refund once even after the rolling window expires.
 
 ## Limit label and shipped values
 
@@ -60,59 +60,93 @@ scope; later FV expansion is outside this checkpoint.
 
 ## Ceiling authority and bounded proof
 
-Core uses the minimum working limit, guard step and published ceiling, with the independent
-approval verifier and a 2% fence, 3000 ms facts age and 2000 ms authority margin. Guard
-dependency controls passed **174 native cases**. Literal INDEP02 omitted both HUMAN ceiling
-checks, emitted quantity 15, and was caught by unchanged independent FakeGuard; baseline
-and restored control passed. This grants no future safe-box publisher, router deployment
-or LIVE runtime acceptance. Public preview guard facts remain labelled
-**"OFFLINE (dry run)"** and confer no LIVE authority.
+Core uses the minimum working limit, guard step and published ceiling, with independent
+verification and the existing 2% fence, 3000 ms facts age and 2000 ms authority margin.
+Guard dependency controls passed **174 native cases**. Actual literal INDEP02 omitted both
+HUMAN checks, emitted quantity 15 and was caught by unchanged FakeGuard; baseline/restoration
+passed. Preview facts remain **"OFFLINE (dry run)"**, conferring no LIVE authority.
 
-Accepted **first1005** retains distinct, scoped mutation proofs on recorded snapshots
-(root receipt `08504c291856909b146217f0ed161202fc059021c637bf12c1deb097aebaad7f`).
-Aliases/rechecks add no credit; raw errors and unsuccessful trials remain saved. Current-source
-impact and H4 acceptance remain open. KR12's focused Linux run passed **84 cases**, all 1260
-source files unchanged. All fourteen original KR12 mutations were caught at their real
-assertions: 41 fresh processes, 137 case executions, zero errors/skips, exact source/private
-restoration; each complete payload is distinct and adds no own-mutation extra credit.
+The accepted **first1005** table preserves original snapshots and raw unsuccessful trials.
+The final source review reconciles **1031 original obligations**: 1015 causally covered,
+14 documented equivalences and two approved supersessions. Required M0-8 spellings and alias
+links reduce to 984 distinct task-fault payloads; 20 new own faults and actual INDEP02 yield
+1005 unique complete payloads. Equivalences, supersessions and rechecks add no kill credit.
+All four CTX faults have actual accepted evidence; old hold prose is retained as history.
+The lead accepted the earlier DDD-source obligation closure in receipt `96821046...`;
+its H4 gate/full-acceptance and whole-phase flags remain false. The new repair delta requires
+qualified source applicability and the final integrated review, with no new mutation credit.
 
-R12's earlier **299-case union** is retained. The public-boundary baseline has **7 assertion
-failures and 2 passes**; its repair passed **13 native cases**, with all 1275 files unchanged.
-Existing property
-and ARM evidence remains bounded to its source, including the earlier 10,000-example proofs.
-Final-tree applicability must cover KR12's four appended properties.
+KR12 passed **84 focused Linux cases**; all **14 original KR12 mutations** reached their
+named causal assertions with exact restoration. R12's historical 299-case union and its
+7-failure/2-pass public-boundary baseline remain saved; the boundary repair passed 13 native
+cases. The final supported-clock invalidation controls passed **2 cases**; the lifetime
+meter passed **16** (8 new, 8 affected). Earlier unsupported-clock failures remain recorded.
+ARM64 passed **1102 cases on A70**; it remains historical source-bound evidence. Applicability
+to the replay/R8/package repair delta is under review; this is not a fresh final-tree execution.
 
-## Run commands and open exit evidence
+The A70 whole gate finished RED with 33429 passes and 22 failures per leg: five retained
+failures and 17 new distinct failures. The scoped repairs now pass **76 native Linux cases**:
+53 replay/schema/import controls, 18 R8/scanner/native-flow controls, four package/MANIFEST
+controls and one catalog case. All 1279 source pins remained unchanged. The replay producer
+now preserves both independently optional typed settlement-policy operands in V2; unsupported
+configured V1 captures refuse explicitly, while literal legacy V1/V2 bytes remain exact.
+R8 owns the pre-flow ledger update without changing working limits. The isolated catalog pass
+does not resolve the old full-load cause; its dedicated retry-contract fixture is being separated
+from end-to-end readiness, retaining the unpatched PAPER/SIM positive controls.
 
-Run from the project root; these diagnostics use public data without an API key:
+## Run commands and actual public result
+
+Run from the project root; public diagnostics require no API key:
 
 ```powershell
 C:/Python314/python.exe -I scripts/linux_gate.py run -- python -m trader.admin.ctl risk limits
 C:/Python314/python.exe -I scripts/linux_gate.py run -- python -m trader.admin.ctl risk check --intent tests/integration/risk/data/intent_btc_long.json
-C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-R14
-C:/Python314/python.exe -I scripts/linux_gate.py arm64 --label P4-R14
+C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-V1-FINAL
+C:/Python314/python.exe -I scripts/linux_gate.py gate --label P4-V2-FINAL
+C:/Python314/python.exe -I scripts/linux_gate.py arm64 --label P4-V-ARM
 C:/Python314/python.exe -I scripts/linux_gate.py pytest --leg B -- --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_engine_limit_properties.py tests/unit/risk/test_engine_gate_properties.py
 ```
 
-`check` accepts PAPER or SIMULATION and optional `--book`, `--limits`, `--equity`, `--wait-s`;
-LIVE is refused. Exit codes remain 0 approved/clipped, 1 risk rejection, 3 only unverifiable
-inputs, 2 usage, and 4 not run. Actual `limits` exited 0. The original public `check` exited 4
-with `ValueError` and no verdict; a separate diagnostic encountered `MarketRestError` and
-does not establish the first cause. The actual integrated public check also exited 4, with
-no verdict/weight (119.4 s). One bounded diagnostic pinned this run to an unavailable native
-corrected clock at `risk_wiring.py:202`, consumed by the history bootstrap. A legitimate
-native refresh is being investigated; host-time fallback, age relaxation and exit remapping
-remain forbidden. Current public completion and measured weight below 40 remain open.
-Unprinted weight is UNKNOWN, not zero.
-A rolling-window snapshot alone is not a cumulative-weight measurement.
+`check` accepts PAPER/SIMULATION and optional `--book`, `--limits`, `--equity`, `--wait-s`;
+LIVE is refused. Exits remain 0 approved/clipped, 1 rejection, 3 only unverifiable inputs,
+2 usage and 4 not run. Actual `limits` exited 0. Earlier exit-4 runs, including A70's 119.4 s
+run with weight UNKNOWN, remain unchanged; no exit was remapped.
+
+The final unwrapped public run produced the native **REJECTED verdict, exit 1**, ASCII output
+in **147.2 s**, with actual whole-run lifetime charged weight **56**, sampled after resource
+teardown. The plan's below-40 engineering expectation was **not met**; this does not introduce
+a new mandatory product threshold or alter quota, timeout, freshness or financial limits.
+The native verdict includes stale-intent, calculation, liquidity and mapping refusals;
+it is not an approval or a claim of production readiness.
 
 Three production observations remain missing: rolling 24h quote volume, last trade price,
-and an independent predicted/last-settled funding pair. Explicit positive fixtures do not
-prove those sources exist. Final V still requires two gates on the same integrated tree,
-ARM64, actual thorough statistics proving 10,000 examples per property, current scope/impact
-review and a report consistent with the code. INV-02/05/06/17 and GUARD-FENCE need final
-evidence. The phase-gate `property_cases` result is boolean evidence, not a truthy integer
-10000. No current whole-gate GREEN or formal phase-closure record is asserted here.
+and an independent predicted/last-settled funding pair. The same run recorded four optional
+read TIMEOUTs: `risk_listing`, `schedule`, `klines`, `depth`. Positive fixtures supply no
+evidence that those missing production facts were obtained.
+
+## Remaining formal exit evidence
+
+The older DDD-source `P4-V2-FINAL` finished RED: leg B had 33439 passes and 22 failures,
+including the same 17 new findings; leg A exited -9 without a report. Its measured maximum
+RSS was about 4 GiB, but no memory-kill cause is proven. `P4-V1-FINAL` is still running and
+is left to finish naturally, as the user requested. Neither job tests the new repaired source.
+The A70 thorough process hit the unchanged 7200 s wall timeout and exited 3; no terminal
+per-property statistics survived. Its progress dots earn no 10000-example credit.
+
+V still requires two authoritative gates on one coherent accepted tree and actual statistics
+for **40 current properties** (22 math, 12 limits, 6 gates), 10000 passing examples each.
+The three earlier terminal R14 proofs may be reused only with exact source applicability.
+Two new KR12 price grids had fewer than 10000 possible tuples; their claimed repair refines
+price resolution within the same bounds and preserves every oracle. Remaining runs will save
+actual statistics per completed case, using the existing timeout. The affected source/evidence
+review is reopened by the real whole-gate findings. Final integrated closure, report and formal
+phase-exit publication await all required results, including INV-02/05/06/17 and GUARD-FENCE.
+
+The existing phase-exit API consumes five boolean results: `invariants_green`, `property_cases`,
+`regression_green`, `docs_updated`, `user_approval`. Numeric 10000 is not a valid replacement
+for `property_cases=true`; detailed statistics belong in its evidence envelope. Existing
+recorded user authorization supports verified publication/merge and does not replace missing
+gate evidence. The pure API writes no runtime database or LIVE unlock.
 
 ## Phase 5 handoff
 
@@ -124,7 +158,8 @@ H5-09 signed reads, H5-10 audited runtime limits/resume/LIVE authorization and H
 metrics remain explicit integration work. R13 already supplies the preflight leverage cap;
 H5-11 is only its fallback. This is a handoff, not Phase 5 or LIVE acceptance.
 
-Evidence index: `.cache/continuation-20261024/phase4-report-proposal/root-current-claims.json`.
-The user cancelled per-slice peer-review blocking (readme-answers, 2026-10-24); completed
-reviews remain saved, and one final batch review must cover the integrated delivery before
-merge. Plans, raw evidence and unsuccessful runs remain at their existing paths.
+Evidence indexes: `.cache/continuation-20261024/phase4-report-proposal/final-delivery-claims.json`,
+`gate-closure-A70/checkpoint13/receipt.json`, and the pinned `P4-REPAIR13-6D8` native results.
+One combined final batch closes delivery after the actual exit evidence is complete;
+the cancelled per-slice review blocking is not reintroduced. No future safe-box publisher,
+router deployment, LIVE runtime or Phase 5 acceptance is claimed.

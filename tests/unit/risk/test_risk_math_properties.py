@@ -1355,9 +1355,9 @@ def test_kr12_components_and_residuals_follow_independent_fraction_bounds(
         assert Fraction(actual_amount) >= Fraction(original_amount) / Fraction(price)
 
 
-@given(price_tick=st.integers(9500, 10500), usd_pool=st.booleans(), unknown=st.booleans())
-@example(price_tick=10500, usd_pool=True, unknown=True)
-@example(price_tick=9986, usd_pool=False, unknown=False)
+@given(price_tick=st.integers(95000, 105000), usd_pool=st.booleans(), unknown=st.booleans())
+@example(price_tick=105000, usd_pool=True, unknown=True)
+@example(price_tick=99860, usd_pool=False, unknown=False)
 def test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws(
     price_tick: int, usd_pool: bool, unknown: bool
 ) -> None:
@@ -1365,7 +1365,7 @@ def test_kr12_activation_keeps_the_independent_reference_and_trip_nav_laws(
     from trader_domain.risk_aggregate import activate_settlement_venue  # noqa: PLC0415 - append-only KR12 extension
     from trader_domain.settlement import SettlementQuote  # noqa: PLC0415 - append-only KR12 extension
 
-    price = Decimal(price_tick).scaleb(-4)
+    price = Decimal(price_tick).scaleb(-5)
     pool = component_pool(
         quantity="0" if usd_pool else "200", price=str(price), usd="100" if usd_pool else "0"
     )

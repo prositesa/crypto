@@ -1010,9 +1010,9 @@ def test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_
 
 
 # KR12 MVP-9: the USD venue's FX state cannot alter the other venue's entry quantity.
-@given(price_tick=st.integers(9000, 11000))
-@example(price_tick=9500)
-@example(price_tick=11000)
+@given(price_tick=st.integers(90000, 110000))
+@example(price_tick=95000)
+@example(price_tick=110000)
 def test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis(
     price_tick: int,
 ) -> None:
@@ -1020,7 +1020,7 @@ def test_kr12_usdt_only_collateral_keeps_other_venue_entry_independent_of_basis(
     from tests.unit.risk.test_kr12_composition import settlement_case  # noqa: PLC0415 - append-only KR12 extension
     from trader_domain.risk_verify import verify_approval  # noqa: PLC0415 - append-only KR12 extension
 
-    price = D(price_tick).scaleb(-4)
+    price = D(price_tick).scaleb(-5)
     case, scope = settlement_case(price=str(price))
     bare = case[1].model_copy(update={"accounts": (case[1].accounts[0],)})
     inputs = with_settlement(

@@ -60,7 +60,7 @@ def audit():
     assert result["private_fully_restored"] and result["source_unchanged"]
     assert host["source_unchanged"] and not host["timed_out"] and host["error"] is None
     assert host["inner"] == result and result["completed_selected_rows"]
-    assert result["H4_credit"] == 0 and not result["mutation_acceptance_complete"]
+    assert result["H4_credit"] == "candidate-only-needs-independent-primary-review" and not result["mutation_acceptance_complete"]
     assert request["network"] == "none" and request["pull"] == "never"
     assert result["native_runtime"]["platform"] == "linux"
     assert result["native_runtime"]["machine"] == "x86_64"

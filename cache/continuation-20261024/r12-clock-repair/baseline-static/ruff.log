@@ -1,0 +1,11 @@
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\ctl\risk_support.py:445:15
+    |
+444 |     @asynccontextmanager
+445 |     async def resources(self) -> AsyncIterator[CheckResources]:
+    |               ^^^^^^^^^
+446 |         self.opened += 1
+447 |         self.elapsed_clock = ElapsedPublicClock() if self.expire_clock_after_schedule else None
+    |
+
+Found 1 error.

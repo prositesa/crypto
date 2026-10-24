@@ -1,0 +1,18 @@
+tests\unit\risk\test_hardening_arithmetic.py:78: error: Argument "intent_update" to "_add_case" has incompatible type "dict[str, str | None]"; expected "dict[str, object]"  [arg-type]
+tests\unit\risk\test_hardening_arithmetic.py:78: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\risk\test_hardening_arithmetic.py:78: note: Consider using "Mapping" instead, which is covariant in the value type
+tests\unit\risk\test_hardening_arithmetic.py:90: error: Too many positional arguments for "verify_approval"  [call-arg]
+tests\unit\risk\test_hardening_arithmetic.py:90: note: "verify_approval" defined in "trader_domain.risk_verify"
+tests\unit\risk\test_hardening_arithmetic.py:90: error: Argument 2 to "verify_approval" has incompatible type "GateAnswer"; expected "_AggregateView | None"  [arg-type]
+tests\unit\risk\test_hardening_arithmetic.py:93: error: Argument "intent_update" to "_add_case" has incompatible type "dict[str, str | None]"; expected "dict[str, object]"  [arg-type]
+tests\unit\risk\test_hardening_arithmetic.py:93: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+tests\unit\risk\test_hardening_arithmetic.py:93: note: Consider using "Mapping" instead, which is covariant in the value type
+tests\unit\risk\test_hardening_arithmetic.py:110: error: Too many positional arguments for "verify_approval"  [call-arg]
+tests\unit\risk\test_hardening_arithmetic.py:110: note: "verify_approval" defined in "trader_domain.risk_verify"
+tests\unit\risk\test_hardening_arithmetic.py:110: error: Argument 2 to "verify_approval" has incompatible type "GateAnswer"; expected "_AggregateView | None"  [arg-type]
+tests\unit\risk\test_hardening_arithmetic.py:128: error: Value of type variable "_DataclassT" of "replace" cannot be "HeldDraw | None"  [type-var]
+tests\unit\risk\test_hardening_arithmetic.py:142: error: Too many positional arguments for "verify_approval"  [call-arg]
+tests\unit\risk\test_hardening_arithmetic.py:142: note: "verify_approval" defined in "trader_domain.risk_verify"
+tests\unit\risk\test_hardening_arithmetic.py:142: error: Argument 2 to "verify_approval" has incompatible type "GateAnswer"; expected "_AggregateView | None"  [arg-type]
+tests\unit\risk\test_hardening_arithmetic.py:356: error: Argument "fast" to "replace" of "LiveGuardDraw | PaperGuardDraw" has incompatible type "Decimal"; expected "Never"  [arg-type]
+Found 10 errors in 1 file (checked 4 source files)

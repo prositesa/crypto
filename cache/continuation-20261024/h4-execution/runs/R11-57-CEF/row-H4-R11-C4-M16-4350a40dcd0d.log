@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_registered_authorities_come_only_from_an_injected_source _________
+
+    def test_registered_authorities_come_only_from_an_injected_source() -> None:
+        authority = RegisteredAuthority(
+            kind=AuthorityKind.PLAN,
+            symbols=("BTCUSDT",),
+            families=(),
+            excluded_symbols=(),
+            exclude_venues=(),
+            sides=(AuthoritySide.LONG,),
+            size_factor=D(1),
+            valid_until_utc_ns=NOW_UTC_NS + 60_000_000_000,
+        )
+        assert dict(registered_authorities_of(None)) == {}
+        rows = {"dec_01JA0000000000000000000000": authority}
+        copied = registered_authorities_of(StaticAuthorities(rows))
+        assert dict(copied) == rows
+        with pytest.raises(TypeError):
+            copied["dec_x"] = authority  # type: ignore[index]
+        facts = _virtual_selection().guard
+        assert facts is not None
+        assert dict(facts.registered_authorities) == {}
+        malformed: list[Mapping[Any, Any]] = [{"": authority}, {"dec_x": object()}, {1: authority}]
+        for bad in malformed:
+>           with pytest.raises(TypeError, match="exact reference"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_guard_selection.py:1282: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_registered_authorities_come_only_from_an_injected_source
+1 failed in 0.45s

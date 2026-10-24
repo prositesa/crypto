@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.769" timestamp="2026-10-24T07:34:15.273438+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_virtual_account" name="test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused" time="0.002"><failure message="AssertionError: assert [] == [('ETHUSDT', &lt;PositionDirection.SHORT: 'SHORT'&gt;)]&#10;  &#10;  Right contains one more item: ('ETHUSDT', &lt;PositionDirection.SHORT: 'SHORT'&gt;)&#10;  &#10;  Full diff:&#10;  + []&#10;  - [&#10;  -     (&#10;  -         'ETHUSDT',&#10;  -         &lt;PositionDirection.SHORT: 'SHORT'&gt;,&#10;  -     ),&#10;  - ]">def test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused() -&gt; None:
+        row = VirtualStaticPosition(
+            held=_short_held(),
+            contract_size=None,
+            margin_usd_price=D(1),
+            predicted_funding_rate=D(0),
+            last_funding_rate=D(0),
+        )
+        account = virtual_account_state(_genesis(), (row,), DAY)
+&gt;       assert [(item.symbol, item.direction) for item in account.positions] == [
+            ("ETHUSDT", PositionDirection.SHORT)
+        ]
+E       AssertionError: assert [] == [('ETHUSDT', &lt;PositionDirection.SHORT: 'SHORT'&gt;)]
+E         
+E         Right contains one more item: ('ETHUSDT', &lt;PositionDirection.SHORT: 'SHORT'&gt;)
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         'ETHUSDT',
+E         -         &lt;PositionDirection.SHORT: 'SHORT'&gt;,
+E         -     ),
+E         - ]
+
+tests/unit/risk/test_virtual_account.py:616: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_virtual_account" name="test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures" time="0.001"><failure message="AssertionError: assert () == (HeldPosition(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000'),)&#10;  &#10;  Right contains one more item: HeldPosition(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quant...let=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000')&#10;  &#10;  Full diff:&#10;  + ()&#10;  - (&#10;  -     HeldPosition(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000'),&#10;  - )">def test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures() -&gt; None:
+        row = _usd_row()
+        genesis = _genesis(NOW_UTC_NS - SECOND)
+        account = virtual_account_state(genesis, (row,), NOW_UTC_NS)
+        (pool,) = account.pools
+        assert (pool.wallet_balance, pool.margin_balance) == (CAPITAL, CAPITAL)
+        assert Fraction(pool.available_balance) == 10_000 - Fraction("1241.4")
+&gt;       assert account.positions == (make_position(),)
+E       AssertionError: assert () == (HeldPosition(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000'),)
+E         
+E         Right contains one more item: HeldPosition(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quant...let=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000')
+E         
+E         Full diff:
+E         + ()
+E         - (
+E         -     HeldPosition(symbol='BTCUSDT', venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;, direction=&lt;PositionDirection.LONG: 'LONG'&gt;, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000'),
+E         - )
+
+tests/unit/risk/test_virtual_account.py:469: AssertionError</failure></testcase></testsuite></testsuites>

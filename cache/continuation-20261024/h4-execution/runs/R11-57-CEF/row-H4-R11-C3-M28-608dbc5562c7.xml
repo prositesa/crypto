@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.791" timestamp="2026-10-24T07:34:08.355321+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_virtual_account" name="test_a_read_is_stamped_at_its_own_time_and_never_before_genesis" time="0.002"><failure message="Failed: DID NOT RAISE any of (TypeError, ValueError)">def test_a_read_is_stamped_at_its_own_time_and_never_before_genesis() -&gt; None:
+        genesis = _genesis()
+        later = virtual_account_state(genesis, (), DAY + 7)
+        assert later.as_of_utc_ns == DAY + 7
+        assert later.model_copy(update={"as_of_utc_ns": DAY}) == genesis.account
+        paper = paper_account_of(genesis, (), empty_ledger(RiskBook.PAPER), DAY + 7)
+        assert paper == replace(genesis.paper_account, as_of_ns=DAY + 7)
+        assert _facts(paper)[0].as_of_ns == DAY + 7
+        for read in (DAY - 1, -1, True):
+&gt;           with pytest.raises((TypeError, ValueError)):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:377: Failed</failure></testcase></testsuite></testsuites>

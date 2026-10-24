@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_a_read_is_stamped_at_its_own_time_and_never_before_genesis ________
+
+    def test_a_read_is_stamped_at_its_own_time_and_never_before_genesis() -> None:
+        genesis = _genesis()
+        later = virtual_account_state(genesis, (), DAY + 7)
+        assert later.as_of_utc_ns == DAY + 7
+        assert later.model_copy(update={"as_of_utc_ns": DAY}) == genesis.account
+        paper = paper_account_of(genesis, (), empty_ledger(RiskBook.PAPER), DAY + 7)
+        assert paper == replace(genesis.paper_account, as_of_ns=DAY + 7)
+        assert _facts(paper)[0].as_of_ns == DAY + 7
+        for read in (DAY - 1, -1, True):
+>           with pytest.raises((TypeError, ValueError)):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_virtual_account.py:377: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_virtual_account.py::test_a_read_is_stamped_at_its_own_time_and_never_before_genesis
+1 failed in 0.84s

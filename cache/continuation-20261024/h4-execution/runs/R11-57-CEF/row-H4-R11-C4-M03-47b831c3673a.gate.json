@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]",
+   "kind": "failed",
+   "fingerprint": "9f163df96113be21dca77956c5b706098ad2d8194ad13151e5c50f53b8b49278",
+   "lines": [
+    "E       AssertionError: read a forbidden ceiling source"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+   "kind": "failed",
+   "fingerprint": "9f163df96113be21dca77956c5b706098ad2d8194ad13151e5c50f53b8b49278",
+   "lines": [
+    "E       AssertionError: read a forbidden ceiling source"
+   ]
+  }
+ ],
+ "skips": {}
+}

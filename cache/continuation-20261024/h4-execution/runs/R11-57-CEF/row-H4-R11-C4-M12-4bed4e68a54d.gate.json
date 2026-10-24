@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument",
+   "kind": "failed",
+   "fingerprint": "b84f008497bd7148ead322e2200d7808def21a0b3a8b14fb499d853e19b84f04",
+   "lines": [
+    "E       AssertionError: assert GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619201000000000) is None",
+    "E        +  where GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.010'), bracket_sha256='818ed0c1b0f5600a4f660bc7c5b460b89c08b40bd9f69c8c67ead8c2e8ca1c42', max_leverage=50, as_of_utc_ns=1791619201000000000) = leverage_bound(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), now_utc_ns=(1791619204000000000 + 1), max_age_ns=3000000000",
+    "E        +    where leverage_bound = GuardSelection(book=<RiskBook.PAPER: 'PAPER'>, ceiling=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LO"
+   ]
+  }
+ ],
+ "skips": {}
+}

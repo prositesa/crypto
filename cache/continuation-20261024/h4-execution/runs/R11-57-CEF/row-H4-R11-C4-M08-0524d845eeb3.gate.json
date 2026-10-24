@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]",
+   "kind": "failed",
+   "fingerprint": "6a868608391d2334e6a0c3b59d8d43506023dff8087841e1fec8ac5d54c4dc18",
+   "lines": [
+    "E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet",
+    "E        +  where <enum 'RiskCode'> = type(<RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>)"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]",
+   "kind": "failed",
+   "fingerprint": "6a868608391d2334e6a0c3b59d8d43506023dff8087841e1fec8ac5d54c4dc18",
+   "lines": [
+    "E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet",
+    "E        +  where <enum 'RiskCode'> = type(<RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

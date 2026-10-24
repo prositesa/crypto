@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_a_declared_canary_source_other_than_the_safe_box_is_refused _______
+
+    def test_a_declared_canary_source_other_than_the_safe_box_is_refused() -> None:
+        root, profile = _owned_root()
+        created = root.books[RiskBook.PAPER].virtual.receipt.genesis.as_of_utc_ns
+        facts, origin = _derive(root, profile, created)
+        twin = origin.model_copy(update={"canary_source": CanarySource.CIJ})
+>       with pytest.raises(guard.PaperGuardUnavailable):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperGuardUnavailable
+
+tests/unit/risk/test_paper_guard_source.py:604: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_a_declared_canary_source_other_than_the_safe_box_is_refused
+1 failed in 0.75s

@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book",
+   "kind": "failed",
+   "fingerprint": "b16d19a28fc8a88d15ffbde48b80aabc665b8b51b9980102e25c596126ad8199",
+   "lines": [
+    "E       AssertionError: assert None == Decimal('7')",
+    "E        +  where None = entry_cap_bps(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>)",
+    "E        +    where entry_cap_bps = GuardSelection(book=<RiskBook.LIVE: 'LIVE'>, ceiling=CeilingView(values={<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: D",
+    "E        +  and   Decimal('7') = D(7)"
+   ]
+  }
+ ],
+ "skips": {}
+}

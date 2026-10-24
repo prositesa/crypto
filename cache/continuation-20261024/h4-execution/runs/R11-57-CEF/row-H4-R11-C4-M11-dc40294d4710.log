@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_entry_cap_comes_from_the_selected_view_of_each_book ___________
+
+    def test_entry_cap_comes_from_the_selected_view_of_each_book() -> None:
+        _intent, inputs, _limits, _state, _derived, policy = _live()
+        assert policy.ceiling is not None
+        assert policy.guard is not None
+        live_view = replace(policy.ceiling, max_slippage_bps={CRYPTO: D(7)})
+        virtual_view = replace(quiet_ceiling(), max_slippage_bps={CRYPTO: D(30)})
+        live = StaticGuard(view=live_view, snapshot=policy.guard)
+        virtual = StaticVirtualGuard(account=_account(), view=virtual_view, steps=STEPS)
+        chosen = {
+            book: select_guard(
+                book,
+                live_ceilings=live,
+                live_facts=live,
+                virtual_guard=virtual,
+                now_utc_ns=inputs.now_utc_ns,
+                max_age_ns=MAX_AGE_NS,
+            )
+            for book in (LIVE, PAPER)
+        }
+>       assert chosen[LIVE].entry_cap_bps(CRYPTO) == D(7)
+E       AssertionError: assert None == Decimal('7')
+E        +  where None = entry_cap_bps(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>)
+E        +    where entry_cap_bps = GuardSelection(book=<RiskBook.LIVE: 'LIVE'>, ceiling=CeilingView(values={<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('7'), <CeilingKey.LIQ_BUFFER_MULT: 'LIQ_BUFFER_MULT'>: Decimal('3.5'), <CeilingKey.MARGIN_MODE: 'MARGIN_MODE'>: <MarginMode.ISOLATED: 'ISOLATED'>, <CeilingKey.OPEN_POSITIONS: 'OPEN_POSITIONS'>: Decimal('8'), <CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.005'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.4')}, liquidity=LiquidityLimits(min_quote_volume_24h=Decimal('6000000'), max_notional_share_of_volume_24h=Decimal('0.002'), new_listing_cooldown_hours=48, max_spread_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('12'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('14')}), max_slippage_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('7')}, allowed_families=(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>), gap_budget_on=True, f_v=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: Decimal('0.0006'), <VenueId.BYBIT: 'BYBIT'>: Decimal('0.0006'), <VenueId.OKX: 'OKX'>: Decimal('0.0006')}), slippage_allowance=Decimal('0.002'), m_min=Decimal('0.005'), band_tol_bps=Decimal('5'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000), guard=GuardFacts(venues={<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000'), day_start_equity_usd=Decimal('10000'), hwm_nav=Decimal('1'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0'), pending_entries=0, headroom_daily_usd=Decimal('1000'), headroom_drawdown_usd=Decimal('1500'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200'), withdrawal_permission=<PermissionState.OFF: 'OFF'>, permission_read_at_ns=1791619201000000000, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason=None), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=2), state_age_ms=0)}, live_on=True, halt=False, total_latch=False, headroom_total_usd=Decimal('4000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=1759000000000000000), human_resumes=(), registered_authorities={}, gap_exposure_usd=Decimal('0'), headroom_gap_usd=Decimal('4000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_01JE0000000000000000000000', facts_seq=1, as_of_ns=1791619201000000000), origin=GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None), leverage=None, note='guard facts: LIVE').entry_cap_bps
+E        +  and   Decimal('7') = D(7)
+
+tests/unit/risk/test_guard_selection.py:1231: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_entry_cap_comes_from_the_selected_view_of_each_book
+1 failed in 0.43s

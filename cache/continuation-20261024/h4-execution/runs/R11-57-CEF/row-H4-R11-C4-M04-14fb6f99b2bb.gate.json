@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-PAPER]",
+   "kind": "failed",
+   "fingerprint": "ac22133d168300370f9c4474637f68e46a5e774e3dda5c0f38e58a509d6706ea",
+   "lines": [
+    "E       AssertionError: assert 0 == 1",
+    "E        +  where 0 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  }
+ ],
+ "skips": {}
+}

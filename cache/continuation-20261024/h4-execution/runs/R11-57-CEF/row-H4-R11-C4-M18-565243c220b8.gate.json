@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_virtual_books_never_read_a_live_ceiling_and_paper_reads_facts_only_for_canary",
+   "kind": "failed",
+   "fingerprint": "b5df196b8f3518d94fb89cd9a9ba033da73c4166d3215336cb9a5f2402dc2ec6",
+   "lines": [
+    "E       AssertionError: read a forbidden facts source"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_virtual_books_read_the_safe_box_for_the_paper_canary_only[sbox-facts-BACKTEST]",
+   "kind": "failed",
+   "fingerprint": "8f3f4d37ff7e6cfaa3b148555c8658fbbe96c6b6e37604a580a99c2a0c0fd213",
+   "lines": [
+    "E       AssertionError: assert 1 == 0",
+    "E        +  where 1 = StaticGuard(view=CeilingView(values={<CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.10'), <CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.20'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.40'), <CeilingKey.LEVERAGE: 'LEVERAG"
+   ]
+  }
+ ],
+ "skips": {}
+}

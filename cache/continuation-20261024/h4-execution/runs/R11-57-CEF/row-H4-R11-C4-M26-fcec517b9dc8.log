@@ -1,0 +1,128 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause] _
+
+book = <RiskBook.LIVE: 'LIVE'>, evidence = <VenueId.BINANCE: 'BINANCE'>
+scope = <CanaryOtherVenues.PAUSE: 'PAUSE'>, code = None
+
+    @pytest.mark.parametrize(
+        ("evidence", "scope", "code"),
+        [
+            (BINANCE, PAUSE, None),
+            (BINANCE, TRADE_AT_CAP, None),
+            (VenueId.OKX, TRADE_AT_CAP, None),
+            (VenueId.OKX, PAUSE, RiskCode.GUARD_BLOCKED),
+            (BINANCE, None, RiskCode.GUARD_BLOCKED),
+        ],
+        ids=["evidence-pause", "evidence-trade", "other-trade", "other-pause", "no-policy"],
+    )
+    @pytest.mark.parametrize("book", [PAPER, LIVE])
+    def test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live(
+        book: RiskBook, evidence: VenueId, scope: CanaryOtherVenues | None, code: RiskCode | None
+    ) -> None:
+        """P4:1765-1766: the canary PAPER copies scopes its entries the way G16 scopes live ones.
+        The evidence venue trades; under PAUSE another venue blocks; with no canary.other_venues
+        policy supplied (None) an active canary closes every venue, the evidence venue included."""
+        canary = _active_canary(evidence)
+        if book is LIVE:
+            intent, inputs, limits, state, derived, policy = _live()
+            assert policy.guard is not None
+            assert policy.ceiling is not None
+            venue = policy.guard.venues[BINANCE]
+            live_facts = replace(policy.guard, venues={BINANCE: replace(venue, canary=canary)})
+            live = StaticGuard(view=policy.ceiling, snapshot=live_facts)
+            virtual: VirtualGuardSource = _Forbidden()
+        else:
+            intent, inputs, limits, state, derived, policy = entry_case()
+            assert policy.ceiling is not None
+            live = StaticGuard(
+                view=None,
+                snapshot=quiet_guard(
+                    venues={BINANCE: replace(quiet_guard().venues[BINANCE], canary=canary)}
+                ),
+            )
+            virtual = StaticVirtualGuard(account=_account(), view=policy.ceiling, steps=STEPS)
+        selection = select_guard(
+            book,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=virtual,
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+            virtual_leverage=_bounds(policy),
+            canary_other_venues=scope,
+        )
+        assert selection.origin is not None
+        assert selection.origin.canary_source is CanarySource.SBOX_LAST
+>       assert selection.origin.canary_other_venues is scope
+E       AssertionError: assert None is <CanaryOtherVenues.PAUSE: 'PAUSE'>
+E        +  where None = GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None).canary_other_venues
+E        +    where GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None) = GuardSelection(book=<RiskBook.LIVE: 'LIVE'>, ceiling=CeilingView(values={<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('7'), <CeilingKey.LIQ_BUFFER_MULT: 'LIQ_BUFFER_MULT'>: Decimal('3.5'), <CeilingKey.MARGIN_MODE: 'MARGIN_MODE'>: <MarginMode.ISOLATED: 'ISOLATED'>, <CeilingKey.OPEN_POSITIONS: 'OPEN_POSITIONS'>: Decimal('8'), <CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.005'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.4')}, liquidity=LiquidityLimits(min_quote_volume_24h=Decimal('6000000'), max_notional_share_of_volume_24h=Decimal('0.002'), new_listing_cooldown_hours=48, max_spread_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('12'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('14')}), max_slippage_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('20'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('20'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')}, allowed_families=(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>), gap_budget_on=True, f_v=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: Decimal('0.0006'), <VenueId.BYBIT: 'BYBIT'>: Decimal('0.0006'), <VenueId.OKX: 'OKX'>: Decimal('0.0006')}), slippage_allowance=Decimal('0.002'), m_min=Decimal('0.005'), band_tol_bps=Decimal('5'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000), guard=GuardFacts(venues={<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000'), day_start_equity_usd=Decimal('10000'), hwm_nav=Decimal('1'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0'), pending_entries=0, headroom_daily_usd=Decimal('1000'), headroom_drawdown_usd=Decimal('1500'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200'), withdrawal_permission=<PermissionState.OFF: 'OFF'>, permission_read_at_ns=1791619201000000000, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason=None), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=True, evidence_venue=<VenueId.BINANCE: 'BINANCE'>, risk_cap_fraction=Decimal('0.002'), max_positions_per_venue=1), state_age_ms=0)}, live_on=True, halt=False, total_latch=False, headroom_total_usd=Decimal('4000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=1759000000000000000), human_resumes=(), registered_authorities={}, gap_exposure_usd=Decimal('0'), headroom_gap_usd=Decimal('4000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_01JE0000000000000000000000', facts_seq=1, as_of_ns=1791619201000000000), origin=GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None), leverage=StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.005'), bracket_sha256='11a71d5031d96652fd319aecf89066cbe2d83d3f60da03ac1bfceff5c1139966', max_leverage=50, as_of_utc_ns=1791619201000000000)}, reads=0), note='guard facts: LIVE').origin
+
+tests/unit/risk/test_guard_selection.py:719: AssertionError
+_ test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade] _
+
+book = <RiskBook.LIVE: 'LIVE'>, evidence = <VenueId.OKX: 'OKX'>
+scope = <CanaryOtherVenues.TRADE_AT_CAP: 'TRADE_AT_CAP'>, code = None
+
+    @pytest.mark.parametrize(
+        ("evidence", "scope", "code"),
+        [
+            (BINANCE, PAUSE, None),
+            (BINANCE, TRADE_AT_CAP, None),
+            (VenueId.OKX, TRADE_AT_CAP, None),
+            (VenueId.OKX, PAUSE, RiskCode.GUARD_BLOCKED),
+            (BINANCE, None, RiskCode.GUARD_BLOCKED),
+        ],
+        ids=["evidence-pause", "evidence-trade", "other-trade", "other-pause", "no-policy"],
+    )
+    @pytest.mark.parametrize("book", [PAPER, LIVE])
+    def test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live(
+        book: RiskBook, evidence: VenueId, scope: CanaryOtherVenues | None, code: RiskCode | None
+    ) -> None:
+        """P4:1765-1766: the canary PAPER copies scopes its entries the way G16 scopes live ones.
+        The evidence venue trades; under PAUSE another venue blocks; with no canary.other_venues
+        policy supplied (None) an active canary closes every venue, the evidence venue included."""
+        canary = _active_canary(evidence)
+        if book is LIVE:
+            intent, inputs, limits, state, derived, policy = _live()
+            assert policy.guard is not None
+            assert policy.ceiling is not None
+            venue = policy.guard.venues[BINANCE]
+            live_facts = replace(policy.guard, venues={BINANCE: replace(venue, canary=canary)})
+            live = StaticGuard(view=policy.ceiling, snapshot=live_facts)
+            virtual: VirtualGuardSource = _Forbidden()
+        else:
+            intent, inputs, limits, state, derived, policy = entry_case()
+            assert policy.ceiling is not None
+            live = StaticGuard(
+                view=None,
+                snapshot=quiet_guard(
+                    venues={BINANCE: replace(quiet_guard().venues[BINANCE], canary=canary)}
+                ),
+            )
+            virtual = StaticVirtualGuard(account=_account(), view=policy.ceiling, steps=STEPS)
+        selection = select_guard(
+            book,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=virtual,
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=MAX_AGE_NS,
+            live_leverage=_bounds(policy),
+            virtual_leverage=_bounds(policy),
+            canary_other_venues=scope,
+        )
+        assert selection.origin is not None
+        assert selection.origin.canary_source is CanarySource.SBOX_LAST
+>       assert selection.origin.canary_other_venues is scope
+E       AssertionError: assert None is <CanaryOtherVenues.TRADE_AT_CAP: 'TRADE_AT_CAP'>
+E        +  where None = GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None).canary_other_venues
+E        +    where GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None) = GuardSelection(book=<RiskBook.LIVE: 'LIVE'>, ceiling=CeilingView(values={<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('7'), <CeilingKey.LIQ_BUFFER_MULT: 'LIQ_BUFFER_MULT'>: Decimal('3.5'), <CeilingKey.MARGIN_MODE: 'MARGIN_MODE'>: <MarginMode.ISOLATED: 'ISOLATED'>, <CeilingKey.OPEN_POSITIONS: 'OPEN_POSITIONS'>: Decimal('8'), <CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.005'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.4')}, liquidity=LiquidityLimits(min_quote_volume_24h=Decimal('6000000'), max_notional_share_of_volume_24h=Decimal('0.002'), new_listing_cooldown_hours=48, max_spread_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('12'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('14')}), max_slippage_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('20'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('20'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')}, allowed_families=(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>), gap_budget_on=True, f_v=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: Decimal('0.0006'), <VenueId.BYBIT: 'BYBIT'>: Decimal('0.0006'), <VenueId.OKX: 'OKX'>: Decimal('0.0006')}), slippage_allowance=Decimal('0.002'), m_min=Decimal('0.005'), band_tol_bps=Decimal('5'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000), guard=GuardFacts(venues={<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000'), day_start_equity_usd=Decimal('10000'), hwm_nav=Decimal('1'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0'), pending_entries=0, headroom_daily_usd=Decimal('1000'), headroom_drawdown_usd=Decimal('1500'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200'), withdrawal_permission=<PermissionState.OFF: 'OFF'>, permission_read_at_ns=1791619201000000000, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason=None), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=True, evidence_venue=<VenueId.OKX: 'OKX'>, risk_cap_fraction=Decimal('0.002'), max_positions_per_venue=1), state_age_ms=0)}, live_on=True, halt=False, total_latch=False, headroom_total_usd=Decimal('4000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=1759000000000000000), human_resumes=(), registered_authorities={}, gap_exposure_usd=Decimal('0'), headroom_gap_usd=Decimal('4000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_01JE0000000000000000000000', facts_seq=1, as_of_ns=1791619201000000000), origin=GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None), leverage=StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.005'), bracket_sha256='11a71d5031d96652fd319aecf89066cbe2d83d3f60da03ac1bfceff5c1139966', max_leverage=50, as_of_utc_ns=1791619201000000000)}, reads=0), note='guard facts: LIVE').origin
+
+tests/unit/risk/test_guard_selection.py:719: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause]
+FAILED tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade]
+2 failed in 0.48s

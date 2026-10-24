@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_current_guard_time_comes_only_from_the_original_supported_clock _____
+
+    def test_current_guard_time_comes_only_from_the_original_supported_clock() -> None:
+        root, _profile = _owned_root()
+        with pytest.raises(guard.PaperGuardUnavailable):
+            guard._guard_now(root, cast("SystemClock", ManualClock(1)))
+        # The root holds no usable offset for this host clock reading: no host fallback.
+>       with pytest.raises(guard.PaperGuardUnavailable):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperGuardUnavailable
+
+tests/unit/risk/test_paper_guard_source.py:519: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_guard_source.py::test_current_guard_time_comes_only_from_the_original_supported_clock
+1 failed in 0.70s

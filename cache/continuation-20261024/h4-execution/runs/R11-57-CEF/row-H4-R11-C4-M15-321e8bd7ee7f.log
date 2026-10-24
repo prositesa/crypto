@@ -1,0 +1,103 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None] _
+
+change = 'current', code = None
+
+    @pytest.mark.parametrize(
+        ("change", "code"),
+        [
+            ("unavailable", RiskCode.GUARD_UNAVAILABLE),
+            ("one-ns-stale", RiskCode.GUARD_UNAVAILABLE),
+            ("future", RiskCode.GUARD_UNAVAILABLE),
+            ("ceiling-hash", RiskCode.GUARD_UNAVAILABLE),
+            ("unrestored", RiskCode.GUARD_BLOCKED),
+            ("stale-flag", RiskCode.GUARD_BLOCKED),
+            ("oldest-fresh", None),
+            ("current", None),
+        ],
+    )
+    def test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard(
+        change: str, code: RiskCode | None
+    ) -> None:
+        """Missing, old, future or mismatched facts are not selected: NTC.GUARD_UNAVAILABLE, which
+        P4:1764 gives for missing or old facts. An unrestored or stale flag is a per-venue fact the
+        selection keeps, and L0 closes that venue with NTC.GUARD_BLOCKED (P4:1765; A7 at P4:1621,
+        each exchange stops alone). Both close the entry; the slice text's GUARD_UNAVAILABLE for
+        the flags is this reading's one difference, reported for the lead's sign-off."""
+        intent, inputs, offline, state, derived, policy = _live()
+        snapshot, view = policy.guard, policy.ceiling
+        assert snapshot is not None
+        assert view is not None
+        now = inputs.now_utc_ns
+        venue = snapshot.venues[BINANCE]
+        facts: GuardFacts | None = {
+            "unavailable": None,
+            "one-ns-stale": replace(snapshot, as_of_ns=now - policy.max_guard_age_ns - 1),
+            "future": replace(snapshot, as_of_ns=now + 1),
+            "ceiling-hash": replace(snapshot, ceiling_set_sha256="b" * 64),
+            "unrestored": replace(snapshot, venues={BINANCE: replace(venue, unrestored=True)}),
+            "stale-flag": replace(snapshot, venues={BINANCE: replace(venue, stale=True)}),
+            "oldest-fresh": replace(snapshot, as_of_ns=now - policy.max_guard_age_ns),
+            "current": snapshot,
+        }[change]
+        live = StaticGuard(view=view, snapshot=facts)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=now,
+            max_age_ns=policy.max_guard_age_ns,
+            live_leverage=_bounds(policy),
+        )
+        assert selection.ceiling is view
+        assert (selection.guard is None) is (code is RiskCode.GUARD_UNAVAILABLE)
+        limits = assemble_limits(LIVE, offline, selection, state)
+        assert type(limits) is RiskLimitSet
+        applied = _applied(policy, selection, intent.instrument_key, now)
+        answer = evaluate(intent, inputs, limits, state, derived, applied)
+        if code is None:
+>           assert answer.approval is not None, answer.verdict.reason_codes
+E           AssertionError: (<RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>,)
+E           assert None is not None
+E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='f38145f878cc4f34009ee95c5db270a45ecd9afc785d50f90099b2ce5428f720', limit_set_status=<LimitSetStatus.LIVE_CONFIRMED: 'LIVE_CONFIRMED'>, valid_until_utc_ns=None, inputs_hash='c621f77029de240ad9ccf85eab181cde1905b6e61503b12460252db2ca92667d', derived_hash='806cabacaeaccc5dcbce1fdd39db8407c6d2d47d108e1dc1fae8f092c92936f4', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='a65f71dee409e628e788122ed487218bf0f794eb5d1ffcf8a90f7e93fca9c85d', gates=GateReport(codes=(), notes=('guard facts: LIVE', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_guard_selection.py:378: AssertionError
+____ test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard _____
+
+    def test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard() -> None:
+        intent, inputs, _limits, _state, _derived, policy = _live()
+        assert policy.guard is not None
+        assert policy.ceiling is not None
+        live = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+        live_leverage, virtual_leverage = _bounds(policy), _bounds(policy)
+        selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=policy.max_guard_age_ns,
+            live_leverage=live_leverage,
+            virtual_leverage=virtual_leverage,
+        )
+        assert selection.ceiling is policy.ceiling
+        assert selection.guard is policy.guard
+        assert selection.origin == GuardOrigin(
+            book=LIVE,
+            source=GuardSource.SBOX_CLIENT,
+            virtual_account_hash=None,
+            canary_source=CanarySource.SBOX_LAST,
+            canary_other_venues=None,
+        )
+        assert selection.note == "guard facts: LIVE"
+>       assert selection.leverage is live_leverage
+E       AssertionError: assert None is StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.005'), bracket_sha256='11a71d5031d96652fd319aecf89066cbe2d83d3f60da03ac1bfceff5c1139966', max_leverage=50, as_of_utc_ns=1791619201000000000)}, reads=0)
+E        +  where None = GuardSelection(book=<RiskBook.LIVE: 'LIVE'>, ceiling=CeilingView(values={<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('7'), <CeilingKey.LIQ_BUFFER_MULT: 'LIQ_BUFFER_MULT'>: Decimal('3.5'), <CeilingKey.MARGIN_MODE: 'MARGIN_MODE'>: <MarginMode.ISOLATED: 'ISOLATED'>, <CeilingKey.OPEN_POSITIONS: 'OPEN_POSITIONS'>: Decimal('8'), <CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.005'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.4')}, liquidity=LiquidityLimits(min_quote_volume_24h=Decimal('6000000'), max_notional_share_of_volume_24h=Decimal('0.002'), new_listing_cooldown_hours=48, max_spread_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('12'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('14')}), max_slippage_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('20'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('20'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')}, allowed_families=(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>), gap_budget_on=True, f_v=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: Decimal('0.0006'), <VenueId.BYBIT: 'BYBIT'>: Decimal('0.0006'), <VenueId.OKX: 'OKX'>: Decimal('0.0006')}), slippage_allowance=Decimal('0.002'), m_min=Decimal('0.005'), band_tol_bps=Decimal('5'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000), guard=GuardFacts(venues={<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000'), day_start_equity_usd=Decimal('10000'), hwm_nav=Decimal('1'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0'), pending_entries=0, headroom_daily_usd=Decimal('1000'), headroom_drawdown_usd=Decimal('1500'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200'), withdrawal_permission=<PermissionState.OFF: 'OFF'>, permission_read_at_ns=1791619201000000000, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason=None), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=2), state_age_ms=0)}, live_on=True, halt=False, total_latch=False, headroom_total_usd=Decimal('4000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=1759000000000000000), human_resumes=(), registered_authorities={}, gap_exposure_usd=Decimal('0'), headroom_gap_usd=Decimal('4000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id='lva_01JE0000000000000000000000', facts_seq=1, as_of_ns=1791619201000000000), origin=GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None), leverage=None, note='guard facts: LIVE').leverage
+
+tests/unit/risk/test_guard_selection.py:316: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]
+FAILED tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard
+2 failed in 0.50s

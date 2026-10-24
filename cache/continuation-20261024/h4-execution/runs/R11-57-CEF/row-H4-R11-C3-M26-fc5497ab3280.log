@@ -1,0 +1,33 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_simulation_takes_no_safe_box_canary ___________________
+
+    def test_simulation_takes_no_safe_box_canary() -> None:
+        runtime = native_risk._runtime(book=RiskBook.SIMULATION)
+        owner = _owner(runtime)
+        canary = MappingProxyType({VenueId.BINANCE: _CANARY})
+        with pytest.raises(guard.PaperGuardUnavailable):
+            owner.guard_snapshot(canary, None)
+>       with pytest.raises(guard.PaperGuardUnavailable):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperGuardUnavailable
+
+tests/unit/ctl/test_native_guard_policy_binding.py:1127: Failed
+_ test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[scope-without-canary] _
+
+attack = 'scope-without-canary'
+
+    @pytest.mark.parametrize("attack", sorted(_CANARY_ATTACKS))
+    def test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope(attack: str) -> None:
+        root, profile = _owned_root()
+        created = root.books[RiskBook.PAPER].virtual.receipt.genesis.as_of_utc_ns
+        canary, scope = _CANARY_ATTACKS[attack]
+>       with pytest.raises(guard.PaperGuardUnavailable):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperGuardUnavailable
+
+tests/unit/risk/test_paper_guard_source.py:582: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary
+FAILED tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[scope-without-canary]
+2 failed in 2.07s

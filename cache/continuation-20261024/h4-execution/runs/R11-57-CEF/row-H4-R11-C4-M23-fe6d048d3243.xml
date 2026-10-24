@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.394" timestamp="2026-10-24T07:35:17.245402+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_guard_selection" name="test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes[per_trade2-initial2-probe2]" time="0.009"><failure message="AssertionError: assert &lt;enum 'RiskCode'&gt; is RiskLimitSet&#10; +  where &lt;enum 'RiskCode'&gt; = type(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;)">per_trade = Decimal('0.002'), initial = Decimal('0.002')
+probe = Decimal('0.001')
+
+    @pytest.mark.parametrize(
+        ("per_trade", "initial", "probe"),
+        [
+            (D("0.005"), D("0.0025"), D("0.001")),
+            (D("0.0025"), D("0.0025"), D("0.001")),
+            (D("0.002"), D("0.002"), D("0.001")),
+            (D("0.001"), D("0.001"), D("0.001")),
+            (D("0.0005"), D("0.0005"), D("0.0005")),
+        ],
+    )
+    def test_a_tighter_live_per_trade_ceiling_lowers_the_bootstrap_and_probe_sizes(
+        per_trade: Decimal, initial: Decimal, probe: Decimal
+    ) -&gt; None:
+        """R1 rule 1 (probe &lt;= initial &lt;= per trade): his per-trade ceiling below the core 0.0025
+        bootstrap or 0.001 probe size lowers them to it (the ladder already sizes at their min with
+        the per-trade limit), instead of refusing every LIVE entry. The composition is shown without
+        a state; with the start state, a ceiling below the working 0.005 is first refused at load
+        (A6, P4:1611) until the learning governance lowers the working value."""
+        _intent, _inputs, offline, state, _derived, policy = _live()
+        assert policy.ceiling is not None
+        values = {**policy.ceiling.values, CeilingKey.RISK_PER_TRADE: per_trade}
+        selection = _fixed(replace(policy.ceiling, values=values))
+        limits = assemble_limits(LIVE, offline, selection, None)
+&gt;       assert type(limits) is RiskLimitSet
+E       AssertionError: assert &lt;enum 'RiskCode'&gt; is RiskLimitSet
+E        +  where &lt;enum 'RiskCode'&gt; = type(&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;)
+
+tests/unit/risk/test_guard_selection.py:981: AssertionError</failure></testcase></testsuite></testsuites>

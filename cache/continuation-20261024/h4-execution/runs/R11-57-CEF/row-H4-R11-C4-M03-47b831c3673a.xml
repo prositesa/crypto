@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.569" timestamp="2026-10-24T07:34:26.402965+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_guard_selection" name="test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]" time="0.010"><failure message="AssertionError: read a forbidden ceiling source">change = 'current', code = None
+
+    @pytest.mark.parametrize(
+        ("change", "code"),
+        [
+            ("unavailable", RiskCode.GUARD_UNAVAILABLE),
+            ("one-ns-stale", RiskCode.GUARD_UNAVAILABLE),
+            ("future", RiskCode.GUARD_UNAVAILABLE),
+            ("ceiling-hash", RiskCode.GUARD_UNAVAILABLE),
+            ("unrestored", RiskCode.GUARD_BLOCKED),
+            ("stale-flag", RiskCode.GUARD_BLOCKED),
+            ("oldest-fresh", None),
+            ("current", None),
+        ],
+    )
+    def test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard(
+        change: str, code: RiskCode | None
+    ) -&gt; None:
+        """Missing, old, future or mismatched facts are not selected: NTC.GUARD_UNAVAILABLE, which
+        P4:1764 gives for missing or old facts. An unrestored or stale flag is a per-venue fact the
+        selection keeps, and L0 closes that venue with NTC.GUARD_BLOCKED (P4:1765; A7 at P4:1621,
+        each exchange stops alone). Both close the entry; the slice text's GUARD_UNAVAILABLE for
+        the flags is this reading's one difference, reported for the lead's sign-off."""
+        intent, inputs, offline, state, derived, policy = _live()
+        snapshot, view = policy.guard, policy.ceiling
+        assert snapshot is not None
+        assert view is not None
+        now = inputs.now_utc_ns
+        venue = snapshot.venues[BINANCE]
+        facts: GuardFacts | None = {
+            "unavailable": None,
+            "one-ns-stale": replace(snapshot, as_of_ns=now - policy.max_guard_age_ns - 1),
+            "future": replace(snapshot, as_of_ns=now + 1),
+            "ceiling-hash": replace(snapshot, ceiling_set_sha256="b" * 64),
+            "unrestored": replace(snapshot, venues={BINANCE: replace(venue, unrestored=True)}),
+            "stale-flag": replace(snapshot, venues={BINANCE: replace(venue, stale=True)}),
+            "oldest-fresh": replace(snapshot, as_of_ns=now - policy.max_guard_age_ns),
+            "current": snapshot,
+        }[change]
+        live = StaticGuard(view=view, snapshot=facts)
+&gt;       selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=now,
+            max_age_ns=policy.max_guard_age_ns,
+            live_leverage=_bounds(policy),
+        )
+
+tests/unit/risk/test_guard_selection.py:362: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/inputs.py:610: in select_guard
+    return read_guard(
+src/trader/risk/inputs.py:570: in read_guard
+    return _select_virtual(
+src/trader/risk/inputs.py:509: in _select_virtual
+    ceiling = _read_ceiling(virtual_guard)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:435: in _read_ceiling
+    view = source.ceilings()
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;tests.unit.risk.test_guard_selection._Forbidden object at 0x7f3c4288ba10&gt;
+
+    def ceilings(self) -&gt; CeilingView:
+&gt;       raise AssertionError("read a forbidden ceiling source")
+E       AssertionError: read a forbidden ceiling source
+
+tests/unit/risk/test_guard_selection.py:113: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_guard_selection" name="test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard" time="0.008"><failure message="AssertionError: read a forbidden ceiling source">def test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard() -&gt; None:
+        intent, inputs, _limits, _state, _derived, policy = _live()
+        assert policy.guard is not None
+        assert policy.ceiling is not None
+        live = StaticGuard(view=policy.ceiling, snapshot=policy.guard)
+        live_leverage, virtual_leverage = _bounds(policy), _bounds(policy)
+&gt;       selection = select_guard(
+            LIVE,
+            live_ceilings=live,
+            live_facts=live,
+            virtual_guard=_Forbidden(),
+            now_utc_ns=inputs.now_utc_ns,
+            max_age_ns=policy.max_guard_age_ns,
+            live_leverage=live_leverage,
+            virtual_leverage=virtual_leverage,
+        )
+
+tests/unit/risk/test_guard_selection.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/risk/inputs.py:610: in select_guard
+    return read_guard(
+src/trader/risk/inputs.py:570: in read_guard
+    return _select_virtual(
+src/trader/risk/inputs.py:509: in _select_virtual
+    ceiling = _read_ceiling(virtual_guard)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/risk/inputs.py:435: in _read_ceiling
+    view = source.ceilings()
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;tests.unit.risk.test_guard_selection._Forbidden object at 0x7f3c42ab42d0&gt;
+
+    def ceilings(self) -&gt; CeilingView:
+&gt;       raise AssertionError("read a forbidden ceiling source")
+E       AssertionError: read a forbidden ceiling source
+
+tests/unit/risk/test_guard_selection.py:113: AssertionError</failure></testcase></testsuite></testsuites>

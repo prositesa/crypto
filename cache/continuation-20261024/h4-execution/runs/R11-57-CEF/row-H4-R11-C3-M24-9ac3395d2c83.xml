@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="2.057" timestamp="2026-10-24T07:33:50.306168+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.ctl.test_native_guard_policy_binding" name="test_simulation_takes_no_safe_box_canary" time="0.359"><failure message="Failed: DID NOT RAISE PaperGuardUnavailable">def test_simulation_takes_no_safe_box_canary() -&gt; None:
+        runtime = native_risk._runtime(book=RiskBook.SIMULATION)
+        owner = _owner(runtime)
+        canary = MappingProxyType({VenueId.BINANCE: _CANARY})
+&gt;       with pytest.raises(guard.PaperGuardUnavailable):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperGuardUnavailable
+
+tests/unit/ctl/test_native_guard_policy_binding.py:1125: Failed</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_only_paper_copies_the_safe_box_canary[SIMULATION]" time="0.007"><failure message="Failed: DID NOT RAISE ValueError">book = &lt;RiskBook.SIMULATION: 'SIMULATION'&gt;
+
+    @pytest.mark.parametrize("book", [RiskBook.SIMULATION, RiskBook.BACKTEST, RiskBook.LIVE])
+    def test_only_paper_copies_the_safe_box_canary(book: RiskBook) -&gt; None:
+        _root, profile = _owned_root()
+        canary = MappingProxyType({VenueId.BINANCE: _CANARY})
+&gt;       with pytest.raises(ValueError, match="only PAPER"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_paper_guard_source.py:590: Failed</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_only_paper_copies_the_safe_box_canary[BACKTEST]" time="0.007"><failure message="Failed: DID NOT RAISE ValueError">book = &lt;RiskBook.BACKTEST: 'BACKTEST'&gt;
+
+    @pytest.mark.parametrize("book", [RiskBook.SIMULATION, RiskBook.BACKTEST, RiskBook.LIVE])
+    def test_only_paper_copies_the_safe_box_canary(book: RiskBook) -&gt; None:
+        _root, profile = _owned_root()
+        canary = MappingProxyType({VenueId.BINANCE: _CANARY})
+&gt;       with pytest.raises(ValueError, match="only PAPER"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_paper_guard_source.py:590: Failed</failure></testcase><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_only_paper_copies_the_safe_box_canary[LIVE]" time="0.007"><failure message="Failed: DID NOT RAISE ValueError">book = &lt;RiskBook.LIVE: 'LIVE'&gt;
+
+    @pytest.mark.parametrize("book", [RiskBook.SIMULATION, RiskBook.BACKTEST, RiskBook.LIVE])
+    def test_only_paper_copies_the_safe_box_canary(book: RiskBook) -&gt; None:
+        _root, profile = _owned_root()
+        canary = MappingProxyType({VenueId.BINANCE: _CANARY})
+&gt;       with pytest.raises(ValueError, match="only PAPER"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_paper_guard_source.py:590: Failed</failure></testcase></testsuite></testsuites>

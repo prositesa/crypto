@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary",
+   "kind": "failed",
+   "fingerprint": "1da987173548549e03098ebaaee17be6b22aa1157d771c58158277915ca0e56b",
+   "lines": [
+    "E       AssertionError: assert 'guard facts: PAPER unavailable (facts of another source)' == 'guard facts: PAPER'",
+    "E",
+    "E         - guard facts: PAPER",
+    "E         + guard facts: PAPER unavailable (facts of another source)"
+   ]
+  },
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary",
+   "kind": "failed",
+   "fingerprint": "3e666de12c1d8e950be6390f672572331bc6d3dc3bf2631b297ed10805650c8d",
+   "lines": [
+    "E       Failed: DID NOT RAISE PaperGuardUnavailable"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,45 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused",
+   "kind": "failed",
+   "fingerprint": "53523a6f2849f41b6f653fa5c484d44054252529b3d46973ffd335dce545f13a",
+   "lines": [
+    "E       AssertionError: assert [] == [('ETHUSDT', <PositionDirection.SHORT: 'SHORT'>)]",
+    "E",
+    "E         Right contains one more item: ('ETHUSDT', <PositionDirection.SHORT: 'SHORT'>)",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         'ETHUSDT',",
+    "E         -         <PositionDirection.SHORT: 'SHORT'>,",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+   "kind": "failed",
+   "fingerprint": "38f991c9c20733f2eabc0124e22726ef2271abb0d9c42987d87b03eef058189c",
+   "lines": [
+    "E       AssertionError: assert () == (HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trad",
+    "E",
+    "E         Right contains one more item: HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quant...let=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000000000000000000')",
+    "E",
+    "E         Full diff:",
+    "E         + ()",
+    "E         - (",
+    "E         -     HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('0.030'), entry_price=Decimal('82760.00'), liquidation_price=Decimal('41793.8'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('1241.4'), margin_asset='USDT', stop_price=Decimal('81518.60'), trade_ref='trd_01JA0000000",
+    "E         - )"
+   ]
+  }
+ ],
+ "skips": {}
+}

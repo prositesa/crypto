@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.642" timestamp="2026-10-24T07:34:04.759779+00:00" hostname="acfdec11f626"><testcase classname="tests.unit.risk.test_paper_guard_source" name="test_current_guard_time_comes_only_from_the_original_supported_clock" time="0.010"><failure message="Failed: DID NOT RAISE PaperGuardUnavailable">def test_current_guard_time_comes_only_from_the_original_supported_clock() -&gt; None:
+        root, _profile = _owned_root()
+        with pytest.raises(guard.PaperGuardUnavailable):
+            guard._guard_now(root, cast("SystemClock", ManualClock(1)))
+        # The root holds no usable offset for this host clock reading: no host fallback.
+&gt;       with pytest.raises(guard.PaperGuardUnavailable):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperGuardUnavailable
+
+tests/unit/risk/test_paper_guard_source.py:519: Failed</failure></testcase></testsuite></testsuites>

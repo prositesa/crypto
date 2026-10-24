@@ -1,0 +1,26 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary",
+   "kind": "failed",
+   "fingerprint": "3e666de12c1d8e950be6390f672572331bc6d3dc3bf2631b297ed10805650c8d",
+   "lines": [
+    "E       Failed: DID NOT RAISE PaperGuardUnavailable"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_a_copied_canary_is_an_exact_venue_map_with_its_exact_scope[scope-without-canary]",
+   "kind": "failed",
+   "fingerprint": "3e666de12c1d8e950be6390f672572331bc6d3dc3bf2631b297ed10805650c8d",
+   "lines": [
+    "E       Failed: DID NOT RAISE PaperGuardUnavailable"
+   ]
+  }
+ ],
+ "skips": {}
+}

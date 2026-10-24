@@ -1,0 +1,42 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary",
+   "kind": "failed",
+   "fingerprint": "3e666de12c1d8e950be6390f672572331bc6d3dc3bf2631b297ed10805650c8d",
+   "lines": [
+    "E       Failed: DID NOT RAISE PaperGuardUnavailable"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary[SIMULATION]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary[BACKTEST]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_paper_guard_source.py::test_only_paper_copies_the_safe_box_canary[LIVE]",
+   "kind": "failed",
+   "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {}
+}

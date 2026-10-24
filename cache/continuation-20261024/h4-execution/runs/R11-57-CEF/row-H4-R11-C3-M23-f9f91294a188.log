@@ -1,0 +1,62 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_paper_selects_and_binds_the_copied_safe_box_canary ____________
+
+    def test_paper_selects_and_binds_the_copied_safe_box_canary() -> None:
+        """C3 implements C4's VirtualGuardSource: PAPER copies only the canary block (P4:1766)."""
+        runtime = native_risk._runtime()
+        owner, repository = _owner(runtime), runtime.clock_bundle.repository
+        assert isinstance(owner, VirtualGuardSource)
+        configuration = runtime.configuration
+        assert configuration is not None
+        selected = configuration.risk_selection()
+        assert selected is not None
+        max_age = selected.controls.facts_max_age_ns
+        flat, _flat_origin = owner.snapshot()
+        # The last safe-box facts: a halted, latched, fully used live book with a canary.
+        live = replace(
+            flat,
+            halt=True,
+            total_latch=True,
+            open_count=7,
+            headroom_total_usd=Decimal(1),
+            venues={VenueId.BINANCE: replace(flat.venues[VenueId.BINANCE], canary=_CANARY)},
+        )
+        account = runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+        assert account is not None
+        now = account.as_of_utc_ns + max_age // 2
+        common: dict[str, Any] = {
+            "live_ceilings": None,
+            "virtual_guard": owner,
+            "now_utc_ns": now,
+            "max_age_ns": max_age,
+        }
+        copied = select_guard(
+            RiskBook.PAPER,
+            live_facts=_LastSafeBoxFacts(live),
+            canary_other_venues=CanaryOtherVenues.PAUSE,
+            **common,
+        )
+        absent = select_guard(RiskBook.PAPER, live_facts=None, **common)
+>       assert copied.note == "guard facts: PAPER"
+E       AssertionError: assert 'guard facts: PAPER unavailable (facts of another source)' == 'guard facts: PAPER'
+E         
+E         - guard facts: PAPER
+E         + guard facts: PAPER unavailable (facts of another source)
+
+tests/unit/ctl/test_native_guard_policy_binding.py:1078: AssertionError
+___________________ test_simulation_takes_no_safe_box_canary ___________________
+
+    def test_simulation_takes_no_safe_box_canary() -> None:
+        runtime = native_risk._runtime(book=RiskBook.SIMULATION)
+        owner = _owner(runtime)
+        canary = MappingProxyType({VenueId.BINANCE: _CANARY})
+>       with pytest.raises(guard.PaperGuardUnavailable):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PaperGuardUnavailable
+
+tests/unit/ctl/test_native_guard_policy_binding.py:1125: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary
+FAILED tests/unit/ctl/test_native_guard_policy_binding.py::test_simulation_takes_no_safe_box_canary
+2 failed in 2.13s

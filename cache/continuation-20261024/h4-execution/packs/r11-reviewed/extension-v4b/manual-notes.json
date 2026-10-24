@@ -1,0 +1,502 @@
+{
+  "C5-M01": {
+    "oracle_kind": "FORBIDDEN_REDUCTION_READ_ASSERTION",
+    "reason": "The original reduction fixtures provide only their own account and replace repository.read/reservation_views with _never AssertionError traps. Skipping reduction classification reaches the explicitly forbidden stored-book/entry read before any packet result.",
+    "status": "READY"
+  },
+  "C5-M03": {
+    "oracle_kind": "PIN_LOG_ASSERTION",
+    "reason": "FixedClock repeats its last value, so a second read does not create a fixture exhaustion error. The exact packet test requires zero decision-clock reads with StageA and the logged test requires depth/guard/bound/stage-a without pin; unconditional pin fails these direct observations.",
+    "status": "READY"
+  },
+  "C5-M04": {
+    "oracle_kind": "GATE_CODE_ASSERTION",
+    "reason": "A valid working value twice its ceiling must be carried as CLASS_VIOLATION in packet.policy.gate_codes before evaluation. Replacing it with empty codes fails this exact direct tuple assertion.",
+    "status": "READY"
+  },
+  "C5-M06": {
+    "oracle_kind": "ORIGINAL_SELECTOR_MAPPING",
+    "reason": "The retained tests list includes absent test_collect_book_reads_every_book_instrument_without_a_candidate_guard_or_limits. The other named key-union oracle is real, but no original selector may be silently removed or renamed; keep inherited mapping debt blocked.",
+    "status": "BLOCKED"
+  },
+  "C5-M07": {
+    "oracle_kind": "INSTRUMENT_KEY_UNION_ASSERTION",
+    "reason": "The valid held-case fixture independently assigns SOL to a working entry, XRP to a position and ETH to a reservation. Removing working keys loses SOL from the explicit asked-key and fact-key sets.",
+    "status": "READY"
+  },
+  "C5-M08": {
+    "oracle_kind": "INSTRUMENT_KEY_UNION_ASSERTION",
+    "reason": "The same independently allocated ETH reservation is present only through ledger reservation views. Removing reservation keys loses ETH from exact quote requests and all instrument fact collections.",
+    "status": "READY"
+  },
+  "C5-M09": {
+    "oracle_kind": "SECOND_VENUE_CARRY_ASSERTION",
+    "reason": "A valid stale Bybit account must be preserved as read before ruleMV0 excludes its equity. The primary directly compares packet.inputs.accounts with both accounts before equity/economics checks, so filtering it out is detected even if sizing stays safe.",
+    "status": "READY"
+  },
+  "C5-M10": {
+    "oracle_kind": "FORBIDDEN_LIVE_SWITCH_COUNTER",
+    "reason": "The virtual primary uses FakeVenueStatus activation_reads and FakeLiveAuthorization reads, requiring both0 after collection. Unconditional activation reads increment the observed counter without donating LIVE authority.",
+    "status": "READY"
+  },
+  "C5-M11": {
+    "oracle_kind": "FORBIDDEN_LIVE_SWITCH_COUNTER",
+    "reason": "The same PAPER collection must not call injected live_authorization; removing only the LIVE condition increments consent.reads and violates the explicit(0,0) counter assertion.",
+    "status": "READY"
+  },
+  "C5-M12": {
+    "oracle_kind": "CANARY_SCOPE_ASSERTION",
+    "reason": "The PAUSE case records the actual copied canary and its scope in StaticVirtualGuard before policy use. Passing None changes virtual.scopes from[PAUSE] to[None], a direct assertion before any gate masking.",
+    "status": "READY"
+  },
+  "C5-M13": {
+    "oracle_kind": "FULL_PACKET_AND_VERDICT_ASSERTION",
+    "reason": "The entry fixture requires exact equality with its independently supplied approved baseline and then exact policy equality. Omitting the selected virtual leverage makes the bound unknown and changes that verdict/policy assertion.",
+    "status": "READY"
+  },
+  "C5-M14": {
+    "oracle_kind": "REFERENCE_LITERAL_ASSERTION",
+    "reason": "A real stored ledger reference is set to12345 with no virtual account. The collected policy must state exactly12345; returning None loses the direct literal assertion.",
+    "status": "READY"
+  },
+  "C5-M15": {
+    "oracle_kind": "REFERENCE_LITERAL_ASSERTION",
+    "reason": "A genuine initialized ephemeral SIMULATION has starting equity10000 while a separate supplied state says12345. Its original primary requires the virtual scalar10000, so falling through to stored reference fails that literal assertion.",
+    "status": "READY"
+  },
+  "C5-M16": {
+    "oracle_kind": "FULL_PACKET_AND_VERDICT_ASSERTION",
+    "reason": "Dropping depth is schema-valid unknown data but closes the actual entry instead of reproducing the approved fixture. The first baseline-answer equality, and later exact RiskInputs equality, observe the missing market depth.",
+    "status": "READY"
+  },
+  "C5-M17": {
+    "oracle_kind": "SESSION_FACT_ASSERTION",
+    "reason": "The TradFi read case supplies a concrete schedule and requires collected MarketFacts equal its original and sessions_as_of_utc_ns==NOW. Skipping the read changes those direct fields before its independently expected STATS_UNAVAILABLE refusal.",
+    "status": "READY"
+  },
+  "C5-M18": {
+    "oracle_kind": "FULL_PACKET_AND_VERDICT_ASSERTION",
+    "reason": "The integrity fixture enables a fresh clean fact. Omitting it leaves an unknown gate instead of the independently approved baseline, caught by the first verdict equality and exact market/policy comparisons.",
+    "status": "READY"
+  },
+  "C5-M23": {
+    "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+    "reason": "FixedStageA(unavailable=True) intentionally raises NativeStageAUnavailable(the fixture producer is unavailable). The original own-clock case expects collector to return stage_a=None and pin once. Re-raising escapes RiskCollector.collect/_collect through asyncio.run before log/packet assertions.",
+    "status": "BLOCKED"
+  },
+  "C5-M24": {
+    "oracle_kind": "FULL_PACKET_STAGE_A_ASSERTION",
+    "reason": "The approved entry's NativeStageA is actually collected but dropping it from PreviewPacket removes the engine's derived evidence. Baseline verdict equality and packet.stage_a-is-not-None assertions detect this safe refusal/data loss.",
+    "status": "READY"
+  },
+  "C5-M25": {
+    "oracle_kind": "FULL_PACKET_MAPPING_ASSERTION",
+    "reason": "StageA retains the fixture's original coin mappings; replacing them by() changes RiskInputs and the independently approved baseline. No mapping is synthesized by the oracle; exact packet.inputs equality also checks it.",
+    "status": "READY"
+  },
+  "C5-M26": {
+    "oracle_kind": "FULL_PACKET_FUNDING_ASSERTION",
+    "reason": "Actual funding port observations belong in the collected policy. Empty funding changes the independently approved baseline/policy equality; missing data remains schema-valid and safely rejected rather than credited as import error.",
+    "status": "READY"
+  },
+  "C5-M27": {
+    "oracle_kind": "NATIVE_CLOSED_SCOPE_ASSERTION",
+    "reason": "The actual native listing is read, a malformed refresh closes its private RISK_LISTING scope while history remains, then projection must be None. Ignoring _market_blocked returns old filters and fails that direct unavailable assertion.",
+    "status": "READY"
+  },
+  "C5-M28": {
+    "oracle_kind": "FAMILY_BRACKET_ASSERTION",
+    "reason": "synthetic_paper_table explicitly returns None for COIN_M family on a USD_M segment. The primary directly expects the CRYPTO table tuple, so the forced inverse family returns() and fails an actual table assertion, not a constructor exception.",
+    "status": "READY"
+  },
+  "C5-M29": {
+    "oracle_kind": "CORRECTED_CLOCK_ASSERTION",
+    "reason": "The genuine repository clock must be None before owned sampling and after invalidation, and equal the virtual account's corrected time between them. Raw native clock reads break these exact availability/time assertions.",
+    "status": "READY"
+  },
+  "C5-M30": {
+    "oracle_kind": "FACT_AGE_ASSERTION",
+    "reason": "The retained explicit future-facts and direct early-read tests require guard=None and the stale note for a read after the pinned moment. Removing selection's current-age check returns actual facts and fails these direct tuple comparisons.",
+    "status": "READY"
+  },
+  "C5-M31": {
+    "oracle_kind": "UNKNOWN_OPERATING_ASSERTION",
+    "reason": "Replacing an actually read healthy operating row by None builds explicit UNKNOWN fields. The original approved baseline and exact collected RiskInputs comparison detect that conservative but incorrect loss of read facts.",
+    "status": "READY"
+  },
+  "C6-M01": {
+    "oracle_kind": "COLLECTED_STATISTICS_ASSERTION",
+    "reason": "PolicyTerms.policy defaults a missing book_terms to its configured empty statistics, so this mutation is a valid call. The named complete-policy test directly compares actual StageA stress moves/clusters, while the independent preview refuses missing statistics.",
+    "status": "READY"
+  },
+  "C6-M02": {
+    "oracle_kind": "COLLECTED_STATISTICS_ASSERTION",
+    "reason": "Removing clusters leaves the configured empty tuple without raising. The current direct policy.book_terms.clusters comparison against the retained StageA matrix detects it before any later kernel result.",
+    "status": "READY"
+  },
+  "C6-M03": {
+    "oracle_kind": "COLLECTED_STATISTICS_ASSERTION",
+    "reason": "Removing stress_moves leaves an empty configured map. The complete-policy test compares actual retained StageA moves exactly and the ordinary preview needs them, providing named direct assertion witnesses.",
+    "status": "READY"
+  },
+  "C6-M04": {
+    "oracle_kind": "CONTROL_UNITS_ASSERTION",
+    "reason": "Defaults explicitly distinguish verdict age5000ms from guard facts age3000ms, and the row-change tests change each key alone. Reading verdict life from guard age violates the direct unit equality and field/hash isolation assertions.",
+    "status": "READY"
+  },
+  "C6-M05": {
+    "oracle_kind": "CONTROL_HASH_ASSERTION",
+    "reason": "The actual intent-TTL HUMAN row changes60seconds to61. Pinning60 ignores that row, so the direct changed-term set/value and policy hash assertions fail.",
+    "status": "READY"
+  },
+  "C6-M06": {
+    "oracle_kind": "CONTROL_HASH_ASSERTION",
+    "reason": "A fence-margin HUMAN row changes0.02 to0.03. The original named function requires exactly that term and policy hash to change; pinning0.02 loses those assertions.",
+    "status": "READY"
+  },
+  "C6-M07": {
+    "oracle_kind": "METHOD_HASH_ASSERTION",
+    "reason": "The actual classC method test reconstructs Settings with one valid changed method constant and requires the corresponding RiskMethod attribute and hash to match. Pinning cvar_alpha0.975 fails that literal changed-value assertion.",
+    "status": "READY"
+  },
+  "C6-M08": {
+    "oracle_kind": "METHOD_HASH_ASSERTION",
+    "reason": "The method test changes funding_intervals from3 to4 and directly requires terms.funding_intervals==terms.method.funding_intervals plus changed policy hash. Constant3 fails this actual assertion.",
+    "status": "READY"
+  },
+  "C6-M09": {
+    "oracle_kind": "UNKEYED_LITERAL_ASSERTION",
+    "reason": "The explicit unkeyed price age is7seconds while configured account age differs. The original settings-to-terms test requires exactly7seconds; substituting account age violates that direct value equality.",
+    "status": "READY"
+  },
+  "C6-M10": {
+    "oracle_kind": "UNKEYED_LITERAL_ASSERTION",
+    "reason": "The stated stop and entry slippages are1 and15bps. Substituting entry for stop changes the direct(1,15) policy tuple, with distinct literal fixture values.",
+    "status": "READY"
+  },
+  "C6-M11": {
+    "oracle_kind": "UNKNOWN_AGE_ASSERTION",
+    "reason": "The settings test states operating age9seconds, and another real engine case explicitly supplies None to close that gate. Hard-coded10seconds fails the literal policy tuple and can wrongly approve the unknown-age case; both are named assertions.",
+    "status": "READY"
+  },
+  "C6-M12": {
+    "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+    "reason": "Runtime _risk_selection independently builds USER_SET from its HUMAN limit rows. Returning REGISTRY_DEFAULT only from _offline_limits causes _configured_model status mismatch and raw ValueError(the runtime was built from other settings) on valid same-rows composition before positive limit assertions.",
+    "status": "BLOCKED"
+  },
+  "C6-M13": {
+    "oracle_kind": "DID_NOT_RAISE",
+    "reason": "OTHER_SETTINGS changes only configured starting equity for one parameter. Dropping that independent match admits different runtime/settings into _engine; the original pytest.raises(ValueError,built from other settings) loses its required refusal.",
+    "status": "READY"
+  },
+  "C6-M14": {
+    "oracle_kind": "DID_NOT_RAISE",
+    "reason": "The retained other-settings function includes the isolated taker-fee change. Removing that guard allows an otherwise matching engine composition, so its expected built-from-other-settings ValueError no longer occurs.",
+    "status": "READY"
+  },
+  "C6-M16": {
+    "oracle_kind": "DID_NOT_RAISE",
+    "reason": "The TTL-only OTHER_SETTINGS row changes configured controls while other operands agree. Removing controls matching accepts that mixed runtime, detected by its actual expected ValueError boundary.",
+    "status": "READY"
+  },
+  "C6-M17": {
+    "oracle_kind": "OWNED_GUARD_IDENTITY_ASSERTION",
+    "reason": "The direct own-sources test requires guards.virtual exactly{book:runtime.guard}, before preview. Passing None violates this retained book/source mapping assertion and the approved entry positive.",
+    "status": "READY"
+  },
+  "C6-M18": {
+    "oracle_kind": "OWNED_BOUND_IDENTITY_ASSERTION",
+    "reason": "The own-sources test directly requires virtual_leverage exactly{book:injected_bound}; removing the bound changes that dictionary before later engine processing.",
+    "status": "READY"
+  },
+  "C6-M19": {
+    "oracle_kind": "SEMANTIC_ORACLE_STRENGTH_REVIEW",
+    "reason": "The designated preview asserts approval/hash labels but never directly compares the injected listing identity or read counter. Ignoring it substitutes native owned filters, whose exact differing field must be proven to govern this case. No source inspection here establishes a unique deciding difference; do not infer a fresh kill or invent another selector.",
+    "status": "BLOCKED"
+  },
+  "C6-M20": {
+    "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+    "reason": "The own-sources positive deliberately omits instruments so the root must build OwnedInstruments. Setting owned=instruments leaves None and SyntheticBrackets.__init__ raises TypeError(an InstrumentSource names each instrument's family) before port/preview assertions.",
+    "status": "BLOCKED"
+  },
+  "C6-M21": {
+    "oracle_kind": "RELEASE_HASH_ASSERTION",
+    "reason": "The independent _oracle frames each physical source's path,length,bytes rather than calling production. Dropping paths changes its direct equality, and the original source-copy edit/rename controls remain named assertions.",
+    "status": "READY"
+  },
+  "C6-M22": {
+    "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+    "reason": "Omitting trader/risk from RISK_RELEASE_SOURCES fails the independent running-tree hash assertion. Its other retained selector uses mutated RISK_RELEASE_SOURCES in _copy_sources, creates no trader/risk directory, then writes trader/risk/notes.txt and raises FileNotFoundError(errno2) before its later assertion. Preserve this mixed source/fixture lineage under current driver, not import credit.",
+    "status": "BLOCKED"
+  },
+  "C6-M23": {
+    "oracle_kind": "DID_NOT_RAISE",
+    "reason": "Each actual INEXACT field is supplied to UnkeyedTerms inside the first pytest.raises(TypeError,unkeyed terms). Removing exact-type validation lets these invalid declarations through that isolated expected boundary before root checks.",
+    "status": "READY"
+  },
+  "C6-M24": {
+    "oracle_kind": "STATIC_KEY_REFERENCE_ASSERTION",
+    "reason": "The K8 named test parses production AST and excludes docstrings/config defaults. Splitting the only production exact lambda_d key constant preserves numeric string evaluation but removes its statically mandated read; the independent unread/read-map assertions detect this source-reference contract, not unsafe arithmetic.",
+    "status": "READY"
+  },
+  "C6-M29": {
+    "oracle_kind": "CONTROL_HASH_ASSERTION",
+    "reason": "Changing the depth-age key to4999ms must change only gate_policy.depth_snapshot_max_age_ns and its policy hash; tying it to verdict age ignores that declared control row.",
+    "status": "READY"
+  },
+  "C6-M30": {
+    "oracle_kind": "PORT_IDENTITY_ASSERTION",
+    "reason": "The valid two-loss outcomes reader must be the collector's exact reader before its INV_LOSS_CHASING refusal; replacing it by None fails the first explicit identity assertion.",
+    "status": "READY"
+  },
+  "C6-M31": {
+    "oracle_kind": "PORT_IDENTITY_AND_GATE_ASSERTION",
+    "reason": "The own-sources test compares every venue port by identity before any dry run; the integrity positive additionally requires approval for a fresh clean injected fact, unlike missing integrity.",
+    "status": "READY"
+  },
+  "C6-M32": {
+    "oracle_kind": "BOOK_ROUTING_ASSERTION",
+    "reason": "The book_runtime fixture includes PAPER and SIMULATION. The direct guards.virtual dictionary equality requires the runtime's actual book, so a fixed SIMULATION key fails PAPER without relying on a later verdict.",
+    "status": "READY"
+  },
+  "C6-M33": {
+    "oracle_kind": "BOOK_ROUTING_ASSERTION",
+    "reason": "The same genuine PAPER runtime directly requires virtual_leverage keyed by its own book and the injected bound object; fixed SIMULATION routing changes that dictionary assertion.",
+    "status": "READY"
+  },
+  "C6-M34": {
+    "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+    "reason": "Native _risk_selection independently builds configured limits from the actual0.004 row. Mutated _offline_limits pins0.005; valid same-rows _engine composition reaches _configured_model content-hash mismatch and raises ValueError(the runtime was built from other settings) before the positive limit assertions.",
+    "status": "BLOCKED"
+  },
+  "C6-M35": {
+    "oracle_kind": "DID_NOT_RAISE",
+    "reason": "A HUMAN limit row equal to its default preserves content_hash but changes status to USER_SET. Removing only status comparison admits this mismatched runtime; the exact pytest.raises(ValueError,built from other settings) loses its refusal.",
+    "status": "READY"
+  },
+  "C6-M37": {
+    "oracle_kind": "DID_NOT_RAISE",
+    "reason": "The entry_slippage_bps inexact fixture is float1.5. Allowing float lets the first UnkeyedTerms constructor escape its pytest.raises(TypeError,unkeyed terms); no root/import error is used.",
+    "status": "READY"
+  },
+  "C6-M38": {
+    "oracle_kind": "DID_NOT_RAISE",
+    "reason": "The test changes only risk_package.__file__ to another source tree. Removing the split-tree guard still hashes the existing domain root, so the named pytest.raises(ValueError,different source trees) no longer raises.",
+    "status": "READY"
+  },
+  "C7-CITE": {
+    "oracle_kind": "CITATION_ASSERTION",
+    "reason": "All3 retained refusals require their actual committed record to cite independently hashed guard bytes, ceiling and facts_seq. _committed first asserts receipt existence, so either publication loss or missing citations has a designated assertion before record unpacking.",
+    "status": "READY"
+  },
+  "C7-CITE-EARLY": {
+    "oracle_kind": "EARLY_CITATION_ASSERTION",
+    "reason": "The named injected _derived failure happens after packet policy exists; the engine must record the existing facts' citations despite rejecting evaluation. Both retained cases assert the actual committed record's independent citations.",
+    "status": "READY"
+  },
+  "C7-CITE-EXHAUST": {
+    "oracle_kind": "CITATION_AND_TIME_ASSERTION",
+    "reason": "The lost=4 case exhausts exactly the attempt bound and requires its fault record to cite the latest judged policy and original packet moment. Empty citations/unread time are observed by receipt/citation/time assertions.",
+    "status": "READY"
+  },
+  "C7-EXPIRE-PACKET": {
+    "oracle_kind": "OWNED_EXPIRY_ASSERTION",
+    "reason": "Both original parameter cases distinguish owned time from packet time; without owned time the reservation must remain counted and collection count stays2. Packet-driven expiry violates those explicit retained assertions.",
+    "status": "READY"
+  },
+  "C7-LOCKED-EXHAUST": {
+    "oracle_kind": "INV20_PUBLICATION_ASSERTION",
+    "reason": "For the same under-lock reduction with every commit Stale, INV20 still requires the approved reduction, one journal failure and bounded calls. Treating exhaustion as an increase changes that direct answer equality.",
+    "status": "READY"
+  },
+  "C7-LOCKED-SETTLE": {
+    "oracle_kind": "INV20_PUBLICATION_ASSERTION",
+    "reason": "The queued first account makes protection widening an increase; under lock the next account makes it a reduction. With tap failing, it must equal approved direct reduction and journal the failure; increase settlement incorrectly refuses it, failing answer equality.",
+    "status": "READY"
+  },
+  "C7-M06": {
+    "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+    "reason": "A real entry holds admission while StalledDepth waits on release. The same-loop CLOSE must finish before releasing it. Adding admission to the reduction deadlocks that valid close and asyncio.wait_for(engine.evaluate(close),timeout=10) raises call-phase builtins.TimeoutError(empty message); this is the existing semantic INV20 witness, not a driver/resource timeout.",
+    "status": "BLOCKED"
+  },
+  "C7-M07": {
+    "oracle_kind": "INV20_RETURN_ASSERTION",
+    "reason": "For failing tap and even failing EmergencyJournal, valid CLOSE/REDUCE/MOVE_PROTECTION must return the exact approved direct reduction, journal/count where possible. _refused(AUDIT_WRITE_FAILED) changes those direct answer/effect assertions.",
+    "status": "READY"
+  },
+  "C7-M08": {
+    "oracle_kind": "OWNED_EXPIRY_ASSERTION",
+    "reason": "The held reservation is expired only at independently owned corrected time before collection. The named owned-time test directly checks expired_at_ns equals that time and stored context has no reservation, with provider time explicitly different.",
+    "status": "READY"
+  },
+  "C7-M09": {
+    "oracle_kind": "ORIGINAL_ANCHOR_MAPPING",
+    "reason": "The original whole-file verifier condition occurs0 in current engine; verification is now delegated through the current view-aware helper. Retain the original exact mutation and selector; no invented verifier reanchor or bypass proof.",
+    "status": "BLOCKED"
+  },
+  "C7-M10": {
+    "oracle_kind": "DUPLICATE_NO_RECOLLECTION_ASSERTION",
+    "reason": "The original conflict test requires a second distinct request under a held intent ID to leave source.calls/root/tap unchanged and return duplicate codes. Ignoring lookup conflict can still be safely refused by commit but violates the direct no-recollection counter.",
+    "status": "READY"
+  },
+  "C7-M11": {
+    "oracle_kind": "BOUNDED_RETRY_ASSERTION",
+    "reason": "The lost=1 commit stub returns Stale once. The original test first requires2 collections and a later executable approval; returning _unwritten at the first Stale breaks those exact bounded-retry assertions.",
+    "status": "READY"
+  },
+  "C7-M12": {
+    "oracle_kind": "CASH_REFUSAL_ASSERTION",
+    "reason": "The real typed CashBudgetRejected fixture requires a committed INSUFFICIENT_MARGIN-only rejection with citations/no reservation. Ignoring it retries/exhausts instead, detected by the exact code and receipt assertions.",
+    "status": "READY"
+  },
+  "C7-M13": {
+    "oracle_kind": "ATOMIC_TAP_ASSERTION",
+    "reason": "The actual second tap append raises AuditWriteError inside pytest.raises. Swapping the owned root first still raises but violates the direct root-is-old/lookup-is-None atomicity assertions and the increase failing-tap root check.",
+    "status": "READY"
+  },
+  "C7-M14": {
+    "oracle_kind": "DETACHED_AUDIT_GRAPH_ASSERTION",
+    "reason": "TapSpy retains the exact record handed to it. The primary mutates its nested verdict then requires a separately read stored receipt equal the original unit. _model revalidates shape without seal verification, so the alias is observed by an actual JSON equality rather than presumed raw integrity exception.",
+    "status": "READY"
+  },
+  "C7-M15": {
+    "oracle_kind": "SEMANTIC_EXCEPTION_REVIEW",
+    "reason": "The original other parameter raises OSError(disk full) at the second tap callback and expects AuditWriteError wrapping. Re-raising escapes the pytest.raises(AuditWriteError) context as raw OSError before root assertions. Keep this exact semantic wrapper contract for future row-specific policy review.",
+    "status": "BLOCKED"
+  },
+  "C7-M16": {
+    "oracle_kind": "PROTECTION_NO_ID_ASSERTION",
+    "reason": "The valid widening produces a protection approval but no reservation or ID call. Unconditional _reservation_id either names an observed ID or is caught by _judge as wrong refusal; the named positive protection-approval and empty-ID assertions expose it.",
+    "status": "READY"
+  },
+  "C7-M17": {
+    "oracle_kind": "STORED_CONTEXT_CITATION_ASSERTION",
+    "reason": "The past-ttl refusal requires its actual committed record to cite ceiling/guard/seq and retain a v2 decision context. Returning a plain uncited rejection violates those direct record/context assertions, even though the refusal stays safe.",
+    "status": "READY"
+  },
+  "C7-M18": {
+    "oracle_kind": "MOVED_VIEW_RETRY_ASSERTION",
+    "reason": "Source.fail_once invalidates the actual root then raises its private error. The original view-moved case requires a fresh second collection and approved answer; suppressing retry returns a recorded fault and fails these direct assertions.",
+    "status": "READY"
+  },
+  "C7-PLAIN-UNWRITTEN": {
+    "oracle_kind": "REFUSAL_REASON_COUNTER_ASSERTION",
+    "reason": "The no-release/verifier payload-free refusal with a failing tap must add AUDIT_WRITE_FAILED and count it. Returning plain.answer loses the exact reason-code and failure-count assertions.",
+    "status": "READY"
+  },
+  "C7-REDEXHAUST": {
+    "oracle_kind": "INV20_JOURNAL_ASSERTION",
+    "reason": "Every commit is deliberately Stale for the bounded attempts. A real CLOSE must still equal direct evaluate's approved reduction, be journaled and counted once; _unwritten instead changes that direct answer equality.",
+    "status": "READY"
+  },
+  "C7-ROOT12": {
+    "oracle_kind": "CURRENT_ROOT_RETRY_ASSERTION",
+    "reason": "Successful collection deliberately swaps the root by reduction or clock publication. Both original cases require2 collections and no CALC_FAILURE; removed pointer checks judge an obsolete stamp or fail the new-root identity path, observed by those assertions.",
+    "status": "READY"
+  },
+  "C7-STORE-COUNTED": {
+    "oracle_kind": "REFUSAL_REASON_COUNTER_ASSERTION",
+    "reason": "The valid pending virtual store refuses an increase but its tap is healthy. The original test requires CALC_FAILURE only, zero audit_failures/journal/tap records. _unwritten adds the wrong audit failure and changes those assertions.",
+    "status": "READY"
+  },
+  "C7-UNCONFIGURED-COUNTED": {
+    "oracle_kind": "REFUSAL_COUNTER_ASSERTION",
+    "reason": "An intent for an unconfigured book must return only CALC_FAILURE, no collection/tap and zero audit failures. _unwritten adds an audit-failure code/count, directly contradicting the named assertions.",
+    "status": "READY"
+  },
+  "C8-GATE-CODES": {
+    "oracle_kind": "GOVERNING_REPLACEMENT_ASSERTION",
+    "reason": "The actual MOVES callback changes only current policy.gate_codes to CLASS_VIOLATION. The old-policy hash comparison does not include that new packet field; removing its dedicated comparison keeps the prior, caught by _assert_replaced.",
+    "status": "READY"
+  },
+  "C8-KILL": {
+    "oracle_kind": "GOVERNING_REPLACEMENT_ASSERTION",
+    "reason": "A real audited state unit adds a USER_STOP trip while policy guard facts stay unchanged. Removing _kill_state comparison hides that independent governing move, so the named successor assertion detects reuse.",
+    "status": "READY"
+  },
+  "C8-POSITION": {
+    "oracle_kind": "GOVERNING_REPLACEMENT_ASSERTION",
+    "reason": "The original MOVES callbacks independently add a held position or mark its venue position unknown. Removing the position tuple comparison keeps an obsolete prior; _assert_replaced requires a new receipt before unpacking.",
+    "status": "READY"
+  },
+  "C8-POSITION-UNKNOWN": {
+    "oracle_kind": "GOVERNING_REPLACEMENT_ASSERTION",
+    "reason": "Only unknown_position_symbols changes in the actual venue operating fact. Replacing its _position_of component by False erases that governing move; the exact position-unknown primary fails its successor assertion.",
+    "status": "READY"
+  },
+  "C8-TIME-BOUNDARY": {
+    "oracle_kind": "EXCLUSIVE_VALIDITY_ASSERTION",
+    "reason": "The exact MOVES case sets now==prior.valid_until and refreshes guard to that moment, isolating validity. Changing >= to > keeps the prior; _assert_replaced asserts a new receipt before any unpacking.",
+    "status": "READY"
+  },
+  "C8-TIME-OFF": {
+    "oracle_kind": "EXCLUSIVE_VALIDITY_ASSERTION",
+    "reason": "The same isolated equality case requires re-evaluation and one atomic revoke/replacement unit. Removing validity entirely returns the prior and fails the successor-is-not-None assertion.",
+    "status": "READY"
+  },
+  "C8-WORKING": {
+    "oracle_kind": "GOVERNING_REPLACEMENT_ASSERTION",
+    "reason": "A real audited unit lowers the owned state's working risk to0.004. Removing the dedicated working comparison retains the prior; successor/held-cash revocation assertions require a new atomic decision.",
+    "status": "READY"
+  },
+  "D11-M04": {
+    "oracle_kind": "LEVERAGE_COMPOSITION_ASSERTION",
+    "reason": "The current named leverage function and loose ID are valid. Family caps must be min(core,his); omission either yields an inconsistent set caught as CALC_FAILURE by assemble_limits or wrong family caps, both exposed by its direct type/family-map assertions.",
+    "status": "READY"
+  },
+  "D12-M01": {
+    "oracle_kind": "TIGHTER_CAP_LITERAL_ASSERTION",
+    "reason": "The exact registry/a7-defaults IDs are current. Independent M1 tuples require lower core caps to stay bounded even when the human ceiling is higher. Returning his cap changes those direct numerical tuples; no unsafe approval claim is inferred.",
+    "status": "READY"
+  },
+  "D12-M02": {
+    "oracle_kind": "TIGHTER_FLOOR_LITERAL_ASSERTION",
+    "reason": "The current other case sets core min_liq_buffer4 versus human3.5 and states4 in its independent tuple. Returning the lower human floor changes that literal assertion.",
+    "status": "READY"
+  },
+  "D12-M03": {
+    "oracle_kind": "COMMON_LIST_LITERAL_ASSERTION",
+    "reason": "The other offline copy permits only CRYPTO while the view also permits COIN_M. The primary requires the independent common-family tuple(CRYPTO,), so returning his whole list violates that direct set-composition assertion.",
+    "status": "READY"
+  },
+  "R11-AUDIT-AFTER": {
+    "oracle_kind": "AT_RETURN_AUDIT_ASSERTION",
+    "reason": "The actual coroutine captures records immediately after await and requires one at return. call_soon publishes too late; the failing-tap original also directly requires no executable answer. Queued callback logging is not itself credited; actual primary assertions are required.",
+    "status": "READY"
+  },
+  "R11-AUDIT-AFTER-PLAIN": {
+    "oracle_kind": "AT_RETURN_AUDIT_ASSERTION",
+    "reason": "The no-release and verify-refused tests capture tap records inside the coroutine immediately after await evaluate. call_soon commit returns with an empty at_return list, failing len(at_return)==1 before later event-loop writes can count.",
+    "status": "READY"
+  },
+  "R11-AUDIT-AFTER-REDUCTION": {
+    "oracle_kind": "AT_RETURN_AUDIT_ASSERTION",
+    "reason": "The original reduction case captures its record before the coroutine resumes any queued callback. Scheduling publication later loses the explicit one-record-at-return and root-before-swap observations.",
+    "status": "READY"
+  },
+  "R11-DRYRUN-RESERVES": {
+    "oracle_kind": "ORIGINAL_ANCHOR_MAPPING",
+    "reason": "The original entire-file anchor return await self._preview(intent) occurs0 in current unchanged CEF engine; dry_run now has the offline_guard seam. Preserve original payload/selectors and inherited static blocker, invent no adapted call.",
+    "status": "BLOCKED"
+  },
+  "R11-LOCK": {
+    "oracle_kind": "CONCURRENT_ADMISSION_ASSERTION",
+    "reason": "Source.collect yields once so20 gathered calls interleave. Replacing admission with nullcontext allows shared old stamps and repeated/Stale decisions, whereas the named test requires each collection and commit exactly once before its independent budget check.",
+    "status": "READY"
+  },
+  "R11-M07": {
+    "oracle_kind": "CONCURRENT_RESERVATION_ASSERTION",
+    "reason": "Twenty actual interleaved entries independently charge committed reservations in Fraction and require one collection/commit each, no CALC_FAILURE, and total fence budget. Dropping stored projections changes these named behavioral assertions even if independent publication checks still prevent unsafe approval; native cause must be audited.",
+    "status": "READY"
+  },
+  "R11-RECHECK-LIMITS": {
+    "oracle_kind": "GOVERNING_REPLACEMENT_ASSERTION",
+    "reason": "The genuine prior holds a reservation. Only max_open_positions/content_hash changes; the original tests require a newly committed successor, changed limit hash and exactly one replacement live hold. Ignoring the limit hash returns the old receipt and fails these direct assertions.",
+    "status": "READY"
+  },
+  "R11-UNRESTORED-FRESH": {
+    "oracle_kind": "UNRESTORED_REFUSAL_ASSERTION",
+    "reason": "The durable LIVE fixture explicitly starts UNRESTORED and requires STATE_NOT_RESTORED in the committed increase refusal while its reduction remains approved. Replacing owned state status by RESTORED changes that exact named refusal-code assertion.",
+    "status": "READY"
+  }
+}

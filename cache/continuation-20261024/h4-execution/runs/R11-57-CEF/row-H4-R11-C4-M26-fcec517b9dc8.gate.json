@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-evidence-pause]",
+   "kind": "failed",
+   "fingerprint": "84a0d5ea81c3b4721f8f3dd234a7482711d6728d898d2dcb80c9c299d85a32c2",
+   "lines": [
+    "E       AssertionError: assert None is <CanaryOtherVenues.PAUSE: 'PAUSE'>",
+    "E        +  where None = GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None).canary_other_venues",
+    "E        +    where GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None) = GuardSelection(book=<RiskBook.LIVE: 'LIVE'>, ceiling=CeilingView(values={<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: De"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_an_active_canary_is_scoped_by_its_policy_on_paper_as_on_live[LIVE-other-trade]",
+   "kind": "failed",
+   "fingerprint": "95d6a6d0d0e3d4d9ae8b0d1f487dd33a78ee239f4acb90a6397b14fec25283b2",
+   "lines": [
+    "E       AssertionError: assert None is <CanaryOtherVenues.TRADE_AT_CAP: 'TRADE_AT_CAP'>",
+    "E        +  where None = GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None).canary_other_venues",
+    "E        +    where GuardOrigin(book=<RiskBook.LIVE: 'LIVE'>, source=<GuardSource.SBOX_CLIENT: 'SBOX_CLIENT'>, virtual_account_hash=None, canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None) = GuardSelection(book=<RiskBook.LIVE: 'LIVE'>, ceiling=CeilingView(values={<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: De"
+   ]
+  }
+ ],
+ "skips": {}
+}

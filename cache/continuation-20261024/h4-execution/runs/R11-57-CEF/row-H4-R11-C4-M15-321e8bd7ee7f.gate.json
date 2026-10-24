@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_live_facts_missing_stale_mismatched_or_flagged_never_open_the_guard[current-None]",
+   "kind": "failed",
+   "fingerprint": "32f92813d199aaa3d11cfa12a491b1761217fcd32b9d8d1162693a15babb1dd2",
+   "lines": [
+    "E           AssertionError: (<RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>,)",
+    "E           assert None is not None",
+    "E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_21CNG6TWEPVSY8HKW443R09SSR', book=<RiskBook.LIVE: 'LIVE'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.GUARD_UNAVAILABLE: 'NTC.GUARD_UNAVAILABLE'>,), binding_constraint=None, approved_quantity=None, ap"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_guard_selection.py::test_live_reads_only_the_safe_box_sources_and_never_its_virtual_guard",
+   "kind": "failed",
+   "fingerprint": "57cd698164e072c53abe340b43bed0d524bf1602ad1812d23d57b9d1fce3fedc",
+   "lines": [
+    "E       AssertionError: assert None is StaticLeverage(bounds={InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'): GuardLeverageBound(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, m_eff=Decimal('0.005'), bracket_sha256='11a71d5031d96652fd319aecf89066cbe2d83d3f60da03ac1bfceff5c1139966', max_leverage=50, as_of_utc_ns=1791619201000000000)}, reads=0)",
+    "E        +  where None = GuardSelection(book=<RiskBook.LIVE: 'LIVE'>, ceiling=CeilingView(values={<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('7')"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,56 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown] _
+
+book = <RiskBook.LIVE: 'LIVE'>, name = 'drawdown'
+
+    @pytest.mark.parametrize("name", list(WORKING_CEILINGS))
+    @pytest.mark.parametrize("book", [LIVE, PAPER])
+    def test_a_working_value_above_its_ceiling_is_a_class_violation_at_load(
+        book: RiskBook, name: str
+    ) -> None:
+        if book is LIVE:
+            view = _composable(quiet_ceiling())
+            selection = _fixed(view)
+        else:
+            selection = _virtual_selection(PAPER)
+            assert selection.ceiling is not None
+            view = selection.ceiling
+        cap = view.values[WORKING_CEILINGS[name]]
+        assert type(cap) is Decimal
+        start = make_state(book=book)
+        at_cap = assemble_limits(book, make_limits(), selection, _with_working(start, name, cap))
+>       assert type(at_cap) is RiskLimitSet
+E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet
+E        +  where <enum 'RiskCode'> = type(<RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>)
+
+tests/unit/risk/test_guard_selection.py:1126: AssertionError
+_ test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade] _
+
+book = <RiskBook.PAPER: 'PAPER'>, name = 'risk_per_trade'
+
+    @pytest.mark.parametrize("name", list(WORKING_CEILINGS))
+    @pytest.mark.parametrize("book", [LIVE, PAPER])
+    def test_a_working_value_above_its_ceiling_is_a_class_violation_at_load(
+        book: RiskBook, name: str
+    ) -> None:
+        if book is LIVE:
+            view = _composable(quiet_ceiling())
+            selection = _fixed(view)
+        else:
+            selection = _virtual_selection(PAPER)
+            assert selection.ceiling is not None
+            view = selection.ceiling
+        cap = view.values[WORKING_CEILINGS[name]]
+        assert type(cap) is Decimal
+        start = make_state(book=book)
+        at_cap = assemble_limits(book, make_limits(), selection, _with_working(start, name, cap))
+>       assert type(at_cap) is RiskLimitSet
+E       AssertionError: assert <enum 'RiskCode'> is RiskLimitSet
+E        +  where <enum 'RiskCode'> = type(<RiskCode.CLASS_VIOLATION: 'SYS.CLASS_VIOLATION'>)
+
+tests/unit/risk/test_guard_selection.py:1126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[LIVE-drawdown]
+FAILED tests/unit/risk/test_guard_selection.py::test_a_working_value_above_its_ceiling_is_a_class_violation_at_load[PAPER-risk_per_trade]
+2 failed in 0.49s

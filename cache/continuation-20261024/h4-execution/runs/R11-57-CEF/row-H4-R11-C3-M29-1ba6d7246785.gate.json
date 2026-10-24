@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_one_scalar_funds_a_mixed_static_book_exactly",
+   "kind": "failed",
+   "fingerprint": "0f71ec19fbfea5c6b42021b42c97cf5abc6d2eae49bc9322b73bec7c2e1304b6",
+   "lines": [
+    "E       AssertionError: assert Fraction(10000, 1) == (10000 - 750)",
+    "E        +  where Fraction(10000, 1) = Fraction(Decimal('10000'))",
+    "E        +    where Decimal('10000') = PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('8758.6')).margin_balance"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_virtual_account.py::test_static_coin_m_row_buys_its_coin_pool_from_the_one_scalar",
+   "kind": "failed",
+   "fingerprint": "6868d296b72db268c91227812cae975224441ba1c3efba276e672ff32eb45feb",
+   "lines": [
+    "E       AssertionError: assert Fraction(10000, 1) == (10000 - Fraction(750, 1))",
+    "E        +  where Fraction(10000, 1) = Fraction(Decimal('10000'))",
+    "E        +    where Decimal('10000') = PoolBalance(venue=<ContractVenue.USD_M: 'USD_M'>, asset='USDT', wallet_balance=Decimal('10000'), margin_balance=Decimal('10000'), available_balance=Decimal('10000')).available_balance"
+   ]
+  }
+ ],
+ "skips": {}
+}

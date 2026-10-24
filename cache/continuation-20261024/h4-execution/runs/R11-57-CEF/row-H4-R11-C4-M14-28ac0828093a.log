@@ -1,0 +1,153 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary] _
+
+fault = 'claims-sbox-canary'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["unavailable", "other-book", "sbox-source", "claims-sbox-canary", "stale", "ceiling-hash"],
+    )
+    def test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected(fault: str) -> None:
+        view = quiet_ceiling()
+    
+        class Offered:
+            def ceilings(self) -> CeilingView:
+                return view
+    
+            def guard_snapshot(
+                self,
+                canary: Mapping[VenueId, CanaryFacts] | None,
+                canary_other_venues: CanaryOtherVenues | None,
+            ) -> tuple[GuardFacts, GuardOrigin]:
+                assert (canary, canary_other_venues) == (None, None)
+                source = CanarySource.UNAVAILABLE
+                if fault == "claims-sbox-canary":
+                    source = CanarySource.SBOX_LAST
+                account = _account(SIMULATION if fault == "other-book" else PAPER)
+                if fault == "stale":
+                    account = _account(as_of_ns=NOW_UTC_NS - MAX_AGE_NS - 1)
+                facts, origin = paper_guard_snapshot(
+                    account,
+                    view,
+                    STEPS,
+                    None,
+                    canary_source=CanarySource.UNAVAILABLE,
+                    canary_other_venues=None,
+                )
+                if fault == "ceiling-hash":
+                    facts = replace(facts, ceiling_set_sha256="b" * 64)
+                # model_copy skips GuardOrigin's validator, as a forged producer would.
+                forged: dict[str, Any] = {"canary_source": source}
+                if fault == "sbox-source":
+                    forged["source"] = GuardSource.SBOX_CLIENT
+                return facts, origin.model_copy(update=forged)
+    
+        virtual: VirtualGuardSource = Offered()
+        if fault == "unavailable":
+            virtual = StaticVirtualGuard(_account(), view, STEPS, available=False)
+        selection = select_guard(
+            PAPER,
+            live_ceilings=None,
+            live_facts=None,
+            virtual_guard=virtual,
+            now_utc_ns=NOW_UTC_NS,
+            max_age_ns=MAX_AGE_NS,
+            virtual_leverage=StaticLeverage(),
+        )
+>       assert (selection.guard, selection.origin, selection.leverage) == (None, None, None)
+E       AssertionError: assert (GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=1, as_of_ns=1791619201000000000), GuardOrigin(book=<RiskBook.PAPER: 'PAPER'>, source=<GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, virtual_account_hash='f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None), StaticLeverage(bounds={}, reads=0)) == (None, None, None)
+E         
+E         At index 0 diff: GuardFacts(venues=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(entry_blocked=False, block_reasons=(), unrestored=False, stale=False, equity_guard_usd=Decimal('10000.00000000'), day_start_equity_usd=Decimal('10000.00000000'), hwm_nav=Decimal('1.00000000'), nav_units=Decimal('10000'), open_at_risk_usd=Decimal('0E-8'), pending_entries=0, headroom_daily_usd=Decimal('1000.00000000'), headroom_drawdown_usd=Decimal('1500.00000000'), daily_latch=False, drawdown_rest_until_ns=None, fast_latch=False, headroom_fast_usd=Decimal('200.00000000'), withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>, permission_read_at_ns=None, venue_switch=VenueSwitch(state=<VenueSwitchState.STARTED: 'STARTED'>, reason='virtual account'), steps=VenueSteps(risk_per_trade=Decimal('0.005'), daily_loss=Decimal('0.1'), drawdown=Decimal('0.15'), last_up_ns=None), steps_pending=StepsPending(daily=None, drawdown=None), b3_steps=B3Steps(daily_loss=Decimal('0.1'), drawdown=Decimal('0.15')), positions=(), funding_reserve_usd=Decimal('0E-8'), leverage_in_force=mappingproxy({}), canary=CanaryFacts(active=False, evidence_venue=None, risk_cap_fraction=None, max_positions_per_venue=0), state_age_ms=0)}), live_on=False, halt=False, total_latch=False, headroom_total_usd=Decimal('4000.00000000'), fast_latch_total=False, headroom_fast_total_usd=Decimal('200.00000000'), sbox_unstable=False, open_count=0, open_count_max=10, steps=GlobalSteps(fast=Decimal('0.02'), last_up_ns=None), human_resumes=(), registered_authorities=mappingproxy({}), gap_exposure_usd=Decimal('0E-8'), headroom_gap_usd=Decimal('4000.00000000'), gap_budget_on=True, release_suspect=None, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', consent_id=None, facts_seq=1, as_of_ns=1791619201000000000) != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         -     None,
+E         -     None,
+E         +     GuardFacts(
+E         +         venues=mappingproxy({
+E         +                    <VenueId.BINANCE: 'BINANCE'>: VenueGuardFacts(
+E         +                        entry_blocked=False,
+E         +                        block_reasons=(),
+E         +                        unrestored=False,
+E         +                        stale=False,
+E         +                        equity_guard_usd=Decimal('10000.00000000'),
+E         +                        day_start_equity_usd=Decimal('10000.00000000'),
+E         +                        hwm_nav=Decimal('1.00000000'),
+E         +                        nav_units=Decimal('10000'),
+E         +                        open_at_risk_usd=Decimal('0E-8'),
+E         +                        pending_entries=0,
+E         +                        headroom_daily_usd=Decimal('1000.00000000'),
+E         +                        headroom_drawdown_usd=Decimal('1500.00000000'),
+E         +                        daily_latch=False,
+E         +                        drawdown_rest_until_ns=None,
+E         +                        fast_latch=False,
+E         +                        headroom_fast_usd=Decimal('200.00000000'),
+E         +                        withdrawal_permission=<PermissionState.NOT_CONNECTED: 'NOT_CONNECTED'>,
+E         +                        permission_read_at_ns=None,
+E         +                        venue_switch=VenueSwitch(
+E         +                                         state=<VenueSwitchState.STARTED: 'STARTED'>,
+E         +                                         reason='virtual account',
+E         +                                     ),
+E         +                        steps=VenueSteps(
+E         +                                  risk_per_trade=Decimal('0.005'),
+E         +                                  daily_loss=Decimal('0.1'),
+E         +                                  drawdown=Decimal('0.15'),
+E         +                                  last_up_ns=None,
+E         +                              ),
+E         +                        steps_pending=StepsPending(
+E         +                                          daily=None,
+E         +                                          drawdown=None,
+E         +                                      ),
+E         +                        b3_steps=B3Steps(
+E         +                                     daily_loss=Decimal('0.1'),
+E         +                                     drawdown=Decimal('0.15'),
+E         +                                 ),
+E         +                        positions=(),
+E         +                        funding_reserve_usd=Decimal('0E-8'),
+E         +                        leverage_in_force=mappingproxy({}),
+E         +                        canary=CanaryFacts(
+E         +                                   active=False,
+E         +                                   evidence_venue=None,
+E         +                                   risk_cap_fraction=None,
+E         +                                   max_positions_per_venue=0,
+E         +                               ),
+E         +                        state_age_ms=0,
+E         +                    ),
+E         +                }),
+E         +         live_on=False,
+E         +         halt=False,
+E         +         total_latch=False,
+E         +         headroom_total_usd=Decimal('4000.00000000'),
+E         +         fast_latch_total=False,
+E         +         headroom_fast_total_usd=Decimal('200.00000000'),
+E         +         sbox_unstable=False,
+E         +         open_count=0,
+E         +         open_count_max=10,
+E         +         steps=GlobalSteps(
+E         +                   fast=Decimal('0.02'),
+E         +                   last_up_ns=None,
+E         +               ),
+E         +         human_resumes=(),
+E         +         registered_authorities=mappingproxy({}),
+E         +         gap_exposure_usd=Decimal('0E-8'),
+E         +         headroom_gap_usd=Decimal('4000.00000000'),
+E         +         gap_budget_on=True,
+E         +         release_suspect=None,
+E         +         ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+E         +         consent_id=None,
+E         +         facts_seq=1,
+E         +         as_of_ns=1791619201000000000,
+E         +     ),
+E         +     GuardOrigin(book=<RiskBook.PAPER: 'PAPER'>, source=<GuardSource.VIRTUAL_ACCOUNT: 'VIRTUAL_ACCOUNT'>, virtual_account_hash='f21ab09df3423a2f54afbdb07e04bd22498cc6bbb5e3093cf7630bb10bcf7e79', canary_source=<CanarySource.SBOX_LAST: 'SBOX_LAST'>, canary_other_venues=None),
+E         +     StaticLeverage(
+E         +         bounds={},
+E         +         reads=0,
+E         +     ),
+E           )
+
+tests/unit/risk/test_guard_selection.py:552: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[claims-sbox-canary]
+1 failed in 0.46s

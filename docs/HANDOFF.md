@@ -147,6 +147,7 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: concrete parallel progress, PR11 OPEN/DRAFT/unmerged:
   https://github.com/prositesa/crypto/pull/11, R14sourceceee55c9bb1195a7b34a786e0be17ba7f833321b, only3 generators in2files.
   Root independent diff/consumer/assertion review CLOSED, gate500eachPASS/static2PASS; original
@@ -176,6 +177,24 @@ commit. History stays in git; this file says only what is true now.
   Linux THOROUGH ONLY3 at10000each with exact current-Hypothesis statistics; no33/P5 repeat.
   Peer cross-review and full integrated acceptance remain pending; current source180 full
   gate runs separately without source mutation. Main changes only after user's PR merge.
+=======
+- 2026-10-24, Codex01a16a93 / win-naji: H3 saved hardening recovered and independently reviewed.
+  The original 53,479-byte test is preserved. Actual baseline: 159 PASS, 6 FAIL, no errors/skips;
+  selective changes fixed held-spec age/future, independent held proxy depth and underlying
+  session gating. Full original cohort then passed 165 on that intermediate source.
+  Peer review found D17's near-session brake still keyed to the family label. Actual 12-case
+  regression baseline was 4 PASS/8 FAIL, then 12 PASS after the minimal engine/verifier fix:
+  exact Fraction quantity/risk at both sides of the inclusive 3600-second boundary, plus a
+  resealed unbraked approval rejected independently. risk_sizing.py and other source untouched.
+  Final Windows causal union is 177, not a claimed single final Windows campaign: 154 original
+  cases retained, 11 strengthened original cases rechecked, 12 new D17 cases. Seven fresh causal
+  reversals were killed by assertions, baseline/restored 4 PASS; an earlier L0-only survivor is
+  preserved and its missing direct gate assertion repaired. No import failures counted as kills.
+  Scoped Ruff/format/strict mypy passed. Peer and root reviews closed on the three pinned files.
+  Evidence: .cache/continuation-20261024/h3-recovery/; no grants, writes, profiles or limits changed.
+  NEXT commit/archive, native Linux full new H3 file once (177 cases), then publish draft PR.
+  H4 and final V remain pending. Existing source180 full gate is separate; main is user-merge only.
+>>>>>>> codex/p4-h3-recovery
 
 - 2026-10-24, Codex01a16a93 / win-naji: CLAIM two disjoint unfinished items BEFORE edits,
   both review copies from publishedb154/source180 INSIDE originalCRYPTO, samecache/memory/sync.
@@ -7010,8 +7029,13 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+<<<<<<< HEAD
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; codex/r14-property-domains PR11 | Sourceceee55published, rootreview/static/gate500eachPASS. NativeONLY3THOROUGH21784/25305 RUNNING; old33+P5retained. Actual10000each criterion pending. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/p4-h3-recovery | Real165baseline159P6F; preciseport6fixed/static3PASS. Independent D17near-sessionbrake boundary found, causalfix/review underway. FullnewH3/native proof pending; no wholefile replacement. |
+=======
+| R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; codex/r14-property-domains | CLAIMED before edits; exactly3strategies in2testfiles, no product/profile/limits. Meaningful domains, only3targeted10000 runs;33completed campaigns reused. |
+| P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/p4-h3-recovery | CLAIMED before edits; savedH3test/patch reused, actualbaselinefirst thenselective3fileport. PreservePUBLIC/nativeH1/H2/KR1. Static165combos notexecutionproof. |
+>>>>>>> codex/p4-h3-recovery
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source180f343/1255 immutable,75failed-only nativePASS,ARM926GREEN. ONEfullgate14096/76400 RUNNING; readP4-INTEGRATED-COUNT result beforeanyrun. Phaseexit/finite3criterion stillOPEN, mainusermerge. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |

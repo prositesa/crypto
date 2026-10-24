@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.271" timestamp="2026-10-24T04:22:23.995312+00:00" hostname="fae89e60349d"><testcase classname="tests.unit.risk.test_engine_gates" name="test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing" time="0.024"><failure message="AssertionError: assert (&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,) == (&lt;RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'&gt;, &lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;)&#10;  &#10;  At index 0 diff: &lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt; != &lt;RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'&gt;&#10;  Right contains one more item: &lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'&gt;,&#10;        &lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,&#10;    )">def test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing() -&gt; None:
+        intent, inputs, limits, state, derived, policy = entry_case()
+        approved_case((intent, inputs, limits, state, derived, policy))
+        quality, feed = projected_quality(judged_utc_ns=inputs.now_utc_ns, book_judged=False)
+        inputs = with_candidate_quality(inputs, quality, feed)
+        market = inputs.markets[0]
+        market = market.model_copy(
+            update={"liquidity": market.liquidity.model_copy(update={"depth": None})}
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+        # Both independent raw checks close: merely observing LIQUIDITY_UNKNOWN
+        # without the unjudged-book MISSING_ORDER_BOOK would not detect M33.
+        expected = (RiskCode.MISSING_ORDER_BOOK, RiskCode.LIQUIDITY_UNKNOWN)
+&gt;       assert report.codes == expected
+E       AssertionError: assert (&lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,) == (&lt;RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'&gt;, &lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;)
+E         
+E         At index 0 diff: &lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt; != &lt;RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'&gt;
+E         Right contains one more item: &lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'&gt;,
+E               &lt;RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'&gt;,
+E           )
+
+tests/unit/risk/test_engine_gates.py:247: AssertionError</failure></testcase></testsuite></testsuites>

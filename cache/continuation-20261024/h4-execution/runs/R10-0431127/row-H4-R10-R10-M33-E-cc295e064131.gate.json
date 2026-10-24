@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing",
+   "kind": "failed",
+   "fingerprint": "c88fa84a17020f656cf1e5ce5249a8e0275ba45979f97a9c88893645dded749a",
+   "lines": [
+    "E       AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>)",
+    "E",
+    "E         At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>",
+    "E         Right contains one more item: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>",
+    "E",
+    "E         Full diff:",
+    "E           (",
+    "E         -     <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,",
+    "E               <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,",
+    "E           )"
+   ]
+  }
+ ],
+ "skips": {}
+}

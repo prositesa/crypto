@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin _
+
+    def test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin() -> (
+        None
+    ):
+        # One contract needs 100/3 BTC, not a whole 1e-8 BTC quantum; three need exactly 100 BTC.
+        # Reserving an unconditional quantum underfills at two; only whole-order rounding is valid.
+        case = _third_coin_case()
+        pool = _third_coin_pool_cap(case)
+        assert _third_coin_pool_oracle(case, D(3)) == 300
+        assert _third_coin_pool_oracle(case, D(4)) > 300
+>       assert pool.max_quantity == 3
+E       AssertionError: assert Decimal('9') == 3
+E        +  where Decimal('9') = CapHeadroom(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, key='pool.available_balance', used=Decimal('0'), limit=Decimal('300.00000000'), unit_use=Decimal('100.00000002'), max_quantity=Decimal('9'), exact_unit_use=Fraction(100, 3), pool_cost=PoolCost(margin=Fraction(100, 3), fee=Fraction(0, 1), quantum=Fraction(3, 100000000))).max_quantity
+
+tests/unit/risk/test_hardening_arithmetic.py:506: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin
+1 failed in 0.57s

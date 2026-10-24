@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.223" timestamp="2026-10-24T04:21:30.955938+00:00" hostname="4f8ea631579d"><testcase classname="tests.unit.risk.test_cash_verifier_cost" name="test_original_collateral_fraction_is_validated_before_copy[bool]" time="0.001"><failure message="Failed: DID NOT RAISE any of (TypeError, ValueError)">forgery = 'bool'
+
+    @pytest.mark.parametrize("forgery", ["unreduced", "bool", "zero_denominator"])
+    def test_original_collateral_fraction_is_validated_before_copy(forgery: str) -&gt; None:
+        raw = arguments()
+        index = Fraction(1)
+        if forgery == "unreduced":
+            object.__setattr__(index, "_numerator", 2)
+            object.__setattr__(index, "_denominator", 2)
+        elif forgery == "bool":
+            object.__setattr__(index, "_numerator", True)
+        else:
+            object.__setattr__(index, "_denominator", 0)
+        raw["collateral_usd_price"] = index
+&gt;       with pytest.raises((TypeError, ValueError), match=r"exact|constraint"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_cash_verifier_cost.py:191: Failed</failure></testcase></testsuite></testsuites>

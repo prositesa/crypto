@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing __
+
+    def test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing() -> None:
+        intent, inputs, limits, state, derived, policy = entry_case()
+        approved_case((intent, inputs, limits, state, derived, policy))
+        quality, feed = projected_quality(judged_utc_ns=inputs.now_utc_ns, book_judged=False)
+        inputs = with_candidate_quality(inputs, quality, feed)
+        market = inputs.markets[0]
+        market = market.model_copy(
+            update={"liquidity": market.liquidity.model_copy(update={"depth": None})}
+        )
+        inputs = inputs.model_copy(update={"markets": (market,)})
+        report = evaluate_gates(intent, inputs, limits, state, policy)
+        # Both independent raw checks close: merely observing LIQUIDITY_UNKNOWN
+        # without the unjudged-book MISSING_ORDER_BOOK would not detect M33.
+        expected = (RiskCode.MISSING_ORDER_BOOK, RiskCode.LIQUIDITY_UNKNOWN)
+>       assert report.codes == expected
+E       AssertionError: assert (<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,) == (<RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>)
+E         
+E         At index 0 diff: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'> != <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>
+E         Right contains one more item: <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.MISSING_ORDER_BOOK: 'NTC.MISSING_ORDER_BOOK'>,
+E               <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,
+E           )
+
+tests/unit/risk/test_engine_gates.py:247: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing
+1 failed in 0.33s

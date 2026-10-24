@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_hardening_arithmetic.py::test_native_inverse_pool_rounds_whole_margin_but_does_not_round_its_fee",
+   "kind": "failed",
+   "fingerprint": "df1b2954945d97f32b838c90c87f3c55caa5b3b67973943361c548e4eadff9a5",
+   "lines": [
+    "E       AssertionError: assert Fraction(5000000001, 25000000) == Fraction(1000000000051, 5000000000)",
+    "E        +  where Fraction(5000000001, 25000000) = _third_coin_pool_oracle((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', reference_symbol='BTCUSDT', action=<In",
+    "E        +    where Decimal('2') = D(2)"
+   ]
+  }
+ ],
+ "skips": {}
+}

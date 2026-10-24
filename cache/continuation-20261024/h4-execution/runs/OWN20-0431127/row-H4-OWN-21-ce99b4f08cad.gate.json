@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+   "kind": "failed",
+   "fingerprint": "c2eba9df12c2b3fd3c008247ffef7aa4c8d887182d05c3ded175fe7b8f13129a",
+   "lines": [
+    "E       AssertionError: assert Fraction(15000000003, 50000000) == 300",
+    "E        +  where Fraction(15000000003, 50000000) = _third_coin_pool_oracle((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.COIN_M: 'COIN_M'>, symbol='BTCUSD_PERP', reference_symbol='BTCUSDT', action=<I",
+    "E        +    where Decimal('3') = D(3)"
+   ]
+  }
+ ],
+ "skips": {}
+}

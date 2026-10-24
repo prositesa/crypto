@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_original_collateral_fraction_is_validated_before_copy[bool] _______
+
+forgery = 'bool'
+
+    @pytest.mark.parametrize("forgery", ["unreduced", "bool", "zero_denominator"])
+    def test_original_collateral_fraction_is_validated_before_copy(forgery: str) -> None:
+        raw = arguments()
+        index = Fraction(1)
+        if forgery == "unreduced":
+            object.__setattr__(index, "_numerator", 2)
+            object.__setattr__(index, "_denominator", 2)
+        elif forgery == "bool":
+            object.__setattr__(index, "_numerator", True)
+        else:
+            object.__setattr__(index, "_denominator", 0)
+        raw["collateral_usd_price"] = index
+>       with pytest.raises((TypeError, ValueError), match=r"exact|constraint"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/risk/test_cash_verifier_cost.py:191: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_cash_verifier_cost.py::test_original_collateral_fraction_is_validated_before_copy[bool]
+1 failed in 0.27s

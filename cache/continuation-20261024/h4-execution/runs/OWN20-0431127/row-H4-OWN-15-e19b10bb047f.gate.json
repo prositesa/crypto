@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_hardening_arithmetic.py::test_an_inverse_whole_order_exactly_funds_three_contracts_despite_fractional_unit_margin",
+   "kind": "failed",
+   "fingerprint": "47d883a6489ee03fa1cd34799b186a53d17407ceebfa79012b29aea51d6e6b56",
+   "lines": [
+    "E       AssertionError: assert Decimal('9') == 3",
+    "E        +  where Decimal('9') = CapHeadroom(code=<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>, key='pool.available_balance', used=Decimal('0'), limit=Decimal('300.00000000'), unit_use=Decimal('100.00000002'), max_quantity=Decimal('9'), exact_unit_use=Fraction(100, 3), pool_cost=PoolCost(margin=Fraction(100, 3), fee=Fraction(0, 1), quantum=Fraction(3, 100000000))).max_quantity"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -161,6 +161,23 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / handoff_audit / win-naji: CLAIM KR12 AGGREGATE INTEGRATION.
+  Temporary review branch codex/p4-kr12-aggregate, base7c821ff47, worktree
+  .claude/worktrees/codex-kr12-aggregate; originalCRYPTO owns cache/sharedmemory/synchronizer.
+  Existing PR9 unfinished guard draft b63060b6 preserved/pushed before creating this branch.
+  Disjoint exact12path ownership in h4-execution/packs/kr12-proposal/claim-before-code.json:
+  risk_inputs/risk_aggregate/risk_book/risk_evaluate/risk_verify, trader/risk/inputs,
+  new trader/risk/settlement and two ordinary KR12 tests, append-only three existing property
+  files. No guard/manifest/architecturegrant/otheragent writes; extend claim before widening.
+  Required PLAN KR12/P4AMD10 integration is missing, not accepted from existing KR1 kernels.
+  Reuse existing settlement kernels unchanged, typed observed facts only, distinct aggregate
+  versus venue USD flow accounting, no fabricated quote/index or relaxed owner/limit facts.
+  Fourteen original KR12 mutations plus focused native checks/independent review required.
+  Source implementation starts only after this published claim syncs. No completed H4 replay;
+  root must explicitly assess changed producer impact before rebinding earlier proofs.
+  Merge reviewed work into existing PR9 delivery; no extra duplicate delivery PR now. Completed
+  verified PRs merge automatically under latest user rule; no router/LIVE authorization.
+
 - 2026-10-24, Codex01a16a93 / win-naji: USER AUTHORIZED VERIFIED AUTOMATIC MERGES.
   Latest readme-answers and AGENTS supersede old user-only main-merge instructions.
   ROOT owns this policy/update and PR closure coordination. Each completed/reviewed/GREEN
@@ -7269,3 +7286,5 @@ namespaces with the gate's own leg environments, and judges them with the gate's
 authority.
 
 | P4 AMD8 frozen guard dependency adoption | win-naji; Codex01a16a93 ROOT / mv14c_review; PR9 | CLAIMED original SI1 fifteen paths +realSI2 Kraken data+ARM registration; preimages frozen beforeedit. Reviewdraft only, nofutureSAFE_BOX approvals/mainmerge/router/LIVE. |
+
+| P4 KR12 aggregate integration | Codex01a16a93 / handoff_audit / win-naji; codex/p4-kr12-aggregate | CLAIMED12paths; published claim/sync before source writes; 14originalmutations, focusednative/review and PR9 integration pending. |

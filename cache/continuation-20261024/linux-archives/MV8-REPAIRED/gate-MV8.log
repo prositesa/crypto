@@ -2,3 +2,19 @@ gate MV8: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/MV8/run-0
 started tools
 started pytest-A
 started pytest-B
+  note: owner order not checked: 'MV8' is not a task label (L<n>)
+  - new pytest failed in leg A: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+  - new pytest failed in leg B: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+  - new pytest failed in leg A: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]
+  - new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]
+  - new pytest failed in leg A: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys
+  - new pytest failed in leg B: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys
+  - new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group
+  - new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group
+  - new pytest failed in leg A: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+  - new pytest failed in leg B: tests/unit/ctl/test_market_scope.py::test_the_two_stream_hosts_are_written_once_each_and_in_one_file
+  - new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+  - new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+  - new pytest failed in leg A: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+  - new pytest failed in leg B: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+RED MV8: 14 finding(s) against the ledger; pytest-A {'collect': 3, 'failed': 12, 'passed': 32366, 'skipped': 115}; pytest-B {'collect': 3, 'failed': 12, 'passed': 32366, 'skipped': 115}; .cache/linux-gate/MV8/run-0001

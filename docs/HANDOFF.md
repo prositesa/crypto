@@ -5,6 +5,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24: ربطKR12 انتهى واختباراته84 نجحت، والحارس174 وARM1102 نجحت. المتبقي: إغلاق عطل الساعة فيrisk check وقياس وزن طلباته كاملًا، ثم بوابات المصدر النهائي والمراجعة الواحدة والدمج؛ المرحلة4 مفتوحة.
+
 - 2026-10-24: المتبقي لإغلاق المرحلة4: ربطKR12 واختباراته المتأثرة، إصلاح فشلrisk check الفعلي، ثم بوابات الإغلاق والدمج. الحارس174اختباراً واستقلاله الفعلي نجحا؛ المنجز محفوظ ولا يعاد دون سبب.
 
 - 2026-10-24: المرحلة الرابعة غير مقفلة: إصلاح الحارس نجح في174اختبار Linux؛ جارٍ ربطKR12 واختبار استقلال الحارس، ثم بوابات الإغلاق. الطلبات المفتوحة الآنPR9 وPR10 فقط؛ الطلبات المكررة أغلقت مع حفظ تاريخها.
@@ -164,6 +166,20 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: corrected-clock refresh repair source checkpoint.
+  PR9 cf698 test-only baseline actual1 assertionFAIL/1PASS (no INFRA), raw a251e900;
+  fresh unavailable-clock refresh case exposed CLI4 while unavailable-endpoint control stayed4.
+  Minimal risk_wiring helper now asks the existing owned native clock service refresh_once
+  exactly once only when its view is unavailable; history/depth/account consumers use it.
+  No host UTC fallback, clock-age/quota/limits changes or exit normalization. Static scoped
+  Ruff/format/strictmypy3 GREEN; four focused native cases NEXT, not yet accepted here.
+  Original A70 arm64 gate terminal GREEN:1102 passes/0fails, full1278 source unchanged,
+  log e4b5bbd6b026f42ade369247dd8cb114319457e3a787b6ddb78e26047d49d2c8.
+  A70 full V1 and thorough three original files remain RUNNING; never restart them blindly.
+  Separate lifetime-weight telemetry owner handoff_audit waits the committed shared claim's
+  successful sync; only budget.py/test_budget.py, consumer remains kr4_review's existing file.
+  Public actual completion/weight, final coherent gates and one final batch review remain OPEN.
 
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: test-only clock-expiry checkpoint.
   A70 exact public CLI4/119.4s/no verdict/no weight is retained21b5e344; diagnostic79ac09ce

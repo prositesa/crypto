@@ -339,6 +339,15 @@ async def _optional_public[T](
         return None
 
 
+async def _corrected_public_now(runtime: VirtualAccountRuntime, inputs: HubRiskInputs) -> int:
+    """One native probe if the owned clock is unavailable; no host-time substitute."""
+    now = inputs.owned_clock.now_utc_ns()
+    if now is not None:
+        return now
+    await runtime.clock_bundle.service.refresh_once()
+    return inputs.now()
+
+
 async def _bootstrap_risk_listings(
     keys: set[InstrumentKey],
     deadline: int,
@@ -421,7 +430,7 @@ async def _bootstrap_market(
                     key.symbol,
                     Timeframe.D1,
                     resources.market.history.min_days,
-                    end_ms=inputs.now() // NS_PER_MS - 1,
+                    end_ms=(await _corrected_public_now(runtime, inputs)) // NS_PER_MS - 1,
                 ),
             )
             if bars is not None:
@@ -445,6 +454,7 @@ async def _bootstrap_market(
             read = await _optional_public(inputs, "depth", hub.depth_snapshot(key.symbol, 1000))
             if read is None:
                 continue
+            await _corrected_public_now(runtime, inputs)
             inputs.depths[key] = depth_sample(
                 key.symbol,
                 inputs.moment(read.taken_mono_ns),
@@ -563,7 +573,7 @@ class R12CheckWiring:
             runtime.genesis.genesis,
             runtime.account.static_positions(),
             snapshot.ledger,
-            inputs.now(),
+            await _corrected_public_now(runtime, inputs),
         )
         selection = offline_guard_selection(
             account, ceilings=copy.ceilings, steps=copy.steps, leverage=leverage

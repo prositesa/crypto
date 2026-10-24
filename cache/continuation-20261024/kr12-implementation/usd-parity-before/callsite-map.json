@@ -1,0 +1,142 @@
+{
+  "src/trader_domain/risk_book.py": {
+    "before_sha256": "669a102d69e30a0ed9f48e53727c0ddb4b4e15163606192be1e07031f459c373",
+    "calls": [
+      {
+        "line": 1503,
+        "call": "_asset_usd(inputs, spec.margin_asset, Decimal(1), terms)",
+        "owner": "spec.venue"
+      },
+      {
+        "line": 806,
+        "call": "_asset_usd(inputs, position.margin_asset, wallet, terms)",
+        "owner": "position.venue"
+      },
+      {
+        "line": 1058,
+        "call": "_asset_usd(inputs, pool.asset, pool.available_balance, terms)",
+        "owner": "pool.venue"
+      },
+      {
+        "line": 848,
+        "call": "_asset_usd(inputs, item.margin_asset, item.margin, terms)",
+        "owner": "item.venue"
+      },
+      {
+        "line": 1459,
+        "call": "_asset_usd(inputs, spec.margin_asset, cost, terms)",
+        "owner": "spec.venue"
+      },
+      {
+        "line": 484,
+        "call": "_asset_usd(inputs, pool.asset, amount_of(pool), terms)",
+        "owner": "pool.venue"
+      }
+    ]
+  },
+  "src/trader_domain/risk_evaluate.py": {
+    "before_sha256": "ef84d8422a05d029003b418322b66a6d5ade36e7bc2ec4bfe57f92d497b5a870",
+    "calls": [
+      {
+        "line": 2825,
+        "call": "self._usd_fraction(asset, amount)",
+        "owner": "venue"
+      },
+      {
+        "line": 2901,
+        "call": "self._usd(row.margin_asset, row.margin)",
+        "owner": "row.venue"
+      },
+      {
+        "line": 2967,
+        "call": "self._usd(pool.asset, _ONE)",
+        "owner": "pool.venue"
+      },
+      {
+        "line": 3002,
+        "call": "self._usd_fraction(row.margin_asset, row.margin)",
+        "owner": "row.venue"
+      },
+      {
+        "line": 2444,
+        "call": "self._usd(row_spec.margin_asset, _ONE)",
+        "owner": "row_spec.venue"
+      }
+    ]
+  },
+  "src/trader_domain/risk_verify.py": {
+    "before_sha256": "1f42686428acdc6a58e3301110f11fc9e97fd4f56fb48b2807907002f1704c47",
+    "calls": [
+      {
+        "line": 1847,
+        "call": "self._usd(pool.asset, _f(pool.available_balance))",
+        "owner": "pool.venue"
+      },
+      {
+        "line": 1639,
+        "call": "self._usd(held.margin_asset, _f(held.isolated_wallet))",
+        "owner": "held.venue"
+      },
+      {
+        "line": 1192,
+        "call": "self._usd(pool.asset, coin)",
+        "owner": "pool.venue"
+      },
+      {
+        "line": 1631,
+        "call": "self._usd(self.spec.margin_asset, Fraction(1))",
+        "owner": "self.spec.venue"
+      },
+      {
+        "line": 1854,
+        "call": "self._usd(pool.asset, _f(reserve.margin))",
+        "owner": "pool.venue"
+      },
+      {
+        "line": 1874,
+        "call": "self._usd(pool.asset, Fraction(1))",
+        "owner": "pool.venue"
+      },
+      {
+        "line": 2283,
+        "call": "self._usd(pool.asset, Fraction(1))",
+        "owner": "pool.venue"
+      },
+      {
+        "line": 2481,
+        "call": "self._usd(item.margin_asset, _f(item.margin))",
+        "owner": "item.venue"
+      },
+      {
+        "line": 948,
+        "call": "self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)))",
+        "owner": "p.venue"
+      },
+      {
+        "line": 1129,
+        "call": "self._usd(spec.margin_asset, Fraction(1))",
+        "owner": "spec.venue"
+      },
+      {
+        "line": 1211,
+        "call": "self._usd(position.margin_asset, _f(position.isolated_wallet))",
+        "owner": "position.venue"
+      },
+      {
+        "line": 941,
+        "call": "self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)))",
+        "owner": "p.venue"
+      },
+      {
+        "line": 1265,
+        "call": "self._usd(item.margin_asset, _f(item.margin))",
+        "owner": "item.venue"
+      },
+      {
+        "line": 1801,
+        "call": "self._usd(p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)))",
+        "owner": "p.venue"
+      }
+    ]
+  }
+}

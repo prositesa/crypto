@@ -117,3 +117,17 @@ Root will assemble finished task branches on a REVIEW integration branch for one
 whole gate, rather than rerun separate obsolete whole sources. User still merges main only.
 SI1frozenguardfileexistsinsavedpartialandneedsadoption; don'tinventoraddmissingARMpath.
 All PR4/5/6/7/8 unmerged; user'smainmerge. Existingsharedmemory ONLY. No allow-deletions.
+
+
+2026-10-24 LATEST coherent review assembly6b6c829cb: allfour published taskrefs preserved
+by ordinary merges in .claude/worktrees/codex-phase4-integration, SAMEcache/memory, main untouched.
+Taskheads KR1bf045/MV8335df/KR5ec8d8/H1H2856dc. All3oldwholegates RED/sourceunchanged,
+54newleg observations/13distinctnodeIDs/sixcauses, raw kept. Shared49LinuxPASS via48valid
+reused+failedprivateURL1rerun; config2row repair reusedbyteexact onMV8/KR5. No oldgate restart.
+H1/H2native1007LinuxPASS; R14oldsource0525ARM925PASS, originalthorough stillrunning.
+Only jointlychanged financialfunctioncost_to_open automatically keepsKR1refusals andH2rawkernel
+withONEouterround. Read-only preflight found NEW unsupported Kraken model-budget fallback in
+book2helpers+independentverifier; completeKrakenentry NOT demonstrated. kr4_review owns
+book/verify+2cash testfiles for minimal explicitrefusal; handoff_audit independentlyreviews;
+root owns git/HANDOFF/probes; mv14c_review auditsoldknown debts/monitors. NEXT fix+focusednative,
+draftcombinedPR thenONEcoherent unchangedfullgate. Follow HANDOFFlatest; no completedcampaignredo.

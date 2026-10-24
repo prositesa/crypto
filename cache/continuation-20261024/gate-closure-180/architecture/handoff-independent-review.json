@@ -1,27 +1,87 @@
 {
-  "status": "OPEN_PENDING_TYPED_EXCEPTION_IDENTITY_REPAIR",
-  "scope": "Independent read-only final diff review; zero new tests, project imports, mutants, tracked edits or Git mutations.",
-  "initial_reviewed_pins": {
-    "tests/architecture/test_venue_static.py": "6442f2d579fa8c01e9a373303c3872e0f0ea0009e35092fc8ab703235b427e91",
+  "status": "CLOSED",
+  "issues": [],
+  "source_sha256": {
+    "tests/architecture/test_venue_static.py": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
     "tests/unit/ctl/test_market_scope.py": "319edeb6b1a7305268bc2b2f4f86cc8683f50cd7e43dae7617069b51e9c7f00e"
   },
-  "findings": [
+  "scope": "Independent static/read-only final review. No project imports, fresh tests, mutants, source or Git edits by this review.",
+  "resolved_findings": [
     {
       "id": "TYPED_BINDING_SHADOW",
       "discoverer": "handoff_audit",
-      "status": "ACCEPTED_BY_OWNER_FIX_PENDING",
+      "status": "CLOSED_BY_FROZEN_NARROW_REPAIR_AND_CAUSAL_NEGATIVES",
       "counterexample": "Insert MarginModel = ContractVenue before the type guard, or add a MarginModel parameter. Initial lineage only protects model/spec writes, so it treats the wrong type guard as a MarginModel proof. Builtin type shadowing is the same narrow binding issue.",
       "expected": "Pin exact imported MarginModel identity and reject eligible module/function/argument rebinding of that type name and builtin type."
     },
     {
       "id": "TYPED_SAME_LINE",
       "discoverer": "root",
-      "status": "ACCEPTED_BY_OWNER_FIX_PENDING",
+      "status": "CLOSED_BY_FROZEN_NARROW_REPAIR_AND_CAUSAL_NEGATIVES",
       "counterexample": "The old exemption key(scope,lineno) also hides a second real ContractVenue comparison on the same physical line, including return model is ContractVenue.USD_M.",
       "expected": "Exempt the exact parsed comparison identity/complete location only; same-line real segment comparisons remain VEN-1."
     }
   ],
-  "market_scope_review": {
+  "function_AST_proof": {
+    "tests/architecture/test_venue_static.py": {
+      "original_defs": 51,
+      "unchanged_original_defs": 49,
+      "changed_original_defs": [
+        "_branches",
+        "scan_branches"
+      ],
+      "added_defs": [
+        "_binding_names",
+        "_branch_nodes",
+        "_margin_comparison",
+        "_margin_lineage",
+        "_margin_model_identity",
+        "_margin_type_guard",
+        "_same_expression",
+        "_typed_margin_branches",
+        "test_a_copied_typed_margin_model_branch_is_still_unlisted",
+        "test_a_real_segment_branch_in_the_typed_model_function_is_not_exempt",
+        "test_a_real_segment_comparison_on_the_registered_line_is_not_exempt",
+        "test_duplicate_typed_model_discriminators_are_not_exempt",
+        "test_only_the_validated_margin_model_discriminator_is_clean",
+        "test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch",
+        "test_the_typed_model_identity_cannot_be_shadowed",
+        "test_the_typed_model_lineage_must_precede_the_branch",
+        "test_the_typed_model_registration_does_not_cover_broken_lineage"
+      ]
+    },
+    "tests/unit/ctl/test_market_scope.py": {
+      "original_defs": 21,
+      "unchanged_original_defs": 19,
+      "changed_original_defs": [
+        "test_no_other_module_of_src_holds_a_stream_host_or_a_rest_host_of_the_market_group",
+        "test_the_two_stream_hosts_are_written_once_each_and_in_one_file"
+      ],
+      "added_defs": [
+        "test_a_copy_of_the_okx_stream_origin_outside_its_exact_grant_is_refused",
+        "test_another_stream_origin_in_okx_settings_is_not_covered"
+      ]
+    }
+  },
+  "ordinary_guarded_sites": {
+    "count": 15,
+    "exact_original_table_AST_retained": true,
+    "original_detector_AST_exact_after_node_to_lineno_projection": true,
+    "original_three_tuple_API_retained": true,
+    "typed_registration_does_not_overlap_original_sites": true
+  },
+  "typed_exception": {
+    "registration": "(src/trader_domain/risk_verify.py,approval_pool_requirement_usd), operand model, subject spec, exact set BYBIT_LINEAR/OKX_SWAP",
+    "binding": "Exactly one unaliased module import from trader_domain.venues; module writes/imports/definitions and local args/imports/stores/except/pattern/definitions cannot shadow MarginModel/type.",
+    "lineage": "Exactly one earlier native type guard and one earlier same-subject field binding; model/spec overwrites rejected; wrong file/function/member set and missing/late checks remain negative.",
+    "precision": "Exemption set contains the exact ast.Compare object. Other comparisons on the same line and same operand are not exempt.",
+    "raw_causal_precision_controls": {
+      "before_actual_assertion_failures": 10,
+      "before_errors": 0,
+      "after_current_typed_passes": 30
+    }
+  },
+  "market_scope": {
     "status": "CLOSED_NO_FINDING",
     "final_pin": "319edeb6b1a7305268bc2b2f4f86cc8683f50cd7e43dae7617069b51e9c7f00e",
     "prior_function_defs": 21,
@@ -44,16 +104,30 @@
     "src/trader/adapters/bybit/settings.py": "5927dcf0c7302b5897caff60453aba14a447f50fe00502fb240bb8da16d85591",
     "src/trader_domain/risk_verify.py": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309"
   },
-  "producer_checks": {
-    "retained_pre_review_venue": 74,
-    "new_runs_by_this_review": 0,
-    "Windows_ctl_functional_credit": 0,
-    "Windows_ctl": "fcntl collection INFRA preserved; no workaround",
-    "native_Linux": "PENDING_ROOT"
+  "production_all_unchanged_against_b909": {
+    "count": 316,
+    "mismatches": []
   },
-  "evidence": {
-    "pre_review_final_receipt": ".cache\\continuation-20261024\\gate-closure-180\\architecture\\pre-review-74-pass\\final-verification.json",
-    "pre_review_receipt_sha256": "7ca3995fdb6000eaae00064ca0277670b3b0326e1da690c354da8b5aa17dbbc5"
+  "producer_windows_union": {
+    "unique": 84,
+    "reused_unchanged_ordinary": 54,
+    "current_final_typed": 30,
+    "overlap_of_old74_and_current30": 20,
+    "fresh_runs_by_this_review": 0,
+    "causal_reuse_limit": "Original generic branch detector is exactly the old AST after node/lineno projection; wrapper retains API; original tests/table/guards unchanged. Native final whole selected union still required."
   },
-  "next": "Wait owner frozen binding/location repair; read only new diff and causal controls; no duplicate74 run. Then update final status to CLOSED only if both findings resolved."
+  "Windows_ctl": {
+    "functional_credit": 0,
+    "status": "INFRA_FCNTL_COLLECTION_PRESERVED"
+  },
+  "acceptance": "Native Linux required selected scanner/ctl controls remain parent-owned and pending. This receipt closes only bounded source review.",
+  "evidence_sha256": {
+    "final-verification.json": "524fd9ebe1348229922959f2d3fc52c5afd317606ab3859f65bb6485181e5b45",
+    "production-free.patch": "180de75bb90985f20643e9d908b9017b2749d433d214f2a2a81b49f6ad528199",
+    "precision-red.xml": "80673d59629340f2cc916554174daa1904db769bb8e33db85192bdc6e9a0f783",
+    "typed-final.xml": "1c4f54a5923e45f7c8189476127a9a329553b13b31eca6c3a6da6b0e7aefbba6",
+    "typed-final-result.json": "30f712cecf6f65188f3d3d88436c7ea8c565236af5d5436631bf86a6baffcdfc",
+    "pre-review-74-pass/venue.xml": "546dad9ef7dada5b3e64a3a1fc53bcfb0d6605c31a57391eac71b899709600c0",
+    "handoff-independent-review.initial.json": "dab2113a2a4ee972cb969d7affb953d9b7637ad50417d4e1590fc1aa161d8e21"
+  }
 }

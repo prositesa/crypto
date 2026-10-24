@@ -78,7 +78,7 @@ final_result = json.loads((OUT / 'typed-final-result.json').read_text(encoding='
 assert final_result['before_pins'] == final_result['after_pins'] == expected
 assert all(row['exit_code'] == 0 for row in final_result['results'])
 producer = json.loads((OUT / 'final-verification.json').read_text(encoding='utf8'))
-assert producer['owned_source_sha256'] == expected
+assert producer['source_sha256'] == expected
 previous = json.loads((OUT / 'handoff-independent-review.initial.json').read_text(encoding='utf8'))
 for finding in previous['findings']:
     finding['status'] = 'CLOSED_BY_FROZEN_NARROW_REPAIR_AND_CAUSAL_NEGATIVES'

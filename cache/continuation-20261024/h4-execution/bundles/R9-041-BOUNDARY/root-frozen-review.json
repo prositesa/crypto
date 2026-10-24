@@ -1,0 +1,16 @@
+{
+  "release": "BOUNDED_H4_PACK",
+  "bundle_sha256": "937b07a991e6c57d42ccee8bf6ea3ea3d399f3ad452b64f124d1f2afec7b6385",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "ready_rows": 1,
+  "peer_reviews": {
+    "harness-v2/handoff-source-review.json": "ef14190bf0c8085f8ef528340f0d326723ad11124954f1b5bcef3333ee8e5357",
+    "packs/r9-reviewed/041-test-source-review.json": "d7d6f6ceddc87b18b9c6606f3a62bbf23a7b0d7d08d74012dc7da3895cbb2a05",
+    "validation/handoff-runtime-review.json": "fe863ed9cea48b7978a0d02c99b9664797ea780d3d5f8e71d9f4b3ddef928849"
+  },
+  "kill_acceptance": false,
+  "root_source_review": "Same exact old041 production mutant. Conservative test-only common5s boundary, old39 functions and all oldbytes retained. Only three new adjacent boundary cases are executed, with opt-in restored-original recheck after verified restore. Old04115PASS remains raw survivor0credit; all129 other R9 witnesses and production pins unchanged and reused.",
+  "v2_native_validation_scope": "Optional restored recheck exercised here; exact explicit pytest.fail branch still pending separate original C3 cases. V1 unchanged paths reuse prior validation.",
+  "expected": "baseline3PASS, mutant2PASS+1 real equality AssertionError, restored original3PASS;3distinct new cases/9executions; source1257 unchanged",
+  "H4_full_acceptance": false
+}

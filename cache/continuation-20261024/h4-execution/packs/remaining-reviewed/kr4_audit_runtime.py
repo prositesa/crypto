@@ -87,12 +87,18 @@ def brief_failure(failure):
 
 def audit():
     # Root notification plus this explicit argument are required. No polling is used.
-    if sys.argv[1:] != ["--terminal-confirmed"]:
+    correction = sys.argv[1:] == ["--terminal-confirmed", "--correct-reader-only"]
+    if sys.argv[1:] != ["--terminal-confirmed"] and not correction:
         raise SystemExit("Waiting for root terminal notification; no artifacts audited or receipt written.")
     launcher_path = H4 / "launchers/REMAINING-0431127-result.json"
     if not launcher_path.is_file() or not (RUN / "host-result.json").is_file():
         raise SystemExit("Terminal launcher/host artifacts unavailable; no receipt written.")
-    if OUT.exists():
+    previous_receipt_text = None
+    if OUT.exists() and correction:
+        if sha(OUT) != "dc8295b29ed17b981656214e37998cff0e84b6b1d9e0241e1a671eb6db5b1e41":
+            raise SystemExit("Reader correction requires the exact preserved initial receipt.")
+        previous_receipt_text = OUT.read_text(encoding="utf-8")
+    elif OUT.exists():
         raise SystemExit("Refusing to overwrite the independent runtime receipt.")
 
     cat = load(PACK / "catalogue.json")
@@ -122,7 +128,7 @@ def audit():
     check(all(sha(BUNDLE / name) == expected for name, expected in bundle["harness_sha256"].items()), "all frozen harness pins")
     check(host["inner"] == result, "host and inner terminal artifact agreement")
     check(host.get("source_unchanged") and result.get("source_unchanged") and result.get("private_fully_restored"), "full restoration/source result")
-    check(not host.get("timed_out") and host.get("error") is None and host.get("exit") == launcher.get("exit") == 0, "terminal launcher/host exit")
+    check(not host.get("timed_out") and host.get("error") is None and host.get("exit") == 0 and launcher.get("exit") in (0, 3), "terminal host completed; launcher reflects candidates or rejected row")
     check(result.get("completed_selected_rows") and result.get("status") == launcher.get("status") == "COMPLETED_NEEDS_PRIMARY_REVIEW", "all selected rows terminal")
     check(request["network"] == "none" and request["pull"] == "never" and request["image_id"] == bundle["image_id"], "offline pinned native image")
     check(result.get("native_runtime", {}).get("platform") == "linux" and result["native_runtime"]["machine"] == "x86_64" and result["native_runtime"]["python"].startswith("3.14.8"), "native Python/Linux architecture")
@@ -172,7 +178,7 @@ def audit():
                     check(path.startswith("/work/") and expected.get(path[6:]) == entry.get("sha256"), "all source/test module origins exact pinned private bytes", [prefix, name])
         nodes = proof.get("collected_nodeids", [])
         check(nodes and len(nodes) == len(set(nodes)) == xml["cases"], "unique exact collected case inventory", prefix)
-        check(Counter(identities) == Counter(xml_identity(node) for node in nodes), "XML identities equal raw collected node identities", prefix)
+        check(Counter(identities.keys()) == Counter(xml_identity(node) for node in nodes), "XML identities equal raw collected node identities", prefix)
         check(not xml["errors"] and not xml["skipped"] and not gate.get("deselected") and not any(gate.get("outcomes", {}).get(name, 0) for name in ("collect", "error", "skipped", "xfailed", "xpassed")), "no collection/setup errors/skips/deselection", prefix)
         failures = proof.get("failures", [])
         check(proof.get("pytest_exit") == gate.get("exit_status") == item["exit"], "actual child exit agreement", prefix)
@@ -231,6 +237,7 @@ def audit():
 
     check(len(process_ids) == len(set(process_ids)), "fresh child PID identities distinct across baselines and trials")
     check(dict(Counter(row["status"] for row in rows)) == result["summary"] == launcher["summary"], "actual terminal94 summary")
+    check(launcher["exit"] == (0 if all(row["status"] == "KILLED_CANDIDATE" for row in rows) else 3), "launcher exit matches explicit noncandidate disposition")
     summary = load(LEGACY / "mapping-summary.json")
     originals = {row["id"]: row for table in summary["tables"] for row in load(Path(table["path"]))["mutations"]}
 
@@ -258,6 +265,36 @@ def audit():
         if row.get("shared_original_row_ids"):
             shared_original_outcomes.extend(original_outcome(ident, row["id"], "COALESCED_ORIGINAL_ORACLE") for ident in row["shared_original_row_ids"])
     check(len(alias_outcomes) == 12 and len(shared_original_outcomes) == 8, "all twelve alias and eight shared original outcomes reported")
+    noncandidate_diagnosis = []
+    for item in result["results"]:
+        if item["status"] == "KILLED_CANDIDATE":
+            continue
+        if item["id"] == "H4-MV14b-COLLECT-VENUES":
+            failures = item["proof"]["failures"]
+            domain = next(failure for failure in failures if failure["exception_type"] == "CollectorUnavailable")
+            oracle = next(failure for failure in failures if failure["actual_assertion"])
+            noncandidate_diagnosis.append({
+                "id": item["id"],
+                "actual_raw_status_preserved": item["status"],
+                "new_credit": 0,
+                "strict_classifier_cause": "inner.py:107 rejects the entire trial if any failed call is not an actual assertion, even when another designated primary is an actual assertion.",
+                "exception_type": domain["exception_type"],
+                "exception_message": domain["message"],
+                "domain_exception_node": domain["nodeid"],
+                "domain_exception_trace": domain["longrepr"],
+                "causal_chain": "The exact mutation narrows AggregateContext.venues to the first venue while the unchanged native pause_cleared facts still contain BYBIT. AggregateContext.__post_init__ at risk_evaluate.py:571 raises ValueError('only a connected venue is cleared'); RiskCollector._aggregate_scope at inputs.py:1595 wraps it in CollectorUnavailable('the AGGREGATE facts do not form a scope'), observed at test_collector.py:2261 during call.",
+                "independent_named_contract_assertion": {
+                    "node": oracle["nodeid"],
+                    "line": 2303,
+                    "assertion": "assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)",
+                    "actual_difference": "Mutated preview adds CALC_FAILURE before UNDERLYING_HELD_ON_OTHER_VENUE; actual_assertion=true/AssertionError/call.",
+                    "raw_trace": oracle["longrepr"],
+                },
+                "semantic_diagnosis": "A causal fail-closed domain-constructor rejection plus a real designated financial-contract assertion. No stale import, collection/setup/runtime infrastructure error or source-integrity issue is present. Existing assertion-only policy still rejects this mixed trial, so preserve INFRA/zero credit until root makes any explicit policy/selection decision.",
+                "raw_log": item["log"],
+                "raw_proof": item["import_proof"],
+                "xml_cases_failures_errors_skips": item["junit"],
+            })
     output = {
         "status": "RAW_RUNTIME_ARTIFACT_AUDIT_COMPLETE" if not issues else "RAW_RUNTIME_ARTIFACT_AUDIT_FINDINGS",
         "issues": issues,
@@ -273,6 +310,7 @@ def audit():
         "trials": rows,
         "alias_original_oracle_outcomes": alias_outcomes,
         "coalesced_original_oracle_outcomes": shared_original_outcomes,
+        "noncandidate_diagnosis": noncandidate_diagnosis,
         "child_integrity_checks": child_checks,
         "blocked": blocked,
         "H4_credit": 0,
@@ -280,6 +318,12 @@ def audit():
         "acceptance_limits": "Actual collected-only original witnesses are explicitly separate from actual failing original witnesses. One complete changed target is one unique trial/credit at most; no report/shared alias adds distinct credit. Raw candidate validation is not whole H4 or Phase4 acceptance. Manual source/assertion causal review remains separately required.",
         "raw_artifact_sha256": {path.name: sha(path) for path in sorted(RUN.iterdir()) if path.is_file()},
         "helper_sha256": sha(Path(__file__)),
+        "reader_correction": {
+            "applied": correction,
+            "reason": "The initial saved-artifact reader used Counter(mapping) instead of Counter(mapping.keys()) for XML identities, producing false reader findings although the raw XML/collected identities match. It also incorrectly required launcher exit0 despite the documented terminal candidate-rejection exit3 with host exit0. These are cache-reader corrections only; no native artifact/test/mutant was changed or repeated.",
+            "preserved_previous_receipt_sha256": None if previous_receipt_text is None else digest(previous_receipt_text.encode("utf-8")),
+            "preserved_previous_receipt_exact_utf8_text": previous_receipt_text,
+        },
         "reviewer_activity": {"stdlib_saved_artifact_audit_only": True, "project_imports": 0, "tests": 0, "mutants": 0, "process_polls": 0, "docker": 0, "source_git_handoff_edits": 0},
     }
     OUT.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")

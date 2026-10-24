@@ -33,6 +33,7 @@ from trader_safebox.guard.money import (
     Side,
     at_or_tighter,
     down,
+    exact_decimal,
     nonnegative,
     on_loss_side,
     positive,
@@ -230,9 +231,9 @@ def s_star(position: HeldPosition, stops: tuple[Conditional, ...] | None = None)
             continue
         price = Fraction(order.trigger)
         tighter = at_or_tighter(position.side, price, best) and price != best
-        if tighter and has_whole_cover(position, down(price), stops):
+        if tighter and has_whole_cover(position, exact_decimal(price), stops):
             best = price
-    return position.s_star if best == current else down(best)
+    return position.s_star if best == current else exact_decimal(best)
 
 
 def _exit_price(position: HeldPosition, star: Fraction) -> Fraction:
@@ -326,8 +327,8 @@ def whole_cover_price(position: HeldPosition, after: tuple[Conditional, ...]) ->
         reverse=position.side is Side.LONG,
     )
     for price in prices:
-        if has_whole_cover(position, down(price), after):
-            return down(price)
+        if has_whole_cover(position, exact_decimal(price), after):
+            return exact_decimal(price)
     return None
 
 
@@ -379,7 +380,7 @@ def b4_stop(
     price = (math.ceil(ticks) if position.side is Side.LONG else math.floor(ticks)) * step
     if price == star or not at_or_tighter(position.side, price, star):
         return None
-    return down(price)
+    return exact_decimal(price)
 
 
 def b4_mark_through(position: HeldPosition, stop: Decimal) -> bool:

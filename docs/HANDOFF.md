@@ -161,6 +161,26 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: GUARD ORIGINAL REGRESSION OBSERVED; REVIEWED REPAIR DRAFT.
+  Immutableb63060b6/1272files native P4-GUARD-ORIGINAL-REGRESSION ran only33newcases:
+  23assertionFAIL/10PASS, no collection/importerror, fullsourceunchanged; loge88c2c8c.
+  Original121ordinary ASTs and frozen75f67054 preserved. DoNOTreplayoriginalRED.
+  Applied4file reviewedminimalrepair v2be6c8349 after actualRED: conditionalAMEND entry
+  classification/routing, applicableKrakenIMtier, exact accepted prices/quantities/poolPnL;
+  monetary34rounding/defaults/wirebounds unchanged. Sourcepeer32dacd5b CLOSEDissues[];
+  v1sentinelrouting defectc33d80f0 was caughtbeforeadoption and fixed; bothpatches retained.
+  Additive12exactDecimalcontext/type controls and2zero/None cancellationG14positivecontrols;
+  no frozenpropertyedit. Scopedruff/format/strictmypy5filesPASS; manifestallFILEpins match.
+  NEXT nativefullguard ordinary+originalfrozen validation on this exactcommittedsource,
+  then namedINDEP02FakeGuard/finalH4/V. Repair is reviewdraft, NOTyet runtimeGREEN.
+  PR5..8 closedasSUPERSEDEDafter exacthead-ancestor proof intoPR9; branches/evidence retained,
+  no mainmerge/acceptance inferred. PR4wasexternally mergedbyprositesa at11:15:14UTC,
+  merge270653e7/headc7ca4450; unfinishedtail5e2ef7ec remains canonicaldocs, no deletion.
+  Auto-merge repositoryPATCH acceptedbutverifiedfalse twice; protection/rules403saysupgrade
+  Pro/private. Latestuserauthorization stands; assistantsperform verifiedmergesdirectly.
+  Open deliveryPRs9/10/11/12; preserve11/12HANDOFFtails before supersededclosure. KR12agent
+  sourcewrite RELEASED after claim9ce34295/5e2ef7ec syncup1/down0/conflicts0, disjoint12paths.
+
 - 2026-10-24, Codex01a16a93 / win-naji: USER AUTHORIZED VERIFIED AUTOMATIC MERGES.
   Latest readme-answers and AGENTS supersede old user-only main-merge instructions.
   ROOT owns this policy/update and PR closure coordination. Each completed/reviewed/GREEN

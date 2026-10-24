@@ -1,0 +1,19 @@
+........................................................................ [ 63%]
+..........F...............................                               [100%]
+=================================== FAILURES ===================================
+_ test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.kelly_fraction] _
+
+name = 'risk.limits.kelly_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k5_a_value_outside_the_range_or_of_another_type_is_refused(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        for text in RANGES[name][1]:
+>           with pytest.raises(ConfigError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ConfigError
+
+tests/unit/config/test_risk_keys.py:556: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k5_a_value_outside_the_range_or_of_another_type_is_refused[risk.limits.kelly_fraction]
+1 failed, 113 passed in 0.78s

@@ -1,0 +1,46 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_a_cash_refusal_is_committed_as_an_audited_rejection ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e11c29e3820>
+
+    def test_a_cash_refusal_is_committed_as_an_audited_rejection(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        rig = _rig(_simulation_world(1))
+        intent = rig.world.intents[0]
+        commit = rig.repository.commit
+    
+        def short(unit: PreparedDecision) -> Committed | Stale | CashBudgetRejected:
+            if unit.reservation_spec is None:
+                return commit(unit)
+            return CashBudgetRejected(
+                unit.request,
+                unit.expected,
+                RiskCode.INSUFFICIENT_MARGIN,
+                "fixture: the pool is short",
+                None,
+                None,
+                None,
+                None,
+                unit.records[-1].record_hash,
+            )
+    
+        monkeypatch.setattr(rig.repository, "commit", short)
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+>       assert _codes(answer) == (RiskCode.INSUFFICIENT_MARGIN,)
+E       AssertionError: assert (<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,) == (<RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>,)
+E         
+E         At index 0 diff: <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> != <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>
+E         
+E         Full diff:
+E           (
+E         -     <RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'>,
+E         +     <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,
+E           )
+
+tests/unit/risk/test_engine_evaluate.py:1445: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_cash_refusal_is_committed_as_an_audited_rejection
+1 failed in 3.14s

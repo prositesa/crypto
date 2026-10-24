@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_tripwires.py::test_the_phase_4_package_names_phase_4_in_its_docstring",
+   "kind": "failed",
+   "fingerprint": "144cf704cafb31eb504f3a377799de654e7e30c7cca8f8a5353b974e958cc794",
+   "lines": [
+    "E       AssertionError: assert {'trader_safebox'} >= frozenset({'trader.risk'})",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'trader.risk'"
+   ]
+  }
+ ],
+ "skips": {}
+}

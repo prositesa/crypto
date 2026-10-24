@@ -1,0 +1,72 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 21
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+   "kind": "failed",
+   "fingerprint": "250c61ce655574588dfde5f5b88f50329028b3101e2684b907c57709561ca2b9",
+   "lines": [
+    "E           AssertionError: allow_indirect_imports",
+    "E           assert True == False",
+    "E            +  where True = <built-in method get of dict object at 0x?>('allow_indirect_imports')",
+    "E            +    where <built-in method get of dict object at 0x?> = {'id': 'AR-P-04-RISK', 'name': 'AR-P-04: the risk engine imports no other core package and no satellite', 'type': 'forbidden', 'source_modules': ['trader.risk'], 'forbidden_modules': ['trader.config', 'trader.store', 'trader.bus', 'trader.sys', 'trader.marketdata', 'trader.intel', 'trader.execution', 'trader.recon', 'trader.adap"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract",
+   "kind": "failed",
+   "fingerprint": "161d1e971bc536d03354e3e14b2c41f4ed590ec46bb3f922124d1cace82eb316",
+   "lines": [
+    "E       AssertionError:",
+    "E         ---------",
+    "E         Contracts",
+    "E         ---------",
+    "E",
+    "E         Analyzed 44 files, 2 dependencies.",
+    "E         ----------------------------------",
+    "E",
+    "E         AR-R-01: satellite processes never import the process core KEPT",
+    "E         AR-R-01: satellite processes do not import each other KEPT",
+    "E         AR-D-01: trader_domain (L0) imports no other project package KEPT",
+    "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT",
+    "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT",
+    "E         AR-R-01: engines never import adapters KEPT",
+    "E         AR-R-01: SQL lives in the store package only KEPT",
+    "E         AR-B-01: only the admin package may reach the Credential Manager KEPT",
+    "E         AR-D-01: core sub-packages form no import cycle KEPT",
+    "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT",
+    "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT",
+    "E         AR-D-06: only the transport package speaks WebSocket KEPT",
+    "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT",
+    "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT",
+    "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT",
+    "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT",
+    "E         AR-MV: the four venue adapters do not import each other KEPT",
+    "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT",
+    "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT",
+    "E         AR-SB-01: the safe box imports no trader package KEPT",
+    "E         AR-SB-02: no trader package imports the safe box KEPT",
+    "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT",
+    "E",
+    "E         Contracts: 22 kept, 0 broken.",
+    "E",
+    "E       assert set() == {'AR-P-04: the risk engine imports no other core package and no satellite'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'AR-P-04: the risk engine imports no other core package and no satellite'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'AR-P-04: the risk engine imports no other core package and no satellite',",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

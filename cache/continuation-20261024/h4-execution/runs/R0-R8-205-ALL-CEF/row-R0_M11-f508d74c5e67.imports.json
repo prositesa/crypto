@@ -1,0 +1,175 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules",
+    "tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "tmp_path = PosixPath('/scratch/row-R0_M11-f508d74c5e67/basetemp/test_the_rules_cover_the_risk_0')\n\n    def test_the_rules_cover_the_risk_package_and_the_l0_risk_modules(tmp_path: Path) -> None:\n        for relative in (\n            \"src/trader/risk/__init__.py\",\n            \"src/trader/risk/book/state.py\",\n            \"src/trader/risk/__pycache__/stale.py\",\n            \"src/trader_domain/risk_limits.py\",\n            \"src/trader_domain/canonical_json.py\",\n            \"src/trader_domain/venue_liquidation.py\",\n            \"src/trader_domain/settlement.py\",\n            \"src/trader_domain/venues.py\",\n            \"src/trader_domain/clock.py\",\n            \"src/trader_domain/market/risk_view.py\",\n            \"src/trader/marketdata/hub.py\",\n        ):\n            path = tmp_path / relative\n            path.parent.mkdir(parents=True, exist_ok=True)\n            path.write_text('\"\"\"Fixture.\"\"\"\\n', encoding=\"utf-8\")\n>       assert [label_of(path, tmp_path) for path in risk_files(tmp_path)] == [\n            \"src/trader/risk/__init__.py\",\n            \"src/trader/risk/book/state.py\",\n            \"src/trader_domain/canonical_json.py\",\n            \"src/trader_domain/risk_limits.py\",\n            \"src/trader_domain/settlement.py\",\n            \"src/trader_domain/venue_liquidation.py\",\n        ]\nE       AssertionError: assert ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/canonical_json.py', 'src/trader_domain/clock.py', 'src/trader_domain/risk_limits.py', 'src/trader_domain/settlement.py', 'src/trader_domain/venue_liquidation.py', 'src/trader_domain/venues.py'] == ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/canonical_json.py', 'src/trader_domain/risk_limits.py', 'src/trader_domain/settlement.py', 'src/trader_domain/venue_liquidation.py']\nE         \nE         At index 3 diff: 'src/trader_domain/clock.py' != 'src/trader_domain/risk_limits.py'\nE         Left contains 2 more items, first extra item: 'src/trader_domain/venue_liquidation.py'\nE         \nE         Full diff:\nE           [\nE               'src/trader/risk/__init__.py',\nE               'src/trader/risk/book/state.py',\nE               'src/trader_domain/canonical_json.py',\nE         +     'src/trader_domain/clock.py',\nE               'src/trader_domain/risk_limits.py',\nE               'src/trader_domain/settlement.py',\nE               'src/trader_domain/venue_liquidation.py',\nE         +     'src/trader_domain/venues.py',\nE           ]\n\ntests/architecture/test_risk_static.py:557: AssertionError",
+      "message": "assert ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/canonical_json.py', 'src/trader_domain/clock.py', 'src/trader_domain/risk_limits.py', 'src/trader_domain/settlement.py', 'src/trader_domain/venue_liquidation.py', 'src/trader_domain/venues.py'] == ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/canonical_json.py', 'src/trader_domain/risk_limits.py', 'src/trader_domain/settlement.py', 'src/trader_domain/venue_liquidation.py']\n  \n  At index 3 diff: 'src/trader_domain/clock.py' != 'src/trader_domain/risk_limits.py'\n  Left contains 2 more items, first extra item: 'src/trader_domain/venue_liquidation.py'\n  \n  Full diff:\n    [\n        'src/trader/risk/__init__.py',\n        'src/trader/risk/book/state.py',\n        'src/trader_domain/canonical_json.py',\n  +     'src/trader_domain/clock.py',\n        'src/trader_domain/risk_limits.py',\n        'src/trader_domain/settlement.py',\n        'src/trader_domain/venue_liquidation.py',\n  +     'src/trader_domain/venues.py',\n    ]",
+      "nodeid": "tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "def test_the_rules_look_at_the_real_risk_package() -> None:\n        files = risk_files()\n        assert PROJECT_ROOT / RISK_PACKAGE_ROOT / \"__init__.py\" in files\n        for name in DOMAIN_RISK_EXTRA:\n            assert PROJECT_ROOT / DOMAIN_ROOT / name in files\n        prefixes = (\n            f\"{RISK_PACKAGE_ROOT}/\",\n            f\"{DOMAIN_ROOT}/risk_\",\n            *(f\"{DOMAIN_ROOT}/{name}\" for name in DOMAIN_RISK_EXTRA),\n        )\n>       assert all(label_of(path).startswith(prefixes) for path in files)\nE       assert False\nE        +  where False = all(<generator object test_the_rules_look_at_the_real_risk_package.<locals>.<genexpr> at 0x78226f43bca0>)\n\ntests/architecture/test_risk_static.py:602: AssertionError",
+      "message": "assert False\n +  where False = all(<generator object test_the_rules_look_at_the_real_risk_package.<locals>.<genexpr> at 0x78226f43bca0>)",
+      "nodeid": "tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.clock": {
+      "path": "/work/tests/architecture/rules/clock.py",
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60"
+    },
+    "tests.architecture.rules.contracts": {
+      "path": "/work/tests/architecture/rules/contracts.py",
+      "sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.money": {
+      "path": "/work/tests/architecture/rules/money.py",
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "/work/tests/architecture/rules/scope.py",
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.architecture.test_risk_static": {
+      "path": "/work/tests/architecture/test_risk_static.py",
+      "sha256": "462321ec019cbd1f40f75c3047ed2ddae2c44b5d7301d31d75ff0117366b9065"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.clock": {
+      "path": "/work/tests/architecture/rules/clock.py",
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60"
+    },
+    "tests.architecture.rules.contracts": {
+      "path": "/work/tests/architecture/rules/contracts.py",
+      "sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.money": {
+      "path": "/work/tests/architecture/rules/money.py",
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "/work/tests/architecture/rules/scope.py",
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.architecture.test_risk_static": {
+      "path": "/work/tests/architecture/test_risk_static.py",
+      "sha256": "462321ec019cbd1f40f75c3047ed2ddae2c44b5d7301d31d75ff0117366b9065"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 3134,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "python_module",
+    "path": "tests/architecture/test_risk_static.py",
+    "sha256": "462321ec019cbd1f40f75c3047ed2ddae2c44b5d7301d31d75ff0117366b9065"
+  },
+  "target_after": {
+    "kind": "python_module",
+    "module": "tests.architecture.test_risk_static",
+    "path": "/work/tests/architecture/test_risk_static.py",
+    "sha256": "462321ec019cbd1f40f75c3047ed2ddae2c44b5d7301d31d75ff0117366b9065"
+  },
+  "target_before": {
+    "kind": "python_module",
+    "module": "tests.architecture.test_risk_static",
+    "path": "/work/tests/architecture/test_risk_static.py",
+    "sha256": "462321ec019cbd1f40f75c3047ed2ddae2c44b5d7301d31d75ff0117366b9065"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

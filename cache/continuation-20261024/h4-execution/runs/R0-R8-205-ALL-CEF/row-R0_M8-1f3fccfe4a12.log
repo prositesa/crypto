@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_phase_4_packages_are_new_and_the_risk_package_exists ___________
+
+    def test_phase_4_packages_are_new_and_the_risk_package_exists() -> None:
+        assert set(_packages()) >= PHASE_4_PACKAGES
+        assert not PHASE_4_PACKAGES & (STEP_1B_PACKAGES | PHASE_2_PACKAGES | PHASE_3_PACKAGES)
+>       assert _may_hold_code("trader.risk")
+E       AssertionError: assert False
+E        +  where False = _may_hold_code('trader.risk')
+
+tests/architecture/test_tripwires.py:334: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_phase_4_packages_are_new_and_the_risk_package_exists
+1 failed in 0.14s

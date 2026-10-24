@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_a_protection_widening_commits_its_context_and_names_no_reservation ____
+
+    def test_a_protection_widening_commits_its_context_and_names_no_reservation() -> None:
+        case = management_case()
+        rig = _rig(_world(case))
+        answer = asyncio.run(rig.engine.evaluate(case[0]))
+        assert answer.protection_approval is not None
+        assert answer.approval is None
+        assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+>       assert rig.ids.calls == []
+E       AssertionError: assert [('ti_B3PR1YZF72WN99CYB2PZT6PQAS', AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000'))] == []
+E         
+E         Left contains one more item: ('ti_B3PR1YZF72WN99CYB2PZT6PQAS', AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000'))
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     (
+E         +         'ti_B3PR1YZF72WN99CYB2PZT6PQAS',
+E         +         AdmissionStamp(
+E         +             book=<RiskBook.PAPER: 'PAPER'>,
+E         +             revision=0,
+E         +             audit_head='0000000000000000000000000000000000000000000000000000000000000000',
+E         +         ),
+E         +     ),
+E         + ]
+
+tests/unit/risk/test_engine_evaluate.py:1362: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_protection_widening_commits_its_context_and_names_no_reservation
+1 failed in 1.92s

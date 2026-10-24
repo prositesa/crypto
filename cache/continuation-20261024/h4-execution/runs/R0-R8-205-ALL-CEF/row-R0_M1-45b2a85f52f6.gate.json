@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 16
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_risk_static.py::test_a_phase_4_money_word_makes_a_float_a_finding[stop]",
+   "kind": "failed",
+   "fingerprint": "5f1d9b3a8d793be85ab262ad0f6c082fa1763ab9ca82b2a83699996807d754a0",
+   "lines": [
+    "E       AssertionError: assert 'stop' in frozenset({'wallet', 'cost', 'capital', 'hwm', 'liq', 'balances', 'balance', 'ask', 'mark', 'costs', 'liquidation', 'loss', 'prices', 'fees', 'amounts', 'exposure', 'upnl', 'amount', 'qty', 'drawdown', 'commissions', 'entry', 'bid', 'commission', 'funds', 'profit', 'margin', 'proceeds', 'fee', 'quantity', 'price', 'pnl', 'exit', 'collateral', 'notional', 'r"
+   ]
+  }
+ ],
+ "skips": {}
+}

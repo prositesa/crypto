@@ -1,0 +1,70 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_the_rules_cover_the_risk_package_and_the_l0_risk_modules _________
+
+tmp_path = PosixPath('/scratch/row-R0_M11-f508d74c5e67/basetemp/test_the_rules_cover_the_risk_0')
+
+    def test_the_rules_cover_the_risk_package_and_the_l0_risk_modules(tmp_path: Path) -> None:
+        for relative in (
+            "src/trader/risk/__init__.py",
+            "src/trader/risk/book/state.py",
+            "src/trader/risk/__pycache__/stale.py",
+            "src/trader_domain/risk_limits.py",
+            "src/trader_domain/canonical_json.py",
+            "src/trader_domain/venue_liquidation.py",
+            "src/trader_domain/settlement.py",
+            "src/trader_domain/venues.py",
+            "src/trader_domain/clock.py",
+            "src/trader_domain/market/risk_view.py",
+            "src/trader/marketdata/hub.py",
+        ):
+            path = tmp_path / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('"""Fixture."""\n', encoding="utf-8")
+>       assert [label_of(path, tmp_path) for path in risk_files(tmp_path)] == [
+            "src/trader/risk/__init__.py",
+            "src/trader/risk/book/state.py",
+            "src/trader_domain/canonical_json.py",
+            "src/trader_domain/risk_limits.py",
+            "src/trader_domain/settlement.py",
+            "src/trader_domain/venue_liquidation.py",
+        ]
+E       AssertionError: assert ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/canonical_json.py', 'src/trader_domain/clock.py', 'src/trader_domain/risk_limits.py', 'src/trader_domain/settlement.py', 'src/trader_domain/venue_liquidation.py', 'src/trader_domain/venues.py'] == ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/canonical_json.py', 'src/trader_domain/risk_limits.py', 'src/trader_domain/settlement.py', 'src/trader_domain/venue_liquidation.py']
+E         
+E         At index 3 diff: 'src/trader_domain/clock.py' != 'src/trader_domain/risk_limits.py'
+E         Left contains 2 more items, first extra item: 'src/trader_domain/venue_liquidation.py'
+E         
+E         Full diff:
+E           [
+E               'src/trader/risk/__init__.py',
+E               'src/trader/risk/book/state.py',
+E               'src/trader_domain/canonical_json.py',
+E         +     'src/trader_domain/clock.py',
+E               'src/trader_domain/risk_limits.py',
+E               'src/trader_domain/settlement.py',
+E               'src/trader_domain/venue_liquidation.py',
+E         +     'src/trader_domain/venues.py',
+E           ]
+
+tests/architecture/test_risk_static.py:557: AssertionError
+_________________ test_the_rules_look_at_the_real_risk_package _________________
+
+    def test_the_rules_look_at_the_real_risk_package() -> None:
+        files = risk_files()
+        assert PROJECT_ROOT / RISK_PACKAGE_ROOT / "__init__.py" in files
+        for name in DOMAIN_RISK_EXTRA:
+            assert PROJECT_ROOT / DOMAIN_ROOT / name in files
+        prefixes = (
+            f"{RISK_PACKAGE_ROOT}/",
+            f"{DOMAIN_ROOT}/risk_",
+            *(f"{DOMAIN_ROOT}/{name}" for name in DOMAIN_RISK_EXTRA),
+        )
+>       assert all(label_of(path).startswith(prefixes) for path in files)
+E       assert False
+E        +  where False = all(<generator object test_the_rules_look_at_the_real_risk_package.<locals>.<genexpr> at 0x78226f43bca0>)
+
+tests/architecture/test_risk_static.py:602: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules
+FAILED tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package
+2 failed in 0.22s

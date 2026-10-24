@@ -1,0 +1,23 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 113
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]",
+   "kind": "failed",
+   "fingerprint": "01f54d1d4cd85b6bae455b28dec4a5769d070e6e57f3583126fadeaeb0011169",
+   "lines": [
+    "E       AssertionError: risk.limits.kelly_fraction",
+    "E       assert False",
+    "E        +  where False = <built-in method startswith of str object at 0x?>('proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). ')",
+    "E        +    where <built-in method startswith of str object at 0x?> = 'Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples'.startswith",
+    "E        +      where 'Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples' = Key(name='risk.limits.kelly_fraction', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[decimal.Decimal, BeforeValidator(func=<function _decimal_from_text at 0x?>, json_schema_input_type=PydanticUndefined), Fi"
+   ]
+  }
+ ],
+ "skips": {}
+}

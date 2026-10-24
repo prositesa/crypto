@@ -1,0 +1,45 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 83
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench in upper case]",
+   "kind": "failed",
+   "fingerprint": "90865e2d417a87e104c10dc65defeb4bf412e8e58d68ac17b1d64fc1546e635e",
+   "lines": [
+    "E       AssertionError: assert set() == {'RSK-5'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'RSK-5'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'RSK-5',",
+    "E         - }"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench class]",
+   "kind": "failed",
+   "fingerprint": "90865e2d417a87e104c10dc65defeb4bf412e8e58d68ac17b1d64fc1546e635e",
+   "lines": [
+    "E       AssertionError: assert set() == {'RSK-5'}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         'RSK-5'",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     'RSK-5',",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

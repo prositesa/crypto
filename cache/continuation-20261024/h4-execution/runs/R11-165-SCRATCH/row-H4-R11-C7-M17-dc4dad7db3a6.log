@@ -1,0 +1,42 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_a_stale_intent_is_refused_and_audited_with_its_citations[past-ttl] ____
+
+age = 'past-ttl'
+
+    @pytest.mark.parametrize("age", ["at-ttl", "past-ttl"])
+    def test_a_stale_intent_is_refused_and_audited_with_its_citations(age: str) -> None:
+        world = _simulation_world(1)
+        ttl = world.policy.intent_ttl_ns
+        created = NOW_UTC_NS - ttl - (1 if age == "past-ttl" else 0)
+        intent = TradeIntent.model_validate(
+            {**plain_object(world.intents[0]), "created_utc_ns": created}
+        )
+        rig = _rig(replace(world, intents=(intent,)))
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        if age == "at-ttl":
+            assert answer.verdict.decision in APPROVED
+            return
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+        assert RiskCode.STALE_INTENT in _codes(answer)
+        assert answer.approval is None
+        assert _committed(rig.repository, intent) == answer
+        (record,) = rig.tap.records
+        assert _same_record(record, answer)
+        assert type(record) is RiskCheckRecord
+        snapshot = rig.repository.read(RiskBook.SIMULATION)
+        assert snapshot is not None
+        assert snapshot.stamp.audit_head == record.record_hash
+        assert not snapshot.ledger.items
+        ceiling, guard = world.policy.ceiling, world.policy.guard
+        assert ceiling is not None
+        assert guard is not None
+>       assert record.ceiling_set_sha256 == ceiling.sha256
+E       AssertionError: assert None == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+E        +  where None = RiskCheckRecord(record_kind=<RecordKind.RISK_CHECK: 'RISK_CHECK'>, prev_hash='0000000000000000000000000000000000000000000000000000000000000000', at_utc_ns=1791619201000000000, record_hash='a8b6036cb7be95e6e8e6978d3dfce2cd055a8c18efa640fd544d08292d79d87f', book=<RiskBook.SIMULATION: 'SIMULATION'>, intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', intent={'action': 'ENTER_LONG', 'authority_kind': None, 'authority_ref': None, 'authority_scope': None, 'authority_valid_until_utc_ns': None, 'book': 'SIMULATION', 'created_utc_ns': 1791619140999999999, 'decision_id': 'dec_01JA0000000000000000000000', 'entry_price': '100', 'evidence_refs': ['snp_01JC0000000000000000000000'], 'expected_value_r': '0.3', 'invalidation_price': None, 'leg': 0, 'leverage_request': None, 'margin_type_pref': None, 'opportunity_id': 'opp_01JC0000000000000000000000', 'order_kind': 'LIMIT', 'origin': 'MANUAL', 'protection': {'stop': {'trigger_price': '99', 'working_type': 'MARK_PRICE'}, 'take_profits': [], 'trailing': None}, 'raw_confidence': '0.6', 'reduce_fraction': None, 'reference_symbol': 'CAUSDT', 'risk_reward': '2', 'sizing': {'basis': 'NOTIONAL_FRACTION', 'value': '0.2'}, 'strategy_version_id': 'brk_vol@v1.2#9f3a1c22', 'symbol': 'CAUSDT', 'target_ref': 'NONE', 'time_in_force': 'GTC', 'timeframe': '1h', 'trade_ref': 'NEW', 'trigger_ref': 'opp_01JC0000000000000000000000', 'venue': 'USD_M'}, verdict={'approved_notional_fraction': None, 'approved_notional_usd': None, 'approved_quantity': None, 'binding_constraint': None, 'book': 'SIMULATION', 'cvar_contribution_fraction': None, 'decision': 'REJECTED', 'derived_hash': '600bf38168da618868de6e271ca2cc68629b6fa26310628d7977b0aad2ddceb8', 'dry_run': False, 'effect': 'RISK_INCREASING', 'effective_leverage': None, 'engine_version': 'p4-r10', 'gates': {'codes': ['RISK.STALE_INTENT'], 'notes': ['guard facts: SIMULATION', 'guard facts: SIMULATION (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)']}, 'inputs_hash': '3c725e34735001632ea2f0648a7b27295c5a5483a1888f1c8a8e06ea57bd8f09', 'intent_id': 'ti_M53VPQC1ZM52MYYQ5VV3D46XVK', 'limit_set_hash': 'b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', 'limit_set_status': 'REGISTRY_DEFAULT', 'liq_distance_fraction': None, 'liq_price_estimate': None, 'liq_required_fraction': None, 'margin_asset': None, 'margin_type': None, 'max_loss_fraction': None, 'policy_hash': 'e79ec3beb32deb09ea3d0aff3922fa5dc18f06c067ce346f77d109405f380ec8', 'reason_codes': ['RISK.STALE_INTENT'], 'reservation_id': None, 'risk_reward_net': None, 'utilization': [], 'valid_until_utc_ns': None, 'venue': 'USD_M', 'worst_case_loss_r': None}, ceiling_set_sha256=None, guard_facts_sha256=None, facts_seq=None, decision_context_sha256=None).ceiling_set_sha256
+E        +  and   'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' = CeilingView(values=mappingproxy({<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: 'DRAWDOWN_FLATTEN'>: Decimal('0.25'), <CeilingKey.DRAWDOWN_REST_S: 'DRAWDOWN_REST_S'>: Decimal('86400'), <CeilingKey.FAST_DAILY_LOSS: 'FAST_DAILY_LOSS'>: Decimal('0.1'), <CeilingKey.LEVERAGE: 'LEVERAGE'>: Decimal('50'), <CeilingKey.LIQ_BUFFER_MULT: 'LIQ_BUFFER_MULT'>: Decimal('3'), <CeilingKey.MARGIN_MODE: 'MARGIN_MODE'>: <MarginMode.ISOLATED: 'ISOLATED'>, <CeilingKey.OPEN_POSITIONS: 'OPEN_POSITIONS'>: Decimal('10'), <CeilingKey.RISK_PER_TRADE: 'RISK_PER_TRADE'>: Decimal('0.1'), <CeilingKey.TOTAL_LOSS: 'TOTAL_LOSS'>: Decimal('0.4')}), liquidity=LiquidityLimits(min_quote_volume_24h=Decimal('5000000'), max_notional_share_of_volume_24h=Decimal('0.001'), new_listing_cooldown_hours=72, max_spread_bps=mappingproxy({<ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('12.5'), <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('10')})), max_slippage_bps={<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>: Decimal('20'), <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>: Decimal('20'), <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>: Decimal('20'), <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>: Decimal('20')}, allowed_families=(<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, <ContractFamily.QUARTERLY_DELIVERY: 'QUARTERLY_DELIVERY'>, <ContractFamily.TRADIFI_PERPETUAL: 'TRADIFI_PERPETUAL'>, <ContractFamily.COIN_M_PERPETUAL: 'COIN_M_PERPETUAL'>, <ContractFamily.COIN_M_DELIVERY: 'COIN_M_DELIVERY'>), gap_budget_on=True, f_v=mappingproxy({<VenueId.BINANCE: 'BINANCE'>: Decimal('0.0006'), <VenueId.BYBIT: 'BYBIT'>: Decimal('0.0006'), <VenueId.OKX: 'OKX'>: Decimal('0.0006')}), slippage_allowance=Decimal('0.002'), m_min=Decimal('0.005'), band_tol_bps=Decimal('5'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000).sha256
+
+tests/unit/risk/test_engine_evaluate.py:995: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_stale_intent_is_refused_and_audited_with_its_citations[past-ttl]
+1 failed in 1.73s

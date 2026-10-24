@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="3.044" timestamp="2026-10-24T09:14:29.581885+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_cash_refusal_is_committed_as_an_audited_rejection" time="1.520"><failure message="AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;,)&#10;  &#10;  At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;,&#10;  +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,&#10;    )">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7e11c29e3820&gt;
+
+    def test_a_cash_refusal_is_committed_as_an_audited_rejection(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        rig = _rig(_simulation_world(1))
+        intent = rig.world.intents[0]
+        commit = rig.repository.commit
+    
+        def short(unit: PreparedDecision) -&gt; Committed | Stale | CashBudgetRejected:
+            if unit.reservation_spec is None:
+                return commit(unit)
+            return CashBudgetRejected(
+                unit.request,
+                unit.expected,
+                RiskCode.INSUFFICIENT_MARGIN,
+                "fixture: the pool is short",
+                None,
+                None,
+                None,
+                None,
+                unit.records[-1].record_hash,
+            )
+    
+        monkeypatch.setattr(rig.repository, "commit", short)
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        assert answer.verdict.decision is VerdictDecision.REJECTED
+&gt;       assert _codes(answer) == (RiskCode.INSUFFICIENT_MARGIN,)
+E       AssertionError: assert (&lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,) == (&lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;,)
+E         
+E         At index 0 diff: &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt; != &lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.INSUFFICIENT_MARGIN: 'RISK.INSUFFICIENT_MARGIN'&gt;,
+E         +     &lt;RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'&gt;,
+E           )
+
+tests/unit/risk/test_engine_evaluate.py:1445: AssertionError</failure></testcase></testsuite></testsuites>

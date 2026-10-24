@@ -1,0 +1,1076 @@
+{
+  "schema": "h4-root-exact-row-manual-qualification-v1",
+  "root_review": "Root read all42 independent per-row valid-fixture causes and actual exception/message/trace identities, mixed structural/native cases, both original deterministic lock timeouts, constructor/typed-refusal/cardinality boundaries, and actual V5+H5A raw failure traces. Original named tests must fail for their own exact complete fault; assertions need not complete when a real API operand raises. No compile/import/collection/setup failure qualifies. Raw statuses unchanged; manual decisions apply only to listed exact source/payload/primary/class/message/trace, never a reusable exception-class policy.",
+  "rows": {
+    "H4-R11-H5A-M5": {
+      "label": "R11-SINGLES-11-CEF",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "5191fc357f2e8600f052e4330361792c5982d209d0baea9902ff3892599823dc",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "kind": "MIXED_NATIVE_ASSERTION_AND_STRUCTURAL_LOOKUP",
+      "reason": "Original LAB_ASSUMED_ARMED/PAPER verifier returns True after adding PAPER to lab books; actual original behavior assertion1641 fails. Independent structural list.index ValueError1738 is separate, same removed required source condition. Root qualifies exact mixed row on actual behavioral assertion and causal source lookup, not ValueError class in general.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-False]",
+          "AssertionError",
+          "assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+          "680eb377f9986efc90a5aed92e148a044ec046fe7e8ddf159abc73ec9e6fb3b4"
+        ],
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "ValueError",
+          "list.index(x): x not in list",
+          "90728de7ab01ad9f435a39b3871156b72228030201f0d5ee2c439d0bf6eb9eab"
+        ]
+      ],
+      "peer_sha256": "db951f9cc5854a168c468da769aa200bc53ba546f39281cf6125a85848099382",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C3-M13": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/virtual_account.py",
+      "base_sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+      "mutant_sha256": "6bbf61dc6f0dce4f77efa8cae1fb3dfa0d1148862a00baad7bd5e815ed68f3b7",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance]"
+      ],
+      "kind": "NATIVE_BOUNDARY_CONTRACT",
+      "reason": "The unchanged initialized account fixture steps its owned clock back1ms within tolerance. account must return None without publishing. Removing the before-genesis guard instead calls virtual_account_state with an earlier now; native _read_time raises ValueError. The account() operand raises before the isNone assertion completes.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_virtual_account.py::test_unusable_owned_clock_makes_the_account_unavailable[stepped-back-within-tolerance]",
+          "ValueError",
+          "a virtual read cannot precede its genesis",
+          "31130e2a74093728d3c61a7d646fa5cba4f956cde8bea9bca9f759c5662080ce"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C3-M16": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader_domain/virtual_account.py",
+      "base_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "mutant_sha256": "39526e00cd9a575d7e190cc849dc8aa912e37b8dd8ce3ef3b3a09f5c5612d9da",
+      "primary_nodes": [
+        "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused"
+      ],
+      "kind": "NATIVE_VALID_CONSTRUCTOR_CONTRACT",
+      "reason": "The original test constructs a valid SHORT static position whose loss-side stop lies above entry. Forcing long=True in the native DTO rejects that valid row as a long stop. ValueError is inside the named test call, not collection/import/model startup; the later profit-stop refusal assertions are not reached.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_virtual_account.py::test_a_short_static_row_is_accepted_and_its_profit_side_stop_refused",
+          "ValueError",
+          "a static stop lies on the loss side of its entry",
+          "ce0d90d5f23f72a3395c32ef316d4ac53822240f81bf44ed8221bd5ccb0b672b"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C3-M31": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader_domain/virtual_account.py",
+      "base_sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268",
+      "mutant_sha256": "cc5540b6f484c5a6e3003d5e6b2871cfe8c631c65a96a0a876b0f22746e8bd92",
+      "primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts",
+        "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures"
+      ],
+      "kind": "MIXED_API_ASSERTION_AND_OUTPUT_INDEX",
+      "reason": "Replacing the native static rows by positions=() drops a real owned USD-M position. Derived guard open_count literal(1,0) actually fails as(0,0); the other original assertion's positions[0] operand raises IndexError because that same native result is empty. No completed equality assertion is claimed for the latter.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_paper_guard_source.py::test_the_owner_static_book_reaches_the_derived_facts",
+          "AssertionError",
+          "assert (0, 0) == (1, 0)\n  \n  At index 0 diff: 0 != 1\n  \n  Full diff:\n    (\n  -     1,\n  ?     ^\n  +     0,\n  ?     ^\n        0,\n    )",
+          "0218bcb9d0845c8a69dbf90d13e8ec60a8ff032c6a3ffd101525ef8264199414"
+        ],
+        [
+          "tests/unit/risk/test_virtual_account.py::test_static_usd_m_row_appears_in_account_guard_facts_and_book_exposures",
+          "IndexError",
+          "tuple index out of range",
+          "3d8099b52b8cbfb326705c929d057d69759437e405171f81eb51a49396e7a355"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C4-M13": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "c4137081c1f0400f45a8f6c555d48edd0cbd604b3fb2af56b39d3142290a6e7f",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]"
+      ],
+      "kind": "NATIVE_BOUNDARY_CONTRACT",
+      "reason": "Original negative input deliberately offers valid virtual facts from another book and requires UNKNOWN selection. Removing origin.book equality allows them into GuardSelection, whose own invariant raises ValueError('selected facts belong to this book and its ceiling view') instead. This is a changed public selection/refusal contract, not an invalid imported fixture.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_guard_selection.py::test_virtual_facts_that_are_not_this_books_current_ones_are_not_selected[other-book]",
+          "ValueError",
+          "selected facts belong to this book and its ceiling view",
+          "c9c5328d0877d4f8edf27fd1a46dd775a79bbc7988de97fcbbdeeee6ca231796"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C4-M19": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "5b76b4b173849b218fdfda9cbb8aae5e547a328a204ee7f9870e96f7fa7c0af0",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash"
+      ],
+      "kind": "NATIVE_OPTIONAL_PORT_CONTRACT",
+      "reason": "LIVE with ceilings and an absent optional facts source is an admitted boundary case that must return UNKNOWN. Removing the None guard dereferences live_facts.facts inside read_guard and leaks AttributeError. Actual baseline handles this exact absent source successfully.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_guard_selection.py::test_live_with_ceilings_but_no_facts_source_is_unknown_not_a_crash",
+          "AttributeError",
+          "'NoneType' object has no attribute 'facts'",
+          "6b0850704111ce36ecbd0d20a19defcb4bc273d60534a1a75012f2451af4b031"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C4-M30": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "028415db7c188d169ac024794aa549e2c4ce70c0fddfa0edf265c9995e7ee727",
+      "primary_nodes": [
+        "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument"
+      ],
+      "kind": "NATIVE_TYPED_BOUNDARY_CONTRACT",
+      "reason": "The original untyped dict bound must be treated as unknown. Removing exact GuardLeverageBound filtering makes leverage_bound dereference dict.key and leaks AttributeError in the named isNone operand. This is the intended negative port-boundary input, not an injected import error.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_guard_selection.py::test_leverage_bound_is_unknown_unless_current_for_that_instrument",
+          "AttributeError",
+          "'dict' object has no attribute 'key'",
+          "a19cf39cb783e4bd37006e65c88f16a09d9a7ab831c9aab25821b7a8d53fe4d4"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-H5A-M4": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "d047eb60fe43e3295b4f24d8f7a439b6921d94013273b33372ce7d563bdfbc03",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "kind": "MIXED_NATIVE_ASSERTIONS_AND_SOURCE_STRUCTURE",
+      "reason": "Removing the independent lab-book gate makes resealed LAB_ASSUMED_ARMED approvals on PAPER/LIVE actually verifyTrue; both named behavioral assertions fail. The retained source-order test also raises list.index ValueError because its required lab-gate AST statement disappeared. Structural failure is distinct from the two actual native verifier assertion kills.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-False]",
+          "AssertionError",
+          "assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+          "680eb377f9986efc90a5aed92e148a044ec046fe7e8ddf159abc73ec9e6fb3b4"
+        ],
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-True]",
+          "AssertionError",
+          "assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+          "83829c4198a13943da7bf6402e2232eb222dc3e213674a9dfcf33b597580dd67"
+        ],
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "ValueError",
+          "list.index(x): x not in list",
+          "90728de7ab01ad9f435a39b3871156b72228030201f0d5ee2c439d0bf6eb9eab"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-H5A-M8": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "c9cd5d4a6f61db435d582e2547ac4169d58c7215b2c03c428681661bcedbdba3",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "kind": "MIXED_NATIVE_ASSERTIONS_AND_SOURCE_STRUCTURE",
+      "reason": "Guarding the independent lab-book check by policy.fast bypasses it in the original nonFAST case. Two behavioral verifier assertions actually accept LAB_ASSUMED_ARMED incorrectly. Wrapping the required top-level gate also removes the statement sought by the retained AST ordering test, causing exact list.index ValueError; preserve the mixed union.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-False]",
+          "AssertionError",
+          "assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+          "680eb377f9986efc90a5aed92e148a044ec046fe7e8ddf159abc73ec9e6fb3b4"
+        ],
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-True]",
+          "AssertionError",
+          "assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+          "83829c4198a13943da7bf6402e2232eb222dc3e213674a9dfcf33b597580dd67"
+        ],
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "ValueError",
+          "list.index(x): x not in list",
+          "90728de7ab01ad9f435a39b3871156b72228030201f0d5ee2c439d0bf6eb9eab"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-H5A-TSV1": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader_domain/risk_verify.py",
+      "base_sha256": "b99b6c22f9693f41f094ff00795c41bdf44619fd93c3c94a5603dfcea7646309",
+      "mutant_sha256": "be4c6114fd10fabc5f062a2d52aa03240a651fc35a920485e667ebe3438da434",
+      "primary_nodes": [
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live",
+        "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper"
+      ],
+      "kind": "MIXED_NATIVE_ASSERTIONS_AND_SOURCE_STRUCTURE",
+      "reason": "Wrapping the lab-book native gate in ifFalse bypasses it; two actual resealed PAPER/LIVE behavioral assertions fail. The independent structural test cannot find the required top-level gate and raises list.index ValueError. No need to infer a behavioral result from that structural exception because native assertions are present.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-False]",
+          "AssertionError",
+          "assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+          "680eb377f9986efc90a5aed92e148a044ec046fe7e8ddf159abc73ec9e6fb3b4"
+        ],
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_refuses_a_resealed_lab_approval_on_paper_and_live[LAB_ASSUMED_ARMED-True]",
+          "AssertionError",
+          "assert True is (<AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'> is not <AuthorityKind.LAB_ASSUMED_ARMED: 'LAB_ASSUMED_ARMED'>)",
+          "83829c4198a13943da7bf6402e2232eb222dc3e213674a9dfcf33b597580dd67"
+        ],
+        [
+          "tests/unit/risk/test_verify_independence.py::test_the_verifier_rereads_the_lab_books_without_the_engine_helper",
+          "ValueError",
+          "list.index(x): x not in list",
+          "90728de7ab01ad9f435a39b3871156b72228030201f0d5ee2c439d0bf6eb9eab"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-F1-M14": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/cash.py",
+      "base_sha256": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+      "mutant_sha256": "b094fdc0a6dd7ebca6c7513cd917d2433fb49a4ed5686352a86f1e030361d4a4",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_takes_only_checked_requirements"
+      ],
+      "kind": "NATIVE_TYPED_BOUNDARY_CONTRACT",
+      "reason": "Original rederived_native_amount deliberately passes a copied dict where only a checked OpeningCashRequirement is allowed, inside expected ValueError. Removing exact type refusal dereferences copied.expected_release_sha256 and leaks AttributeError. The public negative API boundary is valid in the GREEN baseline; no private malformed producer is substituted.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_cash_requirement.py::test_rederivation_takes_only_checked_requirements",
+          "AttributeError",
+          "'dict' object has no attribute 'expected_release_sha256'",
+          "d3b4a86294afde10bc6bfb2243468ed42e20f2b3316c06cb10d1b3b6c4b07dd8"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-F1-M18": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/cash.py",
+      "base_sha256": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2",
+      "mutant_sha256": "9f173ed5e9f8373d91f5cbe85ec4390ceccfbc805782cb637cb50b539451a612",
+      "primary_nodes": [
+        "tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms"
+      ],
+      "kind": "MIXED_CURRENT_FRESHNESS_API_AND_ASSERTION",
+      "reason": "The later epoch's book terms must judge freshness. Using original terms makes the valid looser epoch falsely stale and raises BookError on BTCUSDT last price; the tighter epoch incorrectly succeeds and gives actual DID NOT RAISE ValueError. Both original parameter directions ran; no freshness guard is relaxed or cost result invented.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms[looser]",
+          "BookError",
+          "RISK.CALC_FAILURE: the last price of USD_M:BTCUSDT is stale",
+          "0054631468a7b8294076d3ffcec55ace01d01bd4a3ab90ad9d6dca5cf6acd012"
+        ],
+        [
+          "tests/unit/risk/test_cash_requirement.py::test_rederivation_judges_freshness_by_the_later_epochs_book_terms[tighter]",
+          "Failed",
+          "DID NOT RAISE ValueError",
+          "fda29dfe1ae410bf2b40c524a3e0b7dd31faa472414244dd12f51c255e3d3ce4"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C5-M22": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "d8b13ceab6f616f0f9938eaf9980a86fe79254f9cf46e4bcffd7a819a7d60e8b",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_moved_book_or_an_unusable_clock_is_refused"
+      ],
+      "kind": "NATIVE_TYPED_CLOCK_REFUSAL_CONTRACT",
+      "reason": "The original unavailable owned clock must produce CollectorUnavailable. Deleting _pin's native type/nonnegative check propagates None into guard selection, which instead raises ValueError('now_utc_ns and max_age_ns are nonnegative integers'). Exact public typed refusal changed in call phase; not a harness clock failure.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_a_moved_book_or_an_unusable_clock_is_refused",
+          "ValueError",
+          "now_utc_ns and max_age_ns are nonnegative integers",
+          "74fbe3778d440cd0719b912a5b4a95b15b35f3e92fbd41ce5f354a4c5efdba40"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-R-M02": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "e67ea728da8eb6c07c439a0dfb929272584189b99dce24e9f595fc1819048b39",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_reduction_is_answered_without_a_usable_owned_clock[CLOSE]"
+      ],
+      "kind": "NATIVE_INV20_REDUCTION_AVAILABILITY",
+      "reason": "The unchanged CLOSE fixture has a real held position and deliberately unusable owned clock. INV20 reduction needs the native reduction moment and must still complete. Replacing it with _pin leaks CollectorUnavailable instead of returning the reducing packet; the future result assertions never execute.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_a_reduction_is_answered_without_a_usable_owned_clock[CLOSE]",
+          "CollectorUnavailable",
+          "no owned exchange-corrected moment",
+          "ac87ae3684242aa9d44bb21351ab4c454faa68dda36655ab3665f95c6d09fc21"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-F-M02": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "21c6eab18abecbe92ecd9b8206f19228d3fbcba96c04cbb8c5e4bc45d6f27532",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_live_never_reads_a_paper_fee_model"
+      ],
+      "kind": "NATIVE_FEE_MODEL_ISOLATION_CONTRACT",
+      "reason": "LIVE must never bind the available PAPER local fee model. Removing the book gate binds that local model alongside the live observation-age policy, so native EvaluationPolicy validation raises ValueError. The original LIVE packet is valid and returns safely without the local model in baseline.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_live_never_reads_a_paper_fee_model",
+          "ValueError",
+          "a local fee model cannot mix with an observation-age policy",
+          "3f3fa5c3cf7adc0581cac66cf9f7067d62b8f74cd55cb38aa4df27244a0951a7"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-F-M03": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "865139d8b783d90412e22a595427c0e0b66eb8d263af687264a6694beeecbf28",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[CLOSED]",
+        "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[UNAVAILABLE]"
+      ],
+      "kind": "NATIVE_FEE_MODEL_ISOLATION_CONTRACT",
+      "reason": "CLOSED and UNAVAILABLE owner configurations must not provide a local fee model. Removing availability filtering binds it into the captured observation-age policy and raises native EvaluationPolicy ValueError for both unchanged parameters. This is mutant-produced policy incoherence, not fixture setup failure.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[CLOSED]",
+          "ValueError",
+          "a local fee model cannot mix with an observation-age policy",
+          "d2d5291ee51e068088650b0dfaecf9db5861aab6f314ec6c7d5a2817754a8b05"
+        ],
+        [
+          "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[UNAVAILABLE]",
+          "ValueError",
+          "a local fee model cannot mix with an observation-age policy",
+          "cd52767e8a92c74f6f8d2aff82f1187d1b33da66ea8da13f0892b9c84813c2ca"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-F-M06": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "9508bbe604ac4218f64a7ccfc95140b059297ee8c68ed970fb7c50a81cf4ceca",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[another-book]"
+      ],
+      "kind": "NATIVE_FEE_MODEL_ISOLATION_CONTRACT",
+      "reason": "An active local configuration of another book must not bind its fees. Deleting view.book filtering creates the same local-model/observation-age contradiction at native EvaluationPolicy construction. The original negative cross-book case is handled in GREEN baseline.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_a_configuration_that_is_not_active_binds_no_fee_model[another-book]",
+          "ValueError",
+          "a local fee model cannot mix with an observation-age policy",
+          "35b275d561b1befb384ca871e5ffeaad82922ce0dd61a8890753eb9e0c183e63"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C6-M26": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "mutant_sha256": "fcd7e0c36872886d15a2b75c08fca89fac87d659e762b28c67c059cc1813dad6",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status"
+      ],
+      "kind": "NATIVE_RUNTIME_SETTINGS_IDENTITY_CONTRACT",
+      "reason": "A valid unrelated non-limit row must leave REGISTRY_DEFAULT limit status. Inspecting every settings version instead of LIMIT_KEYS falsely selects USER_SET, and the real composition identity fence rejects the otherwise same runtime/settings as other settings. This demonstrates the native limit-status source contract, not a preexisting mismatch.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_a_non_limit_row_keeps_the_registry_default_status",
+          "ValueError",
+          "the runtime was built from other settings",
+          "9a6f71baddbc25473e6f182bf4faffd6222a866c511a0244c927f467b003a779"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C6-M34": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "mutant_sha256": "1f1026f05e56430cc51d9e475e7decbc80cfff4cb8d66a2c232eaf4362707ec5",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits"
+      ],
+      "kind": "NATIVE_RUNTIME_SETTINGS_IDENTITY_CONTRACT",
+      "reason": "The original valid runtime and settings share the same explicit risk-limit row. Hardcoding max_risk_per_trade_fraction to.005 changes the assembled limit numbers; the existing native identity fence rejects that changed composition before the later collector assertions. No source root is donated.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits",
+          "ValueError",
+          "the runtime was built from other settings",
+          "170f6749ffa8f167821c0eb605569114422ac1cc0464c72578c488b7f7fd5864"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C5-M23": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "610cdec3481c3773392b8ab96e336946b9b58300c1c014685f11b4452cd1cd84",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]"
+      ],
+      "kind": "NATIVE_UNAVAILABLE_PRODUCER_HANDLING",
+      "reason": "The original StageA fixture deliberately raises NativeStageAUnavailable and requires the collector to fall back to its owned clock. Reraising instead of returning None leaks that exact intentionally injected producer exception into _collect. The real baseline handles it successfully; not a missing installed dependency.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_the_moment_is_pinned_once_after_every_read[own-clock]",
+          "NativeStageAUnavailable",
+          "the fixture producer is unavailable",
+          "bb54edb9573ce1e2cc0a99004e8b8b4b6ea31a082320648f74e13671a1631750"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C6-M12": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "mutant_sha256": "e2211c9a46f2e91fd23324d6cb38e7e7dcde3dab3ac54ca96738c213e3d2c487",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits"
+      ],
+      "kind": "NATIVE_RUNTIME_SETTINGS_IDENTITY_CONTRACT",
+      "reason": "The exact USER_SET runtime/settings row must compose. Replacing USER_SET by REGISTRY_DEFAULT changes the assembled native status, causing the existing identity check to reject it as other settings. This is the mutant's incorrect status on valid original settings, not original fixture incompatibility.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_and_settings_of_the_same_rows_compose_and_carry_their_limits",
+          "ValueError",
+          "the runtime was built from other settings",
+          "0aeab093ab2ad3febbe167d4a0044ea15cf3074371486d2fdc5e272d2d812c54"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C6-M20": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "mutant_sha256": "2094532cef445e88d7240971b71912c203bc84d2194c7a358e63ceed96daecc8",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default"
+      ],
+      "kind": "NATIVE_PUBLIC_COMPOSITION_CONTRACT",
+      "reason": "Original PAPER and SIMULATION compositions omit an injected instrument source and rely on OwnedInstruments over the runtime's own hub. Replacing the default by instruments=None reaches the actual collector port validator and raises TypeError in both valid build_risk_engine calls. No native engine verdict is claimed past that construction failure.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[SIMULATION]",
+          "TypeError",
+          "an InstrumentSource names each instrument's family",
+          "25eb48625a9f080a02cb87d46f31250d57b5a0df64b046eeb2fa66393285a0cc"
+        ],
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_engine_reads_the_runtimes_own_sources_and_the_owned_listings_by_default[PAPER]",
+          "TypeError",
+          "an InstrumentSource names each instrument's family",
+          "7a48f70ff7e8366baff22bac84aaf14b186e15d0197b03a76283d3b0148cf599"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C6-M22": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "mutant_sha256": "bcf02d3ab3716c8fb5c507f380936221178d7bce8a6fa91dc160287dcb107593",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_names_the_risk_sources_of_the_running_tree"
+      ],
+      "kind": "MIXED_RELEASE_ASSERTION_AND_MUTANT_DEPENDENT_FIXTURE_IO",
+      "reason": "Dropping trader/risk from the release sources changes the running-tree release hash, and its independent oracle assertion actually fails. The other original test copies sources using the altered list, so it no longer creates trader/risk before writing notes.txt: exact FileNotFoundError occurs in the TEST CALL, not tmp_path/setup. That helper-IO consequence is recorded separately and is not advertised as a native filesystem defect.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else",
+          "FileNotFoundError",
+          "[Errno 2] No such file or directory: '/scratch/row-H4-R11-C6-M22-b40ff49f059d/basetemp/test_the_release_identity_foll0/src/trader/risk/notes.txt'",
+          "affa80783ed42d8f2bbc1f88883eb4e587c4e8e10971b73caafa3c7719093cc3"
+        ],
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_names_the_risk_sources_of_the_running_tree",
+          "AssertionError",
+          "assert 'ed04ab79545dda01a53c2be604c9e3881e85e2bc313246da14b06fde553c70af' == '15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de'\n  \n  - 15d2bfa0dcd70be8941b61d216333c75cc5c903a02d481ea41c8bcbc0ae2c8de\n  + ed04ab79545dda01a53c2be604c9e3881e85e2bc313246da14b06fde553c70af",
+          "7d7f0481e5b69c9d4f074233d173f399a3ad72cd4d2cbba8f116f949ee371fc4"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C7-M06": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/engine.py",
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "mutant_sha256": "b906cf8c7105682035b66e80e7d0121682af932f33db658e5640b1d4577cc07f",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises"
+      ],
+      "kind": "NATIVE_INV20_DETERMINISTIC_LOCK_TIMEOUT",
+      "reason": "Original native collector starts an entry and waits until its depth read actually holds admission; it then requires CLOSE to complete while the entry remains stalled. Mutant adds admission to the reduction branch. The actual traceback blocks inside asyncio.Lock.__aenter__ in RiskEngine.evaluate and the test's10s wait_for cancels it; this is a deterministic deadlock at the edited branch, not driver/test-install timeout.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_engine_evaluate.py::test_a_reduction_completes_while_an_entry_stalls_under_the_lock_and_the_guard_raises",
+          "TimeoutError",
+          "",
+          "500b9862e6d53e58af51e949324bcb90340b385dd874bbe184bfedf8950a5aee"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C7-M15": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "9f22999620f536d80f118382e2f60a7eb8ed7ca855548550a3ae287dfbcd59c0",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_evaluate.py::test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error[other]"
+      ],
+      "kind": "NATIVE_TYPED_AUDIT_FAILURE_CONTRACT",
+      "reason": "The original tap intentionally raises OSError('disk full') and requires repository.commit to wrap it as AuditWriteError without swapping. Removing the wrapper leaks the injected OSError through MemoryRiskRepository._write_tap. No real disk exhaustion is alleged; no later swap/equality assertion is fabricated.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_engine_evaluate.py::test_a_raising_tap_aborts_the_swap_and_raises_an_audit_write_error[other]",
+          "OSError",
+          "disk full",
+          "ca40fc7d92f7d0338f58d2a168beb07e291e955c4b0589f1a0cdbeb181908729"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C8-REDUCTION-LOCK": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/engine.py",
+      "base_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "mutant_sha256": "31126e445f802e7e37a5086c33e6c9a7c3fb984ad5b3e3c0236f51a5f1cd7863",
+      "primary_nodes": [
+        "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_rechecked_without_the_entry_lock"
+      ],
+      "kind": "NATIVE_INV20_DETERMINISTIC_LOCK_TIMEOUT",
+      "reason": "The test holds admission itself and supplies a widening that now tightens, requiring recheck to publish reduction without taking the entry lock. Mutant disables the early reduction path; raw recheck frame waits at asyncio.Lock.__aenter__ until the test's5s wait_for cancels it. Original prior approval and source collection succeed before this deliberate lock boundary.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_engine_recheck.py::test_a_widening_that_now_tightens_is_rechecked_without_the_entry_lock",
+          "TimeoutError",
+          "",
+          "3e61785db8a4547348c7aa1fd5d996487d7b0000c0771a5795599a312d9c963a"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C9A-G3-UNAVAILABLE": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "37081380831ea88466c7763d95e4ae7249dc270ad80c65cafa8174adae15da01",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics"
+      ],
+      "kind": "NATIVE_TYPED_STATISTICS_REFUSAL",
+      "reason": "The original whole-book statistics producer deliberately signals NativeStageAUnavailable. Removing its CollectorUnavailable translation leaks the fixture's exact producer exception during collect_book. The original expected typed refusal works in the GREEN baseline; no module import is unavailable.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_collect_book_refuses_a_book_without_its_own_statistics[unavailable]",
+          "NativeStageAUnavailable",
+          "the fixture producer is unavailable",
+          "d45d92f13784cb1506b93a453b2510bdfa522b29e5ee68d458dec20c66bc06fd"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C9A-G3-MOMENT": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "mutant_sha256": "67033fe14bb311b2148c03a21c075e6886cd1c6ebd0a49eeaa0360e7ec0e6602",
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+        "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral"
+      ],
+      "kind": "MIXED_NATIVE_MOMENT_ASSERTION_AND_CLOCK_REFUSAL",
+      "reason": "Book statistics own the captured moment. Replacing stage_a.now by _pin gives an actual (earlier,1read) vs(later,0reads) assertion failure. In the independent native virtual static-book portfolio case the otherwise unused clock is deliberately unusable, so the same wrong new read leaks CollectorUnavailable. No forged timestamp or input is introduced.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_collector.py::test_collect_book_pins_at_its_statistics_after_its_reads_and_refuses_a_moved_book",
+          "AssertionError",
+          "assert (1791619201000000000, 1) == (1791619202000000000, 0)\n  \n  At index 0 diff: 1791619201000000000 != 1791619202000000000\n  \n  Full diff:\n    (\n  -     1791619202000000000,\n  ?              ^\n  +     1791619201000000000,\n  ?              ^\n  -     0,\n  ?     ^\n  +     1,\n  ?     ^\n    )",
+          "1cb35a1bdcfdeb09376192d0c16f2f12de634dbedeccac93b1049b72d4c00dfc"
+        ],
+        [
+          "tests/unit/risk/test_portfolio.py::test_the_static_book_of_a_virtual_account_appears_with_its_coin_collateral",
+          "CollectorUnavailable",
+          "no owned exchange-corrected moment",
+          "3882a8d735392abe57bafa84d003b9a94caa5b205430ee72520cd92df2a4e7c3"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C9A-P-UNCONFIGURED": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/portfolio.py",
+      "base_sha256": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+      "mutant_sha256": "2e379009f2511f260b2d71a9cd99a3e228e7bcd40dae235fdad945e6f8cc0363",
+      "primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+      ],
+      "kind": "NATIVE_UNCONFIGURED_BOOK_REFUSAL",
+      "reason": "The original negative SIMULATION book is unconfigured and must be refused through the portfolio's typed API. Removing snapshotNone handling dereferences None.stamp when calling the real exact collector. Actual valid baseline handles the same API input; the leaked AttributeError is not a missing fixture file.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector",
+          "AttributeError",
+          "'NoneType' object has no attribute 'stamp'",
+          "682a8daa79915a0151d9c678f62f2d45a6e52b14454c9246db017a272089ddfa"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-C9A-P-TYPES": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/portfolio.py",
+      "base_sha256": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+      "mutant_sha256": "daf4bacd75b7e0cc87b9794563c66eabb5225090f9ea15c1fbf7fcf7834ec3d3",
+      "primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector"
+      ],
+      "kind": "NATIVE_TYPED_SCOPE_REFUSAL",
+      "reason": "The original negative scope tuple is deliberately passed through the public Portfolio boundary and must get its defined typed refusal. Removing exact book/scope type validation lets it reach equity_for_sizing, which dereferences tuple.venues and leaks AttributeError. This is an intended negative API-boundary test, not malformed module state.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector",
+          "AttributeError",
+          "'tuple' object has no attribute 'venues'",
+          "09c400631a8822bd75324b3d38ce11b2b50e78f3527486d71551670c52438c89"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-RV-P-BOOK-CONST": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/portfolio.py",
+      "base_sha256": "562cfcc0fd2d2aa5fcf97f86766800861b4bc1229b9bdf241d41283bc1dc7247",
+      "mutant_sha256": "f689be9210e83d879cc456074a6e0bea0f61d5fbcb0d6e20b14e51dba7de2b12",
+      "primary_nodes": [
+        "tests/unit/risk/test_portfolio.py::test_metrics_read_the_asked_book_only"
+      ],
+      "kind": "NATIVE_EXACT_BOOK_STAMP_CONTRACT",
+      "reason": "The recovered original named metrics-read-asked-book test genuinely runs on this source and passes baseline for SIMULATION. Hardcoding PAPER passes the SIMULATION snapshot stamp to the real collector, which correctly rejects the mismatched book with CollectorUnavailable('the book moved since its stamp'). It is not an actual concurrent source movement or historical-node donation.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_portfolio.py::test_metrics_read_the_asked_book_only",
+          "CollectorUnavailable",
+          "the book moved since its stamp",
+          "119ff026f6eadb18a2da503700ad873cc9ff1e623622bdbacc041eabba7236ae"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-POLICY": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/resume.py",
+      "base_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "mutant_sha256": "3d2643a8e627b6b792c1212b6c41bbdaf3090bcea873873321187806761dd4ad",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs"
+      ],
+      "kind": "NATIVE_RESUME_RESULT_CARDINALITY",
+      "reason": "The original transient/market-loss rigs advance exactly to the injected policy's cool-off. Replacing that policy by None makes the real ResumeDriver return zero resumed results instead of exactly one; direct unpack of .resumed raises ValueError. This is actual API result cardinality failure, not a native financial exception nor a completed later equality assertion.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs[transient]",
+          "ValueError",
+          "not enough values to unpack (expected 1, got 0)",
+          "1d385e59480cd2933968b60a79bf724c8921fe0c6398256acbf4af89b4383c3d"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_the_injected_policy_sets_the_cool_offs[market-loss]",
+          "ValueError",
+          "not enough values to unpack (expected 1, got 0)",
+          "26acb49fd7c2634d8fa6ad9794ecf2559887f221de46c47bce2abe3fe1401873"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-ATTEMPTS": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/resume.py",
+      "base_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "mutant_sha256": "26fed402b3450bcf8aa3da150c3a3a3986c88dbb160b534f780a6c9e1f59f8ae",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_lost_publication_race_is_judged_again_on_the_latest_state"
+      ],
+      "kind": "NATIVE_RESUME_RESULT_CARDINALITY",
+      "reason": "The real repository deliberately loses1 or3 publication races; original bounded retry rereads latest state and returns one resume. Mutating attempts to1 instead returns empty .resumed, observed by exact tuple unpack ValueError in both unchanged cases. The race is injected inside the original test call after valid setup, not a harness race.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_a_lost_publication_race_is_judged_again_on_the_latest_state[1]",
+          "ValueError",
+          "not enough values to unpack (expected 1, got 0)",
+          "dadd592b011ab700633c5324be6ce5bc4373351d21547296a31f5ea72d3b9198"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_a_lost_publication_race_is_judged_again_on_the_latest_state[3]",
+          "ValueError",
+          "not enough values to unpack (expected 1, got 0)",
+          "9a247b42c87b373b2ef22200f36a2df615a14f9cbba6671119d861dec7bf6545"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-AUDIT-RAISES": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/resume.py",
+      "base_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "mutant_sha256": "0084dcc0cd296848375bf06364609bfa75048d971107eda777162e654cb89446",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act"
+      ],
+      "kind": "NATIVE_UNAUDITED_RESUME_FAILURE_HANDLING",
+      "reason": "The original spy intentionally refuses tap append, repository wraps it as AuditTapRefused, and driver must keep the trip/journal rather than raise. Removing the driver's catch leaks AuditTapRefused through run. Actual chain includes the intended tap-spy AuditWriteError; it is not real disk or install IO.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act",
+          "AuditTapRefused",
+          "the audit tap could not write the unit",
+          "ab56630f8f2b80cd1f771499002f877b6e9ede2c9041e5887cb2a0623f6ad80d"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-JOURNAL-RAISES": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/resume.py",
+      "base_sha256": "d8c56a2ad9540d0db97994331d8afe2da0bc8405417251639f9fc22e2b0ade31",
+      "mutant_sha256": "b5109c7676b3a233f45c3cf7d69f6a855c95276c620fb9acce8a95fd9716e811",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_refusing_journal_still_holds_the_trip_and_counts_it"
+      ],
+      "kind": "NATIVE_FAILING_JOURNAL_HANDLING",
+      "reason": "After the intentional tap refusal, the original test journal also deliberately raises RuntimeError('the journal refused the failure'). Removing suppression leaks that exact call-time test journal exception instead of returning the held trip and counting it. Original baseline survives both injected failures; no actual journal-storage incident is claimed.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_a_refusing_journal_still_holds_the_trip_and_counts_it",
+          "RuntimeError",
+          "the journal refused the failure",
+          "d5048c04490b87fd9a8dfe8739c6a2f9f5601c29509e14ab366e72d7eaa8224e"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-STORE-TAP": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "ca88c81be2c4bb050e6c0980aa6b6acaa49d97087a44d6bd77d075edb0d1ae63",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act",
+        "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary"
+      ],
+      "kind": "MIXED_NATIVE_AUDIT_ASSERTION_AND_MISSING_OUTPUT_INDEX",
+      "reason": "Inverting tapped-is-notNone skips the real audit tap while still publishing. The unaudited-resume held-list assertion actually fails empty vs3held; seven other original resume cases index missing rig.tap.records[0] and raise IndexError. Record-array absence is the intended missing native audit output, not an incomplete test-install fixture.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_an_unaudited_resume_is_journaled_and_waits_for_his_safe_box_act",
+          "AssertionError",
+          "assert [] == [('trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5', 'the audit write failed; nothing was published'), ('trip_e9e2a1db1c0c4158ab6f8ba155c2493d84b0370ab154de95f11825739ab0ef67', 'an earlier resume of this book was not audited; waiting for his safe-box act'), ('trip_52e984949f499a5c3e9b581f9cd50216c293a0856dabeef7bf364ea354dc7e61', 'an earlier resume of this book was not audited; waiting for his safe-box act')]\n  \n  Right contains 3 more items, first extra item: ('trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5', 'the audit write failed; nothing was published')\n  \n  Full diff:\n  + []\n  - [\n  -     (\n  -         'trip_47e6e93dc597b5378f42e904e62cc04efebd58921318a1da7561978358162ec5',\n  -         'the audit write failed; nothing was published',\n  -     ),\n  -     (\n  -         'trip_e9e2a1db1c0c4158ab6f8ba155c2493d84b0370ab154de95f11825739ab0ef67',\n  -         'an earlier resume of this book was not audited; waiting for his '\n  -         'safe-box act',\n  -     ),\n  -     (\n  -         'trip_52e984949f499a5c3e9b581f9cd50216c293a0856dabeef7bf364ea354dc7e61',\n  -         'an earlier resume of this book was not audited; waiting for his '\n  -         'safe-box act',\n  -     ),\n  - ]",
+          "c8fbb3c3bfd06c009232761f3a185f736821c6b31f460361f514c4d8f67c6a46"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[DATA_OUTAGE-clean-900000000000]",
+          "IndexError",
+          "list index out of range",
+          "3fda4d1804d8577fb9ee7ab8df62ceec69acd48a316347646ff3f1c43d888f1e"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[AI_FAULT-clean-900000000000]",
+          "IndexError",
+          "list index out of range",
+          "c727dcfddab850ef9d9cd770e4b2f91e86da32e86a30577690e252aa0cea71c9"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[EXCHANGE_FAULT-clean-900000000000]",
+          "IndexError",
+          "list index out of range",
+          "9966a19c31bcdc12b633183fbb5cab76456fb91cf7bb8e0250fa40e26952cf8f"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[GUARD_DISAGREE-clean-900000000000]",
+          "IndexError",
+          "list index out of range",
+          "5a3525e10df056f53e133f206983955421b21ccb2ef8a2accc454637b1a8c5a8"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[CONSECUTIVE_LOSSES-started-86400000000000]",
+          "IndexError",
+          "list index out of range",
+          "682ee089166a9c8ca9215c73691f99089a092f8d307aee7bc42f6b10c3689d2d"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[LOSS_VELOCITY-started-86400000000000]",
+          "IndexError",
+          "list index out of range",
+          "87a6572db34dbda0bb0fed07c8f912540cc894771c6b1e3b9ce9ae27f42a0072"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_each_automatic_resume_happens_exactly_at_its_cool_off_boundary[DRAWDOWN-started-86400000000000]",
+          "IndexError",
+          "list index out of range",
+          "ebab33a9a6ac2eddc7a6b7f8434265e32d462efc7d6915bf6cda4e99154d1769"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-STORE-REFUSE-ENGAGE": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "afd2bfdb2ee7363e015410d9e1b10e304d376d4a34e6b75d509bc1b602a54d0b",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_an_audited_engagement"
+      ],
+      "kind": "NATIVE_AUDITED_ENGAGEMENT_CARDINALITY",
+      "reason": "Original commit units have one correct audited engagement per trip and must publish. Doubling engaged[event.trip_id] makes the native event cardinality check reject those otherwise valid units with AuditWriteError for engage and engage-and-release. No completed committed-state assertion follows the raised call.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_an_audited_engagement[engage]",
+          "AuditWriteError",
+          "every trip that leaves or joins a state has its own audited event",
+          "b7616ebd6a022ab5b8eeaa375e6f87a5cf47b6ba97bcfc1171e327b47a10de09"
+        ],
+        [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_an_audited_engagement[engage-and-release]",
+          "AuditWriteError",
+          "every trip that leaves or joins a state has its own audited event",
+          "f7e82b741cc4fb1c4fcda505864ab45b742301d711d9306d6f1e5db1f1a21afa"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-STORE-PER-SLOT": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "2a1cbb327d3acba79ccef92cdc83877fd4e4f67ab6b28e213d991d8c591e9f61",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act"
+      ],
+      "kind": "NATIVE_SCOPE_SPECIFIC_RESUME_CONTRACT",
+      "reason": "Original one safe-box act legitimately clears a stop in two distinct venue states. Replacing(scope,trip_id) by(None,trip_id) collapses the slot cardinality, and the driver rejects the resulting native store inconsistency as ResumeRefusedError. This is the exact multi-slot contract regression on a valid original act.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_a_stop_standing_in_two_venue_states_clears_in_both_by_one_audited_act",
+          "ResumeRefusedError",
+          "the store refused the resume unit as inconsistent; nothing was published",
+          "2a946237c47cc47e5a39944a2823e38171f66538cb6465b0f8540d1bd0a1f595"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-STORE-STALE": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "9aec7fd3e10f29b54079f2d8508d2580bf247094dc6f738b7d10d49228d2eeb8",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_one_audited_transition_once"
+      ],
+      "kind": "NATIVE_STATE_UNIT_REPLAY_CONTRACT",
+      "reason": "Original first audited transition publishes once and the exact replay must return Stale. Removing the epoch fence reprocesses it against the changed trip set and leaks AuditWriteError instead. The original first commit succeeds; the exception arises in the replay operand of the Stale assertion, not an initial invalid unit.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_the_state_unit_publishes_one_audited_transition_once",
+          "AuditWriteError",
+          "every trip that leaves or joins a state has its own audited event",
+          "75dc3e6f9240a14f4a305d797919f55b6cb5481079af1cdfd6eff5accb8f73ab"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-G1-W01": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "mutant_sha256": "c5683264842d8f958aac1d2c5407caaa7840b9684a20eab78438a5818fc83094",
+      "primary_nodes": [
+        "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults",
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound"
+      ],
+      "kind": "MIXED_NATIVE_WIRING_ASSERTIONS_AND_E2E_LOOKUP",
+      "reason": "Disabling the default bound leaves collector.virtual_leverage empty. Both PAPER/SIMULATION direct wiring list(bounds)==[book] assertions actually fail; both original E2E functions also actually fail at dict(...)[book] with exact RiskBook KeyError. E2E reaches no evaluate/approval/reservation assertion after that missing-source lookup. Both original IDs' named witnesses fail, but one complete payload yields at most one distinct credit; E2E alias adds0.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[SIMULATION]",
+          "KeyError",
+          "<RiskBook.SIMULATION: 'SIMULATION'>",
+          "ef152e55ed1739326261441a7a3604f751a05729e55f53c35b513eec2a9934d9"
+        ],
+        [
+          "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_of_each_virtual_book_is_approved_and_reserved_by_the_production_defaults[PAPER]",
+          "KeyError",
+          "<RiskBook.PAPER: 'PAPER'>",
+          "64c0889c43c15be1fb582149ea2a5aa8e8684f2a239a5b59e387b9d8f3fc736a"
+        ],
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[SIMULATION]",
+          "AssertionError",
+          "assert [] == [<RiskBook.SIMULATION: 'SIMULATION'>]\n  \n  Right contains one more item: <RiskBook.SIMULATION: 'SIMULATION'>\n  \n  Full diff:\n  + []\n  - [\n  -     <RiskBook.SIMULATION: 'SIMULATION'>,\n  - ]",
+          "21ac2e4bfa654bd241e1cd6adca4fa5132f9dda4f2527bbbb00a03ecadf5bf45"
+        ],
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_without_an_injected_bound_the_book_reads_its_own_virtual_bound[PAPER]",
+          "AssertionError",
+          "assert [] == [<RiskBook.PAPER: 'PAPER'>]\n  \n  Right contains one more item: <RiskBook.PAPER: 'PAPER'>\n  \n  Full diff:\n  + []\n  - [\n  -     <RiskBook.PAPER: 'PAPER'>,\n  - ]",
+          "0c65aa76989b5a953eeac692c81bbfc1e2ce318f4785050a8c76cdedfab8ed88"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-G1-W06": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "base_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "mutant_sha256": "8e678b9270edf3d1bb5f8a3eb87164998a0d6aa77ea0edd905c534f4ec55d76c",
+      "primary_nodes": [
+        "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_without_a_registered_guard_builds_a_closed_engine"
+      ],
+      "kind": "NATIVE_CLOSED_ENGINE_COMPOSITION",
+      "reason": "The original runtime deliberately has no registered guard; a closed engine must still build. Removing guard-is-notNone tries to build PaperLeverageBound over None, and its actual native constructor raises TypeError. Baseline composes the same unavailable-guard runtime without opening entry.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/ctl/test_risk_engine_wiring.py::test_a_runtime_without_a_registered_guard_builds_a_closed_engine",
+          "TypeError",
+          "the bound reads the book's virtual guard, brackets and owned clock",
+          "83e4b7a2708044d09d5af0dbd685d4d5a51d36a8346110947b2f46a57762caed"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-G1-M20": {
+      "label": "R11-SEMANTIC-42-OBSERVATION",
+      "path": "src/trader/risk/paper_leverage.py",
+      "base_sha256": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+      "mutant_sha256": "ca6096c2884d05c2ee97b2780ca091936fd44472fe7d11ae57d1e964f14f2cce",
+      "primary_nodes": [
+        "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector[time-beyond-int64]"
+      ],
+      "kind": "NATIVE_BOUND_RANGE_REFUSAL_CONTRACT",
+      "reason": "The original derived bound moment is deliberately one beyond signed-int64 and must be translated to PaperLeverageUnavailable. Catching ZeroDivisionError instead of ValueError leaks actual pydantic ValidationError at GuardLeverageBound.as_of_utc_ns less_than_equal with input9223372036854775808. That exact original negative clock-bound test succeeds in baseline.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_paper_guard_source.py::test_an_underivable_bound_is_unknown_to_the_collector[time-beyond-int64]",
+          "ValidationError",
+          "1 validation error for GuardLeverageBound\nas_of_utc_ns\n  Input should be less than or equal to 9223372036854775807 [type=less_than_equal, input_value=9223372036854775808, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.13/v/less_than_equal",
+          "5e1bc9319bc6bc62b05feea6e01e913e2d0355012d726313142a9e0707efadac"
+        ]
+      ],
+      "peer_sha256": "e40602f2ecceb018013263b8ef9063cb0fb8e72792c2db1dac9c350eb50df71e",
+      "raw_status": "INFRA"
+    },
+    "H4-R11-P415-STORE-INLOCK-CAS": {
+      "label": "R11-V5-170-CEF",
+      "path": "src/trader/risk/memory_store.py",
+      "base_sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976",
+      "mutant_sha256": "eb40aae1af37417337a27606e875ebf196f262a57d344a1217930e6ca264409f",
+      "primary_nodes": [
+        "tests/unit/risk/test_resume_app.py::test_a_state_unit_loses_a_race_after_its_validation"
+      ],
+      "kind": "NATIVE_STALE_RESULT_CONTRACT_AUDIT_TAP_REFUSAL",
+      "reason": "The original competitor commit succeeds between off-lock validation and publication. Removing in-lock root identity fence reaches old-head audit tap and leaks AuditTapRefused at1906 instead of returning Stale. Qualifies exact stale-result/availability contract. Audit tap prevents stale overwrite; neither completed Stale assertion nor competitor overwrite is claimed.",
+      "exact_actual_failures": [
+        [
+          "tests/unit/risk/test_resume_app.py::test_a_state_unit_loses_a_race_after_its_validation",
+          "AuditTapRefused",
+          "the audit tap does not stand at the store's head",
+          "4c1b2069bcab0f84973784d16661bf3529dcdcb0f2e1af14ee3d46495ff2b34b"
+        ]
+      ],
+      "peer_sha256": "a5c56b4bc4c5b12809cb7fb422d88d319ea3cbccce723b856aaedead29f2d247",
+      "raw_status": "INFRA"
+    }
+  },
+  "phase_acceptance": false
+}

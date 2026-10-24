@@ -1,0 +1,42 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_risk_static.py::test_the_rules_cover_the_risk_package_and_the_l0_risk_modules",
+   "kind": "failed",
+   "fingerprint": "2a958b88eb80b8a66c02256079607124a6a80c80ee234f2b3daad6295e8bff54",
+   "lines": [
+    "E       AssertionError: assert ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/canonical_json.py', 'src/trader_domain/clock.py', 'src/trader_domain/risk_limits.py', 'src/trader_domain/settlement.py', 'src/trader_domain/venue_liquidation.py', 'src/trader_domain/venues.py'] == ['src/trader/risk/__init__.py', 'src/trader/risk/book/state.py', 'src/trader_domain/cano",
+    "E",
+    "E         At index 3 diff: 'src/trader_domain/clock.py' != 'src/trader_domain/risk_limits.py'",
+    "E         Left contains 2 more items, first extra item: 'src/trader_domain/venue_liquidation.py'",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               'src/trader/risk/__init__.py',",
+    "E               'src/trader/risk/book/state.py',",
+    "E               'src/trader_domain/canonical_json.py',",
+    "E         +     'src/trader_domain/clock.py',",
+    "E               'src/trader_domain/risk_limits.py',",
+    "E               'src/trader_domain/settlement.py',",
+    "E               'src/trader_domain/venue_liquidation.py',",
+    "E         +     'src/trader_domain/venues.py',",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package",
+   "kind": "failed",
+   "fingerprint": "b712b4ae3b7c03b9bf8a0bb4b08f6590d38dc29734f89427663b53cb6fdc276d",
+   "lines": [
+    "E       assert False",
+    "E        +  where False = all(<generator object test_the_rules_look_at_the_real_risk_package.<locals>.<genexpr> at 0x?>)"
+   ]
+  }
+ ],
+ "skips": {}
+}

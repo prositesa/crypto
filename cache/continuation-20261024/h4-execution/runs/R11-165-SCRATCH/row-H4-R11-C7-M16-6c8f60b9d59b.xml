@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.846" timestamp="2026-10-24T09:14:57.858847+00:00" hostname="576c5ff1edf2"><testcase classname="tests.unit.risk.test_engine_evaluate" name="test_a_protection_widening_commits_its_context_and_names_no_reservation" time="0.393"><failure message="AssertionError: assert [('ti_B3PR1YZF72WN99CYB2PZT6PQAS', AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000'))] == []&#10;  &#10;  Left contains one more item: ('ti_B3PR1YZF72WN99CYB2PZT6PQAS', AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000'))&#10;  &#10;  Full diff:&#10;  - []&#10;  + [&#10;  +     (&#10;  +         'ti_B3PR1YZF72WN99CYB2PZT6PQAS',&#10;  +         AdmissionStamp(&#10;  +             book=&lt;RiskBook.PAPER: 'PAPER'&gt;,&#10;  +             revision=0,&#10;  +             audit_head='0000000000000000000000000000000000000000000000000000000000000000',&#10;  +         ),&#10;  +     ),&#10;  + ]">def test_a_protection_widening_commits_its_context_and_names_no_reservation() -&gt; None:
+        case = management_case()
+        rig = _rig(_world(case))
+        answer = asyncio.run(rig.engine.evaluate(case[0]))
+        assert answer.protection_approval is not None
+        assert answer.approval is None
+        assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+&gt;       assert rig.ids.calls == []
+E       AssertionError: assert [('ti_B3PR1YZF72WN99CYB2PZT6PQAS', AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000'))] == []
+E         
+E         Left contains one more item: ('ti_B3PR1YZF72WN99CYB2PZT6PQAS', AdmissionStamp(book=&lt;RiskBook.PAPER: 'PAPER'&gt;, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000'))
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     (
+E         +         'ti_B3PR1YZF72WN99CYB2PZT6PQAS',
+E         +         AdmissionStamp(
+E         +             book=&lt;RiskBook.PAPER: 'PAPER'&gt;,
+E         +             revision=0,
+E         +             audit_head='0000000000000000000000000000000000000000000000000000000000000000',
+E         +         ),
+E         +     ),
+E         + ]
+
+tests/unit/risk/test_engine_evaluate.py:1362: AssertionError</failure></testcase></testsuite></testsuites>

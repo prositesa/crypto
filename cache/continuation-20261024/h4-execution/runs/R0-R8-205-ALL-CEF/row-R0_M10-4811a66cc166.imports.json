@@ -1,0 +1,1015 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[socket]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[ssl]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[http.client]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[http status]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[urllib.request]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[httpx2]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[httpx]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[requests]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[aiohttp]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[websockets]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess module]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess path]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess call]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess imported]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[subprocess]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.system]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[random]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[random under an alias]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[secrets]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[uuid]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[uuid4 imported]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[numpy]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[numpy submodule]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[random by name]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[import by a variable]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[star import]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environ subscript]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environ.get]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[environ imported]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.getenv]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environb]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.putenv]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[statistics.correlation]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[correlation imported]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.sumprod]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.exp]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.expm1]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log1p]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log2]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log10]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.pow]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math under an alias]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[pow imported under an alias]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.time]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.time_ns]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.monotonic]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.monotonic_ns]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[monotonic imported]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime.now]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime.utcnow]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime module now]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench key string]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[benchmark in a docstring]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench in upper case]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench bytes]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench in an f-string]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench folded from pieces]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench glued around a field]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench variable]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench attribute]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench argument]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench keyword]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench function]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench class]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench module import]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[bench name import]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[futures host]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[COIN-M host]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[stream host]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[data host]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[testnet host]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[another exchange]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[host in prose]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[https url]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[loopback url]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[wss url]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[url in an f-string]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[host folded from pieces]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[host in a docstring]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[distinct by symbol]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[distinct by symbol in a list]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[distinct by symbol in a set]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[distinct by symbol and source]",
+    "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[distinct as a method]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import PySide6]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import _posixsubprocess]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import _random]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import _socket]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import _ssl]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import aiohttp]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import anthropic]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import anyio]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import asyncio.sslproto]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import asyncio.streams]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import asyncio.subprocess]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import binance]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import ccxt]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import concurrent.futures.process]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import django]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import fastapi]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import flask]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import ftplib]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import grpc]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import h11]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import h2]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import http]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import http.client]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import http.server]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import httpcore]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import httpcore2]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import httpx]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import httpx2]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import imaplib]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import mcp]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import multiprocessing]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import numpy]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import ollama]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import openai]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import pandas]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import pexpect]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import poplib]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import pty]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import random]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import requests]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import scipy]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import secrets]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import selectors]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import shiboken6]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import smtplib]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import sniffio]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import socket]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import socketserver]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import sse_starlette]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import ssl]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import starlette]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import subprocess]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import telnetlib]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import tornado]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import trio]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import urllib.error]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import urllib.request]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import urllib3]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import uuid]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import uvicorn]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import webbrowser]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import websocket]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import websockets]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import win32job]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import win32process]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import wsgiref]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import wsproto]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[import xmlrpc]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses asyncio.create_subprocess_exec]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses asyncio.create_subprocess_shell]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execl]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execle]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execlp]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execlpe]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execv]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execve]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execvp]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execvpe]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.popen]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnl]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnle]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnlp]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnlpe]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnv]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnve]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnvp]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnvpe]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.startfile]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.system]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.environ]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.environb]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.getenv]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.getenvb]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.putenv]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.unsetenv]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.exp]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.exp2]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.expm1]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log10]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log1p]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log2]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.pow]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.sumprod]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses statistics.correlation]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.date.today]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.now]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.today]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.utcnow]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.times]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.clock_gettime]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.clock_gettime_ns]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.monotonic]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.monotonic_ns]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.perf_counter]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.perf_counter_ns]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.process_time]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.process_time_ns]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.thread_time]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.thread_time_ns]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.time]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.time_ns]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid1]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid6]",
+    "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid7]"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = \"import asyncio\\n\\nasync def f() -> None:\\n    await asyncio.create_subprocess_exec('x')\\n\"\nrule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-1'}\nE         \nE         Extra items in the right set:\nE         'RSK-1'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-1',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-1'}\n  \n  Extra items in the right set:\n  'RSK-1'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-1',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[asyncio subprocess call]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = \"import os\\n\\nos.system('x')\\n\", rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-1'}\nE         \nE         Extra items in the right set:\nE         'RSK-1'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-1',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-1'}\n  \n  Extra items in the right set:\n  'RSK-1'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-1',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.system]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = \"import os\\n\\nx = os.environ['A']\\n\", rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-2'}\nE         \nE         Extra items in the right set:\nE         'RSK-2'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-2',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-2'}\n  \n  Extra items in the right set:\n  'RSK-2'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-2',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environ subscript]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = \"import os\\n\\nx = os.environ.get('A')\\n\", rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-2'}\nE         \nE         Extra items in the right set:\nE         'RSK-2'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-2',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-2'}\n  \n  Extra items in the right set:\n  'RSK-2'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-2',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environ.get]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = \"import os\\n\\nx = os.getenv('A')\\n\", rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-2'}\nE         \nE         Extra items in the right set:\nE         'RSK-2'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-2',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-2'}\n  \n  Extra items in the right set:\n  'RSK-2'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-2',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.getenv]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nx = os.environb\\n', rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-2'}\nE         \nE         Extra items in the right set:\nE         'RSK-2'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-2',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-2'}\n  \n  Extra items in the right set:\n  'RSK-2'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-2',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.environb]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = \"import os\\n\\nos.putenv('A', 'b')\\n\", rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-2'}\nE         \nE         Extra items in the right set:\nE         'RSK-2'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-2',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-2'}\n  \n  Extra items in the right set:\n  'RSK-2'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-2',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[os.putenv]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import statistics\\n\\nr = statistics.correlation(a, b)\\n'\nrule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[statistics.correlation]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\ns = math.sumprod(a, b)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.sumprod]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\ny = math.exp(x)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.exp]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\ny = math.expm1(x)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.expm1]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\ny = math.log(x)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\ny = math.log1p(x)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log1p]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\ny = math.log2(x)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log2]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\ny = math.log10(x)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.log10]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\ny = math.pow(x, 2)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math.pow]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math as m\\n\\ny = m.exp(x)\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-3'}\nE         \nE         Extra items in the right set:\nE         'RSK-3'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-3',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-3'}\n  \n  Extra items in the right set:\n  'RSK-3'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-3',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[math under an alias]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nt = time.time()\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-4'}\nE         \nE         Extra items in the right set:\nE         'RSK-4'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-4',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-4'}\n  \n  Extra items in the right set:\n  'RSK-4'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-4',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.time]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nt = time.time_ns()\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-4'}\nE         \nE         Extra items in the right set:\nE         'RSK-4'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-4',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-4'}\n  \n  Extra items in the right set:\n  'RSK-4'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-4',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.time_ns]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nt = time.monotonic()\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-4'}\nE         \nE         Extra items in the right set:\nE         'RSK-4'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-4',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-4'}\n  \n  Extra items in the right set:\n  'RSK-4'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-4',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.monotonic]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nt = time.monotonic_ns()\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-4'}\nE         \nE         Extra items in the right set:\nE         'RSK-4'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-4',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-4'}\n  \n  Extra items in the right set:\n  'RSK-4'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-4',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[time.monotonic_ns]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'from datetime import datetime\\n\\nt = datetime.now(tz=None)\\n'\nrule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-4'}\nE         \nE         Extra items in the right set:\nE         'RSK-4'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-4',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-4'}\n  \n  Extra items in the right set:\n  'RSK-4'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-4',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime.now]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'from datetime import datetime\\n\\nt = datetime.utcnow()\\n'\nrule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-4'}\nE         \nE         Extra items in the right set:\nE         'RSK-4'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-4',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-4'}\n  \n  Extra items in the right set:\n  'RSK-4'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-4',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime.utcnow]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import datetime\\n\\nt = datetime.datetime.now(datetime.UTC)\\n'\nrule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"), [case[1:] for case in VIOLATING], ids=[case[0] for case in VIOLATING]\n    )\n    def test_a_planted_breach_is_flagged_by_its_rule_alone(source: str, rule: str) -> None:\n>       assert rules_of(scan_text(scan_risk_static, source)) == {rule}\nE       AssertionError: assert set() == {'RSK-4'}\nE         \nE         Extra items in the right set:\nE         'RSK-4'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'RSK-4',\nE         - }\n\ntests/architecture/test_risk_static.py:507: AssertionError",
+      "message": "assert set() == {'RSK-4'}\n  \n  Extra items in the right set:\n  'RSK-4'\n  \n  Full diff:\n  + set()\n  - {\n  -     'RSK-4',\n  - }",
+      "nodeid": "tests/architecture/test_risk_static.py::test_a_planted_breach_is_flagged_by_its_rule_alone[datetime module now]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import asyncio\\n\\nvalue = asyncio.create_subprocess_exec\\n'\nrule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import asyncio\\n\\nvalue = asyncio.create_subprocess_exec\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import asyncio\\n\\nvalue = asyncio.create_subprocess_exec\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses asyncio.create_subprocess_exec]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import asyncio\\n\\nvalue = asyncio.create_subprocess_shell\\n'\nrule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import asyncio\\n\\nvalue = asyncio.create_subprocess_shell\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import asyncio\\n\\nvalue = asyncio.create_subprocess_shell\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses asyncio.create_subprocess_shell]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.execl\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execl\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execl\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execl]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.execle\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execle\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execle\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execle]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.execlp\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execlp\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execlp\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execlp]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.execlpe\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execlpe\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execlpe\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execlpe]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.execv\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execv\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execv\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execv]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.execve\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execve\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execve\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execve]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.execvp\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execvp\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execvp\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execvp]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.execvpe\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execvpe\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.execvpe\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.execvpe]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.popen\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.popen\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.popen\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.popen]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.spawnl\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnl\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnl\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnl]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.spawnle\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnle\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnle\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnle]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.spawnlp\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnlp\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnlp\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnlp]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.spawnlpe\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnlpe\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnlpe\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnlpe]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.spawnv\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnv\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnv\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnv]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.spawnve\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnve\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnve\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnve]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.spawnvp\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnvp\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnvp\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnvp]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.spawnvpe\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnvpe\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.spawnvpe\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.spawnvpe]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.startfile\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.startfile\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.startfile\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.startfile]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.system\\n', rule = 'RSK-1'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-1' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.system\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-1' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.system\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.system]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.environ\\n', rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-2' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.environ\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-2' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.environ\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.environ]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.environb\\n', rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-2' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.environb\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-2' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.environb\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.environb]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.getenv\\n', rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-2' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.getenv\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-2' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.getenv\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.getenv]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.getenvb\\n', rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-2' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.getenvb\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-2' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.getenvb\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.getenvb]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.putenv\\n', rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-2' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.putenv\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-2' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.putenv\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.putenv]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.unsetenv\\n', rule = 'RSK-2'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-2' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.unsetenv\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-2' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.unsetenv\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.unsetenv]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.exp\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.exp\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.exp\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.exp]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.exp2\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.exp2\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.exp2\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.exp2]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.expm1\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.expm1\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.expm1\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.expm1]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.log\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.log10\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log10\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log10\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log10]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.log1p\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log1p\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log1p\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log1p]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.log2\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log2\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.log2\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.log2]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.pow\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.pow\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.pow\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.pow]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import math\\n\\nvalue = math.sumprod\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.sumprod\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import math\\n\\nvalue = math.sumprod\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses math.sumprod]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import statistics\\n\\nvalue = statistics.correlation\\n', rule = 'RSK-3'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-3' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import statistics\\n\\nvalue = statistics.correlation\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-3' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import statistics\\n\\nvalue = statistics.correlation\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses statistics.correlation]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import datetime\\n\\nvalue = datetime.date.today\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.date.today\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.date.today\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.date.today]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import datetime\\n\\nvalue = datetime.datetime.now\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.now\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.now\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.now]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import datetime\\n\\nvalue = datetime.datetime.today\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.today\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.today\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.today]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import datetime\\n\\nvalue = datetime.datetime.utcnow\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.utcnow\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import datetime\\n\\nvalue = datetime.datetime.utcnow\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses datetime.datetime.utcnow]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import os\\n\\nvalue = os.times\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.times\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import os\\n\\nvalue = os.times\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses os.times]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.clock_gettime\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.clock_gettime\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.clock_gettime\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.clock_gettime]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.clock_gettime_ns\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.clock_gettime_ns\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.clock_gettime_ns\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.clock_gettime_ns]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.monotonic\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.monotonic\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.monotonic\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.monotonic]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.monotonic_ns\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.monotonic_ns\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.monotonic_ns\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.monotonic_ns]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.perf_counter\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.perf_counter\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.perf_counter\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.perf_counter]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.perf_counter_ns\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.perf_counter_ns\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.perf_counter_ns\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.perf_counter_ns]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.process_time\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.process_time\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.process_time\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.process_time]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.process_time_ns\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.process_time_ns\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.process_time_ns\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.process_time_ns]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.thread_time\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.thread_time\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.thread_time\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.thread_time]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.thread_time_ns\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.thread_time_ns\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.thread_time_ns\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.thread_time_ns]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.time\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.time\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.time\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.time]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import time\\n\\nvalue = time.time_ns\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in set()\nE        +  where set() = rules_of([])\nE        +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.time_ns\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in set()\n +  where set() = rules_of([])\n +    where [] = scan_text(scan_risk_static, 'import time\\n\\nvalue = time.time_ns\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses time.time_ns]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import uuid\\n\\nvalue = uuid.uuid1\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in {'RSK-1'}\nE        +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])\nE        +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid1\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in {'RSK-1'}\n +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])\n +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid1\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid1]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import uuid\\n\\nvalue = uuid.uuid6\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in {'RSK-1'}\nE        +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])\nE        +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid6\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in {'RSK-1'}\n +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])\n +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid6\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid6]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "source = 'import uuid\\n\\nvalue = uuid.uuid7\\n', rule = 'RSK-4'\n\n    @pytest.mark.parametrize(\n        (\"source\", \"rule\"),\n        [case[1:] for case in _table_cases()],\n        ids=[case[0] for case in _table_cases()],\n    )\n    def test_every_row_of_the_tables_is_flagged(source: str, rule: str) -> None:\n>       assert rule in rules_of(scan_text(scan_risk_static, source))\nE       AssertionError: assert 'RSK-4' in {'RSK-1'}\nE        +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])\nE        +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid7\\n')\n\ntests/architecture/test_risk_static.py:516: AssertionError",
+      "message": "assert 'RSK-4' in {'RSK-1'}\n +  where {'RSK-1'} = rules_of([Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')])\n +    where [Violation(path='snippet.py', line=1, rule='RSK-1', detail='imports uuid')] = scan_text(scan_risk_static, 'import uuid\\n\\nvalue = uuid.uuid7\\n')",
+      "nodeid": "tests/architecture/test_risk_static.py::test_every_row_of_the_tables_is_flagged[uses uuid.uuid7]",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.clock": {
+      "path": "/work/tests/architecture/rules/clock.py",
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60"
+    },
+    "tests.architecture.rules.contracts": {
+      "path": "/work/tests/architecture/rules/contracts.py",
+      "sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.money": {
+      "path": "/work/tests/architecture/rules/money.py",
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "/work/tests/architecture/rules/scope.py",
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.architecture.test_risk_static": {
+      "path": "/work/tests/architecture/test_risk_static.py",
+      "sha256": "246344d72e3d6deb8f14a3444438252767da1d8c0f27c0aea502ac6a9c94285c"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.clock": {
+      "path": "/work/tests/architecture/rules/clock.py",
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60"
+    },
+    "tests.architecture.rules.contracts": {
+      "path": "/work/tests/architecture/rules/contracts.py",
+      "sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.money": {
+      "path": "/work/tests/architecture/rules/money.py",
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d"
+    },
+    "tests.architecture.rules.scope": {
+      "path": "/work/tests/architecture/rules/scope.py",
+      "sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.architecture.test_risk_static": {
+      "path": "/work/tests/architecture/test_risk_static.py",
+      "sha256": "246344d72e3d6deb8f14a3444438252767da1d8c0f27c0aea502ac6a9c94285c"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 2923,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "python_module",
+    "path": "tests/architecture/test_risk_static.py",
+    "sha256": "246344d72e3d6deb8f14a3444438252767da1d8c0f27c0aea502ac6a9c94285c"
+  },
+  "target_after": {
+    "kind": "python_module",
+    "module": "tests.architecture.test_risk_static",
+    "path": "/work/tests/architecture/test_risk_static.py",
+    "sha256": "246344d72e3d6deb8f14a3444438252767da1d8c0f27c0aea502ac6a9c94285c"
+  },
+  "target_before": {
+    "kind": "python_module",
+    "module": "tests.architecture.test_risk_static",
+    "path": "/work/tests/architecture/test_risk_static.py",
+    "sha256": "246344d72e3d6deb8f14a3444438252767da1d8c0f27c0aea502ac6a9c94285c"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

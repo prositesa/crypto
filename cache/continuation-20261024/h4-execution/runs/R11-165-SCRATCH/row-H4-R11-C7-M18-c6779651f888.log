@@ -1,0 +1,26 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_collection_failure_is_collected_again_only_when_the_view_moved[view-moved] _
+
+moved = True
+
+    @pytest.mark.parametrize("moved", [True, False], ids=["view-moved", "view-kept"])
+    def test_a_collection_failure_is_collected_again_only_when_the_view_moved(moved: bool) -> None:
+        rig = _rig(_simulation_world(1))
+        intent = rig.world.intents[0]
+    
+        def fail() -> None:
+            if moved:
+                rig.repository.clock_source().invalidate()  # a new root; the book itself is unchanged
+    
+        rig.source.fail_once = fail
+        answer = asyncio.run(rig.engine.evaluate(intent))
+        if moved:
+>           assert answer.approval is not None
+E           AssertionError: assert None is not None
+E            +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='e460e8c97e28dc6cc172ba0dc3f8af95e4313501f7b2bb819205a61c1dc664a5', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), notes=('EVALUATE_FAULT/collection: fault identity hash, not source evidence',))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_engine_evaluate.py:1503: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_evaluate.py::test_a_collection_failure_is_collected_again_only_when_the_view_moved[view-moved]
+1 failed in 1.62s

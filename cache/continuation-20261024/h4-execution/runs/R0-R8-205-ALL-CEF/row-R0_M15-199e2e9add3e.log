@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_the_phase_4_package_names_phase_4_in_its_docstring ____________
+
+    def test_the_phase_4_package_names_phase_4_in_its_docstring() -> None:
+        sources = {
+            name: (directory / "__init__.py").read_text(encoding="utf-8")
+            for name, directory in _packages().items()
+        }
+        phase_four = {name for name, text in sources.items() if names_phase(text, 4)}
+>       assert phase_four >= PHASE_4_PACKAGES
+E       AssertionError: assert {'trader_safebox'} >= frozenset({'trader.risk'})
+E         
+E         Extra items in the right set:
+E         'trader.risk'
+
+tests/architecture/test_tripwires.py:328: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_the_phase_4_package_names_phase_4_in_its_docstring
+1 failed in 0.28s

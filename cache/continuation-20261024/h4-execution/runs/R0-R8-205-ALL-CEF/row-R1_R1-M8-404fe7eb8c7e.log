@@ -1,0 +1,35 @@
+..F..................................................................... [ 62%]
+..........................................F.                             [100%]
+=================================== FAILURES ===================================
+__ test_every_phase_4_default_equals_section_5_of_the_plan[exec.intent.ttl_s] __
+
+defaults = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...enue.kraken.funding_risk_h': 0, 'venue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0}))
+name = 'exec.intent.ttl_s'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_every_phase_4_default_equals_section_5_of_the_plan(defaults: Settings, name: str) -> None:
+        expected = PHASE_4_DEFAULTS[name]
+        actual = defaults.values[name]
+>       assert actual == expected
+E       assert 30 == 60
+
+tests/unit/config/test_risk_keys.py:276: AssertionError
+_ test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults[exec.intent.ttl_s] _
+
+name = 'exec.intent.ttl_s'
+
+    @pytest.mark.parametrize("name", MOVED_FROM_THE_DEFERRED_TABLE)
+    def test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults(name: str) -> None:
+        assert name not in {row.name for row in DEFERRED_KEYS}
+>       assert REGISTRY.resolve(name).default.value == PHASE_4_DEFAULTS[name]
+E       AssertionError: assert 30 == 60
+E        +  where 30 = DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=30).value
+E        +    where DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=30) = Key(name='exec.intent.ttl_s', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=30), source='proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, GL 2.11; an older intent is STALE_INTENT', check=None, restrictable=False, secret_reference=False).default
+E        +      where Key(name='exec.intent.ttl_s', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=30), source='proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, GL 2.11; an older intent is STALE_INTENT', check=None, restrictable=False, secret_reference=False) = resolve('exec.intent.ttl_s')
+E        +        where resolve = <trader.config.registry.Registry object at 0x7a117c349d30>.resolve
+
+tests/unit/config/test_risk_keys.py:973: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_every_phase_4_default_equals_section_5_of_the_plan[exec.intent.ttl_s]
+FAILED tests/unit/config/test_risk_keys.py::test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults[exec.intent.ttl_s]
+2 failed, 114 passed in 0.79s

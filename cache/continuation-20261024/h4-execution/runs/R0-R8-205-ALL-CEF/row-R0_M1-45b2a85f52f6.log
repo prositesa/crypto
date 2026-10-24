@@ -1,0 +1,15 @@
+F................                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_a_phase_4_money_word_makes_a_float_a_finding[stop] ____________
+
+token = 'stop'
+
+    @pytest.mark.parametrize("token", PHASE_4_MONEY_TOKENS)
+    def test_a_phase_4_money_word_makes_a_float_a_finding(token: str) -> None:
+>       assert token in MONEY_TOKENS
+E       AssertionError: assert 'stop' in frozenset({'wallet', 'cost', 'capital', 'hwm', 'liq', 'balances', 'balance', 'ask', 'mark', 'costs', 'liquidation', 'loss', 'prices', 'fees', 'amounts', 'exposure', 'upnl', 'amount', 'qty', 'drawdown', 'commissions', 'entry', 'bid', 'commission', 'funds', 'profit', 'margin', 'proceeds', 'fee', 'quantity', 'price', 'pnl', 'exit', 'collateral', 'notional', 'risk', 'equity', 'losses', 'quantities'})
+
+tests/architecture/test_risk_static.py:535: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_risk_static.py::test_a_phase_4_money_word_makes_a_float_a_finding[stop]
+1 failed, 16 passed in 3.91s

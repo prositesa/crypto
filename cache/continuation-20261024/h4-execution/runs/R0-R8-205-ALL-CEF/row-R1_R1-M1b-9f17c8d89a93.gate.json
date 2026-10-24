@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_k11_no_namespace_rule_names_the_void_limit_tools",
+   "kind": "failed",
+   "fingerprint": "c6a9de7efa6e8e2bbb8520d0be557537aef789286b5ef1f0df4e91e004d04898",
+   "lines": [
+    "E           AssertionError: risk.limits.",
+    "E           assert not (frozenset({'get_risk_limits'}) & {'get_risk_limits', 'set_risk_limits'})",
+    "E            +  where frozenset({'get_risk_limits'}) = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.READ: 'READ'>, owner='RISK_PORTFOLIO', write_tool=None, write_roles=frozenset(), read_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M\\xa710, M\\xa725, M\\xa738; RULES-PRECEDENCE resolved 2', human_rows_only=True).read_tools"
+   ]
+  },
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool",
+   "kind": "failed",
+   "fingerprint": "ee176972e8d2c03d698e71ebc4a8ca366632db897eaaa68cef3453dcd064fca3",
+   "lines": [
+    "E       AssertionError: assert <AiReach.READ: 'READ'> is <AiReach.NEVER: 'NEVER'>",
+    "E        +  where <AiReach.READ: 'READ'> = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.READ: 'READ'>, owner='RISK_PORTFOLIO', write_tool=None, write_roles=frozenset(), read_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M\\xa710, M\\xa725, M\\xa738; RULES-PRECEDENCE resolved 2', human_rows_only=True).ai_reach",
+    "E        +  and   <AiReach.NEVER: 'NEVER'> = AiReach.NEVER"
+   ]
+  }
+ ],
+ "skips": {}
+}

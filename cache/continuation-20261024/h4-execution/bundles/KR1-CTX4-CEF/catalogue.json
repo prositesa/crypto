@@ -1,0 +1,670 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "kr1-ctx4-current-observation",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "mutations": [
+    {
+      "id": "H4-KR1-second-CTX-1",
+      "origin": {
+        "task": "KR1-second",
+        "id": "CTX-1",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",
+        "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
+        "row_index": 16
+      },
+      "description": "Funding cap negation reads the ambient Decimal context instead of copy_negate.",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row CTX-1",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "FundingCaps.lower",
+        "old": "self.max_rate.copy_negate()",
+        "new": "-self.max_rate",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_ORIGINAL_CTX_OBSERVATION_ONLY; root must release fresh native baseline/trial under unchanged strict classifier, then independently qualify this exact causal signal if observed. No blanket decimal.Inexact acceptance and no historical-kill donation.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "CTX-1",
+        "path": "src/trader_domain/risk_money.py",
+        "scope": null,
+        "old": "self.max_rate.copy_negate()",
+        "new": "-self.max_rate",
+        "tests": [
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ],
+        "edit": "Funding cap negation reads the ambient Decimal context instead of copy_negate.",
+        "original_CASES_tuple": [
+          "CTX-1",
+          "src/trader_domain/risk_money.py",
+          null,
+          "self.max_rate.copy_negate()",
+          "-self.max_rate",
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 1069,
+        "end_line": 1071,
+        "sha256": "6e185b125f9d8cc6d02940d8338be1a25a83ac2e6e160571fb0dce45886b64cc"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "original_selector": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "148618ca4cb6df056a6490cafae2e350fb23f5154370634064a9adbad37eb166",
+          "line": 267,
+          "function_ast_sha256": "b42654692373415c7b611b6584e9e915d82bba3e579354942a50f2324f3ed129",
+          "decorators": [],
+          "assertions": [
+            "assert Fraction(quantity) <= exact < Fraction(quantity) + Fraction(1, 1_000_000)",
+            "assert code is RiskCode.VENUE_POSITION_CAP",
+            "assert adverse_hourly_rate(SHORT, observed, CAPS) == D(\"0.000123456789\")",
+            "assert adverse_hourly_rate(SHORT, funding(\"-0.01\", None), detailed_caps) == D(\n            \"0.00123456789\"\n        )"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "funding",
+            "test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "bd521967a62a590f96d95913e8aa339e07d9cdaa3f8212dabb95b37c7c25064f"
+      },
+      "historical_evidence": {
+        "status": "KILLED_CAUSAL",
+        "returncode": 1,
+        "cases": 1,
+        "failures": 1,
+        "causal_kind": "decimal.Inexact",
+        "failure_details": [
+          {
+            "classname": "tests.unit.risk.test_kraken_rows",
+            "name": "test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+            "failure": "def test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context() -> None:\n        observed = funding(\"-0.000123456789\", None)\n        detailed_caps = FundingCaps(max_rate=D(\"0.00123456789\"), min_rate=None)\n        caps = PositionCaps(\n            max_position_size=None,\n            max_open_interest_usd=None,\n            max_open_interest_share=D(\"0.123456789\"),\n            open_interest=D(\"987.654321\"),\n        )\n        with localcontext() as context:\n            context.prec = 2\n            context.traps[Inexact] = True\n            assert adverse_hourly_rate(SHORT, observed, CAPS) == D(\"0.000123456789\")\n>           assert adverse_hourly_rate(SHORT, funding(\"-0.01\", None), detailed_caps) == D(\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                \"0.00123456789\"\n            )\n\ntests\\unit\\risk\\test_kraken_rows.py:280: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\trader_domain\\risk_money.py:1088: in adverse_hourly_rate\n    adverse = max(_ZERO, *(sign * Fraction(capped_hourly_rate(rate, caps)) for rate in rates))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\trader_domain\\risk_money.py:1088: in <genexpr>\n    adverse = max(_ZERO, *(sign * Fraction(capped_hourly_rate(rate, caps)) for rate in rates))\n                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc\\trader_domain\\risk_money.py:1050: in capped_hourly_rate\n    return min(max(value, caps.lower), caps.max_rate)\n                          ^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = FundingCaps(max_rate=Decimal('0.00123456789'), min_rate=None)\n\n    @property\n    def lower(self) -> Decimal:\n        \"\"\"The lowest permissible rate: ``min_rate``, else ``-max_rate``.\"\"\"\n>       return -self.max_rate if self.min_rate is None else self.min_rate\n               ^^^^^^^^^^^^^^\nE       decimal.Inexact: [<class 'decimal.Inexact'>]\n\nsrc\\trader_domain\\risk_money.py:1038: Inexact",
+            "message": "decimal.Inexact: [<class 'decimal.Inexact'>]",
+            "error": null,
+            "skipped": false
+          }
+        ],
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "--hypothesis-seed=2026102402",
+          "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\temp\\CTX-1",
+          "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\CTX-1.xml",
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ],
+        "node": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false,
+      "historical_semantic_oracle_kind": "EXACT_NUMERIC_RESULT_UNDER_EXPLICIT_INEXACT_TRAP",
+      "classifier_decision": "UNCHANGED_STRICT_CLASSIFIER_OBSERVATION_ONLY_ROOT_RELEASE_PENDING",
+      "candidate_mutant_sha256": "bd521967a62a590f96d95913e8aa339e07d9cdaa3f8212dabb95b37c7c25064f",
+      "observation_only": true,
+      "forecast": {
+        "status": "STATIC_CURRENT_FORECAST_NOT_CURRENT_NATIVE_OBSERVATION",
+        "expected_exception": "decimal.Inexact",
+        "expected_message_source_forecast": "[<class 'decimal.Inexact'>]",
+        "rendered_historical_message": "decimal.Inexact: [<class 'decimal.Inexact'>]",
+        "expected_phase": "call",
+        "expected_precise_native_cause": {
+          "scope": "FundingCaps.lower",
+          "step": "adverse_hourly_rate(SHORT, funding('-0.01',None), detailed_caps) -> capped_hourly_rate -> FundingCaps.lower -> unary Decimal negation",
+          "valid_inputs": "FundingCaps(max_rate=Decimal('.00123456789'),min_rate=None), inside original test localcontext(prec=2,traps[Inexact]=True)",
+          "mechanism": "copy_negate preserves all coefficient digits without applying context. Unary minus applies ambient precision2 to .00123456789, requires rounding and signals Inexact. The first simple cap need not fail; the second detailed-cap assertion operand is decisive.",
+          "original_expected_contract": "Exact adverse short hourly rate Decimal('.00123456789') even under the deliberately tiny global context; no unsafe cap defaults or changed horizon.",
+          "native_future_frame": "FundingCaps.lower return -self.max_rate when min_rateNone; no test assertion completion at that raised operand"
+        },
+        "reject_other_failures": [
+          "collection/setup/import failure",
+          "invalid native fixture unrelated to this declared edit",
+          "different arithmetic signal or different call frame",
+          "stale imports/incorrect source bytes",
+          "new assertion or modified Decimal trap/precision"
+        ],
+        "automatic_exception_acceptance": false,
+        "current_actual_assertion_expected": false,
+        "later_assertion_completion_not_claimed": true
+      },
+      "primary_causal_review": {
+        "status": "ORIGINAL_FINANCIAL_CONTEXT_INDEPENDENCE_WITNESS_REVIEWED",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "original_named_selector_and_payload_exact": true,
+        "same_original_test_AST": true,
+        "defined_original_native_inputs": true,
+        "current_numeric_oracle_is_not_an_implementation_mirror": true,
+        "native_trial_pending": true
+      }
+    },
+    {
+      "id": "H4-KR1-second-CTX-2",
+      "origin": {
+        "task": "KR1-second",
+        "id": "CTX-2",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",
+        "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
+        "row_index": 17
+      },
+      "description": "Adverse hourly-rate multiplication reads the ambient Decimal context.",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row CTX-2",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "adverse_hourly_rate",
+        "old": "sign * Fraction(capped_hourly_rate(rate, caps))",
+        "new": "sign * capped_hourly_rate(rate, caps)",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_ORIGINAL_CTX_OBSERVATION_ONLY; root must release fresh native baseline/trial under unchanged strict classifier, then independently qualify this exact causal signal if observed. No blanket decimal.Inexact acceptance and no historical-kill donation.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "CTX-2",
+        "path": "src/trader_domain/risk_money.py",
+        "scope": "adverse_hourly_rate",
+        "old": "sign * Fraction(capped_hourly_rate(rate, caps))",
+        "new": "sign * capped_hourly_rate(rate, caps)",
+        "tests": [
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ],
+        "edit": "Adverse hourly-rate multiplication reads the ambient Decimal context.",
+        "original_CASES_tuple": [
+          "CTX-2",
+          "src/trader_domain/risk_money.py",
+          "adverse_hourly_rate",
+          "sign * Fraction(capped_hourly_rate(rate, caps))",
+          "sign * capped_hourly_rate(rate, caps)",
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 1105,
+        "end_line": 1122,
+        "sha256": "7ee50c8b761827776c995f33a8e7cb9af04a46fb3b0b61694ed90db7918dd790"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "original_selector": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "148618ca4cb6df056a6490cafae2e350fb23f5154370634064a9adbad37eb166",
+          "line": 267,
+          "function_ast_sha256": "b42654692373415c7b611b6584e9e915d82bba3e579354942a50f2324f3ed129",
+          "decorators": [],
+          "assertions": [
+            "assert Fraction(quantity) <= exact < Fraction(quantity) + Fraction(1, 1_000_000)",
+            "assert code is RiskCode.VENUE_POSITION_CAP",
+            "assert adverse_hourly_rate(SHORT, observed, CAPS) == D(\"0.000123456789\")",
+            "assert adverse_hourly_rate(SHORT, funding(\"-0.01\", None), detailed_caps) == D(\n            \"0.00123456789\"\n        )"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "funding",
+            "test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "14bb2b4bed3bab9326cafd4a6ba689ce6aa8166bec42f78521f5431b20a82a21"
+      },
+      "historical_evidence": {
+        "status": "KILLED_CAUSAL",
+        "returncode": 1,
+        "cases": 1,
+        "failures": 1,
+        "causal_kind": "decimal.Inexact",
+        "failure_details": [
+          {
+            "classname": "tests.unit.risk.test_kraken_rows",
+            "name": "test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+            "failure": "def test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context() -> None:\n        observed = funding(\"-0.000123456789\", None)\n        detailed_caps = FundingCaps(max_rate=D(\"0.00123456789\"), min_rate=None)\n        caps = PositionCaps(\n            max_position_size=None,\n            max_open_interest_usd=None,\n            max_open_interest_share=D(\"0.123456789\"),\n            open_interest=D(\"987.654321\"),\n        )\n        with localcontext() as context:\n            context.prec = 2\n            context.traps[Inexact] = True\n>           assert adverse_hourly_rate(SHORT, observed, CAPS) == D(\"0.000123456789\")\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\unit\\risk\\test_kraken_rows.py:279: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nsrc\\trader_domain\\risk_money.py:1088: in adverse_hourly_rate\n    adverse = max(_ZERO, *(sign * capped_hourly_rate(rate, caps) for rate in rates))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\n.0 = <list_iterator object at 0x00000246A30C0FA0>\n\n>   adverse = max(_ZERO, *(sign * capped_hourly_rate(rate, caps) for rate in rates))\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   decimal.Inexact: [<class 'decimal.Inexact'>]\n\nsrc\\trader_domain\\risk_money.py:1088: Inexact",
+            "message": "decimal.Inexact: [<class 'decimal.Inexact'>]",
+            "error": null,
+            "skipped": false
+          }
+        ],
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "--hypothesis-seed=2026102402",
+          "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\temp\\CTX-2",
+          "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\CTX-2.xml",
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ],
+        "node": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false,
+      "historical_semantic_oracle_kind": "EXACT_NUMERIC_RESULT_UNDER_EXPLICIT_INEXACT_TRAP",
+      "classifier_decision": "UNCHANGED_STRICT_CLASSIFIER_OBSERVATION_ONLY_ROOT_RELEASE_PENDING",
+      "candidate_mutant_sha256": "14bb2b4bed3bab9326cafd4a6ba689ce6aa8166bec42f78521f5431b20a82a21",
+      "observation_only": true,
+      "forecast": {
+        "status": "STATIC_CURRENT_FORECAST_NOT_CURRENT_NATIVE_OBSERVATION",
+        "expected_exception": "decimal.Inexact",
+        "expected_message_source_forecast": "[<class 'decimal.Inexact'>]",
+        "rendered_historical_message": "decimal.Inexact: [<class 'decimal.Inexact'>]",
+        "expected_phase": "call",
+        "expected_precise_native_cause": {
+          "scope": "adverse_hourly_rate",
+          "step": "adverse_hourly_rate(SHORT, observed,CAPS) -> generator sign*capped_hourly_rate(rate,caps)",
+          "valid_inputs": "relative rate Decimal('-.000123456789'), SHORT sign-1, valid original CAPS, same original localcontext precision2/Inexact trap",
+          "mechanism": "Native integer*Fraction is exact and _exact_decimal uses its explicit context. Replacing the Fraction conversion with Decimal multiplication invokes the hostile ambient precision2 and signals Inexact at the first adverse-rate assertion operand.",
+          "original_expected_contract": "Exact positive Decimal('.000123456789') for the valid short rate, independent of global precision.",
+          "native_future_frame": "adverse_hourly_rate generator sign*capped_hourly_rate at the exact edited expression"
+        },
+        "reject_other_failures": [
+          "collection/setup/import failure",
+          "invalid native fixture unrelated to this declared edit",
+          "different arithmetic signal or different call frame",
+          "stale imports/incorrect source bytes",
+          "new assertion or modified Decimal trap/precision"
+        ],
+        "automatic_exception_acceptance": false,
+        "current_actual_assertion_expected": false,
+        "later_assertion_completion_not_claimed": true
+      },
+      "primary_causal_review": {
+        "status": "ORIGINAL_FINANCIAL_CONTEXT_INDEPENDENCE_WITNESS_REVIEWED",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "original_named_selector_and_payload_exact": true,
+        "same_original_test_AST": true,
+        "defined_original_native_inputs": true,
+        "current_numeric_oracle_is_not_an_implementation_mirror": true,
+        "native_trial_pending": true
+      }
+    },
+    {
+      "id": "H4-KR1-second-CTX-3",
+      "origin": {
+        "task": "KR1-second",
+        "id": "CTX-3",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",
+        "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
+        "row_index": 18
+      },
+      "description": "The open-interest share product reads the ambient Decimal context.",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row CTX-3",
+      "path": "src/trader_domain/risk_money.py",
+      "base_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "venue_position_cap",
+        "old": "Fraction(caps.max_open_interest_share) * Fraction(caps.open_interest)",
+        "new": "caps.max_open_interest_share * caps.open_interest",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_ORIGINAL_CTX_OBSERVATION_ONLY; root must release fresh native baseline/trial under unchanged strict classifier, then independently qualify this exact causal signal if observed. No blanket decimal.Inexact acceptance and no historical-kill donation.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "CTX-3",
+        "path": "src/trader_domain/risk_money.py",
+        "scope": "venue_position_cap",
+        "old": "Fraction(caps.max_open_interest_share) * Fraction(caps.open_interest)",
+        "new": "caps.max_open_interest_share * caps.open_interest",
+        "tests": [
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ],
+        "edit": "The open-interest share product reads the ambient Decimal context.",
+        "original_CASES_tuple": [
+          "CTX-3",
+          "src/trader_domain/risk_money.py",
+          "venue_position_cap",
+          "Fraction(caps.max_open_interest_share) * Fraction(caps.open_interest)",
+          "caps.max_open_interest_share * caps.open_interest",
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 1385,
+        "end_line": 1425,
+        "sha256": "b55c4d00f69d663496fdae0e24ed7df623f8b8b275603f271af701d35db80985"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "original_selector": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "148618ca4cb6df056a6490cafae2e350fb23f5154370634064a9adbad37eb166",
+          "line": 267,
+          "function_ast_sha256": "b42654692373415c7b611b6584e9e915d82bba3e579354942a50f2324f3ed129",
+          "decorators": [],
+          "assertions": [
+            "assert Fraction(quantity) <= exact < Fraction(quantity) + Fraction(1, 1_000_000)",
+            "assert code is RiskCode.VENUE_POSITION_CAP",
+            "assert adverse_hourly_rate(SHORT, observed, CAPS) == D(\"0.000123456789\")",
+            "assert adverse_hourly_rate(SHORT, funding(\"-0.01\", None), detailed_caps) == D(\n            \"0.00123456789\"\n        )"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "funding",
+            "test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "d0e2f1dec7487f1723bb5f30e4b03fb989d46e9ce9adc29cdd06ce17a94973eb"
+      },
+      "historical_evidence": {
+        "status": "KILLED_CAUSAL",
+        "returncode": 1,
+        "cases": 1,
+        "failures": 1,
+        "causal_kind": "decimal.Inexact",
+        "failure_details": [
+          {
+            "classname": "tests.unit.risk.test_kraken_rows",
+            "name": "test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context",
+            "failure": "def test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context() -> None:\n        observed = funding(\"-0.000123456789\", None)\n        detailed_caps = FundingCaps(max_rate=D(\"0.00123456789\"), min_rate=None)\n        caps = PositionCaps(\n            max_position_size=None,\n            max_open_interest_usd=None,\n            max_open_interest_share=D(\"0.123456789\"),\n            open_interest=D(\"987.654321\"),\n        )\n        with localcontext() as context:\n            context.prec = 2\n            context.traps[Inexact] = True\n            assert adverse_hourly_rate(SHORT, observed, CAPS) == D(\"0.000123456789\")\n            assert adverse_hourly_rate(SHORT, funding(\"-0.01\", None), detailed_caps) == D(\n                \"0.00123456789\"\n            )\n>           quantity, code = venue_position_cap(\n                side=LONG, quantity=D(999), held=D(0), price=D(1), caps=caps, step=D(\"0.000001\")\n            )\n\ntests\\unit\\risk\\test_kraken_rows.py:283: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nside = <PositionDirection.LONG: 'LONG'>, quantity = Decimal('999')\nheld = Decimal('0'), price = Decimal('1')\ncaps = PositionCaps(max_position_size=None, max_open_interest_usd=None, max_open_interest_share=Decimal('0.123456789'), open_interest=Decimal('987.654321'))\nstep = Decimal('0.000001')\n\n    def venue_position_cap(\n        *,\n        side: PositionDirection,\n        quantity: Decimal,\n        held: Decimal,\n        price: Decimal,\n        caps: PositionCaps,\n        step: Decimal,\n    ) -> tuple[Decimal, RiskCode | None]:\n        \"\"\"The largest quantity of ``quantity`` that the venue's caps allow on top of ``held`` (the\n        signed position in base units: above zero long), rounded DOWN to ``step``, and\n        ``RISK.VENUE_POSITION_CAP`` when that is less than asked (Kraken plan 4.4, P4 AMENDMENT 10 R9).\n    \n        The resulting position ``held + side x q`` stays within ``max_position_size`` and within\n        ``max_open_interest_share x open_interest`` in size, and ``q`` adds no more than\n        ``max_open_interest_usd / price - open_interest`` to the market's open interest (every unit\n        counted as new interest: the cautious side). A cap that is None does not bind.\n    \n        Raises:\n            ValueError: a FLAT side; ``quantity``, ``price`` or ``step`` not above zero; ``held`` not a\n                finite Decimal; ``caps`` not a PositionCaps.\n        \"\"\"\n        sign = _sign(side)\n        wanted = _positive(quantity, \"the quantity\")\n        position = _any_sign(held, \"the held position\")\n        at = _positive(price, \"the price\")\n        _positive(step, \"the step\")\n        if not isinstance(caps, PositionCaps):\n            raise TypeError(\"the caps are a PositionCaps\")\n        room = wanted\n        size_caps = [None if caps.max_position_size is None else Fraction(caps.max_position_size)]\n        if caps.max_open_interest_share is not None and caps.open_interest is not None:\n>           size_caps.append(caps.max_open_interest_share * caps.open_interest)\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           decimal.Inexact: [<class 'decimal.Inexact'>]\n\nsrc\\trader_domain\\risk_money.py:1384: Inexact",
+            "message": "decimal.Inexact: [<class 'decimal.Inexact'>]",
+            "error": null,
+            "skipped": false
+          }
+        ],
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "--hypothesis-seed=2026102402",
+          "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\temp\\CTX-3",
+          "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\CTX-3.xml",
+          "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+        ],
+        "node": "tests/unit/risk/test_kraken_rows.py::test_adverse_rates_and_open_interest_caps_ignore_the_global_decimal_context"
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false,
+      "historical_semantic_oracle_kind": "EXACT_NUMERIC_RESULT_UNDER_EXPLICIT_INEXACT_TRAP",
+      "classifier_decision": "UNCHANGED_STRICT_CLASSIFIER_OBSERVATION_ONLY_ROOT_RELEASE_PENDING",
+      "candidate_mutant_sha256": "d0e2f1dec7487f1723bb5f30e4b03fb989d46e9ce9adc29cdd06ce17a94973eb",
+      "observation_only": true,
+      "forecast": {
+        "status": "STATIC_CURRENT_FORECAST_NOT_CURRENT_NATIVE_OBSERVATION",
+        "expected_exception": "decimal.Inexact",
+        "expected_message_source_forecast": "[<class 'decimal.Inexact'>]",
+        "rendered_historical_message": "decimal.Inexact: [<class 'decimal.Inexact'>]",
+        "expected_phase": "call",
+        "expected_precise_native_cause": {
+          "scope": "venue_position_cap",
+          "step": "venue_position_cap -> size_caps.append(max_open_interest_share*open_interest)",
+          "valid_inputs": "share Decimal('.123456789'), OI Decimal('987.654321'), LONG quantity999,held0,price1,step.000001; source DTOs constructed before entering hostile context",
+          "mechanism": "The exact rational product is121.932631112635269. Decimal multiplication at precision2 must round that product and signals Inexact before the native floor-to-step and return. No invalid cap/quantity or missing quote is introduced.",
+          "original_expected_contract": "Native quantity121.932631 with VENUE_POSITION_CAP, independently bounded by the test's Fraction product within one .000001 step.",
+          "native_future_frame": "venue_position_cap exact size_caps.append at the edited share/OI product"
+        },
+        "reject_other_failures": [
+          "collection/setup/import failure",
+          "invalid native fixture unrelated to this declared edit",
+          "different arithmetic signal or different call frame",
+          "stale imports/incorrect source bytes",
+          "new assertion or modified Decimal trap/precision"
+        ],
+        "automatic_exception_acceptance": false,
+        "current_actual_assertion_expected": false,
+        "later_assertion_completion_not_claimed": true
+      },
+      "primary_causal_review": {
+        "status": "ORIGINAL_FINANCIAL_CONTEXT_INDEPENDENCE_WITNESS_REVIEWED",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "original_named_selector_and_payload_exact": true,
+        "same_original_test_AST": true,
+        "defined_original_native_inputs": true,
+        "current_numeric_oracle_is_not_an_implementation_mirror": true,
+        "native_trial_pending": true
+      }
+    },
+    {
+      "id": "H4-KR1-second-CTX-4",
+      "origin": {
+        "task": "KR1-second",
+        "id": "CTX-4",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",
+        "sha256": "c73407e9c7703d1bebbb0f4f7a8ec9f08a7564147809388ef4df3ab8398dbfc2",
+        "row_index": 19
+      },
+      "description": "Fee-versus-ceiling comparison multiplies under the ambient Decimal context.",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original KR1-second row CTX-4",
+      "path": "src/trader/config/consistency.py",
+      "base_sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "ceiling_issues",
+        "old": "Fraction(fee_cap) > Fraction(ceiling) * Fraction(BPS_PER_UNIT)",
+        "new": "fee_cap > ceiling * BPS_PER_UNIT",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+      ],
+      "primary_nodes": [
+        "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "SOURCE_ELIGIBLE_ORIGINAL_CTX_OBSERVATION_ONLY; root must release fresh native baseline/trial under unchanged strict classifier, then independently qualify this exact causal signal if observed. No blanket decimal.Inexact acceptance and no historical-kill donation.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "CTX-4",
+        "path": "src/trader/config/consistency.py",
+        "scope": "ceiling_issues",
+        "old": "Fraction(fee_cap) > Fraction(ceiling) * Fraction(BPS_PER_UNIT)",
+        "new": "fee_cap > ceiling * BPS_PER_UNIT",
+        "tests": [
+          "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+        ],
+        "edit": "Fee-versus-ceiling comparison multiplies under the ambient Decimal context.",
+        "original_CASES_tuple": [
+          "CTX-4",
+          "src/trader/config/consistency.py",
+          "ceiling_issues",
+          "Fraction(fee_cap) > Fraction(ceiling) * Fraction(BPS_PER_UNIT)",
+          "fee_cap > ceiling * BPS_PER_UNIT",
+          "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 149,
+        "end_line": 184,
+        "sha256": "a1b340479bfefeca5f62da1ba955b04046bb2728ce5db0c2ab3bc9ef54ade572"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context",
+          "original_selector": "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "ca23c16c3a064a20d2cf30cb1d8cb84e94a9f8443e4f7c87467625e6b704bc5f",
+          "line": 122,
+          "function_ast_sha256": "88924856e1f6129973da03c9322ffec5ee43ca06a2d7d23471d254574b64fd62",
+          "decorators": [],
+          "assertions": [
+            "assert len(ceiling_issues(values, view, basis_ceiling=None)) == 1"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "bace7c0bfed13d02649bc3f6e67a06a251ede5ab9a41b8d53f5c15854229e05d"
+      },
+      "historical_evidence": {
+        "status": "KILLED_CAUSAL",
+        "returncode": 1,
+        "cases": 1,
+        "failures": 1,
+        "causal_kind": "decimal.Inexact",
+        "failure_details": [
+          {
+            "classname": "tests.unit.config.test_kraken_keys",
+            "name": "test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context",
+            "failure": "def test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context() -> None:\n        view = replace(\n            decode(CeilingView, wire.encode(samples.ceiling_view())),\n            f_v={VenueId.KRAKEN: Decimal(\"0.001000000001\")},\n        )\n        values = {k.VENUE_KRAKEN_FEE_MAX_TAKER_BPS.name: Decimal(\"10.000000011\")}\n        with localcontext() as context:\n            context.prec = 2\n            context.traps[Inexact] = True\n>           assert len(ceiling_issues(values, view, basis_ceiling=None)) == 1\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\unit\\config\\test_kraken_keys.py:131: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nvalues = {'venue.kraken.fee_max_taker_bps': Decimal('10.000000011')}\nview = CeilingView(values=mappingproxy({<CeilingKey.DAILY_LOSS: 'DAILY_LOSS'>: Decimal('0.2'), <CeilingKey.DRAWDOWN_FLATTEN: ...'), version=3, sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', as_of_ns=1760000000000000000)\nbasis_ceiling = None\n\n    def ceiling_issues(\n        values: Mapping[str, object], view: CeilingView | None, *, basis_ceiling: Decimal | None\n    ) -> list[ConfigIssue]:\n        \"\"\"The refusals of ``values`` against the safe box's ceilings (Kraken task KR1, module\n        docstring): the Kraken taker-fee cap above ``view.f_v[KRAKEN] x 10000`` (bps), and the basis\n        limit above ``basis_ceiling``. Each is one CONTRADICTION that names its key and carries its\n        NEEDS_YOU line and fix line, never a value. A rule whose key or ceiling is absent is not\n        judged (a view without a Kraken fee ceiling, no basis ceiling: the gap of the module\n        docstring).\n        \"\"\"\n        issues: list[ConfigIssue] = []\n        fee_cap = _decimal(values.get(FEE_CAP_KEY))\n        ceiling = None if view is None else _decimal(view.f_v.get(VenueId.KRAKEN))\n        if (\n            fee_cap is not None\n            and ceiling is not None\n>           and fee_cap > ceiling * BPS_PER_UNIT\n                          ^^^^^^^^^^^^^^^^^^^^^^\n        ):\nE       decimal.Inexact: [<class 'decimal.Inexact'>]\n\nsrc\\trader\\config\\consistency.py:165: Inexact",
+            "message": "decimal.Inexact: [<class 'decimal.Inexact'>]",
+            "error": null,
+            "skipped": false
+          }
+        ],
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-p",
+          "no:cacheprovider",
+          "--hypothesis-seed=2026102402",
+          "--basetemp=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\temp\\CTX-4",
+          "--junitxml=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1-independent\\campaign-336f8432f63b\\CTX-4.xml",
+          "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+        ],
+        "node": "tests/unit/config/test_kraken_keys.py::test_fee_comparison_is_exact_even_with_a_tiny_global_decimal_context"
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false,
+      "historical_semantic_oracle_kind": "EXACT_NUMERIC_RESULT_UNDER_EXPLICIT_INEXACT_TRAP",
+      "classifier_decision": "UNCHANGED_STRICT_CLASSIFIER_OBSERVATION_ONLY_ROOT_RELEASE_PENDING",
+      "candidate_mutant_sha256": "bace7c0bfed13d02649bc3f6e67a06a251ede5ab9a41b8d53f5c15854229e05d",
+      "observation_only": true,
+      "forecast": {
+        "status": "STATIC_CURRENT_FORECAST_NOT_CURRENT_NATIVE_OBSERVATION",
+        "expected_exception": "decimal.Inexact",
+        "expected_message_source_forecast": "[<class 'decimal.Inexact'>]",
+        "rendered_historical_message": "decimal.Inexact: [<class 'decimal.Inexact'>]",
+        "expected_phase": "call",
+        "expected_precise_native_cause": {
+          "scope": "ceiling_issues",
+          "step": "ceiling_issues(valid fee cap,valid CeilingView) -> fee_cap > ceiling*BPS_PER_UNIT",
+          "valid_inputs": "Kraken f_v Decimal('.001000000001'), fee cap Decimal('10.000000011'), BPS_PER_UNIT10000; localcontext precision2/Inexact trap only around the actual call",
+          "mechanism": "The exact ceiling in bps is10.00000001, below the fee cap by.000000001. Native Fraction comparison is context-free. Decimal multiplication of the detailed ceiling by10000 at precision2 requires rounding and raises Inexact before producing the contradiction list.",
+          "original_expected_contract": "Exactly one native fee-ceiling contradiction for those valid settings/view values, even with hostile ambient precision; no ceiling or technical bound is changed.",
+          "native_future_frame": "ceiling_issues fee-cap condition at the edited Decimal bps conversion"
+        },
+        "reject_other_failures": [
+          "collection/setup/import failure",
+          "invalid native fixture unrelated to this declared edit",
+          "different arithmetic signal or different call frame",
+          "stale imports/incorrect source bytes",
+          "new assertion or modified Decimal trap/precision"
+        ],
+        "automatic_exception_acceptance": false,
+        "current_actual_assertion_expected": false,
+        "later_assertion_completion_not_claimed": true
+      },
+      "primary_causal_review": {
+        "status": "ORIGINAL_FINANCIAL_CONTEXT_INDEPENDENCE_WITNESS_REVIEWED",
+        "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+        "original_named_selector_and_payload_exact": true,
+        "same_original_test_AST": true,
+        "defined_original_native_inputs": true,
+        "current_numeric_oracle_is_not_an_implementation_mirror": true,
+        "native_trial_pending": true
+      }
+    }
+  ],
+  "observation_only": true,
+  "fresh_credit": 0,
+  "original_context_obligations": 4,
+  "strict_classifier_unchanged": true,
+  "root_native_release_pending": true
+}

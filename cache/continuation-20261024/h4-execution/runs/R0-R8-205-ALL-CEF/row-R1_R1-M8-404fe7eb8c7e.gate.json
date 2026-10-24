@@ -1,0 +1,31 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 114
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_every_phase_4_default_equals_section_5_of_the_plan[exec.intent.ttl_s]",
+   "kind": "failed",
+   "fingerprint": "957a9bbbe1c2903b03e45747c6d80b8d504403b125f2addbe12b43f05b6b5286",
+   "lines": [
+    "E       assert 30 == 60"
+   ]
+  },
+  {
+   "id": "tests/unit/config/test_risk_keys.py::test_k9_the_two_moved_keys_left_the_deferred_table_with_their_defaults[exec.intent.ttl_s]",
+   "kind": "failed",
+   "fingerprint": "19d7918c8c7b897b330694714237079696dfe0ce9c551239af556fb0de133e74",
+   "lines": [
+    "E       AssertionError: assert 30 == 60",
+    "E        +  where 30 = DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=30).value",
+    "E        +    where DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=30) = Key(name='exec.intent.ttl_s', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=30), source='proposed default, not financi",
+    "E        +      where Key(name='exec.intent.ttl_s', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Ge(ge=1), Le(le=9007199254740991)])], type_name='int', default=DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=30), source='proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (R",
+    "E        +        where resolve = <trader.config.registry.Registry object at 0x?>.resolve"
+   ]
+  }
+ ],
+ "skips": {}
+}

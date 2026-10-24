@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_each_governing_input_alone_decides_afresh_in_one_unit[limit-gate-code] __
+
+name = 'limit-gate-code'
+
+    @pytest.mark.parametrize("name", list(MOVES))
+    def test_each_governing_input_alone_decides_afresh_in_one_unit(name: str) -> None:
+        rig, intent, prior = _approved()
+        evaluation = _evaluation(rig, intent)
+        MOVES[name](rig, intent, prior)
+        named = len(rig.ids.calls)
+        answer = _recheck(rig, intent, prior)
+>       receipt = _assert_replaced(rig, intent, evaluation, answer)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/risk/test_engine_recheck.py:450: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rig = Rig(world=World(intents=(TradeIntent(book=<RiskBook.SIMULATION: 'SIMULATION'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>,...cision_context_sha256='5b1926ba876321680031980078098baa4f0bead973b7d6686bfcbd75cbd8c9ac')], failing=False, probe=None))
+intent = TradeIntent(book=<RiskBook.SIMULATION: 'SIMULATION'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk...None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000)
+prior = DecisionReceipt(request=EvaluationRequest(intent=TradeIntent(book=<RiskBook.SIMULATION: 'SIMULATION'>, origin=<IntentO...5"}}'), prior_holds=(), available_native=Decimal('10000'), held_native=Fraction(0, 1), total_native=Fraction(1500, 1)))
+answer = GateAnswer(verdict=RiskVerdict(intent_id='ti_M53VPQC1ZM52MYYQ5VV3D46XVK', book=<RiskBook.SIMULATION: 'SIMULATION'>, ve...93acf44'), approval_hash='4a1699eab755463675a18e2da2c9d16412522387c3d388f00750af6910c5acba'), protection_approval=None)
+
+    def _assert_replaced(
+        rig: Rig, intent: TradeIntent, prior: DecisionReceipt, answer: GateAnswer
+    ) -> DecisionReceipt:
+        """``answer`` was committed under the RecheckRequest of ``prior`` in ONE unit (one record)
+        that revoked the prior's reservation at the record's moment; the intent then holds exactly
+        the replacement's reservation, or none after a refusal."""
+        receipt = _successor(rig, intent, prior)
+>       assert receipt is not None
+E       assert None is not None
+
+tests/unit/risk/test_engine_recheck.py:169: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_engine_recheck.py::test_each_governing_input_alone_decides_afresh_in_one_unit[limit-gate-code]
+1 failed in 4.16s

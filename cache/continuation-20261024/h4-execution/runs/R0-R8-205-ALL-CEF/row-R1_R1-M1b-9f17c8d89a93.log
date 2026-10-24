@@ -1,0 +1,32 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_k11_no_namespace_rule_names_the_void_limit_tools _____________
+
+    def test_k11_no_namespace_rule_names_the_void_limit_tools() -> None:
+        void = {"set_risk_limits", "get_risk_limits"}
+        for rule in NAMESPACE_RULES:
+            assert rule.write_tool not in void, rule.prefix
+>           assert not rule.read_tools & void, rule.prefix
+E           AssertionError: risk.limits.
+E           assert not (frozenset({'get_risk_limits'}) & {'get_risk_limits', 'set_risk_limits'})
+E            +  where frozenset({'get_risk_limits'}) = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.READ: 'READ'>, owner='RISK_PORTFOLIO', write_tool=None, write_roles=frozenset(), read_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M\xa710, M\xa725, M\xa738; RULES-PRECEDENCE resolved 2', human_rows_only=True).read_tools
+
+tests/unit/config/test_risk_keys.py:313: AssertionError
+_________ test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool _________
+
+    def test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool() -> None:
+        rule = REGISTRY.rule_for("risk.limits.max_leverage")
+        assert rule is not None
+        assert rule.prefix == "risk.limits."
+        assert rule.owner == "RISK_PORTFOLIO"
+        assert rule.cls is KeyClass.H
+>       assert rule.ai_reach is AiReach.NEVER
+E       AssertionError: assert <AiReach.READ: 'READ'> is <AiReach.NEVER: 'NEVER'>
+E        +  where <AiReach.READ: 'READ'> = NamespaceRule(prefix='risk.limits.', cls=<KeyClass.H: 'H'>, ai_reach=<AiReach.READ: 'READ'>, owner='RISK_PORTFOLIO', write_tool=None, write_roles=frozenset(), read_tools=frozenset({'get_risk_limits'}), note='user-owned hard limits: M\xa710, M\xa725, M\xa738; RULES-PRECEDENCE resolved 2', human_rows_only=True).ai_reach
+E        +  and   <AiReach.NEVER: 'NEVER'> = AiReach.NEVER
+
+tests/unit/config/test_risk_keys.py:299: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k11_no_namespace_rule_names_the_void_limit_tools
+FAILED tests/unit/config/test_risk_keys.py::test_k1_the_risk_limits_row_is_class_h_never_and_has_no_tool
+2 failed in 0.68s

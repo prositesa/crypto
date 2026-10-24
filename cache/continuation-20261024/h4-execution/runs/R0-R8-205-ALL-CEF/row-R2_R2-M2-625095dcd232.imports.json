@@ -1,0 +1,286 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.STALE_MARKET_DATA]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.INVALID_PRICE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.MISSING_ORDER_BOOK]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.ABNORMAL_LATENCY]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_INCONSISTENT]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.NETWORK_DOWN]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.RECONCILIATION_PENDING]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.RECONCILIATION_FAILED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.UNKNOWN_POSITION_STATE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.SYMBOL_REDUCE_ONLY]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.CLOCK_SKEW]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.DB_CORRUPTION]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.AUDIT_UNWRITABLE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.WITHDRAWAL_PERMISSION_DETECTED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.AI_UNAVAILABLE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.MALFORMED_AI_RESPONSE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.LIVE_NOT_AUTHORIZED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_LEVERAGE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_POSITION_NOTIONAL]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_ACCOUNT_EXPOSURE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_RISK_PER_TRADE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_DAILY_LOSS]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_DRAWDOWN]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_OPEN_POSITIONS]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_CORRELATION]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_LIQUIDATION_BUFFER]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_OPEN_RISK]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_STAGE_ALLOCATION]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.INSUFFICIENT_MARGIN]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.POSITION_CONFLICT]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.STOP_ALREADY_CROSSED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.NO_STOP]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.STOP_WRONG_SIDE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.STOP_BEYOND_LIQUIDATION]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.REDUCE_ONLY_REQUIRED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.SYMBOL_NOT_ACTIVE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.SIZE_BELOW_MINIMUM]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.SIZE_CLIPPED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.INV_NO_MARTINGALE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.INV_LOSS_CHASING]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.DUPLICATE_INTENT]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.STALE_INTENT]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.CALC_FAILURE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_CVAR]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_STRESS_LOSS]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_FAMILY]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_SECTOR]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_UNDERLYING]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_MARGIN_BUDGET]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_LOSS_VELOCITY]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_CONSECUTIVE_LOSSES]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.STOP_TOO_TIGHT]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.STATS_UNAVAILABLE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.KELLY_NO_EDGE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.KILL_SWITCH_ACTIVE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.DELIVERY_TOO_CLOSE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.SESSION_CLOSED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.FAMILY_NOT_ALLOWED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.ACCOUNT_MODE_UNSUPPORTED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.STATE_NOT_RESTORED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.PRICE_OUT_OF_BAND]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.TAKE_PROFIT_WRONG_SIDE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIQUIDITY_UNKNOWN]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.VOLUME_TOO_LOW]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.SPREAD_TOO_WIDE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.DEPTH_TOO_THIN]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LISTING_COOLDOWN]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.NO_BRAIN_AUTHORITY]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[MODE.STAGE_NOT_ELIGIBLE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[MODE.BOOK_DISABLED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[SYS.INTERNAL_FAULT]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[SYS.CONFIG_INVALID]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[SYS.CLASS_VIOLATION]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[SYS.AUDIT_WRITE_FAILED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.UNDERLYING_HELD_ON_OTHER_VENUE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.VENUE_NOT_ACTIVE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.VENUE_HALTED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.VENUE_MISMATCH]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.INSTRUMENT_UNMAPPED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.ROUTE_NO_ELIGIBLE_VENUE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.ROUTE_DISLOCATED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.VENUE_STATE_UNKNOWN]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.GUARD_UNAVAILABLE]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.GUARD_BLOCKED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.CEILING_HEADROOM]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.LIMIT_COIN_COLLATERAL]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.SETTLEMENT_BASIS_EXTREME]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.SETTLEMENT_FX_UNKNOWN]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.SETTLEMENT_BASIS_TWO_LEG]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.INSTRUMENT_DISLOCATED]",
+    "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[RISK.VENUE_POSITION_CAP]",
+    "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "code = <RiskCode.EXCHANGE_DEGRADED: 'NTC.EXCHANGE_DEGRADE'>\n\n    @pytest.mark.parametrize(\"code\", list(RiskCode), ids=[code.value for code in RiskCode])\n    def test_c1_every_value_is_domain_dot_code(code: RiskCode) -> None:\n        assert CODE_RE.fullmatch(code.value)\n        assert code.domain is CodeDomain(code.value.split(\".\")[0])\n>       assert code.name == code.value.split(\".\", 1)[1]\nE       AssertionError: assert 'EXCHANGE_DEGRADED' == 'EXCHANGE_DEGRADE'\nE         \nE         - EXCHANGE_DEGRADE\nE         + EXCHANGE_DEGRADED\nE         ?                 +\n\ntests/unit/risk/test_reason_codes.py:197: AssertionError",
+      "message": "assert 'EXCHANGE_DEGRADED' == 'EXCHANGE_DEGRADE'\n  \n  - EXCHANGE_DEGRADE\n  + EXCHANGE_DEGRADED\n  ?                 +",
+      "nodeid": "tests/unit/risk/test_reason_codes.py::test_c1_every_value_is_domain_dot_code[NTC.EXCHANGE_DEGRADE]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "def test_c2_the_catalogue_keeps_every_pinned_code_in_its_place() -> None:\n        \"\"\"Nothing is removed, renamed, re-spelled or moved (GLOSSARY 2.12: append-only).\"\"\"\n>       assert tuple(code.value for code in RiskCode)[: len(PINNED)] == PINNED\nE       AssertionError: assert ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADE', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED', 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE', 'RISK.VENUE_NOT_ACTIVE', 'RISK.VENUE_HALTED', 'RISK.VENUE_MISMATCH', 'RISK.INSTRUMENT_UNMAPPED', 'RISK.ROUTE_NO_ELIGIBLE_VENUE', 'RISK.ROUTE_DISLOCATED', 'NTC.VENUE_STATE_UNKNOWN', 'NTC.GUARD_UNAVAILABLE', 'NTC.GUARD_BLOCKED', 'RISK.CEILING_HEADROOM', 'RISK.LIMIT_COIN_COLLATERAL', 'RISK.SETTLEMENT_BASIS_EXTREME', 'NTC.SETTLEMENT_FX_UNKNOWN', 'NTC.SETTLEMENT_BASIS_TWO_LEG', 'RISK.INSTRUMENT_DISLOCATED', 'RISK.VENUE_POSITION_CAP') == ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADED', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED', 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE', 'RISK.VENUE_NOT_ACTIVE', 'RISK.VENUE_HALTED', 'RISK.VENUE_MISMATCH', 'RISK.INSTRUMENT_UNMAPPED', 'RISK.ROUTE_NO_ELIGIBLE_VENUE', 'RISK.ROUTE_DISLOCATED', 'NTC.VENUE_STATE_UNKNOWN', 'NTC.GUARD_UNAVAILABLE', 'NTC.GUARD_BLOCKED', 'RISK.CEILING_HEADROOM', 'RISK.LIMIT_COIN_COLLATERAL', 'RISK.SETTLEMENT_BASIS_EXTREME', 'NTC.SETTLEMENT_FX_UNKNOWN', 'NTC.SETTLEMENT_BASIS_TWO_LEG', 'RISK.INSTRUMENT_DISLOCATED', 'RISK.VENUE_POSITION_CAP')\nE         \nE         At index 5 diff: 'NTC.EXCHANGE_DEGRADE' != 'NTC.EXCHANGE_DEGRADED'\nE         \nE         Full diff:\nE           (\nE               'NTC.STALE_MARKET_DATA',\nE               'NTC.INVALID_PRICE',\nE               'NTC.MISSING_ORDER_BOOK',\nE               'NTC.ABNORMAL_LATENCY',\nE               'NTC.EXCHANGE_INCONSISTENT',\nE         -     'NTC.EXCHANGE_DEGRADED',\nE         ?                          -\nE         +     'NTC.EXCHANGE_DEGRADE',\nE               'NTC.NETWORK_DOWN',\nE               'NTC.RECONCILIATION_PENDING',\nE               'NTC.RECONCILIATION_FAILED',\nE               'NTC.UNKNOWN_POSITION_STATE',\nE               'NTC.SYMBOL_REDUCE_ONLY',\nE               'NTC.CLOCK_SKEW',\nE               'NTC.DB_CORRUPTION',\nE               'NTC.AUDIT_UNWRITABLE',\nE               'NTC.WITHDRAWAL_PERMISSION_DETECTED',\nE               'NTC.AI_UNAVAILABLE',\nE               'NTC.MALFORMED_AI_RESPONSE',\nE               'NTC.LIVE_NOT_AUTHORIZED',\nE               'RISK.LIMIT_LEVERAGE',\nE               'RISK.LIMIT_POSITION_NOTIONAL',\nE               'RISK.LIMIT_ACCOUNT_EXPOSURE',\nE               'RISK.LIMIT_RISK_PER_TRADE',\nE               'RISK.LIMIT_DAILY_LOSS',\nE               'RISK.LIMIT_DRAWDOWN',\nE               'RISK.LIMIT_OPEN_POSITIONS',\nE               'RISK.LIMIT_CORRELATION',\nE               'RISK.LIMIT_LIQUIDATION_BUFFER',\nE               'RISK.LIMIT_OPEN_RISK',\nE               'RISK.LIMIT_STAGE_ALLOCATION',\nE               'RISK.INSUFFICIENT_MARGIN',\nE               'RISK.POSITION_CONFLICT',\nE               'RISK.STOP_ALREADY_CROSSED',\nE               'RISK.NO_STOP',\nE               'RISK.STOP_WRONG_SIDE',\nE               'RISK.STOP_BEYOND_LIQUIDATION',\nE               'RISK.REDUCE_ONLY_REQUIRED',\nE               'RISK.SYMBOL_NOT_ACTIVE',\nE               'RISK.SIZE_BELOW_MINIMUM',\nE               'RISK.SIZE_CLIPPED',\nE               'RISK.INV_NO_MARTINGALE',\nE               'RISK.INV_LOSS_CHASING',\nE               'RISK.DUPLICATE_INTENT',\nE               'RISK.STALE_INTENT',\nE               'RISK.CALC_FAILURE',\nE               'RISK.LIMIT_CVAR',\nE               'RISK.LIMIT_STRESS_LOSS',\nE               'RISK.LIMIT_FAMILY',\nE               'RISK.LIMIT_SECTOR',\nE               'RISK.LIMIT_UNDERLYING',\nE               'RISK.LIMIT_MARGIN_BUDGET',\nE               'RISK.LIMIT_LOSS_VELOCITY',\nE               'RISK.LIMIT_CONSECUTIVE_LOSSES',\nE               'RISK.STOP_TOO_TIGHT',\nE               'RISK.STATS_UNAVAILABLE',\nE               'RISK.KELLY_NO_EDGE',\nE               'RISK.KILL_SWITCH_ACTIVE',\nE               'RISK.DELIVERY_TOO_CLOSE',\nE               'RISK.SESSION_CLOSED',\nE               'RISK.FAMILY_NOT_ALLOWED',\nE               'RISK.ACCOUNT_MODE_UNSUPPORTED',\nE               'RISK.STATE_NOT_RESTORED',\nE               'RISK.PRICE_OUT_OF_BAND',\nE               'RISK.TAKE_PROFIT_WRONG_SIDE',\nE               'RISK.LIQUIDITY_UNKNOWN',\nE               'RISK.VOLUME_TOO_LOW',\nE               'RISK.SPREAD_TOO_WIDE',\nE               'RISK.DEPTH_TOO_THIN',\nE               'RISK.LISTING_COOLDOWN',\nE               'RISK.NO_BRAIN_AUTHORITY',\nE               'MODE.STAGE_NOT_ELIGIBLE',\nE               'MODE.BOOK_DISABLED',\nE               'SYS.INTERNAL_FAULT',\nE               'SYS.CONFIG_INVALID',\nE               'SYS.CLASS_VIOLATION',\nE               'SYS.AUDIT_WRITE_FAILED',\nE               'RISK.UNDERLYING_HELD_ON_OTHER_VENUE',\nE               'RISK.VENUE_NOT_ACTIVE',\nE               'RISK.VENUE_HALTED',\nE               'RISK.VENUE_MISMATCH',\nE               'RISK.INSTRUMENT_UNMAPPED',\nE               'RISK.ROUTE_NO_ELIGIBLE_VENUE',\nE               'RISK.ROUTE_DISLOCATED',\nE               'NTC.VENUE_STATE_UNKNOWN',\nE               'NTC.GUARD_UNAVAILABLE',\nE               'NTC.GUARD_BLOCKED',\nE               'RISK.CEILING_HEADROOM',\nE               'RISK.LIMIT_COIN_COLLATERAL',\nE               'RISK.SETTLEMENT_BASIS_EXTREME',\nE               'NTC.SETTLEMENT_FX_UNKNOWN',\nE               'NTC.SETTLEMENT_BASIS_TWO_LEG',\nE               'RISK.INSTRUMENT_DISLOCATED',\nE               'RISK.VENUE_POSITION_CAP',\nE           )\n\ntests/unit/risk/test_reason_codes.py:202: AssertionError",
+      "message": "assert ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADE', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED', 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE', 'RISK.VENUE_NOT_ACTIVE', 'RISK.VENUE_HALTED', 'RISK.VENUE_MISMATCH', 'RISK.INSTRUMENT_UNMAPPED', 'RISK.ROUTE_NO_ELIGIBLE_VENUE', 'RISK.ROUTE_DISLOCATED', 'NTC.VENUE_STATE_UNKNOWN', 'NTC.GUARD_UNAVAILABLE', 'NTC.GUARD_BLOCKED', 'RISK.CEILING_HEADROOM', 'RISK.LIMIT_COIN_COLLATERAL', 'RISK.SETTLEMENT_BASIS_EXTREME', 'NTC.SETTLEMENT_FX_UNKNOWN', 'NTC.SETTLEMENT_BASIS_TWO_LEG', 'RISK.INSTRUMENT_DISLOCATED', 'RISK.VENUE_POSITION_CAP') == ('NTC.STALE_MARKET_DATA', 'NTC.INVALID_PRICE', 'NTC.MISSING_ORDER_BOOK', 'NTC.ABNORMAL_LATENCY', 'NTC.EXCHANGE_INCONSISTENT', 'NTC.EXCHANGE_DEGRADED', 'NTC.NETWORK_DOWN', 'NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED', 'NTC.UNKNOWN_POSITION_STATE', 'NTC.SYMBOL_REDUCE_ONLY', 'NTC.CLOCK_SKEW', 'NTC.DB_CORRUPTION', 'NTC.AUDIT_UNWRITABLE', 'NTC.WITHDRAWAL_PERMISSION_DETECTED', 'NTC.AI_UNAVAILABLE', 'NTC.MALFORMED_AI_RESPONSE', 'NTC.LIVE_NOT_AUTHORIZED', 'RISK.LIMIT_LEVERAGE', 'RISK.LIMIT_POSITION_NOTIONAL', 'RISK.LIMIT_ACCOUNT_EXPOSURE', 'RISK.LIMIT_RISK_PER_TRADE', 'RISK.LIMIT_DAILY_LOSS', 'RISK.LIMIT_DRAWDOWN', 'RISK.LIMIT_OPEN_POSITIONS', 'RISK.LIMIT_CORRELATION', 'RISK.LIMIT_LIQUIDATION_BUFFER', 'RISK.LIMIT_OPEN_RISK', 'RISK.LIMIT_STAGE_ALLOCATION', 'RISK.INSUFFICIENT_MARGIN', 'RISK.POSITION_CONFLICT', 'RISK.STOP_ALREADY_CROSSED', 'RISK.NO_STOP', 'RISK.STOP_WRONG_SIDE', 'RISK.STOP_BEYOND_LIQUIDATION', 'RISK.REDUCE_ONLY_REQUIRED', 'RISK.SYMBOL_NOT_ACTIVE', 'RISK.SIZE_BELOW_MINIMUM', 'RISK.SIZE_CLIPPED', 'RISK.INV_NO_MARTINGALE', 'RISK.INV_LOSS_CHASING', 'RISK.DUPLICATE_INTENT', 'RISK.STALE_INTENT', 'RISK.CALC_FAILURE', 'RISK.LIMIT_CVAR', 'RISK.LIMIT_STRESS_LOSS', 'RISK.LIMIT_FAMILY', 'RISK.LIMIT_SECTOR', 'RISK.LIMIT_UNDERLYING', 'RISK.LIMIT_MARGIN_BUDGET', 'RISK.LIMIT_LOSS_VELOCITY', 'RISK.LIMIT_CONSECUTIVE_LOSSES', 'RISK.STOP_TOO_TIGHT', 'RISK.STATS_UNAVAILABLE', 'RISK.KELLY_NO_EDGE', 'RISK.KILL_SWITCH_ACTIVE', 'RISK.DELIVERY_TOO_CLOSE', 'RISK.SESSION_CLOSED', 'RISK.FAMILY_NOT_ALLOWED', 'RISK.ACCOUNT_MODE_UNSUPPORTED', 'RISK.STATE_NOT_RESTORED', 'RISK.PRICE_OUT_OF_BAND', 'RISK.TAKE_PROFIT_WRONG_SIDE', 'RISK.LIQUIDITY_UNKNOWN', 'RISK.VOLUME_TOO_LOW', 'RISK.SPREAD_TOO_WIDE', 'RISK.DEPTH_TOO_THIN', 'RISK.LISTING_COOLDOWN', 'RISK.NO_BRAIN_AUTHORITY', 'MODE.STAGE_NOT_ELIGIBLE', 'MODE.BOOK_DISABLED', 'SYS.INTERNAL_FAULT', 'SYS.CONFIG_INVALID', 'SYS.CLASS_VIOLATION', 'SYS.AUDIT_WRITE_FAILED', 'RISK.UNDERLYING_HELD_ON_OTHER_VENUE', 'RISK.VENUE_NOT_ACTIVE', 'RISK.VENUE_HALTED', 'RISK.VENUE_MISMATCH', 'RISK.INSTRUMENT_UNMAPPED', 'RISK.ROUTE_NO_ELIGIBLE_VENUE', 'RISK.ROUTE_DISLOCATED', 'NTC.VENUE_STATE_UNKNOWN', 'NTC.GUARD_UNAVAILABLE', 'NTC.GUARD_BLOCKED', 'RISK.CEILING_HEADROOM', 'RISK.LIMIT_COIN_COLLATERAL', 'RISK.SETTLEMENT_BASIS_EXTREME', 'NTC.SETTLEMENT_FX_UNKNOWN', 'NTC.SETTLEMENT_BASIS_TWO_LEG', 'RISK.INSTRUMENT_DISLOCATED', 'RISK.VENUE_POSITION_CAP')\n  \n  At index 5 diff: 'NTC.EXCHANGE_DEGRADE' != 'NTC.EXCHANGE_DEGRADED'\n  \n  Full diff:\n    (\n        'NTC.STALE_MARKET_DATA',\n        'NTC.INVALID_PRICE',\n        'NTC.MISSING_ORDER_BOOK',\n        'NTC.ABNORMAL_LATENCY',\n        'NTC.EXCHANGE_INCONSISTENT',\n  -     'NTC.EXCHANGE_DEGRADED',\n  ?                          -\n  +     'NTC.EXCHANGE_DEGRADE',\n        'NTC.NETWORK_DOWN',\n        'NTC.RECONCILIATION_PENDING',\n        'NTC.RECONCILIATION_FAILED',\n        'NTC.UNKNOWN_POSITION_STATE',\n        'NTC.SYMBOL_REDUCE_ONLY',\n        'NTC.CLOCK_SKEW',\n        'NTC.DB_CORRUPTION',\n        'NTC.AUDIT_UNWRITABLE',\n        'NTC.WITHDRAWAL_PERMISSION_DETECTED',\n        'NTC.AI_UNAVAILABLE',\n        'NTC.MALFORMED_AI_RESPONSE',\n        'NTC.LIVE_NOT_AUTHORIZED',\n        'RISK.LIMIT_LEVERAGE',\n        'RISK.LIMIT_POSITION_NOTIONAL',\n        'RISK.LIMIT_ACCOUNT_EXPOSURE',\n        'RISK.LIMIT_RISK_PER_TRADE',\n        'RISK.LIMIT_DAILY_LOSS',\n        'RISK.LIMIT_DRAWDOWN',\n        'RISK.LIMIT_OPEN_POSITIONS',\n        'RISK.LIMIT_CORRELATION',\n        'RISK.LIMIT_LIQUIDATION_BUFFER',\n        'RISK.LIMIT_OPEN_RISK',\n        'RISK.LIMIT_STAGE_ALLOCATION',\n        'RISK.INSUFFICIENT_MARGIN',\n        'RISK.POSITION_CONFLICT',\n        'RISK.STOP_ALREADY_CROSSED',\n        'RISK.NO_STOP',\n        'RISK.STOP_WRONG_SIDE',\n        'RISK.STOP_BEYOND_LIQUIDATION',\n        'RISK.REDUCE_ONLY_REQUIRED',\n        'RISK.SYMBOL_NOT_ACTIVE',\n        'RISK.SIZE_BELOW_MINIMUM',\n        'RISK.SIZE_CLIPPED',\n        'RISK.INV_NO_MARTINGALE',\n        'RISK.INV_LOSS_CHASING',\n        'RISK.DUPLICATE_INTENT',\n        'RISK.STALE_INTENT',\n        'RISK.CALC_FAILURE',\n        'RISK.LIMIT_CVAR',\n        'RISK.LIMIT_STRESS_LOSS',\n        'RISK.LIMIT_FAMILY',\n        'RISK.LIMIT_SECTOR',\n        'RISK.LIMIT_UNDERLYING',\n        'RISK.LIMIT_MARGIN_BUDGET',\n        'RISK.LIMIT_LOSS_VELOCITY',\n        'RISK.LIMIT_CONSECUTIVE_LOSSES',\n        'RISK.STOP_TOO_TIGHT',\n        'RISK.STATS_UNAVAILABLE',\n        'RISK.KELLY_NO_EDGE',\n        'RISK.KILL_SWITCH_ACTIVE',\n        'RISK.DELIVERY_TOO_CLOSE',\n        'RISK.SESSION_CLOSED',\n        'RISK.FAMILY_NOT_ALLOWED',\n        'RISK.ACCOUNT_MODE_UNSUPPORTED',\n        'RISK.STATE_NOT_RESTORED',\n        'RISK.PRICE_OUT_OF_BAND',\n        'RISK.TAKE_PROFIT_WRONG_SIDE',\n        'RISK.LIQUIDITY_UNKNOWN',\n        'RISK.VOLUME_TOO_LOW',\n        'RISK.SPREAD_TOO_WIDE',\n        'RISK.DEPTH_TOO_THIN',\n        'RISK.LISTING_COOLDOWN',\n        'RISK.NO_BRAIN_AUTHORITY',\n        'MODE.STAGE_NOT_ELIGIBLE',\n        'MODE.BOOK_DISABLED',\n        'SYS.INTERNAL_FAULT',\n        'SYS.CONFIG_INVALID',\n        'SYS.CLASS_VIOLATION',\n        'SYS.AUDIT_WRITE_FAILED',\n        'RISK.UNDERLYING_HELD_ON_OTHER_VENUE',\n        'RISK.VENUE_NOT_ACTIVE',\n        'RISK.VENUE_HALTED',\n        'RISK.VENUE_MISMATCH',\n        'RISK.INSTRUMENT_UNMAPPED',\n        'RISK.ROUTE_NO_ELIGIBLE_VENUE',\n        'RISK.ROUTE_DISLOCATED',\n        'NTC.VENUE_STATE_UNKNOWN',\n        'NTC.GUARD_UNAVAILABLE',\n        'NTC.GUARD_BLOCKED',\n        'RISK.CEILING_HEADROOM',\n        'RISK.LIMIT_COIN_COLLATERAL',\n        'RISK.SETTLEMENT_BASIS_EXTREME',\n        'NTC.SETTLEMENT_FX_UNKNOWN',\n        'NTC.SETTLEMENT_BASIS_TWO_LEG',\n        'RISK.INSTRUMENT_DISLOCATED',\n        'RISK.VENUE_POSITION_CAP',\n    )",
+      "nodeid": "tests/unit/risk/test_reason_codes.py::test_c2_the_catalogue_keeps_every_pinned_code_in_its_place",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.risk": {
+      "path": "/work/tests/unit/risk/__init__.py",
+      "sha256": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d"
+    },
+    "tests.unit.risk.test_reason_codes": {
+      "path": "/work/tests/unit/risk/test_reason_codes.py",
+      "sha256": "1ecdc83d32efaea1030ed95aa6cb5d06c4b9b96ca534bb58a77475011cb4a046"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "64d865a5ab6e2ff79c0a78b4ad746d579bc5b9cb02635730cd092e81fb4e9076"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "64d865a5ab6e2ff79c0a78b4ad746d579bc5b9cb02635730cd092e81fb4e9076"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 4237,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "python_module",
+    "path": "src/trader_domain/risk_codes.py",
+    "sha256": "64d865a5ab6e2ff79c0a78b4ad746d579bc5b9cb02635730cd092e81fb4e9076"
+  },
+  "target_after": {
+    "kind": "python_module",
+    "module": "trader_domain.risk_codes",
+    "path": "/work/src/trader_domain/risk_codes.py",
+    "sha256": "64d865a5ab6e2ff79c0a78b4ad746d579bc5b9cb02635730cd092e81fb4e9076"
+  },
+  "target_before": {
+    "kind": "python_module",
+    "module": "trader_domain.risk_codes",
+    "path": "/work/src/trader_domain/risk_codes.py",
+    "sha256": "64d865a5ab6e2ff79c0a78b4ad746d579bc5b9cb02635730cd092e81fb4e9076"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

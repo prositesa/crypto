@@ -1,0 +1,162 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-R-01]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-R-01-IND]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-01-L0]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[SW-4]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-B-01-NOCRED]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-R-01-ENG]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-R-01-SQL]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-B-01-VAULT]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-01-ACYC]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-08-MD]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-T-NOKEYRING]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM-MV]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS-MV]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-MV-INDEP]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-SEAM-KR]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-D-06-WS-KR]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-SB-01]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-SB-02]",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-SB-03]",
+    "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "spec = ContractSpec(contract_id='AR-P-04-RISK', name='AR-P-04: the risk engine imports no other core package and no satellite...trader.recon'})}, fixture={'trader/risk/leak.py': 'import trader.config\\n'}, scalars={'allow_indirect_imports': False})\n\n    @pytest.mark.parametrize(\"spec\", CONTRACTS, ids=lambda spec: spec.contract_id)\n    def test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:\n        configured = _configured_contracts()[spec.contract_id]\n        for option, expected in spec.options.items():\n            assert set(configured[option]) == expected, option\n        for option, expected_value in spec.scalars.items():\n>           assert configured.get(option) == expected_value, option\nE           AssertionError: allow_indirect_imports\nE           assert True == False\nE            +  where True = <built-in method get of dict object at 0x78a5c3f08600>('allow_indirect_imports')\nE            +    where <built-in method get of dict object at 0x78a5c3f08600> = {'id': 'AR-P-04-RISK', 'name': 'AR-P-04: the risk engine imports no other core package and no satellite', 'type': 'forbidden', 'source_modules': ['trader.risk'], 'forbidden_modules': ['trader.config', 'trader.store', 'trader.bus', 'trader.sys', 'trader.marketdata', 'trader.intel', 'trader.execution', 'trader.recon', 'trader.adapters', 'trader.agent', 'trader.tools', 'trader.learn', 'trader.admin', 'trader_harness', 'trader_shim', 'trader_ctl', 'trader_dash', 'trader_lab'], 'allow_indirect_imports': True, 'broken_contract_guidance': 'AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.'}.get\n\ntests/architecture/test_import_contracts.py:120: AssertionError",
+      "message": "allow_indirect_imports\nassert True == False\n +  where True = <built-in method get of dict object at 0x78a5c3f08600>('allow_indirect_imports')\n +    where <built-in method get of dict object at 0x78a5c3f08600> = {'id': 'AR-P-04-RISK', 'name': 'AR-P-04: the risk engine imports no other core package and no satellite', 'type': 'forbidden', 'source_modules': ['trader.risk'], 'forbidden_modules': ['trader.config', 'trader.store', 'trader.bus', 'trader.sys', 'trader.marketdata', 'trader.intel', 'trader.execution', 'trader.recon', 'trader.adapters', 'trader.agent', 'trader.tools', 'trader.learn', 'trader.admin', 'trader_harness', 'trader_shim', 'trader_ctl', 'trader_dash', 'trader_lab'], 'allow_indirect_imports': True, 'broken_contract_guidance': 'AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.'}.get",
+      "nodeid": "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-04-RISK]",
+      "when": "call"
+    },
+    {
+      "actual_assertion": true,
+      "exception_type": "AssertionError",
+      "longrepr": "tmp_path = PosixPath('/scratch/row-R0_M6-d4ba89c7b435/basetemp/test_the_risk_engine_reaching_0')\n\n    def test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract(\n        tmp_path: Path,\n    ) -> None:\n        \"\"\"allow_indirect_imports is false, and that is not only a pinned option: the risk engine\n        imports the root package ``trader``, which no contract forbids to it, and the root package\n        imports trader.config. Only the indirect chain risk -> trader -> trader.config is a breach.\"\"\"\n        files = {\n            \"trader/risk/leak.py\": \"import trader\\n\",\n            \"trader/__init__.py\": \"import trader.config\\n\",\n        }\n        run = run_import_linter(build_fixture_project(tmp_path, files))\n>       assert run.broken() == {_contract_name(\"AR-P-04-RISK\")}, run.output\nE       AssertionError: \nE         ---------\nE         Contracts\nE         ---------\nE         \nE         Analyzed 44 files, 2 dependencies.\nE         ----------------------------------\nE         \nE         AR-R-01: satellite processes never import the process core KEPT\nE         AR-R-01: satellite processes do not import each other KEPT\nE         AR-D-01: trader_domain (L0) imports no other project package KEPT\nE         SW-4: shim, harness, lab and the shared domain never import a database library KEPT\nE         AR-B-01: satellite processes and the shared domain hold no credentials KEPT\nE         AR-R-01: engines never import adapters KEPT\nE         AR-R-01: SQL lives in the store package only KEPT\nE         AR-B-01: only the admin package may reach the Credential Manager KEPT\nE         AR-D-01: core sub-packages form no import cycle KEPT\nE         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nE         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nE         AR-D-06: only the transport package speaks WebSocket KEPT\nE         AR-T-03: keyring is not used anywhere (CRED-04) KEPT\nE         AR-P-04: the risk engine imports no other core package and no satellite KEPT\nE         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nE         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nE         AR-MV: the four venue adapters do not import each other KEPT\nE         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nE         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nE         AR-SB-01: the safe box imports no trader package KEPT\nE         AR-SB-02: no trader package imports the safe box KEPT\nE         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nE         \nE         Contracts: 22 kept, 0 broken.\nE         \nE       assert set() == {'AR-P-04: the risk engine imports no other core package and no satellite'}\nE         \nE         Extra items in the right set:\nE         'AR-P-04: the risk engine imports no other core package and no satellite'\nE         \nE         Full diff:\nE         + set()\nE         - {\nE         -     'AR-P-04: the risk engine imports no other core package and no satellite',\nE         - }\n\ntests/architecture/test_import_contracts.py:253: AssertionError",
+      "message": "\n  ---------\n  Contracts\n  ---------\n  \n  Analyzed 44 files, 2 dependencies.\n  ----------------------------------\n  \n  AR-R-01: satellite processes never import the process core KEPT\n  AR-R-01: satellite processes do not import each other KEPT\n  AR-D-01: trader_domain (L0) imports no other project package KEPT\n  SW-4: shim, harness, lab and the shared domain never import a database library KEPT\n  AR-B-01: satellite processes and the shared domain hold no credentials KEPT\n  AR-R-01: engines never import adapters KEPT\n  AR-R-01: SQL lives in the store package only KEPT\n  AR-B-01: only the admin package may reach the Credential Manager KEPT\n  AR-D-01: core sub-packages form no import cycle KEPT\n  AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\n  AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\n  AR-D-06: only the transport package speaks WebSocket KEPT\n  AR-T-03: keyring is not used anywhere (CRED-04) KEPT\n  AR-P-04: the risk engine imports no other core package and no satellite KEPT\n  AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\n  AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\n  AR-MV: the four venue adapters do not import each other KEPT\n  AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\n  AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\n  AR-SB-01: the safe box imports no trader package KEPT\n  AR-SB-02: no trader package imports the safe box KEPT\n  AR-SB-03: outside the safe box nothing signs, seals or mails KEPT\n  \n  Contracts: 22 kept, 0 broken.\n  \nassert set() == {'AR-P-04: the risk engine imports no other core package and no satellite'}\n  \n  Extra items in the right set:\n  'AR-P-04: the risk engine imports no other core package and no satellite'\n  \n  Full diff:\n  + set()\n  - {\n  -     'AR-P-04: the risk engine imports no other core package and no satellite',\n  - }",
+      "nodeid": "tests/architecture/test_import_contracts.py::test_the_risk_engine_reaching_a_core_package_through_a_third_module_breaks_its_contract",
+      "when": "call"
+    }
+  ],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.architecture": {
+      "path": "/work/tests/architecture/__init__.py",
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927"
+    },
+    "tests.architecture.rules": {
+      "path": "/work/tests/architecture/rules/__init__.py",
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0"
+    },
+    "tests.architecture.rules.contracts": {
+      "path": "/work/tests/architecture/rules/contracts.py",
+      "sha256": "54e0b0b149d801368ec398b0aa3ea85c61bfc8fef0c5fd1789716805750056d5"
+    },
+    "tests.architecture.rules.imports": {
+      "path": "/work/tests/architecture/rules/imports.py",
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab"
+    },
+    "tests.architecture.rules.linter": {
+      "path": "/work/tests/architecture/rules/linter.py",
+      "sha256": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb"
+    },
+    "tests.architecture.rules.sources": {
+      "path": "/work/tests/architecture/rules/sources.py",
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+    },
+    "tests.architecture.test_import_contracts": {
+      "path": "/work/tests/architecture/test_import_contracts.py",
+      "sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.scaffold": {
+      "path": "/work/tests/unit/scaffold/__init__.py",
+      "sha256": "3b96d3fdd8b6739d7d7be067b676120dbaa151e03b5836b6c092b2ffe23574c0"
+    },
+    "tests.unit.scaffold.test_layout": {
+      "path": "/work/tests/unit/scaffold/test_layout.py",
+      "sha256": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "c67f157df8ce7bd02c2e58b8ae4adaa5eb23bf36cceccc281f211f29b7864a95"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 2364,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 1,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "metadata",
+    "path": "pyproject.toml",
+    "sha256": "8bf09134340ad673ae93ee3106ea39db11c617495d8391e41b3e5b65736fad2c"
+  },
+  "target_after": {
+    "kind": "metadata",
+    "path": "/work/pyproject.toml",
+    "sha256": "8bf09134340ad673ae93ee3106ea39db11c617495d8391e41b3e5b65736fad2c"
+  },
+  "target_before": {
+    "kind": "metadata",
+    "path": "/work/pyproject.toml",
+    "sha256": "8bf09134340ad673ae93ee3106ea39db11c617495d8391e41b3e5b65736fad2c"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

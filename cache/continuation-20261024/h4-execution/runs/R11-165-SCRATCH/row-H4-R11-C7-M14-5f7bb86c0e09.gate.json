@@ -1,0 +1,23 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_the_tap_sees_every_record_of_a_unit_in_order_before_the_swap",
+   "kind": "failed",
+   "fingerprint": "97ee7bab4143f5c98b4dbdebce130c040b2093f3c898b03f2e3f08bd9f1dd3c2",
+   "lines": [
+    "E       assert '{\"at_utc_ns\":1791619201000000000,\"book\":\"PAPER\",\"ceiling_set_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"decision_context_sha256\":\"c5c9868ec09aa5fdd2907afd3f09b2c3fae0f607885591e27e04a2fa47bfa2fe\",\"facts_seq\":1,\"guard_facts_sha256\":\"9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4\",\"intent\":{\"action\":\"ENTER_LONG\",\"authority_kind\":null",
+    "E",
+    "E         - {\"at_utc_ns\":1791619201000000000,\"book\":\"PAPER\",\"ceiling_set_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"decision_context_sha256\":\"c5c9868ec09aa5fdd2907afd3f09b2c3fae0f607885591e27e04a2fa47bfa2fe\",\"facts_seq\":1,\"guard_facts_sha256\":\"9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4\",\"intent\":{\"action\":\"ENTER_LONG\",\"authority_kind\":null,\"au",
+    "E         ?                                                                                                                                                                                                                                                                                                                                                                                                     ",
+    "E         + {\"at_utc_ns\":1791619201000000000,\"book\":\"PAPER\",\"ceiling_set_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"decision_context_sha256\":\"c5c9868ec09aa5fdd2907afd3f09b2c3fae0f607885591e27e04a2fa47bfa2fe\",\"facts_seq\":1,\"guard_facts_sha256\":\"9b627e8cba0bbf4849a94e4981513f04dee33838fd8a397e8c992a4a831ccbf4\",\"intent\":{\"action\":\"ENTER_LONG\",\"authority_kind\":null,\"au",
+    "E         ?                                                                                                                                                                                                                                                                                                                                                                                                     "
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,33 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_evaluate.py::test_a_protection_widening_commits_its_context_and_names_no_reservation",
+   "kind": "failed",
+   "fingerprint": "6cc2aeddf263e2019bb225b9f80fc57e4b5c5998845924c6dc6fb6859bcafd28",
+   "lines": [
+    "E       AssertionError: assert [('ti_B3PR1YZF72WN99CYB2PZT6PQAS', AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000'))] == []",
+    "E",
+    "E         Left contains one more item: ('ti_B3PR1YZF72WN99CYB2PZT6PQAS', AdmissionStamp(book=<RiskBook.PAPER: 'PAPER'>, revision=0, audit_head='0000000000000000000000000000000000000000000000000000000000000000'))",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     (",
+    "E         +         'ti_B3PR1YZF72WN99CYB2PZT6PQAS',",
+    "E         +         AdmissionStamp(",
+    "E         +             book=<RiskBook.PAPER: 'PAPER'>,",
+    "E         +             revision=0,",
+    "E         +             audit_head='0000000000000000000000000000000000000000000000000000000000000000',",
+    "E         +         ),",
+    "E         +     ),",
+    "E         + ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

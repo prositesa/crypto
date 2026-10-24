@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.213" timestamp="2026-10-24T09:15:44.453057+00:00" hostname="16d4b761bf4f"><testcase classname="tests.architecture.test_tripwires" name="test_the_phase_4_package_names_phase_4_in_its_docstring" time="0.007"><failure message="AssertionError: assert {'trader_safebox'} &gt;= frozenset({'trader.risk'})&#10;  &#10;  Extra items in the right set:&#10;  'trader.risk'">def test_the_phase_4_package_names_phase_4_in_its_docstring() -&gt; None:
+        sources = {
+            name: (directory / "__init__.py").read_text(encoding="utf-8")
+            for name, directory in _packages().items()
+        }
+        phase_four = {name for name, text in sources.items() if names_phase(text, 4)}
+&gt;       assert phase_four &gt;= PHASE_4_PACKAGES
+E       AssertionError: assert {'trader_safebox'} &gt;= frozenset({'trader.risk'})
+E         
+E         Extra items in the right set:
+E         'trader.risk'
+
+tests/architecture/test_tripwires.py:328: AssertionError</failure></testcase></testsuite></testsuites>

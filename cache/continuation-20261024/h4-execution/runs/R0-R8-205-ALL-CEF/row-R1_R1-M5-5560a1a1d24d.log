@@ -1,0 +1,23 @@
+........................................................................ [ 63%]
+..........F...............................                               [100%]
+=================================== FAILURES ===================================
+_ test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction] _
+
+name = 'risk.limits.kelly_fraction'
+
+    @pytest.mark.parametrize("name", PHASE_4_NAMES)
+    def test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace(name: str) -> None:
+        key = REGISTRY.resolve(name)
+        rule = REGISTRY.rule_for(name)
+        assert rule is not None
+>       assert key.source.startswith(f"{LABEL}. "), name
+E       AssertionError: risk.limits.kelly_fraction
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x7c1a8eebae30>('proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). ')
+E        +    where <built-in method startswith of str object at 0x7c1a8eebae30> = 'Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples'.startswith
+E        +      where 'Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples' = Key(name='risk.limits.kelly_fraction', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[decimal.Decimal, BeforeValidator(func=<function _decimal_from_text at 0x7c1a8ea49850>, json_schema_input_type=PydanticUndefined), FieldInfo(annotation=NoneType, required=True, metadata=[Strict(strict=True), Gt(gt=Decimal('0')), Le(le=Decimal('0.5')), _PydanticGeneralMetadata(allow_inf_nan=False)])], type_name='decimal', default=DefaultSpec(kind=<DefaultKind.VALUE: 'VALUE'>, value=Decimal('0.25')), source='Quarter Kelly on the lower bound of the edge; at most 0.5 (full Kelly is forbidden): naive full Kelly exceeded twice the true Kelly in 14-39% of simulated samples', check=None, restrictable=False, secret_reference=False).source
+
+tests/unit/config/test_risk_keys.py:398: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_risk_keys.py::test_k4_every_phase_4_key_carries_the_label_and_the_class_of_its_namespace[risk.limits.kelly_fraction]
+1 failed, 113 passed in 0.72s

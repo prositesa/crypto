@@ -167,6 +167,16 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / mv14c_review / win-naji: E1 IDs source checkpoint.
+  Exact3newpaths staticRuff/format/strictmypyGREEN; readyreceipt4b4a959b441cb5170ccddc482aae91bd71424f298477b566de9563054156d051.
+  Reused canonical_json/ContractVenue bytes unchanged; 32char deterministic segment+book
+  binding, original15+drl/lgu mintable and gps/gfl/gfd classify-only. OWNshape grants no send/
+  guard-SENT/adoption authority; adapter nativeexchangefacts separate. Three literalgoldens
+  checked by independentstdlibcodec, plaininteger and frozen/revalidatedkey controls.
+  Native94static-expectedcases pending actualLinux, not reportedPASS yet. Source peer/finalgate
+  pending; E0integration/fullE1/propertyOP4/outcomes/24codes/models/ports remain explicit.
+  User-directed pureparallelprep only; no clock/entropy/financialwrites/providercalls.
+
 - 2026-10-24, Codex01a16a93 ROOT / mv14c_review / win-naji: independent E1 IDs CLAIM.
   User's explicit parallel-task direction: pure deterministic L0 ID foundation only, not formal
   E1 start/acceptance; E0 correctedguardrails must integrate and verify before finalE1gate.

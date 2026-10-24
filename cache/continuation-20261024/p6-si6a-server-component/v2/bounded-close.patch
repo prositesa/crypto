@@ -1,0 +1,151 @@
+--- a/src/trader_safebox/attestd/server.py
++++ b/src/trader_safebox/attestd/server.py
+@@ -12,7 +12,6 @@
+ import re
+ import socket
+ import struct
+-from contextlib import suppress
+ from typing import Protocol, cast
+ 
+ from trader_safebox import wire
+@@ -236,6 +235,22 @@
+         finally:
+             self._slots.release(lease)
+ 
++    async def _close_writer(self, writer: asyncio.StreamWriter) -> None:
++        """Bound flush/close with the trusted timeout; abort on refusal, timeout or cancellation."""
++        closed = False
++        try:
++            writer.close()
++            if self._frame_timeout_ms is None:
++                return
++            async with asyncio.timeout(_seconds(self._frame_timeout_ms)):
++                await writer.wait_closed()
++            closed = True
++        except OSError:
++            return
++        finally:
++            if not closed:
++                writer.transport.abort()
++
+     async def handle_connection(
+         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+     ) -> None:
+@@ -256,6 +271,4 @@
+         ):
+             return
+         finally:
+-            writer.close()
+-            with suppress(ConnectionError, OSError):
+-                await writer.wait_closed()
++            await self._close_writer(writer)
+--- a/tests/safebox/attestd/test_server.py
++++ b/tests/safebox/attestd/test_server.py
+@@ -493,3 +493,107 @@
+             await native.wait_closed()
+ 
+     asyncio.run(scenario())
++
++
++class AbortTransport:
++    """Synthetic pending-write buffer; abort drops it, never a real peer/IMAGE attestation."""
++
++    def __init__(self, pending: bytearray) -> None:
++        self.pending = pending
++        self.aborted = False
++
++    def abort(self) -> None:
++        self.aborted = True
++        self.pending.clear()
++
++
++class HungCloseWriter(MemoryWriter):
++    def __init__(self) -> None:
++        super().__init__()
++        self.transport = AbortTransport(self.data)
++        self.closed = False
++        self.wait_calls = 0
++        self.wait_started = asyncio.Event()
++        self.never = asyncio.Event()
++
++    async def drain(self) -> None:
++        await self.never.wait()
++
++    def close(self) -> None:
++        self.closed = True
++
++    async def wait_closed(self) -> None:
++        self.wait_calls += 1
++        self.wait_started.set()
++        await self.never.wait()
++
++
++def test_backpressure_and_hung_close_have_a_deadline_then_abort_without_a_lease_leak() -> None:
++    async def scenario() -> None:
++        table = profiles()
++        pool = SlotPool(table)
++        events: list[str] = []
++        server = AttestServer(
++            table, pool, execution=Backend(events), attestation=Sink(events), frame_timeout_ms=20
++        )
++        profile = table.for_peer(1133)
++        reader, writer = asyncio.StreamReader(), HungCloseWriter()
++        reader.feed_data(packet(request(profile)))
++
++        async def exchange_and_close() -> None:
++            try:
++                await admitted(server, profile, reader, writer)
++            finally:
++                await server._close_writer(cast("asyncio.StreamWriter", writer))
++
++        task = asyncio.create_task(exchange_and_close())
++        try:
++            done, _ = await asyncio.wait((task,), timeout=0.5)
++            assert task in done, "writer close waited beyond the configured transport deadline"
++            with pytest.raises(TimeoutError):
++                await task
++            assert writer.wait_calls == 1
++            assert writer.closed
++            assert writer.transport.aborted
++            assert writer.data == b""
++            assert pool.snapshot().total == 0
++            assert events == ["execute", "attest"]
++        finally:
++            task.cancel()
++            await asyncio.gather(task, return_exceptions=True)
++
++    asyncio.run(scenario())
++
++
++def test_unconfigured_refusal_aborts_immediately_without_awaiting_flush() -> None:
++    async def scenario() -> None:
++        table = profiles()
++        pool = SlotPool(table)
++        server = AttestServer(table, pool)
++        writer = HungCloseWriter()
++        writer.data.extend(b"untrusted pending body")
++        await server.handle_connection(asyncio.StreamReader(), cast("asyncio.StreamWriter", writer))
++        assert writer.closed
++        assert writer.transport.aborted
++        assert writer.wait_calls == 0
++        assert writer.data == b""
++        assert pool.snapshot().total == 0
++
++    asyncio.run(scenario())
++
++
++def test_cancelling_writer_shutdown_also_aborts_its_transport() -> None:
++    async def scenario() -> None:
++        table = profiles()
++        pool = SlotPool(table)
++        server = AttestServer(table, pool, frame_timeout_ms=1000)
++        writer = HungCloseWriter()
++        task = asyncio.create_task(server._close_writer(cast("asyncio.StreamWriter", writer)))
++        await writer.wait_started.wait()
++        task.cancel()
++        with pytest.raises(asyncio.CancelledError):
++            await task
++        assert writer.transport.aborted
++        assert pool.snapshot().total == 0
++
++    asyncio.run(scenario())

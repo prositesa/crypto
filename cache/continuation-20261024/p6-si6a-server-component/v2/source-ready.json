@@ -1,0 +1,72 @@
+{
+  "Git_or_docs_edits": 0,
+  "all_original50_test_function_ASTs_exact": true,
+  "changed_only2": [
+    "src/trader_safebox/attestd/server.py",
+    "tests/safebox/attestd/test_server.py"
+  ],
+  "close_contract": "Use only explicitly configured trusted frame_timeout_ms; timeout/OSError or caller cancellation forces transport.abort. None aborts immediately; no numeric product default.",
+  "native_runs": 0,
+  "native_selection": {
+    "expected_new_cases_static": 53,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\v2\\native-selection.json",
+    "sha256": "eebb8402f3d9411876c6d537290a3cf8884c3f501afe95c4541b2e9ec7e796f2"
+  },
+  "native_truth": "Actual kernel uid1000 negative and actual partial-client checks unchanged; all positive backends/writers remain explicit synthetic component fixtures.",
+  "new_case_names": [
+    "test_backpressure_and_hung_close_have_a_deadline_then_abort_without_a_lease_leak",
+    "test_cancelling_writer_shutdown_also_aborts_its_transport",
+    "test_unconfigured_refusal_aborts_immediately_without_awaiting_flush"
+  ],
+  "new_oracle": "Controlled pending writer/drain and never-completing wait_closed must finish before a generous test guard, abort buffer and return pool to0; test guard expiry yields an actual assertion, not donated setup/timeout credit.",
+  "original_freeze": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\source-ready.json",
+    "sha256": "6c4be4399bfad070ce115982fc8c1d02a2340db521a19887846aaef809f45dcd"
+  },
+  "other2_slots_paths_byte_exact": {
+    "src/trader_safebox/attestd/slots.py": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f"
+  },
+  "owned4_pins": {
+    "src/trader_safebox/attestd/server.py": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4",
+    "src/trader_safebox/attestd/slots.py": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+    "tests/safebox/attestd/test_server.py": "6027ab0c2656bb5853dbf1aa5a059ef3b78ea3d66f9aaefafda0e0a696f5a77d",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f"
+  },
+  "preserved_dependency_pins": {
+    "src/trader_domain/brain_specs.py": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+    "src/trader_harness/supervisor/env.py": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+    "src/trader_harness/supervisor/runner.py": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "src/trader_safebox/attestd/protocol.py": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502",
+    "src/trader_safebox/attestd/spawn_profile.py": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b",
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+  },
+  "production_AST_boundary": {
+    "all_old_functions_except_handle_exact": [
+      "AttestServer.__init__",
+      "AttestServer._admitted_connection",
+      "AttestServer._produce",
+      "AttestServer._ready",
+      "AttestServer.start",
+      "AttestationPort.submit",
+      "ExecutionPort.execute",
+      "_PeerSocket.family",
+      "_PeerSocket.getsockopt",
+      "_checked_frame",
+      "_frame_payload",
+      "_seconds",
+      "peer_uid",
+      "read_call"
+    ],
+    "handle_only_finally_changed": true,
+    "whole_module_exact_after_reversing_new_close_method_finally_and_unused_import": true
+  },
+  "pytest_runs": 0,
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si6a-server-component\\v2-static-r1\\receipt.json",
+    "sha256": "633d73c21dc3306e9115764b812e1946831cd87c73490ef4dccec7dad719bc6a"
+  },
+  "status": "FROZEN_V2_BOUNDED_CLOSE_STATIC_PASS_NATIVE_PENDING"
+}

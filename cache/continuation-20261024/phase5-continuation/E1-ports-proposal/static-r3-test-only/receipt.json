@@ -1,0 +1,44 @@
+{
+  "format_check": {
+    "actual_output": "1 file already formatted",
+    "exit": 0,
+    "session": 54308
+  },
+  "results": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "tests/unit/execution/test_venue_models.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r3-test-only\\ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tool": "ruff"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r3-test-only\\mypy-cache",
+        "tests/unit/execution/test_venue_models.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r3-test-only\\mypy.log",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "tool": "mypy"
+    }
+  ],
+  "scope": "Only final one-line PAPER scope correction for the explicitly synthetic bracket fixture; three other r2 files unchanged.",
+  "source_after": "ee0aad06ff6a8ab7e3386016dbec4bf249e7e63d8747f30aefd92c55bb50210f",
+  "source_before": "ee0aad06ff6a8ab7e3386016dbec4bf249e7e63d8747f30aefd92c55bb50210f",
+  "status": "PASS",
+  "tests_executed": 0
+}

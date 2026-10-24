@@ -1,0 +1,117 @@
+{
+  "reviewer": "ROOT independent of sixpath MV author; ROOT Glossary separate",
+  "head": "2c902aff3adfaa2f4f346e1393456c8a1aeec78b",
+  "source_files": 1288,
+  "all_archive_pins_unchanged": true,
+  "actual_native_result_sha256": "008c27ebfe60fa48dda518075174c3f83e86aa65ae7183e13e9a96552ef4f277",
+  "raw_log_sha256": "030d43f0bce299ca8429d1bb21c2d0dfcdc589a1a73f35b6bdc11fd7a2a21bc9",
+  "actual_passed": 426,
+  "native_runtime": {
+    "machine": "x86_64",
+    "python": "3.14.8"
+  },
+  "properties": [
+    {
+      "node": "tests/unit/execution/test_oms_properties.py::test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+      "generate": [
+        10000,
+        0,
+        335
+      ],
+      "max_examples_10000_stop": true,
+      "raw_text": "\n  - during generate phase (16.73 seconds):\n    - Typical runtimes: ~ 0-1 ms, of which ~ 0-1 ms in data generation\n    - 10000 passing, 0 failing, and 335 invalid test cases\n    - Events:\n      * 91.98%, INDETERMINATE\n      * 2.27%, RATE_LIMITED\n      * 1.54%, ACCEPTED\n      * 0.88%, REJECTED\n      * 0.07%, NOT_SENT\n      * 0.01%, AUTH_OR_CLOCK\n      * 0.01%, STATE_CONFLICT\n\n  - Stopped because settings.max_examples=10000\n\n\n"
+    },
+    {
+      "node": "tests/unit/execution/test_oms_properties.py::test_op4_native_sent_body_never_turns_parse_uncertainty_into_success",
+      "generate": [
+        10000,
+        0,
+        553
+      ],
+      "max_examples_10000_stop": true,
+      "raw_text": "\n  - during generate phase (12.89 seconds):\n    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 553 invalid test cases\n    - Events:\n      * 94.73%, INDETERMINATE\n      * 0.02%, ACCEPTED\n      * 0.01%, REJECTED\n\n  - Stopped because settings.max_examples=10000\n\n\n426 passed in 31.57s\n\n"
+    }
+  ],
+  "old_read_definitions_ast_exact": [
+    "TransportPhase",
+    "ClassifiedOutcome",
+    "ExchangeReadError",
+    "_is_plain_int",
+    "_is_text",
+    "_indeterminate",
+    "_in_rejected_family",
+    "_fault_outcome",
+    "_code_outcome",
+    "_status_outcome",
+    "_input_problem",
+    "_response_outcome",
+    "classify_read_outcome"
+  ],
+  "old_read_annassign_tables_ast_exact": [
+    "AUTH_OR_CLOCK_CODES",
+    "CLOCK_RESYNC_CODES",
+    "EXCHANGE_SUCCESS_CODE",
+    "HTTP_CLIENT_ERROR_FIRST",
+    "HTTP_CLIENT_ERROR_LAST",
+    "HTTP_MAX_STATUS",
+    "HTTP_MIN_STATUS",
+    "HTTP_OK",
+    "HTTP_REQUEST_TIMEOUT",
+    "HTTP_SERVICE_UNAVAILABLE",
+    "HTTP_TEAPOT_BAN",
+    "HTTP_TOO_MANY_REQUESTS",
+    "INDETERMINATE_CODES",
+    "RATE_LIMITED_CODES",
+    "REJECTED_CODES",
+    "REJECTED_RANGES",
+    "RETRYABLE_CODES",
+    "STATE_CONFLICT_CODES",
+    "_CLASS_BY_CODE",
+    "_SERVICE_UNAVAILABLE_TEXT",
+    "_UNKNOWN_ERROR_PREFIX"
+  ],
+  "old_read_oracles_exact_except_NOT_SENT_literal_append": [
+    "oracle",
+    "test_429_and_418_are_rate_limited_with_or_without_a_code",
+    "test_503_service_unavailable_is_a_retryable_failure",
+    "test_a_code_that_is_not_a_plain_int_is_unknown",
+    "test_a_conflict_code_inside_the_rejected_range_is_a_conflict",
+    "test_a_fault_after_the_write_began_is_unknown",
+    "test_a_fault_before_the_request_left_is_retryable_for_a_read",
+    "test_a_fault_together_with_a_response_is_a_contradiction",
+    "test_a_listed_code_is_classed_by_the_code_whatever_the_http_status",
+    "test_a_message_that_is_not_text_is_unknown",
+    "test_a_status_that_is_not_a_plain_http_status_is_unknown",
+    "test_a_success_code_on_a_non_200_status_is_a_contradiction",
+    "test_an_unknown_fault_phase_is_unknown",
+    "test_an_unlisted_status_without_a_code_is_unknown",
+    "test_any_other_503_is_unknown_because_the_request_may_have_been_served",
+    "test_any_other_success_or_redirect_status_is_unknown",
+    "test_clock_resync_is_required_only_for_a_timestamp_refusal",
+    "test_every_code_from_minus_6000_to_600_matches_the_oracle_at_every_status",
+    "test_http_200_with_an_error_code_is_never_accepted",
+    "test_http_200_without_an_error_code_is_accepted",
+    "test_no_input_at_all_is_unknown",
+    "test_nothing_makes_the_classifier_raise_and_accepted_needs_a_clean_200",
+    "test_only_418_means_stop_everything",
+    "test_only_accepted_carries_trustworthy_data",
+    "test_range_edges_of_the_rejected_families_at_http_400",
+    "test_rejected_needs_an_http_4xx_otherwise_it_is_unknown",
+    "test_the_classifier_agrees_with_the_oracle_on_well_formed_input",
+    "test_the_documented_code_sets_do_not_overlap",
+    "test_the_message_is_read_only_for_a_503_and_is_never_kept",
+    "test_the_read_error_names_the_operation_and_class_and_keeps_no_body",
+    "test_the_seven_classes_of_the_table_in_order",
+    "test_the_transport_seams_fault_phase_classifies_like_the_text",
+    "test_when_a_read_may_be_repeated"
+  ],
+  "WT_CRLF_only_qualified_not_rewritten": [],
+  "closed_findings": [
+    "R1 HTTP418 ban metadata preserved on uncertain/contradictory evidence",
+    "R1 explicit success requires native True",
+    "negative code plus native acknowledgement stays INDETERMINATE"
+  ],
+  "issues": [],
+  "full_E1_or_Phase5_acceptance": false,
+  "no_old_ids_or_40_property_or_whole_read_replay": true
+}

@@ -1,0 +1,89 @@
+{
+  "claim": "7a2d2e25f4b3a4bf9fbed6479fe756116bc87866",
+  "contracts": [
+    "Existing ContractVenue/VenueId/RiskBook/InstrumentKey/QuantityUnit and request/read enums retained by identity; no FAPI/DAPI duplicate enum.",
+    "Frozen closed strict Decimal requests; explicit STP, price, TIF and None fields; detached identity/envelope; guard roles not core-mintable; no native params/header/endpoint escape.",
+    "Native snapshots preserve string IDs, signed money, None unknowns, ownership and timestamps; native ApiTradingStatus and BracketTable are reused and detached, not replaced by symbol status or instrument-filter listings.",
+    "Result keeps original ClassifiedOutcome ABI and frozen write subtype metadata. exch_code is readonly RiskCode|None, including NTC statuses; native integer stays outcome.exchange_code and native_code is separate strict consistent int|string metadata. No classifier duplication or ACCEPTED promotion.",
+    "Exact18 read/7 token-first write protocols, explicit caller deadlines, no transport/clock/signing/runtime implementation. Native E0 scanner tests true dispatcher-only token construction.",
+    "Capability defaults remain UNVERIFIED/UNPROVEN/False/None; no dead-man switch or evidence-free GTD/account readiness."
+  ],
+  "dependency_pins": {
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/outcomes.py": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+    "src/trader_domain/risk_codes.py": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+    "tests/architecture/rules/exec_static.py": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d"
+  },
+  "execution": {
+    "Git_or_docs_edits": 0,
+    "native": 0,
+    "project_imports": 0,
+    "providers": 0,
+    "pytest": 0
+  },
+  "formal_acceptance_debt": [
+    "Actual native model/port cases pending ROOT immutable checkpoint.",
+    "Only VenueEvents.events()->AsyncIterator[UserEvent] remains explicitly absent until genuine E3 types; no Any/empty Protocol/forward import.",
+    "Final E1/integration authoritative gate remains required; no runtime/adaptor or full Phase5 completion claim."
+  ],
+  "freeze": "No further source edits pending ROOT review/native evidence.",
+  "native_selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\final\\native-selection.json",
+    "sha256": "0a4106cd8476ced056d7a6874d6bd8be97c67f7ab32fbb3341c36c077a43ec87",
+    "static_expected_cases": 132
+  },
+  "owned_pins": {
+    "src/trader_domain/venue_models.py": {
+      "bytes": 26167,
+      "sha256": "01281b3639d163cb3018f97938862babd2a8f8486466c2836087e10e217ce7c7"
+    },
+    "src/trader_domain/venue_ports.py": {
+      "bytes": 5737,
+      "sha256": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30"
+    },
+    "tests/unit/execution/test_venue_models.py": {
+      "bytes": 24955,
+      "sha256": "ee0aad06ff6a8ab7e3386016dbec4bf249e7e63d8747f30aefd92c55bb50210f"
+    },
+    "tests/unit/execution/test_venue_ports.py": {
+      "bytes": 6674,
+      "sha256": "2a8725d41d5835b34561e3eea3d2ed561107b731ea3a253dfd024a5760be1384"
+    }
+  },
+  "owner": "/root/kr4_review",
+  "preimages": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\source-preimages.json",
+    "sha256": "92d7f7fa9d96bb07846dce20a11066fe9d5649af5b5dd75bbd189c658c8ec709"
+  },
+  "root_reported_committed_base": "2c902aff3adfaa2f4f346e1393456c8a1aeec78b",
+  "static": {
+    "all4": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r2\\receipt.json",
+      "sha256": "8343a13ea71b6e8a7bab11e622261e89848203c8d1e77017965bf96da3790da5"
+    },
+    "final_model_doc_only": {
+      "all_non_doc_AST_exact": true,
+      "format_check_exit": 0,
+      "old_hash_matches_r2": true,
+      "ruff_exit": 0,
+      "tool_outputs": [
+        "All checks passed!",
+        "1 file already formatted"
+      ]
+    },
+    "final_test_only_PAPER_fixture_correction": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r3-test-only\\receipt.json",
+      "sha256": "9b51684991edb41fdb66fee5248cf90139f380b57d91937ab195c8591bb606c6"
+    },
+    "original_r1_red_retained": {
+      "meaning": "Initial routine style/type diagnostics; not a functional regression or causal RED proof.",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r1\\receipt.json",
+      "sha256": "7a5c6e06ec646595e3835a439578367ed96fcea97ba51456f2f78e7fe00fd096"
+    }
+  },
+  "status": "FROZEN_SOURCE4_SCOPED_STATIC_PASS_NATIVE_PENDING",
+  "sync": "71470 EXIT0/up9/down0/conflicts0",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary"
+}

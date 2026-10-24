@@ -1,0 +1,463 @@
+{
+  "status": "READ_ONLY_PHASE5_DELTA_INVENTORY_NO_ACCEPTANCE",
+  "authority": {
+    "current_instruction": "ROOT reports explicit latest human authorization to finish Phase4, Phase5 and Phase6. Current provider account/subscription state is not a coding prerequisite; no provider calls occur in Phase5 (P5PLAN441).",
+    "handoff": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+      "sha256": "5a4b1d9505e977f9c0c0b975cba165e86d0d6de98c3d7958fd0c7cb12be11a9f",
+      "bytes": 700716
+    },
+    "roadmap": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\ROADMAP.md",
+      "sha256": "5104665d84ed8d37d0b6d2203c255e0cc32790b96833f70d69618fff2ece943d",
+      "bytes": 73656
+    },
+    "P5_plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+      "bytes": 184529
+    },
+    "P4_plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "bytes": 145160
+    },
+    "memory_index": {
+      "path": "C:\\Users\\NSDAA\\.claude\\projects\\C--Users-NSDAA-CRYPTO\\memory\\MEMORY.md",
+      "sha256": "45014abd14acfcf691978047345c1dbdf806fa5532d85904de522abd25b07a8d",
+      "bytes": 1581
+    },
+    "memory_interpretation": "Existing Claude MEMORY index explicitly names HANDOFF as CURRENT state; old dated memory is historical. No replacement memory is created."
+  },
+  "H5_01": {
+    "authority": "P4PLAN1455-1456; P5PLAN63-71; PR9 report153 and canonical report128 say reuse types",
+    "status": "L0_TYPES_EXIST_ON_CURRENT_PHASE4_REVIEW_SOURCE_REUSE_DO_NOT_REBUILD",
+    "types": [
+      {
+        "type": "TradeIntent",
+        "line": 691,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\src\\trader_domain\\risk_intent.py",
+        "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+        "bytes": 36653
+      },
+      {
+        "type": "RiskVerdict",
+        "line": 184,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\src\\trader_domain\\risk_verdict.py",
+        "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+        "bytes": 29630
+      },
+      {
+        "type": "ApprovedOrderIntent",
+        "line": 381,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\src\\trader_domain\\risk_verdict.py",
+        "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+        "bytes": 29630
+      },
+      {
+        "type": "RiskCode",
+        "line": 74,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\src\\trader_domain\\risk_codes.py",
+        "sha256": "f036c09e65115d37912a71bc029e397862dd1725ff9ed7f874f34eedbf7541c9",
+        "bytes": 20708
+      },
+      {
+        "type": "AccountState",
+        "line": 1213,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\src\\trader_domain\\risk_inputs.py",
+        "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+        "bytes": 96637
+      },
+      {
+        "type": "RiskInputs",
+        "line": 2024,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\src\\trader_domain\\risk_inputs.py",
+        "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+        "bytes": 96637
+      }
+    ],
+    "event_payloads_source": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-phase4-integration\\src\\trader_domain\\risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "bytes": 20760
+    },
+    "event_payloads": [
+      "TradeApproved242",
+      "TradeRejected259",
+      "LimitBreached272",
+      "LimitsChanged282",
+      "KillSwitchEngaged291",
+      "KillSwitchReleased310",
+      "RiskEvent discriminated union323",
+      "RiskEventRecord488"
+    ],
+    "boundary": "This is interface availability, not formal Phase4/P5 acceptance. H5-02 dispatch recheck, H5-03 durable lifecycle, H5-04 reconciled durable AccountReader and later execution integration remain Phase5 work; do not call MemoryRiskRepository durable."
+  },
+  "P1": {
+    "status": "COMPLETED_SAVED_RESEARCH_REUSE",
+    "source_rows": "ROADMAP218; P5PLAN1973-1982; HANDOFF1820-1824/2054-2061",
+    "author": {
+      "impl_status": "DONE",
+      "review_count": 1,
+      "fix_status": "DONE",
+      "windows_result": "Not applicable: documentation-only track, so there is no code and no tests. I re-checked each finding against the official pages. The PM page https://developers.binance.com/legacy-docs/derivatives/portfolio-margin/user-data-streams/Event-Futures-Order-update was fetched with curl at 2026-10-23 10:35 UTC (HTTP 200, 47137 bytes). Its extracted text has the fs comment \"'UM' for USDS-M futures and 'CM' for COIN-M futures\" at line 48 and \"settlement_autoclose-\" at line 58. On COIN-M Event-Order-Update, raw line 127 still reads \"delivery_autoclose-\". WebFetch of the blog quarterly-futures-what-are-they-and-how-to-trade-them-421499824684900660 (published 2020-06-12) returned \"no orders will be accepted 10 minutes before the time of expiration.\" WebFetch of the Delivery FAQ (updated 2026-01-02) returned \"You are only allowed to close the positions and not open any new positions 10 minutes before delivery.\" The raw copy of the change log has the 2025-11-06 notes at lines 902-904. Its 2026-08-25 entry, at lines 197-213, sits under \"Portfolio Margin\" and names POST /papi/v1/um/algo/order. um-event-algo-order-update.txt has REJECTED at line 22 and rm at line 65. Both Start-User-Data-Stream copies, line 7, say \"If the account has an active listenKey...\" and do not mention API keys.",
+      "linux_result": "Not applicable: no code changed, so no Linux run.",
+      "source": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\laneB\\P5-P1.json",
+        "sha256": "89fa565d78d387132c6d0d17b7ae2a942050ec32d84e7b0ec2f9eca570786a81",
+        "bytes": 25551
+      }
+    },
+    "canonical_files": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F01-coinm-algo-order-parameters.md",
+        "sha256": "962e2e79c29677b436d2fff886722eebad35d14707f5969645238c9cb59c409e",
+        "bytes": 2320
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F02-coinm-4120-effective-date.md",
+        "sha256": "388977687a61d8217db9c1de03b697e65e6d84bd9df1e5afdbff1a51e76454e8",
+        "bytes": 2387
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F03-coinm-algo-update-delivery.md",
+        "sha256": "57b7fdb76716d2795abb8a98f2f40f38cec325b89fe286845d046c72f26ad44c",
+        "bytes": 2135
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F04-coinm-single-algo-get.md",
+        "sha256": "257415d8edc63f3cc7bea44f299b9e8134077687c462ef6b0d04278435c982df",
+        "bytes": 1728
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F05a-settlement-prefix-fapi.md",
+        "sha256": "ee81f1e7f32635faa61229dd6e69a503c6ad6d275b58160f9bc0909437c6b250",
+        "bytes": 1854
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F05b-settlement-prefix-dapi.md",
+        "sha256": "f5e2defc4a78b6b496cc498411d9758b5d2599229dc72b0a38a633e9285b1250",
+        "bytes": 3294
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F06-delivery-cancels-open-orders.md",
+        "sha256": "ef769b631ef98c2518bc39ffc0d7cc2563a6324f7c2a2791d279ae7fc55ffa3c",
+        "bytes": 3798
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F07-countdowncancelall-algo-scope.md",
+        "sha256": "498030ee4f418200af1265a4bab5148fdd10d5b4b164c17183078f23d330c929",
+        "bytes": 2428
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F08-tradfi-agreement-error-code.md",
+        "sha256": "e2e18cd10efd5b964907bc289b71dbd72147af1cf7bfff0df8980a8702c3525d",
+        "bytes": 2213
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F09-listenkey-per-account-or-key.md",
+        "sha256": "ceaf077cc0cdd16de5b09d4f61c2d004eb6c6468e0f0fd5154620753e3034b34",
+        "bytes": 3439
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F10-closeposition-parameter-rule.md",
+        "sha256": "9486a12717e4a69528fb078c1b6dc3ff59c9455fa81275ff8161503e09f9fae3",
+        "bytes": 3305
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F11-openorders-includes-algo.md",
+        "sha256": "0a8c3a72f5505152469edf4d7b14e3ccd0dbd0c99b85521bcdcf144d790c9a10",
+        "bytes": 1932
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F12-two-stops-coexist.md",
+        "sha256": "5aca41397d5a6cb23807f9d4e099ea239438b8674f91f8fa675d2798ffd5922d",
+        "bytes": 3974
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F13-allopenorders-algo-scope.md",
+        "sha256": "677d1784b1db4ec5f384553fb0311ee663b9d544efa0bff46881bea0ac14104f",
+        "bytes": 1579
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F14-rest-query-lag-bound.md",
+        "sha256": "94f6b57b97715801825f5e923c8c8324f754767dce914fcfe811a0bccbda5380",
+        "bytes": 1674
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F15-5028-guarantees-no-order.md",
+        "sha256": "674dfe74fd5e92b1b26c7aaa22586f4d6a255c0507ea9464ba604083a7af2322",
+        "bytes": 1426
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F16-algo-trigger-child-client-id.md",
+        "sha256": "3ae7e0cc7509f4e3b083a3bde10fe58dc3d8e5a15c167513c7a648f121cbb049",
+        "bytes": 1874
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F17-tradfi-reduce-only-during-no-trading.md",
+        "sha256": "1733df05db78fb9a9a8a5cc96cd9bda5896d1e492e11d078750bb0c593b27e75",
+        "bytes": 2453
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F18-stp-on-triggered-algo-order.md",
+        "sha256": "a1b20b8683c2dbd88992e49189d77d912abc0292186f054b76277f86fa8fc867",
+        "bytes": 2203
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F19-partial-market-final-status.md",
+        "sha256": "b8166353eb7921800bb9ba15e0dda03b53231321b6b759bc8bdaf5ce985631b1",
+        "bytes": 1955
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F20a-stream-commission-n-fapi.md",
+        "sha256": "e6f7a06403dfbec00f7640265fcf1eb274a460324aa403e3d266d48d8eb7fc9f",
+        "bytes": 1633
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F20b-stream-commission-n-dapi.md",
+        "sha256": "1763a137ab59456792ebbdcd169a1c30600ee61a133eb69f0056f806f3ac967d",
+        "bytes": 1069
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F21-one-key-covers-coinm.md",
+        "sha256": "1dd4094afd8cc0dbc03078a7018d70a201ccfb9ae3fc136edc7c4e6c527fbc06",
+        "bytes": 2135
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F22-um-cm-history-semantics.md",
+        "sha256": "0c91da44e2db411647b7222141df2ee15b6a8200cb7595c24d1fa9f495f973d5",
+        "bytes": 2198
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\F23-4047-counts-algo-orders.md",
+        "sha256": "43f156fe90dc69103449a0c59b0877e6f5180f8d1ab56f116538ce2289b2b206",
+        "bytes": 1589
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\INDEX.md",
+        "sha256": "7ff2e37523f25269babcdfe58af4fc9e87733e7c7810e4c901a932f82c3abfc5",
+        "bytes": 16657
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\KIMI-RECHECK-2026-10-23.md",
+        "sha256": "ca63cf97d8ea4bd6ca4532814cfdd4f5fc19be8adc40ea4e2678e38dbefd0716",
+        "bytes": 4533
+      }
+    ],
+    "final_INDEX_fact_counts": {
+      "facts": 25,
+      "VERIFIED": 4,
+      "CONTRADICTED": 1,
+      "STILL_UNVERIFIED": 20
+    },
+    "preserved_delta": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\verify\\KIMI-RECHECK-2026-10-23.md",
+      "sha256": "ca63cf97d8ea4bd6ca4532814cfdd4f5fc19be8adc40ea4e2678e38dbefd0716",
+      "bytes": 4533
+    },
+    "note": "FinalINDEX/fix supersede original report5/1/19; no new external reading or native test required for this completed scratch task. Stale location warning in INDEX is historical: actual27files and raw are in canonical shared cache."
+  },
+  "P2": {
+    "status": "COMPLETED_SAVED_DATA_TABLES_REUSE_AT_E6",
+    "source_rows": "ROADMAP219; P5PLAN1983; HANDOFF1820-1824",
+    "author": {
+      "impl_status": "DONE",
+      "review_count": 1,
+      "fix_status": "DONE",
+      "windows_result": "This is a data and design track, so no pytest applies: nothing in src/ or tests/ changed. Observed results with C:/Python314/python.exe -I:\n- build_tables.py: 0 errors. 189 wire rows: 58 UNVERIFIED, 2 VERIFIED_LIVE, and 21 FAPI rows whose /dapi half is UNVERIFIED. Venues: FAPI 93, DAPI 24, BOTH 70, SPOT 2. RC 31 rows, EX 18 rows, 223 expected assertions (RC 161, EX 62).\n- check_tables.py: 1086 citations checked, 0 errors, 0 warnings. Roots found: CACHE C:/Users/NSDAA/CRYPTO/.cache, REPO C:/Users/NSDAA/CRYPTO.\n- Negative test on a scratch copy with 6 injected defects: moved citation, recvWindow 3000 on a GET, a BOTH row with no COIN-M source, a dapi_half not UNVERIFIED, an unknown wire id, and a stale wire_unverified. The checker reported all 6 and exited 1. The builder, on a copy with WF-ID-03 and WF-RD-01 set back to BOTH, reported 3 errors and exited 1.\n- Relocation test on a copy laid out as <CRYPTO>/.cache/p5-design/tables/: both scripts found that copy's own roots. Checker: 1086 citations, 0 errors. The rebuilt wire_facts/rc_ft/ex_t JSON is identical to the in-place build apart from built_utc.\n- A second build leaves README.md unchanged, so the generated blocks are idempotent.\nScratch copies are in C:/Users/NSDAA/CRYPTO/.claude/worktrees/project-status-remaining-dd262f/.cache/claude-85437152/p5p2-r2/ (not mutroot-a or mutroot-b).",
+      "linux_result": "Not run. No src or tests file changed. The output is git-ignored .cache data plus stdlib-only scratch scripts, and the Linux gate legs run the repository test suites, which do not touch this folder.",
+      "source": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\laneB\\P5-P2.json",
+        "sha256": "85033b5837d00771fa1d99fbfacfe2623cedadecea88c4b562485ceb81edc75f",
+        "bytes": 30812
+      }
+    },
+    "canonical_files": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\build_tables.py",
+        "sha256": "f943283439a40b9177f3a7969bab0e36f5bfda60d7116306bb9a8634ac7a788c",
+        "bytes": 25148
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\check_tables.py",
+        "sha256": "888350cbf9db34d5a6a048aaa56a83631bec8e328a367c0e9f4063ee29dbef4e",
+        "bytes": 9999
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\ex_t.json",
+        "sha256": "efd97497f3186b3aa4e817ee6b31c2442d29d0cf58126ec65dc17e185fd634fd",
+        "bytes": 57773
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\rc_ft.json",
+        "sha256": "af81f11fb9a85cac3f24363df1c54ec40b6292fa57238ad651ddb23914b85f2b",
+        "bytes": 122952
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\README.md",
+        "sha256": "2c9d089554f4efe645cb1ea7d2ea6575d886d46c340b45d8a448eea47ac9988e",
+        "bytes": 41283
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\rows_ex.py",
+        "sha256": "93af1264d341b923c6b4605ae9aae2efa1d9e74cbf69ae9a452427c148066459",
+        "bytes": 22141
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\rows_rc.py",
+        "sha256": "3bf28203e2ddd0d194df46cdf05117a9934e623aa0926fc2ec2a78e81c0eb7ed",
+        "bytes": 54744
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\rows_wire.py",
+        "sha256": "87887d9c2a62f970e8e1e78e1eac4066366c74e496e835075fa2bb4ba28d1d54",
+        "bytes": 185260
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\scen.py",
+        "sha256": "3c64acb45d215aca7a752778ecbd4eca360f065ed9e9f8e28f19ceb011eb8739",
+        "bytes": 5078
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\sources.json",
+        "sha256": "4fb6a6973c8531ca84167bf62983b3bde66e2b3ce8587c3a1f7b404c7f5e3bc4",
+        "bytes": 7279
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\tables\\wire_facts.json",
+        "sha256": "24561b9737bf7cafcc1add640b5da26a604f8348e4a123ecc53708b1d5ffa353",
+        "bytes": 401363
+      }
+    ],
+    "recorded_counts": {
+      "wire_rows": 189,
+      "RC_rows": 31,
+      "EX_rows": 18,
+      "assertions": 223,
+      "switches": 21,
+      "citations": 1086
+    },
+    "json_top_shapes": {
+      "wire_facts.json": {
+        "meta": {
+          "type": "dict",
+          "length": 10
+        },
+        "switches": {
+          "type": "list",
+          "length": 21
+        },
+        "faults": {
+          "type": "list",
+          "length": 23
+        },
+        "rows": {
+          "type": "list",
+          "length": 189
+        }
+      },
+      "rc_ft.json": {
+        "meta": {
+          "type": "dict",
+          "length": 10
+        },
+        "rows": {
+          "type": "list",
+          "length": 31
+        }
+      },
+      "ex_t.json": {
+        "meta": {
+          "type": "dict",
+          "length": 9
+        },
+        "rows": {
+          "type": "list",
+          "length": 18
+        }
+      },
+      "sources.json": {
+        "meta": {
+          "type": "dict",
+          "length": 5
+        },
+        "files": {
+          "type": "dict",
+          "length": 14
+        },
+        "official_sources": {
+          "type": "dict",
+          "length": 19
+        }
+      }
+    },
+    "saved_controls": "Builder/checker0errors, checker0warnings, six injected defects detected, two BOTH reversals detected, relocation/idempotence checks recorded in finalfix and README. No repeat run performed.",
+    "remaining_adoption": [
+      "E6 copies vetted facts into contract fixtures; no FakeBinance production/test implementation exists from this scratch delivery alone.",
+      "Before adoption reconcile finalP1 recommendations with proposed P2 switches/defaults and current later amendments; preserve explicit unknowns rather than assume verified exchange behavior.",
+      "P2 finalfix open items: EX-T03 volatilejournal/D14; RC-FT30 immediate query-lag variant; HTTP200 statusREJECTED classification;21unverified dapi halves; RC-FT29 core-hung/S8/RC-U09. These are scoped future owners, not reason to redoP1/P2."
+    ]
+  },
+  "active_claims": [
+    {
+      "task": "P5 E0 independent guardrail preparation",
+      "owner": "Codex01a16a93 ROOT/win-naji",
+      "branch": "codex/p5-e0-guardrails",
+      "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails",
+      "status_in_board": "DEFERRED historical Phase4 priority; two-file WIP retained; latest direct user request now resumesPhase5 but ROOT must update this claim before any edits",
+      "source": "HANDOFF workboard +Now753-766",
+      "draft_pins": {
+        "tests/architecture/rules/exec_static.py": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\architecture\\rules\\exec_static.py",
+          "sha256": "b358d0bda5439726b687c5d1e4357493eb9ef523d0c61d59da6444aff89567c7",
+          "bytes": 8106
+        },
+        "tests/architecture/test_exec_static.py": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\architecture\\test_exec_static.py",
+          "sha256": "a818e330b8db916cf6b55ec2f84e0c991db856a0224fae6b46dbd22a7e0ceb5a",
+          "bytes": 5560
+        }
+      }
+    },
+    {
+      "task": "Verify28STILL_UNVERIFIED general facts",
+      "owner": "Kimi former claim; paused/unclaimed after Phase6 transition",
+      "source": "HANDOFF verification board row; separate from completedP5-P1/P2",
+      "status": "Do not treat as an active P5 code owner or rerun finished seven P1 readings"
+    }
+  ],
+  "smallest_independent_next_task": {
+    "id": "P5-E0-static-component-continuation",
+    "files": [
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "reuse": "Existing draft53Windows-focused passes recorded in HANDOFF; raw receipt path not established in this inventory. No new execution credited.",
+    "do": [
+      "After ROOT claim/sync, resume the same existing draft, retain all breaking fixtures and exact boundaries.",
+      "Finish scoped Ruff/format/strict-mypy cleanup; if AST-equivalent, preserve prior behavior proof and do not replay routine53Windows checks without dependency cause.",
+      "Rebind helper dependencies to the coherent current source by ordinary reviewed integration, then one meaningful native focused scanner acceptance; no product/order code or grants.",
+      "Only after this component, claim the shared fullE0 tables/contracts/security work separately."
+    ],
+    "independence": "Two test/scanner files only; no live writes, credentials, accounts, provider calls, source97e mutation or edits to active P4 shared files.",
+    "not_full_E0": true
+  },
+  "full_E0_remaining": {
+    "authority": "P5PLAN1007-1038",
+    "paths": [
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py",
+      "pyproject.toml",
+      "tests/architecture/rules/contracts.py",
+      "tests/architecture/test_import_contracts.py",
+      "tests/security/test_write_path_confinement.py",
+      "tests/security/test_no_withdraw_path.py"
+    ],
+    "obligations": "Empty PHASE5 grant/package pins; five import contracts +breaking fixtures; endpoint/write-path security pins; all five E0 mutations; authoritativeP5-E0GREEN.",
+    "amendment_precedence": "E0 line1022 live_authorized blanket persistence ban is superseded by P5AMENDMENT3 at2023-2029 and SI amendment5; preserve valid durable LiveAuthorization. Existing draft documents this correctly.",
+    "acceptance_dependencies": "P5PLAN402-413 and ROADMAP332 retain formal P4-V/LX-V/B12 accepted-source prerequisites. Latest human allows parallel claimed preparation; do not invent completed gates or a subscription barrier."
+  },
+  "remaining_phase5": "E1-E19/H1-H5/P5-V implementation and genuine acceptance remain open; existing execution/recon/sim packages are stubs. P1/P2 data and H5-01 types do not establish OMS, durable recovery or write authority.",
+  "no_code_git_tests_native_provider_or_credential_operations": true
+}

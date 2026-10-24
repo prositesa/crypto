@@ -1,0 +1,71 @@
+{
+  "before": {
+    "src/trader_domain/risk_state.py": "272bb9fd44cbe86b16b24453aac868ebdd07b89ecfdc472e4795eed540b4c3e4",
+    "src/trader/risk/settlement.py": "89f573d123261cfc6088ac32e93e9097d7edead4cf4990038d7a2800e80e5992",
+    "tests/unit/risk/test_kr12_composition.py": "d8b551a251075f2053465367880739421686028d64e0d682719c64f359fabd38"
+  },
+  "source_pins": {
+    "src/trader_domain/risk_state.py": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f",
+    "src/trader/risk/settlement.py": "3c199f920277fb6be9e4ed63527040d9150f60c894f0ba1eddec76c750afb41e",
+    "tests/unit/risk/test_kr12_composition.py": "6f53df802c95f38332f44105e22658a62530a3edd46a1424d8277da1db8972ca"
+  },
+  "AST_scope": {
+    "src/trader_domain/risk_state.py": {
+      "all_original_definition_ASTs_exact": 61,
+      "added": [
+        "mark_pre_flow_equity"
+      ]
+    },
+    "tests/unit/risk/test_kr12_composition.py": {
+      "all_original_definition_ASTs_exact": 27,
+      "added": [
+        "test_r8_pre_flow_mark_preserves_working_limits_and_every_non_ledger_field"
+      ]
+    }
+  },
+  "tools": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "src/trader_domain/risk_state.py",
+        "src/trader/risk/settlement.py",
+        "tests/unit/risk/test_kr12_composition.py"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tail": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "src/trader_domain/risk_state.py",
+        "src/trader/risk/settlement.py",
+        "tests/unit/risk/test_kr12_composition.py"
+      ],
+      "exit": 0,
+      "log_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "tail": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\gate-closure-A70\\r8\\mypy-cache",
+        "src/trader_domain/risk_state.py",
+        "src/trader/risk/settlement.py",
+        "tests/unit/risk/test_kr12_composition.py"
+      ],
+      "exit": 0,
+      "log_sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8",
+      "tail": "Success: no issues found in 3 source files\n"
+    }
+  },
+  "native_tests": 0,
+  "working_writer_allowlist_changes": 0
+}

@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\risk_replay.py:490:101
+    |
+488 |     ) -> Self:
+489 |         """Validate/store a complete entry context without computing statistics or a decision."""
+490 |         if policy.settlement_limits is not None or policy.settlement_total_loss_fraction is not None:
+    |                                                                                                     ^
+491 |             raise ValueError("v1 cannot store configured settlement policy; use v2")
+492 |         payload = _Payload.model_validate(
+    |
+
+Found 1 error.

@@ -26,6 +26,12 @@ from tests.architecture.rules.scope import (
     scan_scope_law,
     unused_grants,
 )
+from tests.architecture.rules.scope_brain import (
+    BRAIN_PLAN,
+    EARLY_BRAIN_GRANTS,
+    EARLY_BRAIN_PACKAGES,
+    PINNED_BRAIN_RESTRICTED,
+)
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
 from tests.architecture.rules.scope_sb import PINNED_SB_RESTRICTED, SB_GRANTS, SB_PACKAGES, SB_PLAN
 from tests.architecture.rules.sources import (
@@ -77,6 +83,12 @@ ALL_GRANTS += MV_GRANTS
 BEFORE_SAFEBOX_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= SB_PACKAGES
 ALL_GRANTS += SB_GRANTS
+# The early brain (.cache/brain-design/PLAN.md): task B6 introduces the table; task B13's Codex
+# slice adds the ChatGPT provider package, both from tests/architecture/rules/scope_brain.py
+# (appended, as above).
+BEFORE_BRAIN_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= EARLY_BRAIN_PACKAGES
+ALL_GRANTS += EARLY_BRAIN_GRANTS
 # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
 ROOT_PACKAGE = "trader"
 

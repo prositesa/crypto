@@ -563,6 +563,60 @@ commit. History stays in git; this file says only what is true now.
   files for the exact KR4-only rows (no KR1 keys imported). Four targeted cases PASS in KR1's
   tree; apply/verify the exact two-row patch here. Product defaults/limits remain unchanged.
 
+- 2026-10-24, Codex01a16a93 / win-naji: original full gate RED/source-unchanged:
+  KR5bf377 eachA/B32272PASS15FAIL3collect115skip;20newlegfindings. Known5pytest/6mypy debts are separate; new findings are not waived.
+  Reused EXISTING adf1c6eb6 two-row KR4 ping coverage patch byte-exact, not reimplemented.
+  test_defaults.py/test_properties.py now equal current canonical bytes; strict key/default/
+  range/runtime registration unchanged. Existing4PASS receipt is reused, no repeated config
+  tests. This closes missing decision/type rows and their downstream fixed-seed failures.
+  Shared native/hostscope repair belongs newer canonical PR4; do not copy isolated newer tests
+  into this older dependency graph. NEXT assemble published task source with PR4 in isolated
+  integration review copy, then one coherent whole gate. No whole rerun on obsolete source,
+  no main merge or acceptance claim. Saved native task tests/mutations remain bounded evidence.
+
+- 2026-10-24, Codex 01a16a93 / win-naji: exact running acceptance checkpoint, DO NOT
+  restart these processes or rerun already completed focused cohorts. Immutable R14 source
+ 0525a5d58c96d1daa97ba9b26aceec191d2fb4e8,1185files, ZIP72d53ae9014edda4975c058de6e6e17122c1926a37227cbaeef5a4d3f8d8aab1.
+  Combined whole gate PID24696/exec95598; ARM PID46084/exec11785; thorough PID22320/exec80035.
+  All3 queued behind existing6slots, source/logs under linux-archives/P4-R14. Thorough targets
+  exactly3existing propertyfiles/36@givenfunctions with unchanged7200s pytest budget; rawstats
+  must prove10000each (metadata proof is not execution). Separate raw logs/process/result
+  JSONs retained for every job. No acceptance or userapproval resultrows written.
+  Active whole gates: KR1source336f8432f PID46756/exec69186; MV8sourcec41430baf PID21556/
+  exec31832; KR5sourcebf377c03f PID39176/exec90055. Docker verified6actualA/Bcontainers;
+  no resource expansion or duplicate jobs. Known6mypy tool debts only so far, pytest outcomes
+  not final. Current PR4/5/6/7 remain unmerged; user merges main. Root and reviewers now only
+  inventory existing H1/H2 partial deltas while these immutable sources run, no new code edits
+  or fresh hardening campaigns started. Reuse existing review artifacts, no repeated research.
+  R12 Linux299distinct accepted focused union, R14registration10controls and profilemetadata
+  proofs are finished. Production3input sources/publicusercheck, SI1frozen guard adoption,
+  full R14/ARM/thorough and H1-H4/V remain OPEN. Read terminal resultfiles first at takeover.
+
+- 2026-10-24, Codex 01a16a93 / win-naji: KR5 Linux B focused GREEN174/0fail/0skip on
+  immutable bf377c03f (1180files, all unchanged), canonical evidence
+  linux-archives/KR5-FOCUSED/{manifest,result}.json + raw run.log. Draft PR #5 opened into
+  main: https://github.com/prositesa/crypto/pull/5; depends on #4, merge #4 first. Verified
+  MERGEABLE/CLEAN with gh; no PR/main merged. NEXT is full gate/ARM and recovering or newly
+  recording the absent raw capture under its own honest provenance; never rerun a summary
+  as if it were46,960 original messages. Source/test-strength review remains closed as above.
+
+- 2026-10-24, Codex 01a16a93 / win-naji / root: KR5 IMPLEMENTATION CHECKPOINT,
+  not full acceptance. Added exact native KrakenBookFrame/Kind and per-product KrakenBookSync;
+  snapshot replacement, seq+1, absolute set/delete, drop/resubscribe on fault, shared5000-level
+  refusal bound and full-depth/cut-view frontier semantics. Bybit/OKX default window behavior
+  unchanged. Windows174 distinct terminal PASS across saved runs (171 initial successes reused,
+  only failed/changed cases rerun), Ruff/format4files and strict scoped mypy4files PASS.
+  K5-1 gap acceptance, K5-2 ignored zero delete and K5-3 one connection-wide book all KILLED
+  by named assertions in isolated copies; production source untouched. Independent agent
+  mv14c_review read-only review found no concrete correctness defect; no duplicate test run.
+  Evidence canonical .cache/continuation-20261024/kr5/{windows-r1,r2,r3}.json and mutations/.
+  The SOL snapshot was ALREADY trimmed25-of-full by the old probe. Tests explicitly prove
+  that its unknown-level delete withdraws the incomplete book, and derive a separate gap
+  control from its recorded9609421→9610355 ids. No captured whole-book replay credit.
+  Original BTC/ETH46,960 raw frames are absent (old script kept summary/samples only).
+  NEXT: focused Linux on the committed source, then review PR; full gate/ARM/raw-capture
+  acceptance and KR9 independent integrity/recovery wiring remain OPEN. No main merge.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: focused Linux B on immutable b043d54b6 source
   GREEN47 PASS/0fail/0skip, source1176files unchanged. Includes all new native static-book
   cases, existing virtual factory custody, public helper compatibility/settings, the repaired

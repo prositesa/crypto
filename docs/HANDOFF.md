@@ -12,12 +12,14 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-24; owners remain on the work board)
 
-- **Current source ownership:** PR10 kr4_review diagnostic1path a535939c frozen,
-  ROOTpeer/wholeproduction/oldassertions exact. Six original failed nodes selected NEXT;
-  original whole gateRED preserved, no cause/fix claim. PR15 twoUserEvent files active
-  with mv14c_review aftersync68147. ROOT owns Git/docs and exact frozen-source checkpoints.
-  E1 fixture correction4dc89dddd terminal5PASS/raw6d85e34d; qualifiedunion148
-  includes143retained successes, no old-case replay. PolicyPR16merged/main0d8f68d6 received all4branches.
+- **Current source ownership:** PR10 StageA diagnostic-only source5c918ba6 completed
+  actual6LinuxPASS/all1291pins unchanged/rawda5b9e7a. The original full-gate6failures did
+  NOT reproduce in this focused run; no failure-only context fired, no product fix or
+  full-gate GREEN claimed. OriginalRED/source/trace preserved; no further replay launched.
+  ROOT owns unresolved causal diagnosis. PR14 originalRED2under handoff_audit diagnosis.
+  PR15 UserEvent2files frozen9c0276d9 (133static expected/native0), kr4_review peer reading;
+  MV proposes exact type-only scope/events ABI, ROOT owns metadata/Git/shared docs.
+  Models/ports qualified148case union CLOSED; events/mutations/finalE1/fullPhase5 remain OPEN.
 - **Phase4 CLOSED / published / merged.** PR9 merged at19:14:34UTC into
   `bcdf167c247d69bc2fe3efba9015a9eb42b021dc`; canonical received it.
   [Published report](evidence/phase-4/report.md) and [merged PR9](https://github.com/prositesa/crypto/pull/9)
@@ -63,7 +65,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only sourcecheckpoint a535939c/source-ready8f9cd61b/staticGREEN/ROOTpeer. Every original assertion condition and all production blobs exact to failedb3dd. NEXT exact6newfailed nodes once; original whole gate remainsRED, no cause/fix/fullacceptance claim. |
+| KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only5c918ba6 actual6LinuxPASS/1291pins unchanged/rawda5b9e7a; original whole-gate6failures NOT REPRODUCED. Failure-only context did not fire; cause/product fix/fullgateGREEN NOT proved. OriginalRED/raw02377b77 retained. ROOT causal-diagnosis next; no extra replay. |
 | P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | ACTIVE mv14c_review ONLY2claimed paths afterda812/successsync68147 EXIT0; proposal133fcb39. Eight strict frozen scoped projections, honest native nullable timestamps/receiverstamp. Source/static/freeze NEXT; no normalizer/runtime authority. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |
 | B13 Grok (grok_cli) slice: spec, parsers, corpus | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME PR13 | Bounded source/corpus delivery native145+97 GREEN. S09 explicitly110/111; no fakecapture/waiver. Real attestd/IMAGE/toolobserver/fullacceptance remain OPEN. |

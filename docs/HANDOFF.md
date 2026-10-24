@@ -147,6 +147,28 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: CLAIM two disjoint unfinished items BEFORE edits,
+  both review copies from publishedb154/source180 INSIDE originalCRYPTO, samecache/memory/sync.
+  R14 property-domain completion: codex/r14-property-domains at .claude/worktrees/codex-r14-properties,
+  kr4_review owns ONLY tests/unit/risk/test_engine_limit_properties.py (brakemonotonicity+P2least
+  leverage) and test_engine_gate_properties.py (P3realaggregatequality), localgenerationhelpers.
+  Approved native-domain proposal r14-thorough-domain-proposal.json: same brakeinterval.1..1 on
+  1e-4grid/orderedpairs; same USD40..100 headroom on.001grid;6actuallyconsumedcriticalfactstates
+  withdisjointhealthy/firstbad generation. No unusedseed/salt/sortduplicates, production/profile/
+  limit changes or finitewaiver. Old100/61/120exhaustionproof and33completed10000properties kept.
+  Runonly3changedproperties, recordactual10000perproperty; no repeated33campaign.
+  H3 paused hardening recovery: codex/p4-h3-recovery at .claude/worktrees/codex-p4-h3,
+  handoff_audit owns ONLY risk_evaluate.py/risk_verify.py +new test_hardening_gates.py. Reuse
+  saved53479byteH3test exactly and archivedsourcepatch, notnewcampaign; static165parametercombos
+  are NOT executionproof. Frozen actualassertionbaseline FIRST, isolateimport/fixtureINFRAas0;
+  selectiveport heldspecage/future, independentheldunjudgedproxydepth, underlyingsessiongate.
+  Preserve nativePUBLICrank, H1pending/recheck, H2exactcash, KR1account/settlement andscope contracts;
+  no wholefileoverwrite. AMD8guard/PAPERcontrols needactualexistingtrace, no inventedcoverage.
+  Rootsolegit/HANDOFF, crossindependentreviews afterstablesource; rootcanassigndisjointpeerreview.
+  Current180fullgate14096/76400 remains immutable/RUNNING, ARM926GREEN; no newduplicatefullgate.
+  NEXT mandatorysyncthenbuildersoperateonlyownedreviewcopy; focusedchecks/mutations/results,
+  publishdraftswithpendingfullacceptanceexplicit. Main usermerge only; no phasecompletionclaim.
+
 - 2026-10-24, Codex01a16a93 / win-naji: PR10 OPEN/DRAFT/unmerged, native KR6 foundation GREEN:
   https://github.com/prositesa/crypto/pull/10, source5ad6572d25bff3a2b1d291dba1576bd8de5194b7,
   linux-archives/KR6-FOUNDATION,117PASS/0fail/skip,1267pinsunchanged. Two new offlinepublicmodules,
@@ -6654,6 +6676,8 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; codex/r14-property-domains | CLAIMED before edits; exactly3strategies in2testfiles, no product/profile/limits. Meaningful domains, only3targeted10000 runs;33completed campaigns reused. |
+| P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/p4-h3-recovery | CLAIMED before edits; savedH3test/patch reused, actualbaselinefirst thenselective3fileport. PreservePUBLIC/nativeH1/H2/KR1. Static165combos notexecutionproof. |
 | KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation PR10 | Published5ad6572;117Windows+117Linux same117unique cases,static5PASS,1causalmutantkill,independentreviewsCLOSED,5Gitfixturesbyteexact. FullKR6/runtime/dependencies/ARM pending; no duplicatefullgate. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source180f343/1255 immutable,75failed-only nativePASS,ARM926GREEN. ONEfullgate14096/76400 RUNNING; readP4-INTEGRATED-COUNT result beforeanyrun. Phaseexit/finite3criterion stillOPEN, mainusermerge. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |

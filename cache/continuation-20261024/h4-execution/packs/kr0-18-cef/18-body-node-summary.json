@@ -1,0 +1,646 @@
+{
+  "mutations": 18,
+  "native_collection_or_green_baseline_not_claimed": true,
+  "payload_selector_kind_rows_exact_original": true,
+  "ready_original_ids": [
+    "K0-1",
+    "K0-2",
+    "K0-3",
+    "K0-4",
+    "K0-5",
+    "K0-6",
+    "K0-7",
+    "K0-8",
+    "K0-9",
+    "KR0R-1",
+    "KR0R-2",
+    "KR0R-3",
+    "KR0R-4",
+    "KR0R-5",
+    "KR0R-6",
+    "KR0R-7",
+    "KR0R-8",
+    "KR0R-10"
+  ],
+  "rows": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        ContractVenue.KRAKEN_PF: VenueId.BINANCE,\n",
+        "old": "        ContractVenue.KRAKEN_PF: VenueId.KRAKEN,\n",
+        "scope": null
+      },
+      "base_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "candidate_mutant_sha256": "776c6f9e5ee766b68675b3b4ccee3fc5ae8f8dd61d05e196670fe1ccbadaa35e",
+      "description": "venue_of(KRAKEN_PF) = BINANCE",
+      "id": "H4-KR0-K0-1",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-1",
+        "row_index": 0,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "src/trader_domain/venues.py",
+      "primary_nodes": [
+        "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+        "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+        "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+        "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+        "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        ContractVenue.KRAKEN_PF: QuantityUnit.CONTRACT_LINEAR,\n",
+        "old": "        ContractVenue.KRAKEN_PF: QuantityUnit.BASE,\n",
+        "scope": null
+      },
+      "base_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "candidate_mutant_sha256": "c119932dba03371b0ce0e83311d6256a498fcefa7212013e798f7f73fa799ef6",
+      "description": "KRAKEN_PF unit CONTRACT_LINEAR",
+      "id": "H4-KR0-K0-2",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-2",
+        "row_index": 1,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "src/trader_domain/contract_family.py",
+      "primary_nodes": [
+        "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+        "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+        "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+        "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+        "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+        "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+        "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    r\"|cryptofacilities)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+        "old": "    r\"|kraken|cryptofacilities)\\.(?:com|vision|org|ai|me|io|fi)\\b\"\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "8a5c303b89816744eb49a6eff2667a7feedbd5fb12209ecb9fc23345ec5ffbef",
+      "description": "kraken dropped from _PROVIDER_HOST",
+      "id": "H4-KR0-K0-3",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-3",
+        "row_index": 2,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "                \"openorders\", \"fills\", \"notifications\", \"trading/instruments\", \"sendorder\",\n",
+        "old": "                \"openorders\", \"fills\", \"notifications\", \"trading/instruments\",\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "e2be1f9655e1d4d39a3762512b7125a4ea7025c3cdf0130e78f531fb27ab400b",
+      "description": "sendorder put on KRAKEN_READS",
+      "id": "H4-KR0-K0-4",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-4",
+        "row_index": 3,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "modules = [\"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\"]\n",
+        "old": "modules = [\n  \"trader.adapters.binance\", \"trader.adapters.bybit\", \"trader.adapters.okx\",\n  \"trader.adapters.kraken\",\n]\n",
+        "scope": null
+      },
+      "base_sha256": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "candidate_mutant_sha256": "028e07db9a531b3b8847fa534420fb76d9791fa7fdf211b945413638b25b5b83",
+      "description": "kraken missing from AR-MV-INDEP",
+      "id": "H4-KR0-K0-5",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-5",
+        "row_index": 4,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "pyproject.toml",
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+        "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "metadata",
+      "tests": [
+        "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+        "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+        "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            credential_kinds=(CredentialKind.HMAC,),\n",
+        "old": "            credential_kinds=(CredentialKind.HMAC_SHA512,),\n",
+        "scope": null
+      },
+      "base_sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "candidate_mutant_sha256": "158250b5e082146a51b29a0a1725e04780309bf76d5a363211940087c99f0790",
+      "description": "the descriptor uses CredentialKind.HMAC",
+      "id": "H4-KR0-K0-6",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-6",
+        "row_index": 5,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "src/trader_domain/venues.py",
+      "primary_nodes": [
+        "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    return HostKind.FUTURES if venue != ContractVenue.COIN_M else HostKind.COIN_M\n",
+        "old": "    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm\n    return HostKind.FUTURES if venue is ContractVenue.USD_M else HostKind.COIN_M\n",
+        "scope": "_host_of"
+      },
+      "base_sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c",
+      "candidate_mutant_sha256": "29c3100c489115014ae26f6cf14b7f3c73623ae9f957669ee56d4acef3ba29c0",
+      "description": "a guarded Binance site rewritten as != ContractVenue.COIN_M",
+      "id": "H4-KR0-K0-7",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-7",
+        "row_index": 6,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "src/trader/adapters/binance/market_endpoints.py",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+        "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    r\"(?i)(?<![\\w.-])(?P<base>derivatives/+api/+v3|api/+history/+v[0-9]+\"\n",
+        "old": "    r\"(?i)(?<![\\w.-])(?P<base>derivatives/+api/+v[0-9]+|api/+history/+v[0-9]+\"\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "8f694011078e6c5488cca835e9e1b6e9335664f2936d06cfc28785dd55718ec5",
+      "description": "derivatives/api/v4/sendorder not flagged (the trading API rule reads v3 only)",
+      "id": "H4-KR0-K0-8",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-8",
+        "row_index": 7,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        \"api/auth/v1\": frozenset({\"api-keys\"}),\n        # the charts API: candles and analytics, all public\n",
+        "old": "        \"api/auth/v1\": frozenset(),\n        # the charts API: candles and analytics, all public\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "db606141986d880dff5f9a2e1b0d6524fdf259b16c7cd34329d4738b2b476d52",
+      "description": "api/auth/v1/api-keys/v3/create not flagged (the key-check API read as a group)",
+      "id": "H4-KR0-K0-9",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-9",
+        "row_index": 8,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    r\"\"\n",
+        "old": "    r\"|original_?challenge|signed_?challenge\"\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "5c282ef69688ab9f40cb452e506e2fa494d8c1bdbd61512dd7603372b1cc7cc5",
+      "description": "the challenge fields dropped from _STREAM_IDENTIFIER",
+      "id": "H4-KR0-KR0R-1",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-1",
+        "row_index": 10,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if _KRAKEN_FRAME.search(text) and not _WHITESPACE.search(text):\n        return True\n",
+        "old": "    if _KRAKEN_FRAME.search(text):\n        return True\n",
+        "scope": "_stream_literal_hit"
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "b30a984d269654d778d252907381dab9877b736d364bfe99d71051a9470ed9be",
+      "description": "the JSON frames put back under the whitespace gate",
+      "id": "H4-KR0-KR0R-2",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-2",
+        "row_index": 11,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    return []\n",
+        "old": "    return [str(key) for key, value in pairs if _kraken_frame_pair(key, value)]\n",
+        "scope": "_kraken_frame_keys"
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "ea3614f9bf6394730c2ce0a8f8d5baa74187c00a1d9b605c01f3ca7a9ed65885",
+      "description": "frames written as Python data no longer found",
+      "id": "H4-KR0-KR0R-3",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-3",
+        "row_index": 12,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            or False\n",
+        "old": "            or not all(_KRAKEN_SEGMENT.fullmatch(part) for part in segments)\n",
+        "scope": "kraken_path_denied"
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "0179ea59bef1a4334fc0a76fd22771c7d8808848c0954808ec2c15c8276ef81d",
+      "description": "a segment may hold any character",
+      "id": "H4-KR0-KR0R-4",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-4",
+        "row_index": 13,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        if False:\n            return True\n",
+        "old": "        if \"//\" in written:\n            return True\n",
+        "scope": "kraken_path_denied"
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "b5ec89f9ff3f3ea45dd84f2b9a5e372dc8c5a7c7c2cc3d069b60f7a3ac542838",
+      "description": "a doubled separator in a base is accepted",
+      "id": "H4-KR0-KR0R-5",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-5",
+        "row_index": 14,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    r\"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+)\"\n",
+        "old": "    r\"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+|funding/+v[0-9]+)\"\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "0cf265d379c57690e5fb49303cf153d03e9a4c12bdb8a14220bb61269e814728",
+      "description": "the spot funding API dropped from the path rule",
+      "id": "H4-KR0-KR0R-6",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-6",
+        "row_index": 15,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    signing = False\n",
+        "old": "    signing = label.startswith(KRAKEN_PATH_FILES)\n",
+        "scope": "_kraken_findings"
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "34db83d02c8b77553cfa1c9491777a2c011a7ee04014d4251f38c39a840dca32",
+      "description": "the signing form never judged",
+      "id": "H4-KR0-KR0R-7",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-7",
+        "row_index": 16,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    \"two_leg.py\",\n    \"xv.py\",\n)\nFAPI_DAPI",
+        "old": "    \"two_leg.py\",\n    \"settlement.py\",\n    \"xv.py\",\n)\nFAPI_DAPI",
+        "scope": null
+      },
+      "base_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "candidate_mutant_sha256": "bb8be455b8cc7166c8c44c2cd680065c232debbd31c47ca171237f42c1ca7ac3",
+      "description": "settlement.py dropped from the VEN-4 files",
+      "id": "H4-KR0-KR0R-8",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-8",
+        "row_index": 17,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/test_venue_static.py",
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        \"open_orders\", \"open_orders_verbose\", \"open_positions\", \"open_position\",\n",
+        "old": "        \"open_orders\", \"open_orders_verbose\", \"fills\", \"open_positions\", \"open_position\",\n",
+        "scope": null
+      },
+      "base_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "candidate_mutant_sha256": "a694b9ca5b6e150529f7823cb9b2e49415d8131347b822123b1fa24079687f24",
+      "description": "the private feed fills dropped from the frame feeds",
+      "id": "H4-KR0-KR0R-10",
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-10",
+        "row_index": 19,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+        "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings"
+      ]
+    }
+  ],
+  "target_paths": [
+    "pyproject.toml",
+    "src/trader/adapters/binance/market_endpoints.py",
+    "src/trader_domain/contract_family.py",
+    "src/trader_domain/venues.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_venue_static.py"
+  ],
+  "unique_primary_selectors": [
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+    "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+    "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files",
+    "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+    "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price",
+    "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+    "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue",
+    "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+    "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+    "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+    "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment"
+  ],
+  "unique_test_selectors": [
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists",
+    "tests/architecture/test_import_contracts_mv.py::test_each_door_breaks_exactly_the_venue_contracts_that_close_it",
+    "tests/architecture/test_import_contracts_mv.py::test_the_pinned_binance_contracts_keep_their_own_sources",
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "tests/architecture/test_venue_static.py::test_the_kraken_words_are_scanned_in_exactly_the_planned_l0_files",
+    "tests/architecture/test_venue_static.py::test_the_venue_and_segment_tables_are_total_and_inverse",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_a_base_a_traversal_another_version_and_any_unlisted_path_are_findings",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_a_segment_with_any_other_character_is_denied_even_under_a_read_group",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_kraken_host_is_a_url_finding",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_listed_read_stays_clean",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_version_the_tables_do_not_name_admits_nothing",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_every_write_and_refused_path_is_a_stream_finding",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_frames_written_as_python_data_are_stream_findings",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_private_websocket_login_and_feeds_are_stream_findings",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_read_tables_are_exactly_the_reviewed_ones",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_files_are_the_kraken_adapter_package",
+    "tests/unit/boundary/test_scope_kr_rule.py::test_the_signing_form_is_a_trading_path_in_the_kraken_package",
+    "tests/unit/domain/test_contract_segments.py::test_a_kraken_quantity_is_the_coin_and_its_notional_is_quantity_times_price",
+    "tests/unit/domain/test_contract_segments.py::test_the_size_rule_agrees_with_the_quantity_unit_of_every_segment",
+    "tests/unit/domain/test_venues.py::test_the_descriptor_of_each_venue",
+    "tests/unit/domain/test_venues.py::test_the_kraken_segment_is_kraken_s_and_kraken_s_only",
+    "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+    "tests/unit/domain/test_venues.py::test_venue_of_names_the_account_of_each_segment",
+    "tests/unit/venues/test_segment_guards.py::test_the_host_of_a_segment"
+  ],
+  "whole_changed_file_static_compile_or_TOML_parse_only": 18
+}

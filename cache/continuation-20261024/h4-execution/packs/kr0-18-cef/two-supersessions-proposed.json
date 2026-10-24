@@ -1,0 +1,360 @@
+{
+  "H4_credit": 0,
+  "authority": {
+    "excerpts": [
+      {
+        "first": 932,
+        "last": 937,
+        "lines": [
+          "Fail-closed placeholders (KC31). From KR0 on, an MV task that meets a total table keyed by VenueId or ContractVenue BEFORE its KR twin has run adds the Kraken row as a refusal, and tests that it refuses:",
+          "- verdict UNKNOWN;",
+          "- NoRoute(KRAKEN, NOT_BUILT);",
+          "- CALC_FAILURE;",
+          "- the card \u0642\u064a\u062f \u0627\u0644\u0628\u0646\u0627\u0621.",
+          "The KR twin replaces the placeholder. An MV task that runs after its KR prerequisites covers Kraken natively, with tests parametrized over VenueId."
+        ]
+      },
+      {
+        "first": 1024,
+        "last": 1026,
+        "lines": [
+          "  - quantity_unit_of gives BASE.",
+          "- src/trader_domain/risk_money.py: the _CONTRACT_TERMS row (linear, no contract value), plus a placeholder liquidation entry that answers CALC_FAILURE until KR1.",
+          "- src/trader_domain/risk_inputs.py: the _SEGMENT_RULES row as a placeholder with families {UNKNOWN} (entries refused) until KR1."
+        ]
+      },
+      {
+        "first": 1077,
+        "last": 1080,
+        "lines": [
+          "- K0-8 derivatives/api/v4/sendorder not flagged;",
+          "- K0-9 api/auth/v1/api-keys/v3/create not flagged;",
+          "- K0-10 the placeholder _SEGMENT_RULES row admits CRYPTO_PERPETUAL.",
+          ""
+        ]
+      },
+      {
+        "first": 1090,
+        "last": 1113,
+        "lines": [
+          "### KR1 Settlement in L0 and the Kraken risk rows (M; gate a; main tree)",
+          "Slot: right after KR0, before #6 P4-R5. LA-KR4 appends P4 AMENDMENT 9 at the same time.",
+          "",
+          "Files:",
+          "- NEW src/trader_domain/settlement.py (no venue words):",
+          "  - SettlementAsset {USDT, USDC, USD};",
+          "  - SettlementQuote {usdt_usd: Decimal, source: str, as_of_ms: int};",
+          "  - FxRole {EQUITY, EXPOSURE, LOSS, REFERENCE, FLOW}; REFERENCE (reference capital R) and FLOW (deposits, withdrawals, activation) take the EQUITY factor, so a flow is NAV-neutral (4.4; MVP-6);",
+          "  - to_aggregate_unit(amount, asset, role, quote | None, p_last | None, now_ms, limits) -> Decimal, rounded down for EQUITY, REFERENCE and FLOW and up for EXPOSURE and LOSS; a stale quote gives the worse of the worst case within b and the factor at p_last (4.4);",
+          "  - BasisState {OK, TWO_LEG_BLOCKED, EXTREME, UNKNOWN};",
+          "  - basis_state(quote, now_ms, limits, previous, since_ms), with hysteresis, one level at a time: EXTREME clears to TWO_LEG_BLOCKED after risk.inv.settlement.clear_s with |1 \u2212 p| < 0.01, and TWO_LEG_BLOCKED clears to OK after clear_s with |1 \u2212 p| < 0.005; the clock restarts whenever |1 \u2212 p| is at or above the half; UNKNOWN returns to the state held before staleness.",
+          "- src/trader_domain/risk_inputs.py:",
+          "  - the KRAKEN_PF _SEGMENT_RULES row: families {CRYPTO_PERPETUAL, UNKNOWN}, BASE, minimum quantity = the step, no minimum notional;",
+          "  - PoolBalance asset \"USD\", admitted only for KRAKEN_PF;",
+          "  - AccountModes for KRAKEN:",
+          "    - one_way: True (net only, DOC S-FAQ);",
+          "    - single_asset_ok: True only when the flex wallet holds no collateral other than USD or USDT (Q-KR2: never other coins; a USDC balance is refused too, so no USDC quote is needed), else None, which refuses with RISK.ACCOUNT_MODE_UNSUPPORTED and the fix line \"keep only USDT or USD in the Kraken derivatives wallet\";",
+          "    - unified_wallet: bool | None (U-KR-27). True refuses entries with RISK.ACCOUNT_MODE_UNSUPPORTED (protection, reduce, cancel and B1-B4 stay allowed). False passes. None (the WS field absent) refuses at connect A5 with a NEEDS_YOU line until his one-time recorded confirmation. A later frame with True always latches the refusal;",
+          "    - trading_locked: general != FULL_ACCESS;",
+          "    - pnl_usd_symbols: the symbols whose effective PnL currency is USD (KC6: preferences[s] else accountWidePnlCurrency); an entry on a symbol outside it is refused with RISK.ACCOUNT_MODE_UNSUPPORTED until mode_setup has written and read back USD for it;",
+          "  - RiskInputs gains settlement: SettlementQuote | None, and basis: BasisState.",
+          "- src/trader_domain/venue_liquidation.py: kraken_isolated_line, as in 4.4.",
+          "- src/trader_domain/risk_money.py: the KRAKEN_PF row wired to the line; funding_estimate gains the CONTINUOUS_HOURLY model (pro rata), with the worst case capped by the instrument's maxRelativeFundingRate and minRelativeFundingRate (4.5), never a constant; the CONTINUOUS_HOURLY CostTerms for loss_per_unit use funding_intervals = venue.kraken.funding_risk_h (4.5), and risk.inv.funding_intervals applies to DISCRETE models only.",
+          "- src/trader_domain/risk_codes.py, appended (the regex is unchanged):"
+        ]
+      },
+      {
+        "first": 432,
+        "last": 446,
+        "lines": [
+          "- The total-loss stop sums R in the aggregate unit. Kraken's R_kr stays in USD at the venue layer; the aggregate uses R_kr_agg, booked at each flow and never revalued (above).",
+          "- The ladder rule \"1,000 USD per account\" (readme :164) compares Kraken's USD directly. E_kr moves with p and the haircut, so near 1,000 USD an FX move alone can switch the fraction between the full balance and 10 % (COMPUTED: 1,010 USDT is 1,003.58 USD at p 0.99864 and 999.93 at p 0.9950). Q-KR19 proposes a band for every venue (the ladder starts at 1,000; the full balance returns only below 950), handed to the P4 owners in [B].",
+          "",
+          "Kraken-specific risk rows:",
+          "- Liquidation line kraken_isolated_line (ESTIMATE until P5 H5-07 compares it with the open_positions feed's liquidation_threshold within 0.5 %):",
+          "  - C = isolated margin + extra; m = mmr_band + f_taker;",
+          "  - long LP = (Q\u00b7EP \u2212 C) / (Q\u00b7(1 \u2212 m)); short LP = (Q\u00b7EP + C) / (Q\u00b7(1 + m));",
+          "  - tiers on a USD NOTIONAL basis (numNonContractUnits) with no deduction, from marginSchedules[venue.kraken.platform].retail when the instrument carries a schedule for his platform, else from the top-level retailMarginLevels. The difference is large (LIVE PF_XBTUSD: retailMarginLevels IM 0.01 / MM 0.005; europa.retail 0.10 / 0.05; dlt.retail 0.50 / 0.25); payward_digital_solutions, the expected platform (U-KR-7), has no explicit schedule today.",
+          "  - COMPUTED golden: long 0.0006 BTC at 81,871.5, L 5, C 9.8246, m 0.0055 gives LP \u2248 65,859.",
+          "- Partial liquidation starts at maintenance (DOC Liquidation FAQ 4402283092244, partial since 2026-03-26), so the line is conservative. Full liquidation fee = 50 % of the contract's minimum maintenance margin (BTC 0.25 % of notional).",
+          "- Isolation caveat, stated plainly: Kraken's isolated mode shares one wallet. A collapse of the collateral's value liquidates isolated and cross alike (DOC Liquidation FAQ). With USDT collateral that needs a USDT drop, which is exactly what the EXTREME latch watches.",
+          "- Funding of isolated positions is taken from the general wallet (DOC S-MARGIN). So R9 uses one rule (also [B] R9): available = the venue-layer available \u2212 \u03a3 over open Kraken positions of max(0, side \u00d7 r_h) \u00d7 N_mark \u00d7 venue.kraken.funding_reserve_h (24, class C), where r_h is the larger adverse of relativeFundingRate and relativeFundingRatePrediction per hour (REST /tickers; WS ticker relative_funding_rate and relative_funding_rate_prediction). COMPUTED from the LIVE 2026-10-16T03:51:10Z row: a PF_XBTUSD long of N 49 USD reserves 24 \u00d7 1.91e-05 \u00d7 49 \u2248 0.022 USD (the absolute fundingRatePrediction 1.5668 would reserve 1,842 USD).",
+          "- instruments/status:",
+          "  - experiencingDislocation gives RISK.INSTRUMENT_DISLOCATED, for entries only;",
+          "  - extremeVolatilityInitialMarginMultiplier > 1 multiplies IM, so it can only lower leverage."
+        ]
+      }
+    ],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+    "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7"
+  },
+  "independent_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\kr0-proposal\\kr4-source-review.json",
+    "sha256": "5d82ff3f84ed77e07af1f303c1136d5107521b9b5c91deca6a7cffd9d7908e73"
+  },
+  "note": "Native pack contains only original18 READY rows. The two frozen original rows remain BLOCKED until root explicitly adopts the proposed SUPERSEDED overlay. No old UNKNOWN kernel or stale allowlist is transplanted.",
+  "original20": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\kr0-proposal\\catalogue.json",
+    "sha256": "487226c3ddd0504cd2ec8328d59582d7c2f19b1b023dd974c40bcc74011a841f"
+  },
+  "original_held_rows": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n",
+        "old": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.UNKNOWN}),\n",
+        "scope": null
+      },
+      "base_sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27",
+      "current_anchor_count": 0,
+      "description": "the placeholder _SEGMENT_RULES row admits CRYPTO_PERPETUAL",
+      "disposition": "Later KR1 stage changed the original placeholder/allowance; no original payload or old test transplanted. Explicit stage-supersession review required; no kill or equivalence automatically claimed.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "historical_windows_subset_only": null,
+      "id": "H4-KR0-K0-10",
+      "missing_original_selectors": [
+        "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+      ],
+      "native_execution_release_required_from_root": true,
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "K0-10",
+        "row_index": 9,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "original_row": {
+        "edit": "the placeholder _SEGMENT_RULES row admits CRYPTO_PERPETUAL",
+        "id": "K0-10",
+        "new": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n",
+        "old": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.UNKNOWN}),\n",
+        "path": "src/trader_domain/risk_inputs.py",
+        "tests": [
+          "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+        ]
+      },
+      "original_tests_preserved_byte_for_byte_as_values": true,
+      "path": "src/trader_domain/risk_inputs.py",
+      "plan_subset": true,
+      "primary_nodes": [
+        "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "stage_review": {
+        "current_rule_fragment": "            label=\"a Kraken perpetual\",\n            families=frozenset({ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}),\n            contract_size=False,\n            contract_value=False,\n            min_notional=False,\n            min_qty_is_step=True,\n            usd_settled=True,\n        ),\n    }\n)\n\"\"\"The TOTAL per-segment rule of an ``InstrumentRiskSpec`",
+        "limit": "KR0's UNKNOWN-only placeholder was explicitly promoted by KR1. Do not demote supported current rule or invent an alternative fault under this id.",
+        "missing_original_test": [
+          "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+        ],
+        "plan": {
+          "bytes": 425810,
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+          "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7"
+        },
+        "proposal": "REQUIRES_ROOT_CONFIRMED_SUPERSESSION_BY_KR1",
+        "specific_KR1_requirement": "the KRAKEN_PF _SEGMENT_RULES row: families {CRYPTO_PERPETUAL, UNKNOWN}, BASE, minimum quantity = the step, no minimum notional;"
+      },
+      "status": "BLOCKED",
+      "target_kind": "python_module",
+      "test_oracles": [],
+      "tests": [
+        "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_is_a_placeholder_that_admits_only_unknown"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        (_RISK_CASH, \"_kraken_stop\"),\n        (\"src/trader_domain/venue_liquidation.py\", \"kraken_isolated_line\"),\n    }\n)\n",
+        "old": "        (_RISK_CASH, \"_kraken_stop\"),\n    }\n)\n",
+        "scope": null
+      },
+      "base_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "current_anchor_count": 0,
+      "description": "a Kraken pair allowed ahead of its task",
+      "disposition": "Later KR1 stage changed the original placeholder/allowance; no original payload or old test transplanted. Explicit stage-supersession review required; no kill or equivalence automatically claimed.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "fresh_execution_credit": 0,
+      "historical_windows_subset_only": null,
+      "id": "H4-KR0-KR0R-9",
+      "missing_original_selectors": [],
+      "native_execution_release_required_from_root": true,
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\kr0\\mutations-r2.json",
+        "id": "KR0R-9",
+        "row_index": 18,
+        "sha256": "9eaa19c493e5bc04033590fefeca778b93e7cad36879c4d6bc0e38f43567221f",
+        "task": "KR0"
+      },
+      "original_row": {
+        "edit": "a Kraken pair allowed ahead of its task",
+        "id": "KR0R-9",
+        "new": "        (_RISK_CASH, \"_kraken_stop\"),\n        (\"src/trader_domain/venue_liquidation.py\", \"kraken_isolated_line\"),\n    }\n)\n",
+        "old": "        (_RISK_CASH, \"_kraken_stop\"),\n    }\n)\n",
+        "path": "tests/architecture/test_venue_static.py",
+        "tests": [
+          "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one"
+        ]
+      },
+      "original_tests_preserved_byte_for_byte_as_values": true,
+      "path": "tests/architecture/test_venue_static.py",
+      "plan_subset": false,
+      "primary_nodes": [
+        "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one"
+      ],
+      "requirement": "KR0 plan vocabulary/security prerequisite before P4-R5; retained review list belongs to same task",
+      "stage_review": {
+        "current_allowed_kernel_lines": [
+          "        (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),",
+          "                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),"
+        ],
+        "limit": "The formerly future kernel is now explicitly implemented/allowed by KR1; an already-legitimate identical pair or old absent-block insertion cannot be a genuine new guard escape. No arbitrary replacement kernel invented.",
+        "plan": {
+          "bytes": 425810,
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\kr-design\\PLAN.md",
+          "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7"
+        },
+        "proposal": "REQUIRES_ROOT_CONFIRMED_SUPERSESSION_BY_KR1",
+        "specific_KR1_requirement": "src/trader_domain/venue_liquidation.py: kraken_isolated_line, as in 4.4."
+      },
+      "status": "BLOCKED",
+      "target_kind": "python_module",
+      "test_oracles": [
+        {
+          "actual_assertions": [
+            "assert frozenset({(_RISK_CASH, 'kraken_hourly_rate'), (_RISK_CASH, 'kraken_ml_long'), (_RISK_CASH, 'kraken_ml_short'), (_RISK_CASH, 'kraken_margin_level'), (_RISK_CASH, '_kraken_stop'), (_VENUE_LIQUIDATION, 'kraken_isolated_line')}) == ALLOWED_KRAKEN_KERNELS",
+            "assert label in {label_of(path) for path in _l0_venue_files()}, label",
+            "assert name in defined, (label, name)"
+          ],
+          "definition_ast_sha256": "bf3e6f086b15505a14037c04985b0c93e77dc094a57a0f7c6919cfd9d6d8d183",
+          "file_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "first_line": 1250,
+          "last_line": 1270,
+          "native_dynamic_collection_proven": false,
+          "path": "tests/architecture/test_venue_static.py",
+          "qualified_name": "test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one",
+          "raises_or_fail_calls": [],
+          "selector": "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one",
+          "source": "def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one() -> None:\n    \"\"\"Kraken tasks KR0 and KR1: the allowed pairs are exactly these, each a function of its own\n    file.\"\"\"\n    assert (\n        frozenset(\n            {\n                (_RISK_CASH, \"kraken_hourly_rate\"),\n                (_RISK_CASH, \"kraken_ml_long\"),\n                (_RISK_CASH, \"kraken_ml_short\"),\n                (_RISK_CASH, \"kraken_margin_level\"),\n                (_RISK_CASH, \"_kraken_stop\"),\n                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),\n            }\n        )\n        == ALLOWED_KRAKEN_KERNELS\n    )\n    for label, name in ALLOWED_KRAKEN_KERNELS:\n        assert label in {label_of(path) for path in _l0_venue_files()}, label\n        tree = ast.parse(PROJECT_ROOT.joinpath(label).read_bytes())\n        defined = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}\n        assert name in defined, (label, name)"
+        }
+      ],
+      "tests": [
+        "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one"
+      ]
+    }
+  ],
+  "overlay": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\kr0-proposal\\kr4-supersession-metadata-overlay.json",
+    "sha256": "0b7bf29e435edf99a346eeb78ed2a97dca596b4c5ff56e6a5e711b240ae095b1"
+  },
+  "status": "ROOT_EXPLICIT_SUPERSEDED_DISPOSITION_PENDING_ZERO_CREDIT",
+  "supersessions": [
+    {
+      "H4_credit": 0,
+      "authority": "KR0 PLAN1026 explicitly until KR1; KR1 PLAN1100-1101 explicitly replaces with {CRYPTO_PERPETUAL,UNKNOWN}; KC31 PLAN932-937 explicitly says KR twin replaces placeholder.",
+      "current_source": {
+        "lines": [
+          461,
+          483
+        ],
+        "native_rule": "KRAKEN_PF families={CRYPTO_PERPETUAL,UNKNOWN}; no size fields/min_notional, min_qty_is_step,usd_settled.",
+        "path": "src/trader_domain/risk_inputs.py",
+        "sha256": "e95ffc8fb33a6064c863cccfc824b3c147270225eab517cd551121edaa410e27"
+      },
+      "current_tests": [
+        {
+          "assertions": [
+            "assert segment_families(KRAKEN_PF) == frozenset(\n        {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}\n    )",
+            "assert (rule.contract_size, rule.contract_value, rule.min_notional) == (False, False, False)",
+            "assert (rule.min_qty_is_step, rule.usd_settled) == (True, True)",
+            "assert spec.venue_id is VenueId.KRAKEN",
+            "assert spec.margin_model is MarginModel.KRAKEN_PF",
+            "assert not spec.is_inverse",
+            "assert _kraken_spec(family=ContractFamily.CRYPTO_PERPETUAL).family is (\n        ContractFamily.CRYPTO_PERPETUAL\n    )"
+          ],
+          "called_helper_contracts": [],
+          "current_named_function_exists": true,
+          "decorators": [],
+          "end_line": 616,
+          "function_ast_sha256": "564b944c7c46e34682dd20cebaab5a155807957c77d08d91ebf1ecd542b42ca5",
+          "line": 595,
+          "path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+          "raises_contracts": [
+            "pytest.raises(ValidationError, match=\"the family does not belong\")"
+          ],
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_instrument_rule_admits_crypto_perpetuals_only",
+          "source": "def test_the_kraken_instrument_rule_admits_crypto_perpetuals_only() -> None:\n    \"\"\"Kraken task KR1 (the KR0 placeholder admitted UNKNOWN only): crypto perpetuals and UNKNOWN\n    (the user's Q-KR1), no size field, no minimum notional, the minimum quantity is the step, and\n    the segment settles in USD.\"\"\"\n    assert segment_families(KRAKEN_PF) == frozenset(\n        {ContractFamily.CRYPTO_PERPETUAL, ContractFamily.UNKNOWN}\n    )\n    rule = risk_inputs._SEGMENT_RULES[KRAKEN_PF]\n    assert (rule.contract_size, rule.contract_value, rule.min_notional) == (False, False, False)\n    assert (rule.min_qty_is_step, rule.usd_settled) == (True, True)\n    spec = _kraken_spec()\n    assert spec.venue_id is VenueId.KRAKEN\n    assert spec.margin_model is MarginModel.KRAKEN_PF\n    assert not spec.is_inverse\n    assert _kraken_spec(family=ContractFamily.CRYPTO_PERPETUAL).family is (\n        ContractFamily.CRYPTO_PERPETUAL\n    )\n    for family in ContractFamily:\n        if family in {ContractFamily.UNKNOWN, ContractFamily.CRYPTO_PERPETUAL}:\n            continue\n        with pytest.raises(ValidationError, match=\"the family does not belong\"):\n            _kraken_spec(family=family)"
+        }
+      ],
+      "id": "H4-KR0-K0-10",
+      "original_missing_selector_is_not_waived": "Original placeholder-named test is replaced by explicit KR1 positive/negative family contract; do not recreate the obsolete placeholder or claim a current kill.",
+      "original_obligation": "Before KR1, UNKNOWN-only fail-closed placeholder must not admit crypto entries.",
+      "proposed_status": "SUPERSEDED",
+      "runtime_needed_for_this_original_obsolete_fault": false
+    },
+    {
+      "H4_credit": 0,
+      "authority": "KR1 PLAN1111 names this exact producer, PLAN436ff defines its financial line; current native allowlist comment explicitly says KR1 added the pair and pinned test.",
+      "current_source": {
+        "consumer": "_LINES[MarginModel.KRAKEN_PF] = kraken_isolated_line; existing native liquidation test requires PRICE65860 and isolated-only refusal.",
+        "function_ast_sha256": "7b0098cf25b1176ba22852f30a56ee3168a4b3e946a26fe6d0cbdb540b4e14c4",
+        "function_end_line": 142,
+        "function_line": 127,
+        "function_source": "def kraken_isolated_line(\n    side: PositionDirection, margin: Fraction, tier: BracketTier, terms: VenueMarginTerms\n) -> TierLine | None:\n    \"\"\"The KRAKEN_PF line of ``tier`` (ESTIMATE, Kraken plan 4.4): ``C = margin + extra margin``\n    and ``m = mmr + f``, with ``margin`` the position's isolated margin at open (EP Q / L) and f\n    the taker fee rate; None when the tier carries a maintenance deduction, which Kraken's margin\n    levels do not have.\n\n    Raises:\n        ValueError: ``side`` is FLAT.\n    \"\"\"\n    _sign(side)\n    if tier.cum != 0:\n        return None\n    collateral = margin + Fraction(terms.extra_margin)\n    return collateral, Fraction(tier.maint_margin_ratio) + Fraction(terms.taker_fee_rate)",
+        "path": "src/trader_domain/venue_liquidation.py",
+        "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+      },
+      "current_tests": [
+        {
+          "assertions": [
+            "assert (\n        frozenset(\n            {\n                (_RISK_CASH, \"kraken_hourly_rate\"),\n                (_RISK_CASH, \"kraken_ml_long\"),\n                (_RISK_CASH, \"kraken_ml_short\"),\n                (_RISK_CASH, \"kraken_margin_level\"),\n                (_RISK_CASH, \"_kraken_stop\"),\n                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),\n            }\n        )\n        == ALLOWED_KRAKEN_KERNELS\n    )",
+            "assert label in {label_of(path) for path in _l0_venue_files()}, label",
+            "assert name in defined, (label, name)"
+          ],
+          "called_helper_contracts": [],
+          "current_named_function_exists": true,
+          "decorators": [],
+          "end_line": 1270,
+          "function_ast_sha256": "bf3e6f086b15505a14037c04985b0c93e77dc094a57a0f7c6919cfd9d6d8d183",
+          "line": 1250,
+          "path_sha256": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+          "raises_contracts": [],
+          "selector": "tests/architecture/test_venue_static.py::test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one",
+          "source": "def test_every_allowed_kraken_kernel_name_still_exists_so_that_no_row_can_hide_a_new_one() -> None:\n    \"\"\"Kraken tasks KR0 and KR1: the allowed pairs are exactly these, each a function of its own\n    file.\"\"\"\n    assert (\n        frozenset(\n            {\n                (_RISK_CASH, \"kraken_hourly_rate\"),\n                (_RISK_CASH, \"kraken_ml_long\"),\n                (_RISK_CASH, \"kraken_ml_short\"),\n                (_RISK_CASH, \"kraken_margin_level\"),\n                (_RISK_CASH, \"_kraken_stop\"),\n                (_VENUE_LIQUIDATION, \"kraken_isolated_line\"),\n            }\n        )\n        == ALLOWED_KRAKEN_KERNELS\n    )\n    for label, name in ALLOWED_KRAKEN_KERNELS:\n        assert label in {label_of(path) for path in _l0_venue_files()}, label\n        tree = ast.parse(PROJECT_ROOT.joinpath(label).read_bytes())\n        defined = {node.name for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}\n        assert name in defined, (label, name)"
+        },
+        {
+          "assertions": [
+            "assert set(risk_money.PLACEHOLDER_ROWS) == set()",
+            "assert MarginModel.KRAKEN_PF in risk_money.VENUE_ROWS",
+            "assert estimate.status is risk_money.LiquidationStatus.PRICE",
+            "assert estimate.price == Decimal(65860)",
+            "assert (estimate.tier_index, estimate.iterations) == (0, 1)"
+          ],
+          "called_helper_contracts": [],
+          "current_named_function_exists": true,
+          "decorators": [],
+          "end_line": 493,
+          "function_ast_sha256": "11b9f8518286c1e635d4efab5929061b065fc02964699e4c7ede4fb5fbd8e5f3",
+          "line": 483,
+          "path_sha256": "da775c95f375d88c8b4bb505461bded1d028a7f4221513255cc4d8c849569e2a",
+          "raises_contracts": [
+            "pytest.raises(ValueError, match=\"ISOLATED only\")"
+          ],
+          "selector": "tests/unit/domain/test_venues.py::test_the_kraken_row_is_a_venue_row_with_its_line_since_kr1",
+          "source": "def test_the_kraken_row_is_a_venue_row_with_its_line_since_kr1() -> None:\n    assert set(risk_money.PLACEHOLDER_ROWS) == set()\n    assert MarginModel.KRAKEN_PF in risk_money.VENUE_ROWS\n    estimate = _kraken_estimate()\n    assert estimate.status is risk_money.LiquidationStatus.PRICE\n    assert estimate.price == Decimal(65860)  # 65,859.59 on the tick of 1, toward the entry\n    assert (estimate.tier_index, estimate.iterations) == (0, 1)\n    # the row is ISOLATED only: a cross pool is refused, as on the other venue rows\n    pool = risk_money.CrossPool(other_maintenance=Decimal(1), other_upnl=Decimal(-1))\n    with pytest.raises(ValueError, match=\"ISOLATED only\"):\n        _kraken_estimate(cross=pool)"
+        }
+      ],
+      "id": "H4-KR0-KR0R-9",
+      "original_anchor_change_is_not_waived": "The exact originally unauthorized pair is now required and backed by the named actual function and two native assertions; removing it or transplanting old producer/test would violate current KR1.",
+      "original_obligation": "At KR0, an allow-pair for a not-yet-defined kraken_isolated_line must not be added as a scanner escape.",
+      "proposed_status": "SUPERSEDED",
+      "runtime_needed_for_this_original_obsolete_fault": false
+    }
+  ]
+}

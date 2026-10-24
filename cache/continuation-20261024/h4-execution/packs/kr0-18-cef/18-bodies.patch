@@ -1,0 +1,219 @@
+# H4-KR0-K0-1
+--- original/src/trader_domain/venues.py
++++ H4-KR0-K0-1/src/trader_domain/venues.py
+@@ -113,7 +113,7 @@
+         ContractVenue.COIN_M: VenueId.BINANCE,
+         ContractVenue.BYBIT_LINEAR: VenueId.BYBIT,
+         ContractVenue.OKX_SWAP: VenueId.OKX,
+-        ContractVenue.KRAKEN_PF: VenueId.KRAKEN,
++        ContractVenue.KRAKEN_PF: VenueId.BINANCE,
+     }
+ )
+ 
+# H4-KR0-K0-2
+--- original/src/trader_domain/contract_family.py
++++ H4-KR0-K0-2/src/trader_domain/contract_family.py
+@@ -136,7 +136,7 @@
+         ContractVenue.COIN_M: QuantityUnit.CONTRACT_INVERSE,
+         ContractVenue.BYBIT_LINEAR: QuantityUnit.BASE,
+         ContractVenue.OKX_SWAP: QuantityUnit.CONTRACT_LINEAR,
+-        ContractVenue.KRAKEN_PF: QuantityUnit.BASE,
++        ContractVenue.KRAKEN_PF: QuantityUnit.CONTRACT_LINEAR,
+     }
+ )
+ 
+# H4-KR0-K0-3
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-K0-3/tests/architecture/rules/scope.py
+@@ -178,7 +178,7 @@
+     # the Kraken plan (.cache/kr-design/PLAN.md, task KR0; law 4): futures.kraken.com,
+     # api.kraken.com, demo-futures.kraken.com and the former Kraken Futures domain
+     # www.cryptofacilities.com
+-    r"|kraken|cryptofacilities)\.(?:com|vision|org|ai|me|io|fi)\b"
++    r"|cryptofacilities)\.(?:com|vision|org|ai|me|io|fi)\b"
+ )
+ TRADE_VERBS = frozenset(
+     {
+# H4-KR0-K0-4
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-K0-4/tests/architecture/rules/scope.py
+@@ -402,7 +402,7 @@
+         "derivatives/api/v3": frozenset(
+             {
+                 "orderbook", "history", "historical-funding-rates", "accounts", "openpositions",
+-                "openorders", "fills", "notifications", "trading/instruments",
++                "openorders", "fills", "notifications", "trading/instruments", "sendorder",
+             }
+         ),
+         "api/history/v3": frozenset(
+# H4-KR0-K0-5
+--- original/pyproject.toml
++++ H4-KR0-K0-5/pyproject.toml
+@@ -513,10 +513,7 @@
+ id = "AR-MV-INDEP"
+ name = "AR-MV: the four venue adapters do not import each other"
+ type = "independence"
+-modules = [
+-  "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx",
+-  "trader.adapters.kraken",
+-]
++modules = ["trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx"]
+ broken_contract_guidance = "Multi-venue plan (task MV0, section 4.2) and Kraken plan (task KR0): each venue adapter stands alone. What two venues share lives in trader.adapters.base (transport, signing, licence) or in trader_domain (the venue vocabulary), never in another venue's adapter, directly or through a third module."
+ 
+ # --- the Kraken adapter (.cache/kr-design/PLAN.md, task KR0) ---
+# H4-KR0-K0-6
+--- original/src/trader_domain/venues.py
++++ H4-KR0-K0-6/src/trader_domain/venues.py
+@@ -406,7 +406,7 @@
+             venue=VenueId.KRAKEN,
+             display_name="Kraken",
+             segments=(ContractVenue.KRAKEN_PF,),
+-            credential_kinds=(CredentialKind.HMAC_SHA512,),
++            credential_kinds=(CredentialKind.HMAC,),
+         ),
+     }
+ )
+# H4-KR0-K0-7
+--- original/src/trader/adapters/binance/market_endpoints.py
++++ H4-KR0-K0-7/src/trader/adapters/binance/market_endpoints.py
+@@ -264,8 +264,7 @@
+ 
+ 
+ def _host_of(venue: ContractVenue) -> HostKind:
+-    require_binance_segment(venue)  # a Bybit or OKX segment never reaches the COIN-M arm
+-    return HostKind.FUTURES if venue is ContractVenue.USD_M else HostKind.COIN_M
++    return HostKind.FUTURES if venue != ContractVenue.COIN_M else HostKind.COIN_M
+ 
+ 
+ def depth_weight(limit: int) -> int:
+# H4-KR0-K0-8
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-K0-8/tests/architecture/rules/scope.py
+@@ -371,7 +371,7 @@
+ #   "Endpoint Path") is judged by the ``derivatives/api/v3`` tables. Elsewhere ``api/v3`` is
+ #   the Binance spot API, whose reads the FV plan adds (.cache/fv-design/PLAN.md task FV13).
+ _KRAKEN_PATH = re.compile(
+-    r"(?i)(?<![\w.-])(?P<base>derivatives/+api/+v[0-9]+|api/+history/+v[0-9]+"
++    r"(?i)(?<![\w.-])(?P<base>derivatives/+api/+v3|api/+history/+v[0-9]+"
+     r"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+|funding/+v[0-9]+)"
+     r"(?P<rest>(?:/[^/\s?#\"'<>]*)*)"
+ )
+# H4-KR0-K0-9
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-K0-9/tests/architecture/rules/scope.py
+@@ -392,7 +392,7 @@
+         # the history API: the public market history (executions, orders, mark prices)
+         "api/history/v3": frozenset({"market"}),
+         # the key-check API: no group, one exact read below
+-        "api/auth/v1": frozenset(),
++        "api/auth/v1": frozenset({"api-keys"}),
+         # the charts API: candles and analytics, all public
+         "api/charts/v1": frozenset({KRAKEN_ANY_PATH}),
+     }
+# H4-KR0-KR0R-1
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-KR0R-1/tests/architecture/rules/scope.py
+@@ -285,7 +285,7 @@
+     r"(?i)listen_?key|user_?data_?stream"
+     # the challenge fields of an authenticated Kraken subscription (Kraken plan, task KR0, and its
+     # review: ``dict(original_challenge=c)`` and ``frame.signed_challenge`` hold no constant)
+-    r"|original_?challenge|signed_?challenge"
++    r""
+ )
+ # The REST write paths of the exchange (review of 2026-10-10: none of them was caught outside the
+ # transport package). Only the path forms are named, never a bare ``leverage`` or ``marginType``,
+# H4-KR0-KR0R-2
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-KR0R-2/tests/architecture/rules/scope.py
+@@ -1023,7 +1023,7 @@
+     """True if a constant without whitespace names the private or order side of the exchange, or
+     if any constant holds a Kraken private WebSocket frame (a frame is never prose)."""
+     text = value if isinstance(value, str) else value.decode("latin-1")
+-    if _KRAKEN_FRAME.search(text):
++    if _KRAKEN_FRAME.search(text) and not _WHITESPACE.search(text):
+         return True
+     return not _WHITESPACE.search(text) and bool(
+         _STREAM_STRING.search(text)
+# H4-KR0-KR0R-3
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-KR0R-3/tests/architecture/rules/scope.py
+@@ -1145,7 +1145,7 @@
+             for target in node.targets
+             if isinstance(target, ast.Subscript) and isinstance(target.slice, ast.Constant)
+         ]
+-    return [str(key) for key, value in pairs if _kraken_frame_pair(key, value)]
++    return []
+ 
+ 
+ def _kraken_findings(tree: ast.Module, label: str) -> list[Violation]:
+# H4-KR0-KR0R-4
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-KR0R-4/tests/architecture/rules/scope.py
+@@ -438,7 +438,7 @@
+         if (
+             not segments
+             or ".." in segments
+-            or not all(_KRAKEN_SEGMENT.fullmatch(part) for part in segments)
++            or False
+         ):
+             return True
+         path = "/".join(segments)
+# H4-KR0-KR0R-5
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-KR0R-5/tests/architecture/rules/scope.py
+@@ -432,7 +432,7 @@
+             for match in _KRAKEN_SIGNING_PATH.finditer(text)
+         ]
+     for written, base, rest in matches:
+-        if "//" in written:
++        if False:
+             return True
+         segments = [part.lower() for part in rest.split("/") if part not in {"", "."}]
+         if (
+# H4-KR0-KR0R-6
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-KR0R-6/tests/architecture/rules/scope.py
+@@ -372,7 +372,7 @@
+ #   the Binance spot API, whose reads the FV plan adds (.cache/fv-design/PLAN.md task FV13).
+ _KRAKEN_PATH = re.compile(
+     r"(?i)(?<![\w.-])(?P<base>derivatives/+api/+v[0-9]+|api/+history/+v[0-9]+"
+-    r"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+|funding/+v[0-9]+)"
++    r"|api/+auth/+v[0-9]+|api/+charts/+v[0-9]+)"
+     r"(?P<rest>(?:/[^/\s?#\"'<>]*)*)"
+ )
+ _KRAKEN_SIGNING_PATH = re.compile(r"(?i)(?<![\w.-])(?P<base>api/+v3)(?P<rest>(?:/[^/\s?#\"'<>]*)*)")
+# H4-KR0-KR0R-7
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-KR0R-7/tests/architecture/rules/scope.py
+@@ -1153,7 +1153,7 @@
+     Python data (``{"event": "challenge"}``, ``dict(feed="fills")``, ``frame["event"] =
+     "challenge"``), and, in a file of ``KRAKEN_PATH_FILES``, a constant naming the signing form
+     of an unlisted trading path (``/api/v3/transfer``)."""
+-    signing = label.startswith(KRAKEN_PATH_FILES)
++    signing = False
+     skip = _docstring_ids(tree)
+     # as in _stream_findings: a ``+`` chain is judged whole, never by its pieces
+     skip |= {
+# H4-KR0-KR0R-8
+--- original/tests/architecture/test_venue_static.py
++++ H4-KR0-KR0R-8/tests/architecture/test_venue_static.py
+@@ -149,7 +149,6 @@
+     "venue*.py",
+     "coin_map.py",
+     "two_leg.py",
+-    "settlement.py",
+     "xv.py",
+ )
+ FAPI_DAPI: Final = re.compile(r"(?i)fapi|dapi")
+# H4-KR0-KR0R-10
+--- original/tests/architecture/rules/scope.py
++++ H4-KR0-KR0R-10/tests/architecture/rules/scope.py
+@@ -267,7 +267,7 @@
+ # space (``json.dumps`` writes ``": "``), because a frame is not prose.
+ _KRAKEN_PRIVATE_FEEDS = frozenset(
+     {
+-        "open_orders", "open_orders_verbose", "fills", "open_positions", "open_position",
++        "open_orders", "open_orders_verbose", "open_positions", "open_position",
+         "balances", "account_log", "notifications_auth", "notifications",
+     }
+ )  # fmt: skip

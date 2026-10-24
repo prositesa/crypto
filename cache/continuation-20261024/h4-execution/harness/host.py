@@ -181,8 +181,14 @@ def execute(args) -> int:
     observed_ids = [row["id"] for row in inner.get("results", [])]
     if len(observed_ids) != len(selected) or set(observed_ids) != set(selected) or any(not row.get("byte_exact_restored") or not row.get("whole_private_inventory_restored") for row in inner["results"]):
         return 3
-    print(json.dumps({"status": "NATIVE_PACK_EXECUTED_NOT_ACCEPTED", "run_dir": str(output), "purpose": bundle["purpose"], "summary": inner.get("summary"), "H4_credit": 0 if bundle["purpose"] == "harness-validation" else "candidate-only-needs-primary-review"}))
-    return 0
+    statuses = {row["status"] for row in inner["results"]}
+    if not statuses <= {"KILLED_CANDIDATE", "SURVIVED", "INFRA", "UNRELATED_ASSERTION"}:
+        return 3
+    terminal = {"status": "NATIVE_PACK_EXECUTED_NOT_ACCEPTED", "run_dir": str(output), "purpose": bundle["purpose"], "summary": inner.get("summary"), "H4_credit": 0 if bundle["purpose"] == "harness-validation" else "candidate-only-needs-primary-review", "acceptance_complete": False, "all_selected_restore_proofs_valid": True}
+    save(output / "host-validation.json", terminal, exclusive=True)
+    print(json.dumps(terminal))
+    # Expected validation import errors still remain nonzero/zero-credit infrastructure.
+    return 3 if statuses & {"INFRA", "UNRELATED_ASSERTION"} else 0
 
 
 def main() -> int:

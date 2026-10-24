@@ -156,13 +156,21 @@ def validate_pack(pack: dict, manifest: dict, manifest_sha: str) -> list[dict]:
         raise ValueError("Pack has no mutation rows")
     ids = set()
     for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Mutation rows must be objects")
         ident, status = row.get("id", ""), row.get("status")
         if not IDENT.fullmatch(ident) or ident in ids or status not in STATUSES:
             raise ValueError("Duplicate/invalid mutation ID or disposition")
         ids.add(ident)
+        for field in ("description", "requirement", "disposition"):
+            if not isinstance(row.get(field), str) or not row[field].strip():
+                raise ValueError(f"{ident}: missing explicit {field}")
+        origin = row.get("origin", {})
+        if not isinstance(origin, dict) or any(not isinstance(origin.get(field), str) or not origin[field].strip() for field in ("task", "id", "catalogue")):
+            raise ValueError(f"{ident}: missing historical/new-candidate provenance")
+        if not isinstance(origin.get("sha256"), str) or not HEX.fullmatch(origin["sha256"]) or type(origin.get("row_index")) is not int or origin["row_index"] < 0:
+            raise ValueError(f"{ident}: invalid provenance pin/row")
         if status != "READY":
-            if not isinstance(row.get("disposition"), str) or not row["disposition"]:
-                raise ValueError(f"{ident}: non-ready row requires an explicit reason")
             continue
         name = relative(row["path"]).as_posix()
         if manifest["files"].get(name) != row.get("base_sha256"):
@@ -188,7 +196,10 @@ def validate_pack(pack: dict, manifest: dict, manifest_sha: str) -> list[dict]:
                     raise ValueError(f"{ident}: non-frozen test selector")
                 if field == "primary_nodes" and "::" not in target:
                     raise ValueError(f"{ident}: primary must name an actual test function")
-        markers = row.get("expected_assertion", {}).get("any_message_contains", [])
+        oracle = row.get("expected_assertion")
+        if not isinstance(oracle, dict) or "any_message_contains" not in oracle:
+            raise ValueError(f"{ident}: explicit primary assertion policy required (empty markers are allowed)")
+        markers = oracle["any_message_contains"]
         if not isinstance(markers, list) or not all(isinstance(m, str) and m for m in markers):
             raise ValueError(f"{ident}: invalid primary assertion markers")
     return rows

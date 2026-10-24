@@ -1,0 +1,49 @@
+{
+  "catalog_fixture_payload_body_AST_exact_after_extraction": true,
+  "fault_response_method_AST_unchanged": true,
+  "files": {
+    "tests/unit/ctl/risk_support.py": "afa4bb8559f005fcc44fd772b2cc299b5ad6a3462fbf31ccfe91de80b0510a87",
+    "tests/unit/ctl/test_risk_command.py": "1b5f29ed3921cf06087fd2daf1980615c7f58899790ad548ce0c09a697848dfc"
+  },
+  "no_native_or_network_execution": true,
+  "original_native7RED_and2PASS_not_repeated": true,
+  "reused_production_Ruff_format_mypy_PASS": true,
+  "source_unchanged_from_static_r1": "2fe9418537c0878627479af3e75c432ed726b965da8eeedafc24882b2aee1fee",
+  "status": "SCOPED_TEST_STATIC_R2_TERMINAL",
+  "test_module_AST_same_under_exact_AND_assert_split": true,
+  "tools": {
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/unit/ctl/test_risk_command.py",
+        "tests/unit/ctl/risk_support.py"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    }
+  }
+}

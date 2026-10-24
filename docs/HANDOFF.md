@@ -147,6 +147,58 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: concrete parallel progress, PR11 OPEN/DRAFT/unmerged:
+  https://github.com/prositesa/crypto/pull/11, R14sourceceee55c9bb1195a7b34a786e0be17ba7f833321b, only3 generators in2files.
+  Root independent diff/consumer/assertion review CLOSED, gate500eachPASS/static2PASS; original
+  assertions and62otherdefs unchanged. Immutable1255file archive ZIPd1231ba0ee25488dc3ffaef1f87b2085dac96b5e33f6c54694fa46b3eb63c1eb.
+  ONLY3 nativeLinux THOROUGH RUNNING PID21784/exec25305 at linux-archives/R14-PROPERTY-DOMAINS;
+  read thorough3-result.json for actual10000each before acceptance. Old33 and P5 not rerun.
+  H3 saved53479B test actually ran165=159PASS/6FAIL/0error/skip BEFORE production edits,97project
+  moduleorigins proved; selective six-function port fixed EXACT6failures, scopedstatic3PASS.
+  Originaltest preserved, post-fix165 and5causalreversecontrols underway on disjoint H3reviewcopy.
+  Independent peer found additional D17 boundary: scheduled EQUITY underlying labeledCRYPTO
+  can bypass near-transition0.5sizing brake. Builder establishing actual regressionbaseline then
+  minimal independent evaluate/verifier repair; finding staysOPEN until causalproof/review.
+  No wholefile replacement or oldpassingcampaignreplay. Integration180 ONEwholegate14096/76400
+  still separate; ARM926GREEN retained, main unchanged/usermerge only. PhaseNOTaccepted.
+  NEXT nativeONLY3result; H3newboundary/finalreview/nativeboundedproof then draftPR; current
+  wholegate terminal+exactledger. Future H4/V/SI1adoption/3productionfacts remain explicit.
+
+- 2026-10-24, Codex01a16a93 / win-naji: R14 property-domain source frozen and independently
+  reviewed on codex/r14-property-domains. ONLY3 existing generators in2testfiles broadened
+  with meaningful consumed inputs: exact same .1..1 brake interval, USD40..100 headroom,
+  six actual critical aggregate quality states. Original assertions identical; other62defs
+  unchanged; no product/profile/limit edits. Exact3 gate-profile PASS500each/0fail/0invalid;
+  Ruff/format/strictmypy2PASS. Positive controls observed, no vacuous rejection campaign.
+  Original native64PASS and33x10000 retained; finite100/61/120 are not relabeled accepted.
+  Evidence .cache/continuation-20261024/r14-property-domains/{final-verification,
+  scope-and-oracle-audit,root-independent-review}.json. NEXT immutable archive then native
+  Linux THOROUGH ONLY3 at10000each with exact current-Hypothesis statistics; no33/P5 repeat.
+  Peer cross-review and full integrated acceptance remain pending; current source180 full
+  gate runs separately without source mutation. Main changes only after user's PR merge.
+
+- 2026-10-24, Codex01a16a93 / win-naji: CLAIM two disjoint unfinished items BEFORE edits,
+  both review copies from publishedb154/source180 INSIDE originalCRYPTO, samecache/memory/sync.
+  R14 property-domain completion: codex/r14-property-domains at .claude/worktrees/codex-r14-properties,
+  kr4_review owns ONLY tests/unit/risk/test_engine_limit_properties.py (brakemonotonicity+P2least
+  leverage) and test_engine_gate_properties.py (P3realaggregatequality), localgenerationhelpers.
+  Approved native-domain proposal r14-thorough-domain-proposal.json: same brakeinterval.1..1 on
+  1e-4grid/orderedpairs; same USD40..100 headroom on.001grid;6actuallyconsumedcriticalfactstates
+  withdisjointhealthy/firstbad generation. No unusedseed/salt/sortduplicates, production/profile/
+  limit changes or finitewaiver. Old100/61/120exhaustionproof and33completed10000properties kept.
+  Runonly3changedproperties, recordactual10000perproperty; no repeated33campaign.
+  H3 paused hardening recovery: codex/p4-h3-recovery at .claude/worktrees/codex-p4-h3,
+  handoff_audit owns ONLY risk_evaluate.py/risk_verify.py +new test_hardening_gates.py. Reuse
+  saved53479byteH3test exactly and archivedsourcepatch, notnewcampaign; static165parametercombos
+  are NOT executionproof. Frozen actualassertionbaseline FIRST, isolateimport/fixtureINFRAas0;
+  selectiveport heldspecage/future, independentheldunjudgedproxydepth, underlyingsessiongate.
+  Preserve nativePUBLICrank, H1pending/recheck, H2exactcash, KR1account/settlement andscope contracts;
+  no wholefileoverwrite. AMD8guard/PAPERcontrols needactualexistingtrace, no inventedcoverage.
+  Rootsolegit/HANDOFF, crossindependentreviews afterstablesource; rootcanassigndisjointpeerreview.
+  Current180fullgate14096/76400 remains immutable/RUNNING, ARM926GREEN; no newduplicatefullgate.
+  NEXT mandatorysyncthenbuildersoperateonlyownedreviewcopy; focusedchecks/mutations/results,
+  publishdraftswithpendingfullacceptanceexplicit. Main usermerge only; no phasecompletionclaim.
+
 - 2026-10-24, Codex01a16a93 / win-naji: PR10 OPEN/DRAFT/unmerged, native KR6 foundation GREEN:
   https://github.com/prositesa/crypto/pull/10, source5ad6572d25bff3a2b1d291dba1576bd8de5194b7,
   linux-archives/KR6-FOUNDATION,117PASS/0fail/skip,1267pinsunchanged. Two new offlinepublicmodules,
@@ -6958,6 +7010,8 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+| R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; codex/r14-property-domains PR11 | Sourceceee55published, rootreview/static/gate500eachPASS. NativeONLY3THOROUGH21784/25305 RUNNING; old33+P5retained. Actual10000each criterion pending. |
+| P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/p4-h3-recovery | Real165baseline159P6F; preciseport6fixed/static3PASS. Independent D17near-sessionbrake boundary found, causalfix/review underway. FullnewH3/native proof pending; no wholefile replacement. |
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source180f343/1255 immutable,75failed-only nativePASS,ARM926GREEN. ONEfullgate14096/76400 RUNNING; readP4-INTEGRATED-COUNT result beforeanyrun. Phaseexit/finite3criterion stillOPEN, mainusermerge. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |

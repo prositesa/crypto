@@ -13,8 +13,8 @@ directions: the same records with the same fields in the same order and the same
 enum values, the same GUARD codes with the same kinds, and the same canonical bytes for the same
 value. Where the safe box has a venue (``Venue``) or a contract family (``Family``) of its own,
 this mirror uses the L0 enums ``venues.VenueId`` and ``contract_family.ContractFamily``, whose
-values the parity test requires to be equal. Kraken (si-design C25 and 6.D) is not a member of
-``VenueId`` yet; the per-venue maps are keyed by the existing ``VenueId``.
+values the parity test requires to be equal. Kraken (si-design C25 and 6.D) is a member of both
+since Kraken task KR0; the per-venue maps are keyed by ``VenueId``.
 
 The codec writes with ``canonical_json.canonical_bytes`` and reads with
 ``canonical_json.loads_strict`` (one canonical encoder for the program, GL 4.1), and refuses

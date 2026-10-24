@@ -3,6 +3,11 @@
 The factory owns a real config load, one Binance bundle and one clock probe.
 It neither creates transport credentials nor exposes a partially seeded result.
 Borrowed transport and clock lifetime remain with the caller on every failure.
+
+The risk composition root (task R11-C6) builds the read-only RiskEngine of such a runtime from
+the settings: ``policy_terms_from_settings`` (with decision D13, ``unkeyed_terms_from_settings``,
+for the terms no Phase 4 key governs), ``build_risk_engine`` (with the book's virtual leverage
+bound, ``PaperLeverageBound``) and the release identity ``risk_release_sha256`` (decision D8).
 """
 
 import hashlib
@@ -10,6 +15,7 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
+from pathlib import Path
 from types import (
     FunctionType,
     GetSetDescriptorType,
@@ -18,16 +24,18 @@ from types import (
     MethodType,
     ModuleType,
 )
-from typing import Literal, cast
+from typing import Final, Literal, cast
 
 from pydantic import BaseModel
 
 import trader.admin.ctl.clock_service as _clock_service_module
 import trader.config.keys as _keys_module
 import trader.config.settings as _settings_module
+import trader.risk as _risk_package
 import trader.risk.memory_store as _memory_store_module
 import trader.risk.paper_config as _paper_config_module
 import trader.risk.paper_guard as _paper_guard_module
+import trader_domain as _domain_package
 import trader_domain.canonical_json as _canonical_json_module
 import trader_domain.clock as _clock_module
 import trader_domain.clock_plan as _clock_plan_module
@@ -43,7 +51,7 @@ from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.endpoints import HostKind
 from trader.adapters.binance.market_client import BinanceMarketClient
 from trader.admin.ctl.clock_service import BinanceClockBundle
-from trader.admin.ctl.market_real_wiring import production_read_settings
+from trader.admin.ctl.public_settings import production_read_settings
 from trader.config.bootstrap import (
     BootstrapConfig,
     DashboardSection,
@@ -55,6 +63,8 @@ from trader.config.bootstrap import (
 from trader.config.keys import (
     DATA_MAX_AGE_DEPTH_SNAPSHOT_MS,
     DATA_MAX_AGE_INSTRUMENT_SPEC_MS,
+    DATA_MAX_AGE_MARK_MS,
+    DATA_MAX_AGE_MARK_REST_MS,
     EXEC_INTENT_TTL_S,
     EXEC_RISK_MAX_VERDICT_AGE_MS,
     PAPER_FEE_MAKER_RATE,
@@ -71,6 +81,22 @@ from trader.config.settings import Settings, build_settings
 from trader.config.vocab import ActorKind, IpcKind, KeyClass
 from trader.marketdata.clock_sync import RestTimeSource
 from trader.marketdata.restmeter import MeteredRest
+from trader.risk.engine import RiskEngine
+from trader.risk.inputs import (
+    FundingReader,
+    GuardSources,
+    LeverageBoundSource,
+    NativeStageA,
+    OperatingReader,
+    OwnedInstruments,
+    PolicyTerms,
+    QuoteReader,
+    RepositoryClock,
+    RiskCollector,
+    SyntheticBrackets,
+    VenueSources,
+    VenueStatusReader,
+)
 from trader.risk.memory_store import MemoryRiskRepository, OwnedClockController
 from trader.risk.paper_config import (
     _NATIVE_ABSENT,
@@ -135,6 +161,7 @@ from trader.risk.paper_guard import (
 from trader.risk.paper_guard import (
     _Shells as _GuardNativeShells,
 )
+from trader.risk.paper_leverage import PaperLeverageBound
 from trader.risk.virtual_account import (
     VirtualAccount,
     VirtualGenesisCommitted,
@@ -148,6 +175,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.paper_config import (
     PAPER_RISK_CONTROL_KEYS,
     PAPER_RISK_KEYS,
+    PaperConfigAvailability,
     PaperConfigKeyOrigin,
     PaperConfigRowOrigin,
     PaperConfigView,
@@ -162,10 +190,13 @@ from trader_domain.paper_config import (
     copy_paper_risk_selection,
     same_paper_risk_selection,
 )
+from trader_domain.risk_book import BookTerms
 from trader_domain.risk_ceilings import _PaperAmounts
+from trader_domain.risk_evaluate import GatePolicy
 from trader_domain.risk_inputs import _Input as _GuardInput
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import LiveStage, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
+    LIMIT_KEYS,
     FamilyLimits,
     LimitOrdering,
     LimitSetStatus,
@@ -173,11 +204,20 @@ from trader_domain.risk_limits import (
     RiskMethod,
     _Limits,
 )
+from trader_domain.risk_ports import (
+    CandleReader,
+    DepthSource,
+    InstrumentSource,
+    IntegritySource,
+    OutcomeReader,
+    SessionCalendar,
+)
 from trader_domain.risk_reservations import ReservationLedger
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import (
     VirtualAccountConfig,
     VirtualSeedOrigin,
+    VirtualStaticPosition,
     copy_virtual_account_config,
 )
 
@@ -297,7 +337,10 @@ def _copy_row(original: ConfigRow) -> ConfigRow:
 
 
 def _seed_config(
-    settings: Settings, rows: tuple[ConfigRow, ...], book: RiskBook
+    settings: Settings,
+    rows: tuple[ConfigRow, ...],
+    book: RiskBook,
+    static_positions: tuple[VirtualStaticPosition, ...] = (),
 ) -> VirtualAccountConfig:
     """Retain the actual loader's selected nonsecret scalar/version association."""
     name = PAPER_STARTING_EQUITY_USD.name
@@ -332,7 +375,9 @@ def _seed_config(
             actor_kind=row.actor.kind.value,
         )
     return copy_virtual_account_config(
-        VirtualAccountConfig(book=book, starting_equity_usd=capital, origin=origin)
+        VirtualAccountConfig(
+            book=book, starting_equity_usd=capital, origin=origin, static_positions=static_positions
+        )
     )
 
 
@@ -2011,7 +2056,11 @@ class _NativePaperConfiguration:
     """One original load and its own native bundle/probe/genesis invocation."""
 
     def __init__(
-        self, bootstrap: BootstrapConfig, rows: tuple[ConfigRow, ...], book: RiskBook
+        self,
+        bootstrap: BootstrapConfig,
+        rows: tuple[ConfigRow, ...],
+        book: RiskBook,
+        static_positions: tuple[VirtualStaticPosition, ...] = (),
     ) -> None:
         if type(self) is not _NativePaperConfiguration or hasattr(self, "invocation"):
             raise RuntimeError("native configured model invocation cannot be reinitialized")
@@ -2020,6 +2069,8 @@ class _NativePaperConfiguration:
             raise ValueError("native configured model supports PAPER and SIMULATION only")
         if type(rows) is not tuple:
             raise TypeError("original configuration rows must be a native tuple")
+        if type(static_positions) is not tuple:
+            raise TypeError("static positions must be a native tuple")
         # This invocation exists BEFORE the actual copies and loader call. No
         # constructor or completion operation accepts Settings as authority.
         self.invocation = object()
@@ -2038,6 +2089,7 @@ class _NativePaperConfiguration:
         self.settings = loaded
         self.rows = copied_rows
         self.book = book
+        self.static_positions = static_positions
         self.selection = _fee_selection(self.settings, copied_rows, book)
         self.risk_selection = project_risk(self.settings, copied_rows, book)
         self.bundle: BinanceClockBundle | None = None
@@ -2058,7 +2110,8 @@ class _NativePaperConfiguration:
         if not self.alive or self.stage != "LOADED" or self.bundle is not None:
             raise PaperConfigurationUnavailable("native configuration bundle stage is one-shot")
         self.stage = "BUILDING"
-        config = _seed_config(self.settings, self.rows, self.book)
+        config = _seed_config(self.settings, self.rows, self.book, self.static_positions)
+        self.static_positions = config.static_positions
         bundle = BinanceClockBundle(
             settings=production_read_settings(self.settings),
             transport=transport,
@@ -2115,6 +2168,7 @@ class _NativePaperConfiguration:
             "settings",
             "rows",
             "book",
+            "static_positions",
             "selection",
             "risk_selection",
             "graph",
@@ -2598,9 +2652,12 @@ async def build_virtual_account_runtime(
     clock: Clock,
     budgets: Mapping[HostKind, WeightBudget],
     book: RiskBook,
+    static_positions: tuple[VirtualStaticPosition, ...] = (),
 ) -> VirtualAccountRuntime:
     """Load full native settings, seed one book and retain configured-model custody.
 
+    Static positions are native construction data validated by VirtualAccountConfig before
+    bundle construction and genesis; the empty default keeps the original flat account.
     This retains one initial local guard profile, with no fee-tier,
     full RiskConfiguration or ENTRY claim.
     The borrowed transport/clock/budgets remain caller-owned on every failure.
@@ -2609,6 +2666,8 @@ async def build_virtual_account_runtime(
         raise ValueError("native flat genesis supports PAPER and SIMULATION only")
     if type(rows) is not tuple:
         raise TypeError("original configuration rows must be a native tuple")
+    if type(static_positions) is not tuple:
+        raise TypeError("static positions must be a native tuple")
     register_native = _REGISTER_PAPER_NATIVE
     activate_native = _ACTIVATE_PAPER_NATIVE
     validate_native = _NATIVE_COMPOSITION.validate
@@ -2616,7 +2675,7 @@ async def build_virtual_account_runtime(
     register_guard, activate_guard = _REGISTER_GUARD_NATIVE, _ACTIVATE_GUARD_NATIVE
     capture_guard, bind_guard = _CAPTURE_GUARD_NATIVE, _BIND_GUARD_NATIVE
     validate_guard = _NATIVE_GUARD_COMPOSITION.validate
-    source = _NativePaperConfiguration(bootstrap, rows, book)
+    source = _NativePaperConfiguration(bootstrap, rows, book, static_positions)
     finish_native = bind_finalizer(source)
     try:
         await source._materialize(transport, clock, budgets)  # noqa: SLF001 - fixed native custody operation
@@ -2670,3 +2729,361 @@ async def build_virtual_account_runtime(
         return VirtualAccountRuntime(clock_bundle=bundle, account=account, genesis=result.receipt)
     finally:
         finish_native()
+
+
+# ---------------------------------------------------------------------------------------------
+# The risk composition root (task R11-C6; P4:1119, 476)
+# ---------------------------------------------------------------------------------------------
+
+RISK_ENGINE_VERSION: Final = "p4-r11"
+"""The engine label of every verdict this composition gives (RiskVerdict.engine_version)."""
+RISK_RELEASE_SOURCES: Final = (("trader_domain", "risk_*.py"), ("trader/risk", "*.py"))
+"""Decision D8: the source files whose bytes name a release of the risk engine."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class UnkeyedTerms:
+    """The EvaluationPolicy terms that no Phase 4 key governs (task R11-C6).
+
+    ``policy_terms_from_settings`` reads every Phase 4 key a decision uses. These terms have no
+    Phase 4 key of their own: decision D13 (``unkeyed_terms_from_settings``) derives each from
+    existing keys or names its code constant and owner, and a caller may still state them all.
+    A None age is unknown and closes the gate that needs it (GatePolicy).
+
+    ``max_price_age_ns`` is the age a mark, an index, a last price, a 24 h volume, a book top or
+    a price impact may have (BookTerms; L0 also bounds the depth of its liquidity cap with it);
+    ``stop_slippage_bps`` the stop slippage that ``risk.inv.slippage_k`` multiplies (P4:686);
+    ``entry_slippage_bps`` the market-entry cap besides the family's ``max_slippage_bps`` of the
+    ceiling view (L0 takes the smaller, P4:1732) and the price-impact budget; then the ages of
+    the operating facts, of a native bracket table (a synthetic paper table needs none), of a
+    TradFi schedule and of an integrity fact, and whether the integrity gate is active.
+    """
+
+    max_price_age_ns: int
+    stop_slippage_bps: Decimal
+    entry_slippage_bps: Decimal
+    operating_max_age_ns: int | None
+    bracket_max_age_ns: int | None
+    schedule_max_age_ns: int | None
+    integrity_enabled: bool
+    integrity_max_age_ns: int | None
+
+    def __post_init__(self) -> None:
+        """Exact types; the ranges are checked where the terms are built (GatePolicy,
+        BookTerms, EvaluationPolicy)."""
+        age = (int, type(None))
+        fields: tuple[tuple[object, tuple[type, ...]], ...] = (
+            (self.max_price_age_ns, (int,)),
+            (self.stop_slippage_bps, (Decimal,)),
+            (self.entry_slippage_bps, (Decimal,)),
+            (self.operating_max_age_ns, age),
+            (self.bracket_max_age_ns, age),
+            (self.schedule_max_age_ns, age),
+            (self.integrity_enabled, (bool,)),
+            (self.integrity_max_age_ns, age),
+        )
+        if not all(type(value) in kinds for value, kinds in fields):
+            raise TypeError("unkeyed terms hold exact integers, Decimals and one Boolean")
+
+
+D13_STOP_SLIPPAGE_BPS: Final = Decimal(20)
+"""Decision D13: the stop slippage that ``risk.inv.slippage_k`` multiplies (P4:686), in bps of
+the stop: 10^4 x the guard's slippage allowance a = 0.002 (P4 AMENDMENT 8 section 2, the
+``CeilingView.slippage_allowance`` of the offline ceiling copy), so core's own loss per unit is
+never below the guard's a x S. No key exists; owner: this root, until P5 measures stop fills."""
+D13_ENTRY_SLIPPAGE_BPS: Final = Decimal(15)
+"""Decision D13: the market-entry cap and the price-impact budget (L0 takes the smaller of it
+and the view's family ``exec.entry.max_slippage_bps`` for the MARKET price, P4:1732): the
+smallest family value of the offline ceiling copy (CRYPTO_PERPETUAL 15 bps). No core key exists;
+owner: P5, which registers ``exec.entry.max_slippage_bps.<family>``. The price-impact budget
+(risk_evaluate's impact cap, risk_verify) reads this term alone, not its min with the view: a
+virtual guard reads only the offline copy today, so the two agree; once PAPER reads a mirrored
+CeilingSource (P4:1689, SI9/P5), the term must follow the selected view per decision (handed to
+SI9/P5)."""
+D13_TIER_TABLE_MAX_AGE_MS: Final = 3_600_000
+"""Decision D13: the longest age of a native bracket table: the safe box's fixed
+INSTRUMENTS_MAX_AGE_S 3600 (si-design G7: a tier table older than 1 h is VIEW_STALE). No key
+exists; owner: the safe box (SI). The bracket age is the shorter of it and
+``data.max_age_ms.instrument_spec``, so a raised metadata age never admits a table the guard
+calls stale (P4:1706, decide() at least as strict as the guard)."""
+D13_INTEGRITY_ENABLED: Final = False
+"""Decision D13: the market-integrity gate stays inactive (P4:1548, AMENDMENT 2: until the
+Phase 3 integrity verdict exists, by a HUMAN-owned row whose default is inactive; that row is not
+registered yet), so it reads no fact and needs no age; L0 notes it on every entry."""
+
+
+def unkeyed_terms_from_settings(settings: Settings) -> UnkeyedTerms:
+    """Decision D13: the unkeyed terms of ``settings``, each from existing keys (the shorter age
+    where several fit) or from a named code constant:
+
+    - ``max_price_age_ns``: min(``data.max_age_ms.mark``, ``data.max_age_ms.mark_rest``), the
+      Phase 3 ages of a streamed and a REST mark (``data.max_age_ms.book_top`` is a silence
+      floor, not an age);
+    - ``stop_slippage_bps`` and ``entry_slippage_bps``: ``D13_STOP_SLIPPAGE_BPS`` and
+      ``D13_ENTRY_SLIPPAGE_BPS``;
+    - ``operating_max_age_ns``: min(``recon.account_max_age_ms``,
+      ``risk.guard.facts_max_age_ms``): a venue's operating facts carry its reconciled account
+      state and repeat the guard's own state facts (withdrawal permission, M3);
+    - ``schedule_max_age_ns``: ``data.max_age_ms.instrument_spec``, the age of an instrument's
+      other exchange metadata (the TradFi schedule, which Phase 3 reads every 30 minutes);
+    - ``bracket_max_age_ns``: min(``data.max_age_ms.instrument_spec``,
+      ``D13_TIER_TABLE_MAX_AGE_MS``), a native bracket table never older than the guard admits;
+    - ``integrity_enabled`` ``D13_INTEGRITY_ENABLED`` with no ``integrity_max_age_ns``.
+
+    Raises:
+        TypeError: ``settings`` is not exact.
+        PaperConfigurationUnavailable: an age key lost its original integer type.
+    """
+    if type(settings) is not Settings:
+        raise TypeError("decision D13 reads exact Settings")
+    integer = _RISK_INTEGER_NATIVE
+    price = min(
+        integer(settings, DATA_MAX_AGE_MARK_MS.name),
+        integer(settings, DATA_MAX_AGE_MARK_REST_MS.name),
+    )
+    operating = min(
+        integer(settings, RECON_ACCOUNT_MAX_AGE_MS.name),
+        integer(settings, RISK_GUARD_FACTS_MAX_AGE_MS.name),
+    )
+    metadata = integer(settings, DATA_MAX_AGE_INSTRUMENT_SPEC_MS.name)
+    return UnkeyedTerms(
+        max_price_age_ns=price * 1_000_000,
+        stop_slippage_bps=D13_STOP_SLIPPAGE_BPS,
+        entry_slippage_bps=D13_ENTRY_SLIPPAGE_BPS,
+        operating_max_age_ns=operating * 1_000_000,
+        bracket_max_age_ns=min(metadata, D13_TIER_TABLE_MAX_AGE_MS) * 1_000_000,
+        schedule_max_age_ns=metadata * 1_000_000,
+        integrity_enabled=D13_INTEGRITY_ENABLED,
+        integrity_max_age_ns=None,
+    )
+
+
+def policy_terms_from_settings(
+    settings: Settings, *, unkeyed: UnkeyedTerms | None = None
+) -> PolicyTerms:
+    """The PolicyTerms of ``settings`` (task R11-C6).
+
+    From the keys: the method constants ``risk.inv.*`` (RiskMethod.from_values), the funding
+    intervals among them; ``exec.intent.ttl_s``, ``exec.risk.max_verdict_age_ms``,
+    ``risk.guard.facts_max_age_ms``, ``risk.guard.authority_margin_ms``,
+    ``risk.guard.fence_margin``, ``recon.account_max_age_ms`` and both ``data.max_age_ms.*``
+    through the projection of the configured model's controls (``_risk_controls``), so the
+    terms equal the controls a virtual book's commit checks (paper_config.py
+    ``_check_risk_model``). ``unkeyed`` states the terms no Phase 4 key governs; None takes
+    decision D13's (``unkeyed_terms_from_settings`` of the same settings).
+
+    Fixed here: no stress move or cluster (the collector binds each entry's own from its Stage A
+    graph); no further downward multiplier (amendment 2's event multiplier and D-08 have no
+    producer; L0 applies the RK-41 brakes itself); the standard path, not the fast one; the
+    CONTROLLED stage (read on LIVE only, which this root never builds); no fee observation age
+    (a virtual book's fees are its configured model, P4:1334; LIVE fees are P5 H5-09's); no
+    venue margin terms (Bybit and OKX only) and no canary.other_venues policy (SI28).
+
+    Raises:
+        TypeError: ``settings`` or ``unkeyed`` is not exact.
+        ValueError: a method constant or a term lies outside its range.
+        PaperConfigurationUnavailable: a control lost its original type.
+    """
+    if type(settings) is not Settings or (
+        unkeyed is not None and type(unkeyed) is not UnkeyedTerms
+    ):
+        raise TypeError("policy terms need exact Settings and UnkeyedTerms")
+    if unkeyed is None:
+        unkeyed = unkeyed_terms_from_settings(settings)
+    method = _METHOD_FROM_VALUES_NATIVE(settings.values)
+    controls = _RISK_CONTROLS_NATIVE(settings)
+    return PolicyTerms(
+        method=method,
+        book_terms=BookTerms(
+            max_account_age_ns=controls.account_max_age_ns,
+            max_price_age_ns=unkeyed.max_price_age_ns,
+            stress_moves={},
+            clusters=(),
+        ),
+        intent_ttl_ns=controls.intent_ttl_ns,
+        verdict_max_age_ns=controls.execution_verdict_max_age_ns,
+        max_guard_age_ns=controls.facts_max_age_ns,
+        authority_margin_ns=controls.authority_margin_ns,
+        stop_slippage_bps=unkeyed.stop_slippage_bps,
+        entry_slippage_bps=unkeyed.entry_slippage_bps,
+        funding_intervals=method.funding_intervals,
+        live_stage=LiveStage.CONTROLLED,
+        downward_multipliers=(),
+        fence_margin=controls.fence_margin,
+        fast=False,
+        engine_version=RISK_ENGINE_VERSION,
+        gate_policy=GatePolicy(
+            instrument_max_age_ns=controls.instrument_max_age_ns,
+            depth_snapshot_max_age_ns=controls.depth_snapshot_max_age_ns,
+            operating_max_age_ns=unkeyed.operating_max_age_ns,
+            fee_max_age_ns=None,
+            bracket_max_age_ns=unkeyed.bracket_max_age_ns,
+            schedule_max_age_ns=unkeyed.schedule_max_age_ns,
+            integrity_enabled=unkeyed.integrity_enabled,
+            integrity_max_age_ns=unkeyed.integrity_max_age_ns,
+        ),
+    )
+
+
+def _offline_limits(settings: Settings) -> RiskLimitSet:
+    """The core working limits: every ``risk.limits.*`` key through RiskLimitSet.from_values,
+    USER_SET once any of them has a row (the configured model's own rule, ``_risk_selection``)."""
+    status = (
+        LimitSetStatus.USER_SET
+        if any(settings.versions.get(name, 0) != 0 for name in LIMIT_KEYS)
+        else LimitSetStatus.REGISTRY_DEFAULT
+    )
+    return _LIMITS_FROM_VALUES_NATIVE(settings.values, status=status)
+
+
+def _configured_model(
+    settings: Settings, runtime: VirtualAccountRuntime, terms: PolicyTerms, limits: RiskLimitSet
+) -> PaperConfigurationOwner:
+    """The runtime's ACTIVE configured model, refused unless it was loaded from these same
+    settings: its starting equity (``paper.starting_equity_usd``), its fee rates
+    (``paper.fee.*``), its hard limits and their status (the content hash leaves the status
+    out), method constants and controls. A preview never mixes two configurations, and the
+    commit of a virtual book checks the same operands against this model (paper_config.py
+    ``_check_risk_model``)."""
+    owner = runtime.configuration
+    view = None if owner is None else owner.capture()
+    selection = None if owner is None else owner.risk_selection()
+    activation = None if view is None else view.activation
+    if (
+        owner is None
+        or view is None
+        or view.availability is not PaperConfigAvailability.ACTIVE
+        or activation is None
+        or selection is None
+    ):
+        raise PaperConfigurationUnavailable("the runtime has no active configured model")
+    values, fees = settings.values, activation.payload.selection
+    if (
+        runtime.genesis.genesis.starting_equity_usd != values[PAPER_STARTING_EQUITY_USD.name]
+        or fees.maker_rate != values[PAPER_FEE_MAKER_RATE.name]
+        or fees.taker_rate != values[PAPER_FEE_TAKER_RATE.name]
+        or selection.configured_limits.content_hash != limits.content_hash
+        or selection.configured_limits.status is not limits.status
+        or selection.method != terms.method
+        or selection.controls != _RISK_CONTROLS_NATIVE(settings)
+    ):
+        raise ValueError("the runtime was built from other settings")
+    return owner
+
+
+def build_risk_engine(  # noqa: PLR0913 - the injected hub ports of one composition root
+    settings: Settings,
+    runtime: VirtualAccountRuntime,
+    *,
+    unkeyed: UnkeyedTerms | None = None,
+    operating: OperatingReader,
+    quotes: QuoteReader,
+    funding: FundingReader,
+    status: VenueStatusReader,
+    candles: CandleReader,
+    depth: DepthSource,
+    sessions: SessionCalendar,
+    instruments: InstrumentSource | None = None,
+    integrity: IntegritySource | None = None,
+    stage_a: Callable[[TradeIntent], NativeStageA] | None = None,
+    leverage: LeverageBoundSource | None = None,
+    outcomes: OutcomeReader | None = None,
+) -> RiskEngine:
+    """The read-only RiskEngine of one virtual runtime, composed from ``settings`` (R11-C6).
+
+    One production wiring of RiskEngine and the C5 RiskCollector over the runtime's own
+    sources: its VirtualAccount (the account port), its PaperConfigurationOwner (the configured
+    fees), its PaperGuardOwner (the book's virtual guard), the synthetic paper bracket tables,
+    the owned native risk listings unless ``instruments`` is given, and its RepositoryClock (the
+    decision moment). The book's leverage bound is ``PaperLeverageBound`` over that guard, those
+    brackets and that clock unless ``leverage`` is given (gap G1). The policy terms and the core
+    working limits come from ``settings``, the terms no key governs from decision D13 unless
+    ``unkeyed`` is given, and the runtime must have been built from the same settings
+    (``_configured_model``).
+
+    Injected (R12 wires them): the Phase 3 hub's projections (quotes, funding, venue status,
+    bars, depth, schedule, integrity), the global operating facts, Stage A and the trade
+    outcomes. Binance is the one connected venue. The engine evaluates, reserves and commits in
+    its memory repository and sends nothing; the root computes ``risk_release_sha256()`` once
+    per build and passes it as the engine's ``release_sha256`` (decision D8), which every
+    executable answer binds.
+
+    Raises:
+        TypeError: ``settings`` or ``runtime`` is not exact, or a port does not serve its slot.
+        ValueError: ``runtime`` was built from other settings, or a term lies out of range.
+        PaperConfigurationUnavailable: the runtime has no active configured model.
+    """
+    if type(settings) is not Settings or type(runtime) is not VirtualAccountRuntime:
+        raise TypeError("the risk engine composes exact Settings and a VirtualAccountRuntime")
+    book, repository = runtime.genesis.book, runtime.clock_bundle.repository
+    terms = policy_terms_from_settings(settings, unkeyed=unkeyed)
+    limits = _offline_limits(settings)
+    fees = _configured_model(settings, runtime, terms, limits)
+    owned = OwnedInstruments(repository.market_source()) if instruments is None else instruments
+    guard, brackets, clock = runtime.guard, SyntheticBrackets(owned), RepositoryClock(repository)
+    if leverage is None and guard is not None:
+        leverage = PaperLeverageBound(book, guard=guard, brackets=brackets, clock=clock)
+    venue = VenueSources(
+        account=runtime.account,
+        instruments=owned,
+        brackets=brackets,
+        fees=fees,
+        candles=candles,
+        depth=depth,
+        sessions=sessions,
+        quotes=quotes,
+        funding=funding,
+        status=status,
+        integrity=integrity,
+    )
+    collector = RiskCollector(
+        repository,
+        venues={VenueId.BINANCE: venue},
+        operating=operating,
+        clock=clock,
+        terms=terms,
+        offline_limits=limits,
+        guards=GuardSources(
+            virtual=None if guard is None else {book: guard},
+            virtual_leverage=None if leverage is None else {book: leverage},
+        ),
+        stage_a=stage_a,
+        outcomes=outcomes,
+    )
+    return RiskEngine(repository, collector, release_sha256=risk_release_sha256())
+
+
+def risk_release_sha256(source_root: Path | None = None) -> str:
+    """Decision D8: the release identity of the risk engine for its stored decision contexts.
+
+    The SHA-256 over the files ``trader_domain/risk_*.py`` and ``trader/risk/*.py`` under
+    ``source_root`` (default: the source tree the running ``trader_domain`` and ``trader.risk``
+    were imported from), sorted by their relative POSIX path. Each file enters as its path, its
+    byte length and its exact bytes (nothing is normalized: the repository keeps LF on every
+    platform), so an edited, renamed or moved file changes the identity and two framings never
+    collide. It names the code; it is no producer or release authority (risk_replay.py).
+
+    Raises:
+        ValueError: the two packages come from different trees, or a source folder is empty.
+        OSError: a source file cannot be read.
+    """
+    if source_root is None:
+        root = Path(_domain_package.__file__).resolve().parent.parent
+        if Path(_risk_package.__file__).resolve().parent != root / "trader" / "risk":
+            raise ValueError("trader_domain and trader.risk come from different source trees")
+    else:
+        root = source_root
+    files: list[tuple[str, Path]] = []
+    for folder, pattern in RISK_RELEASE_SOURCES:
+        found = [
+            (path.relative_to(root).as_posix(), path) for path in (root / folder).glob(pattern)
+        ]
+        if not found:
+            raise ValueError(f"no {pattern} source under {folder}")
+        files.extend(found)
+    digest = hashlib.sha256()
+    for name, path in sorted(files):
+        data = path.read_bytes()
+        digest.update(name.encode("utf-8") + b"\0" + str(len(data)).encode("ascii") + b"\0")
+        digest.update(data)
+    return digest.hexdigest()

@@ -42,7 +42,17 @@ Part three, task R6 (sizing):
 * KL (M§26, M§44): one more closed loss never raises the Kelly cap of the evidence ladder, the
   plan's LIVE counterexample included.
 
-Oracles are ``fractions.Fraction`` (``money_support``, ``stats_support``) and never call the engine.
+Part four, multi-venue task MV14c (the aggregate arithmetic across venues, .cache/mv-design/PLAN.md
+section 4.4 and task MV14):
+
+* MVP-6, flow neutrality: activating, funding, draining and removing venues moves units, R and E
+  by the flow in the venue's and the AGGREGATE NAV ledger alike, never NAV, its high-water mark,
+  the drawdown or R - E (the plan's COMPUTED golden of 600, 570 and a 200 USD venue included).
+* MVP-7, identity: the AGGREGATE book of a book across venues is the sum of its venue books,
+  metric by metric, and E_agg the sum of the fresh venues' E_v (rule MV-0).
+
+Oracles are ``fractions.Fraction`` (``money_support``, ``stats_support``, the book oracle
+``strategies.oracle_rows``) and never call the engine.
 Tables, positions and scenario sets are built by construction, nothing is filtered; edges are
 ``@example`` cases.
 """
@@ -73,10 +83,29 @@ from tests.unit.risk.money_support import (
     toward_entry,
 )
 from tests.unit.risk.stats_support import ceil_quantum, oracle_components, oracle_cvar
+from tests.unit.risk.strategies import (
+    MV_ACCOUNT_AGE_NS,
+    MV_VENUES,
+    MvDraw,
+    mv_draws,
+    mv_world_of,
+    oracle_equity,
+    oracle_fresh,
+    oracle_rows,
+)
 from tests.unit.risk.support import CREATED_UTC_NS, make_limits, make_method
 from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType, PositionDirection
+from trader_domain.risk_aggregate import (
+    VenueLedgers,
+    activate_venue,
+    aggregate_equity,
+    remove_venue,
+    venue_flow,
+    venue_standings,
+)
+from trader_domain.risk_book import RiskScope, book_exposures, book_metrics, equity_for_sizing
 from trader_domain.risk_inputs import (
     BracketBasis,
     BracketSource,
@@ -107,6 +136,7 @@ from trader_domain.risk_sizing import (
     kelly_terms,
     vol_multiplier,
 )
+from trader_domain.risk_state import NavLedger
 from trader_domain.risk_stats import (
     RATIO_QUANTUM,
     CorrelationMatrix,
@@ -122,7 +152,7 @@ from trader_domain.risk_stats import (
     stress_loss,
 )
 from trader_domain.venue_liquidation import VenueMarginTerms
-from trader_domain.venues import MarginModel
+from trader_domain.venues import MarginModel, VenueId
 
 LONG: Final = PositionDirection.LONG
 SHORT: Final = PositionDirection.SHORT
@@ -1053,3 +1083,180 @@ def test_kl_one_more_loss_never_raises_the_kelly_cap(
         now_utc_ns=CREATED_UTC_NS + 3 * week, at_closed_equity_high=highs[1], pooled_cap=None,
     )  # fmt: skip
     assert after.cap <= before.cap <= LIMITS.max_risk_per_trade_fraction
+
+
+# --- Part four (multi-venue task MV14c): the aggregate arithmetic across venues ----------------
+
+_MV_EVENTS: Final = ("activate", "mark", "deposit", "withdraw", "remove")
+
+
+def _assert_flow_neutral(before: NavLedger, after: NavLedger, amount: Fraction) -> None:
+    """A flow of ``amount`` moved units by amount / NAV, R and E by amount, and nothing else."""
+    assert after.nav == before.nav
+    assert after.hwm_nav == before.hwm_nav
+    assert after.drawdown == before.drawdown
+    assert Fraction(after.equity) == Fraction(before.equity) + amount
+    assert Fraction(after.reference_capital) == Fraction(before.reference_capital) + amount
+    assert (Fraction(after.reference_capital) - Fraction(after.equity)) == (
+        Fraction(before.reference_capital) - Fraction(before.equity)
+    )
+    assert after.units.fraction == before.units.fraction + amount / before.nav.fraction
+
+
+@given(
+    events=st.lists(
+        st.tuples(
+            st.sampled_from(_MV_EVENTS),
+            st.sampled_from(MV_VENUES),
+            st.integers(min_value=1, max_value=10**8),
+        ),
+        max_size=14,
+    )
+)
+@example(
+    events=[
+        ("activate", VenueId.BINANCE, 60_000),
+        ("mark", VenueId.BINANCE, 57_000),
+        ("activate", VenueId.BYBIT, 20_000),
+    ]
+)
+@example(
+    events=[
+        ("activate", VenueId.BINANCE, 60_000),
+        ("activate", VenueId.OKX, 10_000),
+        ("mark", VenueId.OKX, 5_000),
+        ("withdraw", VenueId.OKX, 4_999),
+        ("deposit", VenueId.BINANCE, 1),
+        ("remove", VenueId.OKX, 1),
+        ("remove", VenueId.BINANCE, 1),
+    ]
+)
+def test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e(
+    events: list[tuple[str, VenueId, int]],
+) -> None:
+    """MVP-6, flow neutrality (plan 4.4 NAV ledger per scope): venues are activated, marked,
+    funded, drained and removed in any order, each amount in cents (a withdrawal leaves at least
+    a cent; the AGGREGATE ledger is marked at the venues' summed equity). Every flow, the
+    activation of a venue (its equity enters the AGGREGATE ledger) and its removal (it leaves)
+    included, moves the units by F / NAV and R and E by F, in the venue's ledger and the
+    AGGREGATE ledger alike, and never NAV, its high-water mark, the drawdown or R - E (the Fraction
+    oracle). The plan's COMPUTED golden is the first example: 600 USD falls to 570 (NAV 19/20,
+    drawdown 1/20) and a 200 USD venue joins: NAV 19/20, drawdown 1/20."""
+    venues: dict[VenueId, NavLedger] = {}
+    whole: NavLedger | None = None
+    for kind, venue, cents in events:
+        amount = Decimal(cents) / 100
+        if kind == "activate":
+            whole = _mv_activate(venues, whole, venue, amount)
+        elif venue in venues and whole is not None:
+            whole = _mv_venue_event(venues, whole, kind, venue, amount)
+    if whole is not None:
+        assert whole.equity == sum((item.equity for item in venues.values()), Decimal(0))
+
+
+def _mv_activate(
+    venues: dict[VenueId, NavLedger], whole: NavLedger | None, venue: VenueId, amount: Decimal
+) -> NavLedger | None:
+    """``venue`` joins with ``amount`` (once): its ledger starts at NAV 1 and the AGGREGATE
+    ledger takes the amount as a flow (the first venue starts it). The AGGREGATE ledger after."""
+    if venue in venues:
+        return whole
+    joined = activate_venue(whole, equity=amount)
+    assert joined.venue == NavLedger.start(amount)
+    if whole is None:
+        assert joined.aggregate == NavLedger.start(amount)
+    else:
+        _assert_flow_neutral(whole, joined.aggregate, Fraction(amount))
+    venues[venue] = joined.venue
+    return joined.aggregate
+
+
+def _mv_venue_event(
+    venues: dict[VenueId, NavLedger], whole: NavLedger, kind: str, venue: VenueId, amount: Decimal
+) -> NavLedger | None:
+    """A mark (the AGGREGATE ledger marked at the summed equity), a removal (the venue leaves with
+    its equity) or a deposit or withdrawal (a withdrawal leaves at least a cent) on an active
+    venue, checked by the oracle. The AGGREGATE ledger after it (None once the last venue left)."""
+    held = venues[venue]
+    if kind == "mark":
+        venues[venue] = held.mark(amount)
+        return whole.mark(sum((item.equity for item in venues.values()), Decimal(0)))
+    if kind == "remove":
+        rest = remove_venue(whole, venue=held)
+        del venues[venue]
+        if venues:
+            assert rest is not None
+            _assert_flow_neutral(whole, rest, -Fraction(held.equity))
+        else:
+            assert rest is None
+        return rest
+    flow = amount if kind == "deposit" else -min(amount, held.equity - Decimal("0.01"))
+    if flow == 0:
+        return whole
+    moved = venue_flow(VenueLedgers(held, whole), flow)
+    _assert_flow_neutral(held, moved.venue, Fraction(flow))
+    _assert_flow_neutral(whole, moved.aggregate, Fraction(flow))
+    venues[venue] = moved.venue
+    return moved.aggregate
+
+
+_MV_METRIC_SUMS: Final = (
+    "gross",
+    "net",
+    "long_side",
+    "short_side",
+    "open_risk",
+    "stress",
+    "margin",
+)
+
+
+@given(draw=mv_draws(max_rows=5))
+def test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books(draw: MvDraw) -> None:
+    """MVP-7, identity (plan 4.4: "aggregate usage = sum of venue usage when all are fresh"): on
+    a book across one to three venues, every additive AGGREGATE metric (gross, net and its two
+    sides, open risk, stress, margin; each coin's, cluster's and family's) is the sum of the venues'
+    metrics, the counted instruments are their union, and each equals the Fraction oracle of the
+    raw rows; E_agg is the sum of the fresh venues' E_v (rule MV-0: equal to the oracle's sum of
+    min(wallet, margin balance) over the fresh accounts), with every venue fresh or stale as the
+    oracle reads its stamp."""
+    world = mv_world_of(draw)
+    inputs, terms = world.inputs, world.policy.book_terms
+    rows = book_exposures(inputs, terms)
+    whole = book_metrics(scope=RiskScope.aggregate(), equity=Decimal(1), exposures=rows)
+    parts = [
+        book_metrics(scope=RiskScope.of_venue(venue), equity=Decimal(1), exposures=rows)
+        for venue in world.venues
+    ]
+    for name in _MV_METRIC_SUMS:
+        assert Fraction(getattr(whole, name)) == sum(
+            (Fraction(getattr(part, name)) for part in parts), Fraction(0)
+        )
+    for name in ("underlyings", "clusters", "families"):
+        keys = set(getattr(whole, name))
+        assert keys == set().union(*(set(getattr(part, name)) for part in parts))
+    for coin, use in whole.underlyings.items():
+        held = [part.underlyings[coin] for part in parts if coin in part.underlyings]
+        assert Fraction(use.gross) == sum((Fraction(item.gross) for item in held), Fraction(0))
+        assert Fraction(use.risk) == sum((Fraction(item.risk) for item in held), Fraction(0))
+    for cluster, used in whole.clusters.items():
+        assert Fraction(used) == sum(
+            (Fraction(part.clusters.get(cluster, 0)) for part in parts), Fraction(0)
+        )
+    assert whole.counted == frozenset().union(*(part.counted for part in parts))
+    oracle = oracle_rows(inputs)
+    assert Fraction(whole.gross) == sum((row.notional for row in oracle), Fraction(0))
+    assert Fraction(whole.net) == sum((row.delta for row in oracle), Fraction(0))
+    assert Fraction(whole.open_risk) == sum((row.risk for row in oracle), Fraction(0))
+    assert Fraction(whole.stress) == sum((row.stress for row in oracle), Fraction(0))
+    assert Fraction(whole.margin) == sum((row.margin for row in oracle), Fraction(0))
+    assert whole.counted == {row.key for row in oracle}
+    fresh = oracle_fresh(inputs)
+    standing = aggregate_equity(venue_standings(inputs, terms, max_state_age_ns=MV_ACCOUNT_AGE_NS))
+    assert set(standing.fresh) == fresh
+    assert set(standing.stale) == set(world.venues) - fresh
+    assert Fraction(standing.value) == oracle_equity(inputs, fresh)
+    assert Fraction(standing.value) == sum(
+        (Fraction(equity_for_sizing(inputs, RiskScope.of_venue(venue), terms)) for venue in fresh),
+        Fraction(0),
+    )

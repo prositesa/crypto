@@ -570,7 +570,12 @@ def test_guard_maintenance_covers_the_bound_tier_after_entry() -> None:
         )
 
 
-def test_fresher_real_bracket_source_wins_before_source_tie_breaking() -> None:
+@pytest.mark.parametrize(
+    "newer_source", [BracketSource.CONTRACT_INFO_PUSH, BracketSource.VENUE_PUBLIC_READ]
+)
+def test_fresher_real_bracket_source_wins_before_source_tie_breaking(
+    newer_source: BracketSource,
+) -> None:
     intent, inputs, limits, current, derived, policy, answer = _case()
     assert answer.approval is not None
     assert answer.approval.provenance is not None
@@ -579,9 +584,7 @@ def test_fresher_real_bracket_source_wins_before_source_tie_breaking() -> None:
     signed = table.model_copy(
         update={"source": BracketSource.SIGNED_READ, "as_of_utc_ns": NOW_UTC_NS - 2}
     )
-    pushed = table.model_copy(
-        update={"source": BracketSource.CONTRACT_INFO_PUSH, "as_of_utc_ns": NOW_UTC_NS - 1}
-    )
+    pushed = table.model_copy(update={"source": newer_source, "as_of_utc_ns": NOW_UTC_NS - 1})
     inputs = inputs.model_copy(update={"brackets": (signed, pushed, table)})
     for cited, expected in ((pushed, True), (signed, False)):
         bracket_hash = canonical_sha256(cited.model_dump())
@@ -612,6 +615,124 @@ def test_fresher_real_bracket_source_wins_before_source_tie_breaking() -> None:
                 GateAnswer(verdict=verdict, approval=approval),
             )
             is expected
+        )
+
+
+@pytest.mark.parametrize(
+    ("preferred", "other"),
+    [
+        (BracketSource.SIGNED_READ, BracketSource.VENUE_PUBLIC_READ),
+        (BracketSource.VENUE_PUBLIC_READ, BracketSource.CONTRACT_INFO_PUSH),
+    ],
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_independent_verifier_pins_public_bracket_provenance_at_equal_time(
+    preferred: BracketSource, other: BracketSource, *, reverse: bool
+) -> None:
+    intent, inputs, limits, current, derived, policy, answer = _case()
+    assert answer.approval is not None
+    assert answer.approval.provenance is not None
+    assert policy.guard_leverage is not None
+    original = inputs.brackets[0]
+    high = original.model_copy(update={"source": preferred, "as_of_utc_ns": NOW_UTC_NS})
+    low = original.model_copy(update={"source": other, "as_of_utc_ns": NOW_UTC_NS})
+    tables = (low, high, original) if reverse else (high, low, original)
+    inputs = inputs.model_copy(update={"brackets": tables})
+    for cited, expected in ((high, True), (low, False)):
+        bracket_hash = canonical_sha256(cited.model_dump())
+        bound = policy.guard_leverage.model_copy(update={"bracket_sha256": bracket_hash})
+        policy = replace(policy, guard_leverage=bound)
+        verdict = answer.verdict.model_copy(
+            update={
+                "inputs_hash": canonical_sha256(inputs.model_dump()),
+                "policy_hash": policy.policy_hash,
+            }
+        )
+        provenance = answer.approval.provenance.model_copy(update={"bracket_sha256": bracket_hash})
+        approval = answer.approval.model_copy(
+            update={
+                "inputs_hash": verdict.inputs_hash,
+                "verdict_hash": verdict.verdict_hash,
+                "provenance": provenance,
+            }
+        ).sealed()
+        assert (
+            verify_approval(
+                intent,
+                inputs,
+                limits,
+                current,
+                derived,
+                policy,
+                GateAnswer(verdict=verdict, approval=approval),
+            )
+            is expected
+        )
+
+
+@pytest.mark.parametrize(
+    ("age_ns", "fresh"),
+    [(0, True), (10_000_000_000, True), (10_000_000_001, False), (-1, False)],
+    ids=["current", "oldest-admissible", "stale-by-one-ns", "future-by-one-ns"],
+)
+def test_public_bracket_read_freshness_is_enforced_by_evaluator_and_verifier(
+    age_ns: int, *, fresh: bool
+) -> None:
+    intent, inputs, limits, current, derived, policy, original = _case()
+    assert policy.gate_policy is not None
+    assert policy.gate_policy.bracket_max_age_ns == 10_000_000_000
+    assert policy.guard_leverage is not None
+    table = inputs.brackets[0].model_copy(
+        update={
+            "source": BracketSource.VENUE_PUBLIC_READ,
+            "as_of_utc_ns": NOW_UTC_NS - age_ns,
+        }
+    )
+    bracket_hash = canonical_sha256(table.model_dump())
+    inputs = inputs.model_copy(update={"brackets": (table,)})
+    policy = replace(
+        policy,
+        guard_leverage=policy.guard_leverage.model_copy(update={"bracket_sha256": bracket_hash}),
+    )
+    report = evaluate_gates(intent, inputs, limits, current, policy)
+    assert report.open is fresh, report.codes
+    evaluated = evaluate(intent, inputs, limits, current, derived, policy)
+    if fresh:
+        assert evaluated.approval is not None, evaluated.verdict.reason_codes
+        assert evaluated.approval.provenance is not None
+        assert evaluated.approval.provenance.bracket_sha256 == bracket_hash
+        assert verify_approval(intent, inputs, limits, current, derived, policy, evaluated)
+    else:
+        assert RiskCode.CALC_FAILURE in report.codes
+        assert evaluated.approval is None
+        assert RiskCode.CALC_FAILURE in evaluated.verdict.reason_codes
+        # Repair every seal so the independent check must reject the table's timestamp itself.
+        assert original.approval is not None
+        assert original.approval.provenance is not None
+        verdict = original.verdict.model_copy(
+            update={
+                "inputs_hash": canonical_sha256(inputs.model_dump()),
+                "policy_hash": policy.policy_hash,
+            }
+        )
+        provenance = original.approval.provenance.model_copy(
+            update={"bracket_sha256": bracket_hash}
+        )
+        approval = original.approval.model_copy(
+            update={
+                "inputs_hash": verdict.inputs_hash,
+                "verdict_hash": verdict.verdict_hash,
+                "provenance": provenance,
+            }
+        ).sealed()
+        assert not verify_approval(
+            intent,
+            inputs,
+            limits,
+            current,
+            derived,
+            policy,
+            GateAnswer(verdict=verdict, approval=approval),
         )
 
 

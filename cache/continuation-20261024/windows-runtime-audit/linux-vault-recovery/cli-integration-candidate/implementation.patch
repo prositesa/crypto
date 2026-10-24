@@ -1,0 +1,1701 @@
+--- a/src/trader/admin/ctl/entry.py
++++ b/src/trader/admin/ctl/entry.py
+@@ -1,83 +1,133 @@
+-"""The composition root of the command line: Vault, clock, console, exchange, market data hub, risk.
++"""Public-first CLI and lazily guarded Linux CORE composition.
+ 
+-Owner document: ARCHITECTURE.md AR-R-01 (composition roots build the adapter and hand it in),
+-    SECURITY.md SC-D03, DEPLOYMENT_DESKTOP.md DP-W2; the Phase 3 design of 2026-10-10 (task T16);
+-    the Phase 4 plan of 2026-10-15, task R12 ("no vault, signed read or write verb anywhere").
+-Filled in: Phase 2 (AR-P-02). Phase 3 (AR-P-03) routes the ``market`` group. Phase 4 (AR-P-04),
+-    task R12, routes the ``risk`` group.
+-
+-``main`` is the console entry point (``python -m trader.admin.ctl``). The ``market`` group is routed
+-FIRST: it needs no key, so it builds no Vault, no key manager and no console guard (it reads no
+-environment either); it gets a clock, two masked output streams and the market data wiring
+-(``BinanceMarketWiring``). The ``risk`` group is routed the same way, before the Vault, to its own
+-route ``risk.main``: two masked output streams that do not come from the Vault package and the
+-offline wiring (``OfflineLimitsWiring``: the registry's limit set and core's offline copy of his
+-ceilings; nothing is read from a key, an exchange or a file it was not given). Every other group
+-builds the Windows Vault (a Credential Manager namespace; nothing is read until a command asks),
+-the host clock, the process console and the production wiring, then runs the command line. This
+-is the one module that imports the Windows implementation of the Vault and the production hosts,
+-so the dispatcher and the commands stay testable with fakes. Until the Linux port's lazy vault
+-factory (task L6), importing this module loads the Windows vault, so ``python -m trader.admin.ctl
+-risk ...`` loads no Vault module only once ``__main__`` routes the group to ``risk.main`` before it
+-imports this module (lead decision D-R12-2); ``risk.main`` itself loads none (a test lists them).
++Owner: ARCHITECTURE AR-R-01, Linux plan L6, Phase4 R12, Q-SI3-1/A3.
++Public market/risk paths import no Vault or credentialed dispatcher.
++The protected branch guards actual key intake/generation and native vault
++operations. Existing package definition imports are not a hardening claim.
++There is no Windows or missing-backend success fallback.
+ """
+ 
+ import sys
+ from collections.abc import Sequence
++from typing import TYPE_CHECKING
+ 
+ from trader.admin.ctl import market, risk
+-from trader.admin.ctl.app import run, run_market
+-from trader.admin.ctl.exit_codes import EXIT_NOT_RUN
++from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_USAGE
+ from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
+ from trader.admin.ctl.market_wiring import MarketContext, MarketWiring
+-from trader.admin.ctl.real_wiring import BinanceWiring, production_key_model, production_settings
+-from trader.admin.vault.commands import CommandContext
+-from trader.admin.vault.console import StdConsole
+-from trader.admin.vault.windows import WindowsVault
+-from trader_domain.clock import SystemClock
++from trader_domain.clock import Clock, SystemClock
++
++if TYPE_CHECKING:
++    from trader.admin.ctl.wiring import ExchangeWiring
++    from trader.admin.vault.commands import CommandContext
++    from trader.admin.vault.console import Console
++    from trader.admin.vault.production import ProductionVault
+ 
+ 
+ def production_market_wiring() -> MarketWiring:
+-    """The wiring of the real exchange for the ``market`` group (the numbers of the registry).
+-
+-    Reads the registry defaults only; sends nothing and opens nothing.
+-    """
++    """Read registry defaults only; open/send nothing during composition."""
+     return BinanceMarketWiring.production()
+ 
+ 
+ def _main_market(arguments: Sequence[str]) -> int:
+-    """Run a ``market`` command line. The Vault is not built, not even to be left unused."""
++    """Use the existing neutral market dispatcher, without importing app's Vault."""
+     context = MarketContext.create(SystemClock(), sys.stdout, sys.stderr)
+     try:
+         wiring = production_market_wiring()
+-    except Exception as error:  # noqa: BLE001
+-        # The registry values could not be turned into hub settings; only the type name is shown.
++    except Exception as error:  # noqa: BLE001 -- Existing public configuration boundary.
+         context.err.line(f"error: bad configuration ({type(error).__name__}); nothing was sent")
+         return EXIT_NOT_RUN
+-    return run_market(context, wiring, arguments)
++    return market.run_market(context, wiring, arguments[1:])
++
++
++def guard_process() -> None:
++    """Invoke the native hardening owner only on the secret-capable branch."""
++    from trader.admin.vault.process_guard import guard_process as native_guard  # noqa: PLC0415
++
++    native_guard()
++
++
++def production_vault(clock: Clock, *, key_fd: int | None = None) -> "ProductionVault":
++    """One lazy native factory seam; never substitute an unavailable backend."""
++    from trader.admin.vault.production import production_vault as build  # noqa: PLC0415
++
++    return build(clock, key_fd=key_fd)
++
++
++def production_console() -> "Console":
++    """The genuine hidden-prompt console."""
++    from trader.admin.vault.console import StdConsole  # noqa: PLC0415
++
++    return StdConsole()
++
++
++def production_exchange_wiring(context: "CommandContext") -> "ExchangeWiring":
++    """Preserve the real settings, configured model and KeyManager ownership."""
++    from trader.admin.ctl.real_wiring import (  # noqa: PLC0415
++        BinanceWiring,
++        production_key_model,
++        production_settings,
++    )
++
++    return BinanceWiring(
++        keys=context.keys,
++        vault=context.vault,
++        clock=context.clock,
++        masker=context.masker,
++        settings=production_settings(),
++        key_model=production_key_model(),
++    )
++
++
++def run(context: "CommandContext", wiring: "ExchangeWiring", arguments: Sequence[str]) -> int:
++    """The original credentialed dispatcher behind a lazy import seam."""
++    from trader.admin.ctl.app import run as run_commands  # noqa: PLC0415
++
++    return run_commands(context, wiring, arguments)
++
++
++def _main_private(arguments: Sequence[str]) -> int:
++    """Guard before every key intake/derivation/generation and vault operation."""
++    from trader.admin.vault.process_guard import ProcessGuardError  # noqa: PLC0415
++
++    try:
++        guard_process()
++    except ProcessGuardError:
++        sys.stderr.write("error: process hardening refused; nothing was sent\n")
++        return EXIT_NOT_RUN
++
++    from trader.admin.ctl.app import usage_lines  # noqa: PLC0415
++    from trader.admin.vault.errors import VaultError  # noqa: PLC0415
++    from trader.admin.vault.production import (  # noqa: PLC0415
++        KeyFdUsageError,
++        create_context,
++        parse_key_fd,
++    )
++
++    try:
++        parsed = parse_key_fd(arguments)
++    except KeyFdUsageError:
++        sys.stderr.write("\n".join(usage_lines()) + "\n")
++        return EXIT_USAGE
++    clock = SystemClock()
++    try:
++        production = production_vault(clock, key_fd=parsed.key_fd)
++    except VaultError:
++        sys.stderr.write("error: vault composition refused; nothing was sent\n")
++        return EXIT_NOT_RUN
++    context = create_context(production, production_console(), sys.stdout, sys.stderr)
++    return run(context, production_exchange_wiring(context), parsed.words)
+ 
+ 
+ def main(argv: Sequence[str] | None = None) -> int:
+-    """Run one command line against the real Credential Manager and the real exchange.
+-
+-    Returns the exit code (see ``trader.admin.ctl.exit_codes``). ``argv`` are the words after the
+-    program name; None means ``sys.argv[1:]``.
+-    """
++    """Return the existing CLI exit code, never echoing an unvalidated word."""
+     arguments = list(sys.argv[1:] if argv is None else argv)
+     if arguments[:1] == [market.GROUP]:
+         return _main_market(arguments)
+     if arguments[:1] == [risk.GROUP]:
+-        # Its own route: no Vault, key manager or console is built (``risk.main``).
+         return risk.main(arguments)
+-    vault = WindowsVault()
+-    clock = SystemClock()
+-    context = CommandContext.create(vault, clock, StdConsole(), sys.stdout, sys.stderr)
+-    wiring = BinanceWiring(
+-        keys=context.keys,
+-        vault=vault,
+-        clock=clock,
+-        masker=context.masker,
+-        settings=production_settings(),
+-        key_model=production_key_model(),
+-    )
+-    return run(context, wiring, arguments)
++    if arguments[:1] == ["--vault-key-fd"] and arguments[2:3] in ([market.GROUP], [risk.GROUP]):
++        # Public routes never consume even a supplied key descriptor.
++        sys.stderr.write("error: vault key descriptors apply only to local vault commands\n")
++        return EXIT_USAGE
++    return _main_private(arguments)
+--- a/src/trader/admin/vault/__main__.py
++++ b/src/trader/admin/vault/__main__.py
+@@ -1,29 +1,79 @@
+-"""``python -m trader.admin.vault <group> <command> ...``: the key and secret commands, run locally.
++"""Local Linux key/secret/vault CLI with the same genuine factory as ctl.
+ 
+-Owner document: SECURITY.md SC-D03 (3), DEPLOYMENT_DESKTOP.md DP-03.
+-Filled in: Phase 2 (AR-P-02, Vault). Until ``AdminApi`` exists (Phase 5) this is the way to run the
+-commands of ``trader.admin.vault.commands``; the ``ctl`` entry point wires the same registry.
+-
+-This module is the composition root of the commands: it is the one place that builds the Windows
+-vault, the host clock and the process console.
++Owner: SECURITY SC-D03, Linux plan L6, Q-SI3-1/A3. The guard precedes
++actual key intake/generation and vault operations. Existing package definition
++imports are not a pre-import hardening guarantee. No env/argv-key or Windows
++fallback supplies custody. Exchange secrets still require a hidden terminal.
+ """
+ 
+ import sys
+ from collections.abc import Sequence
++from typing import TYPE_CHECKING
+ 
+-from trader.admin.vault.commands import CommandContext, run_command
+-from trader.admin.vault.console import StdConsole
+-from trader.admin.vault.windows import WindowsVault
+-from trader_domain.clock import SystemClock
++from trader_domain.clock import Clock, SystemClock
++
++if TYPE_CHECKING:
++    from trader.admin.vault.console import Console
++    from trader.admin.vault.production import ProductionVault
++
++
++def guard_process() -> None:
++    """The root-owned Linux protection, before secret-capable operations."""
++    from trader.admin.vault.process_guard import guard_process as native_guard  # noqa: PLC0415
++
++    native_guard()
++
++
++def production_vault(clock: Clock, *, key_fd: int | None = None) -> "ProductionVault":
++    """Delegate to the same FileVault/derived keys/masker composition as ctl."""
++    from trader.admin.vault.production import production_vault as build  # noqa: PLC0415
++
++    return build(clock, key_fd=key_fd)
++
++
++def production_console() -> "Console":
++    """Use the genuine no-echo terminal console."""
++    from trader.admin.vault.console import StdConsole  # noqa: PLC0415
++
++    return StdConsole()
+ 
+ 
+ def main(argv: Sequence[str] | None = None) -> int:
+-    """Run one command against the real Credential Manager and return its exit code."""
++    """Preserve legacy0/1/2 and non-echoing command usage semantics."""
++    from trader.admin.vault.process_guard import ProcessGuardError  # noqa: PLC0415
++
++    try:
++        guard_process()
++    except ProcessGuardError:
++        sys.stderr.write("error: process hardening refused\n")
++        return 1
++
++    from trader.admin.vault.commands import (  # noqa: PLC0415
++        EXIT_FAILURE,
++        EXIT_USAGE,
++        run_command,
++        usage_lines,
++    )
++    from trader.admin.vault.errors import VaultError  # noqa: PLC0415
++    from trader.admin.vault.production import (  # noqa: PLC0415
++        KeyFdUsageError,
++        create_context,
++        parse_key_fd,
++    )
++
+     arguments = list(sys.argv[1:] if argv is None else argv)
+-    context = CommandContext.create(
+-        WindowsVault(), SystemClock(), StdConsole(), sys.stdout, sys.stderr
+-    )
+-    return run_command(context, arguments)
++    try:
++        parsed = parse_key_fd(arguments)
++    except KeyFdUsageError:
++        sys.stderr.write("\n".join(usage_lines()) + "\n")
++        return EXIT_USAGE
++    try:
++        production = production_vault(SystemClock(), key_fd=parsed.key_fd)
++    except VaultError:
++        sys.stderr.write("error: vault composition refused\n")
++        return EXIT_FAILURE
++    context = create_context(production, production_console(), sys.stdout, sys.stderr)
++    return run_command(context, parsed.words)
+ 
+ 
+ if __name__ == "__main__":
+--- /dev/null
++++ b/src/trader/admin/vault/production.py
+@@ -0,0 +1,147 @@
++"""Linux CORE CLI composition; no persistence or cryptography implementation.
++
++Owner: Linux plan L6 (302-356), Q-SI3-1/A3. Secret-capable roots call the
++native process guard BEFORE importing this module. Public market/risk paths
++never import it. The inherited descriptor contains the delivered tvk1 keys;
++no environment, argv key text, user file or SAFE_BOX import supplies a key.
++"""
++
++import os
++from collections.abc import Sequence
++from dataclasses import dataclass, field, replace
++from typing import Final, TextIO, cast
++
++from trader.admin.vault.commands import CommandContext
++from trader.admin.vault.console import Console
++from trader.admin.vault.errors import VaultUnavailableError
++from trader.admin.vault.fileformat import FileKeys, derive_intake
++from trader.admin.vault.filevault import FileVault
++from trader.admin.vault.scrub import Masker
++from trader.admin.vault.vault import DEFAULT_NAMESPACE, Vault
++from trader.admin.vault.vaultkey import IntakeProblem, KeyIntake, read_key_intake
++from trader_domain.clock import Clock
++
++VAULT_DIRECTORY: Final = "/data/vault"
++KEY_FD_OPTION: Final = "--vault-key-fd"
++_FD_MAX: Final = 2**31 - 1  # Native POSIX descriptor API uses a signed C int.
++_FD_OPTION_WORDS: Final = 2
++_FD_DIGITS: Final = len(str(_FD_MAX))
++
++
++class KeyFdUsageError(ValueError):
++    """A fixed, non-echoing failure of descriptor metadata, never a key parser."""
++
++    def __init__(self) -> None:
++        super().__init__("invalid vault descriptor arguments")
++
++
++@dataclass(frozen=True, slots=True)
++class VaultArguments:
++    """Only descriptor metadata and command words; no secret payload."""
++
++    words: tuple[str, ...]
++    key_fd: int | None
++
++
++def parse_key_fd(arguments: Sequence[str]) -> VaultArguments:
++    """Accept one leading --vault-key-fd N; never read, close or echo its value."""
++    words = tuple(arguments)
++    descriptor = None
++    if words[:1] == (KEY_FD_OPTION,):
++        if len(words) < _FD_OPTION_WORDS:
++            raise KeyFdUsageError
++        number = words[1]
++        if not number or not number.isascii() or not number.isdecimal() or len(number) > _FD_DIGITS:
++            raise KeyFdUsageError
++        descriptor = int(number)
++        if descriptor > _FD_MAX:
++            raise KeyFdUsageError
++        words = words[2:]
++    if any(word.startswith(KEY_FD_OPTION) for word in words):
++        raise KeyFdUsageError
++    return VaultArguments(words, descriptor)
++
++
++@dataclass(frozen=True, slots=True, repr=False)
++class ProductionVault:
++    """Actual vault and derived-key/config ownership; never retains master keys."""
++
++    vault: Vault
++    masker: Masker
++    file_keys: FileKeys
++    directory: str
++    expected_uid: int
++    namespace: str
++    clock: Clock
++
++    def __repr__(self) -> str:
++        return "<ProductionVault>"
++
++
++@dataclass(frozen=True, repr=False)
++class VaultCommandContext(CommandContext):
++    """Original command ABI plus the explicit native lifecycle composition."""
++
++    production: ProductionVault | None = field(default=None, repr=False)
++
++    def __repr__(self) -> str:
++        return "<VaultCommandContext>"
++
++
++def production_vault(clock: Clock, *, key_fd: int | None = None) -> ProductionVault:
++    """Capture actual FileVault configuration, deriving once and wiping masters.
++
++    Construction does not initialize/open a primary. Missing keys remain the
++    native KEY_MISSING state; they are not an empty or available fallback.
++    Imports above are outside the sanitized operation boundary: a missing
++    backend/import is never caught or disguised as a successful CLI run.
++    """
++    intake = None
++    result = None
++    keys = None
++    masker = Masker()
++    try:
++        intake = (
++            KeyIntake(None, None, (IntakeProblem.KEY_MISSING,))
++            if key_fd is None
++            else read_key_intake(key_fd)
++        )
++        if intake.current is not None:
++            intake.current.register_with(masker)
++        if intake.next is not None:
++            intake.next.register_with(masker)
++        keys = derive_intake(intake)
++        uid = os.geteuid()
++        vault = FileVault(
++            VAULT_DIRECTORY, keys, expected_uid=uid, namespace=DEFAULT_NAMESPACE, clock=clock
++        )
++        result = ProductionVault(
++            vault, masker, keys, VAULT_DIRECTORY, uid, DEFAULT_NAMESPACE, clock
++        )
++    except Exception:  # noqa: BLE001 -- Operation failures cannot retain foreign text/key frames.
++        result = None
++    finally:
++        if intake is not None:
++            if intake.current is not None:
++                intake.current.wipe()
++            if intake.next is not None:
++                intake.next.wipe()
++        del intake, keys, key_fd
++    if result is None:
++        raise VaultUnavailableError("vault composition refused")
++    return result
++
++
++def create_context(
++    production: ProductionVault, console: Console, stdout: TextIO, stderr: TextIO
++) -> VaultCommandContext:
++    """Retain the exact master masker in both emitters and KeyManager observer."""
++    context = VaultCommandContext.create(
++        production.vault,
++        production.clock,
++        console,
++        stdout,
++        stderr,
++        masker=production.masker,
++    )
++    return replace(cast("VaultCommandContext", context), production=production)
+--- /dev/null
++++ b/src/trader/admin/vault/vault_commands.py
+@@ -0,0 +1,162 @@
++"""The seven local Linux vault verbs, delegating to the real CORE owner.
++
++Owner: Linux plan L6, Q-SI3-1/A3. This module neither encrypts nor writes files.
++Only new-key renders a newly generated tvk1 key. Backups contain ciphertext;
++no verb exports the plaintext master or any exchange private key.
++"""
++
++from collections.abc import Sequence
++
++from trader.admin.vault.commands import (
++    EXIT_FAILURE,
++    EXIT_OK,
++    Command,
++    CommandContext,
++    UsageError,
++)
++from trader.admin.vault.errors import VaultUnavailableError
++from trader.admin.vault.filevault import BackupSelector, FileVault
++from trader.admin.vault.production import ProductionVault, VaultCommandContext
++from trader.admin.vault.vaultkey import VaultKey
++
++_EXPORT_WORDS = 2
++_GENERATION_MAX = 2**64 - 1
++_GENERATION_DIGITS = len(str(_GENERATION_MAX))
++
++
++def _expect(arguments: Sequence[str], count: int) -> None:
++    if len(arguments) != count:
++        raise UsageError
++
++
++def _production(context: CommandContext) -> ProductionVault:
++    if type(context) is not VaultCommandContext or context.production is None:
++        raise VaultUnavailableError("native Linux vault composition required")
++    production = context.production
++    if type(production.vault) is not FileVault or production.vault is not context.vault:
++        raise VaultUnavailableError("native Linux vault composition required")
++    return production
++
++
++def _open_vault(context: CommandContext) -> FileVault:
++    production = _production(context)
++    vault = production.vault
++    if type(vault) is not FileVault or not vault.status().allows_signing:
++        raise VaultUnavailableError("vault is locked; run vault status")
++    return vault
++
++
++def _new_key(context: CommandContext, arguments: Sequence[str]) -> int:
++    _expect(arguments, 0)
++    context.console.require_interactive("a new vault key is shown once to the person saving it")
++    key = VaultKey.generate()
++    try:
++        context.out.line(key.render_text())
++    finally:
++        key.wipe()
++    return EXIT_OK
++
++
++def _init(context: CommandContext, arguments: Sequence[str]) -> int:
++    _expect(arguments, 0)
++    production = _production(context)
++    FileVault.create(
++        production.directory,
++        production.file_keys,
++        expected_uid=production.expected_uid,
++        namespace=production.namespace,
++        clock=production.clock,
++    )
++    # No read after the committed create can turn its fact into a precommit failure.
++    context.out.line("vault initialized")
++    return EXIT_OK
++
++
++def _status(context: CommandContext, arguments: Sequence[str]) -> int:
++    _expect(arguments, 0)
++    vault = _production(context).vault
++    if type(vault) is not FileVault:
++        raise VaultUnavailableError("native Linux vault composition required")
++    health = vault.status()
++    context.out.line(f"vault state: {health.state.value}")
++    if health.generation is not None:
++        context.out.line(f"generation: {health.generation}; entries: {health.entry_count}")
++    return EXIT_OK if health.allows_signing else EXIT_FAILURE
++
++
++def _check(context: CommandContext, arguments: Sequence[str]) -> int:
++    _expect(arguments, 0)
++    result = _open_vault(context).check()
++    context.out.line(f"vault checked: {result.entry_count} entries")
++    return EXIT_OK
++
++
++def _rotate(context: CommandContext, arguments: Sequence[str]) -> int:
++    _expect(arguments, 0)
++    result = _open_vault(context).rotate()
++    context.out.line(
++        f"vault rotation complete: generation {result.generation}; committed={result.committed}"
++    )
++    return EXIT_OK
++
++
++def _backup(context: CommandContext, arguments: Sequence[str]) -> int:
++    if not arguments:
++        result = _open_vault(context).backup()
++    elif len(arguments) == _EXPORT_WORDS and arguments[0] == "--export":
++        production = _production(context)
++        result = _open_vault(context).export_backup(
++            arguments[1], destination_uid=production.expected_uid
++        )
++    else:
++        raise UsageError
++    context.out.line(f"encrypted backup: {result.name}; generation {result.generation}")
++    return EXIT_OK
++
++
++def _restore(context: CommandContext, arguments: Sequence[str]) -> int:
++    if len(arguments) > 1:
++        raise UsageError
++    generation = None
++    if arguments and arguments[0] != "prev":
++        value = arguments[0]
++        if (
++            not value
++            or not value.isascii()
++            or not value.isdecimal()
++            or len(value) > _GENERATION_DIGITS
++        ):
++            raise UsageError
++        generation = int(value)
++        if generation > _GENERATION_MAX:
++            raise UsageError
++    production = _production(context)
++    vault = production.vault
++    if type(vault) is not FileVault:
++        raise VaultUnavailableError("native Linux vault composition required")
++    result = vault.restore(BackupSelector(generation))
++    context.out.line(
++        f"vault restore complete: generation {result.generation}; committed={result.committed}"
++    )
++    return EXIT_OK
++
++
++def vault_commands() -> tuple[Command, ...]:
++    """Exactly the documented lifecycle, without private exports or arbitrary paths."""
++    return (
++        Command("vault", "new-key", "", "show a new vault key once; write nothing", _new_key),
++        Command(
++            "vault", "init", "", "initialize only an absent vault with the delivered key", _init
++        ),
++        Command("vault", "status", "", "report the actual closed vault state", _status),
++        Command("vault", "check", "", "authenticate every entry without showing values", _check),
++        Command("vault", "rotate", "", "rotate to the delivered next key", _rotate),
++        Command("vault", "backup", "[--export DIRECTORY]", "copy encrypted vault data", _backup),
++        Command(
++            "vault",
++            "restore",
++            "[prev|GENERATION]",
++            "restore an authenticated managed backup",
++            _restore,
++        ),
++    )
+--- a/src/trader/admin/vault/commands.py
++++ b/src/trader/admin/vault/commands.py
+@@ -80,13 +80,13 @@
+ CONFIRM_ACTION: Final = "deleting a key or a secret cannot be undone"
+ """Starts the refusal printed when a delete is not run at an interactive console (SAFE-01)."""
+ CLIPBOARD_NOTE: Final = (
+-    "Copy the public key from this window, or pipe it with '| clip'. Do not save it with '>' in",
+-    "Windows PowerShell: that adds a byte-order mark or writes UTF-16, so the file no longer",
+-    "starts with '-----BEGIN' and the exchange may refuse it (SAFE-09).",
++    "Copy this PUBLIC key from the container terminal to the exchange. Keep its PEM lines",
++    "unchanged, including BEGIN and END. If redirected, use plain UTF-8/ASCII without a BOM;",
++    "never copy or export the private half (SAFE-09).",
+ )
+ """For the user who is about to put the public key into the exchange's page. ``key generate`` prints
+ it with the key; ``key public`` prints it on stderr, so that stdout stays the PEM alone (a pipe to
+-``clip`` or a redirect carries nothing else)."""
++a clipboard client or redirect carries nothing else)."""
+ _MODEL_FULL: Final = ExchangeKeyModel.SINGLE_KEY_FULL_TRADING.value
+ _MODEL_FUTURES: Final = ExchangeKeyModel.SINGLE_KEY_FUTURES.value
+ _MODEL_SEPARATE: Final = ExchangeKeyModel.SEPARATE_READ_TRADE.value
+@@ -129,10 +129,17 @@
+ 
+     @classmethod
+     def create(
+-        cls, vault: Vault, clock: Clock, console: Console, stdout: TextIO, stderr: TextIO
++        cls,
++        vault: Vault,
++        clock: Clock,
++        console: Console,
++        stdout: TextIO,
++        stderr: TextIO,
++        *,
++        masker: Masker | None = None,
+     ) -> "CommandContext":
+         """Wire a vault, clock, console and two streams into a context with one masker."""
+-        masker = Masker()
++        masker = Masker() if masker is None else masker
+         return cls(
+             vault=vault,
+             clock=clock,
+@@ -410,6 +417,8 @@
+ 
+ def command_registry() -> Mapping[tuple[str, str], Command]:
+     """The commands by ``(group, name)``, read-only."""
++    from trader.admin.vault.vault_commands import vault_commands  # noqa: PLC0415
++
+     commands = (
+         Command(
+             "key",
+@@ -443,7 +452,9 @@
+         Command("secret", "list", "", "list secret names (never values)", _secret_list),
+         Command("secret", "delete", "<name>", "delete a secret after confirmation", _secret_delete),
+     )
+-    return MappingProxyType({(command.group, command.name): command for command in commands})
++    return MappingProxyType(
++        {(command.group, command.name): command for command in (*commands, *vault_commands())}
++    )
+ 
+ 
+ def usage_lines() -> tuple[str, ...]:
+@@ -481,7 +492,14 @@
+     except VaultError as error:
+         code = _failure(ctx, str(error))
+     except (EOFError, KeyboardInterrupt):
+-        code = _failure(ctx, "input ended; nothing was changed")
++        from trader.admin.vault.production import VaultCommandContext  # noqa: PLC0415
++
++        message = (
++            "input ended; vault outcome is unverified; inspect status before retry"
++            if type(ctx) is VaultCommandContext
++            else "input ended; nothing was changed"
++        )
++        code = _failure(ctx, message)
+     except Exception as error:  # noqa: BLE001
+         # Deliberate catch-all at the boundary: the text of an unexpected exception could carry a
+         # value, so only its type name is shown or logged.
+--- a/src/trader/admin/vault/console.py
++++ b/src/trader/admin/vault/console.py
+@@ -1,44 +1,20 @@
+-"""The console the key and secret commands read from: a hidden prompt and a visible prompt.
++"""Native Linux no-echo console for exchange keys and secrets.
+ 
+-Owner document: SECURITY.md SC-D03 (3) ("the user enters exchange secrets only at the hidden prompt
+-    of ``ctl secret set`` (DP-03, DP-W2): write-only, never echoed"), DEPLOYMENT_DESKTOP.md DP-03,
+-    SC-T17 (no key request by message).
+-Filled in: Phase 2 (AR-P-02, Vault).
+-
+-A secret is never read from a command-line argument, an environment variable, a file or a pipe:
+-the hidden prompt requires an interactive console, and refuses to run when the console cannot hide
+-the typing (``getpass`` would otherwise fall back to an echoing prompt with only a warning).
+-
+-The commands that cannot be undone or that use the user's key against the real exchange (typed
+-confirmation of ``key delete`` and ``secret delete``, the signed reads of ``exchange status``) call
+-``require_interactive`` first. It refuses unless standard input AND standard output are terminals,
+-so a piped answer (``echo binance_read | ... key delete binance_read``), a script, a redirected
+-output or a shell without a console cannot run them (SAFE-01). On Windows ``isatty`` is also True
+-for the NUL device (``< NUL``, ``stdin=DEVNULL``), so a stream counts as a terminal only if the
+-operating system says its handle is a console (``GetConsoleMode``).
+-
+-What that is and is not. It is a guard against an accidental run: by an agent's shell, a script, a
+-scheduled job, a pasted pipeline. It is NOT a security boundary. Any code that runs as the same
+-Windows user can read the Credential Manager directly, and anything with a pseudo-terminal can pass
+-``isatty``. SECURITY.md already counts same-user code as the residual of the Vault (SC-T01).
+-
+-Plain limit: ``getpass`` returns a ``str``; Python cannot overwrite it. The command converts it to
+-a ``Secret`` at once and drops the reference, which shortens the time the text exists but does not
+-zeroise it (see ``trader.admin.vault.secret``).
++Owner: SECURITY SC-D03/SC-T17, Linux plan L6, Q-SI3-1/A3. Exchange
++secret values still come only from the hidden interactive terminal prompt.
++The separately typed master-key FIFO intake belongs to vaultkey, not Console.
++stdin+stdout must be actual terminals for destructive/signed operations;
++this prevents accidental pipes and is not an isolation/security boundary.
++getpass's echoing fallback remains an error. Python cannot wipe its returned str.
+ """
+ 
+-import ctypes
+ import getpass
+ import os
+ import sys
+ import warnings
+-from ctypes import wintypes
+ from typing import IO, Protocol
+ 
+ from trader.admin.vault.errors import ConsoleUnavailableError
+-
+-if sys.platform == "win32":
+-    import msvcrt
+ 
+ 
+ class Console(Protocol):
+@@ -66,18 +42,8 @@
+ 
+ 
+ def _fd_is_console(fd: int) -> bool:
+-    """True when the operating system says that ``fd`` is a console (a terminal window).
+-
+-    ``isatty`` alone is not enough on Windows: it is True for the NUL device as well, so a command
+-    started with ``< NUL`` (``stdin=DEVNULL`` in a script) would pass. Only a console handle
+-    answers ``GetConsoleMode``; NUL, a pipe and a file do not. Replaced by the tests that need a
+-    stream to be a console.
+-    """
+-    if sys.platform != "win32":
+-        return os.isatty(fd)
+-    mode = wintypes.DWORD()
+-    handle = wintypes.HANDLE(msvcrt.get_osfhandle(fd))
+-    return bool(ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)))
++    """Ask the native OS, not only a stream wrapper, whether fd is a terminal."""
++    return os.isatty(fd)
+ 
+ 
+ def _is_terminal(stream: IO[str] | None) -> bool:
+@@ -103,7 +69,7 @@
+             raise ConsoleUnavailableError(
+                 f"{action}, so it runs only at an interactive console with a person typing "
+                 "(standard input and output both a terminal): not from a pipe, a script or a "
+-                "redirected output. Open a PowerShell window and run it yourself"
++                "redirected output. run it in a terminal: RouterOS /container/shell or ssh -t"
+             )
+ 
+     def read_hidden(self, prompt: str) -> str:
+--- a/src/trader/admin/vault/vault.py
++++ b/src/trader/admin/vault/vault.py
+@@ -32,7 +32,7 @@
+ NAMESPACE_PATTERN: Final = r"^[a-z][a-z0-9_.-]{2,63}$"
+ 
+ # The namespace of the real installation. Tests never use it (they use ``trader-test-<random>``).
+-DEFAULT_NAMESPACE: Final = "trader-desktop"
++DEFAULT_NAMESPACE: Final = "trader"
+ TARGET_SEPARATOR: Final = "/"
+ 
+ 
+--- a/tests/unit/ctl/test_entry.py
++++ b/tests/unit/ctl/test_entry.py
+@@ -20,8 +20,11 @@
+ from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_USAGE
+ from trader.admin.vault import console
+ from trader.admin.vault.commands import EXIT_FAILURE
++from trader.admin.vault.fileformat import FileKeys
+ from trader.admin.vault.keypairs import KeyManager, VaultSigner
+ from trader.admin.vault.memory import InMemoryVault
++from trader.admin.vault.production import ProductionVault
++from trader.admin.vault.scrub import Masker
+ from trader.admin.vault.secret import Secret
+ from trader_domain.clock import SystemClock
+ 
+@@ -36,7 +39,15 @@
+     def forbidden(*_args: object, **_kwargs: object) -> object:
+         raise AssertionError("the entry tests must never create a transport")
+ 
+-    monkeypatch.setattr(entry, "WindowsVault", lambda: vault)
++    monkeypatch.setattr(entry, "guard_process", lambda: None)
++
++    def composed(clock: SystemClock, *, key_fd: int | None = None) -> ProductionVault:
++        assert key_fd is None
++        return ProductionVault(
++            vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
++        )
++
++    monkeypatch.setattr(entry, "production_vault", composed)
+     monkeypatch.setattr("trader.admin.ctl.real_wiring.create_transport", forbidden)
+     return vault
+ 
+--- a/tests/unit/ctl/test_market_entry.py
++++ b/tests/unit/ctl/test_market_entry.py
+@@ -30,9 +30,10 @@
+ @pytest.fixture(autouse=True)
+ def no_vault_no_console_no_exchange(monkeypatch: pytest.MonkeyPatch) -> None:
+     """Every door to the Vault, the console, the key and the real exchange fails the test."""
+-    monkeypatch.setattr(entry, "WindowsVault", forbidden)
+-    monkeypatch.setattr(entry, "StdConsole", forbidden)
+-    monkeypatch.setattr(entry, "BinanceWiring", forbidden)
++    monkeypatch.setattr(entry, "production_vault", forbidden)
++    monkeypatch.setattr(entry, "production_console", forbidden)
++    monkeypatch.setattr(entry, "production_exchange_wiring", forbidden)
++    monkeypatch.setattr(entry, "guard_process", forbidden)
+     monkeypatch.setattr(CommandContext, "create", forbidden)
+     monkeypatch.setattr("trader.admin.ctl.real_wiring.create_transport", forbidden)
+     monkeypatch.setattr("trader.admin.ctl.market_real_wiring.create_transport", forbidden)
+@@ -128,7 +129,7 @@
+     vault = next(
+         node.lineno
+         for node in ast.walk(main)
+-        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "WindowsVault"
++        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_main_private"
+     )
+     assert routed < vault
+ 
+--- a/tests/unit/ctl/test_key_model_wiring.py
++++ b/tests/unit/ctl/test_key_model_wiring.py
+@@ -17,8 +17,10 @@
+ from trader.admin.ctl.real_wiring import BinanceWiring, production_key_model, production_settings
+ from trader.admin.ctl.wiring import ExchangeWiring
+ from trader.admin.vault.commands import PERMISSION_NOTE
++from trader.admin.vault.fileformat import FileKeys
+ from trader.admin.vault.keypairs import KeyManager
+ from trader.admin.vault.memory import InMemoryVault
++from trader.admin.vault.production import ProductionVault
+ from trader.admin.vault.scrub import Masker
+ from trader.config import ConfigError, IssueKind, build_settings
+ from trader.config import keys as k
+@@ -85,7 +87,14 @@
+         seen.append(wiring)
+         return 0
+ 
+-    monkeypatch.setattr(entry, "WindowsVault", InMemoryVault)
++    monkeypatch.setattr(entry, "guard_process", lambda: None)
++    monkeypatch.setattr(
++        entry,
++        "production_vault",
++        lambda clock, **_kwargs: ProductionVault(
++            InMemoryVault(), Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
++        ),
++    )
+     monkeypatch.setattr(entry, "run", capture)
+     assert entry.main(["exchange", "status"]) == 0
+     assert [wiring.key_model() for wiring in seen] == [FULL]
+--- a/tests/unit/ctl/test_risk_command.py
++++ b/tests/unit/ctl/test_risk_command.py
+@@ -1204,21 +1204,21 @@
+ 
+ 
+ class _VaultBuiltError(AssertionError):
+-    """The stand-in of ``WindowsVault`` was called."""
++    """The live forbidden secret-capable route was called."""
+ 
+ 
+ def _entry_main() -> tuple[Callable[[list[str]], int], list[str]]:
+     """``main`` of ``trader.admin.ctl.entry``, run from its own source with the real ``risk`` and
+-    ``market`` modules and stand-ins for the Vault and the market route. entry imports the Windows
+-    vault at module level until task L6, so it is read here, never imported."""
++    ``market`` modules and live forbidden stand-ins for the secret-capable and market routes.
++    The separate native cold-process tests also run the actual entry/module paths."""
+     tree = ast.parse(ENTRY.read_text(encoding="utf-8"))
+     body: list[ast.stmt] = [
+         node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main"
+     ]
+     called: list[str] = []
+ 
+-    def vault() -> None:
+-        called.append("WindowsVault")
++    def vault(_arguments: Sequence[str]) -> None:
++        called.append("_main_private")
+         raise _VaultBuiltError
+ 
+     def market_route(_arguments: Sequence[str]) -> int:
+@@ -1230,7 +1230,8 @@
+         "Sequence": Sequence,
+         "market": market,
+         "risk": risk,
+-        "WindowsVault": vault,
++        "_main_private": vault,
++        "EXIT_USAGE": EXIT_USAGE,
+         "_main_market": market_route,
+     }
+     exec(compile(ast.Module(body=body, type_ignores=[]), str(ENTRY), "exec"), namespace)  # noqa: S102
+@@ -1250,7 +1251,7 @@
+     assert main(["market", "universe"]) == EXIT_NOT_RUN
+     with pytest.raises(_VaultBuiltError):
+         main(["key", "list"])
+-    assert called == ["_main_market", "WindowsVault"]
++    assert called == ["_main_market", "_main_private"]
+ 
+ 
+ def test_the_route_loads_no_vault_key_store_or_signing_code() -> None:
+--- a/tests/unit/ctl/test_public_composition.py
++++ b/tests/unit/ctl/test_public_composition.py
+@@ -36,6 +36,7 @@
+ @pytest.mark.parametrize(
+     "module",
+     [
++        "trader.admin.ctl.entry",
+         "trader.admin.ctl.public_settings",
+         "trader.admin.ctl.market_wiring",
+         "trader.admin.ctl.market_real_wiring",
+@@ -51,6 +52,48 @@
+         "print(json.dumps(bad))\n"
+     )
+     assert result == []
++
++
++@pytest.mark.parametrize("module_route", [False, True], ids=["entry", "python-m"])
++@pytest.mark.parametrize(
++    ("arguments", "expected"),
++    [
++        (["market"], 2),
++        (["risk", "limits"], 0),
++        (["risk", "bogus"], 2),
++        (["market", "--vault-key-fd", "3"], 2),
++    ],
++)
++def test_actual_public_entry_and_module_routes_load_no_custody_or_read_a_key_fd(
++    module_route: bool, arguments: list[str], expected: int
++) -> None:
++    result = _fresh(
++        "import io,json,os,runpy,sys\n"
++        "from trader.admin.ctl import entry\n"
++        "def forbidden(*args,**kwargs): raise AssertionError('public custody operation')\n"
++        "entry.guard_process=forbidden\n"
++        "entry.production_vault=forbidden\n"
++        "os.read=forbidden\n"
++        "out,err=io.StringIO(),io.StringIO()\n"
++        "sys.stdout,sys.stderr=out,err\n"
++        f"arguments={arguments!r}\n"
++        f"if {module_route!r}:\n"
++        " sys.argv=['ctl',*arguments]\n"
++        " try: runpy.run_module('trader.admin.ctl',run_name='__main__')\n"
++        " except SystemExit as ended: code=ended.code\n"
++        "else: code=entry.main(arguments)\n"
++        "bad=[m for m in sys.modules if m.startswith(('trader.admin.vault',"
++        "'trader_safebox','cryptography')) or '.signing' in m or '.read_adapter' in m]\n"
++        "sys.__stdout__.write(json.dumps([code,bad,out.getvalue(),err.getvalue()]))\n"
++    )
++    assert result[0] == expected
++    assert result[1] == []
++    if expected == 0:
++        assert result[2].startswith("RISK LIMITS")
++        assert result[3] == ""
++    else:
++        assert result[2] == ""
++        assert result[3]
+ 
+ 
+ def test_signing_exports_remain_lazy_and_keep_the_original_class_identity() -> None:
+--- a/tests/unit/vault/test_commands.py
++++ b/tests/unit/vault/test_commands.py
+@@ -29,8 +29,11 @@
+ )
+ from trader.admin.vault.console import StdConsole
+ from trader.admin.vault.errors import ConsoleUnavailableError
++from trader.admin.vault.fileformat import FileKeys
+ from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
+ from trader.admin.vault.memory import InMemoryVault
++from trader.admin.vault.production import ProductionVault
++from trader.admin.vault.scrub import Masker
+ from trader_domain.clock import ManualClock
+ 
+ API_KEY_ID = "Ab1" * 21 + "x"
+@@ -64,6 +67,13 @@
+         ("secret", "set"),
+         ("secret", "list"),
+         ("secret", "delete"),
++        ("vault", "new-key"),
++        ("vault", "init"),
++        ("vault", "status"),
++        ("vault", "check"),
++        ("vault", "rotate"),
++        ("vault", "backup"),
++        ("vault", "restore"),
+     }
+ 
+ 
+@@ -83,7 +93,7 @@
+ 
+ 
+ def test_no_command_can_print_or_export_a_private_key() -> None:
+-    names = {name for _, name in command_registry()}
++    names = {name for group, name in command_registry() if group in {"key", "secret"}}
+     assert not {"export", "private", "show-private", "backup", "dump", "reveal", "get"} & names
+ 
+ 
+@@ -875,8 +885,15 @@
+     from trader.admin.vault import __main__ as entry  # noqa: PLC0415
+ 
+     vault = InMemoryVault()
+-    monkeypatch.setattr(entry, "WindowsVault", lambda: vault)
+-    monkeypatch.setattr(entry, "StdConsole", FakeConsole)
++    monkeypatch.setattr(entry, "guard_process", lambda: None)
++    monkeypatch.setattr(
++        entry,
++        "production_vault",
++        lambda clock, **_kwargs: ProductionVault(
++            vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
++        ),
++    )
++    monkeypatch.setattr(entry, "production_console", FakeConsole)
+     assert entry.main(["key", "generate", "binance_read"]) == EXIT_OK
+     shown = capsys.readouterr()
+     assert "BEGIN PUBLIC KEY" in shown.out
+@@ -888,7 +905,14 @@
+     from trader.admin.vault import __main__ as entry  # noqa: PLC0415
+ 
+     vault = InMemoryVault()
+-    monkeypatch.setattr(entry, "WindowsVault", lambda: vault)
++    monkeypatch.setattr(entry, "guard_process", lambda: None)
++    monkeypatch.setattr(
++        entry,
++        "production_vault",
++        lambda clock, **_kwargs: ProductionVault(
++            vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
++        ),
++    )
+     monkeypatch.setattr(sys, "stdin", NotATerminal(f"{canary()}\n"))
+     assert entry.main(["secret", "set", "fred_api_key"]) == EXIT_FAILURE
+     assert vault.names() == ()
+--- /dev/null
++++ b/tests/unit/vault/test_linux_cli.py
+@@ -0,0 +1,316 @@
++"""Native CLI/factory composition with synthetic keys; never a user's vault.
++
++The ordinary Linux gate supplies /scratch/basetemp; pytest's owned0700
++tmp_path contains each vault. No mount, ancestor mode repair, skip or Windows
++stand-in turns a custody failure into a pass.
++"""
++
++import errno
++import io
++import os
++import stat
++import traceback
++from pathlib import Path
++from typing import Any
++
++import pytest
++
++from tests.unit.vault.support import FakeConsole
++from trader.admin.ctl import entry
++from trader.admin.vault import __main__ as vault_entry
++from trader.admin.vault import process_guard as guard_owner
++from trader.admin.vault import production
++from trader.admin.vault.commands import CommandContext, run_command
++from trader.admin.vault.errors import VaultUnavailableError
++from trader.admin.vault.fileformat import FileKeys
++from trader.admin.vault.filevault import FileVault, VaultState
++from trader.admin.vault.keypairs import KeyManager
++from trader.admin.vault.memory import InMemoryVault
++from trader.admin.vault.process_guard import ProcessGuardError
++from trader.admin.vault.scrub import Masker
++from trader.admin.vault.vaultkey import KeyIntake, VaultKey
++from trader_domain.clock import ManualClock
++
++
++@pytest.fixture
++def directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
++    assert os.getuid() == tmp_path.stat().st_uid == 1000
++    assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o700
++    target = tmp_path / "vault"
++    target.mkdir(mode=0o700)
++    target.chmod(0o700)
++    monkeypatch.setattr(production, "VAULT_DIRECTORY", str(target))
++    return target
++
++
++def _pipe(current: str, next_key: str = "") -> int:
++    reader, writer = os.pipe()
++    try:
++        os.write(writer, f"current={current}\nnext={next_key}\n".encode("ascii"))
++    finally:
++        os.close(writer)
++    return reader
++
++
++@pytest.mark.parametrize(
++    "arguments",
++    [
++        ["--vault-key-fd"],
++        ["--vault-key-fd", ""],
++        ["--vault-key-fd", "-1"],
++        ["--vault-key-fd", "+3"],
++        ["--vault-key-fd", "3.0"],
++        ["--vault-key-fd", " 3"],
++        ["--vault-key-fd", "٣"],
++        ["--vault-key-fd", "2147483648"],
++        ["--vault-key-fd", "9" * 100],
++        ["--vault-key-fd", "SECRET-INPUT-NEVER-ECHO"],
++        ["--vault-key-fd", "3", "--vault-key-fd", "4"],
++        ["key", "list", "--vault-key-fd", "3"],
++        ["--vault-key-fd=3", "key", "list"],
++    ],
++)
++def test_descriptor_metadata_is_bounded_and_never_echoed(arguments: list[str]) -> None:
++    with pytest.raises(production.KeyFdUsageError) as caught:
++        production.parse_key_fd(arguments)
++    assert str(caught.value) == "invalid vault descriptor arguments"
++    assert "SECRET-INPUT" not in str(caught.value)
++
++
++@pytest.mark.parametrize("number", ["0", "3", "0003", "2147483647"])
++def test_descriptor_parser_preserves_old_words_and_does_no_io(
++    number: str, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    def forbidden(*_: object) -> Any:
++        raise AssertionError("descriptor parser touched the OS")
++
++    monkeypatch.setattr(os, "read", forbidden)
++    monkeypatch.setattr(os, "fstat", forbidden)
++    monkeypatch.setattr(os, "close", forbidden)
++    parsed = production.parse_key_fd(["--vault-key-fd", number, "key", "list"])
++    assert parsed.key_fd == int(number)
++    assert parsed.words == ("key", "list")
++    assert production.parse_key_fd(["secret", "list"]).key_fd is None
++
++
++def test_real_fifo_factory_closes_fd_wipes_both_masters_and_never_initializes(
++    directory: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    current = VaultKey(bytes(range(32)))
++    next_key = VaultKey(bytes(reversed(range(32))))
++    try:
++        current_text, next_text = current.render_text(), next_key.render_text()
++    finally:
++        current.wipe()
++        next_key.wipe()
++    observed: list[KeyIntake] = []
++    actual = production.read_key_intake
++
++    def intake(fd: int) -> KeyIntake:
++        result = actual(fd)
++        observed.append(result)
++        return result
++
++    monkeypatch.setattr(production, "read_key_intake", intake)
++    descriptor = _pipe(current_text, next_text)
++    composed = production.production_vault(ManualClock(10), key_fd=descriptor)
++    with pytest.raises(OSError, match=r"\[Errno 9\]") as closed:
++        os.fstat(descriptor)
++    assert closed.value.errno == errno.EBADF
++    assert type(composed.vault) is FileVault
++    assert observed[0].current is not None
++    assert observed[0].current.is_wiped
++    assert observed[0].next is not None
++    assert observed[0].next.is_wiped
++    assert composed.file_keys.current is not None
++    assert composed.file_keys.next is not None
++    assert composed.masker.mask(current_text) == "***"
++    assert composed.masker.mask(next_text) == "***"
++    assert not (directory / "vault.tv1").exists()
++    assert composed.vault.status().state is VaultState.ABSENT
++    assert current_text not in repr(composed)
++
++
++def test_factory_failure_clears_masters_and_foreign_exception_frames(
++    directory: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    del directory
++    master = VaultKey(bytes(range(32)))
++    text = master.render_text()
++    monkeypatch.setattr(production, "read_key_intake", lambda _fd: KeyIntake(master, None, ()))
++
++    def refused(_intake: KeyIntake) -> FileKeys:
++        raise ValueError(text)
++
++    monkeypatch.setattr(production, "derive_intake", refused)
++    with pytest.raises(VaultUnavailableError) as caught:
++        production.production_vault(ManualClock(0), key_fd=3)
++    assert master.is_wiped
++    assert str(caught.value) == "vault composition refused"
++    assert caught.value.__context__ is None
++    # The caller's deliberately retained `text` is outside composition ownership.
++    own = [
++        frame
++        for frame in traceback.walk_tb(caught.value.__traceback__)
++        if frame[0].f_code.co_filename.endswith("production.py")
++    ]
++    assert own
++    assert all(text not in repr(frame.f_locals) for frame, _ in own)
++    assert caught.value.__cause__ is None
++
++
++def test_registered_masker_is_the_context_and_keymanager_output_owner(directory: Path) -> None:
++    del directory
++    master = VaultKey(bytes(range(32)))
++    try:
++        text = master.render_text()
++    finally:
++        master.wipe()
++    composed = production.production_vault(ManualClock(0), key_fd=_pipe(text))
++    out, err = io.StringIO(), io.StringIO()
++    context = production.create_context(composed, FakeConsole(), out, err)
++    assert context.masker is composed.masker
++    assert context.vault is composed.vault
++    context.out.line(text)
++    context.err.line(text)
++    assert out.getvalue() == err.getvalue() == "***\n"
++
++
++def test_optional_masker_keeps_original_default_and_observer_contract() -> None:
++    out, err = io.StringIO(), io.StringIO()
++    original = CommandContext.create(InMemoryVault(), ManualClock(0), FakeConsole(), out, err)
++    mask = Masker()
++    mask.add("synthetic-master-must-mask")
++    supplied = CommandContext.create(
++        InMemoryVault(), ManualClock(0), FakeConsole(), out, err, masker=mask
++    )
++    assert type(original.masker) is Masker
++    assert original.masker is not supplied.masker
++    assert supplied.masker is mask
++    supplied.out.line("synthetic-master-must-mask")
++    assert out.getvalue() == "***\n"
++
++
++@pytest.mark.parametrize("root_name", ["ctl", "vault"])
++def test_guard_refusal_prevents_all_actual_custody_operations(
++    root_name: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    calls: list[str] = []
++
++    def guard() -> None:
++        calls.append("guard")
++        raise ProcessGuardError
++
++    def forbidden(*_: object, **__: object) -> Any:
++        raise AssertionError("custody operation ran after rejected guard")
++
++    root = entry if root_name == "ctl" else vault_entry
++    monkeypatch.setattr(guard_owner, "guard_process", guard)
++    monkeypatch.setattr(root, "production_vault", forbidden)
++    monkeypatch.setattr(production, "read_key_intake", forbidden)
++    monkeypatch.setattr(production, "derive_intake", forbidden)
++    monkeypatch.setattr(FileVault, "__init__", forbidden)
++    monkeypatch.setattr(VaultKey, "generate", forbidden)
++    monkeypatch.setattr(KeyManager, "generate", forbidden)
++    monkeypatch.setattr(KeyManager, "signer", forbidden)
++    assert root.main(["--vault-key-fd", "3", "vault", "new-key"]) == (
++        4 if root_name == "ctl" else 1
++    )
++    assert calls == ["guard"]
++    assert capsys.readouterr().out == ""
++
++
++def test_actual_ctl_factory_routes_guard_then_fifo_then_native_initialization(
++    directory: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    order: list[str] = []
++    master = VaultKey(bytes(range(32)))
++    try:
++        text = master.render_text()
++    finally:
++        master.wipe()
++    actual_intake = production.read_key_intake
++    actual_derive = production.derive_intake
++    actual_init = FileVault.__init__
++
++    def guarded() -> None:
++        order.append("guard")
++
++    def intake(fd: int) -> KeyIntake:
++        order.append("intake")
++        return actual_intake(fd)
++
++    def derive_keys(value: KeyIntake) -> FileKeys:
++        order.append("derive")
++        return actual_derive(value)
++
++    def initialized(self: FileVault, *args: Any, **kwargs: Any) -> None:
++        order.append("vault")
++        actual_init(self, *args, **kwargs)
++
++    monkeypatch.setattr(guard_owner, "guard_process", guarded)
++    monkeypatch.setattr(production, "read_key_intake", intake)
++    monkeypatch.setattr(production, "derive_intake", derive_keys)
++    monkeypatch.setattr(FileVault, "__init__", initialized)
++    descriptor = _pipe(text)
++    assert entry.main(["--vault-key-fd", str(descriptor), "vault", "init"]) == 0
++    assert (directory / "vault.tv1").is_file()
++    assert order[0] == "guard"
++    assert order.count("intake") == order.count("derive") == 1
++    assert (
++        order.index("guard") < order.index("intake") < order.index("derive") < order.index("vault")
++    )
++    captured = capsys.readouterr()
++    assert captured.out == "vault initialized\n"
++    assert captured.err == ""
++    assert text not in captured.out + captured.err
++
++
++@pytest.mark.parametrize("group", ["market", "risk"])
++def test_public_prefix_refusal_keeps_key_fd_owned_by_caller(
++    group: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
++    def forbidden(*_: object, **__: object) -> Any:
++        raise AssertionError("public route entered custody")
++
++    monkeypatch.setattr(entry, "guard_process", forbidden)
++    monkeypatch.setattr(entry, "production_vault", forbidden)
++    reader, writer = os.pipe()
++    try:
++        assert entry.main(["--vault-key-fd", str(reader), group, "limits"]) == 2
++        os.fstat(reader)
++        assert capsys.readouterr().out == ""
++    finally:
++        os.close(reader)
++        os.close(writer)
++
++
++@pytest.mark.parametrize(
++    "published", [False, True], ids=["before-publication", "after-publication"]
++)
++def test_native_interruption_does_not_invent_a_write_outcome(
++    directory: Path, monkeypatch: pytest.MonkeyPatch, published: bool
++) -> None:
++    del directory
++    master = VaultKey(bytes(range(32)))
++    try:
++        text = master.render_text()
++    finally:
++        master.wipe()
++    composed = production.production_vault(ManualClock(10), key_fd=_pipe(text))
++    out, err = io.StringIO(), io.StringIO()
++    context = production.create_context(composed, FakeConsole(), out, err)
++    actual = FileVault.create
++
++    def interrupted(*args: Any, **kwargs: Any) -> Any:
++        if published:
++            actual(*args, **kwargs)
++        raise KeyboardInterrupt
++
++    monkeypatch.setattr(FileVault, "create", interrupted)
++    assert run_command(context, ["vault", "init"]) == 1
++    assert isinstance(context.vault, FileVault)
++    assert context.vault.status().state is (VaultState.OPEN if published else VaultState.ABSENT)
++    assert "outcome is unverified" in err.getvalue()
++    assert "nothing was changed" not in err.getvalue()
++    assert "vault initialized" not in out.getvalue()
+--- /dev/null
++++ b/tests/unit/vault/test_vault_commands.py
+@@ -0,0 +1,342 @@
++"""Independent CLI oracles over actual synthetic native Linux vault operations.
++
++No filesystem/crypto owner algorithm is copied into this suite. Only the
++documented seven verbs are tested; partial unsupported recovery is explicit.
++"""
++
++import base64
++import errno
++import hashlib
++import io
++import os
++import stat
++from dataclasses import dataclass, replace
++from pathlib import Path
++from typing import Any
++
++import pytest
++
++from tests.unit.vault.support import FakeConsole
++from trader.admin.vault import filevault as owner
++from trader.admin.vault import production
++from trader.admin.vault.commands import command_registry, run_command
++from trader.admin.vault.errors import (
++    VaultCommittedCleanupError,
++    VaultCommitUncertainError,
++    VaultUnavailableError,
++)
++from trader.admin.vault.fileformat import FileKeys, derive
++from trader.admin.vault.filevault import FileVault, VaultState
++from trader.admin.vault.scrub import Masker
++from trader.admin.vault.secret import Secret
++from trader.admin.vault.vaultkey import IntakeProblem, VaultKey
++from trader_domain.clock import ManualClock
++
++NAMESPACE = "trader-test-cli"
++VAULT_VERBS = {"new-key", "init", "status", "check", "rotate", "backup", "restore"}
++
++
++def _keys(value: int, next_value: int | None = None) -> FileKeys:
++    current = VaultKey(bytes([value]) * 32)
++    next_key = None if next_value is None else VaultKey(bytes([next_value]) * 32)
++    try:
++        return FileKeys(derive(current), None if next_key is None else derive(next_key), ())
++    finally:
++        current.wipe()
++        if next_key is not None:
++            next_key.wipe()
++
++
++@dataclass
++class World:
++    directory: Path
++    bundle: production.ProductionVault
++    context: production.VaultCommandContext
++    out: io.StringIO
++    err: io.StringIO
++
++    @property
++    def vault(self) -> FileVault:
++        assert isinstance(self.context.vault, FileVault)
++        return self.context.vault
++
++    def run(self, *words: str) -> int:
++        self.out.seek(0)
++        self.out.truncate()
++        self.err.seek(0)
++        self.err.truncate()
++        return run_command(self.context, ["vault", *words])
++
++    def initialize(self) -> None:
++        assert self.run("init") == 0
++
++    def store(self, value: bytes) -> None:
++        with Secret(value) as secret:
++            self.context.vault.store("alpha", secret)
++
++    def fetch(self) -> bytes:
++        with self.context.vault.fetch("alpha") as secret:
++            return secret.reveal()
++
++
++@pytest.fixture
++def world(tmp_path: Path) -> World:
++    assert os.getuid() == tmp_path.stat().st_uid == 1000
++    assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o700
++    directory = tmp_path / "vault"
++    directory.mkdir(mode=0o700)
++    directory.chmod(0o700)
++    clock, keys, mask = ManualClock(100), _keys(17, 18), Masker()
++    vault = FileVault(
++        str(directory), keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=clock
++    )
++    bundle = production.ProductionVault(
++        vault, mask, keys, str(directory), os.getuid(), NAMESPACE, clock
++    )
++    out, err = io.StringIO(), io.StringIO()
++    context = production.create_context(bundle, FakeConsole(), out, err)
++    return World(directory, bundle, context, out, err)
++
++
++def test_exact_seven_vault_verbs_do_not_add_a_plaintext_private_export() -> None:
++    assert {name for group, name in command_registry() if group == "vault"} == VAULT_VERBS
++    original = {name for group, name in command_registry() if group in {"key", "secret"}}
++    assert not {"export", "private", "show-private", "backup", "dump", "reveal", "get"} & original
++    assert not {"export-key", "private", "dump", "get", "reveal"} & VAULT_VERBS
++
++
++def test_new_key_prints_exactly_one_independently_checked_envelope_and_writes_nothing(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    def forbidden(*_: object, **__: object) -> Any:
++        raise AssertionError("new-key accessed the storage owner")
++
++    for method in ("create", "open", "status", "store", "fetch", "backup", "rotate", "restore"):
++        monkeypatch.setattr(FileVault, method, forbidden)
++    assert world.run("new-key") == 0
++    assert world.err.getvalue() == ""
++    lines = world.out.getvalue().splitlines()
++    assert len(lines) == 1
++    prefix, encoded, check = lines[0].split(".")
++    assert prefix == "tvk1"
++    assert len(encoded) == 43
++    assert len(check) == 6
++    raw = base64.urlsafe_b64decode(encoded + "=")
++    expected = (
++        base64.urlsafe_b64encode(hashlib.sha256(b"trader-vault/1/check" + raw).digest()[:4])
++        .rstrip(b"=")
++        .decode("ascii")
++    )
++    assert len(raw) == 32
++    assert check == expected
++    assert list(world.directory.iterdir()) == []
++
++
++def test_new_key_without_a_person_neither_generates_nor_prints(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    def forbidden() -> Any:
++        raise AssertionError("a key was generated without the console gate")
++
++    monkeypatch.setattr(VaultKey, "generate", forbidden)
++    context = production.create_context(
++        world.bundle, FakeConsole(interactive=False), world.out, world.err
++    )
++    assert run_command(context, ["vault", "new-key"]) == 1
++    assert world.out.getvalue() == ""
++    assert "interactive console" in world.err.getvalue()
++    assert list(world.directory.iterdir()) == []
++
++
++def test_init_uses_delivered_key_and_never_replaces_existing_data(world: World) -> None:
++    world.initialize()
++    assert world.out.getvalue() == "vault initialized\n"
++    assert world.vault.status().state is VaultState.OPEN
++    primary = world.directory / "vault.tv1"
++    before = primary.read_bytes()
++    assert world.run("init") == 1
++    assert world.err.getvalue() == "error: EXISTS\n"
++    assert primary.read_bytes() == before
++    assert world.run("init", "--replace") == 2
++    assert primary.read_bytes() == before
++
++
++def test_init_without_a_delivered_key_does_not_create_a_vault(world: World) -> None:
++    keys = FileKeys(None, None, (IntakeProblem.KEY_MISSING,))
++    vault = FileVault(
++        str(world.directory),
++        keys,
++        expected_uid=os.getuid(),
++        namespace=NAMESPACE,
++        clock=world.bundle.clock,
++    )
++    bundle = replace(world.bundle, vault=vault, file_keys=keys)
++    context = production.create_context(bundle, FakeConsole(), world.out, world.err)
++    assert run_command(context, ["vault", "init"]) == 1
++    assert "KEY_MISSING" in world.err.getvalue()
++    assert not (world.directory / "vault.tv1").exists()
++
++
++@pytest.mark.parametrize("state", list(VaultState))
++def test_status_reports_actual_state_and_zero_only_for_two_authenticated_states(
++    world: World, state: VaultState, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world.initialize()
++    keys, uid = world.bundle.file_keys, os.getuid()
++    primary = world.directory / "vault.tv1"
++    if state is VaultState.ABSENT:
++        primary.unlink()
++    elif state is VaultState.KEY_MISSING:
++        keys = FileKeys(None, None, (IntakeProblem.KEY_MISSING,))
++    elif state is VaultState.KEY_MALFORMED:
++        keys = FileKeys(None, None, (IntakeProblem.KEY_MALFORMED,))
++    elif state is VaultState.KEY_WRONG:
++        keys = _keys(19)
++    elif state in (VaultState.FILE_CORRUPT, VaultState.FORMAT_UNSUPPORTED):
++        raw = bytearray(primary.read_bytes())
++        raw[-1 if state is VaultState.FILE_CORRUPT else 0] ^= 1
++        primary.unlink()
++        primary.write_bytes(raw)
++        primary.chmod(0o600)
++    elif state is VaultState.PERMISSIONS:
++        uid += 1
++    elif state is VaultState.STORAGE_UNAVAILABLE:
++
++        def unavailable(*_: object, **__: object) -> int:
++            raise OSError(errno.EIO, "synthetic-hidden-fault")
++
++        monkeypatch.setattr(owner, "_open", unavailable)
++    elif state is VaultState.OPEN_UNDER_NEXT_KEY:
++        keys = FileKeys(None, keys.current, ())
++    vault = FileVault(
++        str(world.directory), keys, expected_uid=uid, namespace=NAMESPACE, clock=world.bundle.clock
++    )
++    bundle = replace(world.bundle, vault=vault, file_keys=keys, expected_uid=uid)
++    context = production.create_context(bundle, FakeConsole(), world.out, world.err)
++    world.out.seek(0)
++    world.out.truncate()
++    code = run_command(context, ["vault", "status"])
++    assert code == (0 if state in (VaultState.OPEN, VaultState.OPEN_UNDER_NEXT_KEY) else 1)
++    assert world.out.getvalue().splitlines()[0] == f"vault state: {state.value}"
++    assert "synthetic-hidden-fault" not in world.out.getvalue() + world.err.getvalue()
++
++
++def test_check_authenticates_entries_without_showing_them(world: World) -> None:
++    world.initialize()
++    world.store(b"synthetic-secret-value-unchanged")
++    assert world.run("check") == 0
++    assert world.out.getvalue() == "vault checked: 1 entries\n"
++    assert "synthetic-secret" not in world.out.getvalue() + world.err.getvalue()
++
++
++def test_backup_is_exact_ciphertext_and_restore_uses_managed_generation(world: World) -> None:
++    world.initialize()
++    world.store(b"OLD-synthetic-secret-value")
++    old_ciphertext = (world.directory / "vault.tv1").read_bytes()
++    assert world.run("backup") == 0
++    backup = world.directory / "backup" / "vault.tv1.g000000000002"
++    assert backup.read_bytes() == old_ciphertext
++    assert b"OLD-synthetic-secret-value" not in backup.read_bytes()
++    world.store(b"NEW-synthetic-secret-value")
++    assert world.run("restore", "2") == 0
++    assert world.fetch() == b"OLD-synthetic-secret-value"
++    assert "generation 4" in world.out.getvalue()
++    assert "synthetic-secret" not in world.out.getvalue() + world.err.getvalue()
++
++
++def test_export_is_same_uid_ciphertext_and_will_not_overwrite(world: World, tmp_path: Path) -> None:
++    world.initialize()
++    world.store(b"synthetic-secret-export-refusal")
++    destination = tmp_path / "export"
++    destination.mkdir(mode=0o700)
++    destination.chmod(0o700)
++    assert world.run("backup", "--export", str(destination)) == 0
++    target = destination / "vault.tv1.g000000000002"
++    assert target.read_bytes() == (world.directory / "vault.tv1").read_bytes()
++    assert b"synthetic-secret-export-refusal" not in target.read_bytes()
++    before = target.read_bytes()
++    assert world.run("backup", "--export", str(destination)) == 1
++    assert target.read_bytes() == before
++
++
++def test_rotate_uses_delivered_next_and_carries_truthful_generation(world: World) -> None:
++    world.initialize()
++    world.store(b"synthetic-rotation-value")
++    assert world.run("rotate") == 0
++    assert "generation 3; committed=True" in world.out.getvalue()
++    assert world.vault.status().state is VaultState.OPEN_UNDER_NEXT_KEY
++    assert world.fetch() == b"synthetic-rotation-value"
++
++
++@pytest.mark.parametrize("verb", ["check", "rotate", "backup"])
++def test_locked_vault_only_offers_documented_status_or_recovery(world: World, verb: str) -> None:
++    assert world.run(verb) == 1
++    assert "vault is locked" in world.err.getvalue()
++    assert not (world.directory / "vault.tv1").exists()
++
++
++def test_export_rejects_an_unsafe_directory_without_writing(world: World, tmp_path: Path) -> None:
++    world.initialize()
++    unsafe = tmp_path / "unsafe-export"
++    unsafe.mkdir(mode=0o700)
++    unsafe.chmod(0o777)  # Deliberately invalid child, never chmod a trusted ancestor.
++    assert world.run("backup", "--export", str(unsafe)) == 1
++    assert list(unsafe.iterdir()) == []
++    assert "PERMISSIONS" in world.err.getvalue()
++
++
++@pytest.mark.parametrize("fault", ["oversized", "symlink"])
++def test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success(
++    world: World, fault: str
++) -> None:
++    world.initialize()
++    assert world.run("backup") == 0
++    backup = world.directory / "backup" / "vault.tv1.g000000000001"
++    primary = world.directory / "vault.tv1"
++    primary.unlink()
++    if fault == "oversized":
++        primary.write_bytes(b"x" * (1024 * 1024 + 1))
++        primary.chmod(0o600)
++    else:
++        primary.symlink_to(backup)
++    before = backup.read_bytes()
++    assert world.run("restore", "1") == 1
++    assert backup.read_bytes() == before
++    assert "restore complete" not in world.out.getvalue()
++    assert primary.is_symlink() if fault == "symlink" else primary.stat().st_size > 1024 * 1024
++
++
++@pytest.mark.parametrize("error_type", [VaultCommitUncertainError, VaultCommittedCleanupError])
++def test_postpublication_refusal_is_not_reported_as_unchanged_or_retried(
++    world: World, monkeypatch: pytest.MonkeyPatch, error_type: type[VaultUnavailableError]
++) -> None:
++    world.initialize()
++    actual = FileVault.rotate
++    called = 0
++
++    def published(self: FileVault) -> Any:
++        nonlocal called
++        called += 1
++        actual(self)
++        raise error_type
++
++    monkeypatch.setattr(FileVault, "rotate", published)
++    assert world.run("rotate") == 1
++    assert called == 1
++    assert world.vault.status().state is VaultState.OPEN_UNDER_NEXT_KEY
++    assert str(error_type()) in world.err.getvalue()
++    assert "nothing was changed" not in world.err.getvalue()
++    assert "rotation complete" not in world.out.getvalue()
++
++
++@pytest.mark.parametrize(
++    "bad", ["-1", "+2", "2.0", "../vault.tv1", "SECRET-NEVER-ECHO", "18446744073709551616"]
++)
++def test_restore_rejects_nonmanaged_or_unbounded_selector_without_echo_or_write(
++    world: World, bad: str
++) -> None:
++    world.initialize()
++    before = (world.directory / "vault.tv1").read_bytes()
++    assert world.run("restore", bad) == 2
++    assert (world.directory / "vault.tv1").read_bytes() == before
++    assert bad not in world.out.getvalue() + world.err.getvalue()

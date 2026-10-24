@@ -1,0 +1,546 @@
+{
+  "status": "CACHE_CLI15_FROZEN_RUFF_GREEN_NATIVE0_ACTUAL_WT_MYPY_AND_OWNER_V2_BINDING_PENDING",
+  "author": "/root/mv14c_review",
+  "approved_claim_proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-proposal\\proposal.json",
+    "sha256": "ce3f2117a6ff680a9c4835cf31ed8c840cdf7552974bbe9bc1e3ad8799d360ee"
+  },
+  "source": [
+    {
+      "path": "src/trader/admin/ctl/entry.py",
+      "action": "CHANGE",
+      "before_sha256": "1c57999b1acbe8e7e8758240061eb1863e922c5838c1fe044cc01efc4635f6f4",
+      "after_sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+      "bytes": 5202,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\src\\trader\\admin\\ctl\\entry.py"
+    },
+    {
+      "path": "src/trader/admin/vault/__main__.py",
+      "action": "CHANGE",
+      "before_sha256": "9a720bd20262426dfd9f127e69243f2f865d201717b6f3257d44e0483075073c",
+      "after_sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+      "bytes": 2693,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\src\\trader\\admin\\vault\\__main__.py"
+    },
+    {
+      "path": "src/trader/admin/vault/production.py",
+      "action": "NEW",
+      "before_sha256": null,
+      "after_sha256": "c3538850ecdfe122aebd5fe5c4a046748039b9536c50f37c12fdf760b763d8c1",
+      "bytes": 5205,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\src\\trader\\admin\\vault\\production.py"
+    },
+    {
+      "path": "src/trader/admin/vault/vault_commands.py",
+      "action": "NEW",
+      "before_sha256": null,
+      "after_sha256": "7c0f6f6b2ace6bf9a7956f00c4dde13d3a7908865ef748b894f53e30e868c317",
+      "bytes": 5886,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\src\\trader\\admin\\vault\\vault_commands.py"
+    },
+    {
+      "path": "src/trader/admin/vault/commands.py",
+      "action": "CHANGE",
+      "before_sha256": "45be88354dc765125ba9c23ad2bcec82b9945f2d866bfc61e9824dd450c42b5b",
+      "after_sha256": "382f4d70dd0709cbe1f436dc4a65d01ba077adb2dd287d46fd7970698c50c483",
+      "bytes": 21198,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\src\\trader\\admin\\vault\\commands.py"
+    },
+    {
+      "path": "src/trader/admin/vault/console.py",
+      "action": "CHANGE",
+      "before_sha256": "f470089b1f247a5e25aa5ec32b96d5e06797b189cb5a282daa0e0f00e450b52d",
+      "after_sha256": "3c1f0511ac9d5fa7801f8d51e7f8e2ed025b5e04a6a3553f945c6b464dcef190",
+      "bytes": 3568,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\src\\trader\\admin\\vault\\console.py"
+    },
+    {
+      "path": "src/trader/admin/vault/vault.py",
+      "action": "CHANGE",
+      "before_sha256": "57e4a988c6f2314029ec5e0a35db19bc6b2240bd71a1aa6d2bb2a643c915b7ce",
+      "after_sha256": "d22495eb170134b1720debc44f487be3ad57756e0806c4d159e101289695ba52",
+      "bytes": 5368,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\src\\trader\\admin\\vault\\vault.py"
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "action": "CHANGE",
+      "before_sha256": "a4fcfc0023d2be882457319860aacc3c6a27a4c7c45f1855e9594f4b37b7e49d",
+      "after_sha256": "5aec70b530c3cee8a36306a760713fa2471e0e12200fc25b7e7e809269640a2b",
+      "bytes": 11516,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\tests\\unit\\ctl\\test_entry.py"
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "action": "CHANGE",
+      "before_sha256": "a0dda4a9ed20bfd7ad4c2ce59ea4b799cf3eb9526ef2d36f93e48e02d4978002",
+      "after_sha256": "e6326698d0a0a1764554999d6818b4e12fdbb1d1e6aba0bd824197c100aa45d8",
+      "bytes": 8600,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\tests\\unit\\ctl\\test_market_entry.py"
+    },
+    {
+      "path": "tests/unit/ctl/test_key_model_wiring.py",
+      "action": "CHANGE",
+      "before_sha256": "26d99ab25f56b3d1d6e767af00c3f217f7916d98bbafb34e044bae1f0aa7717e",
+      "after_sha256": "bac86ce4c8de6a7781c783c1a87afeb33ad60c4c7f2214e4e31ebf1d305288ec",
+      "bytes": 10383,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\tests\\unit\\ctl\\test_key_model_wiring.py"
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "action": "CHANGE",
+      "before_sha256": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad",
+      "after_sha256": "22e334b3f73bd6cd5ff7ce076b00a0eebb61828aeb77117edcbecfbe8a2375ce",
+      "bytes": 81713,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\tests\\unit\\ctl\\test_risk_command.py"
+    },
+    {
+      "path": "tests/unit/ctl/test_public_composition.py",
+      "action": "CHANGE",
+      "before_sha256": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3",
+      "after_sha256": "3a19b0e5cfa3db7ca68f87adfcf6822ddf28ddeff943a6a52c935377c8f5a38a",
+      "bytes": 10711,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\tests\\unit\\ctl\\test_public_composition.py"
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "action": "CHANGE",
+      "before_sha256": "6449875159401d43736776c305b93ada30514d6e1a077ebdaaa5cf8e73a092f6",
+      "after_sha256": "0f5c122c2e4990497e2245466dfaf6b478683110ce958c7ba6909725d6fa28c9",
+      "bytes": 34297,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\tests\\unit\\vault\\test_commands.py"
+    },
+    {
+      "path": "tests/unit/vault/test_linux_cli.py",
+      "action": "NEW",
+      "before_sha256": null,
+      "after_sha256": "03629ab639747728504085b01de9b249faf4022c94b4271e2271ab236ae5f426",
+      "bytes": 11943,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\tests\\unit\\vault\\test_linux_cli.py"
+    },
+    {
+      "path": "tests/unit/vault/test_vault_commands.py",
+      "action": "NEW",
+      "before_sha256": null,
+      "after_sha256": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+      "bytes": 13424,
+      "candidate_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source\\tests\\unit\\vault\\test_vault_commands.py"
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\implementation.patch",
+    "sha256": "6f04297e1e13fc23a0132242acb88c0cd8fa065627a216e3e73267e35e28409b"
+  },
+  "syntax15": "PASS_WITH_AST_ONLY_NO_PRODUCT_IMPORT",
+  "Ruff": {
+    "method": "stdin logical path from actual Linux worktree cwd; --no-cache; format applied and final check0",
+    "final_source_bindings": {
+      "src/trader/admin/ctl/entry.py": {
+        "source_sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "src/trader/admin/vault/__main__.py": {
+        "source_sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "src/trader/admin/vault/production.py": {
+        "source_sha256": "c3538850ecdfe122aebd5fe5c4a046748039b9536c50f37c12fdf760b763d8c1",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "src/trader/admin/vault/vault_commands.py": {
+        "source_sha256": "7c0f6f6b2ace6bf9a7956f00c4dde13d3a7908865ef748b894f53e30e868c317",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "src/trader/admin/vault/commands.py": {
+        "source_sha256": "382f4d70dd0709cbe1f436dc4a65d01ba077adb2dd287d46fd7970698c50c483",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "src/trader/admin/vault/console.py": {
+        "source_sha256": "3c1f0511ac9d5fa7801f8d51e7f8e2ed025b5e04a6a3553f945c6b464dcef190",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "src/trader/admin/vault/vault.py": {
+        "source_sha256": "d22495eb170134b1720debc44f487be3ad57756e0806c4d159e101289695ba52",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "tests/unit/ctl/test_entry.py": {
+        "source_sha256": "5aec70b530c3cee8a36306a760713fa2471e0e12200fc25b7e7e809269640a2b",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "tests/unit/ctl/test_market_entry.py": {
+        "source_sha256": "e6326698d0a0a1764554999d6818b4e12fdbb1d1e6aba0bd824197c100aa45d8",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "tests/unit/ctl/test_key_model_wiring.py": {
+        "source_sha256": "bac86ce4c8de6a7781c783c1a87afeb33ad60c4c7f2214e4e31ebf1d305288ec",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "tests/unit/ctl/test_risk_command.py": {
+        "source_sha256": "22e334b3f73bd6cd5ff7ce076b00a0eebb61828aeb77117edcbecfbe8a2375ce",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "tests/unit/ctl/test_public_composition.py": {
+        "source_sha256": "3a19b0e5cfa3db7ca68f87adfcf6822ddf28ddeff943a6a52c935377c8f5a38a",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "tests/unit/vault/test_commands.py": {
+        "source_sha256": "0f5c122c2e4990497e2245466dfaf6b478683110ce958c7ba6909725d6fa28c9",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "receipt_sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4"
+      },
+      "tests/unit/vault/test_linux_cli.py": {
+        "source_sha256": "03629ab639747728504085b01de9b249faf4022c94b4271e2271ab236ae5f426",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r6\\result.json",
+        "receipt_sha256": "2835655391da412111f078905dde712d43803bb8d163fa08005c18ace9a50fe5"
+      },
+      "tests/unit/vault/test_vault_commands.py": {
+        "source_sha256": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r4\\result.json",
+        "receipt_sha256": "d6ce61e6ddd91cf16b6b3b72969701bb8c57e606d71c1705aad14d36f52d9088"
+      }
+    },
+    "receipts": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r3\\result.json",
+        "sha256": "11e329166cc2ba37d2f521c1039cbf833f6dd53bc702a6ba9a701045b1f996e4",
+        "files": 15,
+        "final_Ruff_diagnostics": 0
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r4\\result.json",
+        "sha256": "d6ce61e6ddd91cf16b6b3b72969701bb8c57e606d71c1705aad14d36f52d9088",
+        "files": 2,
+        "final_Ruff_diagnostics": 0
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r5\\result.json",
+        "sha256": "864a9cfe4f235e8ad15945cc737b8efed29974c6d6cc8577153088a3bf78f926",
+        "files": 1,
+        "final_Ruff_diagnostics": 0
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\statics-stdin-r6\\result.json",
+        "sha256": "2835655391da412111f078905dde712d43803bb8d163fa08005c18ace9a50fe5",
+        "files": 1,
+        "final_Ruff_diagnostics": 0
+      }
+    ]
+  },
+  "mypy": "NOT_RUN_ROOT_ACTUAL_WORKTREE_REQUIRED_NO_MIRROR_TYPECHECK_CREDIT",
+  "initial_static_attempts_retained": {
+    "statics-r1": "Direct-cache Ruff path context wrong (test/package rules not applicable); no GREEN credit.",
+    "statics-r2": "Actual-source cache context copied and used only for Ruff before ROOT corrected method. No imports/typecheck/tests. Excluded from15 source payload and no acceptance credit; do not use as product baseline."
+  },
+  "original_key_secret_handler_ASTs_exact": [
+    "_key_generate",
+    "_key_public",
+    "_key_list",
+    "_key_set_id",
+    "_key_verify",
+    "_key_delete",
+    "_secret_name",
+    "_secret_set",
+    "_secret_list",
+    "_secret_delete"
+  ],
+  "Vault_Protocol_AST_exact": true,
+  "Console_Protocol_and_hidden_visible_methods_AST_exact": true,
+  "optional_masker_default": "Original create behavior when masker=None; injected actual native Masker retained in both emitters/KeyManager observer.",
+  "old24_assertion_lineage": [
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_main_without_arguments_prints_the_usage_and_exits_with_two",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_main_runs_a_key_command_against_the_vault",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_main_status_with_no_key_stops_before_any_request",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_a_piped_answer_cannot_delete_a_key_or_a_secret",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 4
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_a_person_at_a_console_can_still_delete_after_typing_the_label",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_main_reads_sys_argv_when_no_argument_is_given",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_the_module_prints_the_usage_and_exits_with_two",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_the_module_is_importable_without_side_effects",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "test": "test_a_market_command_runs_without_the_vault_the_key_or_the_console",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 5
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "test": "test_a_usage_error_never_reaches_the_vault_either",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 4
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "test": "test_the_market_group_is_routed_before_the_vault_is_built_in_the_source",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 1
+    },
+    {
+      "path": "tests/unit/ctl/test_key_model_wiring.py",
+      "test": "test_the_entry_point_wires_the_production_model",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "test": "test_entry_routes_the_risk_group_to_its_route_before_any_vault",
+      "disposition": "same_live_forbidden_route_assertion_renamed_lazy_seam",
+      "assertions": 7
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "test": "test_the_route_loads_no_vault_key_store_or_signing_code",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_the_registry_lists_exactly_the_documented_commands",
+      "disposition": "exact9_preserved_plus_exact7_documented_vault_commands",
+      "assertions": 1
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_no_command_can_print_or_export_a_private_key",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 1
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_an_unknown_command_is_not_echoed",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_secret_set_never_accepts_the_secret_as_an_argument",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 4
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_main_runs_a_command_with_the_pieces_it_composes",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 4
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_main_without_a_terminal_stores_nothing",
+      "disposition": "original_assertions_AST_exact",
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/vault/test_no_secret_leak.py",
+      "test": "test_no_secret_reaches_stdout_stderr_or_the_log",
+      "source_untouched_not_reexecuted": true
+    },
+    {
+      "path": "tests/unit/vault/test_no_secret_leak.py",
+      "test": "test_no_secret_reaches_the_output_when_a_handler_fails_unexpectedly",
+      "source_untouched_not_reexecuted": true
+    }
+  ],
+  "guard_boundary": "After public market/risk dispatch, native guard before actual master/private-key intake/derive/generate/FileVault construction/operations in both secret-capable roots. Existing eager package definition imports are NOT claimed hardened before import. Original __init__ exports unchanged.",
+  "runtime_factory": "Native FileVault with fixed /data/vault, actual euid, namespace trader, existing SystemClock/FileKeys; no Windows/environment/proc intake, dummy/success fallback, backend crypto/transaction rewrite or private _config reads. Typed redacted bundle/context retain no master, and new lifecycle handlers demand exact native FileVault identity.",
+  "interrupt_truth": "Only native VaultCommandContext reports unverified outcome/status before retry; old9 legacy context behavior/assertions retained. New before/after real publication controls source-authored but native pending.",
+  "owner_dependency": {
+    "key_format_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\proof\\source-ready.json",
+    "writer_API_reviewed_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate\\proof\\source-ready.json",
+    "writer_receipt_sha256": "6ce8641f63f8a66ad81b8cd4b7c62979fdb0dc41259962b38e712a639cb843ac",
+    "writer_v2": "ROOT says3 minimal fixes in progress, same ABI. Bind final owner pins before apply/native; no donor source acceptance.",
+    "guard": "ROOT-owned actual2, API guard_process/ProcessGuardError. Native evidence separate and not rerun by this author."
+  },
+  "new_test_case_inventory": [
+    {
+      "path": "tests/unit/vault/test_linux_cli.py",
+      "tests": [
+        {
+          "name": "test_descriptor_metadata_is_bounded_and_never_echoed",
+          "static_expected_cases": 13
+        },
+        {
+          "name": "test_descriptor_parser_preserves_old_words_and_does_no_io",
+          "static_expected_cases": 4
+        },
+        {
+          "name": "test_real_fifo_factory_closes_fd_wipes_both_masters_and_never_initializes",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_factory_failure_clears_masters_and_foreign_exception_frames",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_registered_masker_is_the_context_and_keymanager_output_owner",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_optional_masker_keeps_original_default_and_observer_contract",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_guard_refusal_prevents_all_actual_custody_operations",
+          "static_expected_cases": 2
+        },
+        {
+          "name": "test_actual_ctl_factory_routes_guard_then_fifo_then_native_initialization",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_public_prefix_refusal_keeps_key_fd_owned_by_caller",
+          "static_expected_cases": 2
+        },
+        {
+          "name": "test_native_interruption_does_not_invent_a_write_outcome",
+          "static_expected_cases": 2
+        }
+      ],
+      "static_expected_cases": 28
+    },
+    {
+      "path": "tests/unit/vault/test_vault_commands.py",
+      "tests": [
+        {
+          "name": "test_exact_seven_vault_verbs_do_not_add_a_plaintext_private_export",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_new_key_prints_exactly_one_independently_checked_envelope_and_writes_nothing",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_new_key_without_a_person_neither_generates_nor_prints",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_init_uses_delivered_key_and_never_replaces_existing_data",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_init_without_a_delivered_key_does_not_create_a_vault",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_status_reports_actual_state_and_zero_only_for_two_authenticated_states",
+          "static_expected_cases": 10
+        },
+        {
+          "name": "test_check_authenticates_entries_without_showing_them",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_backup_is_exact_ciphertext_and_restore_uses_managed_generation",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_export_is_same_uid_ciphertext_and_will_not_overwrite",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_rotate_uses_delivered_next_and_carries_truthful_generation",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_locked_vault_only_offers_documented_status_or_recovery",
+          "static_expected_cases": 3
+        },
+        {
+          "name": "test_export_rejects_an_unsafe_directory_without_writing",
+          "static_expected_cases": 1
+        },
+        {
+          "name": "test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success",
+          "static_expected_cases": 2
+        },
+        {
+          "name": "test_postpublication_refusal_is_not_reported_as_unchanged_or_retried",
+          "static_expected_cases": 2
+        },
+        {
+          "name": "test_restore_rejects_nonmanaged_or_unbounded_selector_without_echo_or_write",
+          "static_expected_cases": 6
+        }
+      ],
+      "static_expected_cases": 33
+    }
+  ],
+  "native_selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\native-selection-proposed.json",
+    "sha256": "fa3df90db75a1c6f962b1e26834aa1692f1a3f08b7035e09b81e5468c3e64bab"
+  },
+  "explicit_remaining_debt": [
+    "ROOT independent source peer, actual-worktree mypy15 and coherent native selection/results remain pending.",
+    "init --replace/lost archive is not implemented; explicit usage2 test preserves no-overwrite. No false fullL6 claim.",
+    "Export only supports safe sameUID directory. Unsafe/symlink/oversized current restore remains fail-closed; no relaxed permissions or fabricated recovery success.",
+    "ROOT owns FileVault contract/static/grant/locked-state real-wiring integration and actual x64+ARM/ledger closure; historical1429/old gates not relabeled.",
+    "L7 Windows-source/test removal, SI9 migration/service wrappers/actual deployment remain distinct unfinished tasks."
+  ],
+  "actions": {
+    "tracked_source_Git_docs_scope_contract_Handoff_changes": 0,
+    "project_imports_pytest_native_mutants": 0,
+    "credentials_network_provider_router_access": 0
+  },
+  "NEXT": "ROOT/peer reviews exact15 patch/current pins, binds final writer4 and guard2, applies only claimed paths, runs actual-worktree scoped static checks, freezes/checkpoints then ONE meaningful Linux selection. Preserve initial failures and actual outcomes; no broad completed campaign replay."
+}

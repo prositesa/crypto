@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="2" time="1.861" timestamp="2026-10-24T08:02:45.305031+00:00" hostname="c5eba4f0b6d9"><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_release_identity_follows_every_risk_source_byte_and_nothing_else" time="0.001"><error message="failed on setup with &quot;FileNotFoundError: [Errno 2] No such file or directory: '/scratch/baseline-db63930cd0492a0c9996dbbe/basetemp'&quot;">self = PosixPath('/scratch/baseline-db63930cd0492a0c9996dbbe/basetemp')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+&gt;           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/scratch/baseline-db63930cd0492a0c9996dbbe/basetemp'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError</error></testcase><testcase classname="tests.unit.ctl.test_risk_engine_wiring" name="test_the_release_identity_names_the_risk_sources_of_the_running_tree" time="0.006" /></testsuite></testsuites>

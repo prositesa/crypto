@@ -1,0 +1,19 @@
+E.                                                                       [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_the_release_identity_follows_every_risk_source_byte_and_nothing_else _
+
+self = PosixPath('/scratch/baseline-db63930cd0492a0c9996dbbe/basetemp')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [Errno 2] No such file or directory: '/scratch/baseline-db63930cd0492a0c9996dbbe/basetemp'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:1011: FileNotFoundError
+=========================== short test summary info ============================
+ERROR tests/unit/ctl/test_risk_engine_wiring.py::test_the_release_identity_follows_every_risk_source_byte_and_nothing_else
+1 passed, 1 error in 1.92s

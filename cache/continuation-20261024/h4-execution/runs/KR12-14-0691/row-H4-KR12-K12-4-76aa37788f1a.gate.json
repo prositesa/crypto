@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_actual_kraken_entry_gate_consumes_the_native_basis[None-NTC.SETTLEMENT_FX_UNKNOWN]",
+   "kind": "failed",
+   "fingerprint": "6665de23505a4ec2292986a87700e4f5300b5d7715cc3a4b308608c803c1e73f",
+   "lines": [
+    "E       AssertionError: assert set() == {<RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>}",
+    "E",
+    "E         Extra items in the right set:",
+    "E         <RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>",
+    "E",
+    "E         Full diff:",
+    "E         + set()",
+    "E         - {",
+    "E         -     <RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>,",
+    "E         - }"
+   ]
+  }
+ ],
+ "skips": {}
+}

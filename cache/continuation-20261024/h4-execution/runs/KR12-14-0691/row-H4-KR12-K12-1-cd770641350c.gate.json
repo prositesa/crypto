@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_both_residual_signs_follow_the_adverse_fraction_oracle[.95-5]",
+   "kind": "failed",
+   "fingerprint": "126cc346e79cebad63b8241dc90e6470be11421efe355a9cbe5a0ae645b54f89",
+   "lines": [
+    "E       AssertionError: assert Fraction(197, 1) <= Fraction(3741, 19)",
+    "E        +  where Fraction(197, 1) = Fraction(Decimal('197.00000000'))"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_both_residual_signs_follow_the_adverse_fraction_oracle[1.05-0]",
+   "kind": "failed",
+   "fingerprint": "fac9420a4e99d683897df52b7fda312b5517267e141a379db1ee66adbaec8a96",
+   "lines": [
+    "E       AssertionError: assert Fraction(202, 1) <= Fraction(1413, 7)",
+    "E        +  where Fraction(202, 1) = Fraction(Decimal('202.00000000'))"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity _
+
+    def test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity() -> None:
+        case, scope = settlement_case()
+        bare = case[1].model_copy(update={"accounts": (case[1].accounts[0],)})
+        inputs = with_settlement(bare, component_pool(quantity="400"))
+        before_pool = component_pool(quantity="200")
+        after_pool = inputs.accounts[1].settlement_pool
+        assert after_pool is not None
+        flow = SettlementFlow(inputs.book, "recorded-usdt-deposit", before_pool, after_pool)
+        amounts = flow_amounts(flow, inputs, LIMITS)
+>       assert amounts.venue_usd == D("198.72936")
+E       AssertionError: assert Decimal('200') == Decimal('198.72936')
+E        +  where Decimal('200') = SettlementFlowAmounts(venue_usd=Decimal('200'), reference_flow=Decimal('199.00000000'), unit_flow=Decimal('199.00000000')).venue_usd
+E        +  and   Decimal('198.72936') = D('198.72936')
+
+tests/unit/risk/test_kr12_composition.py:655: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kr12_composition.py::test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity
+1 failed in 2.68s

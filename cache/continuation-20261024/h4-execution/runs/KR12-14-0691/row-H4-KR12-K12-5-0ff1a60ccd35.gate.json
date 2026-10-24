@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_extreme_or_unknown_settlement_never_blocks_an_actual_valid_reduction[.975]",
+   "kind": "failed",
+   "fingerprint": "19df71ba81ac77e547e3ccabd78b1d01bb3cdee6033b0f3183c8a84423d4935a",
+   "lines": [
+    "E       AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>",
+    "E        +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_6JFDHXF03MKGG446HMV6TX8KVX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, ap",
+    "E        +    where RiskVerdict(intent_id='ti_6JFDHXF03MKGG446HMV6TX8KVX', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quantity=None, approved_notional",
+    "E        +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"
+   ]
+  }
+ ],
+ "skips": {}
+}

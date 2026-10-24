@@ -1,0 +1,34 @@
+{
+  "actual_command": [
+    "python",
+    "-m",
+    "trader.admin.ctl",
+    "risk",
+    "check",
+    "--intent",
+    "tests/integration/risk/data/intent_btc_long.json"
+  ],
+  "bootstrap": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\bootstrap.public.toml",
+    "sha256": "646dfc6711285bf281581481cbd54f0bc961ed75ebd03bdc771f5561a4c6ae19"
+  },
+  "diagnostic_trace_or_resource_injection": false,
+  "execution_requires_root_release_after_native13_peer_and_integrated_archive_pins": true,
+  "gate_sha256": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "limits_replays": 0,
+  "required_prepare_arguments": [
+    "--archive",
+    "--expect-head",
+    "--expect-manifest",
+    "--expect-zip",
+    "--label"
+  ],
+  "runner": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\runner.py",
+    "sha256": "4c125f7edd7e2dc7a816dabc8a9823b16e2a39eddd5be1f5688f5ccbf6e2559b"
+  },
+  "source_gate_defaults_limits_or_credential_changes": 0,
+  "status": "PARAMETERIZED_CHECK_RUNNER_PREPARED_ARCHIVE_NOT_BOUND_NO_NETWORK",
+  "weight_policy": "Printed own_in_window only. Whole-run support requires fresh native pool source proof and native command upper duration strictly below60s; otherwise whole-run weight UNKNOWN. Missing printed metric is never0."
+}

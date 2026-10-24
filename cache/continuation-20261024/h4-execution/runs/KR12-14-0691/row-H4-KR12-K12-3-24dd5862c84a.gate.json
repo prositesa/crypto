@@ -1,0 +1,50 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 4
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[.975]",
+   "kind": "failed",
+   "fingerprint": "6e9ac75e472cea468c2ca27bf127e1c3e602644792589802a41ecb52db107a2a",
+   "lines": [
+    "E       AssertionError: (<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quan"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[.95]",
+   "kind": "failed",
+   "fingerprint": "3a06c640af31dda227f270e882158a3da149c39730f8739c30e87955a2fb75b3",
+   "lines": [
+    "E       AssertionError: (<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quan"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[1.025]",
+   "kind": "failed",
+   "fingerprint": "3d8f2d305e811a44c18d4e3630dee8dd106502092ab5e32e471474fc4c85118f",
+   "lines": [
+    "E       AssertionError: (<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quan"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[1.05]",
+   "kind": "failed",
+   "fingerprint": "b54148ab5cc1bd249c2817da02576e848daa4b6710bc10f8ac1375d65e9cbe41",
+   "lines": [
+    "E       AssertionError: (<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,)",
+    "E       assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quan"
+   ]
+  }
+ ],
+ "skips": {}
+}

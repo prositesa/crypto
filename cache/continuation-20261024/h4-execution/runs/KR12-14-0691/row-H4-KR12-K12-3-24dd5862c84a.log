@@ -1,0 +1,72 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____ test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[.975] _____
+
+price = '.975'
+
+    @pytest.mark.parametrize("price", [".975", ".95", "1.025", "1.05"])
+    def test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry(price: str) -> None:
+        case, scope = settlement_case(price=price)
+        plain = evaluate(*entry_case())
+        answer = evaluate(*case, aggregate=scope)
+        assert plain.approval is not None
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='df9feabef89a5eb99c07b9160b69fe7361f599ac34535d7bcfe750d279e44b12', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='f6ef46ce319c8ad0f660fda584d7c4341bf3773babcbf09f398d58d83421c382', gates=GateReport(codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_kr12_composition.py:107: AssertionError
+_____ test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[.95] _____
+
+price = '.95'
+
+    @pytest.mark.parametrize("price", [".975", ".95", "1.025", "1.05"])
+    def test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry(price: str) -> None:
+        case, scope = settlement_case(price=price)
+        plain = evaluate(*entry_case())
+        answer = evaluate(*case, aggregate=scope)
+        assert plain.approval is not None
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='c3f3842ccc57a2da8df0a41899a31f72e9b8c6b16a074212add2d785d05832d6', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='f6ef46ce319c8ad0f660fda584d7c4341bf3773babcbf09f398d58d83421c382', gates=GateReport(codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_kr12_composition.py:107: AssertionError
+____ test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[1.025] ____
+
+price = '1.025'
+
+    @pytest.mark.parametrize("price", [".975", ".95", "1.025", "1.05"])
+    def test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry(price: str) -> None:
+        case, scope = settlement_case(price=price)
+        plain = evaluate(*entry_case())
+        answer = evaluate(*case, aggregate=scope)
+        assert plain.approval is not None
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='d532d6d8ad11360d0192dd6a295b20dfa2fb76000e9c0d2cdc207da1320a7bce', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='f6ef46ce319c8ad0f660fda584d7c4341bf3773babcbf09f398d58d83421c382', gates=GateReport(codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_kr12_composition.py:107: AssertionError
+____ test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[1.05] _____
+
+price = '1.05'
+
+    @pytest.mark.parametrize("price", [".975", ".95", "1.025", "1.05"])
+    def test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry(price: str) -> None:
+        case, scope = settlement_case(price=price)
+        plain = evaluate(*entry_case())
+        answer = evaluate(*case, aggregate=scope)
+        assert plain.approval is not None
+>       assert answer.approval is not None, answer.verdict.reason_codes
+E       AssertionError: (<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,)
+E       assert None is not None
+E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='7175d7c23b3bf2c99a52fcbd52e49cd86698292760fc690978b6e8247addf800', derived_hash='36709db7a9d468e2cc233a6239497344c68ec5bd6d19bb3bbfe6ec0dadb9ce22', engine_version='p4-r10', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash='f6ef46ce319c8ad0f660fda584d7c4341bf3773babcbf09f398d58d83421c382', gates=GateReport(codes=(<RiskCode.SETTLEMENT_BASIS_EXTREME: 'RISK.SETTLEMENT_BASIS_EXTREME'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), approval=None, protection_approval=None).approval
+
+tests/unit/risk/test_kr12_composition.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[.975]
+FAILED tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[.95]
+FAILED tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[1.025]
+FAILED tests/unit/risk/test_kr12_composition.py::test_extreme_only_blocks_the_usd_entry_scope_not_the_usdt_entry[1.05]
+4 failed in 2.50s

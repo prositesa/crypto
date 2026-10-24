@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_composition.py::test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity",
+   "kind": "failed",
+   "fingerprint": "4323c8ef780637990360c5c62b1ffb1e03ca5a8e76ee208a1f02560419c81847",
+   "lines": [
+    "E       AssertionError: assert Decimal('200') == Decimal('198.72936')",
+    "E        +  where Decimal('200') = SettlementFlowAmounts(venue_usd=Decimal('200'), reference_flow=Decimal('199.00000000'), unit_flow=Decimal('199.00000000')).venue_usd",
+    "E        +  and   Decimal('198.72936') = D('198.72936')"
+   ]
+  }
+ ],
+ "skips": {}
+}

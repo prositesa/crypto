@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="0.368" timestamp="2026-10-24T13:26:38.831992+00:00" hostname="b22e0e1e273d"><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_both_residual_signs_follow_the_adverse_fraction_oracle[.95-5]" time="0.001"><failure message="AssertionError: assert Fraction(197, 1) &lt;= Fraction(3741, 19)&#10; +  where Fraction(197, 1) = Fraction(Decimal('197.00000000'))">price = '.95', loss = '5'
+
+    @pytest.mark.parametrize(
+        ("price", "loss"), [(".95", "5"), ("1.05", "5"), (".95", "0"), ("1.05", "0")]
+    )
+    def test_both_residual_signs_follow_the_adverse_fraction_oracle(price: str, loss: str) -&gt; None:
+        pool = component_pool(quantity="200", price=price, usd="3", loss=loss)
+        quote = SettlementQuote(usdt_usd=D(price), source="recorded.index", as_of_ms=0)
+        residual = Fraction(3) - Fraction(loss)
+        factor = (
+            min(Fraction(1), 1 / Fraction(price))
+            if residual &gt;= 0
+            else max(Fraction(1), 1 / Fraction(price))
+        )
+        with localcontext() as context:
+            context.prec = 2
+            context.traps[Inexact] = True
+            actual = pool_equity_agg(pool, quote, D(price), 0, LIMITS)
+        expected = Fraction(199) + residual * factor
+&gt;       assert Fraction(actual) &lt;= expected &lt; Fraction(actual) + Fraction(2, 100_000_000)
+E       AssertionError: assert Fraction(197, 1) &lt;= Fraction(3741, 19)
+E        +  where Fraction(197, 1) = Fraction(Decimal('197.00000000'))
+
+tests/unit/risk/test_kr12_aggregate.py:167: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_both_residual_signs_follow_the_adverse_fraction_oracle[1.05-5]" time="0.001" /><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_both_residual_signs_follow_the_adverse_fraction_oracle[.95-0]" time="0.001" /><testcase classname="tests.unit.risk.test_kr12_aggregate" name="test_both_residual_signs_follow_the_adverse_fraction_oracle[1.05-0]" time="0.001"><failure message="AssertionError: assert Fraction(202, 1) &lt;= Fraction(1413, 7)&#10; +  where Fraction(202, 1) = Fraction(Decimal('202.00000000'))">price = '1.05', loss = '0'
+
+    @pytest.mark.parametrize(
+        ("price", "loss"), [(".95", "5"), ("1.05", "5"), (".95", "0"), ("1.05", "0")]
+    )
+    def test_both_residual_signs_follow_the_adverse_fraction_oracle(price: str, loss: str) -&gt; None:
+        pool = component_pool(quantity="200", price=price, usd="3", loss=loss)
+        quote = SettlementQuote(usdt_usd=D(price), source="recorded.index", as_of_ms=0)
+        residual = Fraction(3) - Fraction(loss)
+        factor = (
+            min(Fraction(1), 1 / Fraction(price))
+            if residual &gt;= 0
+            else max(Fraction(1), 1 / Fraction(price))
+        )
+        with localcontext() as context:
+            context.prec = 2
+            context.traps[Inexact] = True
+            actual = pool_equity_agg(pool, quote, D(price), 0, LIMITS)
+        expected = Fraction(199) + residual * factor
+&gt;       assert Fraction(actual) &lt;= expected &lt; Fraction(actual) + Fraction(2, 100_000_000)
+E       AssertionError: assert Fraction(202, 1) &lt;= Fraction(1413, 7)
+E        +  where Fraction(202, 1) = Fraction(Decimal('202.00000000'))
+
+tests/unit/risk/test_kr12_aggregate.py:167: AssertionError</failure></testcase></testsuite></testsuites>

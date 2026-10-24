@@ -1,0 +1,43 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_actual_kraken_entry_gate_consumes_the_native_basis[None-NTC.SETTLEMENT_FX_UNKNOWN] _
+
+price = None
+code = <RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>
+
+    @pytest.mark.parametrize(
+        ("price", "code"),
+        [
+            (".975", RiskCode.SETTLEMENT_BASIS_EXTREME),
+            (None, RiskCode.SETTLEMENT_FX_UNKNOWN),
+            ("1", None),
+        ],
+    )
+    def test_actual_kraken_entry_gate_consumes_the_native_basis(
+        price: str | None, code: RiskCode | None
+    ) -> None:
+    
+        case = entry_case()
+        inputs = with_settlement(case[1], component_pool(quantity="0", usd="200"), price=price)
+        intent = make_intent(venue=ContractVenue.KRAKEN_PF, symbol="PF_XBTUSD")
+        policy = replace(case[5], settlement_limits=LIMITS, settlement_total_loss_fraction=D(".4"))
+        gates = evaluate_gates(intent, inputs, case[2], case[3], policy)
+        basis_codes = {RiskCode.SETTLEMENT_BASIS_EXTREME, RiskCode.SETTLEMENT_FX_UNKNOWN} & set(
+            gates.codes
+        )
+>       assert basis_codes == (set() if code is None else {code})
+E       AssertionError: assert set() == {<RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>}
+E         
+E         Extra items in the right set:
+E         <RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     <RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'>,
+E         - }
+
+tests/unit/risk/test_kr12_composition.py:269: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_kr12_composition.py::test_actual_kraken_entry_gate_consumes_the_native_basis[None-NTC.SETTLEMENT_FX_UNKNOWN]
+1 failed, 2 passed in 2.38s

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="2.313" timestamp="2026-10-24T13:27:03.021439+00:00" hostname="b22e0e1e273d"><testcase classname="tests.unit.risk.test_kr12_composition" name="test_actual_kraken_entry_gate_consumes_the_native_basis[.975-RISK.SETTLEMENT_BASIS_EXTREME]" time="0.008" /><testcase classname="tests.unit.risk.test_kr12_composition" name="test_actual_kraken_entry_gate_consumes_the_native_basis[None-NTC.SETTLEMENT_FX_UNKNOWN]" time="0.005"><failure message="AssertionError: assert set() == {&lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;}&#10;  &#10;  Extra items in the right set:&#10;  &lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;&#10;  &#10;  Full diff:&#10;  + set()&#10;  - {&#10;  -     &lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;,&#10;  - }">price = None
+code = &lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;
+
+    @pytest.mark.parametrize(
+        ("price", "code"),
+        [
+            (".975", RiskCode.SETTLEMENT_BASIS_EXTREME),
+            (None, RiskCode.SETTLEMENT_FX_UNKNOWN),
+            ("1", None),
+        ],
+    )
+    def test_actual_kraken_entry_gate_consumes_the_native_basis(
+        price: str | None, code: RiskCode | None
+    ) -&gt; None:
+    
+        case = entry_case()
+        inputs = with_settlement(case[1], component_pool(quantity="0", usd="200"), price=price)
+        intent = make_intent(venue=ContractVenue.KRAKEN_PF, symbol="PF_XBTUSD")
+        policy = replace(case[5], settlement_limits=LIMITS, settlement_total_loss_fraction=D(".4"))
+        gates = evaluate_gates(intent, inputs, case[2], case[3], policy)
+        basis_codes = {RiskCode.SETTLEMENT_BASIS_EXTREME, RiskCode.SETTLEMENT_FX_UNKNOWN} &amp; set(
+            gates.codes
+        )
+&gt;       assert basis_codes == (set() if code is None else {code})
+E       AssertionError: assert set() == {&lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;}
+E         
+E         Extra items in the right set:
+E         &lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;
+E         
+E         Full diff:
+E         + set()
+E         - {
+E         -     &lt;RiskCode.SETTLEMENT_FX_UNKNOWN: 'NTC.SETTLEMENT_FX_UNKNOWN'&gt;,
+E         - }
+
+tests/unit/risk/test_kr12_composition.py:269: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_kr12_composition" name="test_actual_kraken_entry_gate_consumes_the_native_basis[1-None]" time="0.004" /></testsuite></testsuites>

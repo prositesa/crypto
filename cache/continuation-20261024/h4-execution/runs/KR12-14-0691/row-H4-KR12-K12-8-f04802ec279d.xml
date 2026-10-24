@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.599" timestamp="2026-10-24T13:27:43.561073+00:00" hostname="b22e0e1e273d"><testcase classname="tests.unit.risk.test_kr12_composition" name="test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity" time="0.007"><failure message="AssertionError: assert Decimal('200') == Decimal('198.72936')&#10; +  where Decimal('200') = SettlementFlowAmounts(venue_usd=Decimal('200'), reference_flow=Decimal('199.00000000'), unit_flow=Decimal('199.00000000')).venue_usd&#10; +  and   Decimal('198.72936') = D('198.72936')">def test_usdt_wallet_flow_books_collateral_usd_and_aggregate_units_not_face_quantity() -&gt; None:
+        case, scope = settlement_case()
+        bare = case[1].model_copy(update={"accounts": (case[1].accounts[0],)})
+        inputs = with_settlement(bare, component_pool(quantity="400"))
+        before_pool = component_pool(quantity="200")
+        after_pool = inputs.accounts[1].settlement_pool
+        assert after_pool is not None
+        flow = SettlementFlow(inputs.book, "recorded-usdt-deposit", before_pool, after_pool)
+        amounts = flow_amounts(flow, inputs, LIMITS)
+&gt;       assert amounts.venue_usd == D("198.72936")
+E       AssertionError: assert Decimal('200') == Decimal('198.72936')
+E        +  where Decimal('200') = SettlementFlowAmounts(venue_usd=Decimal('200'), reference_flow=Decimal('199.00000000'), unit_flow=Decimal('199.00000000')).venue_usd
+E        +  and   Decimal('198.72936') = D('198.72936')
+
+tests/unit/risk/test_kr12_composition.py:655: AssertionError</failure></testcase></testsuite></testsuites>

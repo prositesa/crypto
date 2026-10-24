@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_kr12_aggregate.py::test_activation_golden_has_distinct_usd_venue_and_aggregate_capital",
+   "kind": "failed",
+   "fingerprint": "76fa9bf612d1600bae7f2a4d8ada9f3596e2eb72800cafe0987537b384d712e6",
+   "lines": [
+    "E       AssertionError: assert Decimal('799') == Decimal('798.72936')",
+    "E        +  where Decimal('799') = NavLedger(equity=Decimal('799'), reference_capital=Decimal('798.72936'), units=Rational(numerator=799, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).equity",
+    "E        +    where NavLedger(equity=Decimal('799'), reference_capital=Decimal('798.72936'), units=Rational(numerator=799, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = VenueLedgers(venue=NavLedger(equity=Decimal('198.72936000'), reference_capital=Decimal('198.72936000'",
+    "E        +  and   Decimal('798.72936') = NavLedger(equity=Decimal('799'), reference_capital=Decimal('798.72936'), units=Rational(numerator=799, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False).reference_capital",
+    "E        +    where NavLedger(equity=Decimal('799'), reference_capital=Decimal('798.72936'), units=Rational(numerator=799, denominator=1), nav=Rational(numerator=1, denominator=1), hwm_nav=Rational(numerator=1, denominator=1), hwm_closed_nav=Rational(numerator=1, denominator=1), estimated=False) = VenueLedgers(venue=NavLedger(equity=Decimal('198.72936000'), reference_capital=Decimal('198.72936000'"
+   ]
+  }
+ ],
+ "skips": {}
+}

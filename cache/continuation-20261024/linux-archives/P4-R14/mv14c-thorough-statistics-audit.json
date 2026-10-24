@@ -1,0 +1,569 @@
+{
+  "status": "OFFLINE_AUDIT_COMPLETE_NATIVE_PASS_LITERAL_R14_COUNT_UNMET",
+  "created_utc": "2026-10-24T02:20:58.189586+00:00",
+  "execution": "No tests, product imports, profile changes, source changes, or gate reruns; stdlib-only parsing of saved text/JSON/AST.",
+  "head": "0525a5d58c96d1daa97ba9b26aceec191d2fb4e8",
+  "source_unchanged_from_original_wrapper": true,
+  "raw_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\thorough-P4-R14.log",
+  "original_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\thorough-P4-R14-result.json",
+  "original_hashes_before": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\thorough-P4-R14.log": "8dee5474cb8719c179588d7c8610a06fc68e99582216bd59d746f2972b1106b1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\thorough-P4-R14-result.json": "47e8ef3b34efa9438005ac5bd6477398d59d6bdafbfff6a6ff7cc0893d32ca3f"
+  },
+  "original_hashes_after": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\thorough-P4-R14.log": "8dee5474cb8719c179588d7c8610a06fc68e99582216bd59d746f2972b1106b1",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-R14\\thorough-P4-R14-result.json": "47e8ef3b34efa9438005ac5bd6477398d59d6bdafbfff6a6ff7cc0893d32ca3f"
+  },
+  "native_pytest": {
+    "exit": 0,
+    "passed": 64,
+    "failing": 0,
+    "skipped": 0,
+    "raw_summary": "64 passed in 5830.55s (1:37:10)"
+  },
+  "statistics_summary": {
+    "expected_properties": 36,
+    "found_properties": 36,
+    "missing_properties": [],
+    "extra_properties": [],
+    "properties_at_10000": 33,
+    "finite_exhausted_properties": 3,
+    "actual_passing_examples_total": 330281,
+    "actual_failing_examples_total": 0,
+    "actual_invalid_examples_total": 19034,
+    "literal_36_times_10000_met": false
+  },
+  "parser_diagnosis": {
+    "original_empty_arrays": "Original wrapper searched an obsolete 'passing examples' spelling; current Hypothesis prints 'N passing, 0 failing, and N invalid test cases'.",
+    "reconciliation_guard_failure": "Exactly three complete, correctly segmented property blocks stop because nothing left to do, rather than settings.max_examples=10000; the max_examples-only guard was correctly unable to certify 10,000 for those three.",
+    "segmentation_issue": false
+  },
+  "specification": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-design\\PLAN.md",
+    "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+    "requirements": [
+      {
+        "line": 1241,
+        "text": "  - The statistics must show 10,000 examples per property."
+      },
+      {
+        "line": 1247,
+        "text": "- property_cases = 10000."
+      }
+    ],
+    "interpretation": "Native 64-test PASS is valid and the three small domains were exhausted. Literal R14/AR-P-04 10,000 examples per property remains unmet for those three; finite exhaustion cannot be relabeled as 10,000. No finite-domain waiver found in the R14/amendment text reviewed; no phase acceptance claimed.",
+    "next_step": "Parent must claim/coordinate any meaningful behavior-affecting strategy expansion or explicit specification amendment. Reuse the 33 completed 10,000-example blocks and native 64-PASS evidence; do not repeat them automatically."
+  },
+  "properties": [
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_p5_coin_m_value_and_pnl_are_the_exact_quotients_cut_toward_the_account",
+      "header_line": 435,
+      "count_line": 439,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 441,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_harmonic_entry_keeps_the_inverse_pnl_additive_and_its_linear_twin_too",
+      "header_line": 444,
+      "count_line": 448,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 2226,
+      "stop_line": 450,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_p5_at_the_formula_price_the_balance_is_the_maintenance_margin",
+      "header_line": 453,
+      "count_line": 457,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 459,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_p5_the_venue_rows_meet_their_own_maintenance_at_the_formula_price",
+      "header_line": 462,
+      "count_line": 466,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 468,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_p6_the_lookup_is_total_and_monotone_and_the_margin_does_not_jump_at_a_floor",
+      "header_line": 471,
+      "count_line": 475,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 1459,
+      "stop_line": 477,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_p6_the_estimate_is_the_one_consistent_root_of_a_multi_tier_table",
+      "header_line": 480,
+      "count_line": 484,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 2067,
+      "stop_line": 486,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_an_inverse_long_is_liquidated_nearer_its_entry_than_a_linear_long",
+      "header_line": 489,
+      "count_line": 493,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 495,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_cv01_the_fhs_cvar_is_the_mean_of_the_ceil_worst_losses",
+      "header_line": 498,
+      "count_line": 502,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 918,
+      "stop_line": 504,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_cv07_cvar_used_scales_with_the_book",
+      "header_line": 507,
+      "count_line": 511,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 1059,
+      "stop_line": 513,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_cv02_the_cvar_bisection_is_maximal_within_one_step",
+      "header_line": 516,
+      "count_line": 520,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 995,
+      "stop_line": 522,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_cr01_clusters_are_the_components_whatever_the_order",
+      "header_line": 525,
+      "count_line": 529,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 133,
+      "stop_line": 531,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_quantize_ratio_is_the_exact_float_rounded_half_even",
+      "header_line": 534,
+      "count_line": 538,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 540,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_the_stress_loss_is_the_sum_of_the_plan_terms_rounded_up",
+      "header_line": 543,
+      "count_line": 547,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 751,
+      "stop_line": 549,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_ks07_the_brakes_only_reduce_and_the_fraction_is_the_braked_minimum",
+      "header_line": 552,
+      "count_line": 556,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 575,
+      "stop_line": 558,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_vt02_vt03_the_vol_brake_is_the_clamped_ratio_and_falls_as_sigma_now_rises",
+      "header_line": 561,
+      "count_line": 565,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 567,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_vt03_the_drawdown_brake_is_the_plan_line_and_never_rises_with_the_drawdown",
+      "header_line": 570,
+      "count_line": 574,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 576,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_lq03_lq05_the_leverage_is_the_smallest_feasible_and_never_enlarges_the_notional",
+      "header_line": 579,
+      "count_line": 583,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 585,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_kl_one_more_loss_never_raises_the_kelly_cap",
+      "header_line": 588,
+      "count_line": 592,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 1214,
+      "stop_line": 594,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_mvp6_a_flow_never_moves_nav_drawdown_or_r_minus_e",
+      "header_line": 597,
+      "count_line": 601,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 665,
+      "stop_line": 603,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_risk_math_properties.py::test_mvp7_the_aggregate_book_is_the_sum_of_its_venue_books",
+      "header_line": 606,
+      "count_line": 610,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 561,
+      "stop_line": 612,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_p1_every_approval_obeys_independent_core_and_guard_inequalities",
+      "header_line": 615,
+      "count_line": 619,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 621,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_tightening_a_downward_multiplier_never_enlarges_quantity",
+      "header_line": 624,
+      "count_line": 628,
+      "passing": 100,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 630,
+      "stop_reason": "Stopped because nothing left to do",
+      "literal_10000_met": false,
+      "finite_exhaustion": true,
+      "finite_domain_proof": {
+        "source": {
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "sha256": "86c63b11bb8ea6ad901459ea3d543f77fa2931e4b12df1cf24ebfd02555171ee",
+          "decorator_start_line": 186,
+          "function_start_line": 187,
+          "end_line": 200,
+          "given": [
+            "given(first=st.integers(min_value=1, max_value=10), second=st.integers(min_value=1, max_value=10))"
+          ]
+        },
+        "dimensions": {
+          "first": "integers 1..10 inclusive",
+          "second": "integers 1..10 inclusive"
+        },
+        "finite_parameter_combinations": 100,
+        "proof": "10 x 10 ordered parameter tuples; sorted factor pairs can have duplicate semantics, so this is not a claim of 100 distinct engine behaviors."
+      }
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_p2_lowest_leverage_and_liquidation_buffer_have_fraction_oracles",
+      "header_line": 633,
+      "count_line": 637,
+      "passing": 61,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 639,
+      "stop_reason": "Stopped because nothing left to do",
+      "literal_10000_met": false,
+      "finite_exhaustion": true,
+      "finite_domain_proof": {
+        "source": {
+          "path": "tests/unit/risk/test_engine_limit_properties.py",
+          "sha256": "86c63b11bb8ea6ad901459ea3d543f77fa2931e4b12df1cf24ebfd02555171ee",
+          "decorator_start_line": 203,
+          "function_start_line": 204,
+          "end_line": 229,
+          "given": [
+            "given(gap=st.integers(min_value=40, max_value=100))"
+          ]
+        },
+        "dimensions": {
+          "gap": "integers 40..100 inclusive"
+        },
+        "finite_parameter_combinations": 61,
+        "proof": "One finite integer draw: 100 - 40 + 1 = 61 headroom values, each used by the native engine and independent Fraction oracle."
+      }
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_p4_more_losses_never_enlarge_risk_across_kelly_cold_start",
+      "header_line": 642,
+      "count_line": 646,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 801,
+      "stop_line": 648,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_amd6_every_approval_obeys_min_of_working_guard_step_and_ceiling",
+      "header_line": 651,
+      "count_line": 655,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 267,
+      "stop_line": 657,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+      "header_line": 660,
+      "count_line": 664,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 109,
+      "stop_line": 666,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_p9_every_approval_lies_inside_the_guard_fence",
+      "header_line": 669,
+      "count_line": 673,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 81,
+      "stop_line": 675,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_mvp1_no_aggregate_or_venue_cap_is_ever_exceeded_by_splitting",
+      "header_line": 678,
+      "count_line": 682,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 680,
+      "stop_line": 684,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_mvp2_the_aggregate_layer_judges_the_union_however_it_is_split",
+      "header_line": 687,
+      "count_line": 691,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 1292,
+      "stop_line": 693,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_unknown_venue_only_shrinks_an_approval",
+      "header_line": 696,
+      "count_line": 700,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 1194,
+      "stop_line": 702,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_limit_properties.py::test_mvp4_an_estimated_equity_never_flattens_or_trips_the_total_loss_stop",
+      "header_line": 705,
+      "count_line": 709,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 464,
+      "stop_line": 711,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_gate_properties.py::test_p3_real_aggregate_quality_and_forged_flags_obey_independent_gate",
+      "header_line": 714,
+      "count_line": 718,
+      "passing": 120,
+      "failing": 0,
+      "invalid": 0,
+      "stop_line": 720,
+      "stop_reason": "Stopped because nothing left to do",
+      "literal_10000_met": false,
+      "finite_exhaustion": true,
+      "finite_domain_proof": {
+        "source": {
+          "path": "tests/unit/risk/test_engine_gate_properties.py",
+          "sha256": "493a2aea903a61d1b3c123ad14bf2885d540d20efcb8257f57d0392fc8162ff2",
+          "decorator_start_line": 560,
+          "function_start_line": 565,
+          "end_line": 595,
+          "given": [
+            "given(\n    state=st.sampled_from(tuple(DataState)),\n    global_state=st.sampled_from(tuple(GlobalState)),\n    forged_open=st.one_of(st.none(), st.booleans()),\n)"
+          ]
+        },
+        "enum_source": {
+          "path": "src/trader_domain/market_quality.py",
+          "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+        },
+        "dimensions": {
+          "state": [
+            "FRESH",
+            "QUIET",
+            "LAGGING",
+            "STALE",
+            "GAP",
+            "DESYNC",
+            "CROSSED",
+            "INVALID",
+            "DISCONNECTED",
+            "UNKNOWN"
+          ],
+          "global_state": [
+            "OK",
+            "DEGRADED",
+            "NO_TRADE",
+            "UNKNOWN"
+          ],
+          "forged_open": [
+            null,
+            false,
+            true
+          ]
+        },
+        "finite_parameter_combinations": 120,
+        "proof": "10 DataState values x 4 GlobalState values x 3 forged flags = 120 tuples; all dimensions come directly from saved source AST, without importing it."
+      }
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_gate_properties.py::test_inverse_valid_reduction_ignores_all_ntcs_trips_nan_stats_and_guard",
+      "header_line": 723,
+      "count_line": 727,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 15,
+      "stop_line": 729,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_gate_properties.py::test_amd3_no_ai_entry_without_a_valid_registered_authority_is_ever_approved",
+      "header_line": 732,
+      "count_line": 736,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 48,
+      "stop_line": 764,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_gate_properties.py::test_mvp3_one_bet_per_coin_across_venues",
+      "header_line": 767,
+      "count_line": 771,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 678,
+      "stop_line": 773,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    },
+    {
+      "nodeid": "tests/unit/risk/test_engine_gate_properties.py::test_mvp5_a_stop_refuses_the_venues_its_scope_covers_and_a_reduction_always_passes",
+      "header_line": 776,
+      "count_line": 780,
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 782,
+      "stop_line": 782,
+      "stop_reason": "Stopped because settings.max_examples=10000",
+      "literal_10000_met": true,
+      "finite_exhaustion": false
+    }
+  ]
+}

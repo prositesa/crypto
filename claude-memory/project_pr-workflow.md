@@ -169,3 +169,16 @@ all6input/policy/derivedpins kept. Original1fARMRED851/75, x64firstFAILsamehash,
 stillrunning/readterminalJSON beforeanything. KR6foundationa559claimed/synced,new2publicmodules/tests
 kr4owner, handoff_auditreadonlyreview, noauth/network/runtimeadoption. NEXT ARM+oldthoroughresults,
 finishnewKR6boundedproof, ONEcorrectedsourcefullgate; followHANDOFF latest. No mainmerge/phaseapproval.
+
+
+2026-10-24 LATEST PR10native117/0fail/skip on5ad6572/1267unchangedpins;117WindowssameIDs,static5,
+K6-5actualkill/restoredGREEN, independentsemantic+GitbytepreservationCLOSED. Ordinarymerge61keeps
+corrected180pins;5fixtures12309BexactincludingCRLF via5local-text rules. FullKR6runtime/config/
+prerequisites/clients/ARM stillOPEN; PR10DRAFT https://github.com/prositesa/crypto/pull/10.
+Integrated180ARM926GREEN/sourceunchanged, noARMrepeat. ONEfullgate PID14096/exec76400 at
+P4-INTEGRATED-COUNT RUNNING, readresultJSON; neverduplicate. Old1fARMRED/canceledwhole preserved.
+OriginalR14thorough native64PASS/0525unchanged,33properties10000each plus3finiteexhaust100/61/120.
+LiteralPLAN1239-1241criterion remainsOPENfor3; noexception/relaxation/repeatedcampaign. Parserempty
+arrays preserved, offlineauditonly. kr4readonlyproposesmeaningfuldomains, handoffreadonlyH3saved
+inventory; no newtest/codeclaim. NEXT currentfullgate terminal, targetednewfailureonly, then
+claim genuineunfinishedH3/finitepropertywork asappropriate. PhaseNOTaccepted/mainusermerge only.

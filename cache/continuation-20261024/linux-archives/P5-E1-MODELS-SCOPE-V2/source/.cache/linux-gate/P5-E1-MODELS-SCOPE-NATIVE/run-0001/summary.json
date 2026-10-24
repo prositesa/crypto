@@ -1,0 +1,151 @@
+{
+ "label": "P5-E1-MODELS-SCOPE-NATIVE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader.execution.dispatch]",
+  "failed: tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader.execution.engine]",
+  "failed: tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader_domain.venue_models]",
+  "failed: tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader.adapters.binance.trade_face]",
+  "failed: tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader.sys.service]"
+ ],
+ "started_utc": "2026-10-24T21:07:35.144558+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 101896,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.0,
+   "tail": "{\"files\": 1292, \"directories\": 136, \"skipped\": 0}",
+   "files": 1292,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 37.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 143
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader.execution.dispatch]",
+      "kind": "failed",
+      "fingerprint": "954ce5649d12e015e082c685eefa91b4f0dc78be7e9ce9745a98c72ecab7fce9",
+      "lines": [
+       "E       AssertionError: assert [('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py')] == []",
+       "E",
+       "E         Left contains one more item: ('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py')",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     (",
+       "E         +         'EXC-6',",
+       "E         +         'DispatchToken belongs to src/trader/execution/dispatch.py',",
+       "E         +     ),",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader.execution.engine]",
+      "kind": "failed",
+      "fingerprint": "5f89a09877b84041a59f68a09897a3a82e47d1e40a2133950d9ef059f7f7f6cb",
+      "lines": [
+       "E       AssertionError: assert [('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py')] == [('EXC-6', 'DispatchToken belongs to trader.execution.dispatch')]",
+       "E",
+       "E         At index 0 diff: ('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py') != ('EXC-6', 'DispatchToken belongs to trader.execution.dispatch')",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               (",
+       "E                   'EXC-6',",
+       "E         -         'DispatchToken belongs to trader.execution.dispatch',",
+       "E         ?                                         ^         ^",
+       "E         +         'DispatchToken belongs to src/trader/execution/dispatch.py',",
+       "E         ?                                   ++++      ^         ^        +++",
+       "E               ),",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader_domain.venue_models]",
+      "kind": "failed",
+      "fingerprint": "5f89a09877b84041a59f68a09897a3a82e47d1e40a2133950d9ef059f7f7f6cb",
+      "lines": [
+       "E       AssertionError: assert [('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py')] == [('EXC-6', 'DispatchToken belongs to trader.execution.dispatch')]",
+       "E",
+       "E         At index 0 diff: ('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py') != ('EXC-6', 'DispatchToken belongs to trader.execution.dispatch')",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               (",
+       "E                   'EXC-6',",
+       "E         -         'DispatchToken belongs to trader.execution.dispatch',",
+       "E         ?                                         ^         ^",
+       "E         +         'DispatchToken belongs to src/trader/execution/dispatch.py',",
+       "E         ?                                   ++++      ^         ^        +++",
+       "E               ),",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader.adapters.binance.trade_face]",
+      "kind": "failed",
+      "fingerprint": "5f89a09877b84041a59f68a09897a3a82e47d1e40a2133950d9ef059f7f7f6cb",
+      "lines": [
+       "E       AssertionError: assert [('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py')] == [('EXC-6', 'DispatchToken belongs to trader.execution.dispatch')]",
+       "E",
+       "E         At index 0 diff: ('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py') != ('EXC-6', 'DispatchToken belongs to trader.execution.dispatch')",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               (",
+       "E                   'EXC-6',",
+       "E         -         'DispatchToken belongs to trader.execution.dispatch',",
+       "E         ?                                         ^         ^",
+       "E         +         'DispatchToken belongs to src/trader/execution/dispatch.py',",
+       "E         ?                                   ++++      ^         ^        +++",
+       "E               ),",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_venue_ports.py::test_only_the_real_dispatcher_home_may_construct_a_dispatch_token[trader.sys.service]",
+      "kind": "failed",
+      "fingerprint": "5f89a09877b84041a59f68a09897a3a82e47d1e40a2133950d9ef059f7f7f6cb",
+      "lines": [
+       "E       AssertionError: assert [('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py')] == [('EXC-6', 'DispatchToken belongs to trader.execution.dispatch')]",
+       "E",
+       "E         At index 0 diff: ('EXC-6', 'DispatchToken belongs to src/trader/execution/dispatch.py') != ('EXC-6', 'DispatchToken belongs to trader.execution.dispatch')",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               (",
+       "E                   'EXC-6',",
+       "E         -         'DispatchToken belongs to trader.execution.dispatch',",
+       "E         ?                                         ^         ^",
+       "E         +         'DispatchToken belongs to src/trader/execution/dispatch.py',",
+       "E         ?                                   ++++      ^         ^        +++",
+       "E               ),",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

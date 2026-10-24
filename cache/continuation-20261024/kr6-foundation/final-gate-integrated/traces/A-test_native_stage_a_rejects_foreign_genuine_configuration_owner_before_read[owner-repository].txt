@@ -1,0 +1,102 @@
+619: _ test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read[owner-repository] _
+620: 
+621: association = 'owner-repository'
+622: 
+623:     @pytest.mark.parametrize("association", ["fixed-owner-index", "owner-repository"])
+624:     def test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read(
+625:         association: str,
+626:     ) -> None:
+627: >       world = _world()
+628:                 ^^^^^^^^
+629: 
+630: tests/unit/ctl/test_stage_a_wiring.py:855: 
+631: _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+632: tests/unit/ctl/test_stage_a_wiring.py:192: in _world
+633:     runtime = asyncio.run(
+634: /usr/local/lib/python3.14/asyncio/runners.py:205: in run
+635:     return runner.run(main)
+636:            ^^^^^^^^^^^^^^^^
+637: /usr/local/lib/python3.14/asyncio/runners.py:128: in run
+638:     return self._loop.run_until_complete(task)
+639:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+640: /usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+641:     return future.result()
+642:            ^^^^^^^^^^^^^^^
+643: src/trader/admin/ctl/virtual_account.py:2699: in build_virtual_account_runtime
+644:     activated = activate_native(owner)
+645:                 ^^^^^^^^^^^^^^^^^^^^^^
+646: src/trader/risk/paper_config.py:1361: in invoke
+647:     return method(owner, original_core, *args, **kwargs)
+648:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+649: src/trader/risk/paper_config.py:2113: in _activate_initial_native
+650:     prepared = prepare_activation(self)
+651:                ^^^^^^^^^^^^^^^^^^^^^^^^
+652: src/trader/risk/paper_config.py:2279: in prepare_config_activation
+653:     return dispatch.prepare(owner, root, current, virtual, load, token)
+654:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+655: src/trader/risk/paper_config.py:1361: in invoke
+656:     return method(owner, original_core, *args, **kwargs)
+657:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+658: _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+659: 
+660: self = <trader.risk.paper_config.PaperConfigurationOwner object at 0x7f31f2636f90>
+661: core_check = <function _core_current at 0x7f323078dbc0>
+662: base = _Root(head='0000000000000000000000000000000000000000000000000000000000000000', books=mappingproxy({<RiskBook.PAPER: 'P...s=1792872508005414714, anchor_mono_ns=2534103817842, server_time_ms=1792872508005),), invalidated=False)), market=None)
+663: current = _Book(revision=1, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.AGGREGATE: 'AGGREG...>))), guard=_GuardUnavailable(reason=<PaperGuardUnavailableReason.NOT_ACTIVATED: 'NOT_ACTIVATED'>, registration=None)))
+664: virtual = _OwnedVirtual(receipt=VirtualGenesisReceipt(book=<RiskBook.PAPER: 'PAPER'>, seed_origin=VirtualSeedOrigin(key='paper.s...0>))), guard=_GuardUnavailable(reason=<PaperGuardUnavailableReason.NOT_ACTIVATED: 'NOT_ACTIVATED'>, registration=None))
+665: load = _NativePaperConfigLoad(composition=_NativeCompositionSeal(producer_type=<class 'trader.admin.ctl.virtual_account._Nati...r_config._NativeStorage object at 0x7f31f2d24d00>, <trader.risk.paper_config._NativeStorage object at 0x7f31f2d27f00>))
+666: token = <object object at 0x7f322cbcea60>
+667: 
+668:     @_hold_owner_core
+669:     def _prepare(
+670:         self,
+671:         core_check: Callable[[_CoreGuards], bool],
+672:         base: _Root,
+673:         current: _Book,
+674:         virtual: _OwnedVirtual,
+675:         load: _NativePaperConfigLoad,
+676:         token: object,
+677:     ) -> _Prepared:
+678:         binding = self._binding
+679:         if binding is None or binding.load is not load:
+680:             raise PaperConfigurationUnavailable("native configuration original binding changed")
+681:         _native_validate(binding)
+682:         _checked_load(load)
+683:         selection = copy_paper_fee_selection(binding.selection)
+684:         risk_selection = copy_paper_risk_selection(binding.risk_selection)
+685:         if (
+686:             not _same_selection(selection, self._selection)
+687:             or not same_paper_risk_selection(risk_selection, binding.risk_selection)
+688:             or risk_selection.book is not self._book
+689:             or binding.genesis is not virtual.receipt
+690:         ):
+691:             raise PaperConfigurationUnavailable("native configuration original selection changed")
+692:         if type(binding.clock) is not SystemClock or SystemClock.read_bracket is not _READ_BRACKET:
+693:             raise PaperConfigurationUnavailable(
+694:                 "native configuration has no fixed SystemClock primitive"
+695:             )
+696:         owned_clock = base.clock
+697:         if owned_clock.source is not VenueId.BINANCE:
+698:             raise PaperConfigurationUnavailable("native configuration has another clock source")
+699:         snapshot = _copy_clock_snapshot(owned_clock.snapshot)
+700:         reading = _READ_BRACKET(binding.clock)
+701:         observed = _PROJECT_BRACKET(
+702:             snapshot,
+703:             host_utc_ns=reading.host_utc_ns,
+704:             monotonic_before_ns=reading.monotonic_before_ns,
+705:             monotonic_after_ns=reading.monotonic_after_ns,
+706:         )
+707:         index = observed.selected_sample_index
+708:         if (
+709:             index is None
+710:             or not observed.selection_stable
+711:             or not observed.state_reasons_stable
+712:             or not observed.before.estimate.usable_for_signing
+713:             or not observed.after.estimate.usable_for_signing
+714:         ):
+715: >           raise PaperConfigurationUnavailable(
+716:                 "native configuration preparation is not signing usable"
+717:             )
+718: E           trader.risk.paper_config.PaperConfigurationUnavailable: native configuration preparation is not signing usable
+719: 
+720: src/trader/risk/paper_config.py:1963: PaperConfigurationUnavailable

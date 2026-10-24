@@ -1,0 +1,40 @@
+756: _ test_native_stage_a_rechecks_private_configured_source_after_heavy_work[after-derive-active] _
+757: 
+758: source = 'active', timing = 'after-derive'
+759: 
+760:     @pytest.mark.parametrize("source", ["registered", "active"])
+761:     @pytest.mark.parametrize("timing", ["after-configuration", "after-derive"])
+762:     def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(
+763:         source: str, timing: str
+764:     ) -> None:
+765:         world = _world()
+766:         owner, registered, active = _actual_configured_methods(world)
+767:         assert PaperConfigurationOwner.risk_selection(owner) is not None
+768:         method = registered if source == "registered" else active
+769:         raw = vars(method)
+770:         original = raw["kelly_recent_trades"]
+771:         root = world.repository._capture_root()
+772:         changed: list[bool] = []
+773:     
+774:         def mutate(_frame: Any, _result: Any) -> None:
+775:             if changed:
+776:                 return
+777:             raw["kelly_recent_trades"] = original + 1
+778:             changed.append(True)
+779:     
+780:         observed = market_native._configuration if timing == "after-configuration" else derive_inputs
+781:         try:
+782:             with _on_return(observed, mutate), pytest.raises(NativeStageAUnavailable):
+783:                 world.source.collect_stage_a(world.intent())
+784: >           assert changed == [True]
+785: E           assert [] == [True]
+786: E             
+787: E             Right contains one more item: True
+788: E             
+789: E             Full diff:
+790: E             + []
+791: E             - [
+792: E             -     True,
+793: E             - ]
+794: 
+795: tests/unit/ctl/test_stage_a_wiring.py:768: AssertionError

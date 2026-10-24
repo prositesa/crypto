@@ -1,0 +1,262 @@
+{
+  "schema": "bounded-native-terminal-triage-v1",
+  "status": "TERMINAL_RED_SIX_NEW_FAILURES_SAVED_TRACE_TRIAGE_COMPLETE_INNER_CAUSES_OPEN",
+  "head": "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa",
+  "source_file_count": 1291,
+  "source_unchanged": true,
+  "source_unchanged_authority": {
+    "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/gate-KR6-FOUNDATION-FINAL-result.json",
+    "sha256": "d383334cdf8447581c98b1409497408997a5be1c3c69f3c7b8390e728d5291b2",
+    "bytes": 186
+  },
+  "manifest": {
+    "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/manifest.json",
+    "sha256": "ecb81b70310417ab14f1699911f7e8ba0fbaeecdc99e2f69606335dbe6c3f2d2",
+    "bytes": 150139
+  },
+  "archive_sha256": "43126c43ecd87dbb7d28249557bdf954b3bf62ff2243bb5fe6262bcce15aa6f3",
+  "official_log": {
+    "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/gate-KR6-FOUNDATION-FINAL.log",
+    "sha256": "02377b77c52fa66b3d8528a415ebf0c3aa0587f958567243e622c1aaba39b025",
+    "bytes": 1494
+  },
+  "wrapper_result": {
+    "path": ".cache/continuation-20261024/kr6-foundation/final-gate-integrated/launcher-result.json",
+    "sha256": "8d590f9df99a274dbc15886f50f9e81098a9f5b86adea0da3e04698639f52668",
+    "bytes": 189
+  },
+  "raw_artifacts": {
+    "summary.json": {
+      "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/summary.json",
+      "sha256": "af3b1004d71dae6ff478d12fd212c61b900d958ae8d169fbfcd5646d30afc718",
+      "bytes": 2807
+    },
+    "failures.json": {
+      "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/failures.json",
+      "sha256": "1415809f3ce116a559df6ef2b8b2a984686e0dae985b36ffeb1cfaef79c2cf98",
+      "bytes": 14874
+    },
+    "observed-ledger.json": {
+      "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/observed-ledger.json",
+      "sha256": "1bd6e2ba194318dcf3cd3bacc6158474e702d3cdeceeb54111eb6c0a7fe0f5af",
+      "bytes": 9572
+    },
+    "pytest-A.log": {
+      "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/pytest-A.log",
+      "sha256": "89c603116532ca4c6caad4e5fdf65c15c793519de3244523f7cc43f7e7ebffc9",
+      "bytes": 82778
+    },
+    "pytest-B.log": {
+      "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/pytest-B.log",
+      "sha256": "6ad7bede6a54308b87735e897a89a4e37e04eed83baf4c220391ae335580a2a8",
+      "bytes": 91790
+    },
+    "tools.log": {
+      "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/tools.log",
+      "sha256": "596c7967431a1bd9300b2cb588f6c8619439bd243ab6c11226ac6767ce842c2f",
+      "bytes": 8393
+    }
+  },
+  "counts": {
+    "pytest-A": {
+      "collect": 3,
+      "failed": 7,
+      "passed": 33608,
+      "skipped": 115
+    },
+    "pytest-B": {
+      "collect": 3,
+      "failed": 9,
+      "passed": 33606,
+      "skipped": 115
+    }
+  },
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "new_unique_failures": 6,
+  "new_rows": [
+    {
+      "nodeid": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call",
+      "leg": "B",
+      "fingerprint": "189b5199cf23743deeb7f2273253871ba63ba0eb4fc82f31d7c18abef6275e8b",
+      "raw_log": {
+        "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/pytest-B.log",
+        "sha256": "6ad7bede6a54308b87735e897a89a4e37e04eed83baf4c220391ae335580a2a8",
+        "bytes": 91790
+      },
+      "raw_lines": [
+        796,
+        860
+      ],
+      "extract": {
+        "path": ".cache/continuation-20261024/kr6-foundation/final-gate-integrated/traces/B-test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call.txt",
+        "sha256": "31e4d1570e0a4f9d13115734ea13dbacbe9604a7cbef3dcd0cf9bccbc10badbd",
+        "bytes": 5443
+      },
+      "actual_leaf": "tests/unit/ctl/test_stage_a_wiring.py:263 assert report.complete, report",
+      "observed_report": "HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=2, pages_skipped=10, weight_charged=4, peak_weight_per_min=6, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.PARTIAL: 'PARTIAL'>, pages=2, bars=998, first_open_ms=1789279200000, reason='budget refused too often'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped')), stop=<StopReason.BUDGET_EXHAUSTED: 'BUDGET_EXHAUSTED'>, retry_after_ns=1000000000, refusals_waited=77, retries=0, bars_added=998, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=19313699063, samples=())",
+      "causal_boundary": "_world.load history preparation fails before the named attack or ownership assertion is installed",
+      "inner_cause": "Native HistoryBootstrap stops after 20 local BUDGET_REFUSED attempts for a page; specific refusal rule is NOT preserved in report (samples=()). Not sufficient evidence of quota exhaustion."
+    },
+    {
+      "nodeid": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rechecks_private_configured_source_after_heavy_work[after-configuration-active]",
+      "leg": "B",
+      "fingerprint": "05438c1b44e6c844f14137d9a460440eb008726dd56725ff478986b2a87b51bb",
+      "raw_log": {
+        "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/pytest-B.log",
+        "sha256": "6ad7bede6a54308b87735e897a89a4e37e04eed83baf4c220391ae335580a2a8",
+        "bytes": 91790
+      },
+      "raw_lines": [
+        689,
+        755
+      ],
+      "extract": {
+        "path": ".cache/continuation-20261024/kr6-foundation/final-gate-integrated/traces/B-test_native_stage_a_rechecks_private_configured_source_after_heavy_work[after-configuration-active].txt",
+        "sha256": "b1452cc7039b7d742b6ff01654fc0e0f84626fc52576af8af79d1d2989ebf584",
+        "bytes": 5541
+      },
+      "actual_leaf": "tests/unit/ctl/test_stage_a_wiring.py:263 assert report.complete, report",
+      "observed_report": "HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=9, pages_skipped=3, weight_charged=18, peak_weight_per_min=20, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.SHORT: 'SHORT'>, pages=5, bars=2160, first_open_ms=1785096000000, reason=''), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.SHORT: 'SHORT'>, pages=1, bars=400, first_open_ms=1758240000000, reason=''), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.PARTIAL: 'PARTIAL'>, pages=3, bars=1497, first_open_ms=1787482800000, reason='budget refused too often'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped')), stop=<StopReason.BUDGET_EXHAUSTED: 'BUDGET_EXHAUSTED'>, retry_after_ns=1000000000, refusals_waited=39, retries=0, bars_added=4057, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=21109263521, samples=())",
+      "causal_boundary": "_world.load history preparation fails before the named attack or ownership assertion is installed",
+      "inner_cause": "Native HistoryBootstrap stops after 20 local BUDGET_REFUSED attempts for a page; specific refusal rule is NOT preserved in report (samples=()). Not sufficient evidence of quota exhaustion."
+    },
+    {
+      "nodeid": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rechecks_private_configured_source_after_heavy_work[after-derive-active]",
+      "leg": "B",
+      "fingerprint": "68d1c335ea36737a7adbff5a473388556f77233b1fafcca96d2f262296b9f889",
+      "raw_log": {
+        "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/pytest-B.log",
+        "sha256": "6ad7bede6a54308b87735e897a89a4e37e04eed83baf4c220391ae335580a2a8",
+        "bytes": 91790
+      },
+      "raw_lines": [
+        756,
+        795
+      ],
+      "extract": {
+        "path": ".cache/continuation-20261024/kr6-foundation/final-gate-integrated/traces/B-test_native_stage_a_rechecks_private_configured_source_after_heavy_work[after-derive-active].txt",
+        "sha256": "a1652086d1160444ea7273744b4e2cd04c873028b3c2d3c00029d5d66476a5cd",
+        "bytes": 1819
+      },
+      "actual_leaf": "test_stage_a_wiring.py:768 assert changed == [True]; actual []",
+      "observed": "pytest.raises(NativeStageAUnavailable) completed, but the original derive_inputs return callback did not append True",
+      "causal_boundary": "Targeted after-derive mutation did not run. The saved trace does not record the caught early refusal message or its origin.",
+      "inner_cause": "UNKNOWN from retained output; cannot infer clock, configuration, mapping, history, or producer-identity cause"
+    },
+    {
+      "nodeid": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_changed_original_readers_before_any_donor_call[series_facts-class]",
+      "leg": "B",
+      "fingerprint": "3921640bc9b80e8319238dd5dfdec44439acc189eb0bbfdc3b29128b73dbd353",
+      "raw_log": {
+        "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/pytest-B.log",
+        "sha256": "6ad7bede6a54308b87735e897a89a4e37e04eed83baf4c220391ae335580a2a8",
+        "bytes": 91790
+      },
+      "raw_lines": [
+        619,
+        688
+      ],
+      "extract": {
+        "path": ".cache/continuation-20261024/kr6-foundation/final-gate-integrated/traces/B-test_native_stage_a_refuses_changed_original_readers_before_any_donor_call[series_facts-class].txt",
+        "sha256": "ec9f4dd7fa9e9ac41c5aa24deb03618e7424eab68a04db256bd062a412a63d5d",
+        "bytes": 5668
+      },
+      "actual_leaf": "tests/unit/ctl/test_stage_a_wiring.py:263 assert report.complete, report",
+      "observed_report": "HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=11, pages_skipped=1, weight_charged=22, peak_weight_per_min=24, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.SHORT: 'SHORT'>, pages=5, bars=2160, first_open_ms=1785096000000, reason=''), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.SHORT: 'SHORT'>, pages=1, bars=400, first_open_ms=1758240000000, reason=''), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.SHORT: 'SHORT'>, pages=5, bars=2160, first_open_ms=1785096000000, reason=''), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='budget refused too often')), stop=<StopReason.BUDGET_EXHAUSTED: 'BUDGET_EXHAUSTED'>, retry_after_ns=1000000000, refusals_waited=20, retries=0, bars_added=4720, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=21397029496, samples=())",
+      "causal_boundary": "_world.load history preparation fails before the named attack or ownership assertion is installed",
+      "inner_cause": "Native HistoryBootstrap stops after 20 local BUDGET_REFUSED attempts for a page; specific refusal rule is NOT preserved in report (samples=()). Not sufficient evidence of quota exhaustion."
+    },
+    {
+      "nodeid": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_refuses_native_proxy_registry_key_before_hash_or_equality_callbacks",
+      "leg": "A",
+      "fingerprint": "2ac101c3ae0a78762e167dcd370696c1952f11e0480498d26b093dd53b7a1321",
+      "raw_log": {
+        "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/pytest-A.log",
+        "sha256": "89c603116532ca4c6caad4e5fdf65c15c793519de3244523f7cc43f7e7ebffc9",
+        "bytes": 82778
+      },
+      "raw_lines": [
+        721,
+        784
+      ],
+      "extract": {
+        "path": ".cache/continuation-20261024/kr6-foundation/final-gate-integrated/traces/A-test_native_stage_a_refuses_native_proxy_registry_key_before_hash_or_equality_callbacks.txt",
+        "sha256": "96eb747839fae4e451f49008935eb0ff87f7bec094496886bf7ac736d2a853d6",
+        "bytes": 5431
+      },
+      "actual_leaf": "tests/unit/ctl/test_stage_a_wiring.py:263 assert report.complete, report",
+      "observed_report": "HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=2, pages_skipped=10, weight_charged=4, peak_weight_per_min=6, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.PARTIAL: 'PARTIAL'>, pages=2, bars=998, first_open_ms=1789279200000, reason='budget refused too often'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped')), stop=<StopReason.BUDGET_EXHAUSTED: 'BUDGET_EXHAUSTED'>, retry_after_ns=1000000000, refusals_waited=77, retries=0, bars_added=998, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=19453372860, samples=())",
+      "causal_boundary": "_world.load history preparation fails before the named attack or ownership assertion is installed",
+      "inner_cause": "Native HistoryBootstrap stops after 20 local BUDGET_REFUSED attempts for a page; specific refusal rule is NOT preserved in report (samples=()). Not sufficient evidence of quota exhaustion."
+    },
+    {
+      "nodeid": "tests/unit/ctl/test_stage_a_wiring.py::test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read[owner-repository]",
+      "leg": "A",
+      "fingerprint": "42246ddef985c4acfc4c48d4f0cf067808bf4c6507c561ae3e6b2e043f74ec9a",
+      "raw_log": {
+        "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION-INTEGRATED/source/.cache/linux-gate/KR6-FOUNDATION-FINAL/run-0001/pytest-A.log",
+        "sha256": "89c603116532ca4c6caad4e5fdf65c15c793519de3244523f7cc43f7e7ebffc9",
+        "bytes": 82778
+      },
+      "raw_lines": [
+        619,
+        720
+      ],
+      "extract": {
+        "path": ".cache/continuation-20261024/kr6-foundation/final-gate-integrated/traces/A-test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read[owner-repository].txt",
+        "sha256": "1053cbc1ef867186dde6d8490bfd46c6f9045438eb1c4ddcf6e8e223acf94cf0",
+        "bytes": 6140
+      },
+      "actual_leaf": "src/trader/risk/paper_config.py:1963 PaperConfigurationUnavailable('native configuration preparation is not signing usable')",
+      "observed": "_world:192 -> build_virtual_account_runtime:2699 -> _activate_initial_native:2113 -> prepare_config_activation:2279 -> _prepare",
+      "causal_boundary": "Fails while constructing the first native world, before the owner/repository attack at test_stage_a_wiring.py:855 onward",
+      "inner_cause": "The native bracket check disjunction failed: selected index absent, selection unstable, state/reasons unstable, or before/after estimate not signing usable. Individual term/estimate/reasons are NOT in saved output."
+    }
+  ],
+  "reviewed_source_pins": {
+    "tests/unit/ctl/test_stage_a_wiring.py": "4c99008505f2217051e3c27dbdeef9736e049f07834ecb4c4b1c7dd877609316",
+    "tests/unit/ctl/test_paper_guard_wiring.py": "6dea87f761768935fbd9b4018846d2d0560ba72341429165eb972fbe36652563",
+    "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+    "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+    "src/trader/admin/ctl/market_real_wiring.py": "537914746bf38b931b621020a13f7018850ddba9369b22ffd32ae8f0a477c34e",
+    "src/trader/risk/paper_config.py": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461",
+    "src/trader/marketdata/history.py": "f1f9a91cff6548a45fc0e8d19e9a843e2be80333e855971d9d81a4ffb89d917e",
+    "src/trader/adapters/binance/market_client.py": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+    "src/trader/adapters/binance/adapter.py": "bcf2189c55e3ceae34711653d0599d78e7f3c1d48c0af7ac8f722e56d58a16d3",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/adapters/kraken/outcomes.py": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+    "src/trader/adapters/kraken/budget.py": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce"
+  },
+  "source_only_conclusions": [
+    "HistoryBootstrap._judge history.py:597-602 maps repeated BUDGET_REFUSED to BUDGET_EXHAUSTED; label alone does not identify the original local condition.",
+    "BinanceMarketClient._exchange_time market_client.py:660-670 maps ClockOffsetUnavailableError to BUDGET_REFUSED with CLOCK_RETRY_NS=1e9. This is an alternative native cause, not proved as the actual cause by retained report.",
+    "Actual pools are freshly default_budgets once per _world; four traces do not prove shared pool overflow. No external network/Cloudflare failure appears in these wire-only fixtures.",
+    "Native Stage A may reject before derive_inputs; pytest.raises currently discards its message, so changed=[] cannot establish the exact earlier check.",
+    "The configuration exception establishes native clock bracket rejection, not a reason to relax clock selection/age/uncertainty rules.",
+    "No Kraken outcomes.py/budget.py frame appears in these six traces. Causal attribution to foundation modules is not established."
+  ],
+  "next_minimal_scope_proposal": {
+    "paths": [
+      "tests/unit/ctl/test_stage_a_wiring.py"
+    ],
+    "diagnostic_only": true,
+    "report_failure": "Append existing market.diagnostics() fault/sample rules, current pool snapshot and actual clock estimate ONLY on report.complete failure.",
+    "after_derive_failure": "Retain pytest.raises and every assertion, but bind caught exception and append its exact safe message/cause to changed==[True] failure context.",
+    "preflight_failure": "If available in original caught traceback, append only the actual _prepare OffsetBracketObservation selected/stability/estimate scalar fields. No arbitrary locals/body/config dump.",
+    "prohibited": [
+      "no changed existing conditions",
+      "no higher limits/deadlines/clock ages",
+      "no forged facts",
+      "no runtime fix based only on this trace",
+      "no automatic rerun"
+    ]
+  },
+  "scope_limits": [
+    "New trace extraction/static source reads only; no project imports, pytest, native/Docker execution, process changes, source/Git/docs changes, or retries.",
+    "No accepted117 or mutation proof repeated. No full KR6 runtime claim. Full gate remains RED and PR10 merge is not qualified by this receipt.",
+    "Known vault/Windows dependency failures and three collection errors remain recorded by the official ledger; not relabeled as new or independently re-diagnosed here."
+  ]
+}

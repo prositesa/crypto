@@ -1,0 +1,64 @@
+721: _ test_native_stage_a_refuses_native_proxy_registry_key_before_hash_or_equality_callbacks _
+722: 
+723:     def test_native_stage_a_refuses_native_proxy_registry_key_before_hash_or_equality_callbacks() -> (
+724:         None
+725:     ):
+726:         """Actual dict-backed native proxy boundary, not arbitrary foreign mapping internals."""
+727: >       world = _world()
+728:                 ^^^^^^^^
+729: 
+730: tests/unit/ctl/test_stage_a_wiring.py:1019: 
+731: _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+732: tests/unit/ctl/test_stage_a_wiring.py:267: in _world
+733:     asyncio.run(load())
+734: /usr/local/lib/python3.14/asyncio/runners.py:205: in run
+735:     return runner.run(main)
+736:            ^^^^^^^^^^^^^^^^
+737: /usr/local/lib/python3.14/asyncio/runners.py:128: in run
+738:     return self._loop.run_until_complete(task)
+739:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+740: /usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+741:     return future.result()
+742:            ^^^^^^^^^^^^^^^
+743: _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+744: 
+745:     async def load() -> None:
+746:         assert await hub._universe.read_once(USD)
+747:         assert await hub._fallback.poll_once(USD)
+748:         if coin_m:
+749:             assert await hub._universe.read_once(ContractVenue.COIN_M)
+750:             assert await hub._fallback.poll_once(ContractVenue.COIN_M)
+751:         if history:
+752:             assert hub._candle_store is not None
+753:             assert hub._candle_keeper is not None
+754:             estimate = bundle.service.estimate()
+755:             assert estimate.offset_ns is not None
+756:             assert estimate.uncertainty_ns is not None
+757:             observed = clock.read_bracket()
+758:             now_ms = (observed.host_utc_ns + estimate.offset_ns) // NS_PER_MS
+759:             uncertainty_ms = -(-estimate.uncertainty_ns // NS_PER_MS)
+760:             symbols = (BTC.symbol, ETH.symbol, *((COIN_BTC.symbol,) if coin_m else ()))
+761:             watched = hub.watch(symbols)
+762:             assert watched.added == symbols
+763:             assert hub._candle_store.tracked == tuple(sorted(symbols))
+764:             plan = plan_history(
+765:                 (
+766:                     HistoryTier(
+767:                         "native Stage A test",
+768:                         symbols,
+769:                         (HistoryFrame(Timeframe.H1, 5), HistoryFrame(Timeframe.D1)),
+770:                     ),
+771:                 ),
+772:                 now_ms,
+773:                 uncertainty_ms=uncertainty_ms,
+774:             )
+775:             venues = dict.fromkeys(symbols, USD)
+776:             if coin_m:
+777:                 venues[COIN_BTC.symbol] = ContractVenue.COIN_M
+778:             report = await hub._candle_keeper._bootstrap.run(plan, venues)
+779: >           assert report.complete, report
+780: E           AssertionError: HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=2, pages_skipped=10, weight_charged=4, peak_weight_per_min=6, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.PARTIAL: 'PARTIAL'>, pages=2, bars=998, first_open_ms=1789279200000, reason='budget refused too often'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped')), stop=<StopReason.BUDGET_EXHAUSTED: 'BUDGET_EXHAUSTED'>, retry_after_ns=1000000000, refusals_waited=77, retries=0, bars_added=998, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=19453372860, samples=())
+781: E           assert False
+782: E            +  where False = HistoryReport(pages_planned=12, weight_planned=24, pages_fetched=2, pages_skipped=10, weight_charged=4, peak_weight_per_min=6, series=(SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.PARTIAL: 'PARTIAL'>, pages=2, bars=998, first_open_ms=1789279200000, reason='budget refused too often'), SeriesOutcome(symbol='BTCUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.H1: '1h'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped'), SeriesOutcome(symbol='ETHUSDT', timeframe=<Timeframe.D1: '1d'>, state=<SeriesState.NOT_STARTED: 'NOT_STARTED'>, pages=0, bars=0, first_open_ms=None, reason='stopped')), stop=<StopReason.BUDGET_EXHAUSTED: 'BUDGET_EXHAUSTED'>, retry_after_ns=1000000000, refusals_waited=77, retries=0, bars_added=998, bars_unchanged=0, bars_replaced=0, bars_refused=0, bars_rejected=0, beyond_end=0, progress_errors=0, max_in_flight=1, elapsed_ns=19453372860, samples=()).complete
+783: 
+784: tests/unit/ctl/test_stage_a_wiring.py:263: AssertionError

@@ -1,0 +1,30 @@
+# codex_cli capture: case1-login-status
+purpose: status command, signed in (no model call)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T13:34:24Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited; TMPDIR=/tmp because this no-write variant creates no <run>/tmp):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/tmp
+  CODEX_HOME=/home/trader/.codex
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 60 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex login status
+stdin: /dev/null
+exit: 0
+wall_s: 0.103
+peak_rss: VmHWM 800 kB (process timeout), /proc/<pid>/status of the whole process tree sampled every 0.1 s, 1 samples; tree VmRSS-sum peak 800 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 132352 kB (launcher itself 16684 kB); /usr/bin/time is not installed
+processes seen in the tree: timeout
+trader threads before/after (prlimit --nproc=512 counts them): 8 / 8
+===== stdout (0 bytes after redaction) =====
+
+===== stderr (24 bytes after redaction) =====
+Logged in using ChatGPT
+===== end =====
+redactions applied: none

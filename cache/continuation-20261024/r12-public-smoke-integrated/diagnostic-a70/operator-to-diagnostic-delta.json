@@ -1,0 +1,47 @@
+{
+  "additional_readonly_mount": {
+    "kind": "bind",
+    "readonly": true,
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py",
+    "target": "/diagnostic/trace_cli.py"
+  },
+  "command_delta": {
+    "after": [
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "python",
+      "/diagnostic/trace_cli.py"
+    ],
+    "before": [
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "python",
+      "-m",
+      "trader.admin.ctl",
+      "risk",
+      "check",
+      "--intent",
+      "tests/integration/risk/data/intent_btc_long.json"
+    ]
+  },
+  "diagnostic_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\diagnostic-a70\\launch-plan.json",
+    "sha256": "e310e4cccf68eb4b66d216ca29100b385bb9bd44b4a00497c6f31da3fb55ae10"
+  },
+  "no_observer_expansion_no_tracked_changes_no_network": true,
+  "original_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\runs\\P4-R12-PUBLIC-A70\\launch-plan.json",
+    "sha256": "76d98560c08daf59a138d979c5087699df91af3087ae4606fdfada869d9607d0"
+  },
+  "source_bootstrap_image_platform_UID_memory_slots_timeout_unchanged": true,
+  "status": "ONLY_REVIEWED_DIAGNOSTIC_DELTAS_PREPARED",
+  "trace_bytes_unchanged_from_reviewed_937ce59": true
+}

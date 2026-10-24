@@ -1,0 +1,33 @@
+# codex_cli capture: case1b-login-status-signed-out
+purpose: status command with a fresh empty CODEX_HOME, i.e. signed out (no model call; the real login is not touched)
+host: trader-vps router container, Linux 5.6.3 aarch64, user trader
+binary: /home/trader/.local/opt/codex-0.162.1/codex
+started_utc: 2026-10-24T13:31:47Z
+cwd: /home/trader/ai-probe/empty (entries before: 0, after: 0)
+env (the PLAN.md 5.2 allow-list, built from constants; nothing inherited):
+  PATH=/home/trader/.local/opt/codex-0.162.1:/usr/bin:/bin
+  HOME=/home/trader
+  LANG=C.UTF-8
+  LC_ALL=C.UTF-8
+  TZ=UTC
+  TERM=dumb
+  NO_COLOR=1
+  TMPDIR=/home/trader/ai-probe/captures/codex/20261024T133147Z/case1b-login-status-signed-out/tmp
+  CODEX_HOME=/home/trader/ai-probe/captures/codex/20261024T133147Z/case1b-login-status-signed-out/codex-home-empty
+command (Popen argv, start_new_session=True, close_fds=True; outer timeout = /usr/bin/timeout -k 5):
+  /usr/bin/timeout -k 5 60 /usr/bin/setpriv --pdeathsig KILL --no-new-privs -- /usr/bin/prlimit --core=0 --nofile=1024 --nproc=512 --fsize=67108864 -- /home/trader/.local/opt/codex-0.162.1/codex login status
+stdin: /dev/null
+exit: 1
+wall_s: 0.22
+peak_rss: VmHWM 124736 kB (process codex), /proc/<pid>/status of the whole process tree sampled every 0.05 s, 5 samples; tree VmRSS-sum peak 125536 kB; cross-check getrusage(RUSAGE_CHILDREN).ru_maxrss 129184 kB (launcher itself 16828 kB); /usr/bin/time is not installed
+processes seen in the tree: codex, setpriv, timeout
+trader threads before/after (prlimit --nproc=512 counts them): 5 / 5
+out/ files after: (none)
+tmp/ (TMPDIR) files after: (none)
+empty CODEX_HOME files after: tmp/arg0/codex-arg0Q0m0Yx/.lock (0 bytes), tmp/arg0/codex-arg0Q0m0Yx/apply_patch (254866040 bytes), tmp/arg0/codex-arg0Q0m0Yx/applypatch (254866040 bytes), tmp/arg0/codex-arg0Q0m0Yx/codex-execve-wrapper (254866040 bytes), tmp/arg0/codex-arg0Q0m0Yx/codex-linux-sandbox (254866040 bytes)
+===== stdout (0 bytes after redaction) =====
+
+===== stderr (14 bytes after redaction) =====
+Not logged in
+===== end =====
+redactions applied: none

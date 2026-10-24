@@ -8,12 +8,13 @@ Captured: 2026-10-15T14:13:10Z. Model calls used: **0 of 5**.
 
 | Case | File | Status | Exit | Wall | Peak RSS |
 |---|---|---|---|---|---|
-| 1 status, signed in | case1-login-status.txt | CAPTURED | 0 | <= 0.103 s | 132512 kB (ru_maxrss; /proc sampling too slow) |
-| 1b status, signed out (empty CODEX_HOME; PLAN 3.5 item 2) | none | BLOCKED (needs a write on the router) | | | |
-| 2 success call, 2-field schema | none | BLOCKED (needs writes on the router and one model call) | | | |
-| 3 schema the prompt cannot satisfy | none | BLOCKED (needs writes on the router and one model call) | | | |
-| 4 invalid flag | case4-exec-invalid-flag.txt | CAPTURED | 2 | <= 0.103 s | UNMEASURED (<= 132512 kB) |
-| 5 version | case5-version.txt | CAPTURED | 0 | <= 0.103 s | 74156 kB (ru_maxrss; /proc sampling too slow) |
+| 1 status, signed in | case1-login-status.txt | CAPTURED 2026-10-15 | 0 | <= 0.103 s | 132512 kB (ru_maxrss; /proc sampling too slow) |
+| 1 again, 2026-10-24 (same day as case 2) | case1-login-status-20261024.txt | CAPTURED (still prints signed-in — see finding 8) | 0 | | |
+| 1b status, signed out (empty CODEX_HOME; PLAN 3.5 item 2) | case1b-login-status-signed-out.txt | CAPTURED 2026-10-24 (Kimi, after the user authorized the router writes) | 1 | 0.22 s | 124736 kB (VmHWM) |
+| 2 success call, 2-field schema | case2-exec-success.txt | CAPTURED 2026-10-24 but the call DIED on the revoked token before the model (finding 7): this file is the signed-out CALL shape, not a success; rerun after re-login | 1 | 26.224 s | 338880 kB (VmHWM) |
+| 3 schema the prompt cannot satisfy | none | BLOCKED on the user's re-login (would die like case 2 today); one model call | | | |
+| 4 invalid flag | case4-exec-invalid-flag.txt | CAPTURED 2026-10-15 | 2 | <= 0.103 s | UNMEASURED (<= 132512 kB) |
+| 5 version | case5-version.txt | CAPTURED 2026-10-15 | 0 | <= 0.103 s | 74156 kB (ru_maxrss; /proc sampling too slow) |
 
 Each case file holds the purpose, the env, the exact argv, stdin, exit code, wall time, peak RSS, process/thread notes, then the verbatim (redacted) stdout and stderr.
 

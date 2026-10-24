@@ -1,0 +1,151 @@
+{
+  "actual_CLI_module_argv_via_runpy": [
+    "python",
+    "-m",
+    "trader.admin.ctl",
+    "risk",
+    "check",
+    "--intent",
+    "tests/integration/risk/data/intent_btc_long.json"
+  ],
+  "base_runner": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\runner.py",
+    "sha256": "139f4c93993a9f9884fdf9a3cc0d5c38c2bb164807777fee35be7c02dee1dd71"
+  },
+  "bootstrap": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\bootstrap.public.toml",
+    "sha256": "646dfc6711285bf281581481cbd54f0bc961ed75ebd03bdc771f5561a4c6ae19"
+  },
+  "child_context": {
+    "cwd": "/work",
+    "environment": {
+      "HOME": "/home/tester",
+      "LANG": "C.UTF-8",
+      "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "PYTHONUTF8": "1",
+      "TZ": "UTC"
+    },
+    "install": [
+      "/opt/venv/bin/python",
+      "-m",
+      "pip",
+      "install",
+      "--isolated",
+      "--no-index",
+      "--no-deps",
+      "--no-build-isolation",
+      "--disable-pip-version-check",
+      "--quiet",
+      "-e",
+      "/work"
+    ]
+  },
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "run",
+    "--",
+    "python",
+    "/diagnostic/trace_cli.py"
+  ],
+  "create_argv_template": [
+    "docker",
+    "create",
+    "--name",
+    "trader-linux-slot-DIAGNOSTIC-PREPARE-ONLY",
+    "--rm",
+    "--init",
+    "--pull=never",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "bridge",
+    "--user",
+    "1000:1000",
+    "--memory",
+    "4g",
+    "--workdir",
+    "/work",
+    "--label",
+    "trader.linux-gate=1",
+    "--label",
+    "trader.linux-gate.label=P4-R12-FAILURE-DIAGNOSTIC-A70",
+    "--label",
+    "trader.linux-gate.step=run",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source,target=/src,readonly",
+    "--mount",
+    "type=volume,target=/scratch",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\bootstrap.public.toml,target=/etc/trader/bootstrap.toml,readonly",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py,target=/diagnostic/trace_cli.py,readonly",
+    "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "run",
+    "--",
+    "python",
+    "/diagnostic/trace_cli.py"
+  ],
+  "diagnostic_launcher": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\diagnostic-a70\\launch.py",
+    "sha256": "e0969b97687e686906a3e11a12ced1fc54352ed7ca2809d8c81b44c269c95730"
+  },
+  "exact_existing_trace": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py",
+    "sha256": "937ce59a36d8a94b162cd358be7f8d3333de58248ec5f67ad5fcc2d24e7ccf02"
+  },
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "memory": "4g",
+  "mounts": [
+    {
+      "kind": "bind",
+      "readonly": true,
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-INTEGRATED-A70\\source",
+      "target": "/src"
+    },
+    {
+      "kind": "volume",
+      "readonly": false,
+      "source": "",
+      "target": "/scratch"
+    },
+    {
+      "kind": "bind",
+      "readonly": true,
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\preparation\\bootstrap.public.toml",
+      "target": "/etc/trader/bootstrap.toml"
+    },
+    {
+      "kind": "bind",
+      "readonly": true,
+      "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke\\diagnostic\\trace_cli.py",
+      "target": "/diagnostic/trace_cli.py"
+    }
+  ],
+  "native_or_network_runs_during_preparation": 0,
+  "network": true,
+  "not_operator_run_acceptance_or_timing_weight_evidence": true,
+  "observer_delta": "Exactly unchanged937ce59 trace: runpy CLI with same argv, native ValueError/ValidationError exception-only metadata, static literal messages only, no frame locals/headers/config/response bodies; extra readonly trace file bind. No other source/default/resource/clock/limit/exception-policy changes.",
+  "original_operator_RED": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\runs\\P4-R12-PUBLIC-A70\\actual\\result.json",
+    "sha256": "21b5e34471f65e34b804498509d3bca40e5d5596126d62952e733b86fffae7b6"
+  },
+  "original_operator_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\r12-public-smoke-integrated\\runs\\P4-R12-PUBLIC-A70\\launch-plan.json",
+    "sha256": "76d98560c08daf59a138d979c5087699df91af3087ae4606fdfada869d9607d0"
+  },
+  "platform": "linux/amd64",
+  "retained_original": "A70 exact operator CLI4 ValueError119.4s/no verdict/no weight staysRED and unchanged. Diagnostic may encounter a different native failure; report actual data without guessing the cause.",
+  "slots": 6,
+  "source_files": 1278,
+  "source_head": "a70bb5ec662869300df12c7ccb26ac5d44cfc024",
+  "status": "FAILURE_ONLY_A70_TRACE_SEALED_NOT_EXECUTED_ROOT_REVIEW_REQUIRED",
+  "timeout_s": 7200,
+  "user": "1000:1000"
+}

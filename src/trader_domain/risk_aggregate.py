@@ -8,12 +8,10 @@ Owner document: the multi-venue plan of 2026-10-16 (.cache/mv-design/PLAN.md sec
 Filled in: multi-venue task MV14a (the pure layer and its keys). Task MV14b composes it into
     ``decide`` (min of the venue layer and this layer) and into the application; task MV14c adds
     the MVP properties to the three P4 property files. The amounts here are USD as ``risk_book``
-    forms them (a stable USD asset at 1:1, a coin pool at its fresh index). They are NOT yet in
-    the aggregate unit of the Kraken plan: a USD pool (Kraken's settlement asset) has no such
-    price, so ``equity_for_sizing`` refuses it (CALC_FAILURE) and ``venue_standings`` fails closed
-    for such an account. Task KR12 converts inside ``venue_standings`` and ``aggregate_equity``
-    through ``settlement.to_aggregate_unit`` (its ``pool_equity_agg``; Kraken plan rule 8, static
-    rule SET-1); nothing here adds a USD amount to a USDT amount.
+    forms them (a USDT stable asset at 1:1, a coin pool at its fresh index). KR12 adds explicit
+    Kraken component facts and adverse USD conversion before aggregate arithmetic, while its
+    separate trip projection uses the original last-fresh price or par. A native USD pool
+    without those original facts still fails closed; no generic USD/USDT parity is introduced.
 
 What is here, each rule only ever SHRINKS what the venue layer approves (a refusal, never a size):
 
@@ -66,10 +64,11 @@ no configuration value: the values come from the composition root through
 """
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, DivisionByZero, Inexact, InvalidOperation
 from enum import StrEnum
 from fractions import Fraction
+from math import ceil, floor
 from types import MappingProxyType
 from typing import Final
 
@@ -78,10 +77,11 @@ from trader_domain.risk_book import (
     Exposure,
     RiskScope,
     equity_for_sizing,
+    equity_marked,
     instrument_coin,
 )
 from trader_domain.risk_codes import RiskCode, catalogue_order
-from trader_domain.risk_inputs import AccountState, RiskInputs, VenueStateName
+from trader_domain.risk_inputs import AccountState, RiskInputs, SettlementPool, VenueStateName
 from trader_domain.risk_intent import IntentEffect, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
     AGGREGATE_KEYS,
@@ -90,7 +90,19 @@ from trader_domain.risk_limits import (
     LockScope,
     venue_switch_key,
 )
+from trader_domain.risk_money import MONEY_QUANTUM
 from trader_domain.risk_state import NavLedger, StateError
+from trader_domain.settlement import (
+    BasisReading,
+    FxRole,
+    SettlementAsset,
+    SettlementLimits,
+    SettlementQuote,
+    basis_state,
+    fx_factor,
+    quote_is_fresh,
+    to_aggregate_unit,
+)
 from trader_domain.venues import InstrumentKey, VenueId, coin_key
 
 __all__ = [
@@ -164,6 +176,171 @@ def _total(values: Iterable[Decimal]) -> Decimal:
 
 def _in_venue_order(venues: Iterable[VenueId]) -> tuple[VenueId, ...]:
     return tuple(sorted(set(venues), key=_VENUE_ORDER.__getitem__))
+
+
+def _money_down(value: Fraction) -> Decimal:
+    return _EXACT.multiply(Decimal(floor(value / Fraction(MONEY_QUANTUM))), MONEY_QUANTUM)
+
+
+def _money_away(value: Fraction) -> Decimal:
+    count = value / Fraction(MONEY_QUANTUM)
+    return _EXACT.multiply(Decimal(floor(count) if count < 0 else ceil(count)), MONEY_QUANTUM)
+
+
+def settlement_reading(inputs: RiskInputs, limits: SettlementLimits) -> BasisReading:
+    """Recompute the retained KR1 basis at this explicit corrected decision moment."""
+    history = inputs.settlement_history
+    if history is None or history.as_of_utc_ns > inputs.now_utc_ns:
+        raise AggregateError("settlement history is unknown or from the future")
+    reading = basis_state(
+        inputs.settlement, inputs.now_utc_ns // 1_000_000, limits, history.held, history.since_ms
+    )
+    if inputs.settlement_basis is not reading.state:
+        raise AggregateError("the recorded basis differs from its original quote/history")
+    return reading
+
+
+def settlement_last_price(inputs: RiskInputs, limits: SettlementLimits) -> Decimal | None:
+    """A fresh current quote, else the explicitly retained last fresh one; never retimestamp."""
+    if quote_is_fresh(inputs.settlement, inputs.now_utc_ns // 1_000_000, limits):
+        if inputs.settlement is not None:
+            return inputs.settlement.usdt_usd
+    history = inputs.settlement_history
+    return None if history is None or history.last_fresh is None else history.last_fresh.usdt_usd
+
+
+def pool_equity_agg(
+    rows: SettlementPool,
+    quote: SettlementQuote | None,
+    p_last: Decimal | None,
+    now_ms: int,
+    limits: SettlementLimits,
+) -> Decimal:
+    """KR12 component equity: USDT haircut quantity plus the adverse USD residual.
+
+    ``rows`` keeps the original account totals AND currency rows: rows alone cannot give
+    marginEquity/open losses. A negative residual is a positive LOSS converted and negated,
+    so adverse rounding never improves equity. The live haircut is never a code constant.
+    """
+    rows = SettlementPool.model_validate(rows.model_dump())
+    usdt = Fraction(0)
+    collateral = Fraction(0)
+    for row in rows.currencies:
+        if row.asset is SettlementAsset.USDT:
+            collateral += Fraction(row.collateral)
+            if row.quantity:
+                usdt += Fraction(row.quantity) * Fraction(row.collateral) / Fraction(row.value)
+    residual = _EXACT.subtract(
+        min(rows.collateral_value, rows.margin_equity),
+        _total(row.collateral for row in rows.currencies if row.asset is SettlementAsset.USDT),
+    )
+    role = FxRole.EQUITY if residual >= 0 else FxRole.LOSS
+    converted = to_aggregate_unit(
+        residual.copy_abs(), SettlementAsset.USD, role, quote, p_last, now_ms, limits
+    )
+    signed = Fraction(converted) if residual >= 0 else -Fraction(converted)
+    return _money_down(usdt + signed)
+
+
+def pool_equity_last(rows: SettlementPool, p_last: Decimal | None) -> Decimal:
+    """Total-loss valuation at the last fresh p (par before the first), without forging age."""
+    rows = SettlementPool.model_validate(rows.model_dump())
+    price = Fraction(1) if p_last is None else Fraction(p_last)
+    if price <= 0:
+        raise AggregateError("last fresh p is positive")
+    usdt = sum(
+        (
+            Fraction(row.quantity) * Fraction(row.collateral) / Fraction(row.value)
+            for row in rows.currencies
+            if row.asset is SettlementAsset.USDT and row.quantity
+        ),
+        Fraction(0),
+    )
+    collateral = sum(
+        (Fraction(row.collateral) for row in rows.currencies if row.asset is SettlementAsset.USDT),
+        Fraction(0),
+    )
+    residual = Fraction(min(rows.collateral_value, rows.margin_equity)) - collateral
+    factor = min(Fraction(1), 1 / price) if residual >= 0 else max(Fraction(1), 1 / price)
+    return _money_down(usdt + residual * factor)
+
+
+def aggregate_exposures(
+    rows: Iterable[Exposure], inputs: RiskInputs, limits: SettlementLimits | None
+) -> tuple[Exposure, ...]:
+    """Convert native USD-settled exposure/loss terms only; preserve all other row identities."""
+    converted = []
+    for row in rows:
+        if row.venue is not VenueId.KRAKEN:
+            converted.append(row)
+            continue
+        if limits is None:
+            raise AggregateError("USD aggregate exposure needs settlement limits")
+        factor = fx_factor(
+            SettlementAsset.USD,
+            FxRole.LOSS,
+            inputs.settlement,
+            settlement_last_price(inputs, limits),
+            inputs.now_utc_ns // 1_000_000,
+            limits,
+        )
+        converted.append(
+            replace(
+                row,
+                **{
+                    name: _money_away(Fraction(getattr(row, name)) * factor)
+                    for name in ("notional", "delta", "risk", "margin", "stress")
+                },
+            )
+        )
+    return tuple(converted)
+
+
+@dataclass(frozen=True, slots=True)
+class SettlementValuation:
+    """Different purposes: adverse entry headroom and last-known-price total-stop equity."""
+
+    approval_equity: Decimal
+    trip_equity: Decimal
+    estimated_account: bool
+    fresh: tuple[VenueId, ...]
+    stale: tuple[VenueId, ...]
+
+
+def aggregate_valuation(
+    inputs: RiskInputs, terms: BookTerms, limits: SettlementLimits, *, max_state_age_ns: int
+) -> SettlementValuation:
+    """KR12 dual valuation. Quote staleness alone never marks account equity estimated."""
+    settlement_reading(inputs, limits)
+    last = settlement_last_price(inputs, limits)
+    marked, sized = [], []
+    fresh, stale = [], []
+    for account in inputs.accounts:
+        current = _account_fresh(
+            account, inputs.now_utc_ns, terms.max_account_age_ns
+        ) and not _state_unknown(inputs, account.venue_id, max_state_age_ns)
+        (fresh if current else stale).append(account.venue_id)
+        if account.settlement_pool is not None:
+            marked.append(pool_equity_last(account.settlement_pool, last))
+            if current:
+                sized.append(
+                    pool_equity_agg(
+                        account.settlement_pool,
+                        inputs.settlement,
+                        last,
+                        inputs.now_utc_ns // 1_000_000,
+                        limits,
+                    )
+                )
+        else:
+            # Keep original stale snapshots; projection changes neither their time nor values.
+            single = inputs.model_copy(update={"accounts": (account,)})
+            marked.append(equity_marked(single, RiskScope.aggregate(), terms).value)
+            if current:
+                sized.append(equity_for_sizing(inputs, RiskScope.of_venue(account.venue_id), terms))
+    return SettlementValuation(
+        _total(sized), _total(marked), bool(stale), _in_venue_order(fresh), _in_venue_order(stale)
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -291,7 +468,11 @@ def _state_unknown(inputs: RiskInputs, venue: VenueId, max_state_age_ns: int) ->
 
 
 def venue_standings(
-    inputs: RiskInputs, terms: BookTerms, *, max_state_age_ns: int
+    inputs: RiskInputs,
+    terms: BookTerms,
+    *,
+    max_state_age_ns: int,
+    settlement_limits: SettlementLimits | None = None,
 ) -> tuple[VenueStanding, ...]:
     """The standing of every venue that has an account snapshot in ``inputs``, in ``VenueId``
     order (rule MV-0). A venue without a snapshot is not part of the book and has no standing.
@@ -314,6 +495,17 @@ def venue_standings(
             account, inputs.now_utc_ns, terms.max_account_age_ns
         ) and not _state_unknown(inputs, venue, max_state_age_ns)
         equity = equity_for_sizing(inputs, RiskScope.of_venue(venue), terms) if fresh else None
+        if fresh and account.settlement_pool is not None:
+            if settlement_limits is None:
+                raise AggregateError("aggregate USD equity needs explicit settlement limits")
+            settlement_reading(inputs, settlement_limits)
+            equity = pool_equity_agg(
+                account.settlement_pool,
+                inputs.settlement,
+                settlement_last_price(inputs, settlement_limits),
+                inputs.now_utc_ns // 1_000_000,
+                settlement_limits,
+            )
         standings.append(VenueStanding(venue=venue, fresh=fresh, equity=equity))
     return tuple(standings)
 

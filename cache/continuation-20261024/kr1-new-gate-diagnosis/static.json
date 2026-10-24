@@ -1,0 +1,348 @@
+{
+  "status": "READ_ONLY_DIAGNOSIS_COMPLETE_THREE_NATIVE_REPAIRS_PENDING",
+  "created_utc": "2026-10-24T00:43:45.981068+00:00",
+  "scope": "Only architecture UTF8, Step1b dynamic scope and transport imported-libraries __init__ findings. No product/test/docs/git edits, scanner/test executions, or retests performed.",
+  "source_commit": "336f8432f63bfbf1e94616de4fec399db051876a",
+  "merged_pr4_commit": "8025cb995fd5da109425f8a49fedd76681cacad9",
+  "gate_terminal_status": {
+    "launcher_status": "COMPLETED",
+    "exit_code": 1,
+    "source_unchanged": true,
+    "verdict": "RED"
+  },
+  "unique_allocated_findings": 3,
+  "raw_allocated_observations": 6,
+  "source_comparisons": {
+    "tests/unit/ctl/test_public_composition.py": {
+      "gate_sha256": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b",
+      "canonical_sha256": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b",
+      "canonical_byte_equal": true,
+      "archive_manifest_sha256": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b"
+    },
+    "src/trader/adapters/base/transport/__init__.py": {
+      "gate_sha256": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661",
+      "canonical_sha256": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661",
+      "canonical_byte_equal": true,
+      "archive_manifest_sha256": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661"
+    },
+    "tests/unit/transport/test_surface.py": {
+      "gate_sha256": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9",
+      "canonical_sha256": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9",
+      "canonical_byte_equal": true,
+      "archive_manifest_sha256": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9"
+    },
+    "tests/architecture/rules/scope.py": {
+      "gate_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "canonical_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "canonical_byte_equal": true,
+      "archive_manifest_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d"
+    },
+    "tests/architecture/rules/encoding.py": {
+      "gate_sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "canonical_sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "canonical_byte_equal": true,
+      "archive_manifest_sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "gate_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+      "canonical_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+      "canonical_byte_equal": true,
+      "archive_manifest_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530"
+    },
+    "src/trader/adapters/base/transport/signing.py": {
+      "gate_sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+      "canonical_sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+      "canonical_byte_equal": true,
+      "archive_manifest_sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5"
+    }
+  },
+  "canonical_comparison_note": "Independent byte comparison uses current canonical filesystem. Peer mv14c_review separately reported git diff336f8432f..0525a5d58 empty for these three files; no git commands were run in this diagnosis. No unverified commit identity is assigned to the current filesystem.",
+  "saved_repair_reuse": {
+    "already_saved_repair_found": false,
+    "actual_saved_originals": {
+      "tests/unit/ctl/test_public_composition.py": {
+        "saved_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\public-composition\\linux-source\\tests\\unit\\ctl\\test_public_composition.py",
+        "sha256": "771657ceb19d3093972ac1eaa24218ea9c6327c6271dabed6130c9abbd03097b",
+        "same_as_failing_gate": true
+      },
+      "src/trader/adapters/base/transport/__init__.py": {
+        "saved_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\public-composition\\linux-source\\src\\trader\\adapters\\base\\transport\\__init__.py",
+        "sha256": "e8c875248b55ebdf94b831d2ca86f1068f5a82c71e1ecce1717ed696c85cf661",
+        "same_as_failing_gate": true
+      },
+      "tests/unit/transport/test_surface.py": {
+        "saved_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\public-composition\\linux-source\\tests\\unit\\transport\\test_surface.py",
+        "sha256": "b0e1a4e68450f9c9c8aa6143c82b7bfbd50a12f253d541cc0ea465280b522fd9",
+        "same_as_failing_gate": true
+      }
+    },
+    "searched_evidence_roots": [
+      ".cache/continuation-20261024/public-composition (top-level scripts/receipts and saved source)",
+      ".cache/continuation-20261024/r12-arch (saved logs)",
+      ".cache/continuation-20261024/r12-check (bounded relevant saved report/patch search)",
+      ".cache/claude-85437152/takeover/result.json (existing dynamic-import rule rationale)"
+    ],
+    "conclusion": "Retained public-composition final manifest and saved Linux source carry the same offending bytes. Earlier focused green evidence did not cover these whole-tree static checks. No stale inherited-branch repair should be recopied or runtime identity behavior replaced."
+  },
+  "findings": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "unique_count": 1,
+      "raw_observations": [
+        {
+          "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+          "kind": "failed",
+          "leg": "A",
+          "fingerprint": "e860e3f0fed7d23fa95ce4eb46f28d60d7d266c7e87afce4405466d260cb20d1",
+          "lines": [
+            "E       AssertionError: assert ['tests/unit/ctl/test_public_composition.py:N [ENC-4] subprocess.run(text=True) without encoding'] == []",
+            "E",
+            "E         Left contains one more item: 'tests/unit/ctl/test_public_composition.py:N [ENC-4] subprocess.run(text=True) without encoding'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'tests/unit/ctl/test_public_composition.py:N [ENC-4] '",
+            "E         +     'subprocess.run(text=True) without encoding',",
+            "E         + ]"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+          "kind": "failed",
+          "leg": "B",
+          "fingerprint": "e860e3f0fed7d23fa95ce4eb46f28d60d7d266c7e87afce4405466d260cb20d1",
+          "lines": [
+            "E       AssertionError: assert ['tests/unit/ctl/test_public_composition.py:N [ENC-4] subprocess.run(text=True) without encoding'] == []",
+            "E",
+            "E         Left contains one more item: 'tests/unit/ctl/test_public_composition.py:N [ENC-4] subprocess.run(text=True) without encoding'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'tests/unit/ctl/test_public_composition.py:N [ENC-4] '",
+            "E         +     'subprocess.run(text=True) without encoding',",
+            "E         + ]"
+          ]
+        }
+      ],
+      "ledger_entries": [
+        {
+          "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+          "kind": "failed",
+          "leg": "A",
+          "owner": "UNOWNED",
+          "reason": "",
+          "fingerprint": "e860e3f0fed7d23fa95ce4eb46f28d60d7d266c7e87afce4405466d260cb20d1"
+        },
+        {
+          "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+          "kind": "failed",
+          "leg": "B",
+          "owner": "UNOWNED",
+          "reason": "",
+          "fingerprint": "e860e3f0fed7d23fa95ce4eb46f28d60d7d266c7e87afce4405466d260cb20d1"
+        }
+      ],
+      "new_findings_in_both_legs": true,
+      "inherited_status": "Still present in exact canonical and prior saved public-extraction bytes; not an obsolete KR1-only divergence.",
+      "cause": "Helper _fresh calls subprocess.run with text=True at lines23\u201330 and no explicit encoding. ENC-4 is a valid whole-tree architecture failure.",
+      "source_path": "tests/unit/ctl/test_public_composition.py",
+      "source_lines": [
+        23,
+        27,
+        30
+      ],
+      "minimal_native_remedy": "Add encoding=\"utf-8\" to this subprocess.run call. Preserve isolated interpreter arguments, cwd, captured streams, timeout and assertions.",
+      "proposed_owner_scope": [
+        "tests/unit/ctl/test_public_composition.py"
+      ],
+      "rule_source": "tests/architecture/rules/encoding.py:146\u2013157"
+    },
+    {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "unique_count": 1,
+      "raw_observations": [
+        {
+          "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+          "kind": "failed",
+          "leg": "A",
+          "fingerprint": "248da6e7dd491a45db39f4846cd6e89a1b32a07e6ca5aee5e096b3c7895e04c0",
+          "lines": [
+            "E       assert [\"src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] imports 'trader.adapters.base.transport.signing' by name\"] == []",
+            "E",
+            "E         Left contains one more item: \"src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] imports 'trader.adapters.base.transport.signing' by name\"",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] '",
+            "E         +     \"imports 'trader.adapters.base.transport.signing' by name\",",
+            "E         + ]"
+          ]
+        },
+        {
+          "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+          "kind": "failed",
+          "leg": "B",
+          "fingerprint": "248da6e7dd491a45db39f4846cd6e89a1b32a07e6ca5aee5e096b3c7895e04c0",
+          "lines": [
+            "E       assert [\"src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] imports 'trader.adapters.base.transport.signing' by name\"] == []",
+            "E",
+            "E         Left contains one more item: \"src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] imports 'trader.adapters.base.transport.signing' by name\"",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'src/trader/adapters/base/transport/__init__.py:N [SCOPE-DYNAMIC] '",
+            "E         +     \"imports 'trader.adapters.base.transport.signing' by name\",",
+            "E         + ]"
+          ]
+        }
+      ],
+      "ledger_entries": [
+        {
+          "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+          "kind": "failed",
+          "leg": "A",
+          "owner": "UNOWNED",
+          "reason": "",
+          "fingerprint": "248da6e7dd491a45db39f4846cd6e89a1b32a07e6ca5aee5e096b3c7895e04c0"
+        },
+        {
+          "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+          "kind": "failed",
+          "leg": "B",
+          "owner": "UNOWNED",
+          "reason": "",
+          "fingerprint": "248da6e7dd491a45db39f4846cd6e89a1b32a07e6ca5aee5e096b3c7895e04c0"
+        }
+      ],
+      "new_findings_in_both_legs": true,
+      "inherited_status": "Still present in exact canonical and prior saved public-extraction bytes; not an obsolete KR1-only divergence.",
+      "cause": "Transport lazy signing resolver uses import_module(\"trader.adapters.base.transport.signing\") at line106. Native scope scanner rejects dynamic project imports because static import contracts cannot see the edge; it walks nested function bodies too.",
+      "source_path": "src/trader/adapters/base/transport/__init__.py",
+      "source_lines": [
+        34,
+        103,
+        106,
+        107
+      ],
+      "minimal_native_remedy": "Remove `from importlib import import_module`. Inside export(), under `if cached is None`, perform a normal function-local import `from trader.adapters.base.transport.signing import _native_signing_exports`, then set `cached = _native_signing_exports()`.",
+      "why_native": "Ordinary import remains statically visible while execution stays lazy. Keep the immutable signing capsule (signing.py323\u2013344), cached mapping, held typed resolver closures and constructor-before-credential-callback sequencing.",
+      "proposed_owner_scope": [
+        "src/trader/adapters/base/transport/__init__.py"
+      ],
+      "rule_source": "tests/architecture/rules/scope.py:800\u2013822"
+    },
+    {
+      "id": "tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+      "unique_count": 1,
+      "raw_observations": [
+        {
+          "id": "tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+          "kind": "failed",
+          "leg": "A",
+          "fingerprint": "55cc54f4626d27d8b6eb912d74222c7f0dd996b8f8439eb942b91d14f8ad344b",
+          "lines": [
+            "E           AssertionError: __init__.py imports importlib",
+            "E           assert 'importlib' in frozenset({'urllib', 'enum', 'base64', 'types', 'collections', 'sys', 'trader', 'http', 'dataclasses', 'contextlib', 'ssl', 'pathlib', 'select', 'cryptography', 'concurrent', 'asyncio', 'threading', 'socket', 're', 'logging', 'ipaddress', 'pydantic', 'httpx2', 'trader_domain', 'hmac', 'typing'})"
+          ]
+        },
+        {
+          "id": "tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+          "kind": "failed",
+          "leg": "B",
+          "fingerprint": "8599010d3deeb73e765cf32d61cc1078f03cd1a3218b2a1d8857f37a933987a3",
+          "lines": [
+            "E           AssertionError: __init__.py imports importlib",
+            "E           assert 'importlib' in frozenset({'sys', 'base64', 'urllib', 'concurrent', 'hmac', 'select', 'trader_domain', 'dataclasses', 'typing', 'trader', 'pathlib', 'cryptography', 'collections', 'http', 'contextlib', 'ipaddress', 'ssl', 'socket', 'enum', 'asyncio', 're', 'pydantic', 'logging', 'types', 'httpx2', 'threading'})"
+          ]
+        }
+      ],
+      "ledger_entries": [
+        {
+          "id": "tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+          "kind": "failed",
+          "leg": "A",
+          "owner": "UNOWNED",
+          "reason": "",
+          "fingerprint": "55cc54f4626d27d8b6eb912d74222c7f0dd996b8f8439eb942b91d14f8ad344b"
+        },
+        {
+          "id": "tests/unit/transport/test_surface.py::test_only_the_documented_libraries_are_imported[__init__.py]",
+          "kind": "failed",
+          "leg": "B",
+          "owner": "UNOWNED",
+          "reason": "",
+          "fingerprint": "8599010d3deeb73e765cf32d61cc1078f03cd1a3218b2a1d8857f37a933987a3"
+        }
+      ],
+      "new_findings_in_both_legs": true,
+      "inherited_status": "Still present in exact canonical and prior saved public-extraction bytes; not an obsolete KR1-only divergence.",
+      "cause": "The same transport __init__ adds stdlib root importlib at line34. Existing transport surface contract allows no importlib root (ALLOWED_STDLIB45\u201351; import scan146\u2013157). Both legs explicitly report __init__.py imports importlib.",
+      "source_path": "src/trader/adapters/base/transport/__init__.py",
+      "source_lines": [
+        34
+      ],
+      "minimal_native_remedy": "The ordinary lazy import fix for SCOPE-DYNAMIC removes importlib entirely and closes this coupled finding. No test_surface allowlist change is needed.",
+      "proposed_owner_scope": [
+        "src/trader/adapters/base/transport/__init__.py"
+      ],
+      "rule_source": "tests/unit/transport/test_surface.py:45\u201351,76\u201384,146\u2013157"
+    }
+  ],
+  "combined_minimal_change_scope": [
+    "tests/unit/ctl/test_public_composition.py",
+    "src/trader/adapters/base/transport/__init__.py"
+  ],
+  "preserve": [
+    "No eager signing/cryptography import on actual public path.",
+    "No dynamic-import or transport-library grant widening.",
+    "No changes to native signer/time-source exact identity checks, immutable export capsule, or signed-factory sequencing.",
+    "No edits to transport surface scanner, scope scanner, gate ledger, financial code or known Windows-only ledger debt."
+  ],
+  "verification_status": "NOT_RUN; root coordinates narrow post-fix controls and authoritative Linux failed-only repair/gate evidence. Existing RED remains RED.",
+  "raw_log_locations": {
+    "A": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\gate-336f8432f\\source\\.cache\\linux-gate\\KR1\\run-0001\\pytest-A.log",
+      "relevant_line_numbers": [
+        605,
+        607,
+        621,
+        623,
+        1046,
+        1303,
+        1304,
+        1312,
+        1319
+      ]
+    },
+    "B": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\gate-336f8432f\\source\\.cache\\linux-gate\\KR1\\run-0001\\pytest-B.log",
+      "relevant_line_numbers": [
+        605,
+        607,
+        621,
+        623,
+        1046,
+        1303,
+        1304,
+        1312,
+        1319
+      ]
+    }
+  },
+  "input_sha256": {
+    ".cache/continuation-20261024/kr1/gate-336f8432f/manifest.json": "62b1cd14ebaf74b3b66c45ec53a783e61ae1307ea6cbb7a47d0822ca37f8b058",
+    ".cache/continuation-20261024/kr1/gate-336f8432f/launcher.json": "13a5dd055cc2ea8f25151ed726599b8b562505c8b9fa99db7d789ed9710e7068",
+    ".cache/continuation-20261024/kr1/gate-336f8432f/source/.cache/linux-gate/KR1/run-0001/failures.json": "3a1a491a8c52b10b67ebe88e0eb2789abcd5c3a7f15623a5cba31e922eed1871",
+    ".cache/continuation-20261024/kr1/gate-336f8432f/source/.cache/linux-gate/KR1/run-0001/summary.json": "b018fd62eb828f1a195b010c468644e3004e6b26929bce041597594eeab9b52c",
+    ".cache/continuation-20261024/kr1/gate-336f8432f/source/.cache/linux-gate/KR1/run-0001/observed-ledger.json": "cb78b8b3f36fa19190b448375f2e5438a41a59f0e7f0f049fb7918e36d104d34",
+    ".cache/continuation-20261024/kr1/gate-336f8432f/source/.cache/linux-gate/KR1/run-0001/pytest-A.log": "d76bf22ac4f8bf44b5229459aa7a781367099f629a4b2481b34a3743a0b7e05d",
+    ".cache/continuation-20261024/kr1/gate-336f8432f/source/.cache/linux-gate/KR1/run-0001/pytest-B.log": "2fa79477c1905c40f399afce7314719a864f82b67ef8e7f1f273eeb8f4566b80",
+    ".cache/continuation-20261024/public-composition/result.json": "27469332e6c631310840f969c9028cf63845fe55d173048c511d92efd4f7414c",
+    ".cache/continuation-20261024/public-composition/linux-source-manifest.json": "aab8cd74f444825a07e1e1712cd419b51ddc750051ac58fce9cb7a5f53a7db18"
+  },
+  "raw_inputs_preserved": true
+}

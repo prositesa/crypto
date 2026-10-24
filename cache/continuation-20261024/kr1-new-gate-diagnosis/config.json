@@ -1,0 +1,119 @@
+{
+  "status": "EXACT_EXISTING_KR4_REPAIR_MISSING_FROM_MV8_BRANCH",
+  "scope": "Only3 new config nodeIDs, duplicated once per A/B leg; other4 unique market_scope/scaffold nodes are assigned to mv14c_review",
+  "source_head": "c41430baf15ee643f0516770597e8f04fb3e3cf8",
+  "gate_exit": 1,
+  "gate_source_unchanged": true,
+  "no_execution_or_mutation": "No git, source/docs edits, test execution, registry import, merge or cherry-pick performed. Archive reads and evidence JSON only.",
+  "nodes": [
+    {
+      "node": "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "classification": "stale config coverage table; repaired already in canonical PR4"
+    },
+    {
+      "node": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "classification": "stale config coverage table; repaired already in canonical PR4"
+    },
+    {
+      "node": "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "classification": "stale config coverage table; repaired already in canonical PR4"
+    }
+  ],
+  "causal_mapping": {
+    "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row": "registered key absent from USER_DECISION_DEFAULTS decision/default coverage table",
+    "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[venue.kraken.ws_ping_s]": "registered strict integer key absent from documented integer-type oracle _INT_KEYS",
+    "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys": "type-table names set omits same already-registered key"
+  },
+  "source_comparisons": {
+    "tests/unit/config/test_defaults.py": {
+      "c414_archive_sha256": "5c6bab60ca57f104ed20edae1106588461a09275af3932bfc18783fada0f83a4",
+      "manifest_matches_archive": true,
+      "current_MV8_sha256": "5c6bab60ca57f104ed20edae1106588461a09275af3932bfc18783fada0f83a4",
+      "current_MV8_text_equals_c414_archive": true,
+      "canonical_sha256": "bee998184d07dd5c9a66548ec1bfea55715dd3f091a522d1a588af0978fc0e3b",
+      "canonical_text_equals_MV8_plus_exact_existing_patch_row": true,
+      "missing_exact_row": "    \"venue.kraken.ws_ping_s\": (30, \"Kraken plan KR4: WebSocket protocol ping interval\"),",
+      "bounded_diff": "--- c414/tests/unit/config/test_defaults.py\n+++ canonical/tests/unit/config/test_defaults.py\n@@ -97,6 +97,7 @@\n     # DP section 6 setup context\n     \"setup.complete\": (False, \"DP section 6, AR-M-06\"),\n     \"setup.step\": (0, \"DP section 6\"),\n+    \"venue.kraken.ws_ping_s\": (30, \"Kraken plan KR4: WebSocket protocol ping interval\"),\n }\n \n # SECURITY.md SC-14.2, typed in again.\n"
+    },
+    "tests/unit/config/test_properties.py": {
+      "c414_archive_sha256": "5dcb2c836879d78f0c9798a98fe6da0206eb71912356cdcab4834c0c966d0aba",
+      "manifest_matches_archive": true,
+      "current_MV8_sha256": "5dcb2c836879d78f0c9798a98fe6da0206eb71912356cdcab4834c0c966d0aba",
+      "current_MV8_text_equals_c414_archive": true,
+      "canonical_sha256": "56e9e4dc6e9f10b45b4118c854ac6a19034f4ef1e0dd5b6d624783ac21daf348",
+      "canonical_text_equals_MV8_plus_exact_existing_patch_row": true,
+      "missing_exact_row": "    \"venue.kraken.ws_ping_s\",  # Kraken plan KR4: WebSocket protocol ping interval (seconds)",
+      "bounded_diff": "--- c414/tests/unit/config/test_properties.py\n+++ canonical/tests/unit/config/test_properties.py\n@@ -90,6 +90,7 @@\n     \"exec.recv_window_ms\",  # BX-CFG-02, BX-TIME-01 (milliseconds)\n     \"time.offset_alarm_ms\",  # BX-CFG-03 (milliseconds)\n     \"time.resync_interval_s\",  # BX-CFG-03 (seconds)\n+    \"venue.kraken.ws_ping_s\",  # Kraken plan KR4: WebSocket protocol ping interval (seconds)\n     \"data.max_age_ms.book_top\",  # Phase 3 data quality thresholds (MARKET_INTELLIGENCE section 11)\n     \"data.max_age_ms.book_top_throttled\",\n     \"data.max_age_ms.mark\",\n"
+    }
+  },
+  "unchanged_native_key_and_contracts": {
+    "key_definition": {
+      "AST_equals_canonical": true,
+      "definition": "strict int, classC, default30, inclusive1..50; unchanged product behavior"
+    },
+    "src/trader/config/registry.py": {
+      "c414_sha256": "7ee654c6de16443efa8672ce45c17f4b929fc9eb4c96a63748bb5327757fbcf1",
+      "canonical_sha256": "7ee654c6de16443efa8672ce45c17f4b929fc9eb4c96a63748bb5327757fbcf1",
+      "archive_matches_current_MV8": true,
+      "whole_text_equals_canonical": true,
+      "kraken_key_rows_equal_canonical": true
+    },
+    "tests/unit/config/test_kraken_ping_key.py": {
+      "c414_sha256": "527b6a8491a5d2066582518477606b0889a5665566bfe9032d66c57cb613a2ff",
+      "canonical_sha256": "527b6a8491a5d2066582518477606b0889a5665566bfe9032d66c57cb613a2ff",
+      "archive_matches_current_MV8": true,
+      "whole_text_equals_canonical": true,
+      "kraken_key_rows_equal_canonical": true
+    },
+    "config/settings/defaults.export.toml": {
+      "c414_sha256": "b5efea1466ca2d8b889702b2a2e97c89eb223760077ee05d4ccd564b02dee57d",
+      "canonical_sha256": "b5efea1466ca2d8b889702b2a2e97c89eb223760077ee05d4ccd564b02dee57d",
+      "archive_matches_current_MV8": true,
+      "whole_text_equals_canonical": true,
+      "kraken_key_rows_equal_canonical": true
+    },
+    "docs/GLOSSARY.md": {
+      "c414_sha256": "548ee5975e74f9849deb150a7fdb7183dbb4d7688b8e0d5df7977028fab109bd",
+      "canonical_sha256": "2ce162fe2b5b69a0898c708af33f0939d196413749e1e8fa87b8f7dfc8c71a9a",
+      "archive_matches_current_MV8": true,
+      "whole_text_equals_canonical": false,
+      "kraken_key_rows_equal_canonical": true
+    }
+  },
+  "existing_repair": {
+    "commit": "adf1c6eb6 (identified by docs/HANDOFF.md353 and parent; no git query in this review)",
+    "canonical_dependency": "PR4; https://github.com/prositesa/crypto/pull/4",
+    "saved_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\kr4-ping-coverage.patch",
+    "patch_sha256": "57692ae4409614c293ad6fb7858884dc691c21451fadf72ed01460f5f2b7ffda",
+    "scope": [
+      "tests/unit/config/test_defaults.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "rows_added": 2,
+    "product_changes": 0,
+    "existing_pass_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\windows-coverage-repair-r2.log",
+    "pass_log_sha256": "214b2f2033681d53673f5433831339d89e7a48d713a6a44e9af5057df9e29844",
+    "existing_terminal_result": "4 passed in0.97s",
+    "new_case_credit": 0
+  },
+  "recommendation": "When root authorizes branch catchup, reuse existing adf1c6eb6 repair through normal PR4 dependency merge or cherry-pick that exact two-row commit. Do not rewrite registry/default/export/glossary or recreate tests. No operation was attempted. Preserve c414 fullgate RED and the existing4PASS receipt; after catchup parent owns affected verification/fullgate scheduling.",
+  "limitations": "This bounded static diagnosis closes only the3 config failure causes; it does not mark MV8 fullgate green or diagnose the other4 unique failures.",
+  "evidence": {
+    "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\MV8-REPAIRED\\manifest.json",
+    "gate_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\MV8-REPAIRED\\gate-MV8-result.json",
+    "gate_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\MV8-REPAIRED\\gate-MV8.log",
+    "source_zip": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\MV8-REPAIRED\\source.zip"
+  }
+}

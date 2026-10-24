@@ -1,0 +1,28 @@
+{
+  "status": "PROPOSED_ROOT_OWNED_ASSERTION_ONLY_NOT_APPLIED_NOT_EXECUTED",
+  "mutation_id": "H4-OWN-08",
+  "current_status": "BLOCKED",
+  "test_file": "tests/unit/risk/test_hardening_bypass.py",
+  "existing_test_file_sha256": "f79a0325004ca0751368b36b38ec2ca939bcea3675c341ebce4f53d71f263daf",
+  "proposed_node": "tests/unit/risk/test_hardening_bypass.py::test_h4_the_verifier_refuses_a_replacement_with_another_resting_entry_on_its_own",
+  "snippet_file": "own08-proposed-test.py.txt",
+  "snippet_sha256": "9aa94b4d4201c2b785b167e0af9f24a9d073b9ab593445181ac89ea9d564af5b",
+  "syntax": "AST_PARSE_ONLY_SNIPPET_AND_HYPOTHETICAL_TEST_MODULE_NOT_IMPORTED",
+  "contract": "Same-key lone replacement independently verifies; a second resting entry is refused by direct real verify_approval even for a correctly sealed witness computed with both pending consumers temporarily disabled. The evaluator-only gate stays disabled to expose the actual independent consumer.",
+  "primary_assertion": "assert not risk_verify.verify_approval(*attack, witness)",
+  "controls": [
+    "valid lone replacement approved and directly verified",
+    "unsafe witness exists only while verifier pending consumer is isolated off",
+    "real verifier directly rejects witness after monkeypatch context restores it",
+    "native evaluate reports CALC_FAILURE and no approval with evaluator gate disabled"
+  ],
+  "no_assumed_result": "No baseline/kill exists for this proposed control. Fixture behavior and native result must be proved before credit.",
+  "required_before_unblock": [
+    "Root reviews and claims test-source change before applying",
+    "Root adds control and proves genuine same-source GREEN baseline",
+    "Source archive/manifest and all target/test pins refreshed",
+    "Catalogue points to existing collected control, then root separately releases mutant execution"
+  ],
+  "source_changes_by_agent": 0,
+  "test_executions": 0
+}

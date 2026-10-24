@@ -1,0 +1,21 @@
+def test_h4_the_verifier_refuses_a_replacement_with_another_resting_entry_on_its_own(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _unguarded_targets(monkeypatch)
+    valid = _replace_case()
+    control = evaluate(*valid)
+    assert control.verdict.decision in APPROVED
+    assert risk_verify.verify_approval(*valid, control)
+
+    attack = _replace_case(**_flaws()["another-resting-entry"])
+    with monkeypatch.context() as isolated:
+        _unverified_pending(isolated)
+        witness = evaluate(*attack)
+        assert witness.approval is not None
+
+    # This direct check must reject the correctly sealed witness even when the
+    # evaluator's target gate is deliberately absent. The actual verifier is restored.
+    assert not risk_verify.verify_approval(*attack, witness)
+    caught = evaluate(*attack)
+    assert _codes(caught) == (RiskCode.CALC_FAILURE,)
+    assert caught.approval is None

@@ -165,6 +165,24 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 ROOT / win-naji: KR12 reviewed branch integrated into PR9, NOT main acceptance.
+  Ordinary merge preserves complete0691ca070 source/history and HANDOFF parent. Source13
+  exact api-r5 pins0143927a; reviews418341ce/0ed89c38/edee578d. Focused native84PASS,
+  full1260unchanged/fd8faa10. VenueUSD reference/unit projections distinct; no revaluation,
+  no crossvenueUSD parity, missing accounts estimated, empty0E account retains old noFX path.
+  Existing property ASTs94/119/92 unchanged,4newproperties appended. No new knobs/slot grants.
+  R12 source709822d4 native13PASS/0FAIL/0SKIP/0deselect, full1275unchanged,
+  log87d532607929759767ee10b20dda1b9a38c85915479d4d26a2748f8db1068e80.
+  This closes7new native failures plus original retry/positive witnesses; external public
+  check still needs actual current-source execution. No-verdict/internal errors remain4.
+  KR12-14-0691 rootreleased7cd7ea4b, peer01e8262c; native job running, no kills claimed yet.
+  first991 remains bounded original-source evidence; explicit final dependency/AST impact
+  review pending. Guard/FakeGuard source and frozen test blobs unchanged by integration.
+  Root additionally CLAIMS docs/evidence/phase-4/report.md for required final report update;
+  author prepares cache-only draft, root adopts after sync. No acceptance until actual exits.
+  NEXT14mutants/raw review, current publiccheck, affectedproofimpact, requiredH4/Vtwice/ARM/
+  thorough/scope/report, then user-authorized verified agent merge. No router/LIVE action.
+
 - 2026-10-24, Codex01a16a93 ROOT / kr4_review / win-naji: R12 concrete public boundary repair frozen.
   Native original4e6a59ac6 produced7callAssertionFAIL/2PASS, zeroINFRA and all1275unchanged,
   log78fc09edec93f7563a99b767d640d2b2b25af15e3cd8159ce12b0631103ae961. Six failures
@@ -7650,6 +7668,7 @@ also answers U-KR-4 and half of U-KR-1).
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
 | P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | first991 bounded. Guard174GREEN; literalINDEP02 causal proof CLOSED. KR12 finalnative/14mutations/impact, publicriskcheckEXIT4, finalH4/V/ARM/thorough/report OPEN. |
+| P4 final phase report | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED docs/evidence/phase-4/report.md. Cache proposal only until synced; limits unchanged, source/evidence accurate, no acceptance before final exits. |
 | P4 R12 public boundary repair | win-naji; Codex01a16a93 ROOT / kr4_review; PR9 | CLAIMED risk_wiring.py + tests/unit/ctl/test_risk_command.py/risk_support.py only. PubliccheckEXIT4; concrete declared-read/nontrading-depth boundaries. Real native verdict required; no generic catch/exit relaxation. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |

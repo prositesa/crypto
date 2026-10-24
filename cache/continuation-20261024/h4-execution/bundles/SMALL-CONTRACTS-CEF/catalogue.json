@@ -1,0 +1,853 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "SMALL-CONTRACTS-CEF",
+  "source_head": "cef0f2a9ab1b2dae56a2bbc97db867409796cc79",
+  "source_manifest_sha256": "8cc3d6622de74f2f314e355c9d47d2d8469efe789af1559cd87ef03ee6c72630",
+  "source_archive_sha256": "95a2647d0551cd2a45243942f40bc9ba03394bd4591dac6a2762fc59a17e951b",
+  "mutations": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            or declared != encode(payload.facts)\n",
+        "old": "            or declared != encode(owned_facts)\n",
+        "scope": "PaperGuardOwner._check_guard_model"
+      },
+      "base_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "candidate_mutant_sha256": "0df1b04ab1d3b69124ea0419d69ba3eb35b6df2c63a6bfbc32938aad7fcbe0bf",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "0df1b04ab1d3b69124ea0419d69ba3eb35b6df2c63a6bfbc32938aad7fcbe0bf",
+        "scope": "PaperGuardOwner._check_guard_model",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "the commit binds the activation facts again, not facts re-derived from the replaced root",
+      "disposition": "READY eligibility only on CEF under reviewed harness-v2. Fresh baseline, actual designated call failure and restored original green recheck remain pending. No kill or H4 completion claimed.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "commit refused:"
+        ]
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C3-M1",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C3-M1",
+        "row_index": 11,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_causal_review": {
+        "assertion_policy": "Reviewed harness-v2 allows call AssertionError OR exact type(exception) is pytest.fail.Exception. Require designated primary and commit refused marker, same-source green baseline, zero import/collection/setup errors, native origins/profile/settings, exact restore and opted-in original-source green recheck. ValueError/IndexError/Inexact remain excluded.",
+        "bound_helper": {
+          "assertions": [],
+          "definition_ast_sha256": "84e4f88d826056c18a4a0817d23fae21bfafd8135a62b85aecada94ae196be61",
+          "definition_source_sha256": "b7241b4f231ae3c30b63759066b22ad2f4e66f956194b748a8747ba728592e77",
+          "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+          "first_line": 144,
+          "last_line": 153,
+          "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+          "pytest_calls": [
+            {
+              "line": 150,
+              "source": "pytest.fail(f\"commit refused: {exc} (cause: {exc.__cause__})\", pytrace=False)"
+            },
+            {
+              "line": 152,
+              "source": "pytest.fail(f\"commit did not bind: {type(result).__name__}\", pytrace=False)"
+            }
+          ],
+          "qualified_name": "_bound",
+          "selector": null
+        },
+        "current_control_flow": "Replacing the current owned-facts equality with encode(payload.facts) compares declared facts to activation facts and can refuse a valid _bound commit. Native evidence must identify the actual positive call/iteration; this review does not assume only the second iteration fails. The previous-root negative retains independent origin.virtual_account_hash rejection.",
+        "expected_behavior": "Each valid SIMULATION commit binds against independently derived facts of the root it replaces; the original previous-root negative still refuses.",
+        "fresh_kill_credit": 0,
+        "intended_native_witness": "Call-phase exact pytest.fail.Exception at unchanged _bound:150 with commit refused marker, traced to the activation/current-facts comparison rather than unrelated setup, import, collection or earlier approval failure.",
+        "policy_scope": "Only exact explicit pytest.fail class; no raw-exception widening. Eligibility is not actual outcome acceptance.",
+        "references": [
+          {
+            "assertions": [
+              {
+                "line": 918,
+                "source": "assert owner.snapshot()[0].facts_seq == count"
+              },
+              {
+                "line": 893,
+                "source": "assert source[0].facts_seq == index"
+              },
+              {
+                "line": 896,
+                "source": "assert source[0].open_count == flat.open_count == 0"
+              },
+              {
+                "line": 897,
+                "source": "assert source[0].headroom_gap_usd == flat.headroom_gap_usd"
+              },
+              {
+                "line": 898,
+                "source": "assert not source[0].venues[VenueId.BINANCE].canary.active"
+              },
+              {
+                "line": 900,
+                "source": "assert len(chosen[1].reservations) == index"
+              },
+              {
+                "line": 909,
+                "source": "assert counts == {Decimal(index + 1)}"
+              },
+              {
+                "line": 912,
+                "source": "assert gates is not None"
+              },
+              {
+                "line": 913,
+                "source": "assert \"guard facts: SIMULATION (sbox unavailable)\" in gates.notes"
+              },
+              {
+                "line": 915,
+                "source": "assert not result.duplicate"
+              },
+              {
+                "line": 916,
+                "source": "assert len(result.receipt.ledger_after.items) == index + 1"
+              },
+              {
+                "line": 917,
+                "source": "assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE"
+              }
+            ],
+            "definition_ast_sha256": "6f7b6839cec712dc2a45e697190af5d0ce24510aa9323a0b2e4af7bcfbaed854",
+            "definition_source_sha256": "c76b3acae93b76b12a84ffb3268fb8b17adfd2991c460f7f7d7f54ee9bcfffff",
+            "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+            "first_line": 884,
+            "last_line": 918,
+            "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+            "pytest_calls": [],
+            "qualified_name": "test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root",
+            "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]"
+          },
+          {
+            "assertions": [
+              {
+                "line": 840,
+                "source": "assert not second.duplicate"
+              },
+              {
+                "line": 841,
+                "source": "assert len(second.receipt.ledger_after.items) == 2"
+              }
+            ],
+            "definition_ast_sha256": "65ba193f03ee33ecf6ceff4cd58524758bbcf8195e450324f44094b6481030ee",
+            "definition_source_sha256": "b0ae8083637a3b87a70d1c224b3bb283d056800459cf9c90f325bddf98c2e1b2",
+            "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+            "first_line": 809,
+            "last_line": 841,
+            "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+            "pytest_calls": [],
+            "qualified_name": "test_facts_not_derived_from_the_current_root_are_refused",
+            "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+          }
+        ],
+        "semantic_policy_review_required": false,
+        "status": "READ_ONLY_REVIEW_CURRENT_CEF_SOURCE_EXACT_PYTEST_FAIL_ORACLE"
+      },
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+      ],
+      "prior_status_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "catalogue_sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "old_primary_causal_review": {
+          "assertion_policy": "Default eligibility requires a fresh same-source/settings green baseline, actual designated call AssertionError or DID NOT RAISE, zero import/collection/setup errors, exact imported origins and byte-exact restores. Empty marker lists do not accept arbitrary failures. This review does not change the driver or grant exceptions.",
+          "expected_behavior": "The second valid sequential simulation commit needs facts freshly derived from its new root. Comparing the declared current facts with activation payload.facts can refuse that commit; _bound catches InvalidCommit and calls pytest.fail. The previous-root negative still has an independent origin.virtual_account_hash rejection, so this review does not invent a DID NOT RAISE witness.",
+          "fresh_kill_credit": 0,
+          "oracle_kind": "SEMANTIC_PYTEST_FAIL_POLICY_REVIEW",
+          "potential_outcome_is_not_an_import_or_infrastructure_classification": true,
+          "references": [
+            {
+              "assertions": [
+                {
+                  "line": 918,
+                  "source": "assert owner.snapshot()[0].facts_seq == count"
+                },
+                {
+                  "line": 893,
+                  "source": "assert source[0].facts_seq == index"
+                },
+                {
+                  "line": 896,
+                  "source": "assert source[0].open_count == flat.open_count == 0"
+                },
+                {
+                  "line": 897,
+                  "source": "assert source[0].headroom_gap_usd == flat.headroom_gap_usd"
+                },
+                {
+                  "line": 898,
+                  "source": "assert not source[0].venues[VenueId.BINANCE].canary.active"
+                },
+                {
+                  "line": 900,
+                  "source": "assert len(chosen[1].reservations) == index"
+                },
+                {
+                  "line": 909,
+                  "source": "assert counts == {Decimal(index + 1)}"
+                },
+                {
+                  "line": 912,
+                  "source": "assert gates is not None"
+                },
+                {
+                  "line": 913,
+                  "source": "assert \"guard facts: SIMULATION (sbox unavailable)\" in gates.notes"
+                },
+                {
+                  "line": 915,
+                  "source": "assert not result.duplicate"
+                },
+                {
+                  "line": 916,
+                  "source": "assert len(result.receipt.ledger_after.items) == index + 1"
+                },
+                {
+                  "line": 917,
+                  "source": "assert owner.capture().availability is guard.PaperGuardAvailability.ACTIVE"
+                }
+              ],
+              "definition_ast_sha256": "6f7b6839cec712dc2a45e697190af5d0ce24510aa9323a0b2e4af7bcfbaed854",
+              "definition_source_sha256": "c76b3acae93b76b12a84ffb3268fb8b17adfd2991c460f7f7d7f54ee9bcfffff",
+              "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+              "first_line": 884,
+              "last_line": 918,
+              "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+              "pytest_fail": [],
+              "pytest_raises": [],
+              "qualified_name": "test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root",
+              "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]"
+            },
+            {
+              "assertions": [
+                {
+                  "line": 840,
+                  "source": "assert not second.duplicate"
+                },
+                {
+                  "line": 841,
+                  "source": "assert len(second.receipt.ledger_after.items) == 2"
+                }
+              ],
+              "definition_ast_sha256": "65ba193f03ee33ecf6ceff4cd58524758bbcf8195e450324f44094b6481030ee",
+              "definition_source_sha256": "b0ae8083637a3b87a70d1c224b3bb283d056800459cf9c90f325bddf98c2e1b2",
+              "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+              "first_line": 809,
+              "last_line": 841,
+              "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+              "pytest_fail": [],
+              "pytest_raises": [],
+              "qualified_name": "test_facts_not_derived_from_the_current_root_are_refused",
+              "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+            }
+          ],
+          "semantic_policy_review_required": true,
+          "shared_helper_evidence": "reviewed-functions.json",
+          "status": "READ_ONLY_MANUAL_CURRENT_SOURCE_CONTROL_FLOW_REVIEW"
+        },
+        "reason": "Explicit pytest.fail was ineligible under frozen v1; exact original edit/oracle evidence retained. Extension-v2 stays unchanged.",
+        "review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\review.json",
+        "review_sha256": "ce91ebd44242fa12091d14e16834cf943f850ac7717e81433ab5748d96329649",
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "status": "BLOCKED"
+      },
+      "recheck_restored": true,
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "            or declared != encode(payload.facts)\n",
+          "old": "            or declared != encode(owned_facts)\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+        "origin": "R11:C3-M1",
+        "row_index": 11,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "READY"
+      },
+      "static_anchor_matches": 1,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_sequential_simulation_commits_all_bind_on_facts_of_each_new_root[2]",
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_facts_not_derived_from_the_current_root_are_refused[previous-root]"
+      ],
+      "bounded_review_catalogue_sha256": "a133d10e44d2031dc88a465b936f868e869c259be7757645515ced6d9abe39cd"
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            None,\n",
+        "old": "            _declared_canary(facts, origin),\n",
+        "scope": "PaperGuardOwner._check_guard_model"
+      },
+      "base_sha256": "9695ad5fcc34d5cb7bc5206f3472b5f152e991855749efee692f6f1ed0d4514f",
+      "candidate_mutant_sha256": "ad0ff1d0612fd93f77387393f07a44d86db67cecbac8b88558e825ae60738c91",
+      "current_static_edit_review": {
+        "anchor_count": 1,
+        "mutant_sha256": "ad0ff1d0612fd93f77387393f07a44d86db67cecbac8b88558e825ae60738c91",
+        "scope": "PaperGuardOwner._check_guard_model",
+        "status": "EXACT_STATIC_EDIT_VALID_NOT_EXECUTED"
+      },
+      "description": "the commit ignores the declared copied canary",
+      "disposition": "READY eligibility only on CEF under reviewed harness-v2. Fresh baseline, actual designated call failure and restored original green recheck remain pending. No kill or H4 completion claimed.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "commit refused:"
+        ]
+      },
+      "fresh_execution_credit": 0,
+      "id": "H4-R11-C3-M22",
+      "legacy_status": "Historical R11 acceptance468/468 at d7309f26; not fresh H4 execution or a current-source baseline",
+      "legacy_table": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a"
+      },
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p4-impl\\R11\\mutations.json",
+        "id": "C3-M22",
+        "row_index": 32,
+        "sha256": "7bf7218d008aa3065872f9fc65c88fc21d697d29b15a3e68c70057e60d01290a",
+        "task": "R11"
+      },
+      "path": "src/trader/risk/paper_guard.py",
+      "primary_causal_review": {
+        "assertion_policy": "Reviewed harness-v2 allows call AssertionError OR exact type(exception) is pytest.fail.Exception. Require designated primary and commit refused marker, same-source green baseline, zero import/collection/setup errors, native origins/profile/settings, exact restore and opted-in original-source green recheck. ValueError/IndexError/Inexact remain excluded.",
+        "bound_helper": {
+          "assertions": [],
+          "definition_ast_sha256": "84e4f88d826056c18a4a0817d23fae21bfafd8135a62b85aecada94ae196be61",
+          "definition_source_sha256": "b7241b4f231ae3c30b63759066b22ad2f4e66f956194b748a8747ba728592e77",
+          "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+          "first_line": 144,
+          "last_line": 153,
+          "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+          "pytest_calls": [
+            {
+              "line": 150,
+              "source": "pytest.fail(f\"commit refused: {exc} (cause: {exc.__cause__})\", pytrace=False)"
+            },
+            {
+              "line": 152,
+              "source": "pytest.fail(f\"commit did not bind: {type(result).__name__}\", pytrace=False)"
+            }
+          ],
+          "qualified_name": "_bound",
+          "selector": null
+        },
+        "current_control_flow": "The unchanged positive creates a verified approval from the canary-bearing snapshot. Removing _declared_canary only during commit re-derivation omits the copied canary and can reject the valid final _bound call. The earlier forged CIJ negative retains independent origin-source mismatch rejection.",
+        "expected_behavior": "A valid PAPER commit carrying the copied SBOX_LAST canary and PAUSE scope binds; forged CIJ provenance still refuses.",
+        "fresh_kill_credit": 0,
+        "intended_native_witness": "Call-phase exact pytest.fail.Exception at unchanged _bound:150 for the final valid SBOX commit, with commit refused marker and changed no-canary re-derivation in native causal evidence.",
+        "policy_scope": "Only exact explicit pytest.fail class; no raw-exception widening. Eligibility is not actual outcome acceptance.",
+        "references": [
+          {
+            "assertions": [
+              {
+                "line": 1046,
+                "source": "assert isinstance(owner, VirtualGuardSource)"
+              },
+              {
+                "line": 1048,
+                "source": "assert configuration is not None"
+              },
+              {
+                "line": 1050,
+                "source": "assert selected is not None"
+              },
+              {
+                "line": 1063,
+                "source": "assert account is not None"
+              },
+              {
+                "line": 1078,
+                "source": "assert copied.note == \"guard facts: PAPER\""
+              },
+              {
+                "line": 1079,
+                "source": "assert absent.note == \"guard facts: PAPER (sbox unavailable)\""
+              },
+              {
+                "line": 1080,
+                "source": "assert copied.guard is not None"
+              },
+              {
+                "line": 1081,
+                "source": "assert copied.origin is not None"
+              },
+              {
+                "line": 1082,
+                "source": "assert copied.guard.venues[VenueId.BINANCE].canary == _CANARY"
+              },
+              {
+                "line": 1083,
+                "source": "assert copied.origin.canary_source is CanarySource.SBOX_LAST"
+              },
+              {
+                "line": 1084,
+                "source": "assert copied.origin.canary_other_venues is CanaryOtherVenues.PAUSE"
+              },
+              {
+                "line": 1086,
+                "source": "assert (copied.guard.halt, copied.guard.total_latch) == (False, False)"
+              },
+              {
+                "line": 1087,
+                "source": "assert (copied.guard.open_count, copied.guard.headroom_total_usd) == (\n        flat.open_count,\n        flat.headroom_total_usd,\n    )"
+              },
+              {
+                "line": 1091,
+                "source": "assert (copied.guard, copied.origin) == _derived(\n        runtime,\n        copied.guard.as_of_ns,\n        canary=MappingProxyType({VenueId.BINANCE: _CANARY}),\n        scope=CanaryOtherVenues.PAUSE,\n    )"
+              },
+              {
+                "line": 1097,
+                "source": "assert absent.origin is not None"
+              },
+              {
+                "line": 1098,
+                "source": "assert absent.origin.canary_source is CanarySource.UNAVAILABLE"
+              },
+              {
+                "line": 1106,
+                "source": "assert gates is not None"
+              },
+              {
+                "line": 1107,
+                "source": "assert \"guard facts: PAPER\" in gates.notes"
+              },
+              {
+                "line": 1108,
+                "source": "assert \"guard facts: PAPER (sbox unavailable)\" not in gates.notes"
+              },
+              {
+                "line": 1118,
+                "source": "assert not result.duplicate"
+              }
+            ],
+            "definition_ast_sha256": "0c85ad24498c9551eed8e8adc328c21ed0a9a00844db4e408292feed8efe71f6",
+            "definition_source_sha256": "da008e0927c7bcccd314bf7051591edc6651c436ef016ba3e7f87129ca4fd910",
+            "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+            "first_line": 1042,
+            "last_line": 1118,
+            "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+            "pytest_calls": [],
+            "qualified_name": "test_paper_selects_and_binds_the_copied_safe_box_canary",
+            "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+          }
+        ],
+        "semantic_policy_review_required": false,
+        "status": "READ_ONLY_REVIEW_CURRENT_CEF_SOURCE_EXACT_PYTEST_FAIL_ORACLE"
+      },
+      "primary_nodes": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+      ],
+      "prior_status_trace": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\catalogue.json",
+        "catalogue_sha256": "099a90c23899717e8782e1ff22b0e01b5d8c1bf2f011a2c6b3224aed7290e3dd",
+        "old_primary_causal_review": {
+          "assertion_policy": "Default eligibility requires a fresh same-source/settings green baseline, actual designated call AssertionError or DID NOT RAISE, zero import/collection/setup errors, exact imported origins and byte-exact restores. Empty marker lists do not accept arbitrary failures. This review does not change the driver or grant exceptions.",
+          "expected_behavior": "The copied SBOX_LAST canary has direct select/copy positives, but replacing _declared_canary only during commit can still refuse the earlier forged CIJ case through an independent origin-source mismatch. It then wrongly refuses the valid SBOX commit; _bound reports this real API regression with pytest.fail rather than DID NOT RAISE. Preserve the original unchanged selectors and classify only under a later explicit semantic assertion policy.",
+          "fresh_kill_credit": 0,
+          "oracle_kind": "SEMANTIC_PYTEST_FAIL_POLICY_REVIEW",
+          "potential_outcome_is_not_an_import_or_infrastructure_classification": true,
+          "references": [
+            {
+              "assertions": [
+                {
+                  "line": 1046,
+                  "source": "assert isinstance(owner, VirtualGuardSource)"
+                },
+                {
+                  "line": 1048,
+                  "source": "assert configuration is not None"
+                },
+                {
+                  "line": 1050,
+                  "source": "assert selected is not None"
+                },
+                {
+                  "line": 1063,
+                  "source": "assert account is not None"
+                },
+                {
+                  "line": 1078,
+                  "source": "assert copied.note == \"guard facts: PAPER\""
+                },
+                {
+                  "line": 1079,
+                  "source": "assert absent.note == \"guard facts: PAPER (sbox unavailable)\""
+                },
+                {
+                  "line": 1080,
+                  "source": "assert copied.guard is not None"
+                },
+                {
+                  "line": 1081,
+                  "source": "assert copied.origin is not None"
+                },
+                {
+                  "line": 1082,
+                  "source": "assert copied.guard.venues[VenueId.BINANCE].canary == _CANARY"
+                },
+                {
+                  "line": 1083,
+                  "source": "assert copied.origin.canary_source is CanarySource.SBOX_LAST"
+                },
+                {
+                  "line": 1084,
+                  "source": "assert copied.origin.canary_other_venues is CanaryOtherVenues.PAUSE"
+                },
+                {
+                  "line": 1086,
+                  "source": "assert (copied.guard.halt, copied.guard.total_latch) == (False, False)"
+                },
+                {
+                  "line": 1087,
+                  "source": "assert (copied.guard.open_count, copied.guard.headroom_total_usd) == (\n        flat.open_count,\n        flat.headroom_total_usd,\n    )"
+                },
+                {
+                  "line": 1091,
+                  "source": "assert (copied.guard, copied.origin) == _derived(\n        runtime,\n        copied.guard.as_of_ns,\n        canary=MappingProxyType({VenueId.BINANCE: _CANARY}),\n        scope=CanaryOtherVenues.PAUSE,\n    )"
+                },
+                {
+                  "line": 1097,
+                  "source": "assert absent.origin is not None"
+                },
+                {
+                  "line": 1098,
+                  "source": "assert absent.origin.canary_source is CanarySource.UNAVAILABLE"
+                },
+                {
+                  "line": 1106,
+                  "source": "assert gates is not None"
+                },
+                {
+                  "line": 1107,
+                  "source": "assert \"guard facts: PAPER\" in gates.notes"
+                },
+                {
+                  "line": 1108,
+                  "source": "assert \"guard facts: PAPER (sbox unavailable)\" not in gates.notes"
+                },
+                {
+                  "line": 1118,
+                  "source": "assert not result.duplicate"
+                }
+              ],
+              "definition_ast_sha256": "0c85ad24498c9551eed8e8adc328c21ed0a9a00844db4e408292feed8efe71f6",
+              "definition_source_sha256": "da008e0927c7bcccd314bf7051591edc6651c436ef016ba3e7f87129ca4fd910",
+              "file_sha256": "9e6cf475382bc85742c89a96ff3e4551da1d470718ec8a7f837fed7d97d9b96a",
+              "first_line": 1042,
+              "last_line": 1118,
+              "path": "tests/unit/ctl/test_native_guard_policy_binding.py",
+              "pytest_fail": [],
+              "pytest_raises": [],
+              "qualified_name": "test_paper_selects_and_binds_the_copied_safe_box_canary",
+              "selector": "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+            }
+          ],
+          "semantic_policy_review_required": true,
+          "shared_helper_evidence": "reviewed-functions.json",
+          "status": "READ_ONLY_MANUAL_CURRENT_SOURCE_CONTROL_FLOW_REVIEW"
+        },
+        "reason": "Explicit pytest.fail was ineligible under frozen v1; exact original edit/oracle evidence retained. Extension-v2 stays unchanged.",
+        "review": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\r11-reviewed\\extension-v2\\review.json",
+        "review_sha256": "ce91ebd44242fa12091d14e16834cf943f850ac7717e81433ab5748d96329649",
+        "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+        "status": "BLOCKED"
+      },
+      "recheck_restored": true,
+      "requirement": "R11 final replay",
+      "root_static_mapping_preserved": {
+        "application": {
+          "expected_matches": 1,
+          "kind": "scoped_replace",
+          "new": "            None,\n",
+          "old": "            _declared_canary(facts, origin),\n",
+          "scope": null
+        },
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\root-legacy\\R11-static-catalogue.json",
+        "disposition": "Static mapping only; baseline, primary-cause review and actual native execution pending",
+        "origin": "R11:C3-M22",
+        "row_index": 32,
+        "sha256": "d43ba5e451a0c1e7f95e8edf862bba0d2bad56140ee4649fc1fee3e592c325c2",
+        "status": "READY"
+      },
+      "static_anchor_matches": 1,
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/ctl/test_native_guard_policy_binding.py::test_paper_selects_and_binds_the_copied_safe_box_canary"
+      ],
+      "bounded_review_catalogue_sha256": "a133d10e44d2031dc88a465b936f868e869c259be7757645515ced6d9abe39cd"
+    },
+    {
+      "id": "H4-MV14b-COLLECT-VENUES",
+      "origin": {
+        "task": "MV14b",
+        "id": "COLLECT-VENUES",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mut\\MV14b\\mutations-r2.json",
+        "sha256": "eab52916055ececb830f5cbfbb9d9782bc797f431addaa6fa414dc2e84e95818",
+        "row_index": 16
+      },
+      "description": "the collector names its first venue only",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original MV14b row COLLECT-VENUES",
+      "path": "src/trader/risk/inputs.py",
+      "base_sha256": "f3bc46454208b1fc68f976d8b12efad9c70fed890e7c077520793f3a2f23b090",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "RiskCollector._aggregate_scope",
+        "old": "                venues=tuple(self._venues),\n",
+        "new": "                venues=tuple(self._venues)[:1],\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "primary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "STATIC_ORIGINAL_SECOND_ASSERTION_SELECTOR_ONLY; same exact original mutant and existing test bytes. Root review/fresh native baseline/trial/restored GREEN pending. Prior mixed two-test INFRA remains zero credit; this is not a new mutation design.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "CALC_FAILURE"
+        ]
+      },
+      "original_row": {
+        "id": "COLLECT-VENUES",
+        "edit": "the collector names its first venue only",
+        "path": "src/trader/risk/inputs.py",
+        "old": "                venues=tuple(self._venues),\n",
+        "new": "                venues=tuple(self._venues)[:1],\n",
+        "tests": [
+          "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+          "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 1559,
+        "end_line": 1595,
+        "sha256": "d590f67ebe84754ffa625b999549ee106f75596a354ade8bc737ffb5441669a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "original_selector": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "line": 2292,
+          "function_ast_sha256": "74eed392bae3079e48a34d5b9239dc469fd498757864b0a1830e657548b743d0",
+          "decorators": [],
+          "assertions": [
+            "assert refused.verdict.decision is VerdictDecision.REJECTED",
+            "assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)",
+            "assert _preview(eth_repository, scoped, eth[0]).verdict.decision in APPROVED",
+            "assert unkeyed.verdict.decision is VerdictDecision.REJECTED",
+            "assert unkeyed.verdict.reason_codes == (RiskCode.CALC_FAILURE,)",
+            "assert _notes(unkeyed) == (\n        \"DRY_RUN_FAULT/collection: fault identity hash, not source evidence\",\n    )",
+            "assert policy.ceiling is not None",
+            "assert policy.guard is not None",
+            "assert policy.guard_origin is not None",
+            "assert bound is not None",
+            "assert gates is not None"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_aggregate_world",
+            "_bounds",
+            "_guards",
+            "_notes",
+            "_scoped",
+            "_stage_a",
+            "_terms",
+            "_two_venues",
+            "_virtual",
+            "test_the_collector_decides_both_layers_through_the_engine"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "8422f1c353e96d30753b5221742a461888a8e65bcdf65234c8b106b2d993eb02"
+      },
+      "historical_evidence": {
+        "report": {
+          "id": "COLLECT-VENUES",
+          "edit": "the collector names its first venue only",
+          "path": "src/trader/risk/inputs.py",
+          "old": "                venues=tuple(self._venues),\n",
+          "new": "                venues=tuple(self._venues)[:1],\n",
+          "tests": [
+            "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+            "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+          ],
+          "verified": "KILLED (exit 1)"
+        },
+        "result": {
+          "id": "COLLECT-VENUES",
+          "exit": 1,
+          "verdict": "KILLED",
+          "tail": "1 failed in 3.69s"
+        },
+        "credit": "Historical exit1 summary is insufficient for fresh causal H4 acceptance."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false,
+      "original_full_test_selection": [
+        "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "original_full_primary_selection": [
+        "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+        "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine"
+      ],
+      "original_full_test_oracles": [
+        {
+          "selector": "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+          "original_selector": "tests/unit/risk/test_collector.py::test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "line": 2249,
+          "function_ast_sha256": "5c6f7ad1545746c9870c225194c5eb261e74491a95c837e99285691790225cc4",
+          "decorators": [],
+          "assertions": [
+            "assert snapshot is not None",
+            "assert packet.aggregate == AggregateContext(\n        policy=policy,\n        venues=(BINANCE, BYBIT),\n        states=snapshot.states,\n        manual=holdings,\n        fast=budget,\n        pause_cleared=(BYBIT,),\n    )",
+            "assert facts.log == [\"manual PAPER\", \"fast PAPER\", \"cleared PAPER\"]",
+            "assert {account.venue_id for account in packet.inputs.accounts} == {BINANCE, BYBIT}",
+            "assert scope_of_bare is not None",
+            "assert (scope_of_bare.manual, scope_of_bare.fast, scope_of_bare.pause_cleared) == (\n        (),\n        None,\n        (),\n    )",
+            "assert facts.log == []",
+            "assert policy.ceiling is not None",
+            "assert policy.guard is not None",
+            "assert policy.guard_origin is not None",
+            "assert bound is not None",
+            "assert snapshot is not None"
+          ],
+          "pytest_raises": [
+            "pytest.raises(CollectorUnavailable, match=\"aggregate keys\")"
+          ],
+          "local_test_helper_closure": [
+            "_aggregate_world",
+            "_bounds",
+            "_collect",
+            "_guards",
+            "_scoped",
+            "_stage_a",
+            "_terms",
+            "_two_venues",
+            "_virtual",
+            "test_every_connected_venue_and_the_book_slots_form_the_scope_of_an_entry"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "original_selector": "tests/unit/risk/test_collector.py::test_the_collector_decides_both_layers_through_the_engine",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+          "line": 2292,
+          "function_ast_sha256": "74eed392bae3079e48a34d5b9239dc469fd498757864b0a1830e657548b743d0",
+          "decorators": [],
+          "assertions": [
+            "assert refused.verdict.decision is VerdictDecision.REJECTED",
+            "assert refused.verdict.reason_codes == (RiskCode.UNDERLYING_HELD_ON_OTHER_VENUE,)",
+            "assert _preview(eth_repository, scoped, eth[0]).verdict.decision in APPROVED",
+            "assert unkeyed.verdict.decision is VerdictDecision.REJECTED",
+            "assert unkeyed.verdict.reason_codes == (RiskCode.CALC_FAILURE,)",
+            "assert _notes(unkeyed) == (\n        \"DRY_RUN_FAULT/collection: fault identity hash, not source evidence\",\n    )",
+            "assert policy.ceiling is not None",
+            "assert policy.guard is not None",
+            "assert policy.guard_origin is not None",
+            "assert bound is not None",
+            "assert gates is not None"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_aggregate_world",
+            "_bounds",
+            "_guards",
+            "_notes",
+            "_scoped",
+            "_stage_a",
+            "_terms",
+            "_two_venues",
+            "_virtual",
+            "test_the_collector_decides_both_layers_through_the_engine"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "recheck_restored": true,
+      "candidate_mutant_sha256": "8422f1c353e96d30753b5221742a461888a8e65bcdf65234c8b106b2d993eb02",
+      "selection_revision": {
+        "kind": "ONLY_EXISTING_ORIGINAL_SECOND_TEST",
+        "new_test_or_assertion": false,
+        "exception_classifier_widened": false,
+        "new_own20_credit": 0,
+        "reason": "Original first test fails through a native domain constructor exception; the original second test independently fails at its exact call-phase financial-contract assertion."
+      },
+      "prior_mixed_trial": {
+        "bundle_sha256": "1640eb0122b8c22f66c30119934da260ba77c8e0e20cfa13e6d4d74c4779a618",
+        "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\runs\\REMAINING-0431127\\results.json",
+        "result_sha256": "492771999d332111e50e3ffd188c7d2b46efea732047cdc0595cde74520c254b",
+        "row_id": "H4-MV14b-COLLECT-VENUES",
+        "raw_status": "INFRA",
+        "raw_credit": 0,
+        "log": "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.log",
+        "log_sha256": "2684e8646f91afe7cccccb29c3e8b6fab61039f98268dff5e92b0a9bb935a07c",
+        "proof": "row-H4-MV14b-COLLECT-VENUES-58bf3ec1f153.imports.json",
+        "proof_sha256": "2ff097d02080a5926e0eb14e90ee6386ebb813cd274e4c99bf81c962a2717fe4",
+        "original_two_failures_preserved": true
+      },
+      "bounded_review_catalogue_sha256": "df3dd444192073979253be5d07001ecd76562aacc80ccd72282f898dbf6e70f7"
+    }
+  ],
+  "origin_reviews": {
+    "r11-explicit-fail": {
+      "catalogue_sha256": "a133d10e44d2031dc88a465b936f868e869c259be7757645515ced6d9abe39cd",
+      "review_sha256": "58689fb6ce6a5914bffe6dc85656c665a050730d806165e60b7fd104d4e77ff3"
+    },
+    "remaining-collect-assertion": {
+      "catalogue_sha256": "df3dd444192073979253be5d07001ecd76562aacc80ccd72282f898dbf6e70f7",
+      "review_sha256": "402de4e395ace94014fe9d9e8e6c789d51d3f919505ec17d81c6101a65383821"
+    }
+  },
+  "fresh_credit": 0,
+  "root_review": "Root read actual _check_guard_model activation/current-root/canary equality and original sequential positive test. C3-M1/M22 retain original edits and three named selectors, explicit native _bound pytest.fail at valid positive commit required. COLLECT uses exact original second reason-code assertion only, unchanged valid two-venue fixture; old mixed exception+assertion INFRA remains preserved0credit. No test rewrite or raw exception-policy widening. All3 require pristine baseline, actual named call assertion, exact restore and fresh restored green; manual causal review before credit.",
+  "runtime_validation": "Exact native pytest.fail.Exception on two original previously unexecuted C3 mutants plus ordinary AssertionError standalone collector. Existing041 validates opt-in restored success path. No completed campaign replay.",
+  "phase_acceptance": false
+}

@@ -1036,8 +1036,6 @@ Phase 4 plan amendments 8 and 9 (2026-10-18) append `NTC.GUARD_UNAVAILABLE`, `NT
 | `RISK.CEILING_HEADROOM` | R/C | the guard's discounted headroom, including gap margin and fees, after the engine's undispatched reservations |
 | `RISK.LIMIT_COIN_COLLATERAL` | R/C | the separate per-coin allowance `risk.limits.max_coin_collateral_fraction` for collateral plus a same-sign candidate on that underlying; hedges and unrelated underlyings are exempt |
 
-
-
 Kraken plan KR1 (P4 amendment 10) appends five codes after the amendments 8 and 9 codes, in this order: `RISK.SETTLEMENT_BASIS_EXTREME`, `NTC.SETTLEMENT_FX_UNKNOWN`, `NTC.SETTLEMENT_BASIS_TWO_LEG`, `RISK.INSTRUMENT_DISLOCATED`, `RISK.VENUE_POSITION_CAP`. The existing `RISK.ACCOUNT_MODE_UNSUPPORTED` retains its kind and meaning, now also covering unsupported collateral, unified/unknown wallet mode and a symbol whose effective PnL currency is not USD. Reductions, cancellations and protection retain their bypass. KR1 supplies the L0 kernels; downstream Kraken collector, runtime and aggregate tasks adopt them.
 
 | Code | Kind | Meaning |
@@ -1045,3 +1043,502 @@ Kraken plan KR1 (P4 amendment 10) appends five codes after the amendments 8 and 
 | `RISK.SETTLEMENT_BASIS_EXTREME` | R | the USD/USDT basis is EXTREME: no new entry on a USD-settled venue; hysteresis clears one level at a time |
 | `RISK.INSTRUMENT_DISLOCATED` | R | the venue reports this instrument as dislocated; entries only |
 | `RISK.VENUE_POSITION_CAP` | R/C | the venue's position, market open-interest or share cap clips or refuses the quantity |
+
+Ceiling-guard race codes (Phase 4 plan amendment 8; `trader_domain.guard_wire.GuardCode`). Their classification is `RefusalKind.RACE`; they never count as a categorical guard disagreement.
+
+| Code | Kind | Meaning |
+|---|---|---|
+| `GUARD.HEADROOM_GAP` | RACE | the remaining gap allowance cannot cover the entry's isolated margin and closing fees together with pending entries |
+| `GUARD.CANCEL_TERMINAL` | RACE | the cancellation target is already terminal |
+| `GUARD.FEE_ABOVE_CEILING` | RACE | the observed fee exceeds the safe box's published fee ceiling |
+
+| State name | Meaning |
+|---|---|
+| `GUARD_DISAGREE` | The venue trip for a counted categorical safe-box refusal of an engine-approved write; race refusals do not engage it. Repeated counted disagreements also engage `ENGINE_FAULT` (`trader_domain.risk_state.record_guard_refusal`) |
+| Trip source `GUARD` | A LIVE safe-box latch mirrored from `GuardFacts`; core cannot resume it. Its release follows subsequent guard facts and any required human resume evidence, rather than an engine or human core resume call |
+| `HUMAN_SAFEBOX` | The resume actor for human-only engine trips, requiring matching safe-box `HumanResume` evidence and the other resume checks; it grants no authority to clear a `GUARD`-source trip |
+
+`tool_status` (closed enum for every tool result; domain outcomes are normal results, `isError` is reserved for argument and infrastructure faults, TC-03): `OK`, `REJECTED_BY_RISK`, `MODE_BLOCKED`, `NOT_ALLOWED`, `INVALID_ARGUMENT`, `NOT_FOUND`, `STALE_DATA`, `EXCHANGE_DEGRADED`, `SYMBOL_FROZEN`, `UNKNOWN_OUTCOME`, `RATE_LIMITED`, `INTERNAL_FAULT`.
+
+`outcome_class` (state-changing calls only; first seven from BX §7.2, eighth defined here): `ACCEPTED`, `REJECTED`, `RETRYABLE_FAILURE`, `RATE_LIMITED`, `AUTH_OR_CLOCK`, `STATE_CONFLICT`, `INDETERMINATE`, `NOT_SENT` (no exchange call was made because of a local rejection).
+
+Result envelope field names (binding; types and schemas in TOOLS.md): `success` (true, false, or null when the outcome is unknown), `tool_status`, `outcome_class`, `execution_known`, `reason_codes`, `book`, `as_of_utc_ns`, `data_age_ms`, `episode_id`, `tool_call_id`, `instruction_to_ai` (optional next step, for example "Call get_order_status with this client_order_id; do not place again."), `result`. Inside `result` the A§15 fields keep their names: `exchange_order_id`, `client_order_id`, `filled_quantity`, `remaining_quantity`, `terminal_unfilled_quantity`, `average_price`, plus `order_status` (internal state) and `exchange_status` (raw value). When execution is unknown these fields are null, never guessed (BX-DC-01).
+
+### 2.13 Id formats
+
+ULID = 26 characters of Crockford base32 (10 for a millisecond timestamp taken from corrected time, 16 random), monotonic within a process; the alphabet fits the Binance client-id regex.
+
+| Id | Format | Deterministic | Notes |
+|---|---|---|---|
+| `event_id` | `evt_` + ULID | no | |
+| `opportunity_id` | `opp_` + first 26 characters of Crockford base32 of SHA-256 of canonical `{v:1, symbol, setup_id, timeframe, trigger_open_time_ms}` | yes | same trigger gives the same id |
+| `cycle_id`, `episode_id`, `session_id` | `cyc_`, `epi_`, `ses_` + ULID | no | one `session_id` per Form T episode |
+| `request_id`, `response_id` | `req_`, `rsp_` + ULID | no | `AIRequest`, `AIResponse` |
+| `decision_id` | `dec_` + ULID | no | reserved by Core at the start of every FINAL_DECISION and POSITION_MANAGER episode (a Form T session calls `submit_order` before any final output exists) and confirmed when the final output validates; attached to intents and orders (M§19). A reservation that never validates is closed with the episode outcome; a reconstructed Decision (origin SYSTEM, 2.1) takes the reserved id. A revision of a REJECTED or EXPIRED intent carries the `revision_decision_id` returned with that result (TOOLS 5.3). It is not an input of `trade_intent_id` |
+| `trade_intent_id` | `ti_` + first 26 characters of Crockford base32 of SHA-256 of canonical `{v:2, strategy_version_id, book, venue, symbol, action, trade_ref, target_ref, trigger_ref, leg}` (`venue` is the listing segment; version 1, without `venue`, is retired since the multi-venue task MV1 of 2026-10-16) | yes | see below |
+| `order_id` | `ord_` + ULID | no | internal id |
+| `client_order_id`, `client_algo_id` | `<role3>-<ULID>`, 30 characters, regex `^[\.A-Z\:/a-z0-9_-]{1,36}$` (VERIFIED, BX-ORD-03) | no, minted by Core and journaled before use | `role3` in `ent`, `add`, `red`, `cls`, `stp`, `tkp`, `trl`, `rpl`, `emg`, `bkp`, `brc` (account-breach close), `dmt` (demotion close); never reused; the prefix set identifies our orders on the shared account, anything else is FOREIGN (BX-DC-03) |
+| `trade_id` | `trd_` + ULID | no | position lifecycle |
+| `strategy_id` | `[a-z][a-z0-9_]{2,39}` | no | |
+| `strategy_version_id` | `<strategy_id>@v<MAJOR>.<MINOR>#<8 hex of content hash>` | content-addressed | for example `brk_vol@v1.2#9f3a1c22` |
+| `limit_set_id`, `policy_id` | `rls_`, `ppol_` + ULID, plus integer `version` | no | |
+| `live_auth_id` | `lva_` + ULID | no | the one global consent of every venue |
+| `venue_auth_id` | `vau_` + ULID | no | one per venue, minted by SYSTEM after that venue's gates (multi-venue task MV1) |
+| `job_id` | `job_` + ULID | no | |
+| `tool_call_id` | `tcl_` + ULID | no | one per tool call; cited as `evidence_refs` (TOOLS TL-V6) |
+| `report_id` (`ReconReport`) | `rpt_` + ULID | no | returned in the result of the tool call that triggered the reconciliation run |
+| `snapshot_id` (`MarketSnapshot`) | `snp_` + ULID | no | MARKET_INTELLIGENCE |
+| `watch_id` | `wch_` + ULID | no | `create_watch`; idempotent on content hash |
+| `review_request_id` | `rvr_` + ULID | no | `request_limit_review` |
+| `lesson_id` | `les_` + ULID | no | `write_lesson` (status CANDIDATE) |
+| `hypothesis_id` | `hyp_` + ULID | no | `propose_hypothesis` |
+| `PromotionRecord` id | `prm_` + ULID | no | one `Promo` gate verdict; `StageRecord` rows are the append-only stage transitions |
+| `EvidenceSnapshot` id | `evs_` + ULID | no | code-produced evidence rows pinned by a gate evaluation |
+| `OutcomeLabel` id | `lbl_` + ULID | no | deterministic label of one scorable AI task (1.8 R-02) |
+| audit `seq` | integer, gap-free | n/a | |
+
+`trade_intent_id` inputs: `trade_ref` is the `trd_` id of an existing trade or the literal `NEW`; `trigger_ref` is the id of the triggering opportunity, or of the triggering watch, scan or position event (event ids come from the durable outbox, so a replay keeps them), or `mgmt-<trade_id>-<bucket_start_ms>` for periodic management, and must be derivable from the event, never generated per episode; `target_ref` is the `client_order_id` or `client_algo_id` of the targeted order for CANCEL_ORDER and REPLACE_ORDER and the literal `NONE` for every other action; `leg` is 0 for an entry (`trade_ref` NEW, where `symbol` and `trigger_ref` already separate entries). For an action on an existing trade it counts (i) the intents of the same `action` and `target_ref` on this `trade_ref` that reached APPROVED at any time (whatever their final state) under a DIFFERENT `trigger_ref` and were created, in journal order, before the first intent carrying this exact key `(trade_ref, action, target_ref, trigger_ref)` (before now when none exists yet, so a late retry is not renumbered by a newer trigger); and (ii) for the actions REDUCE, CLOSE, MOVE_PROTECTION, CANCEL_ORDER and REPLACE_ORDER only (every action except ENTER_* and ADD), each intent with the SAME key that reached APPROVED, is terminal, and either ended COMPLETED after the trade state version (`state_ver`, TOOLS 5.4) changed or ended FAILED (nothing was executed, so a new attempt is a new decision, 2.11). Intents that never reached APPROVED (REJECTED, or EXPIRED while RECEIVED) count in neither. Hence calls under one trigger share a leg while an earlier same-key intent is not terminal: a REDUCE, ADD or CLOSE answered `UNKNOWN_OUTCOME` and retried in the same cycle maps to the same `ti_` id and returns the existing intent (`RISK.DUPLICATE_INTENT`), never a second order, and the next trigger gets `leg` + 1 once the earlier intent was approved. This is the single definition of `leg`: TOOLS 5.4 gives the row-by-row evaluation table of this same rule and must agree with it, and EXECUTION's ADD row cites it (its "leg+1" for ADD is read as the leg this rule yields for the ADD). Size, price, decision id and timestamps are excluded on purpose, so a re-run of the same decision maps to the same intent and a different size is a revision (2.11). Only strings and integers enter the hash (0.5).
+
+### 2.14 Configuration namespaces and AI reach
+
+Classes: H = human or installer, edited through AdminApi (tightening needs one confirmation; loosening a second, separate typed confirmation naming the change and no second factor: USER DEPARTURE 2026-10-09, RD-Q-19); A = AI-owned, written only through the audited governance tool named in the row; C = code constant, changed only by a software release. Every change is audited before it takes effect (INV-20) with old value, new value, actor (HUMAN, AI role plus `episode_id`, or SYSTEM) and, for class A, rationale and evidence references. An AI write to class H or C is refused with `SYS.CLASS_VIOLATION` and logged as a security event. AI reach: NEVER = neither readable nor writable by any AI path; READ = readable through a named tool; WRITE = writable through the named tool by the named role only.
+
+| Namespace | Owner doc | Class | AI reach | Content |
+|---|---|---|---|---|
+| `sec.*`, `privacy.*` | SECURITY | H | NEVER | isolation level (L1 is enough for GO LIVE, RD-Q-17/18/19 resolution), step-up settings (NOT_APPLICABLE: no second factor, names kept), secret target names (never values), `privacy.external_absolute_values` (false; the local model is exempt, RD-Q-21) |
+| `exchange.*` | EXECUTION | H | NEVER (a non-sensitive projection is available through tools: venue, environment, symbol rules) | environment, hosts (BX-CFG-01), account selector, key type |
+| `exec.*`, `stream.*`, `recon.*`, `protect.*`, `deadman.*`, `rate.*`, `book.*`, `time.*`, `data.*` | EXECUTION, RECONCILIATION, MARKET_INTELLIGENCE | H | NEVER | BX-CFG-02..17, `data.max_age_ms`, `exec.intent.*` |
+| `trigger.*`, `intel.*` | ARCHITECTURE, MARKET_INTELLIGENCE | H | NEVER | scan and manage intervals, candle-close timeframes, detector thresholds, regime classifier settings; the optional session filter `trigger.session_filter.enabled` (default false) and `trigger.session_filter.windows_utc` (default empty), defined in MI-W8 (UD-03; review F4, 2026-10-09) |
+| `universe.eligible.*` | MARKET_INTELLIGENCE | C with H restriction | READ | contract types, quote assets, status (BX-CFG-16); the spread, depth and listing-age gates `universe.eligible.max_spread_bps`, `universe.eligible.min_depth_cover`, `universe.eligible.min_history_days` are class C code constants: fixed and code-owned, only a software release changes them, a human may only tighten them through the class H keys `data.max_spread_bps`, `data.min_depth_cover`, `intel.history.min_days` (the effective threshold is the stricter of the two), and the AI cannot loosen them (USER DEPARTURE 2026-10-09, RD-Q-37: the universe is every symbol that passes them; reading decided by review finding DA-11, MI-D15, PROPOSED) |
+| `universe.active_set` | MARKET_INTELLIGENCE | A | WRITE: `set_active_universe`, role RISK_GOVERNOR | the symbols the AI may trade now |
+| `risk.limits.*` | RISK_PORTFOLIO | H | NEVER | the user-owned hard limits of the `RiskLimitSet` (M§10, M§25, M§38; RULES-PRECEDENCE void row 1 and resolved item 2): rows from a HUMAN actor only (an AI or SYSTEM row is `SYS.CLASS_VIOLATION`), no tool reads or writes them, the proposed defaults of the Phase 4 plan labelled "proposed default, not financial advice, to be calibrated" (SIMULATION and PAPER only). Changed 2026-10-15 (Phase 4, task R1): the row was class A with `get_risk_limits` and `set_risk_limits` |
+| `risk.inv.*` | RISK_PORTFOLIO | C | READ | sizing function id, clip rules for INV-05 |
+| `risk.guard.*` | RISK_PORTFOLIO | H | NEVER | guard snapshot freshness, fence margin and authority expiry margin (Phase 4 plan amendment 8); HUMAN rows only, no AI read or write tool |
+| `inv.*` | any | C | NEVER writable | statistical floors such as `inv.evidence.min_n_floor` |
+| `promo.*` | LEARNING_RESEARCH | H | NEVER | the promotion criteria, set by the user only (M§38, M§53): HUMAN rows only, an AI or SYSTEM row is `SYS.CLASS_VIOLATION`, no tool reads or writes them. VOID 2026-10-15 (RULES-PRECEDENCE void rows 1 and 4; brain plan B0): the AI-approved `PromotionPolicy` and `set_promotion_policy` |
+| `strategy.*` | LEARNING_RESEARCH | A (data) | READ: `get_playbook`, `get_strategy_report`; propose: `propose_strategy_version`, RESEARCH_ANALYST | strategy versions; promotion only by `Promo` |
+| `learn.*`, `lab.*` | LEARNING_RESEARCH | H | NEVER | schedules, compute budgets, job limits |
+| `paper.*`, `sim.*` | EXECUTION | H | NEVER | fill-model parameters |
+| `ai.*`, `ai_outage.*`, `episode.*`, `ensemble.*`, `debate.*` | AI_AGENT, AI_PROVIDERS | H | NEVER | AAL hold times, pause limits, outage policy, episode bounds, ensemble policy |
+| `routing.*`, `router.*`, `budget.*` | AI_PROVIDERS | H | NEVER | CONFIG routing table `routing.<ROLE>`, `routing.mode` in {CONFIG, AUTO}, AUTO statistics keys (1.8), budgets |
+| `provider.<provider_id>.*` | AI_PROVIDERS | H | NEVER | enable flag, model names, CLI path and version pin, profile directory path, `terms_checked_at` |
+| `runtime.*` | DEPLOYMENT_DESKTOP | H | NEVER | shim deadlines, database, dashboard, power, time, restart, audit anchors |
+| `notify.*`, `ui.*` | DEPLOYMENT_DESKTOP | H | NEVER | channels (Windows toast and dashboard only; no off-PC channel, RD-Q-44), dashboard preferences (locale: English now, Arabic right-to-left later, RD-Q-40) |
+| `bench.*` | RISK_PORTFOLIO | H | NEVER (INV-17) | the $3,000 daily and $1,000,000 equity benchmarks |
+| `phase.*` | ARCHITECTURE | H | NEVER | the exit keys of the build phases, `phase.<nn>.exit.<name>` (AR-P-00), and `phase.live_requires`, the highest phase whose `phase_gate` row must exist before GO LIVE opens (default 19, the software live lock: AR-D-04, RD-Q-03). Row added 2026-10-09 (review F4): the Step 1b configuration registry had carried it as a vocabulary addition. No AI path reads or writes a gate value or a result |
+| `setup.*` | DEPLOYMENT_DESKTOP | H | NEVER | setup context: `setup.complete` (default false; `core` stays in STARTING until RUN sets it) and `setup.step` (wizard progress, 0 to 10), DP section 3 and 6, AR-M-06. Row added 2026-10-09 (review F4), as for `phase.*` |
+| `map.*` | MARKET_INTELLIGENCE | C | NEVER | the multi-venue coin map (.cache/mv-design/PLAN.md, task MV2): `map.max_price_dev`, `map.confirm_reads`, `map.confirm_gap_s`, `map.alias_rho`; code constants that no AI path reads or writes (the plan's law 3). Row added 2026-10-16 |
+| `venue.*` | EXECUTION | H | NEVER | the user's switch of each venue, `venue.<venue>.trading_enabled` (.cache/mv-design/PLAN.md, task MV14): OFF stops new entries on that venue only; no AI path and no learning layer reads or writes a venue switch (the plan's law 3). Row added 2026-10-23 |
+| `venue.kraken.ws_ping_s` | MARKET_INTELLIGENCE | C | NEVER | Kraken plan KR4: seconds between WebSocket protocol Ping frames, default 30, strict integer range 1 to 50; the 10-second margin keeps the configured interval below Kraken's 60-second disconnect limit. KR9 fills `StreamSettings.protocol_ping_s` from this code constant. Row added 2026-10-24 |
+| `risk.inv.settlement.*` | RISK_PORTFOLIO | C | NEVER | KR1 settlement quote age and hysteresis method constants, unlike the general `risk.inv.*` READ row; no AI access |
+| `venue.kraken.funding_reserve_h` | EXECUTION | C | NEVER | KR1 adverse hourly funding reserve horizon, proposed default 24 hours |
+| `venue.kraken.funding_risk_h` | EXECUTION | C | NEVER | KR1 CONTINUOUS_HOURLY loss horizon, proposed default 24 hours; discrete models retain `risk.inv.funding_intervals` |
+| `venue.kraken.collar_margin` | EXECUTION | C | NEVER | KR1 emergency-close margin inside the venue collar, proposed default 0.02 |
+| `venue.kraken.trailing_max` | EXECUTION | C | NEVER | KR1 trailing-stop count, proposed default 30, maximum 50 |
+
+KR1's proposed defaults are not financial advice and must be calibrated. The HUMAN-only hard settlement limits are `risk.limits.settlement.max_usdt_usd_basis` (0.02, range 0.005 to 0.05) and `risk.limits.settlement.two_leg_max_basis` (0.01, positive and at most the first). Lower is tighter. Both remain outside the legacy hashed `RiskLimitSet`. Method constants `risk.inv.settlement.quote_max_age_ms` (120000) and `risk.inv.settlement.clear_s` (3600) are class C. Class H `venue.kraken.fee_max_taker_bps` (10, lower is tighter) and `venue.fixed_ip` (`84.8.101.215`) use the existing `venue.*` NEVER row. All ten KR1 keys have AI reach NEVER. The loader/start-up ceiling seams refuse a fee cap above published `CeilingView.f_v[KRAKEN]` times 10000 or a basis limit above the explicitly supplied guard basis ceiling; the current wire has no published basis field, which remains KR15 integration debt. No missing ceiling is invented here.
+
+Data quality keys (Phase 3, task T9, 2026-10-10; defaults and meaning in MARKET_INTELLIGENCE section 11): `data.max_age_ms.book_top`, `data.max_age_ms.book_top_throttled`, `data.max_age_ms.mark`, `data.max_age_ms.mark_rest`, `data.max_age_ms.bar_close`, `data.max_msg_age_ms`, `data.conn_silence_ms`, `data.first_msg_deadline_ms`, `data.reconnect_storm_n`, `data.reconnect_storm_window_s`, `data.lag_window_s`, `data.lag_warn_ms`, `data.max_lag_ms`, `data.enter_hold_ms.lag`, `data.lag_baseline_s`, `data.lag_excess_warn_ms`, `data.lag_excess_fail_ms`, `data.rest_rtt_warn_ms`, `data.rest_rtt_fail_ms`, `data.loop_lag_warn_ms`, `data.loop_lag_fail_ms`, `data.silence_k`, `data.silence_cap_s`, `data.activity_window_s`, `data.verify_interval_s`, `data.verify_max_age_s`, `data.verify_grace_ms`, `data.verify_grace_throttled_ms`, `data.warn_dev_bps`, `data.max_dev_bps`, `data.enter_hold_ms.dev`, `data.clear_hold_s`, `data.global_warn_frac`, `data.global_stale_frac`, `data.candle_vol_tol_frac`, `data.backfill_deadline_s`, all class H, AI reach NEVER; changed defaults: `data.max_age_ms.mark` 7000 to 4000, `data.max_age_ms.bar_close` 5000 to 8000, `data.max_age_ms.book_top` 2000 is now a silence floor, `data.max_dev_bps` 50 to 100 (with the new `data.warn_dev_bps` 50), `data.max_lag_ms` given 3000.
+
+Market data hub keys (Phase 3, task T10, 2026-10-10; meaning in MARKET_INTELLIGENCE section 11): `data.exchange_info.refresh_s` (300, class H, AI reach NEVER; the name `exchange_info.refresh_s` of BX-CFG-17 and MI section 4 never had a row here, it is renamed into this namespace and its default is 300 instead of 900).
+
+Stream connection keys (Phase 3, task T11, 2026-10-10; meaning in MARKET_INTELLIGENCE section 11): `stream.coinm_host` (`fstream` or `dstream`, default `dstream`), `stream.markprice_speed_s` (`1` or `3`, default `1`), `stream.depth_speed_ms` (`100`, `250` or `500`, default `100`), `stream.compression` (default true), `stream.rotate_after_h` (default 23, at most 24; BX-CFG-09), `stream.reconnect.backoff_initial_ms` (default 1000), `stream.reconnect.backoff_max_ms` (default 60000), `stream.reconnect.max_per_h` (default 30; BX-RL-06) and `stream.silence_abort_s` (default 15), all class H, AI reach NEVER; `stream.silence_timeout_s` of BX-CFG-10 belongs to the user stream of Phase 5 and is not registered.
+
+Local order book keys (Phase 3, task T12, 2026-10-10; meaning in MARKET_INTELLIGENCE section 11): `book.snapshot_limit` (`5`, `10`, `20`, `50`, `100`, `500` or `1000`, default `1000`; at least twice `book.min_levels`), `book.max_symbols` (default 25, at most 100), `book.max_resyncs_per_hour` (default 6), `book.resync_cooloff_s` (default 600), `book.align_deadline_s` (default 30), `book.verify_max_age_s` (default 180; keep it longer than `data.verify_interval_s`), `book.min_levels` (default 10) and `book.watch_symbols` (comma separated text, default empty: the reference set), all class H, AI reach NEVER; `book.snapshot_limit` and `book.max_resyncs_per_hour` were named in MARKET_INTELLIGENCE without a number, the other six are new.
+
+Phase 3 close-out (task T19, 2026-10-11): no key was added or removed and no default changed after the lines above; the loader gained two rules between keys, `data.verify_interval_s` plus `data.verify_grace_throttled_ms`, `data.rest_rtt_fail_ms` and one second of verdict period must stay below `data.verify_max_age_s` (a proof stays usable between two proofs), and `book.verify_max_age_s` must be longer than `data.verify_interval_s` plus `data.rest_rtt_fail_ms` and one second (a quiet book is verified only by the REST proof); the defaults of 2026-10-10 satisfy both (65 s and 73 s against 180 s).
+
+Phase 3 hardening fixes (2026-10-15): no key was added or removed; one default changed, `data.verify_grace_throttled_ms` 8000 to 30000 (twice the longest captured catch-up of the throttled stream, 14.4 s; the proof cadence rule then admits `data.verify_interval_s` up to 144 s); the loader gained one rule between keys, `intel.history.weight_per_min` at most the share `rate.ip_weight_fraction` of the 2400 pool less `book.max_symbols` snapshots of `book.snapshot_limit` levels and 90 more (610 at the defaults).
+
+Linux port (task L5, 2026-10-15; the user dropped Windows, the product runs in a container on the router): removed `runtime.power.hold_awake` and `runtime.power.live_requires_ac` (the laptop's power plan and AC state, RD-Q-42; a name of either is now refused as unknown) and `runtime.harness.wsl_memory_gib` (the WSL memory cap of L3); redefined `runtime.harness.identity` (the Linux account of the AI tools, default `trader`; never root, core, portal or deploy) and `runtime.harness.root` (the directory the AI tools can write, default `/home/trader`; no directory of `bootstrap.toml` may lie in it); the rule "harness keys empty at L1, set at L2 and L3" left with the Windows isolation setup; `bootstrap.toml` `[ipc] kind` is `unix_socket` (the socket `run_dir/core.sock`) or `loopback_tcp`, no longer `named_pipe`. The deferred `runtime.power.gap_detect_s` (a wall-clock gap, Phase 19) stays.
+
+Candle history keys (Phase 3, task T14, 2026-10-11; meaning in MARKET_INTELLIGENCE section 5.1): `intel.history.min_days` (default 30, at most 90; named in MARKET_INTELLIGENCE without a registered row), `intel.history.weight_per_min` (default 600, at most 2400; the pace of the history bootstrap inside the shared pool) and `intel.history.concurrency` (default 4, at most 16; series read at the same time), all class H, AI reach NEVER; the decision frames `intel.critical.timeframes` (15m, 1h, 4h) stay a documented constant of `trader_domain.market_quality`, because the registry has no list key.
+
+Phase 4 plan amendments 8 and 9 (2026-10-18): `risk.limits.max_coin_collateral_fraction` (decimal, default 1.0, range (0, 10]) is the separate per-coin COIN-M collateral allowance, part of the hashed limit set, with a lower value tighter. The measurement and reports keep collateral delta; entry caps separately apply this allowance only to a same-sign addition on that underlying. The guard policy keys are `risk.guard.facts_max_age_ms` (positive integer, default 3000), `risk.guard.fence_margin` (decimal, default 0.02, range [0, 1)) and `risk.guard.authority_margin_ms` (nonnegative integer, default 2000). All four are class H, AI reach NEVER, HUMAN rows only, labelled "proposed default, not financial advice, to be calibrated"; SIMULATION and PAPER only until the user's LIVE confirmation binds the applicable limits. No existing hard limit is loosened by the collateral allowance.
+
+Risk engine keys (Phase 4, task R1, 2026-10-15; the proposed defaults and their reasons are section 5 of the Phase 4 plan, every source starts with "proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2)"; real money uses a limit set only after the user's M§77 LIVE TRADING CONFIRMATION binds its hash). The hard limits, class H, AI reach NEVER, HUMAN rows only, decimals unless stated: `risk.limits.max_risk_per_trade_fraction` (0.005), `risk.limits.initial_risk_fraction` (0.0025), `risk.limits.probe_risk_fraction` (0.001), `risk.limits.kelly_fraction` (0.25, at most 0.5), `risk.limits.vol_multiplier_floor` (0.25), `risk.limits.max_position_notional_fraction` (0.25), `risk.limits.max_underlying_notional_fraction` (0.25), `risk.limits.max_gross_exposure_fraction` (1.5), `risk.limits.max_net_exposure_fraction` (1.0), `risk.limits.max_open_risk_fraction` (0.015), `risk.limits.max_cluster_risk_fraction` (0.010), `risk.limits.max_sector_risk_fraction` (0.0075), `risk.limits.allowed_families` (all five `ContractFamily` members), `risk.limits.max_open_positions` (6), `risk.limits.max_portfolio_cvar_fraction` (0.04), `risk.limits.max_stress_loss_fraction` (0.12), `risk.limits.max_position_stress_fraction` (0.03), `risk.limits.max_margin_fraction` (0.60), per family `risk.limits.family.<family>.max_risk_fraction` (crypto_perpetual 0.015, quarterly_delivery 0.005, tradifi_perpetual 0.0075, coin_m_perpetual 0.0075, coin_m_delivery 0.005), `risk.limits.family.<family>.max_leverage` (integers 5, 5, 3, 3, 3) and `risk.limits.family.<family>.max_spread_bps` (15, 25, 30, 20, 20), `risk.limits.max_leverage` (integer 5, 1 to 125), `risk.limits.min_liq_buffer_ratio` (3.0, above 1), `risk.limits.min_liq_sigma_multiple` (4.0), `risk.limits.min_liq_distance_fraction` (0.08), `risk.limits.allowed_margin_types` (`ISOLATED`), `risk.limits.daily_loss_fraction` (0.02), `risk.limits.max_drawdown_fraction` (0.10), `risk.limits.drawdown_breach_action` (`FLATTEN` or `BLOCK_ONLY`, default `FLATTEN`), `risk.limits.loss_velocity_fraction` (0.015) within `risk.limits.loss_velocity_window_s` (3600), `risk.limits.max_consecutive_losses` (10), `risk.limits.data_outage_trip_s` (1800), `risk.limits.data_outage_trip_episodes` (6), `risk.limits.ai_invalid_trip_count` (5), `risk.limits.ai_malformed_trip_count` (3), `risk.limits.engine_fault_trip_count` (20), `risk.limits.min_time_to_delivery_s` (172800), `risk.limits.tradfi_closed_session_entries` (false), `risk.limits.tradfi_pre_close_cutoff_s` (1800), `risk.limits.controlled_live_capital_fraction` (0.10), and the liquidity limits of the plan's amendment 1 `risk.limits.min_quote_volume_24h` (5000000), `risk.limits.max_notional_share_of_volume_24h` (0.001), `risk.limits.max_notional_share_of_depth` (0.10) and `risk.limits.new_listing_cooldown_hours` (72). Ranges are technical only: fractions in (0, 1], exposure fractions in (0, 125], counts and durations integers of at least 1, lists non-empty subsets. The loader refuses ten orderings between them as `CONTRADICTION` (probe <= initial <= per trade; per trade <= cluster <= open risk; per trade <= daily loss <= drawdown; per trade <= each family risk cap, the position stress and the portfolio CVaR, and position stress <= total stress; position notional and net <= gross; gross <= leverage cap x margin fraction; each family leverage <= the leverage cap; `data.max_age_ms.depth_snapshot` <= `exec.risk.max_verdict_age_ms`). The method constants `risk.inv.*` (class C, AI reach READ): `risk.inv.stats_timeframe` (1h), `risk.inv.vol_half_life_bars` (24), `risk.inv.vol_reference_days` (30), `risk.inv.min_1h_bars` (720), `risk.inv.max_zero_range_share` (0.20), `risk.inv.sigma_floor.crypto` (0.005), `risk.inv.sigma_floor.tradfi` (0.003), `risk.inv.corr_1h_bars` (720), `risk.inv.corr_1h_min_bars` (500), `risk.inv.corr_1d_bars` (180), `risk.inv.corr_1d_min_bars` (120), `risk.inv.cluster_rho` (0.60), `risk.inv.cvar_alpha` (0.975), `risk.inv.cvar_max_days` (499), `risk.inv.cvar_min_days` (250), `risk.inv.lambda_d` (0.94), `risk.inv.cvar_tail_multiplier` (1.4), `risk.inv.stress_floor.crypto` (0.30), `.equity` (0.12), `.commodity` (0.10), `.fx` (0.10), `.premarket` (0.30), `risk.inv.slippage_k` (2.0), `risk.inv.funding_intervals` (3), `risk.inv.stop_min_atr_multiple` (1.5, the plan's AMENDMENT 6; was 0.5 until 2026-10-18), `risk.inv.stop_min_cost_multiple` (4), `risk.inv.kelly_n_min` (50), `risk.inv.kelly_confidence` (0.90), `risk.inv.kelly_step_up_fraction` (0.25), `risk.inv.kelly_step_up_period_s` (604800), `risk.inv.kelly_recent_trades` (100), `risk.inv.martingale_window_s` (86400), `risk.inv.verdict_max_age_ms` (3000), the brakes `risk.inv.brake.drawdown_start` (0.03), `.drawdown_floor` (0.25), `.day_multiplier` (0.5), `.day_trigger_share` (0.5), `.streak_losses` (5), `.streak_multiplier` (0.5), `.resume_multiplier` (0.5), `.resume_trades` (5), `.session_multiplier` (0.5), `.session_window_s` (3600), and the trip windows `risk.inv.trip.ai_window_s` (3600) and `risk.inv.trip.engine_window_s` (600). Other namespaces, class H, AI reach NEVER: `paper.starting_equity_usd` (10000), `paper.fee.taker_rate` (0.0005), `paper.fee.maker_rate` (0.0002), `data.max_age_ms.depth_snapshot` (5000), `data.max_age_ms.instrument_spec` (3600000), `recon.account_max_age_ms` (10000); `exec.risk.max_verdict_age_ms` (5000) and `exec.intent.ttl_s` (60) moved from the deferred table with their EXECUTION section 13 defaults.
+
+Coin map keys (multi-venue task MV2, 2026-10-16; class C, AI reach NEVER; every source starts with "proposed default, not financial advice, to be calibrated"): `map.max_price_dev` (0.02, in (0, 0.5]: two venues' prices per coin agree within it before a cross-venue name match or a multiplier counts, and the alias check's distance to a power of ten), `map.confirm_reads` (2, 2 to 100 agreeing price reads), `map.confirm_gap_s` (60, 1 to 86400 seconds between the first and the last of them) and `map.alias_rho` (0.95, in (0, 1]: the 1-minute return correlation over 1440 bars at which a coin listed off Binance is an alias suspect). `trader_domain.coin_map.CoinMapPolicy` takes them from the composition root.
+
+Aggregate layer keys (multi-venue task MV14, 2026-10-23; every source starts with "proposed default, not financial advice, to be calibrated (multi-venue task MV14)"; `trader_domain.risk_aggregate.AggregatePolicy` reads each by its exact name and `trader_domain.risk_limits.AGGREGATE_DIRECTIONS` holds their tighter directions): `risk.limits.agg.one_venue_per_underlying` (bool, default true, true is tighter; class H, AI reach NEVER, HUMAN rows only as every `risk.limits.*` key: one bet per coin across the venues, so a position, working entry or reservation of a coin on one venue gives `RISK.UNDERLYING_HELD_ON_OTHER_VENUE` to an entry on that coin on any other venue, whatever its side; it is held outside the hashed `RiskLimitSet`, whose hash is unchanged), `exec.manual.lock_scope` (`SYMBOL` or `UNDERLYING`, default `UNDERLYING`, the tighter; class H, AI reach NEVER: a manual trade of the user locks its coin on every venue for the bot, or with `SYMBOL` its instrument only) and one `venue.<venue>.trading_enabled` per venue of `VenueId` (`venue.binance.trading_enabled`, `venue.bybit.trading_enabled`, `venue.okx.trading_enabled`, and `venue.kraken.trading_enabled` with Kraken; bool, default true, false is tighter; class H, AI reach NEVER: the user's switch, OFF stops new entries on that venue only, its positions stay protected and managed). The escalation and contagion keys of the task (`risk.limits.agg.venue_drawdown_escalation`, `risk.inv.agg.escalation_window_s`, `risk.limits.agg.contagion_resume_multiplier`) are not registered: Phase 4 plan amendment 7 removed those rules.
+
+Keys the AI can never reach, neither to read nor to write: every class H key (except the non-sensitive projections named above), `inv.*`, all secrets, `bench.*`, the exchange account setup (margin type, position mode, asset mode) and withdrawal-related settings. Readable but never writable: `risk.inv.*` and `universe.eligible.*` (class C). The hard limits `risk.limits.*` are the user's: no AI path reads or writes them, and the tools `get_risk_limits` and `set_risk_limits` of section 3 are void for them (RULES-PRECEDENCE void row 1; Phase 4, 2026-10-15). So are the promotion criteria `promo.*`, and the tools `get_promotion_policy` and `set_promotion_policy` are void (RULES-PRECEDENCE void rows 1 and 4; brain plan B0, 2026-10-15); both namespaces take HUMAN rows only. Writable only through the audited governance tool: the active universe (`set_active_universe`), by RISK_GOVERNOR; strategy versions are proposals only (`propose_strategy_version`); watches (`create_watch`) and decisions are the AI's own records.
+
+## 3. Tool catalogue
+
+Detailed schemas belong to TOOLS.md. This section fixes the names, classes, purposes, role access and mode enablement.
+
+Role groups: `ADV` = the eight advisor roles (SCREENER, MARKET_ANALYST, NEWS_ANALYST, BULL_ANALYST, BEAR_ANALYST, RISK_ANALYST, EXECUTION_ANALYST, PORTFOLIO_ANALYST); `FD` = FINAL_DECISION; `PM` = POSITION_MANAGER; `TR` = TRADE_REVIEWER; `RA` = RESEARCH_ANALYST; `RG` = RISK_GOVERNOR; `ALL` = every group. The group is the maximum; the `tool_profile` of one episode is the intersection of the group with the cycle type and the lens (TOOLS.md), so an episode sees a short list.
+
+Mode letters: O = OBSERVE, P = PAPER, S = SHADOW, L = LIVE (both tiers). `OPSL` = enabled in all online books. BACKTEST and SIMULATION run no AI episode (2.3), so no tool is enabled there. For TRADE tools the letter also names the effect of a NEW entry on that book: O recorded only (`MODE.RECORDED_ONLY`), P virtual fills on `PaperBroker`, S validated through the real adapter with nothing sent, L real orders. A call that targets an existing trade or order takes that object's book instead (BK-02, rule 8 below).
+
+Form A roles do not call tools: the facts of the READ and ANALYSIS tools they need are put into the Evidence Pack. The catalogue applies to Form T episodes.
+
+| Tool | Class | Purpose | Roles | Modes | Replaces (spec names) |
+|---|---|---|---|---|---|
+| `get_market_data` | READ | Snapshot for symbols: last, mark, index, bid and ask, spread, 24h statistics, next funding time, data age | ALL | OPSL | M§57, A§4 |
+| `get_candles` | READ | OHLCV for a symbol and timeframe from the local store | ALL | OPSL | M§13 |
+| `get_order_book` | READ | Depth snapshot from the maintained local book with imbalance and spread | ALL | OPSL | M§57, A§4 |
+| `get_funding_rate` | READ | Current, predicted, next time, history | ALL | OPSL | A§4 |
+| `get_open_interest` | READ | Current and stored history (polled) | ALL | OPSL | A§4 |
+| `get_liquidations` | READ | Liquidation-stream sample, labelled SAMPLE | ALL | OPSL | M§12 |
+| `get_positions` | READ | Open trades: side, size, entry, mark, unrealized result in R, liquidation distance, ADL rank, protection status; optional symbol filter | ALL | OPSL | M§57, A§4 `get_position_status` |
+| `get_balance` | READ | Equity and margin as fractions; absolute values only if `privacy.external_absolute_values` (false, RD-Q-21); local-model episodes may receive absolute equity (RD-Q-21; the mechanism is for TOOLS to specify) | ALL | OPSL | M§57, A§4 |
+| `get_open_orders` | READ | Working orders from both stores (kind ORDER and ALGO) | ALL | OPSL | M§57, A§4 |
+| `get_order_status` | READ | Exchange-verified state of one order by client or exchange id; the call that follows any `UNKNOWN_OUTCOME` | ADV, FD, PM | OPSL | A§4, A§17 |
+| `get_trade_history` | READ | Closed trades and fills with R, costs, regime, causes | ALL | OPSL | M§57 |
+| `get_portfolio_state` | READ | Exposure by direction, correlation clusters, open risk in R, drawdown, daily and weekly result, utilization of the current limits | ALL | OPSL | A§40, M§43 |
+| `get_system_status` | READ | System state, book and ceiling, AAL, entry-gate reasons, symbol states, data freshness, clock, power, provider health summary, active watches | ALL | OPSL | A§41, A§43 |
+| `analyze_market` | ANALYSIS | Deterministic feature pack per symbol (trend state per timeframe, key levels, volatility, volume, divergences); facts, not a recommendation | ALL | OPSL | A§4 |
+| `calculate_indicators` | ANALYSIS | Requested indicators for requested timeframes | ALL | OPSL | A§4 |
+| `get_market_regime` | ANALYSIS | `RegimeState` with confidence | ALL | OPSL | M§14 |
+| `get_multi_timeframe_view` | ANALYSIS | Alignment or conflict across the eight timeframes | ALL | OPSL | M§13 |
+| `get_volume_profile` | ANALYSIS | Volume profile for a window | ALL | OPSL | A§36 |
+| `get_correlation_matrix` | ANALYSIS | Correlations and clusters over a window | ALL | OPSL | M§43 |
+| `get_opportunities` | ANALYSIS | Ranked Opportunities with score and breakdown | ALL | OPSL | M§15, A§39 |
+| `estimate_execution` | ANALYSIS | Expected spread, slippage, fees and fill quality for a side and size | ALL | OPSL | M§19 |
+| `create_watch` | ANALYSIS | Register a deterministic trigger (level cross, indicator condition, time, funding or OI change) with TTL and cycle type; bounded by `ai.watch.max_active` | FD, PM, RA | OPSL | A§25 |
+| `cancel_watch` | ANALYSIS | Remove a watch | FD, PM, RA | OPSL | A§25 |
+| `calculate_risk` | RISK | Risk Engine dry run for a hypothetical Trade Intent: verdict, clipped size, maximum loss, risk/reward, reason codes, limit-set version; no side effects | ADV, FD, PM, RG | OPSL | M§57, A§20 `calculate_trade_risk` |
+| `get_risk_limits` | RISK | Current `RiskLimitSet` and utilization | ALL (RG: structured projection, TOOLS.md 2.5) | OPSL | A§19 |
+| `get_promotion_policy` | RISK | Current `PromotionPolicy` and the stage of each strategy version | ALL (RG: structured projection, TOOLS.md 2.5) | OPSL | UD-17 |
+| `set_risk_limits` | RISK | Author a new `RiskLimitSet` version with rationale and evidence references; audited before it takes effect; effective from the next Risk evaluation | RG | OPSL | UD-17 |
+| `set_promotion_policy` | RISK | Author a new `PromotionPolicy` version with rationale and evidence references | RG | OPSL | UD-17 |
+| `set_active_universe` | RISK | Change `universe.active_set` inside the eligibility rule | RG | OPSL | A§38, A§39 |
+| `request_limit_review` | RISK | Queue a GOVERN cycle with reason and evidence references | FD, PM, TR, RA | OPSL | UD-17 |
+| `submit_order` | TRADE | Create a Trade Intent for ENTER_LONG, ENTER_SHORT or ADD: symbol, side, order type (MARKET or LIMIT), sizing as a risk fraction or notional fraction, mandatory protection block (stop; optional take-profit or trailing), thesis reference, invalidation, `decision_id`, optional `opportunity_id` (an AI-initiated entry uses the triggering event id as `trigger_ref`). Returns the intent state, the Risk verdict and the exchange-verified order state as it becomes known. It never calls the exchange itself | FD; PM for ADD on an open trade only | OPSL | M§57, M§58 EXECUTE_TRADE, A§4 `place_order`, A§15 `place_limit_order`, `place_market_order` |
+| `cancel_order` | TRADE | Cancel one working order by id (never blanket) | FD, PM | OPSL | M§57, A§4, A§15 |
+| `replace_order` | TRADE | Change price or quantity of a working LIMIT order | FD, PM | OPSL | A§4 `modify_order`, A§15 `replace_order` |
+| `modify_protection` | TRADE | Move or replace stop, take-profit or trailing of an open trade; tightening is always allowed, loosening is a risk increase evaluated by the Risk Engine; place-new-then-cancel-old when the exchange permits (BX-DC-08) | FD, PM | OPSL | M§57, A§15 `place_stop_order`, `place_take_profit` |
+| `close_position` | TRADE | Reduce-only close with `fraction` in (0, 1]; method MARKET or LIMIT | FD, PM | OPSL | M§57, A§4, A§15 |
+| `pause_trading` | TRADE | AI self-pause for at most `ai.pause.max_s` (`NTC.SELF_PAUSE`); can never lift STOP LIVE or any other gate | FD, PM | OPSL | A§42 (AI side) |
+| `query_journal` | MEMORY | Filtered retrieval of past trades, decisions, mistakes, lessons | ALL (RG: structured projection of the kinds TRADE, DECISION, MISTAKE, ADVISOR_OUTPUT, TOOLS.md 2.5) | OPSL | A§11, A§27 |
+| `get_setup_statistics` | MEMORY | Sample size, win rate, average R, maximum drawdown, regime, confidence, last observed, validation status including `INSUFFICIENT_DATA` | ALL | OPSL | M§41 |
+| `get_lessons` | MEMORY | Validated lessons and rules | ALL except RG | OPSL | A§11 |
+| `write_lesson` | MEMORY | Store a candidate lesson with evidence references; never changes live behaviour (M§28) | TR, RA | OPSL | A§11, A§28 |
+| `get_playbook` | MEMORY | The active Strategy Version's playbook and known weaknesses | ALL except RG | OPSL | M§36 |
+| `get_news` | RESEARCH | News items with source, timestamp and reliability (M§74); untrusted text | NEWS_ANALYST (lenses NEWS, SENTIMENT), RA | OPSL | A§4 |
+| `get_sentiment` | RESEARCH | Sentiment data where legitimately available | NEWS_ANALYST (lenses NEWS, SENTIMENT), RA | OPSL | M§12 |
+| `get_onchain_metrics` | RESEARCH | On-chain metrics where available; text-free structured result | ADV, FD, RA | OPSL | M§12 |
+| `get_macro_context` | RESEARCH | Macro calendar and cross-asset correlations where available; text-free structured result | ADV, FD, RA | OPSL | M§12 |
+| `run_backtest` | RESEARCH | Start a job: a deterministic Strategy Spec over a period with fees, slippage and funding; returns `job_id`; lowest priority | RA | OPSL | M§57 |
+| `run_simulation` | RESEARCH | Start a job: replay with fault injection or an execution-model sweep; returns `job_id` | RA | OPSL | M§57 |
+| `get_job_result` | RESEARCH | Result of a job | RA; RG (structured projection, TOOLS.md 2.5) | OPSL | M§34 |
+| `propose_hypothesis` | RESEARCH | Record a hypothesis for the Lab | RA | OPSL | M§28 |
+| `propose_strategy_version` | RESEARCH | Create a Strategy Version at stage LAB (data, never code); promotion only by `Promo` | RA | OPSL | M§36 |
+| `get_strategy_report` | RESEARCH | Evidence, stage and Champion/Challenger comparison of a version; without an id it lists versions | RA, FD; RG (structured projection, TOOLS.md 2.5) | OPSL | M§37 |
+
+Binding rules for every tool:
+
+1. Names are lower-case snake_case ASCII, at most 40 characters. `tools/list` is static and deterministically ordered; the list does not change with mode; mode enforcement returns `MODE_BLOCKED` from Core (MCP-21, TC-11, TC-12).
+2. Every result uses the envelope of 2.12 (twice: serialized JSON in a text block and `structuredContent`, TC-02). Domain outcomes are normal results; `isError` is only for argument and infrastructure faults (TC-03).
+3. Write tools are executed by Core as detached tasks. A cancellation, a CLI SIGTERM or a shim crash only abandons the wait. At the shim deadline a write returns `UNKNOWN_OUTCOME` with the `client_order_id` and the instruction to call `get_order_status`; it is never retried (TC-04, TC-06, INV-08).
+4. Sizing is requested as a fraction of equity at risk (preferred) or a notional fraction; Core converts to quantity using exchange filters and the current limits (D-28). Effective leverage is the minimum of the intent request, the current limit and the exchange bracket (INV-14).
+5. There is no tool for margin type, position mode, asset mode, transfers, withdrawals, credentials, class H or C configuration, resuming after STOP LIVE or EMERGENCY, or enabling LIVE (INV-14, INV-15, TC-13).
+6. Results are bounded to `runtime.tool.max_result_chars` and paginated (TC-07). All tool calls are logged with `tool_call_id`, argument hash and result hash (PRV-15). Tool annotations are hints; enforcement is in Core (TC-10).
+7. Text returned by `get_news`, `get_sentiment` and any exchange string is untrusted data (D-29).
+8. Book routing (BK-01..BK-05, INV-19). The "Modes" letters say where a NEW entry lands for each book; a TRADE tool call that targets an existing trade or order lands in that object's own book. `close_position`, tightening `modify_protection`, `cancel_order` of a non-protective own order and a `replace_order` that does not increase quantity are executed on the LIVE book for a LIVE-book object whatever the ceiling, `live_authorized` or STOP LIVE says, in every system state in which exchange writes are permitted; they are never answered `OK` with `book` SHADOW. `submit_order` for ADD, a quantity-increasing `replace_order` and a loosening `modify_protection` on a LIVE-book object are refused (`MODE_BLOCKED`) when the entry gate is closed, never virtualised.
+9. Raw news and sentiment text is served only to NEWS_ANALYST and RESEARCH_ANALYST (AI_AGENT I-2); FINAL_DECISION and the other advisors receive news only as validated `sch.news` items inside the Evidence Pack.
+10. The RISK_GOVERNOR profile is structure-only: it contains no tool that returns raw external text or AI-written free text; the tools marked "structured projection" return only numbers, ids, hashes and members of closed enums to RG (TOOLS.md 2.5). This is the control behind the second-order-injection requirement of SECURITY.md SC-D07.
+
+Retired spec names (never used in the documents): `place_order`, `place_limit_order`, `place_market_order` become `submit_order`; `place_stop_order` and `place_take_profit` become the `protection` block of `submit_order` and later `modify_protection`; `modify_order` becomes `replace_order`; `calculate_trade_risk` becomes `calculate_risk`; `get_position_status` becomes `get_positions` with a symbol filter; `EXECUTE_TRADE` (M§58) is the act of calling `submit_order`.
+
+## 4. Document map
+
+### 4.1 Documents, scope and the one place each artifact is defined
+
+| Code | Document | Scope | Must consume |
+|---|---|---|---|
+| AR | ARCHITECTURE | Context, process model and trust zones, component registry, event flow, mode ladder and system state machine, entry gate and NTC registry semantics, database architecture, final loop, 20-phase plan and test strategy gates | runtime §3, §9, §11; providers §7.1 |
+| AP | AI_PROVIDERS | Provider abstraction and plugin interface, `AIRequest`/`AIResponse`, Provider Manager and state machine, Budget Governor, Router, performance learning and calibration, first-run provider setup, probes, failure handling | providers (all) |
+| AG | AI_AGENT | Roles and prompts policy, cycles, episodes, debate and consensus, self-critique, Decision schema semantics, position management and exit intelligence, decision log, memory use, Evidence Pack content rules, no-hallucination checks | providers §7, runtime §3, §7 |
+| TL | TOOLS | Tool schemas, result envelope, MCP shim contract, role and mode enforcement, structured-output schemas (Decision, Trade Intent, advisor outputs) | runtime §4-§7; binance §15 |
+| EX | EXECUTION | Exchange adapter interface, Binance adapter, OMS, order, trade and intent state machines, idempotency, protective orders, Position Guard, execution authority, `PaperBroker` and fill model | binance (all) |
+| RC | RECONCILIATION | Reconciliation procedures and matrix, crash and internet recovery, unknown-outcome resolution, stream handling, protection join, freezing rules | binance §7, §12, §15 |
+| RK | RISK_PORTFOLIO | `RiskLimitSet` schema, Risk Engine checks and order, sizing function, INV-05 rule, adaptive risk, compounding, portfolio metrics, benchmarks, UD-17 residual risk | binance §10, §11 |
+| MI | MARKET_INTELLIGENCE | Market data ingestion, features, multi-timeframe, Regime Engine, Opportunity Engine, news and on-chain adapters, universe eligibility | binance §13, §14 |
+| LR | LEARNING_RESEARCH | Learning loop, autopsies, missed opportunities, counterfactuals, patterns, Strategy Lab, backtest engine, anti-overfitting, versioning, Champion/Challenger, promotion template, research schedule and reports | providers §7.3 |
+| SC | SECURITY | Threat model, secrets, isolation levels, authority model, audit log, GO LIVE gate, human controls, AdminApi, prompt-injection posture | runtime §8, §10 |
+| DP | DEPLOYMENT_DESKTOP | Installer and wizard, stack and pins, configuration mechanics, dashboard pages, notifications, autostart, power and time setup, Docker optionality, test and CI process | runtime §11-§13 |
+
+Single-definition rule: an artifact is defined in exactly one document; the others cite it.
+
+| Artifact | Defined in |
+|---|---|
+| Decision, Trade Intent, advisor output JSON schemas; result envelope schema | TL |
+| `AIRequest`, `AIResponse`, provider state machine, probe list, routing tables | AP |
+| Role prompts policy, cycle plans, debate protocol, decision-log record | AG |
+| Full order, trade and intent transition tables; fill model | EX |
+| Reconciliation matrix and resolution procedures | RC |
+| `RiskLimitSet` schema, sizing function, clip rules | RK |
+| Regime classifiers, Opportunity score, Evidence facts | MI |
+| Strategy Spec format, validation procedure, promotion template, report templates | LR |
+| Threat model, isolation, GO LIVE gate procedure, AdminApi, audit record format | SC |
+| Installer, wizard, configuration mechanics, dashboard pages, notification channels, CI | DP |
+| System state machine, entry gate, NTC semantics, event flow, mode ladder behaviour | AR |
+
+### 4.2 Every M§ section has exactly one primary owner
+
+| M§ | Title | Owner | Also uses |
+|---|---|---|---|
+| 1 | Role | AR | |
+| 2 | Primary objective | AR | AG, RK, LR |
+| 3 | Multi-AI architecture | AP | AG, AR |
+| 4 | User AI subscriptions | AP | SC, DP |
+| 5 | AI provider manager | AP | DP, AG |
+| 6 | Multi-AI decision system | AG | AP, TL |
+| 7 | AI ensemble mode | AG | AP |
+| 8 | AI task router | AP | AG |
+| 9 | AI provider performance learning | AP | LR |
+| 10 | Final decision authority | SC | RK, AG |
+| 11 | Structured AI output | TL | AG, AP |
+| 12 | Market intelligence | MI | AG |
+| 13 | Multi-timeframe analysis | MI | AG |
+| 14 | Market regime engine | MI | LR |
+| 15 | Opportunity detection | MI | AG |
+| 16 | Bull/bear debate | AG | |
+| 17 | AI self-critique | AG | |
+| 18 | Trading engine | EX | AR |
+| 19 | Order management system | EX | RC |
+| 20 | Order state reconciliation | RC | EX |
+| 21 | Idempotency | EX | RC, TL |
+| 22 | Position management | AG | EX |
+| 23 | Exit intelligence | AG | EX, LR |
+| 24 | Protective orders | EX | RC, RK |
+| 25 | Risk engine | RK | SC, EX |
+| 26 | No martingale | RK | AG |
+| 27 | Daily $3,000 objective | RK | DP |
+| 28 | Autonomous learning engine | LR | AG |
+| 29 | Loss autopsy engine | LR | AG |
+| 30 | Winning trade autopsy | LR | |
+| 31 | Missed opportunity engine | LR | MI |
+| 32 | Counterfactual analysis | LR | |
+| 33 | Pattern discovery | LR | MI |
+| 34 | Strategy lab | LR | |
+| 35 | Anti-overfitting | LR | |
+| 36 | Strategy version control | LR | |
+| 37 | Champion/challenger | LR | RK |
+| 38 | AI research engine | LR | AG |
+| 39 | Regime change detection | LR | MI |
+| 40 | Knowledge decay | LR | AP |
+| 41 | Structured learning memory | LR | AG, TL |
+| 42 | Statistical validation | LR | AP |
+| 43 | Portfolio intelligence | RK | MI |
+| 44 | Adaptive risk | RK | |
+| 45 | Compounding engine | RK | |
+| 46 | Million-dollar objective | RK | DP |
+| 47 | Learning from every trade | LR | AG |
+| 48 | AI provider memory | AP | LR |
+| 49 | Autonomous AI research schedule | LR | AG |
+| 50 | Daily AI research report | LR | DP |
+| 51 | Weekly strategy review | LR | DP |
+| 52 | Never learn by gambling | LR | AR, RK |
+| 53 | Modes | AR | LR, SC, EX |
+| 54 | Emergency system | AR | EX, RC, AP, SC |
+| 55 | Fail-safe | AR | RC, MI |
+| 56 | Security | SC | DP |
+| 57 | AI tool permissions | TL | SC, AG |
+| 58 | Execution authority | EX | TL, RK |
+| 59 | Database | AR | DP, SC |
+| 60 | Recommended stack | DP | AR |
+| 61 | Event-driven architecture | AR | AG, MI |
+| 62 | Dashboard | DP | SC, RK |
+| 63 | AI decision log | AG | SC, LR |
+| 64 | Audit log | SC | AR |
+| 65 | Crash recovery | RC | AR, DP |
+| 66 | Internet interruption | RC | EX |
+| 67 | Provider failure | AP | AR, AG |
+| 68 | Future AI plugin system | AP | |
+| 69 | Provider-agnostic AI message format | AP | TL |
+| 70 | AI model routing | AP | AG |
+| 71 | AI consensus quality control | AG | AP |
+| 72 | AI confidence calibration | AP | AG |
+| 73 | No hallucinated market data | AG | TL, MI |
+| 74 | News / external information | MI | AG |
+| 75 | Backtest engine | LR | EX |
+| 76 | Paper trading | EX | LR |
+| 77 | Live trading safety | SC | AR, DP |
+| 78 | Testing | DP | all |
+| 79 | Installer | DP | SC, AP |
+| 80 | First-run AI provider setup | AP | DP |
+| 81 | Configuration | DP | SC |
+| 82 | Notifications | DP | |
+| 83 | No guarantees | RK | all |
+| 84 | Development methodology | AR | all |
+| 85 | Development rule | AR | all |
+| 86 | Final system loop | AR | AG |
+| 87 | Final philosophy | AR | |
+
+Count per owner: AR 11, AP 12, AG 9, TL 2, EX 6, RC 3, RK 8, MI 5, LR 21, SC 4, DP 6; total 87.
+
+### 4.3 A§ sections (secondary specification), primary owner
+
+| Owner | A§ sections |
+|---|---|
+| AR | A§2, A§21, A§25, A§26, A§34, A§35, A§41, A§45, A§46, A§47 |
+| AP | A§3, A§23, A§24, A§33 |
+| AG | A§1, A§5, A§6, A§7, A§8, A§9, A§10, A§11, A§12, A§27, A§36, A§37, A§44 |
+| TL | A§4, A§15 |
+| EX | A§13, A§18, A§30 |
+| RC | A§14, A§16, A§17 |
+| RK | A§20, A§40 |
+| MI | A§38, A§39 |
+| LR | A§28 |
+| SC | A§19 (departed from by UD-17, see D-09), A§29, A§31, A§32, A§42 |
+| DP | A§22, A§43 |
+
+A§ sections that duplicate an M§ section follow the M§ owner when the topics coincide (for example A§24 and M§70 both go to AP). Total 47.
+
+## Spec coverage
+
+| M§ | A§ | Where addressed in this file |
+|---|---|---|
+| 1 | 2, 22 | D-01, D-22, 1.1, 1.9 |
+| 2 | 1, 47 | D-32, 1.3, INV-17 |
+| 3, 4, 5 | 3, 33 | D-05, D-34, 2.5, 1.2 |
+| 6, 7 | 8, 10 | 1.3, D-20, 2.6 |
+| 8, 9, 48, 70, 71, 72 | 24 | D-19, 1.8 |
+| 10 | 19 | D-09, 1.4, 1.5 (DEP-01) |
+| 11 | 15 | INV-11, 0.5, 1.2, 2.12 |
+| 12, 13, 14, 15 | 38, 39 | 2.2 (`Intel`, `OppEngine`), 2.7, section 3 ANALYSIS tools |
+| 16, 17 | 9, 10 | 1.3, 2.6 |
+| 18, 19 | 30 | 2.2 (`Adapter`, `OMS`), 2.11, 2.13 |
+| 20, 21 | 14, 16, 17 | D-25, D-26, INV-07..INV-09, 2.11 (including the edges to UNKNOWN), 2.13 (`leg`, `decision_id`), 1.2 (reconstructed Decision) |
+| 22, 23 | 12, 37 | 2.8, section 3 TRADE tools and rule 8, BK-03, INV-19 (b) |
+| 24 | 18 | INV-01, INV-02, D-25 |
+| 25, 26, 44, 45 | 20 | D-09, INV-05, INV-06, 1.5, 2.14 |
+| 27, 46, 83 | | D-32, INV-17, 0.1 rule 5 |
+| 28-42, 47, 49-52, 75 | 11, 27, 28 | D-11, D-12, 1.7, 2.3, 2.9; M§52 is departed from for the first real money (DEP-07, open conflict C1) |
+| 43 | 40 | 2.2 (`Portfolio`), section 3 (`get_portfolio_state`, `get_correlation_matrix`) |
+| 53 | 21 | D-06, D-07, D-14, 1.4 (RUN), 2.3 (BK-01..BK-06), 2.4; departed from for the first real money by the user's answer RD-Q-29 clarification (DEP-07, 2.3 Rules) |
+| 54, 55 | 41, 42 | D-13, D-16, 2.4, 2.12 (NTC), BK-03 (emergency and `Guard` actions reach the LIVE book) |
+| 56, 57 | 31, 32, 4 | D-27, D-29, INV-12, 1.1, 1.2 (lockdown assurance, C-1..C-4), section 3 |
+| 58 | 13 | INV-03, D-04, `submit_order` |
+| 59 | | D-17, 1.10 |
+| 60 | | D-35, D-03 |
+| 61 | 25, 26 | D-21, 2.10 |
+| 62 | 43 | D-03, 2.4 (activity status) |
+| 63, 64 | 27, 44 | D-18, 2.1 (Decision, `origin`), 2.13 (`decision_id`), 1.10 |
+| 65, 66 | 16 | D-22, 1.9 |
+| 67 | 41 | D-13, 1.11 |
+| 68, 69 | | 2.5, 1.2 |
+| 73 | | INV-18, 1.2 |
+| 74 | | 2.10 (`NEWS_EVENT`), section 3 (`get_news`) |
+| 76 | | 2.3 |
+| 77 | 21 | D-15, 1.4, INV-19 (a) |
+| 78 | | D-36, 2.3 (SIMULATION) |
+| 79, 80 | | 2.5, 1.4 (RUN) |
+| 81 | | D-30, 2.14 |
+| 82 | | D-38 |
+| 84, 85 | 46 | D-36 |
+| 86 | 45 | 1.3, 2.10 |
+| 87 | | 0.1 rule 5, D-09 |
+
+A§ numbers not named in the table are covered as follows: A§5, A§6, A§7 (AI as orchestrator, trading loop, ability to say no) in 1.2, 1.3 and 2.8 (NO_TRADE); A§23 (local AI) in D-33 and 2.5; A§29 (the AI never modifies production code) in D-08, D-34 and 4.3, owner SC: changes to code, CLI versions and tool definitions are human-approved maintenance, and the AI changes only data (limits, policy, strategy versions); the one recorded departure is DEP-02 (1.5): for data-only strategy versions the human approval step is replaced by `Promo` under the AI-approved policy; A§34 and A§35 (software is the tool layer, not the trader) in D-01 and 2.2; A§36 (example session) in 1.2 and 1.3.
+
+## Assumptions and REQUIRES_VERIFICATION
+
+Assumptions:
+
+| ID | Assumption |
+|---|---|
+| A-01 | One user, one Windows 11 Pro laptop, Python 3.14.6, native runtime; the machine facts of user-decisions.md hold. |
+| A-02 | At isolation level L1 the harness restriction is a policy control, not an OS boundary (RT §8); L2 or L3 is the stronger option and is optional: GO LIVE runs at L1 by the user's decision (RD-Q-17/18/19 resolution, DEP-06). |
+| A-03 | Event-driven episode volume fits the subscription limits; no volume figure is asserted (providers A-03). |
+| A-04 | The research facts dated 2026-10-08 are current; provider and exchange documentation moves quickly (RSK-01, BX-DC-18). |
+| A-05 | Facts read through a summarising fetch tool (the FETCH and extract classes) are re-read in a browser before the implementation phase. |
+| A-06 | Deterministic Strategy Specs can express the setups the Lab will test (D-12); if not, the AI overlay can only be evaluated forward. |
+| A-07 | The user accepts the UD-17 design and the residual risk of 1.5, including items 8 to 11 and DEP-05..DEP-11 added on 2026-10-09 (the user chose each departure in `spec/readme-answers.md`). |
+| A-08 | Class H configuration is edited by the human as setup and maintenance, not as an operating decision; UD-17's "exactly two actions" refers to operating actions. |
+| A-09 | PySide6 and SQLAlchemy availability for Python 3.14 comes from PyPI project pages read through a fetch extract on 2026-10-08. |
+| A-10 | A Windows Update, crash or power loss can restart `core` at any time while real positions are open, so continued management of those positions must not depend on an operator action or on the ceiling: the BK rules and INV-19 (b) provide it (review F-04, F01). |
+| A-11 | The Codex lockdown assertion is detective only, and no Codex built-in is assumed to be disabled, until PRB-08 refusal evidence exists on this machine and is current for the pinned CLI version (1.2, C-1). |
+| A-12 | Added 2026-10-09. The plans held are Claude Max (5x or 20x; the exact tier is recorded in the setup wizard) and ChatGPT Plus (RD-Q-25); budgets are sized at the Max class for Claude and the Plus class (5-hour allowance, smaller budget) for Codex. The Claude account is the same account that builds the software, with a shared pool (RD-Q-23). |
+| A-13 | Added 2026-10-09. No Binance demo account exists or will be created (RD-Q-29); the built program never asks for one. The exchange is first reached with real money, so contract tests prove our handling only. |
+| A-14 | Added 2026-10-09. No second factor exists anywhere (RD-Q-19) and no off-PC alert exists (RD-Q-44); the PC is the only place where the user is told anything. |
+
+REQUIRES_VERIFICATION register (each closes by the named probe or document):
+
+| ID | Item | Closes by |
+|---|---|---|
+| G-RV-01 | PySide6 6.12.0 and SQLAlchemy 2.1.4 install and import on Python 3.14.6; Alembic support for 3.14. PIN MOVED 2026-10-09 per D2: the pins are now PySide6 6.11.2 and SQLAlchemy 2.1.3 (cooldown of 3 days). Evidence 2026-10-09 (`docs/evidence/step-1b/vp08-d2/`): VP-08 install and import PASSED for the pinned set on CPython 3.14.6 in clean venvs built from the locks (runtime lock: 20 of 20 imports, including SQLAlchemy 2.1.3, Alembic 1.20.0 and Pydantic 2.13.5; ui-shell lock: PySide6 6.11.2, 3 of 3). The Alembic `create_table` and `add_column` behavioural check was run by hand for the earlier lock (SQLAlchemy 2.1.4) and was not repeated for 2.1.3 in this record | VP-08 |
+| G-RV-02 | Whether concurrent `claude -p` episodes on one profile directory are safe (`budget.claude_cli.max_parallel`) | PRB-03 extension |
+| G-RV-03 | Whether `order/test` checks balance and margin, and its coverage, for the SHADOW rung | BX-PROBE-18, which can run only against the live host because no demo account exists (RD-Q-29). DECIDED by EXECUTION 2026-10-09 (review finding DA-08): accepted as a no-effect probe (it creates no order), but not a gate and optional; it needs the trade key, so it runs at the earliest in Phase 13 after the user has entered that key; until it has run the coverage is UNPROVEN and SHADOW validation is the local filter checks |
+| G-RV-04 | Callability of `GET /sapi/v1/account/apiRestrictions` by a futures key and the meaning of its fields (GO LIVE package) | BX-PROBE-15 |
+| G-RV-05 | Job Object kill semantics and orphan processes for provider CLIs on native Windows | PRB-06 |
+| G-RV-06 | The MCP era each CLI speaks and the SDK's dual-era stdio behaviour | RV-01, VP-01..03, VP-14 |
+| G-RV-07 | Dashboard controls: Host and Origin handling, cookie flags, fragment handling, SSE cross-origin | VP-10 |
+| G-RV-08 | `ctl watch` as a repeating Task Scheduler task; Task Scheduler defaults and DPAPI/Credential Manager under `InteractiveToken` | RV-18, VP-12 |
+| G-RV-09 | Suspend/resume notification API and Modern Standby behaviour on this laptop | RV-16, VP-05 |
+| G-RV-10 | Whether provider terms and usage policies permit unattended event-driven use of Claude and ChatGPT subscriptions, and whether own-account autonomous digital-asset trading without per-decision human review is within their financial-use rules (Anthropic Usage Policy high-risk finance, Consumer Terms s3 item 9; OpenAI terms unread); Google written confirmation (not requested, RD-Q-24). The user accepted the risk from the start (RD-Q-22), so this item stays open as a residual risk; scheduled use is gated only by the constraints kept in D-05 (OpenAI terms read first for Codex; a vendor no disables the provider) | PRB-10, PRB-11, PRB-20 (PRB-12 not requested) |
+| G-RV-11 | Ed25519 acceptance on `fapi` REST; the demo-host half and BX-PROBE-01 are NOT_APPLICABLE (no demo account, RD-Q-29) | BX-PROBE-14, a signed read against the live host |
+| G-RV-12 | Statistical floor value and methods (bootstrap, McNemar, Holm or Benjamini-Hochberg, shrinkage) are suitable for the sample sizes that occur | LEARNING_RESEARCH.md |
+| G-RV-13 | Design-effect heuristic for correlated provider votes (R-11) | AI_PROVIDERS.md, PAPER measurements |
+| G-RV-14 | Candidate local models fit and conform on the RTX 4060 8 GiB | PRB-14, PRB-15 |
+| G-RV-15 | Codex lockdown on native Windows: that the sandbox plus configuration refuse every built-in (shell, web, `apply_patch`, plan and update tools) in `codex exec` with an MCP server; that per-run `-c` overrides and the dedicated `CODEX_HOME` can express the whole lockdown including `[mcp_servers.trader]`; the `item.*` payload fields, item type names and the set of benign kinds (model message, reasoning) the fail-closed watch accepts; whether a Codex update adds built-in tools | PRB-08 (refusal evidence, C-1), CX-10 |
+| G-RV-16 | Claude `system/init`: exact field shape, that it is emitted before the first model turn and before any tool can run, and the interaction of `--tools ""` with ToolSearch | PRB-03 |
+
+## Open questions for the user
+
+At most ten, each with the default the architecture will follow unless you answer otherwise. Nothing decided by UD-01..UD-07 or UD-17 is asked again.
+
+| ID | Question | Recommended default |
+|---|---|---|
+| Q-01 | ANSWERED 2026-10-09 (RD-Q-40): yes; English now, Arabic (right-to-left) later. Use a local web dashboard on 127.0.0.1 (a browser tab or app window) instead of a native PySide6 window as the main UI (D-03)? | Web dashboard now; consider a PySide6 tray and toast shell at Phase 17 |
+| Q-02 | ANSWERED 2026-10-09 (RD-Q-41, README default adopted): keep SHADOW. Keep SHADOW as its own rung between PAPER and CONTROLLED_LIVE (D-06), or fold it into PAPER? | Keep it: it rehearses the live path on real equity without sending an order |
+| Q-03 | ANSWERED 2026-10-09 (RD-Q-13, README default adopted): no. After a crash or restart, may real entries resume by themselves if the earlier GO LIVE is still valid (D-15)? | No. Position management resumes automatically after reconciliation; new real entries need GO LIVE again |
+| Q-04 | ANSWERED 2026-10-09 (RD-Q-06): yes; RD-Q-10 adds that the slew cap stays OFF and no numeric cap applies. Accept three procedural guardrails that leave the AI's numeric authority untouched: limits and promotion policy change only in dedicated GOVERN cycles (the AI can request one at any time); every change carries a rationale and an evidence reference; statistical floors and no upward stage skipping (D-09, INV-13)? | Yes |
+| Q-05 | ANSWERED 2026-10-09, AGAINST the recommended default (RD-Q-17/18/19 resolution; USER DEPARTURE, DEP-06): nothing; GO LIVE runs at L1 with no second factor and the package prints the L1 line. What must the GO LIVE package demand about isolating the AI harness from your Windows profile (D-27)? | L2 (second local Windows user) or L3 (WSL2, mirrored networking) in place with a passing VP-09 attestation; no L1 risk-acceptance path (SECURITY Q-SC-06). If neither level is workable on this PC, the system stays at SHADOW until a verifier-only second factor (passkey) exists and you decide again |
+| Q-06 | ANSWERED 2026-10-09 (RD-Q-37; USER DEPARTURE, DEP-10): the universe is every eligible USD-M crypto perpetual under fixed, code-owned gates (see D-31). Let the AI choose the active symbols inside the eligibility rule (seed: BTCUSDT, ETHUSDT, SOLUSDT, BNBUSDT, XRPUSDT), or use a fixed allowlist you maintain (D-31)? | The AI chooses inside the rule; you may restrict the list in settings |
+| Q-07 | ANSWERED 2026-10-09 (RD-Q-21): no for Claude and ChatGPT; the local model may see absolute equity. May absolute balances and PnL in currency be sent to external AI providers (D-28)? | No: fractions of equity and R multiples only |
+| Q-08 | ANSWERED 2026-10-09 (RD-Q-22; USER DEPARTURE, DEP-05): the user accepts the risk from the start with no second factor, and wants both providers to run without waiting for a vendor reply; the Codex-write-roles part takes the README default (C-2 stands). Before the first scheduled (non-user-initiated) episode of each subscription provider, require written replies from Anthropic (PRB-11, PRB-20) and OpenAI (PRB-10, PRB-20) about unattended use and own-account autonomous digital-asset trading, or accept a recorded risk acceptance with a second factor (D-05, AP-40)? Also keep FINAL_DECISION, POSITION_MANAGER and RISK_GOVERNOR off Codex Form T until the PRB-08 refusal evidence exists (1.2, C-2)? | Scheduled use of a provider stays closed (user-clicked probes only, `PROV.TERMS_BLOCKED`) until the replies or the acceptance are recorded, so no external provider runs in OBSERVE before then; the GO LIVE package shows the status. Both providers then run in OBSERVE, PAPER and SHADOW once their lockdown probes pass. Codex serves read-only roles in Form T, and the write-tool roles only through Claude Form T or the Form A fallback until C-1 holds |
+| Q-09 | ANSWERED 2026-10-09 (RD-Q-14): HOLD_PROTECTED with an alert on the first missed MANAGE cycle (at the PC only, RD-Q-44); FLATTEN_AFTER optional. With open positions and no AI available, hold them under exchange-side protection indefinitely, or flatten after a set time (D-13, O-04)? | HOLD_PROTECTED with an alert after the first missed MANAGE cycle; FLATTEN_AFTER available as an option |
+| Q-10 | ANSWERED 2026-10-09 (RD-Q-42): yes, `AC_ALWAYS` in the non-live modes. Require AC power for real entries and treat a closed lid or sleep as an outage; allow a lid-closed "do nothing on AC" setup only after the power probe passes and you approve it (D-24)? | Yes, as stated |
+
+
+## Amendments 2026-10-09
+
+Source: `spec/readme-answers.md` (the user's answers of 2026-10-09). Every changed passage above carries the label USER DEPARTURE 2026-10-09 or ANSWERED 2026-10-09 with its answer row. Where an answer differs from the earlier text of this file, the answer wins (0.1 rule 6). Edits only: no id was renamed or deleted (names are append-only, so retired items are marked NOT_APPLICABLE). New ids: DEP-05..DEP-11 (1.5), 1.5 items 8 to 11, 0.1 rule 6, A-12..A-14. Other documents cite these ids.
+
+| Answer | Change | Section changed |
+|---|---|---|
+| RD-Q-17/18/19 resolution (GO LIVE at L1, no second factor; supersedes RD-Q-17 and RD-Q-18) | The isolation requirement for GO LIVE is dropped; GO LIVE is available at L1 with no attestation and no second factor; L2 and L3 stay specified as optional; the package prints the L1 line; revision 2 (F-05) is reversed | D-15, D-27, 1.1 (harness row), 1.4 (package paragraph and the new lines paragraph), 1.5 item 8 and DEP-06, A-02, 2.14 (`sec.*` row), Q-05 |
+| RD-Q-19 (no second factor anywhere) | TOTP, passkey and step-up are NOT_APPLICABLE; class H loosening keeps a separate typed confirmation and loses the second factor | D-03, 1.1 (`core` and ADMIN rows), 1.4, 2.10 (`SECURITY_EVENT`), 2.14 (classes paragraph and `sec.*` row), A-14 |
+| RD-Q-22, RD-Q-23, RD-Q-25 (terms gate accepted from the start; same Claude account; plans) | Acceptance without a second factor; remaining AP-40 constraints restated; plans recorded | D-05, 1.2 (provider table), 1.4 (package terms-gate), 1.5 item 6 and DEP-05, G-RV-10, A-12, Q-08 |
+| RD-Q-24 (Gemini DISABLED in v1) | User acceptance recorded; PRB-12 not requested | D-05, 1.2 (`agy_cli` row), 2.5, DEP-04, G-RV-10 |
+| RD-Q-29 and RD-Q-29 clarification (no demo anywhere; real money from the first run; no staged allocation) | Demo is out of the program; whether the SHADOW-stage precondition of GO LIVE stays is UNDECIDED-FIRST-LIVE (RD-Q-48, RD-Q-49; the earlier text dropped it); package line 2; `PROVEN_DEMO` is NOT_APPLICABLE; demo-based probes are re-expressed or NOT_APPLICABLE | D-06, D-11, D-25, 1.4 (preconditions, window line, lines paragraph), 1.5 item 9 and DEP-07, 1.6 INV-01 and INV-13 (notes), 1.7 (stage paragraph), 2.3 (CONTROLLED_LIVE row, exchange environment, first-real-money paragraph), G-RV-03, G-RV-11, A-13, spec coverage rows 28-42 and 53 |
+| RD-Q-03 (software live lock stays) | Stated as a GO LIVE precondition | 1.4 (preconditions) |
+| RD-Q-06, RD-Q-10, RD-Q-11 (guardrails, slew cap OFF, confirming episode) | Guardrails become DECIDED; no design change | D-09, Q-04 |
+| RD-Q-14 (HOLD_PROTECTED) | Default confirmed; alert is local | D-13, O-04, Q-09 |
+| RD-Q-21 (money data to providers) | Fractions and R only to Claude and ChatGPT; the local model may see absolute equity | D-28, section 3 (`get_balance`), 2.14, Q-07 |
+| RD-Q-28 (Ed25519 trade key) | No GL text change (D-35 already says Ed25519 or RSA); the demo half of its probe is NOT_APPLICABLE | G-RV-11 |
+| RD-Q-33 (resting limit entries from the start) | Window line states it; armed stop optional until proven | 1.4 (window line), 1.5 item 4 and DEP-08, INV-01 note |
+| RD-Q-36 (all external data sources) | Recorded as a departure; keys are Vault secrets (SECURITY 4) | 1.5 item 11 and DEP-11 |
+| RD-Q-37 (universe) | Every eligible USD-M crypto perpetual under fixed, code-owned gates; the AI cannot loosen the gates | D-31, 2.14 (`universe.eligible.*`), 1.5 item 11 and DEP-10, Q-06 |
+| RD-Q-40 (web UI, English now, Arabic later) | D-03 becomes DECIDED; locale recorded | D-03, DEP-03, 2.14 (`notify.*`, `ui.*`), Q-01 |
+| RD-Q-41, RD-Q-13, RD-Q-42 (README defaults adopted) | SHADOW kept; no auto-resume of real entries; AC power for real entries and `AC_ALWAYS` in the non-live modes | D-06, D-15, D-24, Q-02, Q-03, Q-10 |
+| RD-Q-44 (no off-PC alerts) | D-38 recorded as a departure; every "notify" is local; package line 5 | D-38, 1.4 (lines paragraph), 1.5 item 10 and DEP-09, 1.9 (note), 1.10 (audit row), 2.2 (`Notify`), 2.14 (`notify.*`), D-13 |
+| ALL OTHER RD-Q (README defaults) | No change | none |
+| RD-Q-01 (Step 1b approved) | No change to this file | none |
+| Review F4 (2026-10-09; no user answer) | Rows `phase.*` and `setup.*` added to the namespace table; the optional session filter keys (UD-03) are named in the `trigger.*` row and defined in MARKET_INTELLIGENCE MI-W8 | 2.14, 2.7 |
+| Review DA-01 (2026-10-09; no user answer) | New tag UNDECIDED-FIRST-LIVE with the two choices A and B; the passages that dropped or kept the SHADOW-stage precondition now carry it and state neither choice | 0.2, D-06, D-11, 1.4 (RUN step 10, preconditions), 1.5 item 9 and DEP-07, 1.6 (INV-13, INV-19 (a)), 1.7, 2.3 (CONTROLLED_LIVE row, Rules, BK-02), spec coverage rows 28-42 and 53, open conflict C1 |
+| Review DA-02 (2026-10-09; RD-Q-13 and RD-Q-42 unchanged by the user) | New rule BK-07: a working entry order is cancelled by id whenever its entry gate closes; D-15 and the battery row of 1.9 cite it | 2.3 (BK-07), D-15, 1.9 |
+| Review DA-04 (2026-10-09; RD-Q-38 default adopted, no row existed) | RD-Q-38 (two table classes in `market.db`, REBUILDABLE and RECORDED; RECORDED tables are backed up) | D-17, 1.10 (engine row, access row) |
+| Review DA-05 (2026-10-09) | INV-01 no longer says "the invariant itself is unchanged": the rule is unchanged, its guarantee is weakened for offline fills (RD-Q-33) and an unprovable armed stop (RD-Q-29) | 1.6 (INV-01) |
+| Review DA-06 (2026-10-09) | Package line 1 carries the consequence sentence required by the RD-Q-19 row, verbatim | 1.4 (lines paragraph) |
+| Review DA-08 (2026-10-09) | G-RV-03 and INV-01 follow the EXECUTION decision: BX-PROBE-18 optional and not a gate, LIVE_OBSERVED_CLEAN a reserved value | G-RV-03, 1.6 (INV-01) |
+| Review DA-09 (2026-10-09) | The six GO LIVE preconditions are listed once, here; SECURITY 7.2 and DEPLOYMENT_DESKTOP DP-CT2 cite the list | 1.4 (preconditions) |
+| Review DA-11 (2026-10-09) | The universe gates are class C code constants with an H restriction (PROPOSED) | 2.14 (`universe.eligible.*`) |
+| RD-Q-53 (ANSWERED 2026-10-09, Step 1b closing answers: accepted) | The exchange behaviours that stay UNPROVEN without a demo account are printed in the GO LIVE package as line 7 (SECURITY 7.2 and SC-X09 carry the same line; DP-CT2 already named them); C2 is marked DECIDED. Nothing the user did not change moved: the software live lock, withdrawals disabled and the recorded-answer rule for BX-PROBE-14 and BX-PROBE-15 stand | 1.4 (new line 7 of the package lines), Amendments (open conflict C2) |
+| Step 1b close-out D2 (2026-10-09; user answer: release-age cooldown of 3 days) | PIN MOVED 2026-10-09 per D2: PySide6 6.12.0 to 6.11.2 and SQLAlchemy 2.1.4 to 2.1.3 (the versions these rows named were younger than 3 days); the dated observations of 2026-10-08 are kept and the label is added; G-RV-01 records the VP-08 import evidence for the pinned set. The pin location stays DEPLOYMENT_DESKTOP section 2 (GL 4.1) | 1 (D-03 and D-17 evidence cells), G-RV-01 |
+
+Open conflicts left for the lead architect and the user (design decisions the answers do not settle; none was decided here):
+
+1. C1, the evidence stages (UNDECIDED-FIRST-LIVE, RD-Q-48, RD-Q-49; review finding DA-01, 2026-10-09). "Real money from the first run, no staged allocation" departs from M§52, M§53, A§21 and the staged path of UD-17 item 6. The earlier text of this file dropped the SHADOW-stage precondition of GO LIVE (1.4) and kept D-06, D-07, D-11, INV-13, INV-19 (a), 1.7 (`promo.alloc.*`), BK-02, BK-04, RUN step 10 and the stage diagram in 2.3 as the staged path; those two halves cannot both be built (a first-run version sits at OBSERVE, so a GO LIVE without the precondition opens and nothing can place a real entry), and the other documents split the same way (ARCHITECTURE, DEPLOYMENT_DESKTOP and LEARNING_RESEARCH kept the precondition; this file and SECURITY dropped it). Neither reading is adopted any more: every passage that depended on the choice now carries the marker UNDECIDED-FIRST-LIVE (defined in 0.2 with the two choices A and B) and states neither. The answers are also in tension: RD-Q-06 (guardrails accepted, including "no stage is skipped upward") is listed as unchanged, while the RD-Q-29 clarification departs from M§52, M§53 and A§21; the earlier reading of this file ("the first real money is exempt from the stages, INV-13 holds for every other promotion") was never confirmed by the user and is choice A of 0.2, not a decision. The question is asked in English as README RD-Q-48 and RD-Q-49. Open until the user answers.
+2. C2, demo-based gates. The value `PROVEN_DEMO` of `preplaced_stop` (EXECUTION EX-63..EX-65, `AdapterCapabilities`), EX-PRB-01, the order-placing probes of binance.md section 16, and any DEPLOYMENT_DESKTOP or RECONCILIATION test that assumes a demo account are owned by other documents. GL marks them NOT_APPLICABLE or open; EXECUTION and RECONCILIATION re-express each as a `SimExchange` test of our handling or mark it NOT_APPLICABLE. EXECUTION's gate "`exec.entry.resting_allowed` is false until EX-PRB-01 or the dead-man probe passes" contradicts RD-Q-33 and is EXECUTION's to change. CLOSED 2026-10-09 (review finding DA-07): EXECUTION (EX-34, the RV preface) and RECONCILIATION (the RC-A table) re-expressed each item as a `SimExchange` test or NOT_APPLICABLE; the exit-gate rows of phases 2 and 5 that rest on this were PROPOSED until README RD-Q-53 was answered and are DECIDED since 2026-10-09 (the user accepted; `spec/readme-answers.md`, closing answers).
+3. C3, universe. Whether `set_active_universe` and the monitored set (README RD-Q-37: top 25) remain as an AI narrowing inside "every eligible perpetual" is not settled by the answer. Interim rule (PROPOSED, fail closed; review finding DA-11, 2026-10-09): an AI removal stays in force and code never adds the symbol back (MARKET_INTELLIGENCE 4, tier A); the open question is README RD-Q-52.
+4. C4, class H loosening. GL keeps the "second confirmation" of user-decisions.md as a separate typed confirmation naming the change and drops only the second factor (also SECURITY SC-C2). Asked in English as README RD-Q-56 (review finding DA-10, 2026-10-09); until the user answers, the separate typed confirmation stays.
+5. C5, optional L2 and L3. L2 and L3 are kept specified as optional hardening, and a missing, stale or failed attestation makes the package print the L1 line; whether the build keeps that work at all (README Phase 18, DEPLOYMENT_DESKTOP wizard) is the user's and ARCHITECTURE's call (also SECURITY SC-C3, SC-C6).
+6. C6, local-model absolute equity. The mechanism that lets a local-model episode see absolute equity while external episodes do not (a per-provider-class rule in the tool profile) is for TOOLS to specify.
+7. C7, who may call GO LIVE. With no second factor the dashboard can issue GO LIVE behind only the web controls; restricting it to `ctl` was not decided (also SECURITY SC-C4).
+8. C8, other documents' wording. AI_PROVIDERS AP-40 and its steps, DEPLOYMENT_DESKTOP (TOTP enrolment DP-W1, L1 branches, off-PC adapters), README (its limits RD-L-03, RD-L-05, RD-L-06 and RD-L-10 as read on 2026-10-09 describe a demo-proven armed stop, off-PC alerts, a terms gate closed by default and GO LIVE at L2 or L3) and ARCHITECTURE name things this file now marks NOT_APPLICABLE or departed from; each owner aligns its own text. CLOSED 2026-10-09 (review finding DA-07) except for the not-built off-PC adapters of DEPLOYMENT_DESKTOP (now section 7.1, NOT BUILT IN v1, review finding DA-09): README RD-L-03, RD-L-05, RD-L-06 and RD-L-10 now carry the departures (demo-free armed stop UNPROVEN, no off-PC alerts, terms accepted from the start, GO LIVE at L1), AI_PROVIDERS AP-40 and DEPLOYMENT_DESKTOP DP-W1 carry the departure labels, and ARCHITECTURE has its Amendments section. The text above is kept because names are append-only.

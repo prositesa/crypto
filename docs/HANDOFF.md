@@ -145,6 +145,20 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex 01a16a93 / win-naji: PR8 H1/H2 first focused LinuxB GREEN1007PASS,
+  zero failures/skips, source5851492d17d01f1d238c0f55bebb20d346bf930f unchanged1187files.
+  Actual native Python3.14.8 report in linux-archives/P4-HARDENING-FOCUSED/{result.json,run.log};
+  14changed-kernel/evaluation/verifier/state/architecture paths. Reuse1007 unless a concrete new
+  dependency changes; no full hardening/phase acceptance. DraftPR8 remains unmerged.
+  R14OLD whole explicitly STOPPED after proving identical known-failing shared bytes:
+  verified PID24696 killed to prevent queuedtools, ONLY Docker pytest-A/B IDs74652d3a/79093a08
+  stopped. Child4294967295, source0525unchanged, acceptancecreditZERO. Immutable raw logs and
+  whole-cancellation-{request,result}.json preserved. ARM46084/exec11785, thorough22320/exec80035,
+  KR5 and other focused work were untouched. The shared3file native closure is now claimed
+  in published44d0f6c1f; no duplicate obsolete whole gate should be launched. Next coherent
+  integration full gate follows those focused repairs and existing branch assembly, main USER
+  merge only. Sharedclaim/source/evidence are in canonical HANDOFF; same shared memory.
+
 - 2026-10-24, Codex 01a16a93 / win-naji: CLAIM shared full-gate closure BEFORE edits.
   Native preserved KR1gate336f and MV8gatec414 are both RED/source-unchanged: KR1A/B32568PASS,
   15FAIL/3collect/115skip,20NEWleg findings; MV8A/B32366PASS,12FAIL/3collect/115skip,14NEWleg

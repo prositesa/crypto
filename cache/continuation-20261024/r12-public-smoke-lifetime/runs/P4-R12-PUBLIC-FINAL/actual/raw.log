@@ -1,0 +1,28 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+RISK CHECK (dry run; nothing sent or stored)
+guard facts: OFFLINE (dry run)
+book: PAPER
+decision: REJECTED
+codes: NTC.STALE_MARKET_DATA, NTC.MISSING_ORDER_BOOK, NTC.ABNORMAL_LATENCY,
+NTC.EXCHANGE_INCONSISTENT, NTC.EXCHANGE_DEGRADED, NTC.WITHDRAWAL_PERMISSION_DETECTED,
+NTC.AI_UNAVAILABLE, RISK.STALE_INTENT, RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN,
+RISK.INSTRUMENT_UNMAPPED
+binding constraint: none
+  quantity                    unknown
+  notional USD                unknown
+  effective leverage          unknown
+  margin                      unknown
+  liquidation price estimate  unknown
+  liquidation distance        unknown
+  required liquidation distance unknown
+request weight used: 56
+  public input gap            rolling 24h quote volume unavailable
+  public input gap            last trade price unavailable
+  public input gap            independent funding pair unavailable
+  public input gap            risk_listing: TIMEOUT
+  public input gap            schedule: TIMEOUT
+  public input gap            klines: TIMEOUT
+  public input gap            depth: TIMEOUT
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T14:38:38.508278+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 159724, "steps": {"snapshot": {"exit": 0, "seconds": 10.4, "tail": "{\"files\": 1278, \"directories\": 135, \"skipped\": 0}", "files": 1278, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "run": {"exit": 1, "seconds": 147.2, "tail": ""}}}

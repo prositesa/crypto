@@ -1,0 +1,46 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark _
+
+    def test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark() -> (
+        None
+    ):
+        stopped = _observe(_start(), START, equity=D(169), positions_open=True)
+        trip = _trip(stopped, TripKind.DRAWDOWN)
+        assert trip.flatten
+        assert stopped.ledger.drawdown > 0
+        rig = _rig(stopped, conditions=Conditions(answer=replace(CLEAR, positions_flat=False)))
+        _at(rig, START + DAY)
+        # The same 15.5% fall also tripped the daily latch and the loss velocity, which stay.
+        others = [
+            (TripKind.DAILY_LOSS, "the daily latch waits for the next UTC day"),
+            (TripKind.LOSS_VELOCITY, VELOCITY),
+        ]
+>       assert sorted(_held(_run(rig))) == sorted(
+            [(TripKind.DRAWDOWN, "drawdown resume needs the completed flatten"), *others]
+        )
+E       AssertionError: assert [(<TripKind.DAILY_LOSS: 'DAILY_LOSS'>, 'the daily latch waits for the next UTC day'), (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')] == [(<TripKind.DAILY_LOSS: 'DAILY_LOSS'>, 'the daily latch waits for the next UTC day'), (<TripKind.DRAWDOWN: 'DRAWDOWN'>, 'drawdown resume needs the completed flatten'), (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')]
+E         
+E         At index 1 diff: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds') != (<TripKind.DRAWDOWN: 'DRAWDOWN'>, 'drawdown resume needs the completed flatten')
+E         Right contains one more item: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')
+E         
+E         Full diff:
+E           [
+E               (
+E                   <TripKind.DAILY_LOSS: 'DAILY_LOSS'>,
+E                   'the daily latch waits for the next UTC day',
+E               ),
+E               (
+E         -         <TripKind.DRAWDOWN: 'DRAWDOWN'>,
+E         -         'drawdown resume needs the completed flatten',
+E         -     ),
+E         -     (
+E                   <TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>,
+E                   'the loss-velocity condition still holds',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:471: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark
+1 failed in 0.94s

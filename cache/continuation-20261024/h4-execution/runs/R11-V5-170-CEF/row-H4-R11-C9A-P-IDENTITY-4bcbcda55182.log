@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_a_portfolio_reads_one_repository_through_its_own_exact_collector _____
+
+    def test_a_portfolio_reads_one_repository_through_its_own_exact_collector() -> None:
+        case, ledger = _held_case()
+        repository = _repository(case, ledger=ledger)
+        collector = _collector(repository, case, book_stage_a=_book_stage_a(case))
+>       with pytest.raises(ValueError, match="another repository"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/risk/test_portfolio.py:286: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_portfolio.py::test_a_portfolio_reads_one_repository_through_its_own_exact_collector
+1 failed in 2.74s

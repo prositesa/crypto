@@ -1,0 +1,49 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[transient-now]",
+   "kind": "failed",
+   "fingerprint": "d211367b57bcce2d8b65e68f8b4b71f66abce332792c885a0d2e56722c1f046c",
+   "lines": [
+    "E       AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')]",
+    "E",
+    "E         Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         'the transient trip must be continuously clean',",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[velocity-now]",
+   "kind": "failed",
+   "fingerprint": "63f753188ccf1ad2fb32e2a8f833736d577a8a21a15ded1268806943ce33d746",
+   "lines": [
+    "E       AssertionError: assert [] == [(<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')]",
+    "E",
+    "E         Right contains one more item: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>,",
+    "E         -         'the loss-velocity condition still holds',",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

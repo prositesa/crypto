@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_the_driver_window_never_starts_before_the_stored_clean_timer",
+   "kind": "failed",
+   "fingerprint": "fc36e37be35287e07ae000b08b0f48efe45283b56948f8e9eae9f909c976e87b",
+   "lines": [
+    "E       AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')]",
+    "E",
+    "E         Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         'the full cooldown has not elapsed',",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="1.027" timestamp="2026-10-24T08:46:02.342678+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_resume_is_refused_while_its_condition_holds[transient-stored]" time="0.066" /><testcase classname="tests.unit.risk.test_resume_app" name="test_a_resume_is_refused_while_its_condition_holds[velocity-stored]" time="0.008" /><testcase classname="tests.unit.risk.test_resume_app" name="test_a_resume_is_refused_while_its_condition_holds[transient-now]" time="0.016"><failure message="AssertionError: assert [] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the transient trip must be continuously clean')]&#10;  &#10;  Right contains one more item: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the transient trip must be continuously clean')&#10;  &#10;  Full diff:&#10;  + []&#10;  - [&#10;  -     (&#10;  -         &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,&#10;  -         'the transient trip must be continuously clean',&#10;  -     ),&#10;  - ]">kind = &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, clean = True
+holding = frozenset({&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;})
+reason = 'the transient trip must be continuously clean'
+
+    @pytest.mark.parametrize(
+        ("kind", "clean", "holding", "reason"),
+        [
+            (TripKind.DATA_OUTAGE, False, frozenset(), UNCLEAN),
+            (TripKind.LOSS_VELOCITY, False, frozenset(), VELOCITY),
+            (TripKind.DATA_OUTAGE, True, frozenset({TripKind.DATA_OUTAGE}), UNCLEAN),
+            (TripKind.LOSS_VELOCITY, True, frozenset({TripKind.LOSS_VELOCITY}), VELOCITY),
+        ],
+        ids=["transient-stored", "velocity-stored", "transient-now", "velocity-now"],
+    )
+    def test_a_resume_is_refused_while_its_condition_holds(
+        kind: TripKind, clean: bool, holding: frozenset[TripKind], reason: str
+    ) -&gt; None:
+        rig = _rig(
+            _stopped(kind, clean=clean),
+            conditions=Conditions(answer=replace(CLEAR, holding=holding)),
+        )
+        _at(rig, START + DAY + SECOND)  # past every cool-off
+&gt;       assert _held(_run(rig)) == [(kind, reason)]
+E       AssertionError: assert [] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the transient trip must be continuously clean')]
+E         
+E         Right contains one more item: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the transient trip must be continuously clean')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,
+E         -         'the transient trip must be continuously clean',
+E         -     ),
+E         - ]
+
+tests/unit/risk/test_resume_app.py:505: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_resume_is_refused_while_its_condition_holds[velocity-now]" time="0.014"><failure message="AssertionError: assert [] == [(&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;, 'the loss-velocity condition still holds')]&#10;  &#10;  Right contains one more item: (&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;, 'the loss-velocity condition still holds')&#10;  &#10;  Full diff:&#10;  + []&#10;  - [&#10;  -     (&#10;  -         &lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;,&#10;  -         'the loss-velocity condition still holds',&#10;  -     ),&#10;  - ]">kind = &lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;, clean = True
+holding = frozenset({&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;})
+reason = 'the loss-velocity condition still holds'
+
+    @pytest.mark.parametrize(
+        ("kind", "clean", "holding", "reason"),
+        [
+            (TripKind.DATA_OUTAGE, False, frozenset(), UNCLEAN),
+            (TripKind.LOSS_VELOCITY, False, frozenset(), VELOCITY),
+            (TripKind.DATA_OUTAGE, True, frozenset({TripKind.DATA_OUTAGE}), UNCLEAN),
+            (TripKind.LOSS_VELOCITY, True, frozenset({TripKind.LOSS_VELOCITY}), VELOCITY),
+        ],
+        ids=["transient-stored", "velocity-stored", "transient-now", "velocity-now"],
+    )
+    def test_a_resume_is_refused_while_its_condition_holds(
+        kind: TripKind, clean: bool, holding: frozenset[TripKind], reason: str
+    ) -&gt; None:
+        rig = _rig(
+            _stopped(kind, clean=clean),
+            conditions=Conditions(answer=replace(CLEAR, holding=holding)),
+        )
+        _at(rig, START + DAY + SECOND)  # past every cool-off
+&gt;       assert _held(_run(rig)) == [(kind, reason)]
+E       AssertionError: assert [] == [(&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;, 'the loss-velocity condition still holds')]
+E         
+E         Right contains one more item: (&lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;, 'the loss-velocity condition still holds')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         &lt;TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'&gt;,
+E         -         'the loss-velocity condition still holds',
+E         -     ),
+E         - ]
+
+tests/unit/risk/test_resume_app.py:505: AssertionError</failure></testcase></testsuite></testsuites>

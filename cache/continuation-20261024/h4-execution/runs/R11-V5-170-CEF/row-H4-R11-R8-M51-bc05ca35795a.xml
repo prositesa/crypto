@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="7" time="2.137" timestamp="2026-10-24T08:45:43.502937+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]" time="0.060"><failure message="AssertionError: assert [(&lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;,&#10;  -         'only HUMAN_SAFEBOX may release a human-only stop',&#10;  +         'a human-only trip requires the safe-box record',&#10;        ),&#10;    ]">kind = &lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;
+human_kind = &lt;HumanResumeKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+&gt;       assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+E       AssertionError: assert [(&lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]
+E         
+E         At index 0 diff: (&lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.ENGINE_FAULT: 'ENGINE_FAULT'&gt;,
+E         -         'only HUMAN_SAFEBOX may release a human-only stop',
+E         +         'a human-only trip requires the safe-box record',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:644: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[USER_STOP-STOP_LIVE]" time="0.010"><failure message="AssertionError: assert [(&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.USER_STOP: 'USER_STOP'&gt;,&#10;  -         'only HUMAN_SAFEBOX may release a human-only stop',&#10;  +         'a human-only trip requires the safe-box record',&#10;        ),&#10;    ]">kind = &lt;TripKind.USER_STOP: 'USER_STOP'&gt;
+human_kind = &lt;HumanResumeKind.STOP_LIVE: 'STOP_LIVE'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+&gt;       assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+E       AssertionError: assert [(&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]
+E         
+E         At index 0 diff: (&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.USER_STOP: 'USER_STOP'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.USER_STOP: 'USER_STOP'&gt;,
+E         -         'only HUMAN_SAFEBOX may release a human-only stop',
+E         +         'a human-only trip requires the safe-box record',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:644: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[RECON_UNRESOLVED-RECON_UNRESOLVED]" time="0.011"><failure message="AssertionError: assert [(&lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;,&#10;  -         'only HUMAN_SAFEBOX may release a human-only stop',&#10;  +         'a human-only trip requires the safe-box record',&#10;        ),&#10;    ]">kind = &lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;
+human_kind = &lt;HumanResumeKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+&gt;       assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+E       AssertionError: assert [(&lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]
+E         
+E         At index 0 diff: (&lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'&gt;,
+E         -         'only HUMAN_SAFEBOX may release a human-only stop',
+E         +         'a human-only trip requires the safe-box record',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:644: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[LIQUIDATION-LIQUIDATION]" time="0.010"><failure message="AssertionError: assert [(&lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;,&#10;  -         'only HUMAN_SAFEBOX may release a human-only stop',&#10;  +         'a human-only trip requires the safe-box record',&#10;        ),&#10;    ]">kind = &lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;
+human_kind = &lt;HumanResumeKind.LIQUIDATION: 'LIQUIDATION'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+&gt;       assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+E       AssertionError: assert [(&lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]
+E         
+E         At index 0 diff: (&lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.LIQUIDATION: 'LIQUIDATION'&gt;,
+E         -         'only HUMAN_SAFEBOX may release a human-only stop',
+E         +         'a human-only trip requires the safe-box record',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:644: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]" time="0.009"><failure message="AssertionError: assert [(&lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;,&#10;  -         'only HUMAN_SAFEBOX may release a human-only stop',&#10;  +         'a human-only trip requires the safe-box record',&#10;        ),&#10;    ]">kind = &lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;
+human_kind = &lt;HumanResumeKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+&gt;       assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+E       AssertionError: assert [(&lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]
+E         
+E         At index 0 diff: (&lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'&gt;,
+E         -         'only HUMAN_SAFEBOX may release a human-only stop',
+E         +         'a human-only trip requires the safe-box record',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:644: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]" time="0.010"><failure message="AssertionError: assert [(&lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;,&#10;  -         'only HUMAN_SAFEBOX may release a human-only stop',&#10;  +         'a human-only trip requires the safe-box record',&#10;        ),&#10;    ]">kind = &lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;
+human_kind = &lt;HumanResumeKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+&gt;       assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+E       AssertionError: assert [(&lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]
+E         
+E         At index 0 diff: (&lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'&gt;,
+E         -         'only HUMAN_SAFEBOX may release a human-only stop',
+E         +         'a human-only trip requires the safe-box record',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:644: AssertionError</failure></testcase><testcase classname="tests.unit.risk.test_resume_app" name="test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[TOTAL_LOSS-TOTAL_LOSS]" time="0.010"><failure message="AssertionError: assert [(&lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;,&#10;  -         'only HUMAN_SAFEBOX may release a human-only stop',&#10;  +         'a human-only trip requires the safe-box record',&#10;        ),&#10;    ]">kind = &lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;
+human_kind = &lt;HumanResumeKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;
+
+    @pytest.mark.parametrize(("kind", "human_kind"), HUMAN_ONLY)
+    def test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record(
+        kind: TripKind, human_kind: HumanResumeKind
+    ) -&gt; None:
+        safe_box = _safe_box(human_kind)
+        assert safe_box.snapshot is not None
+        stopped = _stopped(kind)
+        trip = _trip(stopped, kind)
+        assert (trip.scope, trip.condition_holds) == (RiskScope.aggregate(), False)
+        rig = _rig(stopped, guard=safe_box)
+        _at(rig, START + DAY)
+        before = _stamp(rig)
+&gt;       assert _held(_run(rig)) == [(kind, ONLY_SAFEBOX)]
+E       AssertionError: assert [(&lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;, 'a human-only trip requires the safe-box record')] == [(&lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')]
+E         
+E         At index 0 diff: (&lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;, 'a human-only trip requires the safe-box record') != (&lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;, 'only HUMAN_SAFEBOX may release a human-only stop')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.TOTAL_LOSS: 'TOTAL_LOSS'&gt;,
+E         -         'only HUMAN_SAFEBOX may release a human-only stop',
+E         +         'a human-only trip requires the safe-box record',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:644: AssertionError</failure></testcase></testsuite></testsuites>

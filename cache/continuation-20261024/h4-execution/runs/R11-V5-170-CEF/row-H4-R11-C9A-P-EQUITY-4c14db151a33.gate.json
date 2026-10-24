@@ -1,0 +1,40 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_portfolio.py::test_each_scope_holds_its_own_venues_rows_and_equity",
+   "kind": "failed",
+   "fingerprint": "a560dbb734c977d775082a825fef680d0d7896ed9091b957f93a53caefd4087c",
+   "lines": [
+    "E           AssertionError: assert BookMetrics(scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), equity=Decimal('15000.00000000'), exposures=(Exposure(kind=<ExposureKind.POSITION: 'POSITION'>, venue=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>, symbol='XRPUSDT', side=<PositionDirection.LONG: 'LONG'>, underlying='XRP', cluster='XRP', famil",
+    "E",
+    "E             Matching attributes:",
+    "E             ['scope',",
+    "E              'exposures',",
+    "E              'gross',",
+    "E              'net',",
+    "E              'long_side',",
+    "E              'short_side',",
+    "E              'open_risk',",
+    "E              'stress',",
+    "E              'margin',",
+    "E              'underlyings',",
+    "E              'clusters',",
+    "E              'families',",
+    "E              'sectors',",
+    "E              'instruments',",
+    "E              'counted']",
+    "E             Differing attributes:",
+    "E             ['equity']",
+    "E",
+    "E             Drill down into differing attribute equity:",
+    "E               equity: Decimal('15000.00000000') != Decimal('10000.00000000')"
+   ]
+  }
+ ],
+ "skips": {}
+}

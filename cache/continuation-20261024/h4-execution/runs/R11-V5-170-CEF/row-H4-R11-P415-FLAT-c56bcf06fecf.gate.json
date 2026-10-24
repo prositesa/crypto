@@ -1,0 +1,37 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_drawdown_resume_needs_the_completed_flatten_and_rebases_only_the_high_water_mark",
+   "kind": "failed",
+   "fingerprint": "1d1031af759a890f0f0b73a10b772ec10b3db5f1f0ca75d09c81607e22fac945",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.DAILY_LOSS: 'DAILY_LOSS'>, 'the daily latch waits for the next UTC day'), (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')] == [(<TripKind.DAILY_LOSS: 'DAILY_LOSS'>, 'the daily latch waits for the next UTC day'), (<TripKind.DRAWDOWN: 'DRAWDOWN'>, 'drawdown resume needs the completed flatten'), (<TripKind.LOSS_VELOCITY",
+    "E",
+    "E         At index 1 diff: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds') != (<TripKind.DRAWDOWN: 'DRAWDOWN'>, 'drawdown resume needs the completed flatten')",
+    "E         Right contains one more item: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.DAILY_LOSS: 'DAILY_LOSS'>,",
+    "E                   'the daily latch waits for the next UTC day',",
+    "E               ),",
+    "E               (",
+    "E         -         <TripKind.DRAWDOWN: 'DRAWDOWN'>,",
+    "E         -         'drawdown resume needs the completed flatten',",
+    "E         -     ),",
+    "E         -     (",
+    "E                   <TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>,",
+    "E                   'the loss-velocity condition still holds',",
+    "E               ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

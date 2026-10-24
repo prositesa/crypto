@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.816" timestamp="2026-10-24T08:46:32.732738+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_the_driver_window_never_starts_before_the_stored_clean_timer" time="0.078"><failure message="AssertionError: assert [] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the full cooldown has not elapsed')]&#10;  &#10;  Right contains one more item: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the full cooldown has not elapsed')&#10;  &#10;  Full diff:&#10;  + []&#10;  - [&#10;  -     (&#10;  -         &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,&#10;  -         'the full cooldown has not elapsed',&#10;  -     ),&#10;  - ]">def test_the_driver_window_never_starts_before_the_stored_clean_timer() -&gt; None:
+        """The driver restarts its window at seen + 1 ns; the observation path then sees the
+        condition again and stores a later clean timer (seen + 5 s), which governs."""
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        seen = START + 10 * SECOND
+        _at(rig, seen)
+        rig.conditions.answer = replace(CLEAR, holding=frozenset({TripKind.DATA_OUTAGE}))
+        assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, UNCLEAN)]
+        rig.conditions.answer = CLEAR
+        _at(rig, seen + 1)
+        assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, COOLDOWN)]
+        _commit_observation(rig, seen + 2, active_conditions=(TripKind.DATA_OUTAGE,))
+        _commit_observation(rig, seen + 5 * SECOND)
+        assert _trip(_stored(rig), TripKind.DATA_OUTAGE).clean_since_ns == seen + 5 * SECOND
+        _at(rig, seen + 1 + TRANSIENT_COOL)
+&gt;       assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, COOLDOWN)]
+E       AssertionError: assert [] == [(&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the full cooldown has not elapsed')]
+E         
+E         Right contains one more item: (&lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;, 'the full cooldown has not elapsed')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         &lt;TripKind.DATA_OUTAGE: 'DATA_OUTAGE'&gt;,
+E         -         'the full cooldown has not elapsed',
+E         -     ),
+E         - ]
+
+tests/unit/risk/test_resume_app.py:557: AssertionError</failure></testcase></testsuite></testsuites>

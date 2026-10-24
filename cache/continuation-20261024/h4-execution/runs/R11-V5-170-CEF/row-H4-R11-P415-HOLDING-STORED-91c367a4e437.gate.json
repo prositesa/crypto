@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[velocity-stored]",
+   "kind": "failed",
+   "fingerprint": "63f753188ccf1ad2fb32e2a8f833736d577a8a21a15ded1268806943ce33d746",
+   "lines": [
+    "E       AssertionError: assert [] == [(<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')]",
+    "E",
+    "E         Right contains one more item: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>,",
+    "E         -         'the loss-velocity condition still holds',",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

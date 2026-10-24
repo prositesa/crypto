@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_the_book_statistics_producer_is_callable_or_absent ____________
+
+    def test_the_book_statistics_producer_is_callable_or_absent() -> None:
+        case = entry_case()
+        repository = _repository(case)
+>       with pytest.raises(TypeError, match="read ports"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests/unit/risk/test_collector.py:1896: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_collector.py::test_the_book_statistics_producer_is_callable_or_absent
+1 failed in 2.61s

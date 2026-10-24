@@ -1,0 +1,108 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 5
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume[unknown]",
+   "kind": "failed",
+   "fingerprint": "8e20d6a535fd158606b6667e809f4d113780cc113dcfc0d726e1d5e3915d10e0",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         'resume needs corrected time, clean reconciliation and no brain delay',",
+    "E         +         'the transient trip must be continuously clean',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume[unreadable]",
+   "kind": "failed",
+   "fingerprint": "8e20d6a535fd158606b6667e809f4d113780cc113dcfc0d726e1d5e3915d10e0",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         'resume needs corrected time, clean reconciliation and no brain delay',",
+    "E         +         'the transient trip must be continuously clean',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume[malformed]",
+   "kind": "failed",
+   "fingerprint": "8e20d6a535fd158606b6667e809f4d113780cc113dcfc0d726e1d5e3915d10e0",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         'resume needs corrected time, clean reconciliation and no brain delay',",
+    "E         +         'the transient trip must be continuously clean',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume[unreconciled]",
+   "kind": "failed",
+   "fingerprint": "5698353d69dcc415a24c44e5cb010bc4400fe2a1b8afd9fe4622640f5cf87f27",
+   "lines": [
+    "E       AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]",
+    "E",
+    "E         Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')",
+    "E",
+    "E         Full diff:",
+    "E         + []",
+    "E         - [",
+    "E         -     (",
+    "E         -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E         -         'resume needs corrected time, clean reconciliation and no brain delay',",
+    "E         -     ),",
+    "E         - ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_each_venue_resumes_on_its_own_conditions",
+   "kind": "failed",
+   "fingerprint": "fdaf43a667f13e0cccb7c6d3a1152c323e66a57d39f494d5c47fad2a7d628990",
+   "lines": [
+    "E       AssertionError: assert [RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BYBIT: 'BYBIT'>)] == [RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)]",
+    "E",
+    "E         Left contains one more item: RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BYBIT: 'BYBIT'>)",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               RiskScope(",
+    "E                   kind=<ScopeKind.VENUE: 'VENUE'>,",
+    "E                   venue=<VenueId.BINANCE: 'BINANCE'>,",
+    "E               ),",
+    "E         +     RiskScope(",
+    "E         +         kind=<ScopeKind.VENUE: 'VENUE'>,",
+    "E         +         venue=<VenueId.BYBIT: 'BYBIT'>,",
+    "E         +     ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

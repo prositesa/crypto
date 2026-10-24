@@ -1,0 +1,84 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_condition_seen_holding_or_unknown_restarts_the_clean_window[holding] __
+
+reading = ResumeConditions(reconciled=True, positions_flat=True, holding=frozenset({<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>}))
+refusal = 'the transient trip must be continuously clean'
+
+    @pytest.mark.parametrize(
+        ("reading", "refusal"),
+        [(replace(CLEAR, holding=frozenset({TripKind.DATA_OUTAGE})), UNCLEAN), (None, CLOSED)],
+        ids=["holding", "unknown"],
+    )
+    def test_a_condition_seen_holding_or_unknown_restarts_the_clean_window(
+        reading: ResumeConditions | None, refusal: str
+    ) -> None:
+        """AMENDMENT 4: false continuously for transient_cool_s. The stored timer (clean since
+        START + 1 s) is long elapsed; the driver's own reading restarts the window at its next clear
+        reading, one nanosecond later, so the trip resumes exactly 900 s after that."""
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        seen = START + DAY
+        _at(rig, seen)
+        rig.conditions.answer = reading
+        assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, refusal)]
+        rig.conditions.answer = CLEAR
+        for moment in (seen + 1, seen + 1 + TRANSIENT_COOL - 1):
+            _at(rig, moment)
+>           assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, COOLDOWN)]
+E           AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')]
+E             
+E             Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')
+E             
+E             Full diff:
+E             + []
+E             - [
+E             -     (
+E             -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E             -         'the full cooldown has not elapsed',
+E             -     ),
+E             - ]
+
+tests/unit/risk/test_resume_app.py:535: AssertionError
+_ test_a_condition_seen_holding_or_unknown_restarts_the_clean_window[unknown] __
+
+reading = None
+refusal = 'resume needs corrected time, clean reconciliation and no brain delay'
+
+    @pytest.mark.parametrize(
+        ("reading", "refusal"),
+        [(replace(CLEAR, holding=frozenset({TripKind.DATA_OUTAGE})), UNCLEAN), (None, CLOSED)],
+        ids=["holding", "unknown"],
+    )
+    def test_a_condition_seen_holding_or_unknown_restarts_the_clean_window(
+        reading: ResumeConditions | None, refusal: str
+    ) -> None:
+        """AMENDMENT 4: false continuously for transient_cool_s. The stored timer (clean since
+        START + 1 s) is long elapsed; the driver's own reading restarts the window at its next clear
+        reading, one nanosecond later, so the trip resumes exactly 900 s after that."""
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE))
+        seen = START + DAY
+        _at(rig, seen)
+        rig.conditions.answer = reading
+        assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, refusal)]
+        rig.conditions.answer = CLEAR
+        for moment in (seen + 1, seen + 1 + TRANSIENT_COOL - 1):
+            _at(rig, moment)
+>           assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, COOLDOWN)]
+E           AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')]
+E             
+E             Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')
+E             
+E             Full diff:
+E             + []
+E             - [
+E             -     (
+E             -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E             -         'the full cooldown has not elapsed',
+E             -     ),
+E             - ]
+
+tests/unit/risk/test_resume_app.py:535: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window[holding]
+FAILED tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window[unknown]
+2 failed in 1.00s

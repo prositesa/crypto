@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.949" timestamp="2026-10-24T08:46:48.372981+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_an_aggregate_stop_needs_every_venue_reconciled" time="0.072"><failure message="Failed: DID NOT RAISE ResumeRefusedError">def test_an_aggregate_stop_needs_every_venue_reconciled() -&gt; None:
+        conditions = Conditions(scopes={BYBIT: ResumeConditions(reconciled=False, positions_flat=True)})
+        rig = _rig(
+            _stopped(TripKind.USER_STOP),
+            _start(scope=BYBIT),
+            conditions=conditions,
+            guard=_safe_box(HumanResumeKind.STOP_LIVE),
+        )
+        trip = _trip(_stored(rig), TripKind.USER_STOP)
+        _at(rig, START + DAY)
+        for bybit in (replace(CLEAR, reconciled=False), None):
+            conditions.scopes[BYBIT] = bybit
+&gt;           with pytest.raises(ResumeRefusedError, match=CLOSED):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ResumeRefusedError
+
+tests/unit/risk/test_resume_app.py:720: Failed</failure></testcase></testsuite></testsuites>

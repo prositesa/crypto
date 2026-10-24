@@ -1,0 +1,143 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 7
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[ENGINE_FAULT-ENGINE_FAULT]",
+   "kind": "failed",
+   "fingerprint": "9cbb29e8dc990dbf79ef92d3e8a6c626c00c11c3aeec4389bf461ec579b19727",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.ENGINE_FAULT: 'ENGINE_FAULT'>, 'a human-only trip requires the safe-box record')] == [(<TripKind.ENGINE_FAULT: 'ENGINE_FAULT'>, 'only HUMAN_SAFEBOX may release a human-only stop')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.ENGINE_FAULT: 'ENGINE_FAULT'>, 'a human-only trip requires the safe-box record') != (<TripKind.ENGINE_FAULT: 'ENGINE_FAULT'>, 'only HUMAN_SAFEBOX may release a human-only stop')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.ENGINE_FAULT: 'ENGINE_FAULT'>,",
+    "E         -         'only HUMAN_SAFEBOX may release a human-only stop',",
+    "E         +         'a human-only trip requires the safe-box record',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[USER_STOP-STOP_LIVE]",
+   "kind": "failed",
+   "fingerprint": "068bc26a310e45cc5763654c7d1945b077d465bebff94e47d1580799c031579a",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.USER_STOP: 'USER_STOP'>, 'a human-only trip requires the safe-box record')] == [(<TripKind.USER_STOP: 'USER_STOP'>, 'only HUMAN_SAFEBOX may release a human-only stop')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.USER_STOP: 'USER_STOP'>, 'a human-only trip requires the safe-box record') != (<TripKind.USER_STOP: 'USER_STOP'>, 'only HUMAN_SAFEBOX may release a human-only stop')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.USER_STOP: 'USER_STOP'>,",
+    "E         -         'only HUMAN_SAFEBOX may release a human-only stop',",
+    "E         +         'a human-only trip requires the safe-box record',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[RECON_UNRESOLVED-RECON_UNRESOLVED]",
+   "kind": "failed",
+   "fingerprint": "af734f50f6ac11198c46b772bd88e112c3e8716d8cbc1cd574d792f9bf3db2ec",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'>, 'a human-only trip requires the safe-box record')] == [(<TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'>, 'only HUMAN_SAFEBOX may release a human-only stop')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'>, 'a human-only trip requires the safe-box record') != (<TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'>, 'only HUMAN_SAFEBOX may release a human-only stop')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.RECON_UNRESOLVED: 'RECON_UNRESOLVED'>,",
+    "E         -         'only HUMAN_SAFEBOX may release a human-only stop',",
+    "E         +         'a human-only trip requires the safe-box record',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[LIQUIDATION-LIQUIDATION]",
+   "kind": "failed",
+   "fingerprint": "7644edbc2a89c59113b6430ccb35b8eb9d30b472fe9beff988271ab4b9909436",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.LIQUIDATION: 'LIQUIDATION'>, 'a human-only trip requires the safe-box record')] == [(<TripKind.LIQUIDATION: 'LIQUIDATION'>, 'only HUMAN_SAFEBOX may release a human-only stop')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.LIQUIDATION: 'LIQUIDATION'>, 'a human-only trip requires the safe-box record') != (<TripKind.LIQUIDATION: 'LIQUIDATION'>, 'only HUMAN_SAFEBOX may release a human-only stop')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.LIQUIDATION: 'LIQUIDATION'>,",
+    "E         -         'only HUMAN_SAFEBOX may release a human-only stop',",
+    "E         +         'a human-only trip requires the safe-box record',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[WITHDRAWALS_ENABLED-WITHDRAWALS_ENABLED]",
+   "kind": "failed",
+   "fingerprint": "d9f562020bc2876ecf6c6569207d943f9786179aa58326ff1bbf2c96716d0b87",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'>, 'a human-only trip requires the safe-box record')] == [(<TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'>, 'only HUMAN_SAFEBOX may release a human-only stop')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'>, 'a human-only trip requires the safe-box record') != (<TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'>, 'only HUMAN_SAFEBOX may release a human-only stop')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.WITHDRAWALS_ENABLED: 'WITHDRAWALS_ENABLED'>,",
+    "E         -         'only HUMAN_SAFEBOX may release a human-only stop',",
+    "E         +         'a human-only trip requires the safe-box record',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[KEY_OR_ACCOUNT_CHANGE-KEY_OR_ACCOUNT_CHANGE]",
+   "kind": "failed",
+   "fingerprint": "18346f9585149dad98297f315d577394f54b236b7df208e1e61496966fe00118",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'>, 'a human-only trip requires the safe-box record')] == [(<TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'>, 'only HUMAN_SAFEBOX may release a human-only stop')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'>, 'a human-only trip requires the safe-box record') != (<TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'>, 'only HUMAN_SAFEBOX may release a human-only stop')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.KEY_OR_ACCOUNT_CHANGE: 'KEY_OR_ACCOUNT_CHANGE'>,",
+    "E         -         'only HUMAN_SAFEBOX may release a human-only stop',",
+    "E         +         'a human-only trip requires the safe-box record',",
+    "E               ),",
+    "E           ]"
+   ]
+  },
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_human_only_trip_refuses_system_and_human_and_clears_only_with_the_safe_box_record[TOTAL_LOSS-TOTAL_LOSS]",
+   "kind": "failed",
+   "fingerprint": "d4bfe1046ef57bb9ea1124462573b8a0991b82f685ba9ef259567ca974abe6d5",
+   "lines": [
+    "E       AssertionError: assert [(<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>, 'a human-only trip requires the safe-box record')] == [(<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>, 'only HUMAN_SAFEBOX may release a human-only stop')]",
+    "E",
+    "E         At index 0 diff: (<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>, 'a human-only trip requires the safe-box record') != (<TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>, 'only HUMAN_SAFEBOX may release a human-only stop')",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               (",
+    "E                   <TripKind.TOTAL_LOSS: 'TOTAL_LOSS'>,",
+    "E         -         'only HUMAN_SAFEBOX may release a human-only stop',",
+    "E         +         'a human-only trip requires the safe-box record',",
+    "E               ),",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

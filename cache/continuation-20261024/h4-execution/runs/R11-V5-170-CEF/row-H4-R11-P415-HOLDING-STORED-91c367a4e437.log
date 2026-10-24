@@ -1,0 +1,43 @@
+.F..                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_a_resume_is_refused_while_its_condition_holds[velocity-stored] ______
+
+kind = <TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, clean = False
+holding = frozenset(), reason = 'the loss-velocity condition still holds'
+
+    @pytest.mark.parametrize(
+        ("kind", "clean", "holding", "reason"),
+        [
+            (TripKind.DATA_OUTAGE, False, frozenset(), UNCLEAN),
+            (TripKind.LOSS_VELOCITY, False, frozenset(), VELOCITY),
+            (TripKind.DATA_OUTAGE, True, frozenset({TripKind.DATA_OUTAGE}), UNCLEAN),
+            (TripKind.LOSS_VELOCITY, True, frozenset({TripKind.LOSS_VELOCITY}), VELOCITY),
+        ],
+        ids=["transient-stored", "velocity-stored", "transient-now", "velocity-now"],
+    )
+    def test_a_resume_is_refused_while_its_condition_holds(
+        kind: TripKind, clean: bool, holding: frozenset[TripKind], reason: str
+    ) -> None:
+        rig = _rig(
+            _stopped(kind, clean=clean),
+            conditions=Conditions(answer=replace(CLEAR, holding=holding)),
+        )
+        _at(rig, START + DAY + SECOND)  # past every cool-off
+>       assert _held(_run(rig)) == [(kind, reason)]
+E       AssertionError: assert [] == [(<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')]
+E         
+E         Right contains one more item: (<TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>, 'the loss-velocity condition still holds')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         <TripKind.LOSS_VELOCITY: 'LOSS_VELOCITY'>,
+E         -         'the loss-velocity condition still holds',
+E         -     ),
+E         - ]
+
+tests/unit/risk/test_resume_app.py:505: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_a_resume_is_refused_while_its_condition_holds[velocity-stored]
+1 failed, 3 passed in 1.25s

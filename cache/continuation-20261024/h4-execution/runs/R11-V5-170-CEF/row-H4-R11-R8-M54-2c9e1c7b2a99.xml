@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.318" timestamp="2026-10-24T08:45:49.973170+00:00" hostname="2e444fdc5106"><testcase classname="tests.unit.risk.test_resume_app" name="test_a_guard_source_trip_is_never_cleared_by_the_driver" time="0.054"><failure message="AssertionError: assert [(&lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;, 'the daily latch waits for the next UTC day')] == [(&lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;, 'core cannot clear a GUARD-source trip')]&#10;  &#10;  At index 0 diff: (&lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;, 'the daily latch waits for the next UTC day') != (&lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;, 'core cannot clear a GUARD-source trip')&#10;  &#10;  Full diff:&#10;    [&#10;        (&#10;            &lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;,&#10;  -         'core cannot clear a GUARD-source trip',&#10;  +         'the daily latch waits for the next UTC day',&#10;        ),&#10;    ]">def test_a_guard_source_trip_is_never_cleared_by_the_driver() -&gt; None:
+        facts = quiet_guard(as_of_ns=START)
+        latched = replace(facts.venues[VenueId.BINANCE], daily_latch=True)
+        mirrored = mirror_guard(
+            _start(RiskBook.LIVE),
+            replace(facts, venues={**facts.venues, VenueId.BINANCE: latched}),
+            now_ns=START,
+        ).state
+        trip = _trip(mirrored, TripKind.DAILY_LOSS, TripSource.GUARD)
+        rig = _rig(mirrored)
+        _at(rig, START + 2 * DAY)
+        refusal = "core cannot clear a GUARD-source trip"
+&gt;       assert _held(_run(rig, RiskBook.LIVE)) == [(TripKind.DAILY_LOSS, refusal)]
+E       AssertionError: assert [(&lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;, 'the daily latch waits for the next UTC day')] == [(&lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;, 'core cannot clear a GUARD-source trip')]
+E         
+E         At index 0 diff: (&lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;, 'the daily latch waits for the next UTC day') != (&lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;, 'core cannot clear a GUARD-source trip')
+E         
+E         Full diff:
+E           [
+E               (
+E                   &lt;TripKind.DAILY_LOSS: 'DAILY_LOSS'&gt;,
+E         -         'core cannot clear a GUARD-source trip',
+E         +         'the daily latch waits for the next UTC day',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:741: AssertionError</failure></testcase></testsuite></testsuites>

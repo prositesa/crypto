@@ -1,0 +1,30 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_resume_app.py::test_a_condition_seen_holding_or_unknown_restarts_the_clean_window[unknown]",
+   "kind": "failed",
+   "fingerprint": "c3d42545f0d91ee71e14ddcc4f27fdfc2a22d65a57bb0f7b3e5fb50bec969ca3",
+   "lines": [
+    "E           AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')]",
+    "E",
+    "E             Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the full cooldown has not elapsed')",
+    "E",
+    "E             Full diff:",
+    "E             + []",
+    "E             - [",
+    "E             -     (",
+    "E             -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,",
+    "E             -         'the full cooldown has not elapsed',",
+    "E             -     ),",
+    "E             - ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

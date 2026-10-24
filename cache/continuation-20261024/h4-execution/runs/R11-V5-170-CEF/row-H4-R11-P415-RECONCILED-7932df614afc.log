@@ -1,0 +1,166 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+______ test_an_unknown_or_unreconciled_scope_holds_every_resume[unknown] _______
+
+conditions = Conditions(answer=None, scopes={}, failing=False, before=None, reads=[(<RiskBook.PAPER: 'PAPER'>, RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>))])
+
+    @pytest.mark.parametrize(
+        "conditions",
+        [
+            Conditions(answer=None),
+            Conditions(failing=True),
+            Conditions(answer=cast("ResumeConditions", {"reconciled": True, "positions_flat": True})),
+            Conditions(answer=replace(CLEAR, reconciled=False)),
+        ],
+        ids=["unknown", "unreadable", "malformed", "unreconciled"],
+    )
+    def test_an_unknown_or_unreconciled_scope_holds_every_resume(conditions: Conditions) -> None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE), conditions=conditions)
+        _at(rig, START + DAY)
+>       assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, CLOSED)]
+E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]
+E         
+E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')
+E         
+E         Full diff:
+E           [
+E               (
+E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E         -         'resume needs corrected time, clean reconciliation and no brain delay',
+E         +         'the transient trip must be continuously clean',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:576: AssertionError
+_____ test_an_unknown_or_unreconciled_scope_holds_every_resume[unreadable] _____
+
+conditions = Conditions(answer=ResumeConditions(reconciled=True, positions_flat=True, holding=frozenset()), scopes={}, failing=True...e, reads=[(<RiskBook.PAPER: 'PAPER'>, RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>))])
+
+    @pytest.mark.parametrize(
+        "conditions",
+        [
+            Conditions(answer=None),
+            Conditions(failing=True),
+            Conditions(answer=cast("ResumeConditions", {"reconciled": True, "positions_flat": True})),
+            Conditions(answer=replace(CLEAR, reconciled=False)),
+        ],
+        ids=["unknown", "unreadable", "malformed", "unreconciled"],
+    )
+    def test_an_unknown_or_unreconciled_scope_holds_every_resume(conditions: Conditions) -> None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE), conditions=conditions)
+        _at(rig, START + DAY)
+>       assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, CLOSED)]
+E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]
+E         
+E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')
+E         
+E         Full diff:
+E           [
+E               (
+E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E         -         'resume needs corrected time, clean reconciliation and no brain delay',
+E         +         'the transient trip must be continuously clean',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:576: AssertionError
+_____ test_an_unknown_or_unreconciled_scope_holds_every_resume[malformed] ______
+
+conditions = Conditions(answer={'reconciled': True, 'positions_flat': True}, scopes={}, failing=False, before=None, reads=[(<RiskBook.PAPER: 'PAPER'>, RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>))])
+
+    @pytest.mark.parametrize(
+        "conditions",
+        [
+            Conditions(answer=None),
+            Conditions(failing=True),
+            Conditions(answer=cast("ResumeConditions", {"reconciled": True, "positions_flat": True})),
+            Conditions(answer=replace(CLEAR, reconciled=False)),
+        ],
+        ids=["unknown", "unreadable", "malformed", "unreconciled"],
+    )
+    def test_an_unknown_or_unreconciled_scope_holds_every_resume(conditions: Conditions) -> None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE), conditions=conditions)
+        _at(rig, START + DAY)
+>       assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, CLOSED)]
+E       AssertionError: assert [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean')] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]
+E         
+E         At index 0 diff: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'the transient trip must be continuously clean') != (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')
+E         
+E         Full diff:
+E           [
+E               (
+E                   <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E         -         'resume needs corrected time, clean reconciliation and no brain delay',
+E         +         'the transient trip must be continuously clean',
+E               ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:576: AssertionError
+____ test_an_unknown_or_unreconciled_scope_holds_every_resume[unreconciled] ____
+
+conditions = Conditions(answer=ResumeConditions(reconciled=False, positions_flat=True, holding=frozenset()), scopes={}, failing=Fal...e, reads=[(<RiskBook.PAPER: 'PAPER'>, RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>))])
+
+    @pytest.mark.parametrize(
+        "conditions",
+        [
+            Conditions(answer=None),
+            Conditions(failing=True),
+            Conditions(answer=cast("ResumeConditions", {"reconciled": True, "positions_flat": True})),
+            Conditions(answer=replace(CLEAR, reconciled=False)),
+        ],
+        ids=["unknown", "unreadable", "malformed", "unreconciled"],
+    )
+    def test_an_unknown_or_unreconciled_scope_holds_every_resume(conditions: Conditions) -> None:
+        rig = _rig(_stopped(TripKind.DATA_OUTAGE), conditions=conditions)
+        _at(rig, START + DAY)
+>       assert _held(_run(rig)) == [(TripKind.DATA_OUTAGE, CLOSED)]
+E       AssertionError: assert [] == [(<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')]
+E         
+E         Right contains one more item: (<TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>, 'resume needs corrected time, clean reconciliation and no brain delay')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     (
+E         -         <TripKind.DATA_OUTAGE: 'DATA_OUTAGE'>,
+E         -         'resume needs corrected time, clean reconciliation and no brain delay',
+E         -     ),
+E         - ]
+
+tests/unit/risk/test_resume_app.py:576: AssertionError
+________________ test_each_venue_resumes_on_its_own_conditions _________________
+
+    def test_each_venue_resumes_on_its_own_conditions() -> None:
+        conditions = Conditions(scopes={BYBIT: ResumeConditions(reconciled=False, positions_flat=True)})
+        rig = _rig(
+            _stopped(TripKind.DATA_OUTAGE),
+            _stopped(TripKind.DATA_OUTAGE, scope=BYBIT),
+            conditions=conditions,
+        )
+        _at(rig, START + SECOND + TRANSIENT_COOL)
+        run = _run(rig)
+>       assert [item.notice.scope for item in run.resumed] == [BINANCE]
+E       AssertionError: assert [RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>), RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BYBIT: 'BYBIT'>)] == [RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINANCE'>)]
+E         
+E         Left contains one more item: RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BYBIT: 'BYBIT'>)
+E         
+E         Full diff:
+E           [
+E               RiskScope(
+E                   kind=<ScopeKind.VENUE: 'VENUE'>,
+E                   venue=<VenueId.BINANCE: 'BINANCE'>,
+E               ),
+E         +     RiskScope(
+E         +         kind=<ScopeKind.VENUE: 'VENUE'>,
+E         +         venue=<VenueId.BYBIT: 'BYBIT'>,
+E         +     ),
+E           ]
+
+tests/unit/risk/test_resume_app.py:450: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume[unknown]
+FAILED tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume[unreadable]
+FAILED tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume[malformed]
+FAILED tests/unit/risk/test_resume_app.py::test_an_unknown_or_unreconciled_scope_holds_every_resume[unreconciled]
+FAILED tests/unit/risk/test_resume_app.py::test_each_venue_resumes_on_its_own_conditions
+5 failed in 1.08s

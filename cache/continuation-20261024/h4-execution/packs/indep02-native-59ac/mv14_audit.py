@@ -128,7 +128,7 @@ review={
                  '_bridge at line311: emitted,envelope = _raw_output(approval)',
                  '_raw_output at line256: assert approval.target_leverage == 1; actual target_leverage5'],
  'actual_fake_guard_decision':{'called':False,'code':None,'kind':None,
-    'reason':'_raw_output refuses unsupported leverage before building request/envelope; _bridge guard.check at319 is never reached. SI1/helper imports are present but no financial decision was made in this trial.'},
+    'reason':'_raw_output refuses unsupported leverage before building request/envelope; _bridge guard.check at320 is never reached. SI1/helper imports are present but no financial decision was made in this trial.'},
  'not_message_enum_mismatch':True,
  'semantic_qualification_proposal':None,
  'qualification_refused_reason':'Required actual unchanged FakeGuard categorical G6 did not occur. Quantity15 exceeds the independent .001 numeric G6 budget in a hypothetical mapping, but extrapolation is not actual guard-call evidence and cannot replace the unexecuted judgment.',

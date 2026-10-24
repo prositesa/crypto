@@ -787,12 +787,13 @@ def _intake_reason(keys: FileKeys) -> str:
 def _owner_reason(error: Exception) -> str:
     if type(error) is _OwnerRefusalError:
         return error.reason
-    if type(error) is SecretNotFoundError:
-        return "NOT_FOUND"
-    if type(error) is EmptySecretError:
-        return "EMPTY"
-    if type(error) is SecretTooLargeError:
-        return "TOO_LARGE"
+    native_reasons = {
+        SecretNotFoundError: "NOT_FOUND",
+        EmptySecretError: "EMPTY",
+        SecretTooLargeError: "TOO_LARGE",
+    }
+    if type(error) in native_reasons:
+        return native_reasons[type(error)]
     if type(error) is VaultUnavailableError and error.args == ("KEY_MALFORMED",):
         return "KEY_MALFORMED"
     if isinstance(error, OSError):
@@ -1225,74 +1226,135 @@ def _export_current(ctx: _OwnerContext, operation: _Operation) -> BackupRef:
     return BackupRef(ctx.opened[0].generation, name)
 
 
-def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
+def _load_owner_current(ctx: _OwnerContext, kind: str) -> _Opened | None:
     parts = _components(ctx.config.directory, ctx.config.uid)
     if parts is None:
         raise _OwnerRefusalError("PERMISSIONS")
     ctx.parent = _owner_parent(parts, ctx.config.uid, ctx.fds)
     _lock_owner(ctx)
     reason, opened, old = _open_authenticated_at(
-        ctx.parent, ctx.config.uid, _key_candidates(ctx.config.keys), ctx.config.namespace, ctx.fds
+        ctx.parent, ctx.config.uid, _key_candidates(ctx.config.keys),
+        ctx.config.namespace, ctx.fds,
     )
     ctx.old, ctx.opened = old, opened
-    if operation.kind == "create":
-        if old is not None or reason != "ABSENT":
-            raise _OwnerRefusalError("EXISTS" if old is not None else reason)
-        target = ctx.config.keys.current
-        if target is None:
-            raise _OwnerRefusalError(_intake_reason(ctx.config.keys))
-    elif operation.kind != "restore" and opened is None:
+    if kind == "create":
+        if old is not None:
+            raise _OwnerRefusalError("EXISTS")
+        if reason != "ABSENT":
+            raise _OwnerRefusalError(reason)
+    elif kind != "restore" and opened is None:
         raise _OwnerRefusalError(_intake_reason(ctx.config.keys) if reason == "MISSING" else reason)
-    elif (
-        operation.kind == "restore"
-        and opened is None
-        and reason not in ("ABSENT", "CORRUPT", "FORMAT", "WRONG", "MISSING")
+    elif kind == "restore" and opened is None and reason not in (
+        "ABSENT", "CORRUPT", "FORMAT", "WRONG", "MISSING"
     ):
         raise _OwnerRefusalError(reason)
+    return opened
+
+
+def _prepare_create(ctx: _OwnerContext, generations: list[int]) -> tuple[bytes, int]:
+    target = ctx.config.keys.current
+    if target is None:
+        raise _OwnerRefusalError(_intake_reason(ctx.config.keys))
+    if generations or _previous_generation(ctx) is not None:
+        raise _OwnerRefusalError("EXISTS")
+    data = seal_index_file(
+        target, make_index(ctx.config.namespace, ()), 1, _written_time(ctx.config),
+        _owner_nonce, expected_namespace=ctx.config.namespace,
+    )
+    return data, 1
+
+
+def _prepare_restore(
+    ctx: _OwnerContext, selector: BackupSelector | None, generations: list[int],
+    opened: _Opened | None,
+) -> tuple[bytes, int]:
+    if selector is None:
+        raise _OwnerRefusalError("UNAVAILABLE")
+    if selector.generation is None:
+        source_name, source_parent = "vault.tv1.prev", ctx.parent
+    else:
+        source_name, source_parent = _backup_name(selector.generation), ctx.backup
+        if source_name not in ctx.managed:
+            raise _OwnerRefusalError("NOT_FOUND")
+    source, source_fd = _read_named(ctx, source_parent, source_name)
+    generations.append(source[0].generation)
+    previous_generation = _previous_generation(ctx)
+    if previous_generation is not None:
+        generations.append(previous_generation)
+    if opened is not None:
+        generations.append(opened[0].generation)
+    generation = _next_generation(generations)
+    _retain_restore_source(ctx, source, source_fd, source_parent, source_name)
+    data = seal_index_file(
+        source[2], source[1], generation, _written_time(ctx.config), _owner_nonce,
+        expected_namespace=ctx.config.namespace,
+    )
+    return data, generation
+
+
+def _store_index(
+    ctx: _OwnerContext, operation: _Operation, opened: _Opened, written: int
+) -> _VaultIndex:
+    if operation.value is None:
+        raise _OwnerRefusalError("UNAVAILABLE")
+    records = list(opened[1].entries)
+    previous = next((record for record in records if record.name == operation.name), None)
+    record = seal_entry_record(
+        opened[2], ctx.config.namespace, operation.name, operation.value,
+        _owner_nonce, created_utc_ns=written if previous is None else previous.created_utc_ns,
+        updated_utc_ns=written,
+    )
+    records = [item for item in records if item.name != operation.name]
+    records.append(record)
+    return make_index(ctx.config.namespace, tuple(sorted(records, key=lambda item: item.name)))
+
+
+def _prepare_update(
+    ctx: _OwnerContext, operation: _Operation, opened: _Opened, generations: list[int]
+) -> tuple[bytes, int] | None:
+    if any(g > opened[0].generation for g in generations):
+        raise _OwnerRefusalError("STORAGE")
+    generation = _next_generation([opened[0].generation])
+    index, target = opened[1], opened[2]
+    if operation.kind == "delete":
+        records = tuple(record for record in index.entries if record.name != operation.name)
+        if len(records) == len(index.entries):
+            return None
+        index = make_index(ctx.config.namespace, records)
+        written = _written_time(ctx.config)
+    elif operation.kind == "store":
+        written = _written_time(ctx.config)
+        index = _store_index(ctx, operation, opened, written)
+    elif operation.kind == "rotate":
+        written = _written_time(ctx.config)
+        index, target = _rotate_index(ctx, opened)
+    else:
+        raise _OwnerRefusalError("UNAVAILABLE")
+    data = seal_index_file(
+        target, index, generation, written, _owner_nonce,
+        expected_namespace=ctx.config.namespace,
+    )
+    return data, generation
+
+
+def _post_commit_history(ctx: _OwnerContext, kind: str, opened: _Opened | None) -> None:
+    if kind == "rotate":
+        _purge_rotation_history(ctx)
+    if kind == "restore" and opened is None and ctx.old is not None:
+        # The selected source was retained and authenticated before publication.
+        # Never label the known-unopenable old primary a valid previous backup.
+        _checked_unlink(ctx, ctx.parent, "vault.tv1.prev", ctx.old)
+        os.fsync(ctx.parent)
+
+
+def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
+    opened = _load_owner_current(ctx, operation.kind)
     _open_backup_directory(ctx)
     generations = _scan_managed(ctx)
     if operation.kind == "create":
-        if generations or _previous_generation(ctx) is not None:
-            raise _OwnerRefusalError("EXISTS")
-        generation = 1
-        index = make_index(ctx.config.namespace, ())
-        written = _written_time(ctx.config)
-        data = seal_index_file(
-            target,
-            index,
-            generation,
-            written,
-            _owner_nonce,
-            expected_namespace=ctx.config.namespace,
-        )
+        prepared = _prepare_create(ctx, generations)
     elif operation.kind == "restore":
-        if operation.selector is None:
-            raise _OwnerRefusalError("UNAVAILABLE")
-        if operation.selector.generation is None:
-            source_name = "vault.tv1.prev"
-            source_parent = ctx.parent
-        else:
-            source_name = _backup_name(operation.selector.generation)
-            source_parent = ctx.backup
-            if source_name not in ctx.managed:
-                raise _OwnerRefusalError("NOT_FOUND")
-        source, source_fd = _read_named(ctx, source_parent, source_name)
-        generations.append(source[0].generation)
-        previous_generation = _previous_generation(ctx)
-        if previous_generation is not None:
-            generations.append(previous_generation)
-        if opened is not None:
-            generations.append(opened[0].generation)
-        generation = _next_generation(generations)
-        _retain_restore_source(ctx, source, source_fd, source_parent, source_name)
-        data = seal_index_file(
-            source[2],
-            source[1],
-            generation,
-            _written_time(ctx.config),
-            _owner_nonce,
-            expected_namespace=ctx.config.namespace,
-        )
+        prepared = _prepare_restore(ctx, operation.selector, generations, opened)
     else:
         if opened is None:
             raise _OwnerRefusalError("UNAVAILABLE")
@@ -1305,65 +1367,18 @@ def _perform_owner(ctx: _OwnerContext, operation: _Operation) -> None:
             ctx.result.backup = _export_current(ctx, operation)
             ctx.result.reason = "OK"
             return
-        if any(g > opened[0].generation for g in generations):
-            raise _OwnerRefusalError("STORAGE")
-        generation = _next_generation([opened[0].generation])
-        index, target = opened[1], opened[2]
-        records = list(index.entries)
-        if operation.kind == "delete":
-            records = [record for record in records if record.name != operation.name]
-            if len(records) == len(index.entries):
-                ctx.result.reason = "OK"
-                return
-            ctx.result.changed = True
-            index = make_index(ctx.config.namespace, tuple(records))
-        elif operation.kind == "store":
-            if operation.value is None:
-                raise _OwnerRefusalError("UNAVAILABLE")
-            written = _written_time(ctx.config)
-            previous_record = next(
-                (record for record in records if record.name == operation.name), None
-            )
-            record = seal_entry_record(
-                target,
-                ctx.config.namespace,
-                operation.name,
-                operation.value,
-                _owner_nonce,
-                created_utc_ns=written
-                if previous_record is None
-                else previous_record.created_utc_ns,
-                updated_utc_ns=written,
-            )
-            records = [item for item in records if item.name != operation.name]
-            records.append(record)
-            index = make_index(
-                ctx.config.namespace, tuple(sorted(records, key=lambda item: item.name))
-            )
-        elif operation.kind == "rotate":
-            index, target = _rotate_index(ctx, opened)
-        else:
-            raise _OwnerRefusalError("UNAVAILABLE")
-        data = seal_index_file(
-            target,
-            index,
-            generation,
-            _written_time(ctx.config),
-            _owner_nonce,
-            expected_namespace=ctx.config.namespace,
-        )
+        prepared = _prepare_update(ctx, operation, opened, generations)
+        if prepared is None:
+            ctx.result.reason = "OK"
+            return
+    data, generation = prepared
     _publish(ctx, data, generation)
     if ctx.result.reason != "OK":
         return
-    if operation.kind == "rotate":
-        _purge_rotation_history(ctx)
-    if operation.kind == "restore" and opened is None and ctx.old is not None:
-        # The explicit source was authenticated and retained before publication.
-        # Do not present the known-unopenable old primary as a valid .prev.
-        _checked_unlink(ctx, ctx.parent, "vault.tv1.prev", ctx.old)
-        os.fsync(ctx.parent)
-    # Re-read the new primary with actual configured roles before retaining it.
+    _post_commit_history(ctx, operation.kind, opened)
     ctx.result.backup = _link_current_backup(ctx, generation)
+
+
 
 
 def _run_owner(config: _OwnerConfig, operation: _Operation) -> _OwnerResult:
@@ -1426,7 +1441,7 @@ def _closed_read(config: _OwnerConfig, kind: str, name: str = "", prefix: str = 
             if kind == "exists":
                 value = record is not None
             elif record is None:
-                raise _OwnerRefusalError("NOT_FOUND")
+                return _ReadResult("NOT_FOUND", None)
             else:
                 value = open_entry_record(opened[2], config.namespace, record)
         elif kind == "check":
@@ -1440,7 +1455,7 @@ def _closed_read(config: _OwnerConfig, kind: str, name: str = "", prefix: str = 
                     secret = None
             value = VaultCheck(count)
         else:
-            raise _OwnerRefusalError("UNAVAILABLE")
+            return _ReadResult("UNAVAILABLE", None)
         reason = "OK"
     except Exception as error:  # noqa: BLE001 -- No key/index/foreign exception in outward frames.
         reason, value = _owner_reason(error), None

@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/risk/test_engine_rules.py::test_management_preserves_raw_declaration_when_attached_stop_rounds_tighter",
+   "kind": "failed",
+   "fingerprint": "1c7d557eb90d2ce13f0d05279df1cadbd36e82be111458bbf19632109de90e55",
+   "lines": [
+    "E       AssertionError: assert None is not None",
+    "E        +  where None = GateAnswer(verdict=RiskVerdict(intent_id='ti_B3PR1YZF72WN99CYB2PZT6PQAS', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_noti"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -18,4 +18,5 @@ for label in sys.argv[1:] or ['OWN20-0431127', 'R10-0431127']:
         'baselines': len(data['baselines']), 'baseline_status': dict(Counter(row['status'] for row in data['baselines'].values())),
         'trials': len(data['results']), 'outcomes': dict(Counter(row['status'] for row in data['results'])),
         'last': [{'id': row['id'], 'status': row['status']} for row in data['results'][-3:]],
+        'nonkills': [{'id': row['id'], 'status': row['status'], 'path': row['path'], 'primary_nodes': row['primary_nodes']} for row in data['results'] if row['status'] != 'KILLED_CANDIDATE'],
         'error': data.get('error'), 'source_unchanged': data.get('source_unchanged')}), flush=True)

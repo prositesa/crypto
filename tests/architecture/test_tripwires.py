@@ -6,7 +6,10 @@ of findings (``path:line [rule] detail``). The rules themselves are proven able 
 empty glob cannot turn a tripwire into a green no-op.
 """
 
+import ast
 from pathlib import Path
+
+import pytest
 
 from tests.architecture.rules.clock import CLOCK_MODULE, scan_host_clock
 from tests.architecture.rules.encoding import open_call_count, scan_encodings
@@ -100,7 +103,13 @@ BEFORE_PHASE_5_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_5_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_5_PACKAGES
 ALL_GRANTS += PHASE_5_GRANTS
-PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
+PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines submit_order"),
+)
 PHASE_5_LATER_ROWS = frozenset(
     {
         ("src/trader/execution/engine.py", "class ExecEngine"),
@@ -282,10 +291,16 @@ def test_nothing_that_trades_is_granted() -> None:
         if grant.rule == "SCOPE-TRADE"
     }
     assert granted_trade == allowed
-    # E0 opens no write name; later tasks pin their full path/detail pairs explicitly.
+    # E1 owns only five abstract declarations; no runtime write call is granted.
     assert {
         (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
-    } == set()
+    } == {
+        ("src/trader_domain/venue_ports.py", "defines amend_order"),
+        ("src/trader_domain/venue_ports.py", "defines cancel_order"),
+        ("src/trader_domain/venue_ports.py", "defines set_leverage"),
+        ("src/trader_domain/venue_ports.py", "defines set_margin_type"),
+        ("src/trader_domain/venue_ports.py", "defines submit_order"),
+    }
 
 
 def _may_hold_code(name: str) -> bool:
@@ -371,7 +386,7 @@ def test_phase_4_packages_are_new_and_the_risk_package_exists() -> None:
     assert _may_hold_code("trader.recon")
 
 
-def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
+def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> None:
     assert {
         "trader.execution",
         "trader.recon",
@@ -383,7 +398,8 @@ def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert PHASE_5_GRANTS == ()
+    assert len(PHASE_5_GRANTS) == 5
+    assert {grant.rule for grant in PHASE_5_GRANTS} == {"SCOPE-TRADE"}
     assert all(_may_hold_code(name) for name in PHASE_5_PACKAGES)
 
 
@@ -392,7 +408,13 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
     assert sorted((grant.path, grant.rule, grant.detail) for grant in added) == list(
         PINNED_PHASE_5_RESTRICTED
     )
-    assert PINNED_PHASE_5_RESTRICTED == ()
+    assert PINNED_PHASE_5_RESTRICTED == (
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines submit_order"),
+    )
     for grant in PHASE_5_GRANTS:
         assert (PROJECT_ROOT / grant.path).is_file(), grant.path
         assert "AR-P-05" in grant.document
@@ -417,6 +439,157 @@ def test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields() -> No
         "E0 negative fixture only",
     )
     assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (seeded,)) == [seeded]
+
+
+def _assert_e1_declarative_write_ports(source: str) -> None:
+    """A name-only scope grant cannot also shelter a concrete or duplicate implementation."""
+    module = ast.parse(source)
+    expected = ast.parse(
+        """class VenueWrites(Protocol):
+    @property
+    def scope(self) -> VenueScope: ...
+    async def submit_order(
+        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def submit_algo(
+        self, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]: ...
+    async def cancel_order(
+        self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def cancel_algo(
+        self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]: ...
+    async def amend_order(
+        self, token: DispatchToken, request: AmendRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def set_leverage(
+        self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]: ...
+    async def set_margin_type(
+        self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]: ...
+"""
+    ).body[0]
+    classes = [
+        node
+        for node in ast.walk(module)
+        if isinstance(node, ast.ClassDef) and node.name == "VenueWrites"
+    ]
+    assert len(classes) == 1 and classes[0] in module.body, "one top-level VenueWrites"
+    actual = classes[0]
+    if ast.get_docstring(actual) is not None:
+        actual.body = actual.body[1:]
+    assert ast.dump(actual) == ast.dump(expected), "exact abstract token-first write ports"
+    verbs = {
+        "submit_order",
+        "submit_algo",
+        "cancel_order",
+        "cancel_algo",
+        "amend_order",
+        "set_leverage",
+        "set_margin_type",
+    }
+    for verb in verbs:
+        definitions = [
+            node
+            for node in ast.walk(module)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == verb
+        ]
+        assert len(definitions) == 1 and definitions[0] in actual.body, "unique write definition"
+    owners = {"Protocol": "typing", "InstrumentKey": "trader_domain.venues"}
+    owners.update(
+        {
+            name: "trader_domain.venue_models"
+            for name in (
+                "OrderRequest",
+                "AlgoRequest",
+                "CancelRequest",
+                "AmendRequest",
+                "SettingRequest",
+                "VenueScope",
+                "VenueResult",
+                "VenueOrder",
+                "VenueAlgo",
+                "VenueConfig",
+            )
+        }
+    )
+    for name, owner in owners.items():
+        bindings = [
+            (node, alias)
+            for node in ast.walk(module)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            for alias in node.names
+            if (alias.asname or alias.name.split(".", 1)[0]) == name
+        ]
+        assert len(bindings) == 1, "one canonical port type binding"
+        node, alias = bindings[0]
+        assert isinstance(node, ast.ImportFrom) and node in module.body
+        assert node.level == 0 and node.module == owner and alias.name == name
+        assert alias.asname is None
+    protected = set(owners) | {"DispatchToken", "VenueWrites"}
+    assert not any(
+        alias.name == "*" or (alias.asname or alias.name) in {"DispatchToken", "VenueWrites"}
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    ), "no wildcard or declaration rebinding import"
+    assert not any(
+        isinstance(node, ast.Name)
+        and isinstance(node.ctx, (ast.Store, ast.Del))
+        and node.id in protected
+        for node in ast.walk(module)
+    ), "no type rebinding"
+    for name in protected:
+        definitions = [
+            node
+            for node in ast.walk(module)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == name
+        ]
+        allowed = 1 if name in {"DispatchToken", "VenueWrites"} else 0
+        assert len(definitions) == allowed, "canonical declaration binding"
+        if allowed:
+            assert definitions[0] in module.body
+
+
+def test_e1_write_name_grants_cover_only_exact_abstract_token_first_ports() -> None:
+    source = (PROJECT_ROOT / "src/trader_domain/venue_ports.py").read_text(encoding="utf-8")
+    _assert_e1_declarative_write_ports(source)
+
+
+@pytest.mark.parametrize("fault", ["concrete", "duplicate", "token_order", "algo_body", "rebind"])
+def test_e1_declaration_grants_cannot_hide_implementation_or_type_rebinding(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader_domain/venue_ports.py").read_text(encoding="utf-8")
+    prefix, writes = source.split("class VenueWrites(Protocol):", 1)
+    if fault == "concrete":
+        changed = writes.replace(
+            ") -> VenueResult[VenueOrder]: ...",
+            ") -> VenueResult[VenueOrder]:\n        return send_order()",
+            1,
+        )
+    elif fault == "duplicate":
+        changed = writes + "\nasync def submit_order(): return send_order()\n"
+    elif fault == "token_order":
+        changed = writes.replace(
+            "self, token: DispatchToken, request: OrderRequest",
+            "self, request: OrderRequest, token: DispatchToken",
+            1,
+        )
+    elif fault == "algo_body":
+        changed = writes.replace(
+            ") -> VenueResult[VenueAlgo]: ...",
+            ") -> VenueResult[VenueAlgo]:\n        return send_order()",
+            1,
+        )
+    else:
+        changed = writes + "\nProtocol = object\n"
+    changed = prefix + "class VenueWrites(Protocol):" + changed
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e1_declarative_write_ports(changed)
 
 
 def test_phase_5_later_class_homes_are_closed() -> None:

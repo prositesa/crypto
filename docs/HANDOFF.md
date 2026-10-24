@@ -9,8 +9,13 @@ commit. History stays in git; this file says only what is true now.
   القديمة لا تصف الوضع الحالي. أُكملت حالات R12 المركزة (299 حالة متميزة)، وبوابات
   KR1/MV8/KR5 جارية على مصادر ثابتة وR14/ARM/thorough في الطابور دون إعادة تشغيل.
   استُكملت رقع H1/H2 المحفوظة وأُغلقت عيوبها:755 حالة Windows متميزة ناجحة باتحاد
+<<<<<<< HEAD
   الفحوص المتأثرة والنتائج السابقة غير المتأثرة، دون احتساب الإعادات. نجح أول فحص
   Linux في1007 حالات بلا فشل أو تخطٍّ؛ البوابات الكاملة وARM واعتماد المرحلة مفتوحة.
+=======
+  الفحوص المتأثرة والنتائج السابقة غير المتأثرة، دون احتساب الإعادات. أول فحص Linux
+  للفرع الجديد تالٍ؛ البوابات الكاملة وARM واعتماد المرحلة ما زالت مفتوحة.
+>>>>>>> 856dc85d0e57ef540f74520a7fb822c4ad0ae775
 
 - 2026-10-23: انضم Kimi Code مساعداً ثالثاً بالتوازي مع Claude وCodex على نفس الذاكرة
   ونفس GitHub ونفس القواعد (قرار المستخدم، في readme-answers وAGENTS.md §3). مهمته
@@ -145,6 +150,7 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+<<<<<<< HEAD
 - 2026-10-24, Codex01a16a93 / win-naji: CLAIM exact coherent review assembly BEFORE merges:
   codex/phase4-integration at .claude/worktrees/codex-phase4-integration, started from published
   canonical9e0a31583. This is a review copy inside originalCRYPTO, SAME memory/cache/sync,
@@ -189,6 +195,8 @@ commit. History stays in git; this file says only what is true now.
   NEXT native Linux targeted closure, then integrate published task branches in isolated
   review source and one coherent whole gate. User still merges main only.
 
+=======
+>>>>>>> 856dc85d0e57ef540f74520a7fb822c4ad0ae775
 - 2026-10-24, Codex 01a16a93 / win-naji: PR8 H1/H2 first focused LinuxB GREEN1007PASS,
   zero failures/skips, source5851492d17d01f1d238c0f55bebb20d346bf930f unchanged1187files.
   Actual native Python3.14.8 report in linux-archives/P4-HARDENING-FOCUSED/{result.json,run.log};
@@ -203,6 +211,7 @@ commit. History stays in git; this file says only what is true now.
   integration full gate follows those focused repairs and existing branch assembly, main USER
   merge only. Sharedclaim/source/evidence are in canonical HANDOFF; same shared memory.
 
+<<<<<<< HEAD
 - 2026-10-24, Codex 01a16a93 / win-naji: CLAIM shared full-gate closure BEFORE edits.
   Native preserved KR1gate336f and MV8gatec414 are both RED/source-unchanged: KR1A/B32568PASS,
   15FAIL/3collect/115skip,20NEWleg findings; MV8A/B32366PASS,12FAIL/3collect/115skip,14NEWleg
@@ -232,6 +241,8 @@ commit. History stays in git; this file says only what is true now.
   14existing/new risk+architecture paths, same6slotbound, no duplicate whole gate. Read result
   JSON before rerunning; full hardening/ARM/phaseacceptance OPEN. PR4/5/6/7/8 all unmerged.
 
+=======
+>>>>>>> 856dc85d0e57ef540f74520a7fb822c4ad0ae775
 - 2026-10-24, Codex 01a16a93 / win-naji: H1/H2 recovery SOURCE FROZEN, focused Windows
   GREEN; full Linux/phase acceptance OPEN. Original stopped hard/base/H1/H2 source and tests
   reused selectively after actual frozen baseline25assertion FAIL, no regeneration or lost work.
@@ -6834,8 +6845,11 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
+<<<<<<< HEAD
 | Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration | CLAIMED before merges; base9e0a31583 +published KR1/MV8/KR5/H1H2 refs. Shared49LinuxPASS; one costkernel semantic overlap under review. Focused resolution then ONE combined full gate; user merges main. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
+=======
+>>>>>>> 856dc85d0e57ef540f74520a7fb822c4ad0ae775
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT + handoff_audit/H1 + kr4_review/H2; codex/p4-hardening-recovery | Claim f6424c666 before source edits. SOURCE FROZEN; independent reviews CLOSED; Windows755distinct causal union, scoped toolsPASS. First focused Linux next; full gate/ARM/phase acceptance OPEN. Canonical gate sources unchanged; user merges main. |
 | KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93 / mv14c_review, branch codex/kr1-risk-recovery | Source336f8432f, independent20/20 secondmutants and1091file identity complete. DraftPR7 dependsPR4; full gate PID46756/exec69186 RUNNING. Do not repeat/restart it. |
 | MV8 OKX public REST/codec, final review repair | win-naji; Codex01a16a93 ROOT, branch codex/mv8-public-read | Sourcec41430baf after explicitcandleprefix fix;139distinctcases union,36affectedLinuxPASS. DraftPR6 dependsPR4; full gate PID21556/exec31832 RUNNING. Old source gate deliberately stopped, rawINFRA preserved. |

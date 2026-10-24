@@ -849,6 +849,40 @@
         "raw_text": "\n  - during generate phase (171.54 seconds):\n    - Typical runtimes: ~ 7-27 ms, of which ~ 1-2 ms in data generation\n    - 10000 passing, 0 failing, and 256 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 172.67s (0:02:52)\n\n"
       },
       "status": "NATIVE_PROPERTY_10000_GREEN"
+    },
+    {
+      "automatic_retries": 0,
+      "exit": 0,
+      "head": "97e636807182ccfc19058232b848c98509e4faf6",
+      "index": 26,
+      "log_sha256": "122fe296d5d94adc95dbb769fc5ed016f04dd36bcfc1205a494817ac12566db1",
+      "native_runtime": {
+        "machine": "x86_64",
+        "python": "3.14.8"
+      },
+      "native_summary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P4-CLOSE-97E\\source\\.cache\\linux-gate\\P4-THOROUGH37-P26\\run-0001\\summary.json",
+      "native_summary_sha256": "0eadb1a965d07064c86b9b3b0f0a84c3e3948828d03824667589bcb760c0c623",
+      "node": "tests/unit/risk/test_engine_limit_properties.py::test_amd6_a_working_value_above_its_ceiling_changes_no_answer",
+      "report": {
+        "deselected": 0,
+        "exit_status": 0,
+        "failures": [],
+        "outcomes": {
+          "passed": 1
+        },
+        "skips": {}
+      },
+      "source_unchanged": true,
+      "statistics": {
+        "generate": [
+          10000,
+          0,
+          115
+        ],
+        "max_examples_10000_stop": true,
+        "raw_text": "\n  - during generate phase (226.76 seconds):\n    - Typical runtimes: ~ 10-46 ms, of which ~ 1-2 ms in data generation\n    - 10000 passing, 0 failing, and 115 invalid test cases\n\n  - Stopped because settings.max_examples=10000\n\n\n1 passed in 227.98s (0:03:47)\n\n"
+      },
+      "status": "NATIVE_PROPERTY_10000_GREEN"
     }
   ],
   "status": "RUNNING",

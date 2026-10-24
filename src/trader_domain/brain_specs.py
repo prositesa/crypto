@@ -2,10 +2,10 @@
 
 "With which exact binary, arguments and environment is a provider's CLI run, how does its answer
 come back, and what may its sign-in screen show?" One frozen ``ProviderSpec`` per provider holds
-the answer as data. The runner in the trader-brain container (task B6) builds every command line
-and every child environment from it; core never sends a command line (brain plan section 5.2).
-``SPECS`` holds Claude, Gemini and ChatGPT now (brain plan wave 1, readme row "start with Claude
-and Gemini", plus wave 2.1 by task B13's Codex slice); tasks B14 and B15 add one row per provider.
+the answer as data. Brain AMENDMENT 6 makes the execution fields a pinned SUBSET mirror of
+SAFE_BOX's deciders.toml: attestd owns the actual command, environment and output pipes. This L0
+module neither imports nor reads SAFE_BOX. Core and runners never supply execution overrides.
+``SPECS`` holds Claude, Gemini, ChatGPT and Grok; tasks B14 and B15 add later provider rows.
 
 What a spec pins, and the evidence for it (CAPTURED: the redacted O2 transcripts of 2026-10-15,
 ``.cache/brain-design/captures/<provider>/``; DOC: a vendor page the plan cites; UNVERIFIED: not
@@ -63,6 +63,18 @@ BIN_ROOT: Final = "/data/bin"
 """Brain plan 3.1: the pinned official CLIs live under ``/data/bin/<id>/<version>/``."""
 BIN_DIR_TEMPLATE: Final = "/data/bin/{provider}/{version}/bin"
 """The directory of a pinned CLI's executables; also the first entry of the child's PATH."""
+DECIDERS_PROFILE_SHA256: Final = "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+"""AMENDMENT 6: literal byte pin of attestd/data/deciders.toml, checked by boundary tests.
+
+This is static provenance, never a release signature or an accepted CLI tree hash.
+"""
+DECIDERS_SUBSET_SHA256: Final = "70c2f09de2a2cffadc893487580b8176322d4689b5cadc03732109a47c3bb88b"
+"""Pin of the four-provider execution projection: binary, version, tree_sha256, argv, env,
+prompt_via, system_via and model_pattern. The canonical bytes are compact sorted ASCII JSON
+``{format: 1, profiles: {provider: fields}}`` plus one LF; an unknown tree stays None.
+Status, sign-in and parser evidence remain B5 metadata. UID, resource and custody authority
+stay exclusively in SAFE_BOX/IMAGE and are not copied into this subset.
+"""
 MAX_ARG_BYTES: Final = 131_071
 """Linux MAX_ARG_STRLEN with 4 KiB pages is 32 pages = 131072 bytes including the final NUL: the
 longest single argument (a prompt passed in the argument vector). Larger pages allow more; the
@@ -623,8 +635,6 @@ CODEX_ARGV: Final[tuple[str, ...]] = (
     "{model}",
     "--output-schema",
     "{schema_file}",
-    "-o",
-    "{last_file}",
 )
 """The production exec flag set of O2 case4 (CAPTURED: 0.162.1 accepts every one of these flags,
 and rejects an unknown one with exit 2 before any file is opened); ``exec -`` reads the prompt
@@ -632,7 +642,8 @@ from standard input. Brain plan C14: the sandbox is read-only and is never widen
 finding 2: ``-c features.unified_exec=false`` does not take effect in 0.162.1 and other
 tool-bearing features stay on, so the JSONL item-type lockdown is the real guard; the capture
 author's ``--disable``/``--ignore-user-config`` suggestions stay OUT of the argv until a capture
-of the pinned binary proves them."""
+of the pinned binary proves them. AMENDMENT 6/PC2-19 removes the captured -o/{last_file} pair:
+attestd reads the final JSONL message from its own pipe, never a provider-writable answer file."""
 
 CODEX_ERROR_TEXTS: Final[tuple[ErrorText, ...]] = (
     ErrorText(

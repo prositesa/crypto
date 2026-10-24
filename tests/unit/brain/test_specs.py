@@ -8,7 +8,11 @@ fails here. The ChatGPT tables of task B13's Codex slice are typed in by
 """
 
 import dataclasses
+import hashlib
+import json
 import re
+import tomllib
+from pathlib import Path
 from typing import Final
 
 import pytest
@@ -21,6 +25,8 @@ from trader_domain.brain_specs import (
     BASE_ENV,
     CLAUDE_SPEC,
     CODEX_SPEC,
+    DECIDERS_PROFILE_SHA256,
+    DECIDERS_SUBSET_SHA256,
     GROK_SPEC,
     MAX_ARG_BYTES,
     SPECS,
@@ -421,3 +427,78 @@ def test_what_is_still_unverified_is_named_with_the_step_that_settles_it() -> No
         assert all(re.search(r"\(B\d+", item) or "O2" in item for item in spec.unverified)
     assert any("login_url_hosts" in item for item in CLAUDE_SPEC.unverified)
     assert any("tree_sha256" in item for item in AGY_SPEC.unverified)
+
+
+# AMENDMENT 6 checks the static mirror here; L0 never opens or imports SAFE_BOX.
+DECIDERS_DATA: Final = Path(__file__).parents[3] / "src/trader_safebox/attestd/data/deciders.toml"
+DECIDERS_FIELDS: Final = (
+    "binary",
+    "version",
+    "tree_sha256",
+    "argv",
+    "env",
+    "prompt_via",
+    "system_via",
+    "model_pattern",
+)
+
+
+def _decider_subset() -> dict[str, object]:
+    data = tomllib.loads(DECIDERS_DATA.read_text(encoding="utf-8"))
+    profiles: dict[str, dict[str, object]] = {}
+    for row in data["profiles"]:
+        selected = {key: row[key] for key in DECIDERS_FIELDS}
+        if selected["tree_sha256"] == "":
+            selected["tree_sha256"] = None
+        profiles[row["provider"]] = selected
+    return {"format": 1, "profiles": profiles}
+
+
+def _b5_subset() -> dict[str, object]:
+    return {
+        "format": 1,
+        "profiles": {
+            provider.value: {
+                "binary": binary_path(spec),
+                "version": spec.version_pin,
+                "tree_sha256": spec.tree_sha256,
+                "argv": list(spec.argv_template),
+                "env": [list(pair) for pair in BASE_ENV + spec.env_required],
+                "prompt_via": spec.prompt_via.value,
+                "system_via": spec.system_via.value,
+                "model_pattern": spec.model_regex,
+            }
+            for provider, spec in SPECS.items()
+        },
+    }
+
+
+def _subset_bytes(subset: dict[str, object]) -> bytes:
+    return (
+        json.dumps(subset, sort_keys=True, ensure_ascii=True, separators=(",", ":")) + "\n"
+    ).encode("ascii")
+
+
+def test_the_authoritative_decider_profile_bytes_are_pinned() -> None:
+    assert DECIDERS_PROFILE_SHA256 == (
+        "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+    )
+    assert hashlib.sha256(DECIDERS_DATA.read_bytes()).hexdigest() == DECIDERS_PROFILE_SHA256
+
+
+def test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile() -> None:
+    assert {provider.value for provider in SPECS} == {
+        "claude_cli",
+        "agy_cli",
+        "codex_cli",
+        "grok_cli",
+    }
+    assert _b5_subset() == _decider_subset()
+
+
+def test_the_canonical_execution_subset_is_pinned_independently() -> None:
+    assert DECIDERS_SUBSET_SHA256 == (
+        "70c2f09de2a2cffadc893487580b8176322d4689b5cadc03732109a47c3bb88b"
+    )
+    assert hashlib.sha256(_subset_bytes(_decider_subset())).hexdigest() == DECIDERS_SUBSET_SHA256
+    assert hashlib.sha256(_subset_bytes(_b5_subset())).hexdigest() == DECIDERS_SUBSET_SHA256

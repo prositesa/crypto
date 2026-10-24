@@ -32,6 +32,12 @@ commit. History stays in git; this file says only what is true now.
   private-atomic kernels are reused; public5s flock/CRUD/init/rotation/prev+10backups/restore
   need their actual owner evidence. ROOT owns CLI/process_guard/integration planning; exact source
   claims must precede that implementation. Historical SI3 candidate1429 is not CORE acceptance.
+- **ROOT exact5 functional metadata paths are now CLAIMED** on the board; source only
+  after successfulsync. Only authorized fileformat CRED row, AEAD/HKDF fences and
+  independent pins; generic scanner/unrelated grants unchanged. KR4 format12 remains
+  cached: the preimage guard refused a moving errors dependency before any source
+  write. Wait for coherent sealed owner4/errors ABI, then apply both components once.
+  Existing shared Claude memory was updated in place to aff67f14 after PR17.
 - **Phase4 is CLOSED/published/merged PR9 bcdf167c2.** Retain accepted native pair,40x10k,H4,
   qualified ARM and literal exit API. Actual publicCHECK remains REJECTED; noLIVE authority.
 - **PR10/PR14 remain RED.** PR10 sourceb3dd/1291pins/raw02377b77 has6newStageA findings;
@@ -55,6 +61,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Linux L6 functional scope and import contracts | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLAIMED exact5 scope.py/test_tripwires.py/tests-unit-boundary-test_scope_rule.py/pyproject.toml/contracts.py, listed functional-metadata-claims receipt. Source AFTER successfulsync: only authorized one-row fileformat CRED grant, AEAD/HKDF import fences and independent pins. Generic scanner/unrelated grants/financial rules/old Windows fences unchanged. |
 | Linux platform reference reconciliation | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLOSED bounded documentation correction in this commit: ROOT14final05018c31/independentpeer971fd1c9. Exact13docs plus one matching contract display literal; current Windows/noVPS/laptop/provider-kill statements corrected, original research/answers locally historical. No runtime code or financial/authentication policy changes. Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
 | Linux L6 public transaction owner (A3) | win-naji; Codex01a16a93 ROOT / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE exact4 filevault.py/errors.py/test_file_vault_io.py/test_vault_states.py, b609e238 design/cached implementation under review. Claim released sync88210EXIT0. Reuse held authenticated reader/private atomic kernels; approved real5s Clock+25ms waits, authenticated generation restore, truthful postcommit states. FullCRUD/init/rotation/prev+10backup/restore/native acceptance remains OPEN. |
 | Linux runtime import-contract guidance | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLOSED bounded metadata correction: pyproject4a8dfab9; parsed TOML identical except1name+3guidance strings; fixture AST identical except matching name. No module lists, settings, dependencies, grants or bans changed. Independentpeer971fd1c9; Published/merged PR17 main1fecfae8; received here without runtime-source changes. |

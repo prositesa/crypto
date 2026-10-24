@@ -167,6 +167,19 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Kimi Code session kimi-p6 / win-naji: PHASE 6 CODEX CORPUS DELIVERED (9fb874d37 on
+  PR #13). codex_cli joined the S01-S26 fixture matrix + K01/K02 controls: CAPTURED S01 (success,
+  n=5840), S02 (schema-constrained n=0 — semantic mismatch is B2 grounding's, expectation honestly
+  OK at the CLI layer), S10 (dead-token call, NOT_SIGNED_IN via the captured 401 row), S11
+  (case1b), S24 (case4); quota/throttle cells stay CLI_ERROR (no codex quota text captured —
+  fail-closed is the evidence); S25 NOT_APPLICABLE (no API-key surface). Conformance 272 PASS;
+  full focused Windows 2327 PASS; ruff/mypy clean. RUNNING: focused Linux leg B
+  (P6-CHATGPT-CORPUS) on the updated branch. Phase 6 codex build work is now exhausted except the
+  FULL gate (3 slots, queued behind H4) and a future real quota capture. CLAIMED NEXT (balance
+  rule, B13 continuation): the Grok slice (captures/grok hold status/success/schema/invalid-flag
+  and version transcripts) — spec, parsers, corpus; Copilot's captures are only a README, its
+  capture rerun is noted for the next router session. No acceptance, no merge.
+
 - 2026-10-24, Kimi Code session kimi-p6 / win-naji: the user re-logged-in KIMI on the router to
   his dedicated account ("Logged in to managed:kimi-code"); re-verified with a fixed-number
   canary (`~/ai-probe/runs/kimi-fixed/`): exact echo, exit 0, no tool calls. The six-brain
@@ -7377,7 +7390,8 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice: spec, parsers, prep module, focused tests | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | SLICE 1 + capture-driven fixes DELIVERED 2026-10-24, DRAFT PR #13 (2d9dc1dc9 over post-PR4 main): CODEX_SPEC, codex JSONL/status parsers, chatgpt prep.py, scope_brain table + tripwires; 2239 focused PASS, ruff/mypy clean; O2 cases 1b/2 captured (token found REVOKED; signed-out call shape CAPTURED). Per-user-decision reviews batch later. OPEN: cases 2/3 rerun after the user's router re-login, then the fixture corpus + Linux gate. No phase acceptance, no merge. |
+| Phase 6 ChatGPT (codex_cli) provider, B13 Codex slice: spec, parsers, prep module, focused tests, fixture corpus | win-naji; Kimi Code session kimi-p6; branch kimi/p6-chatgpt-provider, worktree .claude/worktrees/kimi-p6-chatgpt | CODEX SLICE COMPLETE-PENDING-GATE 2026-10-24, DRAFT PR #13 (9fb874d37): spec, parsers, prep.py, scope_brain table, corpus S01-S26+K01/K02 (CAPTURED S01/S02/S10/S11/S24), mutation proofs; 2327 focused Windows PASS + conformance 272, ruff/mypy clean; focused Linux leg B running (P6-CHATGPT-CORPUS). OPEN: full gate (queued behind H4 slots) and a future real quota capture. Reviews batch later (user decision). No phase acceptance, no merge. |
+| B13 Grok (grok_cli) slice: spec, parsers, corpus | win-naji; Kimi Code session kimi-p6; same branch/worktree as the codex slice | CLAIMED 2026-10-24 (B13 continuation after the codex slice). Captures/grok hold status/success/schema/invalid-flag/version transcripts. Copilot captures missing (README only) — capture rerun noted for the next router session. |
 | P5 E0 independent guardrail preparation | win-naji; Codex01a16a93 ROOT; codex/p5-e0-guardrails | DEFERRED by latest Phase4 priority. Two-file guardrail-only WIP preserved,53 Windows focusedPASS; Ruff cleanup/full E0/Linux acceptance unfinished. No product code/grant/phase acceptance. |
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |

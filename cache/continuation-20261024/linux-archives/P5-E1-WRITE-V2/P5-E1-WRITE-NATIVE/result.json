@@ -1,0 +1,67 @@
+{
+  "head": "2c902aff3adfaa2f4f346e1393456c8a1aeec78b",
+  "exit": 0,
+  "source_files": 1288,
+  "source_unchanged": true,
+  "log_sha256": "030d43f0bce299ca8429d1bb21c2d0dfcdc589a1a73f35b6bdc11fd7a2a21bc9",
+  "properties": [
+    {
+      "node": "tests/unit/execution/test_oms_properties.py::test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+      "generate": [
+        10000,
+        0,
+        335
+      ],
+      "max_examples_10000_stop": true,
+      "raw_text": "\n  - during generate phase (16.73 seconds):\n    - Typical runtimes: ~ 0-1 ms, of which ~ 0-1 ms in data generation\n    - 10000 passing, 0 failing, and 335 invalid test cases\n    - Events:\n      * 91.98%, INDETERMINATE\n      * 2.27%, RATE_LIMITED\n      * 1.54%, ACCEPTED\n      * 0.88%, REJECTED\n      * 0.07%, NOT_SENT\n      * 0.01%, AUTH_OR_CLOCK\n      * 0.01%, STATE_CONFLICT\n\n  - Stopped because settings.max_examples=10000\n\n\n"
+    },
+    {
+      "node": "tests/unit/execution/test_oms_properties.py::test_op4_native_sent_body_never_turns_parse_uncertainty_into_success",
+      "generate": [
+        10000,
+        0,
+        553
+      ],
+      "max_examples_10000_stop": true,
+      "raw_text": "\n  - during generate phase (12.89 seconds):\n    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation\n    - 10000 passing, 0 failing, and 553 invalid test cases\n    - Events:\n      * 94.73%, INDETERMINATE\n      * 0.02%, ACCEPTED\n      * 0.01%, REJECTED\n\n  - Stopped because settings.max_examples=10000\n\n\n426 passed in 31.57s\n\n"
+    }
+  ],
+  "automatic_retries": 0,
+  "full_phase_acceptance": false,
+  "status": "FOCUSED_AND_NEW_OP4_TWO_10000_GREEN",
+  "native": {
+    "started_utc": "2026-10-24T20:19:16.902604+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 175532,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.2,
+        "tail": "{\"files\": 1288, \"directories\": 136, \"skipped\": 0}",
+        "files": 1288,
+        "directories": 136,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 34.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 426
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  }
+}

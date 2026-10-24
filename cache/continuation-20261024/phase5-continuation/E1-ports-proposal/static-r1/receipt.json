@@ -1,0 +1,75 @@
+{
+  "after": {
+    "src/trader_domain/venue_models.py": "18f34760c6a7b1d528365976bc357cf360ac75c95558ee5b45510b2276874b27",
+    "src/trader_domain/venue_ports.py": "2e5f7ebd069ea800f5e348933a704c74c086236f9f1473c3e265511b90f66e6a",
+    "tests/unit/execution/test_venue_models.py": "3bb56a19d320dc7072330f5cd4550cb4b378a46dc3b85338b8ea0e720fbc31a1",
+    "tests/unit/execution/test_venue_ports.py": "b6603251014f7981e313343b1977a1ba153acb769d65201a6e85b8d346b03e1a"
+  },
+  "before": {
+    "src/trader_domain/venue_models.py": "0ee711e4bdaa5c78e60d9d6b55463ebf87858a9186a89f2436dca47bd2c7c09e",
+    "src/trader_domain/venue_ports.py": "78979bd30f3121f4cb3ae7db7ef8119df01cfc3e257a5313f65f6f969596c019",
+    "tests/unit/execution/test_venue_models.py": "1ee08dd61640a17f9d3c3202b1453a176357f05bbfc65ac1dcf3cad3deae5246",
+    "tests/unit/execution/test_venue_ports.py": "33d9548a09954f747e748ab933592dbbfa443acc62b017ec75c29ae8d0482868"
+  },
+  "native_runs": 0,
+  "pytest_runs": 0,
+  "results": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "src/trader_domain/venue_models.py",
+        "src/trader_domain/venue_ports.py",
+        "tests/unit/execution/test_venue_models.py",
+        "tests/unit/execution/test_venue_ports.py"
+      ],
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r1\\format.log",
+      "returncode": 0,
+      "seconds": 2.132,
+      "sha256": "779cd08be038ac289c50927416d74769a286b3d89191260af669534feb28cf68",
+      "tool": "format"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "src/trader_domain/venue_models.py",
+        "src/trader_domain/venue_ports.py",
+        "tests/unit/execution/test_venue_models.py",
+        "tests/unit/execution/test_venue_ports.py"
+      ],
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r1\\ruff.log",
+      "returncode": 1,
+      "seconds": 0.286,
+      "sha256": "578dc1bd512d6de1a97e0df8cd029e24e5d70e834b0e0dc5e32004e7cab97a7a",
+      "tool": "ruff"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r1\\mypy-cache",
+        "src/trader_domain/venue_models.py",
+        "src/trader_domain/venue_ports.py",
+        "tests/unit/execution/test_venue_models.py",
+        "tests/unit/execution/test_venue_ports.py"
+      ],
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-ports-proposal\\static-r1\\mypy.log",
+      "returncode": 1,
+      "seconds": 9.938,
+      "sha256": "83b798d14b82b1d6020aeca3036797aeca7f0e79247f68be517080edb8d2a963",
+      "tool": "mypy"
+    }
+  ],
+  "status": "STATIC_RED"
+}

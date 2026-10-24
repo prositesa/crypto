@@ -1,0 +1,880 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_domain\venue_models.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from dataclasses import dataclass, field, replace
+10 | | from decimal import Decimal
+11 | | from enum import StrEnum
+12 | | from typing import Annotated, Final, Literal, Self, cast
+13 | |
+14 | | from pydantic import (
+15 | |     AfterValidator,
+16 | |     BaseModel,
+17 | |     ConfigDict,
+18 | |     Field,
+19 | |     StrictBool,
+20 | |     StrictInt,
+21 | |     StrictStr,
+22 | |     field_validator,
+23 | |     model_validator,
+24 | | )
+25 | |
+26 | | from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
+27 | | from trader_domain.exchange_models import (
+28 | |     AlgoStatus,
+29 | |     ApiTradingStatus,
+30 | |     MarginType,
+31 | |     OrderKind as OrderStore,
+32 | |     OrderStatus,
+33 | |     OrderType as AlgoType,
+34 | |     Side as OrderSide,
+35 | |     TimeInForce as Tif,
+36 | |     WorkingType as ObservedWorkingType,
+37 | | )
+38 | | from trader_domain.exec_ids import DispatchKey, Ownership, OWN_CLIENT_ID_RE
+39 | | from trader_domain.guard_wire import (
+40 | |     GateEnvelope as GateEnvelope,
+41 | |     GateOutcome as GateOutcome,
+42 | |     GateRefusal as GateRefusal,
+43 | |     GuardCode,
+44 | |     NotReadyReason,
+45 | |     RefusalKind,
+46 | | )
+47 | | from trader_domain.outcomes import ClassifiedOutcome, ClassifiedWriteOutcome, OutcomeClass
+48 | | from trader_domain.risk_codes import RiskCode
+49 | | from trader_domain.risk_inputs import BracketTable
+50 | | from trader_domain.risk_intent import (
+51 | |     MarginPreference,
+52 | |     OrderKind as OrderType,
+53 | |     RiskBook,
+54 | |     WorkingType as WorkingType,
+55 | | )
+56 | | from trader_domain.risk_limits import LeverageCap
+57 | | from trader_domain.venues import InstrumentKey, VenueId, venue_of
+   | |_________________________________________________________________^
+58 |
+59 |   __all__ = (
+   |
+help: Organize imports
+   |
+30 |     MarginType,
+31 +     OrderStatus,
+32 + )
+33 + from trader_domain.exchange_models import (
+34 |     OrderKind as OrderStore,
+   -     OrderStatus,
+35 + )
+36 + from trader_domain.exchange_models import (
+37 |     OrderType as AlgoType,
+38 + )
+39 + from trader_domain.exchange_models import (
+40 |     Side as OrderSide,
+41 + )
+42 + from trader_domain.exchange_models import (
+43 |     TimeInForce as Tif,
+44 + )
+45 + from trader_domain.exchange_models import (
+46 |     WorkingType as ObservedWorkingType,
+47 | )
+   - from trader_domain.exec_ids import DispatchKey, Ownership, OWN_CLIENT_ID_RE
+48 + from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, Ownership
+49 | from trader_domain.guard_wire import (
+50 |     GateEnvelope as GateEnvelope,
+51 + )
+52 + from trader_domain.guard_wire import (
+53 |     GateOutcome as GateOutcome,
+54 + )
+55 + from trader_domain.guard_wire import (
+56 |     GateRefusal as GateRefusal,
+57 + )
+58 + from trader_domain.guard_wire import (
+59 |     GuardCode,
+--------------------------------------------------------------------------------
+67 |     MarginPreference,
+68 +     RiskBook,
+69 + )
+70 + from trader_domain.risk_intent import (
+71 |     OrderKind as OrderType,
+   -     RiskBook,
+72 + )
+73 + from trader_domain.risk_intent import (
+74 |     WorkingType as WorkingType,
+   |
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader_domain\venue_models.py:40:5
+   |
+38 | from trader_domain.exec_ids import DispatchKey, Ownership, OWN_CLIENT_ID_RE
+39 | from trader_domain.guard_wire import (
+40 |     GateEnvelope as GateEnvelope,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+41 |     GateOutcome as GateOutcome,
+42 |     GateRefusal as GateRefusal,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader_domain\venue_models.py:41:5
+   |
+39 | from trader_domain.guard_wire import (
+40 |     GateEnvelope as GateEnvelope,
+41 |     GateOutcome as GateOutcome,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+42 |     GateRefusal as GateRefusal,
+43 |     GuardCode,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader_domain\venue_models.py:42:5
+   |
+40 |     GateEnvelope as GateEnvelope,
+41 |     GateOutcome as GateOutcome,
+42 |     GateRefusal as GateRefusal,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+43 |     GuardCode,
+44 |     NotReadyReason,
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader_domain\venue_models.py:54:5
+   |
+52 |     OrderKind as OrderType,
+53 |     RiskBook,
+54 |     WorkingType as WorkingType,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+55 | )
+56 | from trader_domain.risk_limits import LeverageCap
+   |
+help: Remove import alias
+
+collapsible-if: [*] Use a single `if` statement instead of nested `if` statements
+   --> src\trader_domain\venue_models.py:567:9
+    |
+565 |                   "configuration instrument and scope must name the same listing segment"
+566 |               )
+567 | /         if self.brackets is not None:
+568 | |             if self.brackets.key != self.key:
+    | |_____________________________________________^
+569 |                   raise ValueError("the native bracket table must belong to the requested instrument")
+570 |           return self
+    |
+help: Combine `if` statements using `and`
+    |
+566 |             )
+    -         if self.brackets is not None:
+    -             if self.brackets.key != self.key:
+    -                 raise ValueError("the native bracket table must belong to the requested instrument")
+567 +         if self.brackets is not None and self.brackets.key != self.key:
+568 +             raise ValueError("the native bracket table must belong to the requested instrument")
+569 |         return self
+    |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> src\trader_domain\venue_models.py:702:9
+    |
+700 |           if isinstance(self.native_code, str):
+701 |               _text(self.native_code)
+702 | /         if self.native_code is not None and outcome.exchange_code is not None:
+703 | |             if type(self.native_code) is not int or self.native_code != outcome.exchange_code:
+    | |______________________________________________________________________________________________^
+704 |                   raise ValueError("native_code must agree with the existing native integer code")
+705 |           snapshot = _copy_snapshot(self.snapshot)
+    |
+help: Combine `if` statements using `and`
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> src\trader_domain\venue_models.py:718:51
+    |
+716 |                     )
+717 |         object.__setattr__(self, "outcome", outcome)
+718 |         object.__setattr__(self, "snapshot", cast(T | None, snapshot))
+    |                                                   ^^^^^^^^
+719 |
+720 |     @property
+    |
+help: Add quotes
+    |
+717 |         object.__setattr__(self, "outcome", outcome)
+    -         object.__setattr__(self, "snapshot", cast(T | None, snapshot))
+718 +         object.__setattr__(self, "snapshot", cast("T | None", snapshot))
+719 |
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_domain\venue_ports.py:12:1
+   |
+10 |   """
+11 |
+12 | / from dataclasses import dataclass
+13 | | from typing import Protocol
+14 | |
+15 | | from trader_domain.exec_ids import DispatchKey
+16 | | from trader_domain.risk_inputs import BracketTable
+17 | | from trader_domain.venue_models import (
+18 | |     AlgoRequest,
+19 | |     AmendRequest,
+20 | |     CancelRequest,
+21 | |     OrderRequest,
+22 | |     SettingRequest,
+23 | |     VenueAlgo,
+24 | |     VenueBalance,
+25 | |     VenueCapabilities as VenueCapabilities,
+26 | |     VenueConfig,
+27 | |     VenueFill,
+28 | |     VenueIncome,
+29 | |     VenueOrder,
+30 | |     VenuePosition,
+31 | |     VenueResult,
+32 | |     VenueScope,
+33 | | )
+34 | | from trader_domain.venues import InstrumentKey
+   | |______________________________________________^
+help: Organize imports
+   |
+24 |     VenueBalance,
+   -     VenueCapabilities as VenueCapabilities,
+25 |     VenueConfig,
+--------------------------------------------------------------------------------
+32 | )
+33 + from trader_domain.venue_models import (
+34 +     VenueCapabilities as VenueCapabilities,
+35 + )
+36 | from trader_domain.venues import InstrumentKey
+   |
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader_domain\venue_ports.py:25:5
+   |
+23 |     VenueAlgo,
+24 |     VenueBalance,
+25 |     VenueCapabilities as VenueCapabilities,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |     VenueConfig,
+27 |     VenueFill,
+   |
+help: Remove import alias
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\execution\test_venue_models.py:3:1
+   |
+ 1 |   """E1 native records: exact scope, explicit requests, and preserved observed facts."""
+ 2 |
+ 3 | / from dataclasses import FrozenInstanceError
+ 4 | | from decimal import Decimal, localcontext
+ 5 | |
+ 6 | | import pytest
+ 7 | | from pydantic import ValidationError
+ 8 | |
+ 9 | | from trader_domain import exchange_models, guard_wire, risk_intent, venue_models as vm
+10 | | from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
+11 | | from trader_domain.exec_ids import (
+12 | |     BookLetter,
+13 | |     ClientIdRole,
+14 | |     DispatchKey,
+15 | |     DispatchPurpose,
+16 | |     Ownership,
+17 | |     client_id,
+18 | | )
+19 | | from trader_domain.outcomes import (
+20 | |     ClassifiedOutcome,
+21 | |     ClassifiedWriteOutcome,
+22 | |     OutcomeClass,
+23 | |     classify_read_outcome,
+24 | |     classify_write_outcome,
+25 | | )
+26 | | from trader_domain.risk_codes import RiskCode
+27 | | from trader_domain.risk_inputs import BracketBasis, BracketSource, BracketTable, BracketTier
+28 | | from trader_domain.risk_intent import RiskBook
+29 | | from trader_domain.venues import InstrumentKey, VenueId, venue_of
+   | |_________________________________________________________________^
+30 |
+31 |   D = Decimal
+   |
+help: Organize imports
+   |
+8  |
+   - from trader_domain import exchange_models, guard_wire, risk_intent, venue_models as vm
+9  + from trader_domain import exchange_models, guard_wire, risk_intent
+10 + from trader_domain import venue_models as vm
+11 | from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
+   |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\execution\test_venue_models.py:153:9
+    |
+151 |     assert (value.book, value.venue_id, value.segment) == (book, venue_of(segment), segment)
+152 |     with pytest.raises(ValidationError, match="frozen_instance"):
+153 |         setattr(value, "book", RiskBook.PAPER)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+    |
+152 |     with pytest.raises(ValidationError, match="frozen_instance"):
+    -         setattr(value, "book", RiskBook.PAPER)
+153 +         value.book = RiskBook.PAPER
+154 |
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\execution\test_venue_models.py:157:5
+    |
+156 | @pytest.mark.parametrize(
+157 |     "field,value",
+    |     ^^^^^^^^^^^^^
+158 |     [
+159 |         ("book", "LIVE"),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:181:5
+    |
+179 | def test_a_market_order_has_no_invented_price_or_time_in_force() -> None:
+180 |     value = order(order_type=vm.OrderType.MARKET, price=None, tif=None)
+181 |     assert value.price is None and value.tif is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+182 |     with pytest.raises(ValidationError, match="MARKET has neither"):
+183 |         order(order_type=vm.OrderType.MARKET)
+    |
+help: Break down assertion into multiple parts
+    |
+180 |     value = order(order_type=vm.OrderType.MARKET, price=None, tif=None)
+    -     assert value.price is None and value.tif is None
+181 +     assert value.price is None
+182 +     assert value.tif is None
+183 |     with pytest.raises(ValidationError, match="MARKET has neither"):
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\execution\test_venue_models.py:197:5
+    |
+196 | @pytest.mark.parametrize(
+197 |     "field,value",
+    |     ^^^^^^^^^^^^^
+198 |     [
+199 |         ("side", vm.OrderSide.UNKNOWN),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:262:5
+    |
+260 |     assert value.key.symbol == "BTCUSDT"
+261 |     assert value.dispatch_key.attempt == 0
+262 |     assert value.key is not key and value.dispatch_key is not dispatch
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+263 |     with pytest.raises(ValidationError, match="frozen_instance"):
+264 |         setattr(value, "quantity", D("2"))
+    |
+help: Break down assertion into multiple parts
+    |
+261 |     assert value.dispatch_key.attempt == 0
+    -     assert value.key is not key and value.dispatch_key is not dispatch
+262 +     assert value.key is not key
+263 +     assert value.dispatch_key is not dispatch
+264 |     with pytest.raises(ValidationError, match="frozen_instance"):
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\execution\test_venue_models.py:264:9
+    |
+262 |     assert value.key is not key and value.dispatch_key is not dispatch
+263 |     with pytest.raises(ValidationError, match="frozen_instance"):
+264 |         setattr(value, "quantity", D("2"))
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+    |
+263 |     with pytest.raises(ValidationError, match="frozen_instance"):
+    -         setattr(value, "quantity", D("2"))
+264 +         value.quantity = D("2")
+265 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:269:5
+    |
+267 | def test_whole_position_cover_and_quantity_fallback_remain_distinct() -> None:
+268 |     whole = algo()
+269 |     assert whole.close_position and whole.quantity is None and not whole.reduce_only
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+270 |     quantity = algo(close_position=False, quantity=D("2"), reduce_only=True)
+271 |     assert quantity.quantity == D("2") and quantity.reduce_only
+    |
+help: Break down assertion into multiple parts
+    |
+268 |     whole = algo()
+    -     assert whole.close_position and whole.quantity is None and not whole.reduce_only
+269 +     assert whole.close_position and whole.quantity is None
+270 +     assert not whole.reduce_only
+271 |     quantity = algo(close_position=False, quantity=D("2"), reduce_only=True)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:271:5
+    |
+269 |     assert whole.close_position and whole.quantity is None and not whole.reduce_only
+270 |     quantity = algo(close_position=False, quantity=D("2"), reduce_only=True)
+271 |     assert quantity.quantity == D("2") and quantity.reduce_only
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+272 |     with pytest.raises(ValidationError, match="without quantity/reduceOnly"):
+273 |         algo(quantity=D("2"))
+    |
+help: Break down assertion into multiple parts
+    |
+270 |     quantity = algo(close_position=False, quantity=D("2"), reduce_only=True)
+    -     assert quantity.quantity == D("2") and quantity.reduce_only
+271 +     assert quantity.quantity == D("2")
+272 +     assert quantity.reduce_only
+273 |     with pytest.raises(ValidationError, match="without quantity/reduceOnly"):
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:285:5
+    |
+283 |         algo_type=kind, close_position=False, quantity=D("1"), limit_price=D("89"), tif=vm.Tif.GTC
+284 |     )
+285 |     assert row.limit_price == D("89") and row.trigger_price == D("90")
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+286 |     with pytest.raises(ValidationError, match="explicit limit price"):
+287 |         algo(algo_type=kind, close_position=False, quantity=D("1"))
+    |
+help: Break down assertion into multiple parts
+    |
+284 |     )
+    -     assert row.limit_price == D("89") and row.trigger_price == D("90")
+285 +     assert row.limit_price == D("89")
+286 +     assert row.trigger_price == D("90")
+287 |     with pytest.raises(ValidationError, match="explicit limit price"):
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:299:5
+    |
+297 |         activation_price=None,
+298 |     )
+299 |     assert row.trigger_price is None and row.callback_rate == D("0.5")
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+300 |     with pytest.raises(ValidationError, match="no fixed trigger"):
+301 |         algo(
+    |
+help: Break down assertion into multiple parts
+    |
+298 |     )
+    -     assert row.trigger_price is None and row.callback_rate == D("0.5")
+299 +     assert row.trigger_price is None
+300 +     assert row.callback_rate == D("0.5")
+301 |     with pytest.raises(ValidationError, match="no fixed trigger"):
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\execution\test_venue_models.py:331:5
+    |
+330 | @pytest.mark.parametrize(
+331 |     "field,value",
+    |     ^^^^^^^^^^^^^
+332 |     [
+333 |         ("algo_type", vm.AlgoType.MARKET),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:426:5
+    |
+424 |         )
+425 |     assert fill.quantity == D("0.123456789")
+426 |     assert fill.commission == D("-0.00012345") and fill.realized_pnl == D("-17.123456789")
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+427 |     assert fill.trade_id == "0007" and fill.order_id == "00017"
+428 |     assert fill.ownership is Ownership.EXCHANGE_ADL
+    |
+help: Break down assertion into multiple parts
+    |
+425 |     assert fill.quantity == D("0.123456789")
+    -     assert fill.commission == D("-0.00012345") and fill.realized_pnl == D("-17.123456789")
+426 +     assert fill.commission == D("-0.00012345")
+427 +     assert fill.realized_pnl == D("-17.123456789")
+428 |     assert fill.trade_id == "0007" and fill.order_id == "00017"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:427:5
+    |
+425 |     assert fill.quantity == D("0.123456789")
+426 |     assert fill.commission == D("-0.00012345") and fill.realized_pnl == D("-17.123456789")
+427 |     assert fill.trade_id == "0007" and fill.order_id == "00017"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+428 |     assert fill.ownership is Ownership.EXCHANGE_ADL
+429 |     assert balance.wallet_balance == D("-1.23456789") and balance.available_balance is None
+    |
+help: Break down assertion into multiple parts
+    |
+426 |     assert fill.commission == D("-0.00012345") and fill.realized_pnl == D("-17.123456789")
+    -     assert fill.trade_id == "0007" and fill.order_id == "00017"
+427 +     assert fill.trade_id == "0007"
+428 +     assert fill.order_id == "00017"
+429 |     assert fill.ownership is Ownership.EXCHANGE_ADL
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:429:5
+    |
+427 |     assert fill.trade_id == "0007" and fill.order_id == "00017"
+428 |     assert fill.ownership is Ownership.EXCHANGE_ADL
+429 |     assert balance.wallet_balance == D("-1.23456789") and balance.available_balance is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+430 |     flat = position()
+431 |     assert flat.signed_quantity == 0 and flat.entry_price is None and flat.mark_price is None
+    |
+help: Break down assertion into multiple parts
+    |
+428 |     assert fill.ownership is Ownership.EXCHANGE_ADL
+    -     assert balance.wallet_balance == D("-1.23456789") and balance.available_balance is None
+429 +     assert balance.wallet_balance == D("-1.23456789")
+430 +     assert balance.available_balance is None
+431 |     flat = position()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:431:5
+    |
+429 |     assert balance.wallet_balance == D("-1.23456789") and balance.available_balance is None
+430 |     flat = position()
+431 |     assert flat.signed_quantity == 0 and flat.entry_price is None and flat.mark_price is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+432 |     assert position(leverage=999).leverage == 999  # Read facts are not a request leverage cap.
+    |
+help: Break down assertion into multiple parts
+    |
+430 |     flat = position()
+    -     assert flat.signed_quantity == 0 and flat.entry_price is None and flat.mark_price is None
+431 +     assert flat.signed_quantity == 0 and flat.entry_price is None
+432 +     assert flat.mark_price is None
+433 |     assert position(leverage=999).leverage == 999  # Read facts are not a request leverage cap.
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:441:5
+    |
+439 |     native = quantity_unit_of(segment)
+440 |     row = position(scope=own_scope, key=key, qty_unit=native)
+441 |     assert row.scope.segment is segment and row.qty_unit is native
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+442 |     wrong = next(unit for unit in QuantityUnit if unit is not native)
+443 |     with pytest.raises(ValidationError, match="quantity unit"):
+    |
+help: Break down assertion into multiple parts
+    |
+440 |     row = position(scope=own_scope, key=key, qty_unit=native)
+    -     assert row.scope.segment is segment and row.qty_unit is native
+441 +     assert row.scope.segment is segment
+442 +     assert row.qty_unit is native
+443 |     wrong = next(unit for unit in QuantityUnit if unit is not native)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:487:5
+    |
+485 |         ownership=Ownership.FOREIGN,
+486 |     )
+487 |     assert normal.order_id == "000123" and conditional.algo_id == "000124"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+488 |     assert normal.status is vm.OrderStatus.UNKNOWN and conditional.child_order_id is None
+489 |     with pytest.raises(ValidationError, match="cannot exceed"):
+    |
+help: Break down assertion into multiple parts
+    |
+486 |     )
+    -     assert normal.order_id == "000123" and conditional.algo_id == "000124"
+487 +     assert normal.order_id == "000123"
+488 +     assert conditional.algo_id == "000124"
+489 |     assert normal.status is vm.OrderStatus.UNKNOWN and conditional.child_order_id is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:488:5
+    |
+486 |     )
+487 |     assert normal.order_id == "000123" and conditional.algo_id == "000124"
+488 |     assert normal.status is vm.OrderStatus.UNKNOWN and conditional.child_order_id is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+489 |     with pytest.raises(ValidationError, match="cannot exceed"):
+490 |         vm.VenueOrder.model_validate({**normal.model_dump(), "executed_quantity": D("3")})
+    |
+help: Break down assertion into multiple parts
+    |
+487 |     assert normal.order_id == "000123" and conditional.algo_id == "000124"
+    -     assert normal.status is vm.OrderStatus.UNKNOWN and conditional.child_order_id is None
+488 +     assert normal.status is vm.OrderStatus.UNKNOWN
+489 +     assert conditional.child_order_id is None
+490 |     with pytest.raises(ValidationError, match="cannot exceed"):
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:512:5
+    |
+510 | def test_config_is_tagged_without_replacing_unknown_facts_by_defaults() -> None:
+511 |     row = config(vm.ConfigKind.SYMBOL_CONFIG)
+512 |     assert row.leverage is None and row.margin_type is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+513 |     assert (
+514 |         config(vm.ConfigKind.POSITION_MODE, key=None, dual_side_position=False).dual_side_position
+    |
+help: Break down assertion into multiple parts
+    |
+511 |     row = config(vm.ConfigKind.SYMBOL_CONFIG)
+    -     assert row.leverage is None and row.margin_type is None
+512 +     assert row.leverage is None
+513 +     assert row.margin_type is None
+514 |     assert (
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:533:5
+    |
+531 |     )
+532 |     row = config(vm.ConfigKind.TRADING_STATUS, key=None, trading_status=native)
+533 |     assert row.trading_status == native and row.trading_status is not native
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+534 |     assert row.trading_status is not None
+535 |     assert row.trading_status.as_of_utc_ns == 1
+    |
+help: Break down assertion into multiple parts
+    |
+532 |     row = config(vm.ConfigKind.TRADING_STATUS, key=None, trading_status=native)
+    -     assert row.trading_status == native and row.trading_status is not native
+533 +     assert row.trading_status == native
+534 +     assert row.trading_status is not native
+535 |     assert row.trading_status is not None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:555:5
+    |
+553 |     )
+554 |     row = config(vm.ConfigKind.BRACKETS, brackets=table)
+555 |     assert row.brackets == table and row.brackets is not table
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+556 |     object.__setattr__(table, "symbol", "ETHUSDT")
+557 |     assert row.brackets is not None and row.brackets.symbol == "BTCUSDT"
+    |
+help: Break down assertion into multiple parts
+    |
+554 |     row = config(vm.ConfigKind.BRACKETS, brackets=table)
+    -     assert row.brackets == table and row.brackets is not table
+555 +     assert row.brackets == table
+556 +     assert row.brackets is not table
+557 |     object.__setattr__(table, "symbol", "ETHUSDT")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:557:5
+    |
+555 |     assert row.brackets == table and row.brackets is not table
+556 |     object.__setattr__(table, "symbol", "ETHUSDT")
+557 |     assert row.brackets is not None and row.brackets.symbol == "BTCUSDT"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+556 |     object.__setattr__(table, "symbol", "ETHUSDT")
+    -     assert row.brackets is not None and row.brackets.symbol == "BTCUSDT"
+557 +     assert row.brackets is not None
+558 +     assert row.brackets.symbol == "BTCUSDT"
+559 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:563:5
+    |
+561 |     row = vm.VenueCapabilities(scope=scope())
+562 |     assert row.close_position_stop is vm.CapabilityStatus.UNVERIFIED
+563 |     assert row.preplaced_stop == "UNPROVEN" and row.dead_man is False
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+564 |     assert not any(
+565 |         (
+    |
+help: Break down assertion into multiple parts
+    |
+562 |     assert row.close_position_stop is vm.CapabilityStatus.UNVERIFIED
+    -     assert row.preplaced_stop == "UNPROVEN" and row.dead_man is False
+563 +     assert row.preplaced_stop == "UNPROVEN"
+564 +     assert row.dead_man is False
+565 |     assert not any(
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:593:5
+    |
+591 |     read = classify_read_outcome(http_status=200)
+592 |     result = vm.VenueResult(read, position())
+593 |     assert result.exch_code is None and result.outcome == read and result.outcome is not read
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+594 |     write = classify_write_outcome(
+595 |         segment=ContractVenue.USD_M, http_status=400, exchange_code=-2019
+    |
+help: Break down assertion into multiple parts
+    |
+592 |     result = vm.VenueResult(read, position())
+    -     assert result.exch_code is None and result.outcome == read and result.outcome is not read
+593 +     assert result.exch_code is None and result.outcome == read
+594 +     assert result.outcome is not read
+595 |     write = classify_write_outcome(
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:599:5
+    |
+597 |     rejected: vm.VenueResult[vm.VenuePosition] = vm.VenueResult(write, None, native_code=-2019)
+598 |     assert rejected.outcome.exchange_code == -2019
+599 |     assert rejected.exch_code is write.reason_code and isinstance(rejected.exch_code, RiskCode)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+600 |     assert rejected.snapshot is None
+601 |     with pytest.raises(FrozenInstanceError):
+    |
+help: Break down assertion into multiple parts
+    |
+598 |     assert rejected.outcome.exchange_code == -2019
+    -     assert rejected.exch_code is write.reason_code and isinstance(rejected.exch_code, RiskCode)
+599 +     assert rejected.exch_code is write.reason_code
+600 +     assert isinstance(rejected.exch_code, RiskCode)
+601 |     assert rejected.snapshot is None
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\execution\test_venue_models.py:602:9
+    |
+600 |     assert rejected.snapshot is None
+601 |     with pytest.raises(FrozenInstanceError):
+602 |         setattr(rejected, "native_code", "changed")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+    |
+601 |     with pytest.raises(FrozenInstanceError):
+    -         setattr(rejected, "native_code", "changed")
+602 +         rejected.native_code = "changed"
+603 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_models.py:643:5
+    |
+641 |     result = vm.VenueResult(classify_read_outcome(http_status=200), (native,))
+642 |     object.__setattr__(native, "signed_quantity", D("2"))
+643 |     assert result.snapshot is not None and result.snapshot[0].signed_quantity == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+644 |     with pytest.raises(TypeError, match="immutable native record"):
+645 |         vm.VenueResult(classify_read_outcome(http_status=200), [position()])
+    |
+help: Break down assertion into multiple parts
+    |
+642 |     object.__setattr__(native, "signed_quantity", D("2"))
+    -     assert result.snapshot is not None and result.snapshot[0].signed_quantity == 0
+643 +     assert result.snapshot is not None
+644 +     assert result.snapshot[0].signed_quantity == 0
+645 |     with pytest.raises(TypeError, match="immutable native record"):
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\execution\test_venue_ports.py:3:1
+   |
+ 1 |   """E1 protocol vocabulary and dispatcher capability ownership, without an adapter."""
+ 2 |
+ 3 | / import ast
+ 4 | | from dataclasses import FrozenInstanceError
+ 5 | | import inspect
+ 6 | | from pathlib import Path
+ 7 | | from typing import get_type_hints
+ 8 | |
+ 9 | | import pytest
+10 | |
+11 | | from tests.architecture.rules.exec_static import scan_exec_boundaries
+12 | | from trader_domain import venue_models as vm, venue_ports as ports
+13 | | from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+14 | | from trader_domain.risk_inputs import BracketTable
+   | |__________________________________________________^
+15 |
+16 |   READS = frozenset(
+   |
+help: Organize imports
+   |
+3  | import ast
+4  + import inspect
+5  | from dataclasses import FrozenInstanceError
+   - import inspect
+6  | from pathlib import Path
+--------------------------------------------------------------------------------
+11 | from tests.architecture.rules.exec_static import scan_exec_boundaries
+   - from trader_domain import venue_models as vm, venue_ports as ports
+12 + from trader_domain import venue_models as vm
+13 + from trader_domain import venue_ports as ports
+14 | from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\unit\execution\test_venue_ports.py:82:26
+   |
+82 | @pytest.mark.parametrize("name,request_type", sorted(WRITES.items()))
+   |                          ^^^^^^^^^^^^^^^^^^^
+83 | def test_writes_take_the_dispatch_token_first_and_a_typed_request_next(
+84 |     name: str, request_type: type[object]
+   |
+help: Use a `tuple` for the first argument
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_ports.py:105:9
+    |
+103 |     for protocol in (ports.VenueReads, ports.VenueWrites):
+104 |         descriptor = vars(protocol)["scope"]
+105 |         assert isinstance(descriptor, property) and descriptor.fget is not None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+106 |         assert get_type_hints(descriptor.fget)["return"] is vm.VenueScope
+    |
+help: Break down assertion into multiple parts
+    |
+104 |         descriptor = vars(protocol)["scope"]
+    -         assert isinstance(descriptor, property) and descriptor.fget is not None
+105 +         assert isinstance(descriptor, property)
+106 +         assert descriptor.fget is not None
+107 |         assert get_type_hints(descriptor.fget)["return"] is vm.VenueScope
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\execution\test_venue_ports.py:113:5
+    |
+111 |     token = ports.DispatchToken(key)
+112 |     object.__setattr__(key, "attempt", 2)
+113 |     assert token.key.attempt == 0 and token.key is not key
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |     with pytest.raises(FrozenInstanceError):
+115 |         setattr(token, "key", key)
+    |
+help: Break down assertion into multiple parts
+    |
+112 |     object.__setattr__(key, "attempt", 2)
+    -     assert token.key.attempt == 0 and token.key is not key
+113 +     assert token.key.attempt == 0
+114 +     assert token.key is not key
+115 |     with pytest.raises(FrozenInstanceError):
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\execution\test_venue_ports.py:115:9
+    |
+113 |     assert token.key.attempt == 0 and token.key is not key
+114 |     with pytest.raises(FrozenInstanceError):
+115 |         setattr(token, "key", key)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 |     with pytest.raises(TypeError, match="native DispatchKey"):
+117 |         ports.DispatchToken("not-a-capability")  # type: ignore[arg-type]
+    |
+help: Replace `setattr` with assignment
+    |
+114 |     with pytest.raises(FrozenInstanceError):
+    -         setattr(token, "key", key)
+115 +         token.key = key
+116 |     with pytest.raises(TypeError, match="native DispatchKey"):
+    |
+
+Found 43 errors.
+[*] 33 fixable with the `--fix` option (9 hidden fixes can be enabled with the `--unsafe-fixes` option).

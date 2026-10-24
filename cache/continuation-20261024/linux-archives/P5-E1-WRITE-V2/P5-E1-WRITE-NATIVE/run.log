@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --hypothesis-profile=thorough --hypothesis-show-statistics tests/unit/execution/test_write_outcome.py tests/unit/execution/test_oms_properties.py tests/unit/risk/test_reason_codes.py tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order tests/unit/exchange_core/test_outcomes.py::test_only_accepted_carries_trustworthy_data tests/unit/exchange_core/test_outcomes.py::test_when_a_read_may_be_repeated tests/unit/exchange_core/test_outcomes.py::test_clock_resync_is_required_only_for_a_timestamp_refusal
+........................................................................ [ 16%]
+........................................................................ [ 33%]
+........................................................................ [ 50%]
+........................................................................ [ 67%]
+........................................................................ [ 84%]
+..................................................................       [100%]
+============================ Hypothesis Statistics =============================
+tests/unit/execution/test_oms_properties.py::test_op4_raw_classifier_is_total_and_success_requires_clean_http_200:
+
+  - during generate phase (16.73 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which ~ 0-1 ms in data generation
+    - 10000 passing, 0 failing, and 335 invalid test cases
+    - Events:
+      * 91.98%, INDETERMINATE
+      * 2.27%, RATE_LIMITED
+      * 1.54%, ACCEPTED
+      * 0.88%, REJECTED
+      * 0.07%, NOT_SENT
+      * 0.01%, AUTH_OR_CLOCK
+      * 0.01%, STATE_CONFLICT
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/unit/execution/test_oms_properties.py::test_op4_native_sent_body_never_turns_parse_uncertainty_into_success:
+
+  - during generate phase (12.89 seconds):
+    - Typical runtimes: ~ 0-1 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 553 invalid test cases
+    - Events:
+      * 94.73%, INDETERMINATE
+      * 0.02%, ACCEPTED
+      * 0.01%, REJECTED
+
+  - Stopped because settings.max_examples=10000
+
+
+426 passed in 31.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-24T20:19:16.902604+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 175532, "steps": {"snapshot": {"exit": 0, "seconds": 18.2, "tail": "{\"files\": 1288, \"directories\": 136, \"skipped\": 0}", "files": 1288, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 4.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 34.5, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 426}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E1-WRITE-NATIVE: pytest-B

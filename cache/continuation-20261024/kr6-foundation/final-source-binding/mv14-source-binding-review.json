@@ -1,0 +1,818 @@
+{
+  "status": "PR10_ACCEPTED_MAIN_SOURCE_BINDING_CLOSED_CONDITIONAL_ON_OFFICIAL_GATE",
+  "reviewer": "/root/mv14c_review",
+  "issues": [],
+  "scope": "Source binding only; existing semantic/XML117 and K6-5 reviews reused, not repeated.",
+  "head": "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa",
+  "accepted_main": "bcdf167c247d69bc2fe3efba9015a9eb42b021dc",
+  "ordinary_merge_parents": [
+    "c7a1c250d3baa43b91fc599004d5795cb685d177",
+    "bcdf167c247d69bc2fe3efba9015a9eb42b021dc"
+  ],
+  "current_diff_vs_accepted_main": [
+    [
+      "M",
+      "docs/HANDOFF.md"
+    ],
+    [
+      "A",
+      "src/trader/adapters/kraken/budget.py"
+    ],
+    [
+      "A",
+      "src/trader/adapters/kraken/outcomes.py"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/__init__.py"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/data/.gitattributes"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/data/README.md"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/data/error_unknown_path.json"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/test_budget.py"
+    ],
+    [
+      "A",
+      "tests/unit/adapters/kraken/test_outcomes.py"
+    ]
+  ],
+  "exact12_plus_HANDOFF_only": true,
+  "own_foundation_binding": {
+    "src/trader/adapters/kraken/budget.py": {
+      "sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+      "bytes": 5373,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "src/trader/adapters/kraken/outcomes.py": {
+      "sha256": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+      "bytes": 8229,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/__init__.py": {
+      "sha256": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1",
+      "bytes": 41,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/data/.gitattributes": {
+      "sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433",
+      "bytes": 265,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/data/README.md": {
+      "sha256": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+      "bytes": 1418,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": {
+      "sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "bytes": 290,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": {
+      "sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "bytes": 516,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": {
+      "sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "bytes": 415,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/data/error_unknown_path.json": {
+      "sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "bytes": 464,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": {
+      "sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "bytes": 10624,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/test_budget.py": {
+      "sha256": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+      "bytes": 9017,
+      "native_before_head_archive_source_work_exact": true
+    },
+    "tests/unit/adapters/kraken/test_outcomes.py": {
+      "sha256": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+      "bytes": 9321,
+      "native_before_head_archive_source_work_exact": true
+    }
+  },
+  "archive": {
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION-INTEGRATED\\manifest.json",
+      "sha256": "ecb81b70310417ab14f1699911f7e8ba0fbaeecdc99e2f69606335dbe6c3f2d2"
+    },
+    "zip_sha256": "43126c43ecd87dbb7d28249557bdf954b3bf62ff2243bb5fe6262bcce15aa6f3",
+    "source_files": 1291,
+    "all_zip_and_physical_manifest_files_exact": true,
+    "head_matches": true,
+    "own12_raw_blobs_match_native117_before_merge_current_head_and_worktree": true
+  },
+  "fixture_binding": {
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json": {
+      "sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "bytes": 290,
+      "crlf_pairs": 9,
+      "original_captured_cache_bytes_exact": true,
+      "trimmed": false
+    },
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json": {
+      "sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "bytes": 516,
+      "crlf_pairs": 19,
+      "original_captured_cache_bytes_exact": true,
+      "trimmed": false
+    },
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json": {
+      "sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "bytes": 415,
+      "crlf_pairs": 13,
+      "original_captured_cache_bytes_exact": true,
+      "trimmed": false
+    },
+    "tests/unit/adapters/kraken/data/error_unknown_path.json": {
+      "sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "bytes": 464,
+      "crlf_pairs": 19,
+      "original_captured_cache_bytes_exact": true,
+      "trimmed": false
+    },
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json": {
+      "sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "bytes": 10624,
+      "crlf_pairs": 603,
+      "original_captured_cache_bytes_exact": true,
+      "trimmed": true
+    }
+  },
+  "fixture_byte_total": 12309,
+  "scoped_five_only_text_unset_attribute": true,
+  "attribute_stdout": [
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json: text: unset",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json: text: unset",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json: text: unset",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json: text: unset",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json: text: unset"
+  ],
+  "direct_dependency_binding": {
+    "src/trader_domain/outcomes.py": {
+      "old_native": "bf6c073d636ae9f22a601ec15b794cd34bb0496bf3019ac573fc1515e466ab57",
+      "integrated": "bf6c073d636ae9f22a601ec15b794cd34bb0496bf3019ac573fc1515e466ab57",
+      "byte_exact": true
+    },
+    "src/trader_domain/clock.py": {
+      "old_native": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "integrated": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "byte_exact": true
+    },
+    "src/trader/__init__.py": {
+      "old_native": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+      "integrated": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559",
+      "byte_exact": true
+    },
+    "src/trader/adapters/__init__.py": {
+      "old_native": "3535701bcf0d0e9391ce4128c4c64daeeb08742ec255dc4bc9588d9a89eea477",
+      "integrated": "3535701bcf0d0e9391ce4128c4c64daeeb08742ec255dc4bc9588d9a89eea477",
+      "byte_exact": true
+    },
+    "src/trader/adapters/kraken/__init__.py": {
+      "old_native": "e9edd91ee053cd1ddde3720a89703d4cc6997e91ab9abd947d3e9c913d2b0eb1",
+      "integrated": "e9edd91ee053cd1ddde3720a89703d4cc6997e91ab9abd947d3e9c913d2b0eb1",
+      "byte_exact": true
+    },
+    "src/trader_domain/__init__.py": {
+      "old_native": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "integrated": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06",
+      "byte_exact": true
+    },
+    "tests/conftest.py": {
+      "old_native": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "integrated": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "byte_exact": true
+    },
+    "pyproject.toml": {
+      "old_native": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "integrated": "f528ec225637c80e5873a7372a0c102b90c1585d33f98cb99893589dc20edfd3",
+      "byte_exact": true
+    },
+    "requirements.lock": {
+      "old_native": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "integrated": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "byte_exact": true
+    }
+  },
+  "changed_direct_dependencies": [],
+  "retained_evidence": {
+    "semantic_source_XML_union": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\independent-review.json",
+      "sha256": "814b854e023e52f418cf8c2d175a4bdb02ec34220e372c73fda954fb65396fb2"
+    },
+    "fixture_raw_byte_preservation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\independent-preservation-review.json",
+      "sha256": "f2308824ea7d1cae57849ca14c4a86c4f0657d5183173167855151926d178ef7"
+    },
+    "integration_preparation_f943": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\pr10-integration-preparation\\receipt.json",
+      "sha256": "f943afc7dc64bfd80eef5179f7ed3101465d9f00d4223e4b3279caf377d6ab00"
+    },
+    "actual_native117_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION\\manifest.json",
+      "sha256": "d389a2cf25c069e78502931b629826d0f29b7eebdf030682b032c48fb68cdd44"
+    },
+    "actual_native117_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\KR6-FOUNDATION\\result.json",
+      "sha256": "c4a91c91de14e220576cdeaca15747fcba5748020eccdf0349280a0d8c6cd149"
+    },
+    "actual_K6_5": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\K6-5\\receipt.json",
+      "sha256": "e0eb678751a605dc015bdf1b183961548c85ac2a54e0ab1de89d3fa32c3fa401"
+    },
+    "accepted_main_integration": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr6-foundation\\accepted-main-integration\\receipt.json",
+      "sha256": "a1afc123a3326f7cd7cff208fddd8551ddf751e7793b7d5d4cd02d4991210830"
+    }
+  },
+  "qualification": {
+    "source_issues": [],
+    "own_source_oracle_semantics_unchanged": true,
+    "old_native117_stays_old_source_proof": true,
+    "new_merge_gate_is_required": true,
+    "official_gate": "KR6-FOUNDATION-FINAL/session18911; owned by ROOT/KR4; not polled by this audit",
+    "gate_result_at_review": "NOT_READ_NOT_ASSUMED",
+    "eligible_for_foundation_only_after_actual_official_gate_and_root_final_requirements": true,
+    "no_full_KR6_runtime_or_KR9_registry_acceptance": true,
+    "full_runtime_registry_not_new_foundation_blocker": true
+  },
+  "new_test_imports_runs_mutants_or_gates": 0,
+  "source_Git_docs_test_writes": 0,
+  "readonly_git_commands": [
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d2d4db7a16a631d9160171182942dae352f2d232f094a1a977a60cc5eec43413",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "rev-list",
+        "--parents",
+        "-n",
+        "1",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "0668b032d32ed86315ed481a10ce18382c55cf7bc3b9a5ef6ee9f597dd6aeefe",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "merge-base",
+        "--is-ancestor",
+        "bcdf167c247d69bc2fe3efba9015a9eb42b021dc",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "diff",
+        "--name-status",
+        "bcdf167c247d69bc2fe3efba9015a9eb42b021dc",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "bebe9e894d136295a169022f3c7d78eb03ec9320062b504e047195643ee42d1e",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:src/trader/adapters/kraken/budget.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:src/trader/adapters/kraken/budget.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:src/trader/adapters/kraken/outcomes.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:src/trader/adapters/kraken/outcomes.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/__init__.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/__init__.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/.gitattributes"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/data/.gitattributes"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/README.md"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/data/README.md"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/error_candles_bad_resolution.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/data/error_candles_bad_resolution.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/error_unknown_path.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/data/error_unknown_path.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/test_budget.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/test_budget.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/test_outcomes.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "c7a1c250d3baa43b91fc599004d5795cb685d177:tests/unit/adapters/kraken/test_outcomes.py"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/error_candles_bad_resolution.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/error_unknown_path.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "show",
+        "b3dd4a80aba49f4da64a8138f1d7149b4fb779fa:tests/unit/adapters/kraken/data/.gitattributes"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation",
+        "check-attr",
+        "--source=b3dd4a80aba49f4da64a8138f1d7149b4fb779fa",
+        "text",
+        "--",
+        "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+        "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+        "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+        "tests/unit/adapters/kraken/data/error_unknown_path.json",
+        "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "492d688f2abfea2afb74ed73caa93e1572690e4f305cf7d1432b2a6ffcd1c708",
+      "stderr": ""
+    }
+  ]
+}

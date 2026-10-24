@@ -147,6 +147,25 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
 
+- 2026-10-24, Codex01a16a93 / win-naji: PR10 OPEN/DRAFT/unmerged, native KR6 foundation GREEN:
+  https://github.com/prositesa/crypto/pull/10, source5ad6572d25bff3a2b1d291dba1576bd8de5194b7,
+  linux-archives/KR6-FOUNDATION,117PASS/0fail/skip,1267pinsunchanged. Two new offlinepublicmodules,
+  117distinctWindows union/static5PASS, K6-5actualbehavioralkill/restoredGREEN, independentsemantic
+  andcommittedbytepreservation reviews CLOSED.5fixtures12309bytes match original+working+Git,
+  narrow5named-text exceptions preserveCRLF. Ordinarymerge61 importedreviewed180countpins;
+  allKR6code/testpins unchanged. FullKR6clients/parsers/config/runtime/prerequisitegates/ARM OPEN.
+  Integrated180 requiredARM terminalGREEN926PASS/0fail/skip,1255pinsunchanged, no moreARM rerun.
+  ONEcorrectedsource authoritativefullgate RUNNING PID14096/exec76400, P4-INTEGRATED-COUNT;
+  readterminalJSONbeforeanyrun, keep immutablearchive. Earlier1fRED/cancel remains boundedhistory.
+  OriginalR14thorough terminalnative64PASS/0fail/skip on0525/1185pinsunchanged; rawstats33properties
+  have10000passing each,3finite exhaust at100/61/120 withnothing-left-to-do. PLAN1239-1241 requires
+  10000PERproperty; thatcriterion staysOPENfor3, nofiniteexception/relaxedcounts/repeatedcampaign.
+  Originalempty-array parserresult retained; offlineaudit, not freshpytest. CurrentP5separately
+  proved10000on1f, reusedwithunchangedmath/testpins. kr4_review onlyreadonlyproposesmeaningful
+  finite-domainexpansion, handoff_audit onlyreadonlyinventoriessavedH3; no sourceeditingclaims yet.
+  NEXT finish currentfullgate byreceipt; resolveonlynewfailures. Keep3finitecriterion/SI1adoption/
+  H3-H4-verifier/production3facts/rawcapture debts explicit. main usermerge only, phaseNOTaccepted.
+
 - 2026-10-24, Codex01a16a93 / win-naji: count pin repair180f343dbf50cae8c6415616fb59f71cc9b9ab42
   native x64 GREEN75PASS/0fail/skip in17.39s, ONLY75originalfailedcases selected;1255pinsunchanged.
   Archive P4-INTEGRATED-COUNT ZIP018e6d4108d88b8b779af39d991ad35bc6676725533c3c3b6b25df6f0d5a7e4d.
@@ -6635,8 +6654,8 @@ also answers U-KR-4 and half of U-KR-1).
 
 | Task | Machine | State |
 |---|---|---|
-| KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation | CLAIMED before edits; two new modules and new native tests/fixtures only. Error classifier + shared public REST governor; full KR6 dependencies/acceptance still pending, no runtime adoption. |
-| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source180f343/1255 frozen, justifiedpinfix independentlyclosed,75failed-only nativeLinuxPASS,316productionfilesunchanged. RequiredARM41096/91135 RUNNING; no fullgateuntilgreen. Old1fRED/cancel/raw kept. |
+| KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation PR10 | Published5ad6572;117Windows+117Linux same117unique cases,static5PASS,1causalmutantkill,independentreviewsCLOSED,5Gitfixturesbyteexact. FullKR6/runtime/dependencies/ARM pending; no duplicatefullgate. |
+| Coherent phase4/venue integration review | win-naji; Codex01a16a93 ROOT, codex/phase4-integration PR9 | Source180f343/1255 immutable,75failed-only nativePASS,ARM926GREEN. ONEfullgate14096/76400 RUNNING; readP4-INTEGRATED-COUNT result beforeanyrun. Phaseexit/finite3criterion stillOPEN, mainusermerge. |
 | Shared gate closure and coherent integration review | win-naji; Codex01a16a93 ROOT + disjoint reviewers, canonical PR4 and KR1 task branch | CLAIMED before source edits. Repair6causal clusters via savedconfig reuse, native lazy import/UTF8, exact host scope and Kraken-aware fixtures. Failed/affected checks then isolated combined review source; ONE new full gate, no main merge. |
 | P4 H1/H2 stopped hardening recovery | win-naji; Codex01a16a93 ROOT, codex/p4-hardening-recovery PR8 | Published585source/856docs;755distinctWindows causal union,1007nativeLinuxPASS. Included in combined review6b6c829cb; full/integratedARM/phaseacceptance OPEN. |
 | KR1 settlement/risk rows, scanner close-out | win-naji; Codex01a16a93, codex/kr1-risk-recovery PR7 | Publishedbf045testrepairs; financial336f unchanged, independent20/20mutants preserved. OriginalfullRED kept; included in coherent integration review, no oldgate rerun. |

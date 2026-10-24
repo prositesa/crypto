@@ -202,3 +202,14 @@ sha256 = "3e51925cfdd170229474c87a160058eaa7ea1c8a71a404a658129f23999851b0"
 path = "tests/safebox/test_guard_rules.py"
 kind = "FILE"
 sha256 = "a3000de6dc508d426a899418904ae63c298dcfeb4dd3bf869ae43d7087f26a1a"
+
+# P4 INDEP-02: independently owned pure guard fixture.
+[[file]]
+path = "tests/invariants/fakes/__init__.py"
+kind = "FILE"
+sha256 = "87848b58b887583d95112ca4e94efa024b7f8f50328fb380bd3e59fcb1338be4"
+
+[[file]]
+path = "tests/invariants/fakes/fake_guard.py"
+kind = "INVARIANT"
+sha256 = "f74ac2bd77964412c6139d9b9e66105127bf263fa9fd604ac90d92b9b1e6263c"
